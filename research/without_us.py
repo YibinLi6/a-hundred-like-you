@@ -141,20 +141,21 @@ def opening(found, asking):
     head = ["", "Off by, on average", f"More than {FAR} points off", "Says it doesn't know, if it may"]
     most_low = " Most of them are too low." if all(ai["first"]["too_high"] < 50 for ai in ais) else ""
     within = [100 - ai["asks_us"]["more_than_10_off"] for ai in asked.values()]
+    then_asked = f"""**Then we let {spelled(len(asked))} of them ask us.** On average, the numbers that the visitors read were
+{whole(off(asked.values(), "asks_us"))} points off.
+
+""" if asked else ""
+    with_us = f" When an AI asks us, {from_to(within)} of 100 dots are at most {FAR} points away." if asked else ""
     return f"""# Why not just ask a chatbot?
 
 You can, so we tested how good its answer is. We asked {spelled(len(ais))} AIs {len(found["questions"])} questions such as: of
 100 women with a disability who can't kneel, how many can kneel after a new knee? On average, their numbers were
 {whole(off(ais))} points out of 100 off.{thinking} The figures of our page were {known["like_them"]["off_by"]:.0f} off.{no_worse}
 
-**Then we let {spelled(len(asked))} of them ask us.** On average, the numbers that the visitors read were
-{whole(off(asked.values(), "asks_us"))} points off.
-
-![A chart with rows of dots. The line in the middle is the truth, and every dot is one answer. The dots of our page lie close to
+{then_asked}![A chart with rows of dots. The line in the middle is the truth, and every dot is one answer. The dots of our page lie close to
 the line, at most {at_worst(known["like_them"]):.0f} points away. Those of one figure for everyone are up to
 {at_worst(known["everyone"]):.0f} points away. Those of the AIs on their own are scattered widely, up to
-{max(at_worst(ai["first"]) for ai in ais):.0f} points away.{most_low} When an AI asks us, {from_to(within)} of 100 dots are at
-most {FAR} points away.](pictures/without-us.png)
+{max(at_worst(ai["first"]) for ai in ais):.0f} points away.{most_low}{with_us}](pictures/without-us.png)
 
 {table(head, rows)}
 
@@ -172,6 +173,12 @@ def may_know(ais):
 
 
 def when_it_asks(found, asking):
+    if not asking["ais"]:
+        return f"""## An AI doesn't have to know
+
+It can ask. That is what we built: here an AI finds the words, and the numbers are counted. The assistant on any other website can
+[ask us, too](ASK-US.md). How far off an AI is when it does will show in a second test. [Its plan]({ASKS_US}) is written, but
+nobody has made the visits yet."""
     her = found["visitor_asks_about"]["question"]
     visitors = json.loads((HERE / "data" / "ai-asks-us" / "visitors.json").read_text(encoding="utf-8"))["questions"]
     says = next(visit["says"] for visit in visitors if visit["question"] == her and visit["who"] == "my mother")
@@ -339,6 +346,11 @@ def was_it_fair(found, asking):
     tried, others = ([about["name"] for ai, about in asking["ais"].items() if (ai in TRIED_WITH) is before]
                      for before in (True, False))
     as_they_were = f" {listed(others)} got the steps as they were by then." if others else ""
+    visits = f"""
+- **How it goes with real visitors.** Those of the walking group are made up. Their sentences are neat and leave nothing out.
+- **How it goes with any other assistant.** We had tried our three steps with {listed(tried)} before, on other people, and
+  changed their wording until the assistant asked us.{as_they_were}""" if asking["ais"] else ""
+    tests = "tests" if asking["ais"] else "test"
     return f"""## Was that fair?
 
 We gave the AIs the best chance we could:
@@ -349,16 +361,13 @@ We gave the AIs the best chance we could:
 - We had also written down what we would say if an AI came as close as we do: that asking it is as good as asking us.
 - Wherever we say how far off they were, we name the best and the worst.
 
-This is what the tests can't show:
+This is what the {tests} can't show:
 
 - **What else an AI is good for.** It may explain an operation well. Nobody trained these to know such numbers.
-- **How an AI does that searches the web.** It may find NHS England's tables, or us.
-- **How it goes with real visitors.** Those of the walking group are made up. Their sentences are neat and leave nothing out.
-- **How it goes with any other assistant.** We had tried our three steps with {listed(tried)} before, on other people, and
-  changed their wording until the assistant asked us.{as_they_were}
+- **How an AI does that searches the web.** It may find NHS England's tables, or us.{visits}
 - **How it went for the others.** Only about one in four people who were operated on are in the records.
 
-Where it says that we read answers, that was Claude, an AI by Anthropic, which also helped to write the tests. Every answer is
+Where it says that we read answers, that was Claude, an AI by Anthropic, which also helped to write the {tests}. Every answer is
 online, so anyone can check."""
 
 
@@ -383,7 +392,7 @@ The [same test]({ALONE}#ask-another-ai) is ready for any other AI, with the same
 counting."""
 
 
-def check_it():
+def check_it(asking):
     data, results, scripts = "../research/data", "../research/results", "../research"
     rows = [
         ["The plan, and everything that happened", f"[ai-alone.md]({ALONE})", f"[ai-asks-us.md]({ASKS_US})"],
@@ -396,15 +405,18 @@ def check_it():
          f"[ai_asks_us.py]({scripts}/ai_asks_us.py)"],
         ["All the figures", f"[ai_alone.json]({results}/ai_alone.json)", f"[ai_asks_us.json]({results}/ai_asks_us.json)"],
     ]
+    head = ["", "On its own", "When it asks us"]
+    if not asking["ais"]:  # nobody has made the visits yet
+        rows, head = [row[:2] for row in rows], head[:2]
     return f"""## Check it yourself
 
-{table(["", "On its own", "When it asks us"], rows)}"""
+{table(head, rows)}"""
 
 
 def main():
     found, asking = result("ai_alone"), result("ai_asks_us")
     parts = [opening(found, asking), when_it_asks(found, asking), how_far_off(found), how_often(found), not_knowing(found),
-             as_people_ask(found), was_it_fair(found, asking), larger_ones(found), check_it()]
+             as_people_ask(found), was_it_fair(found, asking), larger_ones(found), check_it(asking)]
     return write_page("WITHOUT-US.md", "\n\n".join(parts), ROOT / "docs")
 
 

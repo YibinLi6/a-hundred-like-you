@@ -35,6 +35,9 @@ def in_short():
     typical = result("unseen_year")["typical_goal"]
     alone, asking = result("ai_alone"), result("ai_asks_us")
     known, ais, ask = alone["compared_with"], closest_first(alone), [about for _, about in pairs(alone, asking)]
+    with_us = f"""
+  When {listed([ai["name"] for ai in ask])} could ask us, {"it was" if len(ask) == 1 else "they were"} {whole(off(ask, "asks_us"))}
+  off.""" if ask else ""
     return f"""## In short
 
 - **We tested the figures twice, the second time on a year that nobody here had looked at.** For a typical goal the page
@@ -45,8 +48,7 @@ def in_short():
   page counts other people, too: [every row was the same](recount/compared.py). [Their
   review](../review/statistician.md) says what stays open.
 - **We put such questions to {spelled(len(ais))} AIs, too.** On their own, they were {whole(off(ais))} points off on average.
-  The page was {known["like_them"]["off_by"]:.0f} off. When {listed([ai["name"] for ai in ask])} could ask us,
-  {"it was" if len(ask) == 1 else "they were"} {whole(off(ask, "asks_us"))} off.
+  The page was {known["like_them"]["off_by"]:.0f} off.{with_us}
   [Why not ask a chatbot?](#why-not-ask-a-chatbot)
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one person.
 - **We see {100 - unseen} of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But
@@ -194,18 +196,21 @@ def asked_without_us():
               far(ai["thinking"])] for ai in ais if off([ai], "thinking")]
     rows += [[f"{about['name']}, when it asks us{some_of(about['asks_us'], alone)}", about["asks_us"]["off_by"],
               far(about["asks_us"])] for about in ask]
+    then_asked = f" Then we let {listed([about['name'] for about in ask])} ask us." if ask else ""
+    plans = ("Both tests, and what we would say for each result, were written down before: [on its own](ai-alone.md), and [when it "
+             "asks us](ai-asks-us.md).") if ask else (
+        "[The test](ai-alone.md), and what we would say for each result, were written down before. [A second one](ai-asks-us.md), "
+        "with an AI that may ask us, is planned in the same way, and nobody has made its visits yet.")
     return f"""## Why not ask a chatbot?
 
 You can, so we tested how good its answer is. We put {len(alone["questions"])} questions about people operated on in {UNSEEN} to
-{who}, and compared their numbers with what these people reported. Then we let
-{listed([about["name"] for about in ask])} ask us. Our own figures were counted from the two years before.
+{who}, and compared their numbers with what these people reported.{then_asked} Our own figures were counted from the two years before.
 
 {table(["", "Off by, on average", "More than 10 points off"], rows)}
 
-{verdict(alone)} {asking_helped(alone, asking)}
+{verdict(alone)}{" " + asking_helped(alone, asking) if ask else ""}
 
-[What we found, in plain words](../docs/WITHOUT-US.md), says more. Both tests, and what we would say for each result, were
-written down before: [on its own](ai-alone.md), and [when it asks us](ai-asks-us.md)."""
+[What we found, in plain words](../docs/WITHOUT-US.md), says more. {plans}"""
 
 
 def who_is_in_it():
