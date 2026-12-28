@@ -355,6 +355,51 @@ test("whoever only wants to know what is left hears it without using anything up
   assert.equal((await look(makeEnv(hi, { vars: { DAILY_NEURONS: 0 } }).env)).percent_left, 0);
 });
 
+test("an answer of the counter that comes late does not take a copy back to an older sum", async () => {
+  const { env, kept } = makeEnv(hi, { vars: { DAILY_NEURONS: 1000 } });
+  const { COUNTER } = env;
+  let sent = 0,
+    letGo = () => {};
+  env.COUNTER = {
+    getByName: (name) => ({
+      async fetch(request) {
+        const isFirst = (sent += 1) === 1,
+          answer = await COUNTER.getByName(name).fetch(request);
+        if (isFirst)
+          await new Promise((resolve) => {
+            letGo = resolve;
+          });
+        return answer;
+      },
+    }),
+  };
+  await (await post(env, ask())).text(); // the counter's answer to its first report is on its way for a while
+  kept.set("day", at(700)); // what the other copies have used meanwhile
+  await (await post(env, ask())).text();
+  await new Promise((resolve) => {
+    setTimeout(resolve, 20);
+  });
+  letGo();
+  await settled(env);
+  assert.equal((await look(env)).percent_left, 30);
+});
+
+test("to ask what is left writes nothing", async () => {
+  const { env, kept } = makeEnv(hi);
+  let written = 0;
+  const { set } = kept;
+  kept.set = (...given) => {
+    written += 1;
+    return set.apply(kept, given);
+  };
+  await look(env);
+  assert.equal(written, 0);
+  await call(env);
+  assert.equal(written, 2, "a call is counted when it begins and when it is over");
+  await look({ ...env });
+  assert.equal(written, 2);
+});
+
 test("a copy that has heard nothing from the counter says nothing about what is left", async () => {
   const { env } = makeEnv(hi);
   env.COUNTER = {

@@ -21,7 +21,7 @@ export class DayCounter {
     let used = isTooLate ? sum : Math.max(0, sum + spent);
     const fits = used + wants <= limit;
     if (fits) used += wants;
-    this.#kept.put("day", { day, used });
+    if (used !== sum) this.#kept.put("day", { day, used });
     return Response.json({ used, fits });
   }
 }
