@@ -655,7 +655,8 @@ somebody taps until the page is whole.
 
 The page's state lives in `visit.js`, a plain class with no DOM. The page draws it, and the agents' actions
 change it through the same class. It checks what an agent proposes, a goal or a question for the sheet. What
-the page asks about the visitor only a tap can answer: no action calls `tap` or `skip`.
+the page asks about the visitor only a tap can answer: no action calls `tap` or `skip`. The goals, the taps, the counts,
+the cards, the hospital and the sheet have a file each in `visit/`, and `visit.js` holds them together.
 
 ```js
 const visit = new Visit({ catalogue, count, partners });

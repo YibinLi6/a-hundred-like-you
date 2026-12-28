@@ -117,8 +117,8 @@ export async function everySentence() {
       ),
     );
   add(
-    "sites/main/js/visit.js",
-    saidIn("sites/main/js/visit.js").filter((text) => /^Without an AI/.test(text)),
+    "sites/main/js/visit/findings.js",
+    saidIn("sites/main/js/visit/findings.js").filter((text) => /^Without an AI/.test(text)),
   );
   add("worker/src/notices.js", Object.values(NOTICES));
   add("shared/guard/guard.js", Object.values(WHY));
