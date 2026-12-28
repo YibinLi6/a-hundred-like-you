@@ -36,7 +36,7 @@ import { theEndOf, withoutStrangers } from "./network.js";
 import { Setup } from "./setup.js";
 import { siteOptions } from "./site-options.js";
 import { asParts, Transcript } from "./transcript.js";
-import { isCalledOff, isStopped, newTurn } from "./turn.js";
+import { isStopped, newTurn } from "./turn.js";
 import { urgentSign } from "./urgent.js";
 
 const asError = ({ code, message }) => ({ code, message });
@@ -133,12 +133,17 @@ export class Agents extends Emitter {
 
   /** Whether a message is under way. One that is stopped is not, although it can need another moment to end. */
   get busy() {
-    return this.#next !== null || (this.#turn !== null && !isCalledOff(this.#turn));
+    return this.#next !== null || (this.#turn !== null && !isStopped(this.#turn));
   }
 
   /** Whether the last message is stopped and has not ended yet. */
   get isEnding() {
     return this.#turn !== null && !this.busy;
+  }
+
+  /** The signal that aborts when the visitor stops the message under way. Whatever a site does for it after a wait looks here first. Undefined when there is none. */
+  get stopping() {
+    return this.#turn?.byVisitor.signal;
   }
 
   /** The language the visitor wrote in last: { code, name }, or null while it is not clear. A site can know better. */
@@ -205,9 +210,8 @@ export class Agents extends Emitter {
     this.#language = languageOf(typed) ?? this.#language;
     if (!goOn) this.#said.heard(typed);
 
-    let words = typed; // what an AI may read of it
-    const turn = await this.#inTurn(
-      { words, onCaption, signal, isWarned, isToBeHeard: !isWarned && !byButton },
+    return this.#inTurn(
+      { words: typed, onCaption, signal, isWarned, isToBeHeard: !isWarned && !byButton },
       async (turn) => {
         const fetched = fetchChecks(typed);
         fetched.catch(() => {}); // a sign that needs help now does not wait for it
@@ -219,8 +223,8 @@ export class Agents extends Emitter {
         // What somebody wrote about wanting to die is for people, not for an AI. If there was
         // nothing else, the notice comes again: there is no other answer to it. And what is left
         // has to be heard, too: "I can't go on like this."
-        words = turn.words = urgent?.rest ?? typed;
-        if (!words) return { ...(await this.#tellAll(urgent.say, turn)), urgent };
+        turn.words = urgent?.rest ?? typed; // what an AI may read of it
+        if (!turn.words) return { ...(await this.#tellAll(urgent.say, turn)), urgent };
         if (urgent?.alone) turn.isToBeHeard = true;
         await fetched;
         turn.abort.signal.throwIfAborted();
@@ -229,8 +233,6 @@ export class Agents extends Emitter {
         return answer;
       },
     );
-    if (turn.stopped && this.heard === "TALK") this.#network.forget(words);
-    return turn;
   }
 
   /**
@@ -297,12 +299,13 @@ export class Agents extends Emitter {
         });
     } catch (error) {
       if (!isStopped(turn)) throw error;
+      this.#network.forget(turn.words); // the answer can have been ready
       return stopped();
     } finally {
       signal?.removeEventListener("abort", turn.stop);
       this.#turn = null;
       this.#requests.forgetRoutes();
-      if (!isCalledOff(turn)) this.emit("change", { busy: false });
+      if (!isStopped(turn)) this.emit("change", { busy: false });
       turn.ended();
     }
   }

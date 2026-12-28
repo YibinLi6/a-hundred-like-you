@@ -78,6 +78,7 @@ export class VisitAgents extends Agents {
   #hasRoom = true; // whether the page can pass on what a desk asks back
   #isAnswer = false; // whether the last message was the visitor's answer to that
   #isWish = false; // whether it was a wish put as a question: "Will I ever kneel again?"
+  #before = null; // what else the last message can have changed, as it was before: { told, hospital }
   unsaid = null; // what the page says once the joint is known
   onStage = () => []; // the references of the cards that the page shows large just now
 
@@ -116,6 +117,7 @@ export class VisitAgents extends Agents {
       actions: visitActions(visit, {
         notice: (also) => this.#offers.notice(latestWords(visit), also),
         listener: () => this.heard,
+        stopping: () => this.stopping,
       }),
       guardData: () => ({
         numbers: visit.numbers(),
@@ -206,7 +208,7 @@ export class VisitAgents extends Agents {
     this.askedBack = new AskedBack({ visit, offers: this.#offers, agents: this });
     this.#studies = new StudiesAsked(visit);
     this.on("heard", ({ word }) => {
-      if (word === "TALK") visit.takeBack();
+      if (word === "TALK") this.#takeBack();
     }); // it is for people, and no AI gets it again
     this.on("said", ({ who, parts }) => {
       if (who === "guide") this.#named = parts.flatMap(({ ref }) => ref ?? []);
@@ -266,7 +268,8 @@ export class VisitAgents extends Agents {
     const over = this.isEnding && (await this.untilFree());
     if (over) return over;
     const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
-    const taken = this.busy ? [] : this.#offers.take(ids);
+    if (this.busy) return this.askSites([], options); // it says so, and whoever is asked just now hears nothing of this
+    const taken = this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({
       tool: desk,
       host: this.#visit.partners.desk(desk).host,
@@ -359,19 +362,22 @@ export class VisitAgents extends Agents {
   // Fetches what code needs to understand these words, and to answer them if it can.
   async #learn(words) {
     const visit = this.#visit,
-      { finder } = visit;
+      { finder } = visit,
+      { stopping } = this;
     await Promise.all([learn(finder.language), finder.learn(words), learnLife(finder, words)]);
     await goesFirst(async () => {
       await getReady(finder);
+      stopping?.throwIfAborted();
       visit.lookAgain(words); // before a figure is looked for: it can depend on the joint
-      await prepareFigure(visit, this.#named);
+      await prepareFigure(visit, this.#named, stopping);
     });
     this.#isWish = isAWish(visit);
     this.#whichAi =
       finder.asksAboutThePage(questionBesides(visit) || words) === "ai"
         ? await this.aboutTheAi(finder.language).catch(() => "")
         : "";
-    this.#isAnswer = await this.askedBack.hear(words);
+    this.#isAnswer = await this.askedBack.hear(words, { signal: stopping });
+    stopping?.throwIfAborted();
   }
 
   #known() {
@@ -440,11 +446,17 @@ export class VisitAgents extends Agents {
     if (this.busy) return super.send(text, options);
     const visit = this.#visit;
     const isWarned = options.goOn || this.isAskedAgain(text);
-    if (!isWarned || this.heard === "TALK") visit.say(text); // keeps it, unless it is empty or holds a key
+    const isNew = (!isWarned || !visit.isSaid) && this.#say(text);
     const things = () => visit.goals.length + visit.references().length;
     const before = things();
     this.#isCalm = isWarned;
     const turn = await super.send(text, options);
+    if (turn.stopped) {
+      this.#studies.forget();
+      this.#neighbours.finish(turn);
+      if (isNew && things() === before) this.#takeBack();
+      return turn;
+    }
     turn.studies = this.#studies.next(turn.text);
     if (turn.urgent && !isWarned) visit.reword(turn.urgent.rest);
     if (turn.ok || turn.byWords) turn.sowing = this.#neighbours.offer;
@@ -467,6 +479,28 @@ export class VisitAgents extends Agents {
     const parts = [{ type: "text", text: found }];
     options.onCaption?.(parts, { final: true });
     return { ...turn, parts, text: found, byWords: true };
+  }
+
+  // Keeps what the visitor typed, unless it is empty or holds a key. Returns whether it did.
+  #say(text) {
+    const { told } = this.#offers.snapshot(),
+      { hospital } = this.#visit;
+    if (!this.#visit.say(text)) return false;
+    this.#before = { told, hospital };
+    return true;
+  }
+
+  // The last message counts as not said. Nobody may read "You wrote: I live alone" once they have taken that out. What was
+  // said and sent stays in the lists of that.
+  #takeBack() {
+    const visit = this.#visit;
+    if (!visit.isSaid) return;
+    const { told, hospital } = this.#before;
+    visit.takeBack();
+    this.#offers.restore({ ...this.#offers.snapshot(), told });
+    const isGuess = visit.hospital?.code === this.#guessed;
+    if (isGuess && this.#guessed !== hospital?.code) visit.setHospital(hospital?.code ?? null);
+    this.#tellOffers();
   }
 
   // The guide speaks of people like the visitor. When there are too few of them, the figure is
@@ -514,6 +548,7 @@ export class VisitAgents extends Agents {
     await this.#learn(words);
     this.#offers.notice(words);
     if (!this.#neighbours.isOn) await this.#neighbours.read(words, { onlyByCode: true });
+    this.stopping?.throwIfAborted();
     if (this.#neighbours.isOn && this.#neighbours.says) return this.#neighbours.says.text;
     const onStudies = this.#studies.answer(this.#named, this.onStage()); // before "Can I trust it?" is taken for trust in the knee
     if (onStudies) return onStudies;

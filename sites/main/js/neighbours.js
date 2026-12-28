@@ -150,10 +150,13 @@ export class Neighbours {
     return (ask && tool === slotOf(ask.neighbour) && request) || null;
   }
 
-  /** The message has its answer. Returns whether it was an errand. A yes to what the guide has offered can be the next one. */
-  finish() {
+  /**
+   * The message has its answer, or it was stopped. Returns whether it was an errand. A yes to what the guide has offered
+   * can be the next one.
+   */
+  finish({ stopped = false } = {}) {
     const was = this.isOn,
-      { offer } = this;
+      offer = stopped ? null : this.offer;
     this.#offered = offer && !offer.isAgreed ? this.#errand : null;
     this.#errand = null;
     return was;

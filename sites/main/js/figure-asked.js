@@ -150,8 +150,9 @@ const isAboutThem = (visit, id) =>
  *
  * :param besides: what else they wrote, with goals of its own: "I want to sleep through. And how many can walk a mile?"
  * :param isHeardLater: whether an agent hears the goal first, and puts it on the page
+ * :param stopping: a signal: the visitor wants no answer any more
  */
-export async function countWhatIsAsked(visit, words, { besides = "", isHeardLater = false } = {}) {
+export async function countWhatIsAsked(visit, words, { besides = "", isHeardLater = false, stopping = null } = {}) {
   const asked = figureAsked(visit, words);
   if (!asked) return;
   if (ADDING.includes(visit.scene) && !isHeardLater) visit.matchWords(`${besides}\n${words}`.trim());
@@ -168,6 +169,7 @@ export async function countWhatIsAsked(visit, words, { besides = "", isHeardLate
     ) {
       visit.add(id, { by: "agent" });
       await visit.answer(id, { group: isAboutThem(visit, id) ? "like_me" : "everyone" });
+      if (stopping?.aborted) return;
       visit.go("answer", id);
     }
     const isThere = (one) => visit.shown(one)?.asked === "like_me";

@@ -50,11 +50,8 @@ export function newTurn(given) {
   return turn;
 }
 
-/** Whether the visitor has stopped this turn. When our free AI gives out it ends in the same way, but then code goes on. */
-export const isStopped = (turn) => turn !== null && !turn.failure && turn.abort.signal.aborted;
-
-/** Whether the visitor has stopped it, also where code has gone on after a failure. It may still need a moment to end. */
-export const isCalledOff = (turn) => turn.byVisitor.signal.aborted;
+/** Whether the visitor has stopped this turn, or the listener has heard TALK. It may still need a moment to end. That our free AI has given out is no such end: then code goes on. */
+export const isStopped = (turn) => turn !== null && turn.byVisitor.signal.aborted;
 
 /** Why nobody asks the AI for anything more in this turn. */
 export const whyDown = ({ broken }) => broken ?? new PlainFailure("time");

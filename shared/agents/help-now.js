@@ -67,16 +67,16 @@ export class HelpNow {
 
   // What the page says comes at once, however long the guide still needs, and also when its answer was there first. When
   // somebody writes that they want to die, the guide's answer does not come any more, and one that was there first goes.
+  // Nor does any other that is on its way by then, such as that of a desk.
   #tell(notice, turn) {
     const { said, emit, network } = this.#page,
-      { word, lines } = notice,
-      isInTime = this.#page.turn() === turn;
+      { word, lines } = notice;
     emit("heard", notice);
     for (const { lang, text } of lines) said.said("page", [{ type: "text", text, lang }], { heard: word });
     if (word !== "TALK") return;
     this.noticed(turn.words, true);
-    if (isInTime) turn.stop();
-    else network.forget(turn.words);
+    this.#page.turn()?.stop();
+    network.forget(turn.words);
   }
 
   /** Gives the listener its moment to answer. */

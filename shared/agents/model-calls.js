@@ -62,6 +62,7 @@ export class ModelCalls {
         turn: null,
         ...call.aside,
       });
+    stopped?.throwIfAborted(); // the agents of that site may still be at the message before this one
     const turn = this.#turn();
     if (!turn || isStopped(turn)) throw new DOMException("This message is over", "AbortError");
     const {
