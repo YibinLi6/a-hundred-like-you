@@ -62,9 +62,23 @@ export function findsGoals(visit, { onlyStrong = false } = {}) {
 
 const isOnPage = (visit, id) => visit.goals.some(({ question, state }) => question === id && state !== "dropped");
 
+// "What do you want to do again?", asks the page, and "Walk the dog" answers that, as the first wish and as the next one.
+// It asks no desk for what it knows about walking. Once there are figures, "Stairs, please" does. Null when it is no such
+// answer, or the wish has been there since an earlier message.
+const WHERE_IT_ASKS = ["arrive", "heard"];
+const THINGS = ["clots", "the anaesthetic", "aids", "crutches", "stick", "painkillers", "sick note", "car insurance"]; // cards are on them, and nobody does them
+function shortAnswer({ finder, joint, scene, goals: there }, words) {
+  if (!WHERE_IT_ASKS.includes(scene) || !finder.isRequest(words) || finder.asksSomething(words)) return null;
+  const { goals, unasked } = finder.match(words, joint || "knee"), { text } = fold(words), isAThing = finder.topicsIn(words).some((topic) => THINGS.includes(topic));
+  const wasThere = (id) => there.some(({ question, quote }) => question === id && !(quote && text.includes(fold(quote).text)));
+  const isAWish = ({ question, strong }) => (strong || !isAThing) && finder.byId.get(question).kind !== "worry" && !wasThere(question);
+  const wishes = { goals: goals.filter(isAWish), unasked: isAThing ? [] : unasked };
+  return wishes.goals.length || wishes.unasked.length ? wishes : null;
+}
+
 // "I also want to dance again", when dancing is not on the page yet.
 export function wishesMore(visit, words) {
-  const { goals, unasked } = visit.finder.wishesIn(words, visit.joint || "knee");
+  const { goals, unasked } = shortAnswer(visit, words) ?? visit.finder.wishesIn(words, visit.joint || "knee");
   const quotes = visit.goals.map(({ quote }) => fold(quote ?? "").text);
   return goals.some(({ question }) => !isOnPage(visit, question)) || unasked.some(({ quote }) => !quotes.includes(fold(quote).text));
 }
@@ -174,7 +188,7 @@ function asksByTelling(visit, words, topics) {
 // comes first, and so does a goal as long as none is on the page, but for "My doctor said never kneel".
 function byTopic(visit, words) {
   const { finder, joint, goals } = visit, topics = finder.topicsIn(words);
-  if ((!finder.isRequest(words) && !asksByTelling(visit, words, topics)) || finder.tellsOfADeath(words)) return [];
+  if (((!finder.isRequest(words) || shortAnswer(visit, words)) && !asksByTelling(visit, words, topics)) || finder.tellsOfADeath(words)) return [];
   if (isForThePage(visit, words) || asksAboutThePage(visit, words) || finder.asks("privacy", words) || finder.asksADoctor(words) || finder.asksAboutDying(words)) return [];
   const telling = tellingTopic(visit, words), isAFigure = !asksForLeave(visit, words) && (!goals.length || asksForAFigure(visit, words));
   if (!telling && isAFigure && !asksOnAWorry(visit, words) && finder.match(finder.subjectsIn(words).question, joint || "knee").goals.some(({ strong }) => strong)) return [];

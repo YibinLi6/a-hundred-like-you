@@ -57,6 +57,26 @@ test("a first message with a goal goes to the goal finder, and has to", async ()
   }
 });
 
+test("a few words that answer what the page asks are a wish, and no letter to a desk", async () => {
+  const wishes = ["walk to the lighthouse", "a whole night's sleep", "bowls", "climb the stairs", "lose this limp", "Kneel in church, bad knees", "driving"], things = ["blood clots", "a sock aid", "crutches", "swelling", "How soon can I climb the stairs?"];
+  for (const words of wishes) {
+    const { visit } = await openVisit();
+    assert.equal(route(visit, words).needed.tool, "goal_finder", words);
+    visit.matchWords();
+    assert.equal(toolNeeded(visit, { used: new Set(["goal_finder"]), named: [], said: "" }), null, `and then nobody is asked: ${words}`);
+  }
+  for (const words of ["climb the stairs", "bowls", "Driving, too"]) assert.equal(route(await hearing(), words).needed.tool, "goal_finder", `the next wish: ${words}`);
+  for (const words of things) assert.equal(route(await hearing(), words).needed.tool, "recovery", words);
+  assert.equal(route(await standing(), "the stairs").needed.tool, "recovery", "once there are figures, it asks for more on them");
+});
+
+// Somebody has said one wish, and the page shows what it heard.
+async function hearing() {
+  const { visit } = await openVisit({ words: ["I want to kneel in my garden again"] });
+  visit.matchWords();
+  return visit;
+}
+
 test("a language we know no words of goes to the goal finder too", async () => {
   const { visit } = await openVisit();
   assert.deepEqual(route(visit, "Θέλω να μπορώ να κατεβαίνω πάλι τις σκάλες χωρίς φόβο.").tools, ["goal_finder"]);
