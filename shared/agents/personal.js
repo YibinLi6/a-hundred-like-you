@@ -14,7 +14,7 @@ const OLDEST_CHILD = 30; // a number from here on may be somebody's age
 const UNIT = /^(?:degrees?|days?|hours?|minutes?|mins?|seconds?|weeks?|metres?|meters?|yards|miles?|steps|kilos?|kg|km|cm|mm|mg)$/i; // but "90 degrees" is none
 
 // Capitals that stand in the middle of a sentence and name nobody.
-const NO_NAMES = new Set(`i nhs nice gp gps a&e dvla tkr thr uk gb eu us usa ai ok okay tv er uti dvt mri ct nsaid nsaids bmi hrt pt ot tens cpm rice covid
+const NO_NAMES = new Set(`i nhs nice gp gps a&e dvla tkr thr tka tha pkr ukr uka btkr ltkr rtkr btka ltka rtka lthr rthr bthr ltha rtha btha ptg pth ptr atj atq uk gb eu us usa ai ok okay tv er uti dvt mri ct nsaid nsaids bmi hrt pt ot tens cpm rice covid
   england scotland wales britain english welsh scottish british inglaterra angleterre inghilterra anglia anglii ingiltere christmas easter ramadan zimmer velcro xray x-ray
   monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december`.split(/\s+/));
 const OWN_I = /^i['’]/i; // "I'm"
