@@ -11,10 +11,13 @@ export const LONG_QUOTE = 80;
 // How people say what they want or miss. Small models also report the rest of a long message as
 // something nobody was asked about: "My husband passed two years ago". In English we can tell.
 const HOPE = /\b(?:want|wanna|wish|hop(?:e|ing)|dream|miss|long(?:ing)? to|(?:would|id) (?:like|love)|loves?|enjoys?|hobby|passion|my (?:whole )?life|able to|again|cant|cannot|couldnt|unable|struggl\w*|back to|g[ai]ven? up|stops me|stopped me|no longer|any ?more)\b/;
-function isTheirStory(finder, quote, text) {
+// "My knee is like a balloon after ten minutes in Biedronka" tells of no hope, and is no story either.
+const JOINT = /\b(?:knees?|hips?|legs?)\b/;
+function isTheirStory(finder, quote, text, { orTrouble = false } = {}) {
   const sentences = sentencesOf(text);
   if (finder.language !== "en" || sentences.length < 2) return false;
-  return !HOPE.test(fold(sentences.find((sentence) => sentence.includes(quote)) ?? quote).text);
+  const said = fold(sentences.find((sentence) => sentence.includes(quote)) ?? quote).text;
+  return !HOPE.test(said) && !(orTrouble && JOINT.test(said));
 }
 
 // A card holds one thought, so of several clauses it gets the one that says it: the fullest one
@@ -71,7 +74,12 @@ export function readFinding(finder, { quote, field, asked, joint, text }) {
     return { findings: ids.filter((id) => naming(id) || !isNoGoal).map((question) => ({ quote: naming(question) ? withoutOpening(naming(question)).text : typed, question })) };
   }
   if (isNoGoal) return { findings };
-  if (finder.isAboutThePerson(typed) || isTheirStory(finder, typed, text)) return { findings };
+  if (finder.isAboutThePerson(typed)) return { findings };
+  // The AI knows more words than we do: "hop on a tuk-tuk". So for what somebody wants to do again we take its
+  // word, and they say themselves whether that is right. A worry has to be in words that we know.
+  const able = asked ? ids.filter((id) => finder.byId.get(id).kind === "goal") : [];
+  if (isTheirStory(finder, typed, text, { orTrouble: able.length > 0 })) return { findings };
+  if (able.length) return { findings: able.map((question) => ({ quote: shorten(typed, () => true), question })) };
   if (ids.length || !asked) return { findings: [{ quote: typed, closest: ids }] };
   return { findings, why: "That question is not on the list." };
 }

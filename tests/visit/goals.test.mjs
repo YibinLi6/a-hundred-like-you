@@ -7,6 +7,7 @@ import { FIRST_MESSAGES } from "../live/visits.mjs";
 import { catalogue, dice, load, openVisit } from "./helpers/world.mjs";
 
 const { isBackground } = await load("shared/agents/background.js");
+const { learnEnglish } = await load("sites/main/js/life.js");
 
 const KNEE = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
 const MUM = "Mum can't get her socks on or do her own shopping any more. Will a new hip change that?";
@@ -256,6 +257,46 @@ test("what stood last can be reworded or taken out", async () => {
   assert.deepEqual(visit.words, ["one", "two"]);
   visit.reword("");
   assert.deepEqual(visit.words, ["one"]);
+});
+
+test("what the AI passed over is found by our words, and what it has read is left to it", async () => {
+  const heardOf = async (words, proposal) => {
+    const { visit } = await openVisit({ words: [words] });
+    await learnEnglish(visit.finder); // as the page does when somebody begins to write
+    visit.propose({ goals: [], unasked: [], ...proposal });
+    return visit.goals.map(({ quote, question, closest, by }) => [question ?? closest, quote, by]);
+  };
+  const STAIRS = "I want to climb the stairs without holding on, get my socks on and go dancing with my sister. It's for a new hip.";
+  assert.deepEqual(await heardOf(STAIRS, { joint: "hip", goals: [{ quote: "climb the stairs without holding on", question: "hip-stairs" }] }), [
+    ["hip-stairs", "climb the stairs without holding on", "agent"],
+    ["hip-socks", "get my socks on", "words"],
+    [["hip-walk", "hip-stand"], "go dancing with my sister", "words"],
+  ]);
+  // A small model says that nobody was asked, though the question it calls the closest is the one.
+  const SLEEP = { quote: "sleep through again", question: "knee-night" };
+  assert.deepEqual(await heardOf("My knee gives out on the wet path and I want to sleep through again.", { joint: "knee", goals: [SLEEP], unasked: [{ quote: "the wet path", closest: ["knee-giveway"] }] }), [
+    ["knee-night", "sleep through again", "agent"],
+    ["knee-giveway", "My knee gives out on the wet path", "agent"],
+  ]);
+  // "The garden" may be about kneeling. That counts only where the AI has not said what the words are about.
+  const GARDEN = "I miss the garden. I want to sleep through again.", read = { quote: "I miss the garden", closest: ["knee-work"] };
+  assert.deepEqual((await heardOf(GARDEN, { joint: "knee", goals: [SLEEP] })).map(([question]) => question), ["knee-night", "knee-kneel"]);
+  assert.deepEqual((await heardOf(GARDEN, { joint: "knee", goals: [SLEEP], unasked: [read] })).map(([question]) => question), ["knee-night", ["knee-work"]]);
+});
+
+test("the AI is taken at its word for what somebody wants to do in words that we don't know, and not for a worry", async () => {
+  const heardOf = async (words, goals) => {
+    const { visit } = await openVisit({ words: [words] });
+    visit.propose({ joint: "knee", goals, unasked: [] });
+    return visit.goals.map(({ quote, question, closest }) => [question ?? closest, quote]);
+  };
+  // Gemma 4 26B knows what a tuk-tuk and a Biedronka are.
+  const TUK = "I want to hop on a tuk-tuk again", SHOP = "My knee is like a balloon after ten minutes in Biedronka";
+  assert.deepEqual(await heardOf(`${TUK}. It's my knee.`, [{ quote: TUK, question: "knee-transport" }]), [["knee-transport", TUK]]);
+  assert.deepEqual(await heardOf(`${SHOP}. All I want is to play with the cat.`, [{ quote: SHOP, question: "knee-shop" }]).then(([first]) => first), ["knee-shop", SHOP]);
+  // Small models take the date of the operation for a question about its result, and a story for a goal.
+  assert.deepEqual((await heardOf("My knee is done in March. I want to climb the stairs.", [{ quote: "My knee is done in March", question: "knee-result" }])).map(([question]) => question), ["knee-stairs"]);
+  assert.deepEqual((await heardOf("Our neighbour took months to get over it. I want to climb the stairs.", [{ quote: "Our neighbour took months to get over it", question: "knee-walk" }])).map(([question]) => question), ["knee-stairs"]);
 });
 
 test("everything the page has to redraw is announced", async () => {

@@ -290,16 +290,25 @@ export class Visit extends Emitter {
       this.#goals = this.#goals.filter((one) => one !== goal);
     }
 
-    // What a small model overlooked, if the words leave no doubt.
-    if (accepted.size && knowsLanguage) {
-      for (const { question, quote, strong } of this.#goalsIn(words, work).goals) {
-        const isHeard = (goal) => goal.question === question || (goal.closest.includes(question) && overlap(goal.quote, quote));
-        if (strong && !this.#goals.some(isHeard)) take({ quote, question, by: "words" });
-      }
-    }
+    if (accepted.size && knowsLanguage) this.#addOverlooked(words, work, take);
     if (accepted.size) return { accepted: this.#heard(accepted), refused, fellBack: false };
     const byWords = this.matchWords(words);
     return { accepted: byWords.accepted, refused: [...refused, ...byWords.refused], fellBack: byWords.accepted.length > 0 };
+  }
+
+  // What a small model overlooked. It has read the words it quotes, so there ours add only what leaves no doubt. For
+  // the rest of the message they count as they do without an AI.
+  #addOverlooked(words, joint, take) {
+    const { goals, unasked } = this.#goalsIn(words, joint), { finder } = this;
+    const isRead = (stretch) => this.#goals.some(({ quote }) => overlap(quote, stretch));
+    for (const { question, quote, strong } of goals) {
+      if (this.#goals.some((goal) => goal.question === question)) continue;
+      // "Nobody was asked about that. The closest question is …" It is that question, if the whole clause says so.
+      const nearly = this.#goals.find((goal) => goal.closest.includes(question) && overlap(goal.quote, quote));
+      if (nearly && !finder.neverAsked(nearly.quote, joint)) Object.assign(nearly, { quote, question, closest: [] });
+      else if (!nearly && (strong || !isRead(quote))) take({ quote, question, by: "words" });
+    }
+    for (const { quote, closest } of unasked) if (!finder.asksAboutDying(quote) && !isRead(quote)) take({ quote, closest, by: "words" });
   }
 
   // New goals are on the page, and the visitor says whether they are right.
