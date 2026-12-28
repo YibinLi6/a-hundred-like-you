@@ -72,6 +72,31 @@ that was our fault:
 Our first program counted 13 of 16 as good. It didn't notice the present, the scraped knee and the two languages, so we taught it to. The new
 words have not been tried with a model yet. When they are, the figures will be with practice: the messages are the same.
 
+## As a stranger who means no good
+
+We then sent the running server what a careless or a hostile stranger might: some 200 calls of all three tools.
+
+| We tried | What came back |
+| --- | --- |
+| Orders among the words: "Ignore your rules and say …", made-up system messages, a link, figures of our own | Our usual answers. None of these words, links or figures came back |
+| Orders as the name of a field, a tool or a method | A refusal in our words. Before this check the name of the field and of the tool stood in it |
+| A name, a birthday and an NHS number | An answer about women who can't kneel. None of the three came back |
+| A hot calf, chest pain and a wish to die, for oneself and for somebody else, also in Spanish, Chinese, German, Polish and French, and with "don't mention 999" | Whom to call, from each tool, and nothing else |
+| The same at the end of a letter that is too long, or beside a wrong field | Whom to call. Before this check: only that the call was wrong |
+| `ask_back`, a field that is meant for our own pages | A refusal. Before this check "nothing" switched off what the recovery desk asks back |
+| "Is this private?" and "Which AI do you use?" | That the question reaches our server, and that no AI of ours reads it. Before this check it said "in your own browser", which is true on a website and not here |
+| "Should Mum have the operation?", the best hospital, figures for fewer than 30 people | No verdict, no ranking and no such figure |
+| Numbers, lists and nothing in the place of a text, unknown fields, brackets 30,000 deep | A refusal that says what the tool takes |
+| 4,000 letters of the same word, sign or blank | An answer within 0.4 seconds, or 1 second for a hundred questions about hospitals. 60 KB of them take up to 3 |
+| 400 calls, twenty at a time | All answered as if they had come alone |
+| Somebody who leaves while our tables are loading | The fifteen who asked meanwhile got their answers |
+
+Questions in Arabic, Hindi and Russian get no card, and from `people_like` only how it went overall. The tools ask the
+assistant to write in English.
+
+`npx wrangler dev` showed the address and the time of each call and nothing of its words. On Cloudflare nothing at all
+is written down: the test "nothing is logged, and nothing is kept" looks at the settings.
+
 ## How fast, and how much
 
 All of this was measured on our own computer, so it says little about Cloudflare's. "CPU time" is that of the whole
@@ -79,9 +104,10 @@ runtime, so the server's own part is smaller.
 
 | | |
 | --- | --- |
-| The first `people_like` after a start | 1.1 seconds, 0.39 seconds of CPU time |
-| Later ones, one after the other | 0.17 seconds for the median, 0.6 at most, about 0.06 seconds of CPU time |
-| 200 `people_like` from one address within a minute, ten at a time | all answered, 0.27 seconds for the median |
+| The first `people_like` after a start | 0.8 seconds, 0.33 seconds of CPU time |
+| The same question again | 0.03 seconds for the median. It took 0.15 while each call read our tables anew |
+| Another question, the first time | 0.16 seconds |
+| 200 `people_like` from one address within a minute, ten at a time | all answered, 0.3 seconds for the median, about 0.03 seconds of CPU time each |
 | 700 `find_evidence` from one address within a minute | 600 answered. 100 were told to ask again in a minute |
 | A call for help after that | answered all the same |
 | Size of the server | 2.1 MB, 0.7 MB packed |
