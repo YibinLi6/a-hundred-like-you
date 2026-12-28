@@ -91,6 +91,20 @@ export function ears(world) {
     }
   });
 
+  test("how much is left of the free AI for today comes late, and pushes nothing that has the focus out of sight", async (t) => {
+    const { open, step } = gate();
+    const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS), place: SCENES["an answer"].place, before: (page) => page.route("**/v1/allowance", async (route) => { await step(); await route.continue(); }) });
+    await answered(page);
+    await page.locator("#ai").press("Enter");
+    const button = page.getByRole("button", { name: "Sign in with OpenRouter" });
+    await button.focus();
+    const before = (await button.boundingBox()).y;
+    open();
+    await page.locator("dialog.setup", { hasText: "Of today's share" }).waitFor();
+    const { y, height } = await button.boundingBox();
+    assert.ok(before > 0 && y >= 0 && y + height <= 844, `it was at ${before}, and goes from ${y} to ${y + height}`);
+  });
+
   test("a name says enough for somebody who hears nothing else: of how many, what a tap changes, and how to close it", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS), place: SCENES["an answer"].place });
     await answered(page);
