@@ -7,8 +7,8 @@
 //
 //   woman, man, disabled, anxious        what is counted for some questions
 //   ill                                  each line of it is one illness, and they are counted
-//   denied, ofOthers, remembered         beside one of these an illness or a disability is not their own: it may be denied
-//                                        with the one before it, it runs in the family, or it is said of people they work
+//   denied, ofOthers, remembered         beside one of these an illness or a disability is not their own: it is denied
+//                                        together with the one before it, runs in the family, or is said of people they work
 //                                        for. Whoever only "had" what nobody gets rid of is not who gets the new joint,
 //                                        unless a phrase of getsJoint says so. Only in the languages of the page. In English
 //                                        facts.js knows it
@@ -89,11 +89,15 @@ const inEnglish = (text, question, words) => ({ ...factsIn(text, question, words
 function factsOf(text, lines, { question, words, code }) {
   const sentences = sentencesIn(text);
   const readings = sentences.map((sentence) => new Reading([sentence], lines));
-  const besides = ["denied", "ofOthers", readings.some((one) => one.mentions("getsJoint")) ? "" : "remembered"];
+  const besides = ["ofOthers", readings.some((one) => one.mentions("getsJoint")) ? "" : "remembered"];
   const says = (line) => readings.some((reading) => reading.says(line));
   const isDenied = (line) => readings.some((reading) => reading.mentions(line) && !reading.says(line));
   const yesOrNo = (line) =>
-    readings.some((reading) => reading.says(line, { besides })) ? "yes" : isDenied(line) ? "no" : null;
+    readings.some((reading) => reading.says(line, { besides, ahead: ["denied"] }))
+      ? "yes"
+      : isDenied(line)
+        ? "no"
+        : null;
   const found = {
     now: sentences.some((sentence) =>
       sentence
@@ -122,7 +126,9 @@ function conditionsIn(sentences, lines, besides) {
   const illnesses = lines.ill
     .split(/\s*\n\s*/)
     .filter((one) =>
-      sentences.some((sentence) => new Reading([sentence], { ...lines, one }).says("one", { besides })),
+      sentences.some((sentence) =>
+        new Reading([sentence], { ...lines, one }).says("one", { besides, ahead: ["denied"] }),
+      ),
     ).length;
   return illnesses > 1 ? "2+" : illnesses ? "1" : null;
 }

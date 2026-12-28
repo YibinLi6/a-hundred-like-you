@@ -25,7 +25,7 @@ export default {
   people: `personas/gente/pacientes/niños/niñas/adultos/adultas/mayores/ancianos/ancianas/alumnos/alumnas/residentes/usuarios/discapacitados/minusválidos/diabéticos/enfermos | hombres/mujeres con | otras/muchas/estas/esas personas | muchos/otros pacientes/niños/adultos`,
   kin: "madre/padre/padres/abuelos/hermanos/hermanas/mamá/papá/abuela/abuelo/tía/tío/hermana/hermano/suegra/suegro/marido/esposo/esposa/hijo/hija/prima/primo/amiga/amigo/vecina/vecino",
   lasting: "diabet*/corazón/cardíac*/hipertens*/asma/asmátic*/epoc/parkinson | tensión/presión alta | del corazón",
-  turn: "pero/aunque/mientras | y/e yo/tengo/tiene/padezco/padece/sufro/sufre/soy/estoy/necesito/necesita",
+  turn: "pero/aunque/mientras/porque | y/e mi/mis/en/trabajo/trabaja/cuido/cuida/atiendo/atiende/ayudo/ayuda/enseño/enseña/yo/tengo/tiene/padezco/padece/sufro/sufre/soy/estoy/necesito/necesita",
   goesOn: "@ill",
   aged: `más/menos/mayores/menores/mayor/menor de @n | @n años | @n o más/menos | por encima/debajo de @n | personas/gente/pacientes/mujeres/hombres mayor/mayores/anciana/anciano/ancianas/ancianos/joven/jóvenes/viejas/viejos
     ancian*/jubilad*/octogenari*/pensionistas | tercera edad | mi/su/nuestra/esa/misma edad | por edad/edades`,
