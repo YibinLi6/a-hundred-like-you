@@ -148,7 +148,7 @@ test("when the desk can't be reached with the answer, the visitor can tap again"
     assert.match((await agents.send("Yes")).text, /^The recovery desk did not answer, so I don't know what it would say/);
     const { state, isSilent } = agents.askedBack.entry.asks;
     assert.deepEqual([state, isSilent, cards()], ["asked", true, had]);
-    assert.ok(agents.log.at(-1).failed);
+    assert.ok(agents.log.findLast(({ kind }) => kind === "partner").failed);
   });
   await agents.askedBack.answer("yes");
   assert.deepEqual([agents.askedBack.entry.asks.state, cards()], ["yes", [...had, "H08"]]);

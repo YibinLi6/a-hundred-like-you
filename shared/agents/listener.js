@@ -1,8 +1,8 @@
 // An agent with one job: it reads what somebody typed, in whatever language, and hears whether anybody needs help now.
 //
 // Code looks first, for the signs that it has phrases for (urgent.js). That takes no time and no AI. But it has them in ten
-// languages only, and people say it in many ways. So a message in which it found nothing goes to this agent, too, at the
-// moment when the guide begins to read it. What the agent is told stands in sites/main/agents/hundred.hocon.
+// languages only, and people say it in many ways. So a message in which it found nothing goes to this agent, too, right
+// after the guide has begun to read it. What the agent is told stands in sites/main/agents/hundred.hocon.
 //
 // Its answer is one word, which only this page gets to see. What the visitor reads then is a sentence of ours:
 //   TALK   somebody writes that they want to die: who is there to talk to. The guide's answer is not shown
@@ -13,7 +13,11 @@
 
 /** Its name in the network. */
 export const LISTENER = "listener";
-/** So long an answer that is ready waits for it, in milliseconds. */
+/** So long after the guide's own question it asks, in milliseconds. Then the two leave in this order on any line. */
+export const AFTER_THE_GUIDE = 100;
+/** And so long it waits for that at most. */
+const GUIDE_FIRST = 3_000;
+/** So long an answer that is ready waits for it. */
 const PATIENCE = 1_000;
 /** And so long it waits itself for the words in the visitor's language. After that the notice is in English. */
 const PATIENCE_WITH_WORDS = 1_500;
@@ -36,6 +40,7 @@ export class Listening {
   /** Whether an answer that is ready still has to wait for it. */
   isOpen = true;
   #over = new AbortController();
+  #begin;
   #answered;
   #waited = null;
 
@@ -44,16 +49,32 @@ export class Listening {
    * tell(word, signal) is called with its word as soon as it is there, but not after end()
    */
   constructor(ask, tell) {
-    const { signal } = this.#over;
-    this.#answered = ask(signal).catch(() => null).then(async (answer) => {
+    const { signal } = this.#over, begun = new Promise((go) => { this.#begin = go; });
+    this.#answered = Promise.race([begun, soon(GUIDE_FIRST)]).then(() => (signal.aborted ? null : ask(signal))).catch(() => null).then(async (answer) => {
       if (signal.aborted) return;
       this.word = wordIn(answer);
       if (this.word) await tell(this.word, signal);
     }).catch(console.error).finally(() => { this.isOpen = false; });
   }
 
-  /** Ends when it has answered, or a second after the first one who waited. */
-  wait() {
+  /**
+   * The guide has asked its AI just now, and after so many milliseconds the listener asks, too. The first call counts.
+   *
+   * The guide always goes first. The organisers' check lets only the first request of a page through to a real AI and
+   * answers all others itself. As soon as the guide has said its words, that visit is over. When it was the listener's
+   * answer that had not come by then, the check took our AI for one that doesn't answer.
+   */
+  begin(after = 0) {
+    setTimeout(this.#begin, after);
+  }
+
+  /**
+   * Ends when it has answered, or a second after the first one who waited. Whoever waits has an answer or a question for
+   * the visitor, so it asks at once if it has not yet. With `goesOn` there is only something to show meanwhile, and the
+   * guide asks its AI after that.
+   */
+  wait({ goesOn = false } = {}) {
+    if (!goesOn) this.begin();
     this.#waited ??= Promise.race([this.#answered, soon(PATIENCE)]).finally(() => { this.isOpen = false; });
     return this.#waited;
   }

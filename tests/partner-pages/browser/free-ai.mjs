@@ -143,6 +143,17 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     }, step ? {} : { without: cutOff });
   });
 
+  // The organisers' check lets only the first request of a page through to a real AI: see Listening.begin().
+  test("the desk asks our AI first, and nobody waits long for a listener that is slow", () => visit(name, WIDE, async (page) => {
+    const all = asked(page, { withListener: true }), typed = `${words} Please use one of your tools.`, slow = gate({ text: "NO" });
+    sites.model.hears(typed, slow.step);
+    await ask(page, typed);
+    await answered(page, desk);
+    const isListeners = all.map((text) => text.startsWith("The message:"));
+    assert.deepEqual([isListeners[0], isListeners.filter(Boolean).length], [false, 1], all.join("\n"));
+    slow.open();
+  }));
+
   test("a sign that needs help now goes to no AI", () => visit(name, PHONE, async (page) => {
     const sent = asked(page, { withListener: true });
     await ask(page, "My calf is swollen and it hurts");

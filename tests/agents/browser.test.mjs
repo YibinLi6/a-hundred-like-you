@@ -410,7 +410,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     const late = await watched(page, dutch);
     assert.ok(late.read.every(({ text }) => text.startsWith(ours)) && late.read.at(-1).final, JSON.stringify(late.read));
     assert.ok(late.read[0].ms < 2_000 && late.read.at(-1).ms > 5_500 && late.read.at(-1).ms < 9_000, JSON.stringify(late.read));
-    const entry = await page.evaluate(() => window.dev.agents.log.at(-1).failed);
+    const entry = await page.evaluate(() => window.dev.agents.log.findLast(({ job }) => job === "translation").failed);
     assert.equal(entry, "It took too long, so nobody waited for it.");
   });
 

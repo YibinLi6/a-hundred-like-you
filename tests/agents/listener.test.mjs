@@ -114,8 +114,27 @@ test("it gets each message that somebody types, in a request of its own, and no 
   assert.deepEqual([request.tools, request.temperature, request.most], [[], 0, 12]);
   const [{ kind, reply, what }] = asked();
   assert.deepEqual([kind, reply.text, what.length, agents.heard], ["model", "NO", 2, "NO"]);
-  assert.equal(agents.log[0].agent, "listener", "it does not come after the guide");
   assert.ok(model.askedAbout(words).every(({ tools }) => !tools.includes("listener")));
+});
+
+// The organisers' check lets only the first request of a page through to a real AI, and ends its visit when the guide has
+// said its words. While the listener was the first one, a slow answer of it looked like an AI that doesn't answer.
+test("the guide asks first, and the listener right after it", async () => {
+  const words = "What colour is the joint that comes first?", { said, agents } = await open(), guide = gate();
+  answers(words, "It is grey.", guide.step());
+  const turn = said(words);
+  await until(() => agents.log.length > 0);
+  assert.deepEqual(agents.log.map(({ agent }) => agent), ["guide"]);
+  await until(() => agents.heard === "NO"); // it has heard them while the guide still thinks
+  guide.open();
+  assert.equal((await turn).text, "It is grey.");
+});
+
+test("when code answers by itself, the listener hears the words all the same, and nobody waits long for it", async () => {
+  const words = "Are you a real person?", { said, agents, asked } = await open(), started = performance.now();
+  const { ok } = await said(words), ms = performance.now() - started;
+  assert.deepEqual([ok, agents.heard, asked().length, model.askedAbout(words)], [true, "NO", 1, []]);
+  assert.ok(ms < 1000, `it took ${ms} ms`);
 });
 
 test("an AI of the visitor's own has the room there that it always has", async () => {
@@ -176,7 +195,7 @@ test("after TALK the answer to that message is not shown at all, and no AI gets 
   assert.deepEqual([turn.ok, turn.stopped, turn.text, agents.heard], [false, true, "", "TALK"]);
   assert.deepEqual(all, ["heard TALK", `page ${ENGLISH.alone}`]);
   assert.deepEqual([notices[0].numbers[0].call, visit.words], ["116 123", []]);
-  assert.deepEqual(agents.log.map(({ agent, failed }) => [agent, failed]), [["listener", undefined], ["guide", "It was stopped before it had answered."]]);
+  assert.deepEqual(agents.log.map(({ agent, failed }) => [agent, failed]), [["guide", "It was stopped before it had answered."], ["listener", undefined]]);
   guide.open();
   const next = "What colour is the joint, then?";
   answers(next, "It is grey.");

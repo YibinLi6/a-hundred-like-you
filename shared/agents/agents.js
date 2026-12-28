@@ -24,7 +24,7 @@ import { Emitter } from "./emitter.js";
 import { plainFailure, PlainFailure } from "./errors.js";
 import { callsForHelp } from "./help.js";
 import { isEnglish, languageOf } from "./language.js";
-import { asMessage, forOneWord, linesIn, Listening, LISTENER, noticeFor } from "./listener.js";
+import { AFTER_THE_GUIDE, asMessage, forOneWord, linesIn, Listening, LISTENER, noticeFor } from "./listener.js";
 import { notHarmless } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
 import { fitArguments, repairReply } from "./repair.js";
@@ -295,7 +295,7 @@ export class Agents extends Emitter {
       partnerReply: (reply) => this.#partnerReply(reply),
       slots: this.#options.slots,
       linkFor: (slot, ask) => this.#linkFor(slot, ask),
-      confirm: async (items) => (await this.askVisitor({ kind: "action", site: null, request: items.map((item) => item.description).join(" "), signal: this.#turn?.abort.signal })) !== "decline",
+      confirm: async (items) => (await this.#askThem({ kind: "action", site: null, request: items.map((item) => item.description).join(" ") })) !== "decline",
     };
   }
 
@@ -439,7 +439,7 @@ export class Agents extends Emitter {
     return this.transcript.slice(from).some(({ parts = [] }) => parts.some((part) => part.text === text));
   }
 
-  // An agent with one job reads the same words while the guide begins, in whatever language, and hears whether anybody
+  // An agent with one job reads the same words while the guide thinks, in whatever language, and hears whether anybody
   // needs help now: see listener.js. What the page says to that comes at once, however long the guide still needs, and
   // also when its answer was there first. "heard" is the event, with what noticeFor() has made. When somebody writes that
   // they want to die, the guide's answer does not come any more, and one that was there first goes.
@@ -466,7 +466,7 @@ export class Agents extends Emitter {
     let held = null;
     turn.onCaption = (...caption) => {
       if (!listening.isOpen) return onCaption(...caption);
-      if (!held) listening.wait().then(() => { if (!isStopped(turn)) onCaption(...held); });
+      if (!held) listening.wait({ goesOn: true }).then(() => { if (!isStopped(turn)) onCaption(...held); });
       held = caption;
     };
   }
@@ -1031,10 +1031,11 @@ export class Agents extends Emitter {
   /**
    * Who pays for the AI that is on, which one it is, and what this visit has taken from it so far, in the
    * language with this code. With `left` it also says how much of the day's share everybody has left, and
-   * asks our relay for that.
+   * asks our relay for that. When it is the answer to a message it waits for the listener, whose reply counts, too.
+   * `now` is for the settings, which show it at any time.
    */
-  async aboutTheAi(code = this.language?.code, { left = false } = {}) {
-    await this.#listening?.wait(); // its answer counts, too
+  async aboutTheAi(code = this.language?.code, { left = false, now = false } = {}) {
+    if (!now) await this.#listening?.wait();
     const own = this.keys.current, isOurs = !own && (this.mode === "free" || this.isUsedUp);
     const ai = own ? { model: own.model, by: own } : isOurs && { model: this.#engine?.top.network.config.llm_config?.model_name, by: null };
     const [{ sayWhichAi }, share] = await Promise.all([import("./which-ai.js"), isOurs && this.isUsedUp ? 0 : isOurs && left ? this.#left() : null]);
@@ -1058,11 +1059,13 @@ export class Agents extends Emitter {
 
   // --- Other sites ----------------------------------------------------------------------------
 
+  // Whatever goes out stands in the log. The first of it is the sign for the listener to ask, too.
   #write(entry) {
     const full = { id: this.#nextEntry, at: new Date().toISOString(), ...entry };
     this.#nextEntry += 1;
     this.log.push(full);
     this.emit("sent", full);
+    this.#turn?.listening?.begin(entry.kind === "model" ? AFTER_THE_GUIDE : 0);
     return full;
   }
 
@@ -1078,6 +1081,13 @@ export class Agents extends Emitter {
   // Who sits at a host. `hint` is the address of a network there, or its name as a tool.
   #siteAt(host, hint) {
     return { host, ...this.#options.siteOf(host, hint) };
+  }
+
+  // A question for the visitor, but not before the listener has had its moment, either. Whom to call comes first.
+  async #askThem(question) {
+    const turn = this.#turn;
+    await turn?.listening?.wait();
+    return isStopped(turn) ? "decline" : this.askVisitor({ ...question, signal: turn?.abort.signal });
   }
 
   /**
@@ -1096,7 +1106,7 @@ export class Agents extends Emitter {
     turn.asked = true;
     this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered: isAgreed });
     const why = turn.told.at(-1)?.why;
-    const decision = isAgreed ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, ...(why && { why }), signal: turn.abort.signal });
+    const decision = isAgreed ? "allow" : await this.#askThem({ kind: "partner", site, request: requestText, ...(why && { why }) });
     if (decision !== "allow") {
       const another = decision === "another" && turn.slot !== null;
       turn.declined = !another;
@@ -1123,7 +1133,7 @@ export class Agents extends Emitter {
     if (this.#turn) this.#turn.slot = slot;
     const known = await linkFor(slot, { asked: false });
     if (known) return known;
-    const decision = await ask(() => this.askVisitor({ kind: "hospital", site: null, request: linkHint(slot), signal: this.#turn?.abort.signal }));
+    const decision = await ask(() => this.#askThem({ kind: "hospital", site: null, request: linkHint(slot) }));
     const picked = decision === "allow" ? await linkFor(slot, { asked: true }) : null;
     if (picked) return picked;
     if (this.#turn) this.#turn.asked = true;

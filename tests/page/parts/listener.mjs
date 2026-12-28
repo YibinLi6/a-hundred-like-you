@@ -122,15 +122,31 @@ export function listenerPart(world) {
     }
   });
 
+  // The organisers' check lets only the first request of a page through to a real AI: see Listening.begin().
+  test("the guide's own agents ask our AI first, and nobody waits long for a listener that is slow", async (t) => {
+    const words = "I want to kneel in my garden again. Please use one of your tools. It is my knee.", slow = gate({ text: "NO" }), asked = [];
+    world.sites.model.hears(words, slow.step);
+    const page = await openPage(t, world.sites);
+    page.on("request", (request) => { if (request.method() === "POST") asked.push(/^You are the ([a-z ]+) of/.exec(request.postDataJSON().messages[0].content)[1]); });
+    await send(page, words);
+    await scene(page, "heard");
+    assert.match(await caption(page), /kneel in my garden again/);
+    assert.deepEqual([asked[0] === "listener", asked.filter((who) => who === "listener").length], [false, 1], asked.join());
+    slow.open();
+  });
+
   test("the notice opens while the guide is at work, is all that is said then, and one tap leads to the answer behind it", async (t) => {
-    const { model } = world.sites, words = "Dad looks at us and says nothing. I want to kneel in my garden again, it is my knee.", { open, step } = gate();
-    model.hears(words, "NOW");
+    const { model } = world.sites, words = "Dad looks at us and says nothing. I want to kneel in my garden again, it is my knee.", { open, step } = gate(), word = gate({ text: "NOW" });
+    model.hears(words, word.step);
     model.when(words, step);
     const page = await openPage(t, world.sites, { width: 390, height: 844, before: listen });
     await page.locator("#say").fill(words);
     await page.waitForLoadState("networkidle"); // or it would say first that the guide is still loading
-    await page.evaluate(() => void globalThis.said.splice(0));
     await page.keyboard.press("Enter");
+    await scene(page, "listening");
+    await page.waitForTimeout(500); // so that a screen reader has read what the guide is doing
+    await page.evaluate(() => void globalThis.said.splice(0));
+    word.open();
     await risen(page);
     assert.equal(await page.locator("#guide").evaluate((guide) => guide.classList.contains("busy")), true, "the guide has answered already");
     await hears(page, "heading: Does somebody need help now?");
