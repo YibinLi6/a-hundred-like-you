@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { asMessage } from "../../../shared/agents/listener.js";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { listen } from "../helpers/ears.mjs";
 import { goTo } from "../helpers/looks.mjs";
@@ -149,13 +150,13 @@ export function figurePart(world) {
   });
 
   test("nothing new goes out for all this: the same requests as when the answer was in front", async (t) => {
-    const asked = [];
+    const asked = [], words = "And for men?";
     const openIt = async (front) => {
       const page = await openAt(t, world.sites, front);
       await page.waitForLoadState("networkidle");
       const mine = [];
       page.on("request", (request) => mine.push(`${request.method()} ${new URL(request.url()).pathname} ${request.postData() ?? ""}`));
-      await ask(page, "And for men?");
+      await ask(page, words);
       await onStage(page, FOR_MEN);
       await page.waitForTimeout(500);
       asked.push(mine.sort());
@@ -163,7 +164,9 @@ export function figurePart(world) {
     await openIt([KNEEL, "answer"]);
     await openIt(IN_FRONT["the cards of other websites"]);
     assert.deepEqual(asked[1], asked[0]);
-    assert.ok(asked.flat().every((line) => line.startsWith("GET ")), asked.flat().join("\n"));
+    // Whatever somebody types, the listener hears it: these words and nothing else.
+    const sent = asked[0].filter((line) => !line.startsWith("GET ")).map((line) => JSON.parse(line.slice(line.indexOf("{"))).messages);
+    assert.deepEqual(sent.map((messages) => messages.filter(({ role }) => role !== "system").map(({ content }) => content)), [[asMessage(words)]]);
   });
 
   const TYPED = { en: ["And for men?", "You: “And for men?”"], es: ["¿Y los hombres?", "Usted: «¿Y los hombres?»"], zh: ["男的呢？", "您：“男的呢？”"] };

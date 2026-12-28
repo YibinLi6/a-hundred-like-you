@@ -128,6 +128,7 @@ export function listenerPart(world) {
     model.when(words, step);
     const page = await openPage(t, world.sites, { width: 390, height: 844, before: listen });
     await page.locator("#say").fill(words);
+    await page.waitForLoadState("networkidle"); // or it would say first that the guide is still loading
     await page.evaluate(() => void globalThis.said.splice(0));
     await page.keyboard.press("Enter");
     await risen(page);
@@ -180,8 +181,8 @@ export function listenerPart(world) {
   // that she wants to do again, and asked her whether it was the knee or the hip.
   test("“Go on with this page” sends nothing after the notice about wanting to die: the words are theirs again, and only the same words once more get an answer", async (t) => {
     const { model } = world.sites;
-    for (const when of ["while the guide reads", "when a goal was heard already", "after the answer"]) await t.test(when, async (t) => {
-      const words = `I give my bird away on Friday, ${when}. I want to kneel in my garden once more, it is my knee.`, word = gate({ text: "TALK" }), first = gate(), last = gate();
+    for (const [when, animal] of [["while the guide reads", "canary"], ["when a goal was heard already", "parrot"], ["after the answer", "goldfish"]]) await t.test(when, async (t) => {
+      const words = `I give my ${animal} away on Friday. I want to kneel in my garden once more, it is my knee.`, word = gate({ text: "TALK" }), first = gate(), last = gate();
       model.hears(words, word.step);
       model.when(words, async ({ last: { role } }) => { await (role === "tool" ? last : first).step(); return null; });
       const page = await openPage(t, world.sites, { width: 390, height: 844, ...phone(390) }), spoken = page.locator("#guide .caption");
