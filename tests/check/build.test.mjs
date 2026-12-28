@@ -39,6 +39,7 @@ test("the build puts the numbers and every research file next to the page", { sk
   for (const { copy, bytes, sha256 } of numbers.sources.files) {
     const packed = await readFile(path.join(out, copy.path));
     assert.equal(packed.length, copy.bytes);
+    assert.equal(packed[9], 10, "on another system it would be another file, and \"npm run compare\" would find it");
     const file = gunzipSync(packed);
     assert.equal(file.length, bytes);
     assert.equal(createHash("sha256").update(file).digest("hex"), sha256, `${copy.path} is NHS England's file to the last byte`);

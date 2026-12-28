@@ -19,7 +19,13 @@ const MODELS = "models";
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const result = (name) => `research/results/${name}.json`;
 const isThere = (file) => access(file).then(() => true, () => false);
-const pack = promisify(gzip);
+/** Packs a file into the same bytes on every computer. Only the tenth byte would differ: it names the system. */
+async function pack(bytes, options) {
+  const WINDOWS = 10,
+    packed = await promisify(gzip)(bytes, options);
+  packed[9] = WINDOWS;
+  return packed;
+}
 /** The folder of our copies, and the name one of them has there. */
 const COPIES = "files";
 const copyOf = (file) => `${COPIES}/${file}.gz`;
