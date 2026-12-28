@@ -13,10 +13,14 @@ const LOWEST = 56;
 const HEAD = 44;
 /** So far a person or a tool may stick out of that place at its sides, in pixels. */
 const ELBOWS = 20;
-/** Whoever does one of these has done something on the page. */
-const DEEDS = ["pointerdown", "keydown", "wheel", "touchmove"];
-/** So long after a deed the crowd may still plan a gesture for it, in milliseconds. */
-const AT_ONCE = 250;
+/** What somebody can press. Whoever does means that, and not the people behind it. */
+const CONTROL = "a, button, input, label, select, summary, textarea, [role=button]";
+/** A mouse tells its place more often than heads need to know it, and somebody who types does so with every letter. In milliseconds. */
+const OFTEN = 90, SELDOM = 700;
+/** People take notice of the page that is pushed on once in so many milliseconds. */
+const RARELY = 6000;
+/** From so far away, in pixels, those who stand below a box turn to it when somebody writes there. */
+const HEARING = 420;
 /** How long the last picture takes to fade when other people stand in the same places, in milliseconds. */
 const FADE = 450;
 /** The crowd lets one begin after the other. When a number changes, no more than this many wait for each other. */
@@ -43,22 +47,42 @@ export class Stage {
   constructor(element, { bar }) {
     this.#element = element;
     this.#bar = bar;
-    // Movement beside a text is hard on some readers. So everybody stands still once they have come in or
-    // have shown what they had to show. After that, one of them makes one small gesture each time somebody
-    // has done something on the page. The crowd reads idleFor before every gesture.
-    let deed = -Infinity;
-    this.crowd = new Crowd(element, { idleFor: { valueOf: () => (performance.now() - deed < AT_ONCE ? Infinity : 0) } });
-    for (const kind of DEEDS) {
-      addEventListener(kind, () => {
-        deed = performance.now();
-        this.crowd.resume();
-      }, { capture: true, passive: true });
-    }
+    this.crowd = new Crowd(element);
+    this.#listen();
     this.#watch = new ResizeObserver(() => this.fit());
     for (const part of [document.body, bar]) this.#watch.observe(part);
     let picture = null;
     addEventListener("beforeprint", () => { picture = this.#picture(); });
     addEventListener("afterprint", () => picture?.remove());
+  }
+
+  /**
+   * Movement beside a text is hard on some readers. So everybody stands still once they have come in or have shown
+   * what they had to show. After that they only answer: they look at the mouse, at the box in which somebody writes,
+   * and up to a finger.
+   */
+  #listen() {
+    /** Calls `answer` for such events, but not again within `pause` milliseconds. */
+    const on = (kinds, pause, answer) => {
+      let last = -Infinity;
+      for (const kind of kinds) {
+        addEventListener(kind, (event) => {
+          if (this.#element.hidden || event.timeStamp - last < pause) return;
+          last = event.timeStamp;
+          answer(event);
+        }, { capture: true, passive: true });
+      }
+    };
+    /** Where that is on the crowd's canvas. */
+    const at = (x, y) => { const { left, top } = this.#element.getBoundingClientRect(); return [x - left, y - top]; };
+    on(["pointermove"], OFTEN, ({ pointerType, clientX, clientY }) => { if (pointerType !== "touch") this.crowd.attend(...at(clientX, clientY)); });
+    on(["click"], 0, ({ target, detail, clientX, clientY }) => { if (detail && !target.closest?.(CONTROL)) this.crowd.greet(...at(clientX, clientY)); });
+    on(["input", "focusin"], SELDOM, ({ target }) => {
+      if (!target.matches?.("input, textarea")) return;
+      const { left, width, bottom } = target.getBoundingClientRect();
+      this.crowd.attend(...at(left + width / 2, bottom), { most: 5, reach: HEARING });
+    });
+    on(["wheel", "touchmove"], RARELY, () => this.crowd.stir());
   }
 
   /** On paper people stand between the words as a picture, just as they are now. */

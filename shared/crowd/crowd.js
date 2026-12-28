@@ -1,6 +1,6 @@
 // A hundred drawn people who show with their bodies what happened to a hundred people.
 //
-//   const crowd = new Crowd(element, { seed, reducedMotion, idleFor, slow, onReady });   they walk in and stand about
+//   const crowd = new Crowd(element, { seed, reducedMotion, lively, slow, onReady });   they walk in and stand about
 //   crowd.area({ top: 400 });                       keep this many pixels free of people: they glide aside
 //   crowd.area({ from: 500, to: 940 }, { now: true });      leave a gap for somebody while people arrive, at once
 //   crowd.area({}, { walk: true });                 and close it: they hurry together
@@ -11,18 +11,22 @@
 //   await crowd.show({ counted: 12, partly: 30 });  12 do it, 30 more do it with more trouble, 58 don't
 //   await crowd.among({ like: 42 });                42 step forward, the others step back
 //   await crowd.gather();                           those in front stay, others like them come in
+//   crowd.attend(x, y);                             those near a point turn their heads to it, and away again
+//   crowd.greet(x, y);                              they look up, and one of them waves
+//   crowd.stir();                                   somebody makes a small gesture, and one beside them looks
 //   crowd.point(4); crowd.at(x, y);                 mark one person; find the one at a point, and their group
 //   crowd.toSVG({ width, height, mono });           the same picture for print
 //   crowd.palette                                   { ground, ink, accent, quiet, pale } of the scene
 //
 // Every call may come while the last one is still moving. Its promise resolves when people have
-// settled, or as soon as a newer call has taken over. At rest one of them looks round or digs on now
-// and then. With `idleFor` that ends so many seconds after the last change, for readers who find
-// movement beside a text hard. Whoever has asked their computer for more contrast gets the groups
+// settled, or as soon as a newer call has taken over. While the last ones settle, a few others look round,
+// say hello or dig on, and soon after that everybody is at rest: movement beside a text is hard on some
+// readers, so it ends within five seconds. From then on nobody moves unless a call asks for it. With
+// `lively: false` they leave out these small gestures. Whoever has asked their computer for more contrast gets the groups
 // further apart. Where a device can't keep up with a hundred people on their feet, only those walk whom
 // a number is about, and the others come into sight where they belong. The crowd finds that out by
 // itself, or `slow` says it.
-import { FRAME, HEAD, HIP, KNEE, L, R, joints } from "./body.js";
+import { FRAME, HEAD, HIP, K, KNEE, L, R, joints } from "./body.js";
 import { hundred, random, shuffle } from "./people.js";
 import { Actor, ease, turns } from "./motion.js";
 import { COUNT, arrange, costume } from "./stage.js";
@@ -39,6 +43,10 @@ const SLIDE = 240; // how long the picture slides if people were seen where word
 const TOO_LONG = 30; // so many milliseconds may lie between two frames in which everybody moves
 const AT_A_TIME = 8; // so many new pictures of people are made in one go, so that no frame takes long
 const WINGS = 40; // so far beyond the edge somebody waits who is about to come in, in units of their size
+const ALIVE = 4700; // so long after a call the last small gesture has ended, in milliseconds
+const MOMENTS = [0, 380, 640]; // when each of three small moments begins after the first one
+const SMALL = 2250; // so long one of them takes at most
+const REACH = 135; // so far from their heads people notice something, in units of their size
 const NEAR = 24; // so many pixels above their place heads are still clear of the words there
 
 export class Crowd {
@@ -46,13 +54,13 @@ export class Crowd {
   #everyone; #actors; #leaving = []; #order; #waiting = []; #bold;
   #name = "arrive"; #joint = "knee"; #question; #state = { mode: "arrive", share: 1, front: 0 };
   #free = { top: 0, left: 0, right: 0, bottom: 0, from: 0, to: 0 }; #size = { w: 0, h: 0, d: 1 };
-  #frame = 0; #due = false; #timer = 0; #paused = false; #hidden = false; #change = null; #marked = null; #calm = null; #idleFor;
+  #frame = 0; #due = false; #timer = 0; #paused = false; #hidden = false; #change = null; #marked = null; #lively; #chance;
   #seen = 0; #look; // how far down the screen the element was seen last, and what notes that
   #slow; #pauses = []; #last = 0; #onFoot = 0; #later = 0; // whether this device keeps up, the pauses between its last busy frames, when the last frame was, how many people were drawn anew in it, and the work that waits until nobody moves
   #walk = false; #way = {}; #slide = null; #rows = {}; // whether people close a gap from the next frame on, how they were sent last, the slide of the picture, and how many stand in a row in each mode of this scene
 
-  constructor(element, { seed = 7, reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches, moreContrast = matchMedia("(prefers-contrast: more), (forced-colors: active)").matches, idleFor = Infinity, slow = null, onReady } = {}) {
-    this.#element = element; this.#seed = seed; this.#still = reducedMotion; this.#bold = moreContrast; this.#idleFor = idleFor; this.#slow = slow; this.#ready = onReady;
+  constructor(element, { seed = 7, reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches, moreContrast = matchMedia("(prefers-contrast: more), (forced-colors: active)").matches, lively = true, slow = null, onReady } = {}) {
+    this.#element = element; this.#seed = seed; this.#still = reducedMotion; this.#bold = moreContrast; this.#lively = lively; this.#chance = random(seed + 5); this.#slow = slow; this.#ready = onReady;
     this.#canvas = document.createElement("canvas");
     this.#canvas.setAttribute("aria-hidden", "true");
     Object.assign(this.#canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block" });
@@ -164,6 +172,36 @@ export class Crowd {
     return place === null ? null : { place, group: this.#group(place) };
   }
 
+  /**
+   * Those nearest to a point of the element turn their heads to it, at most `most` of them, and look away again when
+   * nothing more comes. The others who still looked somewhere look away. `reach` is how far away they notice it, in pixels.
+   */
+  attend(x, y, { most = 7, reach } = {}) {
+    if (!this.#answers) return;
+    const now = performance.now(), near = this.#around(x, y, reach).slice(0, most), those = new Set(near.map(({ actor }) => actor));
+    for (const { actor, far } of near) {
+      const { temper } = actor.who;
+      actor.heed(actor.towards(x, y), now + far * 170 + temper * 120, now + 1300 + temper * 1100);
+    }
+    for (const actor of this.#actors) if (actor.gaze && !those.has(actor)) actor.tire(now + 150 + actor.who.temper * 450);
+    if (this.#actors.some((actor) => actor.gaze)) this.#run();
+  }
+
+  /** Those next to a point look up to it, and one of them who has a hand free waves. */
+  greet(x, y) {
+    if (!this.#answers) return;
+    const near = this.#around(x, y, 1.6 * REACH * this.#actors[0].k).slice(0, 6), now = performance.now();
+    this.attend(x, y - 30, { most: 6, reach: 1.6 * REACH * this.#actors[0].k });
+    near.find(({ actor }) => isFree(actor) && !actor.gesture)?.actor.fidget(now + 260, { name: "hello" });
+  }
+
+  /** One small moment: somebody does what they do here, and somebody beside them looks. */
+  stir() {
+    if (!this.#answers || this.#actors.some((actor) => actor.gesture || actor.busy)) return;
+    this.#moment(this.#actors[Math.floor(this.#chance() * this.#doing)], performance.now() + 60);
+    this.#run();
+  }
+
   /** Everybody is where they are going, at once. Call it before printing or a screenshot. */
   finish() {
     this.#measure(); // in a tab behind others the browser has no next frame
@@ -215,6 +253,9 @@ export class Crowd {
    * Others may be at work at the same time, so only the quickest of the last busy frames counts.
    */
   get #isSlow() { return this.#slow ?? (this.#pauses.length > 5 && Math.min(...this.#pauses) > TOO_LONG); }
+
+  /** The same for the page, which can spare such a device some work, too. */
+  get slow() { return this.#isSlow; }
 
   /** So many pixels the page has moved the element up the screen since people were seen there. */
   get #moved() { return this.#seen - this.#element.getBoundingClientRect().top; }
@@ -317,7 +358,6 @@ export class Crowd {
       }
       moves.push({ actor, goal, group: this.#group(i) });
     });
-    this.#calm = null;
     turns(moves, { again, together: walk }).forEach(({ start, early, within }, i) => {
       const { actor, goal } = moves[i];
       if (appears(goal)) actor.appear(goal, after(start));
@@ -325,7 +365,51 @@ export class Crowd {
     });
     if (now || this.#still) this.#leaving = [];
     for (const actor of this.#leaving) if (actor.next?.goal !== null && !actor.fade?.leaves) actor.appear(null, time + actor.who.temper * 200);
+    if (changes && !again && !walk && this.#answers) this.#enliven(Math.max(time, since));
     return changes;
+  }
+
+  // --- Small gestures ---------------------------------------------------------------------------------------
+
+  /** Whether people do more than they have to. Never with reduced motion, out of sight or where a frame takes long. */
+  get #answers() { return this.#lively && !this.#still && !this.#hidden && !this.#paused && !this.#isSlow && this.#actors.every((actor) => actor.goal); }
+
+  /** So many people, from the first one on, the picture is about. */
+  get #doing() { const { mode, front } = this.#state; return mode !== "arrive" && front > 0 ? front : COUNT; }
+
+  /** The heads near a point, the nearest first: { actor, far }, from 0 to 1. Whoever sleeps or walks notices nothing. */
+  #around(x, y, reach) {
+    return this.#actors.filter((actor) => !actor.busy && !actor.goal.hold?.asleep).map((actor) => {
+      const { x: left, y: foot, k } = actor.seen();
+      return { actor, far: Math.hypot(left - x, foot - 88 * k * actor.who.tall - y) / (reach ?? REACH * k) };
+    }).filter(({ far }) => far < 1).sort((a, b) => a.far - b.far);
+  }
+
+  /**
+   * Three small moments in different parts of the crowd, one after the other. The first begins while the last ones are
+   * still on their way, among those who are there already, and all of it has ended `ALIVE` after the call.
+   */
+  #enliven(since) {
+    const last = Math.max(...this.#actors.map((actor) => actor.ends)), start = Math.min(last - 500, since + ALIVE - MOMENTS.at(-1) - SMALL), taken = new Set();
+    const { w } = this.#size, some = this.#actors.slice(0, this.#doing), thirds = shuffle([0, 1, 2], this.#chance);
+    MOMENTS.forEach((wait, i) => {
+      const at = start + wait, here = some.filter((actor) => !taken.has(actor) && actor.ends < at), third = here.filter(({ goal }) => Math.floor((3 * goal.x) / w) === thirds[i]);
+      const from = third.length ? third : here;
+      if (from.length) this.#moment(from[Math.floor(this.#chance() * from.length)], at, { hello: i === 0 && this.#state.mode === "arrive", taken });
+    });
+  }
+
+  /** Somebody does what they do here, or says `hello`, and the two next to them look at them, one a little later than the other. */
+  #moment(actor, at, { hello = false, taken = new Set() } = {}) {
+    const { x, y, k } = actor.goal, says = hello && isFree(actor);
+    actor.fidget(at, says ? { name: "hello" } : {});
+    taken.add(actor);
+    const beside = this.#actors.filter((one) => !taken.has(one) && one.ends < at && !one.goal.hold?.asleep).map((one) => ({ one, far: Math.hypot(one.goal.x - x, 1.7 * (one.goal.y - y)) })).filter(({ far }) => far < 110 * k).sort((a, b) => a.far - b.far).slice(0, 2);
+    beside.forEach(({ one }, i) => {
+      // Those who do the same go on with it. The others look.
+      one.fidget(at + 240 + i * 330 + one.who.temper * 140, one.goal.idle && one.goal.idle === actor.goal.idle ? {} : { name: "look", to: one.towards(x, y - 60 * k) });
+      taken.add(one);
+    });
   }
 
   #settled() { for (const done of this.#waiting.splice(0)) done(); }
@@ -354,7 +438,7 @@ export class Crowd {
   #stop() { cancelAnimationFrame(this.#frame); clearTimeout(this.#timer); clearTimeout(this.#later); this.#frame = this.#timer = this.#later = this.#last = 0; }
 
   /**
-   * Runs frames for as long as somebody moves, then waits for the next small gesture. With `draw` the
+   * Runs frames for as long as somebody moves. Heads that look at something need none until they turn away. With `draw` the
    * next frame is painted even if nobody moves, also when that frame is already waiting or comes only
    * after a pause.
    */
@@ -369,36 +453,23 @@ export class Crowd {
       this.#look();
       if (this.#last && this.#onFoot > COUNT / 2) this.#pauses = [now - this.#last, ...this.#pauses.slice(0, 5)];
       this.#leaving = this.#leaving.filter((actor) => actor.update(now));
-      let moving = Boolean(this.#change || this.#slide || this.#leaving.length);
-      for (const actor of this.#actors) moving = actor.update(now) || moving;
+      let moving = Boolean(this.#change || this.#slide || this.#leaving.length), busy = moving;
+      for (const actor of this.#actors) { moving = actor.update(now) || moving; busy ||= actor.busy || actor.slip !== null; }
       if (moving || this.#due) this.#draw(now);
       this.#last = moving ? now : 0;
+      if (!busy) this.#settled(); // small gestures may still go on
       if (moving) return this.#run();
-      this.#settled(); this.#develop();
-      this.#calm ??= now; // since when everybody has been where they belong
-      this.#rest(now);
+      this.#develop();
+      const tired = Math.min(...this.#actors.map(({ gaze }) => gaze?.until ?? Infinity));
+      if (tired < Infinity) this.#timer = setTimeout(() => this.#run(), Math.max(0, tired - now));
     });
-  }
-
-  /** Now and then one person looks round or digs on. Never with reduced motion or out of sight. */
-  #rest(now) {
-    const wait = 2400 + Math.random() * 3600;
-    if (this.#still || this.#hidden || this.#paused || now + wait - this.#calm > this.#idleFor * 1000) return;
-    this.#timer = setTimeout(() => {
-      this.#timer = 0;
-      if (this.#hidden) return;
-      if (document.hidden) return this.#rest(performance.now());
-      const { mode, front } = this.#state, among = mode === "show" && front > 0 && Math.random() < 0.7 ? front : COUNT;
-      this.#actors[Math.floor(Math.random() * among)].fidget(performance.now());
-      this.#run();
-    }, wait);
   }
 
   /** Makes the pictures that are missing, a few at a time, once nobody moves. The next movement begins with them. */
   #develop() {
     if (this.#still) return;
     this.#later = setTimeout(() => {
-      const missing = this.#actors.filter((actor) => !this.#fits(actor.print));
+      const missing = this.#actors.filter((actor) => !actor.lively && !this.#fits(actor.print));
       if (this.#hidden || !missing.length) return;
       for (const actor of missing.slice(0, AT_A_TIME / 2)) this.#develops(actor);
       this.#develop();
@@ -440,7 +511,7 @@ export class Crowd {
     let left = this.#still ? 0 : AT_A_TIME; this.#onFoot = 0;
     for (const a of [...this.#leaving, ...this.#actors]) {
       if (!a.under && !a.fade && (a.x <= -a.k * WINGS || a.x >= w + a.k * WINGS)) continue; // nobody sees them yet
-      const item = this.#item(a, off), { fade } = a, goes = a.next?.fades, calm = scene === base && !a.gesture, rests = fade ? !fade.leaves : calm && !a.moving;
+      const item = this.#item(a, off), { fade } = a, goes = a.next?.fades, calm = scene === base && !a.lively, rests = fade ? !fade.leaves : calm && !a.moving;
       if ((goes ? !a.print : rests && !this.#fits(a.print)) && left-- > 0) this.#develops(a, goes ? scene : base);
       // For whoever is about to go any picture will do, and for whoever glides the one from before. For the others it has to fit.
       const print = goes || (rests && a.slip && a.print?.scene === base) || ((rests || (calm && a.waits)) && this.#fits(a.print)) ? a.print : null;
@@ -486,6 +557,9 @@ function extent(actor) {
   const scale = k * who.tall, xs = [HEAD, HIP, R + KNEE, L + KNEE].map((joint) => x + S[joint * 3] * scale);
   return { head: xs[0], left: Math.min(...xs) - 10 * scale, right: Math.max(...xs) + 10 * scale, top: y + (S[HEAD * 3 + 1] - 13) * scale, foot: y, depth: z };
 }
+
+/** Can this person lift a hand to wave? */
+const isFree = ({ goal }) => !goal.hold && !goal.under && goal.pose[K.thighR] < 30 && goal.pose[K.thighL] < 30 && goal.pose[K.shinR] > -60;
 
 /** Is this person already doing just that? */
 const same = (actor, goal) => {

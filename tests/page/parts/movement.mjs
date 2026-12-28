@@ -53,19 +53,38 @@ export function movement(world) {
     assert.ok(comingIn[0].to - comingIn[0].from > 1000, "nobody came in");
     assert.ok(comingIn[0].to - comingIn[0].from <= 5000, `they moved for ${Math.round(comingIn[0].to - comingIn[0].from)} ms`);
 
-    await page.mouse.click(700, 60);
-    await page.waitForTimeout(12_000);
+    await page.mouse.click(700, 60); // beside them
+    await page.waitForTimeout(2000);
+    assert.deepEqual(await movements(page), []);
+    await page.mouse.click(700, 700); // they look up, and one of them waves
+    await page.waitForTimeout(8000);
     const after = await movements(page);
-    assert.equal(after.length, 1, "one click brings one gesture");
-    assert.ok(after[0].to - after[0].from <= 5000);
+    assert.ok(after.length > 0, "nobody looked up");
+    assert.ok(after.at(-1).to - after[0].from <= 5000);
+  });
+
+  test("people turn to the box in which somebody writes, and to a finger, and the page stays where it is", async (t) => {
+    const page = await openPage(t, world.sites, { width: 390, height: 844, hasTouch: true, still: false, before: watchPaints });
+    await page.waitForTimeout(6000);
+    await movements(page);
+    const crowd = await page.locator("#arrive .stand").boundingBox();
+    for (const act of [() => page.locator("#say").pressSequentially("My"), () => page.touchscreen.tap(crowd.x + 200, crowd.y + crowd.height / 2)]) {
+      await act();
+      const at = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(5000);
+      const seen = await movements(page);
+      assert.ok(seen.length > 0 && seen.at(-1).to - seen[0].from <= 5000, JSON.stringify(seen));
+      assert.equal(await page.evaluate(() => scrollY), at);
+    }
   });
 
   test("with less movement asked for, people are simply there", async (t) => {
     const page = await openPage(t, world.sites, { before: watchPaints });
     await page.waitForTimeout(3000);
     for (const { from, to } of await movements(page)) assert.ok(to - from < 1500, `they moved for ${Math.round(to - from)} ms`);
-    await page.mouse.click(700, 60);
-    await page.waitForTimeout(7000);
+    await page.mouse.click(700, 700);
+    await page.mouse.move(400, 650);
+    await page.waitForTimeout(3000);
     assert.deepEqual(await movements(page), []);
   });
 

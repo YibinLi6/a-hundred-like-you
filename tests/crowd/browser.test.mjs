@@ -306,34 +306,64 @@ test("with reduced motion a new picture also comes when a frame is already waiti
   assert.deepEqual(old, [], "the old picture stays when");
 });
 
-test("a crowd at rest draws nothing but a rare small gesture, and nothing at all when paused or out of sight", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t);
-  const count = await page.evaluate(async () => {
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), during = async (ms) => { frames = 0; await wait(ms); return frames; };
-    await crowd.scene("kneel"); await crowd.show({ counted: 13 }); await wait(100);
-    const second = await during(1000);
-    const long = await during(6200);
-    crowd.pause(); const paused = await during(6200); crowd.resume(); await wait(100);
-    stage.style.marginTop = "300vh"; await wait(1000); const away = await during(6200);
-    return { second, long, paused, away };
-  });
-  assert.ok(count.second <= 2, `${count.second} frames in the first second of rest`);
-  assert.ok(count.long > 0, "somebody moves a little now and then");
-  assert.equal(count.paused, 0); assert.equal(count.away, 0);
+/** Counts frames: `during(ms)` in the page is how many there were in so much time, and `wait` only waits. */
+const countFrames = (page) => page.evaluate(() => {
+  window.wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  window.during = async (ms) => { frames = 0; await wait(ms); return frames; };
 });
 
-test("small gestures end by themselves when the page asks for that, and come back with the next change", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t, { options: ", idleFor: 7" });
-  const count = await page.evaluate(async () => {
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), during = async (ms) => { frames = 0; await wait(ms); return frames; };
-    await crowd.scene("kneel"); await crowd.show({ counted: 13 }); await wait(100);
-    const first = await during(7000); await wait(3000); // the last gesture may still be going on
-    const later = await during(7000);
-    await crowd.show({ counted: 14 }); await wait(100);
-    return { first, later, again: await during(7000) };
+test("small gestures end within five seconds of the call, and a crowd at rest draws nothing at all", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  await countFrames(page);
+  const { settled, small, rest } = await page.evaluate(async () => {
+    await crowd.scene("kneel");
+    const begun = performance.now();
+    await crowd.show({ counted: 13 });
+    const settled = performance.now() - begun, small = await during(5000 - settled);
+    await wait(150); // the pictures of those who moved are made
+    return { settled, small, rest: await during(8000) };
   });
-  assert.ok(count.first > 0 && count.again > 0, `${count.first} and ${count.again} frames`);
-  assert.equal(count.later, 0);
+  assert.ok(settled < 4000 && small > 10, `${small} frames after ${Math.round(settled)} ms`);
+  assert.equal(rest, 0);
+});
+
+test("heads near a point turn to it and away again, a wave answers a finger, and in between nobody draws a frame", { skip, timeout: 60_000 }, async (t) => {
+  const page = await open(t);
+  await countFrames(page);
+  const seen = await page.evaluate(async () => {
+    const canvas = stage.querySelector("canvas"), look = () => canvas.toDataURL();
+    await crowd.scene("kneel"); await crowd.show({ counted: 13 }); await wait(5200);
+    const before = look(), out = {};
+    crowd.attend(700, 60, { reach: 5 }); out.far = await during(300);
+    crowd.attend(700, 700); out.turning = await during(900); out.turned = look() !== before;
+    out.held = await during(250);
+    await wait(2600); out.back = look() === before; out.after = await during(3000);
+    crowd.greet(700, 700); out.greeting = await during(2600);
+    await wait(1500); out.again = look() === before; out.end = await during(3000);
+    crowd.stir(); out.stirring = await during(2600); await wait(400);
+    crowd.pause(); crowd.attend(700, 700); crowd.greet(700, 700); crowd.stir(); out.paused = await during(500); crowd.resume(); await wait(100);
+    stage.style.marginTop = "300vh"; await wait(500); crowd.attend(700, 700); crowd.stir(); out.away = await during(500);
+    return out;
+  });
+  const said = JSON.stringify(seen);
+  assert.ok(seen.turning > 10 && seen.turned && seen.greeting > 40 && seen.stirring > 40, said);
+  assert.ok(seen.held <= 2, `a head that looks somewhere needs no frames: ${said}`);
+  assert.ok(seen.back && seen.again, `everybody stands as before: ${said}`);
+  assert.deepEqual([seen.far, seen.after, seen.end, seen.paused, seen.away], [0, 0, 0, 0, 0], said);
+});
+
+test("nobody makes a small gesture with less movement asked for, on a slow device, or where a page wants none", { skip, timeout: 60_000 }, async (t) => {
+  for (const { still = false, options = "" } of [{ still: true }, { options: ", slow: true" }, { options: ", lively: false" }]) {
+    const page = await open(t, { still, options });
+    await countFrames(page);
+    const moved = await page.evaluate(async () => {
+      await crowd.scene("kneel"); await crowd.show({ counted: 13 }); await wait(1500);
+      const rest = await during(3000);
+      crowd.attend(700, 700); crowd.greet(700, 700); crowd.stir();
+      return [rest, await during(1500)];
+    });
+    assert.deepEqual(moved, [0, 0], `${still} ${options}`);
+  }
 });
 
 test("the canvas follows the size of its place, and goes away with destroy", { skip }, async (t) => {
@@ -461,7 +491,7 @@ const clockByHand = (page) => page.evaluate(async () => {
 });
 
 test("where frames come slowly a new question is there at once, only those walk whom a number is about, and it ends with the same picture", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t, { width: 390, height: 640, options: ", idleFor: 0" });
+  const page = await open(t, { width: 390, height: 640, options: ", lively: false" });
   await clockByHand(page);
   const { quick, slow, unlikely } = await page.evaluate(async () => {
     const out = {}, pictures = {}, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -490,7 +520,7 @@ test("where frames come slowly a new question is there at once, only those walk 
 });
 
 test("there the old picture fades over the new one, also when the words get their place later. And people may change in the middle of a movement", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t, { width: 390, height: 640, options: ", slow: true, idleFor: 0" });
+  const page = await open(t, { width: 390, height: 640, options: ", slow: true, lively: false" });
   await clockByHand(page);
   const { covered, changed, later } = await page.evaluate(async () => {
     await turn(8000, 48);
