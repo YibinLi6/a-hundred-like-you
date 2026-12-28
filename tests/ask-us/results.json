@@ -72,5 +72,38 @@
         "neighbour's caravan": "people_like"
       }
     }
+  },
+  "Granite 4.0 H Micro": {
+    "atOnce": {
+      "when": "2026-12-28",
+      "forUs": {
+        "messages": 12,
+        "right": 11
+      },
+      "notForUs": {
+        "messages": 10,
+        "right": 3
+      },
+      "fourPlaces": {
+        "messages": 16,
+        "right": 10
+      },
+      "wrong": {
+        "losing the waddle": "nobody",
+        "old labrador": "people_like",
+        "nervous newcomer": "people_like",
+        "brother-in-law's shoulder": "people_like",
+        "hip from 2009": "people_like",
+        "ibuprofen and amlodipine": "people_like",
+        "noise in theatre": "people_like",
+        "wait round Exeter": "people_like",
+        "couple's argument": "evidence",
+        "neighbour's big shop": "recovery",
+        "front or behind": "rrf_desk",
+        "weeding again": "recovery",
+        "Sandra's gym sessions": "recovery",
+        "home from Wigan": "rrf_desk"
+      }
+    }
   }
 }
