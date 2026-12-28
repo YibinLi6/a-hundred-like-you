@@ -160,6 +160,8 @@
 /* On a phone the first two goals are in sight above the guide's bar, at least in the visitor's own words, whatever stands
    above them. The line about the translation takes the place of the sentence below the title, and so does a fourth goal. */
 @media (max-width: 40rem) { :is(#turned:not([hidden]) ~ main #heard, #heard:has(.band:nth-child(4))) .head .t-lead { display: none; } }
+/* With "going down, not up" under a question the fourth goal would be out of sight. */
+@media (max-width: 40rem) { #heard:has(.band:nth-child(4)):has(.not-theirs) .said > p { font-size: 1.25rem; line-height: 1.3; } }
 /* On a low one every goal is a row: the words over the whole width, then what was asked, with "Not this" beside it.
    Up to two leave room for "Is that right?" above them. */
 @media (max-width: 40rem) and (max-height: 45rem) {

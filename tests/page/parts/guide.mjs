@@ -818,10 +818,10 @@ export function guide(world) {
     assert.equal(await textOf(page, "#ai"), "AI guide: on");
   });
 
-  test("nobody can read, hear or copy a figure that the AI has made up, but behind the page it is only crossed out", async (t) => {
+  test("nobody can read, hear or copy a figure that the AI has made up", async (t) => {
     const words = "Thank you, my daughter will be glad",
       { model } = world.sites;
-    model.when(words, () => ({ text: "About 95 of 100 women like you can kneel, and 87% are happy." }));
+    model.when(words, () => ({ text: "Most people heal within three weeks, and 87% can kneel." }));
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
     await answered(page);
     await tell(page, words);
@@ -840,11 +840,11 @@ export function guide(world) {
     const isGone = async (selector) => {
       const { made, copied } = await read(selector),
         heard = await page.locator(selector).ariaSnapshot();
-      assert.deepEqual(made, Array(2).fill(["rgba(0, 0, 0, 0)", 3]), "a drawing of three parts, and no letters");
-      for (const text of [copied, heard]) assert.ok(/like you can kneel/.test(text) && !/95|87/.test(text), text);
+      assert.deepEqual(made, Array(3).fill(["rgba(0, 0, 0, 0)", 3]), "a drawing of three parts, and no letters");
+      for (const text of [copied, heard]) assert.ok(/can kneel/.test(text) && !/most|three|87/i.test(text), text);
     };
     await isGone("#guide .caption .sub");
-    assert.match(await caption(page), /Crossed out: a share without a source and a percentage without a source\./);
+    assert.match(await caption(page), /Crossed out: a share without a source, a time without a source and a percentage without a source\./);
     await page.getByRole("button", { name: "Everything said so far" }).click();
     await isGone("#guide-all .talk li:last-child > div > p:first-child");
     await page.keyboard.press("Escape");
