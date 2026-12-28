@@ -804,7 +804,7 @@ export function guide(world) {
   ])
     test(`${locale}: while the AI gives no answer the button at the top says so, and nothing beside it moves`, async (t) => {
       const lost = `Standing up from my low armchair (${locale})`,
-        found = `Getting out of my old bathtub (${locale})`;
+        found = `Do you like tulips? (${locale})`;
       world.sites.model.when(lost, () => ({ status: 500 }));
       world.sites.model.when(found, () => ({ text: "What would you like to know about it?" }));
       const page = await openPage(t, world.sites, { locale, expected: /Failed to load resource/ });
@@ -821,9 +821,10 @@ export function guide(world) {
         }
         return seen;
       };
+      await page.locator("#ai[data-on]").waitFor();
+      if (locale !== "en-GB") await page.locator("#language").click();
       await button(on);
-
-      await write(page, lost);
+      await page.locator("#say").fill(lost);
       await page.keyboard.press("Enter");
       await scene(page, "heard");
       await button(off);
