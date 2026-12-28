@@ -44,7 +44,91 @@ const lightIn = (page) => page.evaluate(() => {
 /** Waits until nobody has moved for a second. */
 const untilStill = (page) => page.waitForFunction(() => window.paints.length > 0 && performance.now() - window.paints.at(-1) > 1000);
 
+/** Waits until the words of a scene have come. They take less than half a second. */
+const wordsAreThere = (page, scene) => page.waitForFunction((id) => document.getElementById(id).getAnimations({ subtree: true }).every(({ playState }) => playState !== "running"), scene, { timeout: 500 });
+
+/** How well a colour can be read on another one, both as the browser says them. */
+function contrast(...colours) {
+  const [light, dark] = colours.map((colour) => {
+    const [r, g, b] = colour.match(/[\d.]+/g).map((part) => part / 255).map((part) => (part <= .04045 ? part / 12.92 : ((part + .055) / 1.055) ** 2.4));
+    return .2126 * r + .7152 * g + .0722 * b;
+  }).sort((a, b) => b - a);
+  return (light + .05) / (dark + .05);
+}
+
 export function movement(world) {
+  test("a new scene can be reached at once, and at no moment do words stand on a ground they can't be read on", async (t) => {
+    const kept = visitWith(["knee-kneel"]);
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { still: false, kept, place: { scene: "heard" } });
+    await page.locator("#heard .foot .btn").first().waitFor();
+    const { atOnce, frames } = await page.evaluate(async () => {
+      const find = (what) => document.querySelector(what), state = () => ({
+        ground: getComputedStyle(document.body).backgroundColor, ink: getComputedStyle(find("#about h1")).color,
+        old: find("#heard").checkVisibility() && Number(getComputedStyle(find("#heard")).opacity), seen: Number(getComputedStyle(find("#about h1")).opacity),
+      });
+      find("#heard .foot .btn").click();
+      const atOnce = { hidden: find("#heard").hidden, inert: find("#heard").inert, focus: document.activeElement === find("#about h1"), words: find("#about h1").textContent };
+      const frames = [], start = performance.now();
+      while (performance.now() - start < 700) {
+        await new Promise(requestAnimationFrame);
+        frames.push(state());
+      }
+      return { atOnce, frames };
+    });
+    assert.deepEqual(atOnce, { hidden: true, inert: true, focus: true, words: "Can you kneel down and get up again now?" });
+    for (const [i, { ground, ink, seen, old }] of frames.entries()) {
+      if (seen > .5) assert.ok(contrast(ground, ink) >= 4.5, `frame ${i}: ${ink} on ${ground}`);
+      assert.ok(!(old > .3 && seen > .3), `frame ${i}: two titles at once`);
+    }
+    assert.equal(frames.at(-1).seen, 1);
+    assert.equal(await page.locator("#heard").evaluate((old) => old.inert || old.classList.contains("went")), false, "it can't come back");
+  });
+
+  test("the chosen answer looks chosen before the next question comes", async (t) => {
+    const kept = visitWith(["hip-socks"]);
+    kept.visit.taps = [];
+    const page = await openPage(t, world.sites, { still: false, kept, place: { scene: "about" } });
+    await page.locator("#about .ballot button").first().waitFor();
+    assert.deepEqual(await page.evaluate(() => {
+      const [first, ...others] = document.querySelectorAll("#about .ballot button");
+      first.click();
+      return [first, ...others].map((one) => one.getAttribute("aria-pressed")).join(" ").replace(/( false)+$/, " and no other");
+    }), "true and no other");
+    await page.waitForFunction(() => document.querySelector("#about .nth").textContent === "2 of 3");
+  });
+
+  test("who reads what is typed is said with the first picture, and the line does not change", async (t) => {
+    for (const [kept, words] of [[undefined, "Write in any language. An AI reads what you type."], [visitWith([], { off: true }), "No AI: the page looks for words it knows. What you type stays here."]]) {
+      const page = await openPage(t, world.sites, { kept, before: (page) => page.addInitScript(() => {
+        window.lines = new Set();
+        requestAnimationFrame(function look() {
+          const line = document.getElementById("say-help");
+          if (line) window.lines.add(line.innerText);
+          requestAnimationFrame(look);
+        });
+      }) });
+      await page.waitForTimeout(1500);
+      assert.deepEqual(await page.evaluate(() => [...window.lines]), [words]);
+      await page.close();
+    }
+  });
+
+  test("the number is there first, and what became of the others within a second", async (t) => {
+    const page = await openPage(t, world.sites, { ...EXAMPLE, still: false });
+    await answered(page);
+    await page.locator("#answer .switch button").last().click();
+    const parts = await page.evaluate(() => document.getElementById("answer").getAnimations({ subtree: true })
+      .filter(({ effect }) => effect.target.closest(".result") && effect.getKeyframes().some(({ opacity }) => opacity === "0"))
+      .map(({ effect }) => ({ words: effect.target.textContent.trim(), ends: effect.getComputedTiming().endTime })).sort((a, b) => a.ends - b.ends));
+    assert.match(parts[0].words, /^\d+$/);
+    assert.match(parts[1].words, /more could/);
+    assert.match(parts.at(-1).words, /could not/);
+    assert.ok(parts.at(-1).ends <= 1000);
+    await wordsAreThere(page, "answer");
+    assert.equal(await page.locator("#answer .figure").count(), 1);
+  });
+
   test("people come in within five seconds, then stand still until somebody does something", async (t) => {
     const page = await openPage(t, world.sites, { still: false, before: watchPaints });
     await page.waitForTimeout(12_000);
@@ -56,7 +140,7 @@ export function movement(world) {
     await page.mouse.click(700, 60); // beside them
     await page.waitForTimeout(2000);
     assert.deepEqual(await movements(page), []);
-    await page.mouse.click(700, 700); // they look up, and one of them waves
+    await page.mouse.click(250, 700); // they look up, and one of them waves
     await page.waitForTimeout(8000);
     const after = await movements(page);
     assert.ok(after.length > 0, "nobody looked up");
@@ -82,7 +166,7 @@ export function movement(world) {
     const page = await openPage(t, world.sites, { before: watchPaints });
     await page.waitForTimeout(3000);
     for (const { from, to } of await movements(page)) assert.ok(to - from < 1500, `they moved for ${Math.round(to - from)} ms`);
-    await page.mouse.click(700, 700);
+    await page.mouse.click(250, 700);
     await page.mouse.move(400, 650);
     await page.waitForTimeout(3000);
     assert.deepEqual(await movements(page), []);
@@ -163,6 +247,7 @@ export function movement(world) {
       await untilStill(page);
       await answers.locator("button").first().click();
       await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, nth);
+      await wordsAreThere(page, "about");
       const looks = [];
       for (let i = 0; i < 4; i += 1) {
         looks.push(await answers.screenshot());

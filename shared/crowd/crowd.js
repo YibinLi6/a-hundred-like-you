@@ -38,7 +38,7 @@ export { SCENES, sceneOf } from "./scenes.js";
 export { icon, picture, row } from "./draw.js";
 
 const whole = (n) => Math.min(COUNT, Math.max(0, Math.round(Number(n) || 0)));
-const FADE = 420; // how long the colours of one scene take to become those of the next
+const FADE = 320; // how long the colours of one scene take to become those of the next
 const SLIDE = 240; // how long the picture slides if people were seen where words are now
 const TOO_LONG = 30; // so many milliseconds may lie between two frames in which everybody moves
 const AT_A_TIME = 8; // so many new pictures of people are made in one go, so that no frame takes long
@@ -103,7 +103,7 @@ export class Crowd {
   /** Changes place and colours. In every scene but `arrive` the hundred are still unknown. */
   scene(name, { joint = "knee", question } = {}) {
     if (!SCENES[name]) throw new Error(`There is no scene "${name}". There are: ${Object.keys(SCENES).join(", ")}.`);
-    if (name !== this.#name) this.#change = { from: this.#colours(performance.now()), start: performance.now() };
+    if (name !== this.#name) this.#change = { from: this.#colours(performance.now()), start: null }; // it begins with the next frame, as that of the page does
     if (name !== this.#name || question !== this.#question) this.#rows = {};
     this.#name = name; this.#joint = joint; this.#question = question; this.#marked = null;
     this.#state = name === "arrive" ? { mode: "arrive", share: 1, front: 0 } : { mode: "ask", share: 0, front: 0 };
@@ -454,6 +454,7 @@ export class Crowd {
       if (this.#last && this.#onFoot > COUNT / 2) this.#pauses = [now - this.#last, ...this.#pauses.slice(0, 5)];
       this.#leaving = this.#leaving.filter((actor) => actor.update(now));
       let moving = Boolean(this.#change || this.#slide || this.#leaving.length), busy = moving;
+      if (this.#change) this.#change.start ??= now;
       for (const actor of this.#actors) { moving = actor.update(now) || moving; busy ||= actor.busy || actor.slip !== null; }
       if (moving || this.#due) this.#draw(now);
       this.#last = moving ? now : 0;
@@ -490,7 +491,7 @@ export class Crowd {
   #colours(now) {
     const scene = this.#scene;
     if (!this.#change) return scene;
-    const t = (now - this.#change.start) / FADE;
+    const t = this.#change.start === null ? 0 : (now - this.#change.start) / FADE;
     if (t < 1 && !this.#still) return between(this.#change.from, scene, ease(t));
     this.#change = null;
     return scene;

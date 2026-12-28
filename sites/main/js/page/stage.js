@@ -118,6 +118,7 @@ export class Stage {
     this.#forward = this.#shown = null;
     const root = document.documentElement.style;
     for (const [key, colour] of Object.entries(this.crowd.palette)) root.setProperty(`--${key}`, colour);
+    root.setProperty("--coming", this.crowd.palette.ground); // what the ground is about to be, see motion.css
     document.querySelector('meta[name="theme-color"]').content = this.crowd.palette.ground;
   }
 
