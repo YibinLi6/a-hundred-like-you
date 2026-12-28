@@ -11,52 +11,65 @@
 <link rel="preload" href="ui/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ui/ui.css">
 <link rel="stylesheet" href="css/ask.css">
+<link rel="preload" href="ui/fonts/atkinson-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <script type="module" src="js/copy.js"></script>
 </head>
 <body>
+<header class="top"><a href="{main}/">A Hundred Like You</a></header>
+
 <main>
-  <header class="stack">
-    <p class="t-label"><a href="{main}/">A Hundred Like You</a></p>
-    <h1 class="t-poster">Ask from your AI assistant</h1>
-    <p class="t-lead">Your assistant can look up how it went for a hundred people like you after a first new hip or knee in England. It can look up research on what helps, too, and advice for the first weeks. It costs nothing, and you need no account with us.</p>
-  </header>
-
-  <section class="stack" aria-labelledby="address-title">
-    <h2 class="t-head" id="address-title">The address</h2>
-    <p class="address t-label" id="address" translate="no">{ask}/mcp</p>
-    <button class="btn" type="button" data-copy="address" hidden>Copy the address</button>
-    <p role="status" data-copied></p>
+  <section class="first">
+    <div class="stack">
+      <h1 class="t-poster">Ask from your AI assistant</h1>
+      <p class="t-lead">It can look up how it went for a hundred people like you after a first new hip or knee in England. It can look up research on what helps, too, and advice for the first weeks. It costs nothing, and you need no account with us.</p>
+      <h2 class="t-sub">This is the address it needs</h2>
+      <p class="address t-label" id="address" translate="no">{ask}/mcp</p>
+      <button class="btn" type="button" data-copy="address" hidden>Copy the address</button>
+      <p role="status" data-copied></p>
+    </div>
+    <svg viewBox="0 0 320 260" aria-hidden="true">
+      <g fill="var(--ink)"><circle cx="58" cy="118" r="31"/><circle cx="262" cy="126" r="31"/><circle cx="160" cy="96" r="38"/></g>
+      <path fill="#1A5595" d="M2 260c0-60 20-99 56-99s56 39 56 99z"/><path fill="#125E39" d="M206 260c0-56 20-91 56-91s56 35 56 91z"/><path fill="var(--accent)" d="M91 260c0-68 25-112 69-112s69 44 69 112z"/>
+      <path fill="#FFF6E0" d="M206 6l106 5-4 64-60 2-25 23 2-25-22-2z"/>
+      <path fill="none" stroke="#1D1B2E" stroke-width="7" stroke-linecap="round" d="M249 32c2-9 23-9 22 3 0 9-12 8-12 17"/><circle cx="259" cy="65" r="4.5" fill="#1D1B2E"/>
+    </svg>
   </section>
 
-  <section class="block stack" aria-labelledby="sees-title">
-    <h2 class="t-head" id="sees-title">Before you use it</h2>
-    <p>On <a href="{main}/">our website</a>, an AI reads what you type, but your answers about yourself never leave the page. Your browser does the counting. <strong>Here it is different:</strong> what your assistant asks reaches our server, and our server does the counting.</p>
-    <p>We ask your assistant to send only what the question needs, without a name, an age or a place. It decides that, and we can't check it. So don't tell it what nobody should read.</p>
-    <p>Our server keeps nothing and writes nothing down. It doesn't learn who you are, only the internet address that the question comes from. With Claude that is one of Anthropic's. Cloudflare runs the server for us. Your chat itself goes to the company behind your assistant, as always.</p>
+  <section class="sees" aria-labelledby="sees-title">
+    <div class="stays stack">
+      <h2 class="t-title" id="sees-title">Before you use it</h2>
+      <h3 class="t-sub">On <a href="{main}/">our website</a></h3>
+      <p>An AI reads what you type, but your answers about yourself never leave the page. Your browser does the counting.</p>
+    </div>
+    <div class="leaves stack">
+      <h3 class="t-head">Here it is different</h3>
+      <p><strong>What your assistant asks reaches our server</strong>, and our server does the counting. It keeps nothing and writes nothing down.</p>
+      <p>We ask your assistant to send only what the question needs, without a name, an age or a place. It decides that, and we can't check it. So don't tell it what nobody should read.</p>
+      <p>Our server doesn't learn who you are, only the internet address that the question comes from. With Claude that is one of Anthropic's. Cloudflare runs the server for us. Your chat itself goes to the company behind your assistant, as always.</p>
+    </div>
   </section>
 
-  <section class="stack" aria-labelledby="claude-title">
-    <h2 class="t-head" id="claude-title">Add it to Claude</h2>
-    <ol class="steps">
+  <section class="claude stack" aria-labelledby="claude-title">
+    <h2 class="t-title" id="claude-title">Add it to Claude</h2>
+    <ol class="steps t-label">
       <li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> in Claude.</li>
       <li>Choose “+ Add”, then “Add custom connector”.</li>
       <li>Paste the address, and choose “Continue”.</li>
       <li>Under “Sign-in method” it should say “No sign-in”. Choose “Add”.</li>
     </ol>
-    <p class="t-small">These steps are from <a href="https://support.claude.com/en/articles/11175166">Anthropic's help page</a>, read in December 2026. In a team, an owner has to add it.</p>
-    <p class="t-small">We have tried the address with MCP's own testing tools, and not yet with Claude.</p>
-    <p class="t-small">Other assistants that can use an MCP server at an address need the same one.</p>
+    <p>These steps are from <a href="https://support.claude.com/en/articles/11175166">Anthropic's help page</a>, read in December 2026. In a team, an owner has to add it.</p>
+    <p>We have tried the address with MCP's own testing tools, and not yet with Claude.</p>
+    <p>Other assistants that can use an MCP server at an address need the same one.</p>
   </section>
 
-  <section class="stack" aria-labelledby="try-title">
-    <h2 class="t-head" id="try-title">Then ask</h2>
-    <p class="t-say" id="question">How many women with a disability can kneel again after a new knee?</p>
+  <section class="ask stack" aria-labelledby="try-title">
+    <h2 class="t-sub" id="try-title">Then ask</h2>
+    <p class="t-title" id="question">How many women with a disability can kneel again after a new knee?</p>
     <button class="btn line" type="button" data-copy="question" hidden>Copy the question</button>
     <p>The answer should have our link in it. No link? Then the figure is not from us.</p>
     <p>It says what happened to other people. It is no forecast and no advice, and it is no help in an emergency. We are not the NHS.</p>
+    <a class="btn" href="{main}/">See the hundred people</a>
   </section>
-
-  <p><a class="btn" href="{main}/">See the hundred people</a></p>
 </main>
 </body>
 </html>

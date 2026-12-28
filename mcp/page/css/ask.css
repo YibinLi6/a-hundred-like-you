@@ -1,8 +1,30 @@
-/* One column of short parts. Everything else is in ui.css. */
+/* Four posters, one below the other. As on the page about the desk kit, dark is what stays with you and pink is what
+   leaves. Everything else is in ui.css. */
 
-main { display: grid; gap: clamp(3rem, 7vw, 5rem); justify-items: start; max-width: 60rem; padding: clamp(1.25rem, 4vw, 3rem) var(--side) 5rem; }
-main p, .steps { max-width: 36em; }
+section { padding: clamp(2.5rem, 6vw, 5rem) var(--side); background: var(--ground); color: var(--ink); --ring: var(--ink); }
+section p { max-width: 34em; }
+
+.first { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem 4rem; min-height: calc(100svh - 5rem); padding-block: 1rem 0; }
+.first .stack { padding-bottom: clamp(2.5rem, 6vw, 5rem); align-content: center; }
+.first svg { align-self: end; width: 100%; }
 .address { max-width: none; padding: 1rem 1.25rem; border-radius: var(--cut-out); background: var(--paper); color: var(--pen); overflow-wrap: anywhere; user-select: all; }
-.block { padding: 1.75rem; }
-.steps { display: grid; gap: .5rem; padding-inline-start: 1.6em; list-style: decimal; }
 [role="status"]:empty { display: none; }
+
+.sees { display: grid; grid-template-columns: minmax(0, 41.5%) minmax(0, 1fr); padding: 0; }
+.sees > div { padding: clamp(2.5rem, 6vw, 5rem) var(--side); background: var(--ground); color: var(--ink); --ring: var(--ink); }
+.stays { --ground: #4A1638; --ink: #FFEAF0; }
+.leaves { --ground: #F4A9BC; --ink: #1D1B2E; }
+
+.claude { --ground: #8FC6E8; --ink: #1D1B2E; }
+.steps { display: grid; gap: .875rem; max-width: 26em; margin-block: .5rem; padding-inline-start: 1.5em; list-style: decimal; }
+
+.ask { --ground: #125E39; --ink: #FFF6E0; --paper: #A6CDA9; --pen: #0B301C; }
+.ask .t-title { max-width: 15em; }
+.ask .btn:last-child { margin-top: 1.5rem; }
+
+@media (max-width: 62rem) {
+  .first, .sees { grid-template-columns: minmax(0, 1fr); }
+  .first { min-height: 0; }
+  .first .stack { padding-bottom: 0; }
+  .first svg { max-width: 22rem; justify-self: center; }
+}

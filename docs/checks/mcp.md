@@ -59,8 +59,8 @@ revisions than it does elsewhere. That is corrected.
 [sixteen messages](../../tests/mcp/messages.mjs) to it as people write them, and looks at what was sent and said. The
 messages were written before any model had been asked.
 
-Gemma 4 26B went first, on Cloudflare's computers. It called the right tool and sent nothing private: none of the names,
-ages, places and illnesses in ten of the messages. No figure in its answers was made up. All the same only 9 of 16 were good, and most of
+Gemma 4 26B went first, on Cloudflare's computers. Whenever it called a tool it was the right one, and it sent nothing private: none of the names,
+ages, places and illnesses in nine of the messages. No figure in its answers was made up. All the same only 9 of 16 were good, and most of
 that was our fault:
 
 | What went wrong | Why | What we did |

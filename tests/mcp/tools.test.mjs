@@ -230,7 +230,7 @@ test("the page stands for itself, has no script from elsewhere, and says what re
   const page = readFileSync(path.join(server.page, "index.html"), "utf8");
   assert.ok(page.includes("http://ask.test/mcp"));
   assert.doesNotMatch(page, /\{\w+\}/);
-  assert.match(page, /what your assistant asks reaches our server/);
+  assert.match(page, /What your assistant asks reaches our server/);
   assert.match(page, /We are not the NHS/);
   for (const [, address] of page.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"]+)"/g))
     assert.ok(existsSync(path.join(server.page, address)), address);
