@@ -47,7 +47,7 @@ const RULES = {
     "Strict-Transport-Security: max-age=31536000",
     "X-Content-Type-Options: nosniff",
     "Referrer-Policy: no-referrer",
-    "Permissions-Policy: camera=(), display-capture=(), payment=(), usb=(), serial=(), bluetooth=(), hid=()",
+    "Permissions-Policy: camera=(), display-capture=(), payment=(), usb=(), serial=(), hid=()",
     // A page that has opened ours could otherwise lead the visitor's tab to a copy of it later on.
     "Cross-Origin-Opener-Policy: same-origin",
   ],
