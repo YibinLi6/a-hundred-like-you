@@ -1,10 +1,15 @@
 /* One stylesheet for all our sites.
 
    A page is a poster: one flat colour, few and large words, drawn people. Colour comes in through
-   four properties only. Set them on :root, or on any part that should look different:
+   six properties only. Set them on :root, or on any part that should look different:
 
      --ground   what everything stands on        --quiet   a little off the ground, for shapes at rest
      --ink      words, lines, solid shapes       --accent  one strong colour for one thing at a time
+     --paper    a slip for what is not the first choice, paler than the ground
+     --pen      the words on that
+
+   Whatever can be pressed, written in or read from is a slip of paper, cut out with scissors: a flat fill
+   without an outline, and corners that are a little round and not quite alike (--cut-out).
 
    Sizes are in rem and were drawn at 1440 x 900. On a larger screen the root size grows with the
    window, so the whole poster grows. On a smaller one the large sizes shrink and the text does not.
@@ -53,12 +58,22 @@
   --ink: #1D1B2E;
   --quiet: #E3A81C;
   --accent: #D7301F;
+  --paper: #FCE29B;
+  --pen: #1D1B2E;
 
   /* The guide's place at the foot of the screen, the same in every world. */
   --floor: #14121F;
   --floor-ink: #FFFFFF;
   --floor-line: #6F6C86;
   --floor-accent: #F9C22E;
+  --floor-paper: #C2BDD6;
+  --floor-pen: #14121F;
+
+  /* How a slip is cut: across / down, from the first corner on. Its neighbour has the other cut. Sheets, which could be
+     real paper, have sharper corners. */
+  --cut-out: .9375rem .5625rem .8125rem .5rem / .5625rem .875rem .5rem .75rem;
+  --cut-other: .5625rem .875rem .5rem .9375rem / .8125rem .5rem .75rem .5625rem;
+  --cut-sheet: .3125rem .1875rem .375rem .25rem / .1875rem .375rem .25rem .3125rem;
 
   /* Type. Each size: smallest, what the window allows, as drawn. */
   --t-number: clamp(9rem, min(20.8vw, 33.3svh), 18.75rem);
@@ -121,6 +136,7 @@ p, li, dd { text-wrap: pretty; }
 p:is(.t-title, .t-say, .t-head, .t-sub, .t-label) { text-wrap: balance; } /* no large line of two words at the end */
 b, strong { font-weight: 700; }
 button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; border-radius: 0; margin: 0; }
+:is(input:not([type="checkbox"], [type="radio"]), textarea, select) { border-radius: var(--cut-out); }
 button { cursor: pointer; border: 0; background: none; padding: 0; text-align: start; touch-action: manipulation; }
 a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .18em; }
 svg, canvas, img { display: block; }
@@ -142,29 +158,32 @@ svg, canvas, img { display: block; }
 .t-text { font: 400 var(--t-text)/1.45 var(--text); }
 .t-small { font: 400 var(--t-small)/1.4 var(--text); }
 
-/* === Buttons: plain solid shapes with big words ==================================================
-   Under a mouse they grow a little. They never get paler, because pale looks switched off. */
+/* === Buttons: slips of paper with big words =======================================================
+   The first choice is solid, a second one is of paper in a paler tone of the ground. Under a mouse they grow
+   a little. They never get paler, because pale looks switched off. */
 
-.btn { display: inline-block; min-height: 4rem; padding: 1.1875rem 1.625rem 1.25rem; background: var(--ink); color: var(--ground); font: 640 1.5625rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; text-wrap: balance; }
-.btn.line { border: 0; background: none; color: var(--ink); box-shadow: inset 0 0 0 var(--line) var(--ink); }
+.btn { display: inline-block; min-height: 4rem; padding: 1.1875rem 1.625rem 1.25rem; border-radius: var(--cut-out); background: var(--ink); color: var(--ground); font: 640 1.5rem/1.05 var(--display); letter-spacing: -.01em; text-align: center; text-decoration: none; text-wrap: balance; }
+.btn.line { border: 0; background: var(--paper); color: var(--pen); }
+:is(.btn, .ballot button):nth-child(even) { border-radius: var(--cut-other); }
 .btn.small { min-height: var(--touch); padding: 1rem 1.25rem 1.0625rem; font-size: 1.3125rem; }
 @media (max-width: 19rem) {
-  .btn { padding-inline: min(1rem, 5vw); font-size: min(1.5625rem, 11.5vw); }
+  .btn { padding-inline: min(1rem, 5vw); font-size: min(1.5rem, 11.5vw); }
   .btn.small { padding-inline: min(1rem, 5vw); font-size: min(1.3125rem, 10.5vw); }
 }
 @media (hover: hover) {
   .btn:hover { box-shadow: 0 0 0 4px var(--ink); }
-  .btn.line:hover { box-shadow: inset 0 0 0 7px var(--ink); }
+  .btn.line:hover { box-shadow: 0 0 0 4px var(--paper); }
 }
 .btn:active { transform: translateY(2px); }
 
-/* A choice between a few, as blocks that touch. The chosen one is solid. */
-.switch { display: grid; border: var(--line) solid var(--ink); }
-.switch button { min-height: var(--touch); padding: .9rem 1.25rem 1rem; font: 640 1.5625rem/1.05 var(--display); letter-spacing: -.01em; }
+/* A choice between a few: one slip, cut into as many parts. They lie a hair's breadth apart, and only the slip has corners.
+   The chosen part is solid. */
+.switch { display: grid; gap: 2px; border-radius: var(--cut-out); overflow: clip; }
+.switch button { min-height: var(--touch); padding: .9rem 1.25rem 1rem; background: var(--paper); color: var(--pen); --ring: var(--pen); font: 640 1.5rem/1.05 var(--display); letter-spacing: -.01em; }
 .switch.across { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .switch button[aria-pressed="true"] { background: var(--ink); color: var(--ground); --ring: var(--ground); }
 .switch button:focus-visible { outline-offset: -8px; }
-@media (hover: hover) { .switch button[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 7px var(--ink); } }
+@media (hover: hover) { .switch button[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 4px var(--pen); } }
 
 /* A button that is only words. The underline says it can be pressed, the padding makes it easy to hit. */
 .words { display: inline-block; min-height: var(--touch); padding: .85rem 0; font: 400 var(--t-body)/1.35 var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
@@ -219,10 +238,10 @@ svg, canvas, img { display: block; }
 /* Words on the left, what they are about on the right. */
 .pair { display: grid; grid-template-columns: minmax(0, 35rem) minmax(0, 1fr); gap: 1.5rem 3.5rem; }
 /* The same colours the other way round, for the one thing that must not be missed. */
-.block { padding: 1.375rem 1.5rem 1.5rem; background: var(--ink); color: var(--ground); --ring: var(--ground); }
+.block { padding: 1.375rem 1.5rem 1.5rem; border-radius: var(--cut-sheet); background: var(--ink); color: var(--ground); --ring: var(--ground); }
 /* A list of big words. The chosen one is a solid bar. */
 .choices { font: 600 var(--t-label)/1.2 var(--display); }
-.choices button, .choices a { display: inline-block; padding: .3rem .5rem .4rem; margin-inline-start: -.5rem; font: inherit; text-decoration: none; }
+.choices button, .choices a { display: inline-block; padding: .3rem .5rem .4rem; margin-inline-start: -.5rem; border-radius: var(--cut-out); font: inherit; text-decoration: none; }
 .choices [aria-pressed="true"], .choices [aria-current]:not([aria-current="false"]) { background: var(--ink); color: var(--ground); }
 @media (hover: hover) { .choices button:hover, .choices a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; } }
 
@@ -236,12 +255,12 @@ svg, canvas, img { display: block; }
    What people stand on, the same in every world: near-black, white words, one yellow. The guide lives
    here, and the panels are the same floor risen over the page. */
 
-.floor { --ground: var(--floor); --ink: var(--floor-ink); --ring: var(--floor-ink); background: var(--floor); color: var(--floor-ink); }
+.floor { --ground: var(--floor); --ink: var(--floor-ink); --paper: var(--floor-paper); --pen: var(--floor-pen); --ring: var(--floor-ink); background: var(--floor); color: var(--floor-ink); }
 .floor .btn { background: var(--floor-accent); color: var(--floor); }
-.floor .btn.line { background: none; color: var(--floor-ink); }
+.floor .btn.line { background: var(--paper); color: var(--pen); }
 @media (hover: hover) {
   .floor .btn:hover { box-shadow: 0 0 0 4px var(--floor-accent); }
-  .floor .btn.line:hover { box-shadow: inset 0 0 0 7px var(--floor-ink); }
+  .floor .btn.line:hover { box-shadow: 0 0 0 4px var(--paper); }
 }
 .floor .rule { border-color: var(--floor-line); }
 .floor .fact { color: var(--floor-accent); }
@@ -264,7 +283,7 @@ svg, canvas, img { display: block; }
 
 .guide { --space: .875rem; position: fixed; inset: auto 0 0; z-index: 20; padding: 0 var(--side); }
 .guide:focus { outline: none; }
-.guide form { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: var(--space) 0; }
+.guide form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; padding: var(--space) 0; }
 .guide textarea { display: block; height: 3.75rem; min-height: 3.75rem; max-height: 160px; padding: 1rem 1.25rem; font: 400 1.375rem/1.28 var(--text); resize: none; }
 .guide textarea::placeholder { color: #55526B; opacity: 1; white-space: nowrap; }
 .guide form .btn { min-width: 8.25rem; min-height: 3.75rem; padding-block: 1.05rem; text-align: center; }
@@ -360,7 +379,7 @@ svg, canvas, img { display: block; }
 
 .request h2 { font-size: var(--t-sub); letter-spacing: -.01em; }
 .request .panel-body { gap: 1.5rem; margin-top: 1.25rem; }
-.request blockquote { padding: 1.5rem 1.75rem 1.75rem; background: #FFF; color: #1D1B2E; text-wrap: balance; }
+.request blockquote { padding: 1.5rem 1.75rem 1.75rem; border-radius: var(--cut-sheet); background: #FFF; color: #1D1B2E; text-wrap: balance; }
 .request blockquote::before { content: open-quote; }
 .request blockquote::after { content: close-quote; }
 /* One of our people hands the words to another behind a desk. The slip hangs between their hands and
@@ -379,12 +398,12 @@ svg, canvas, img { display: block; }
 .handover .slip p { height: calc(var(--tall) * .5); padding: 1.25rem 1.75rem 0; font: 400 var(--t-lead)/1.4 var(--text); }
 
 /* A sign that needs help now is the only red screen. */
-.panel.urgent { --floor: #A8121C; --floor-accent: #FFF; }
+.panel.urgent { --floor: #A8121C; --floor-accent: #FFF; --floor-paper: #F5BDB4; --floor-pen: #5C060C; }
 .urgent h2 { font: 640 var(--t-poster)/.95 var(--display); letter-spacing: -.035em; }
 .urgent .t-head { max-width: 24em; }
 .urgent .btn { padding: 1.5rem 2rem 1.625rem; font-size: var(--t-sub); }
 /* Except for somebody who should not be alone with what they wrote: no alarm, but numbers to call. */
-.panel.urgent.alone { --floor: #14121F; }
+.panel.urgent.alone { --floor: #14121F; --floor-paper: #C2BDD6; --floor-pen: #14121F; }
 .helplines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.5rem 3rem; }
 .helplines a { padding-top: 1.125rem; border-top: var(--line) solid var(--floor-line); font: 600 var(--t-label)/1.2 var(--display); text-decoration: none; }
 .helplines b { display: block; margin-bottom: .25rem; color: #F9C22E; font: 700 var(--t-poster)/.95 var(--display); letter-spacing: -.035em; white-space: nowrap; }
@@ -395,7 +414,7 @@ svg, canvas, img { display: block; }
    and may take another line, so that it never leaves the window. */
 :root:not(:lang(en)) .urgent:not(.alone) h2 { font-size: min(6vw, 14svh); white-space: normal; }
 :root:not(:lang(en)) .urgent:not(.alone) h2 a { font-size: min(14.2vw, 34svh); }
-.urgent :is(h2, p) a { display: inline-block; padding: 0 .1em .07em; background: var(--floor-accent) padding-box; color: var(--floor); text-decoration: none; }
+.urgent :is(h2, p) a { display: inline-block; padding: 0 .1em .07em; border-radius: var(--cut-out); background: var(--floor-accent) padding-box; color: var(--floor); text-decoration: none; }
 .urgent p a { margin: -.9375rem; border: .9375rem solid transparent; outline-offset: -.6875rem; } /* room for a finger that nobody sees */
 .urgent .panel-body { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 40.01rem) { :root:lang(zh) .urgent h2 a { margin-inline: .08em; } } /* Chinese has no space in front of a number */
@@ -423,7 +442,7 @@ svg, canvas, img { display: block; }
 .asked .stack .stack { gap: .7rem; }
 .asked-call { width: 100%; }
 .asked-call h4 { margin: 1rem 0 .5rem; font-size: 1.25rem; }
-.asked-call pre { max-height: 24rem; margin: 0; padding: 1rem 1.25rem; overflow: auto; background: #26233A; font: 400 1.125rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.asked-call pre { max-height: 24rem; margin: 0; padding: 1rem 1.25rem; overflow: auto; border-radius: var(--cut-sheet); background: #26233A; font: 400 1.125rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 62rem) {
   .guide { --space: .625rem; }
@@ -540,7 +559,7 @@ svg, canvas, img { display: block; }
   .why, .reader, .caption .doing span, .talk time, .handover .address { color: var(--floor-ink); }
 }
 @media (forced-colors: active) {
-  .btn, .btn.line, .floor :is(input, select, textarea) { border: var(--line) solid ButtonText; }
+  .btn, .btn.line, .switch button, .ballot button, .floor :is(input, select, textarea) { border: var(--line) solid ButtonText; }
   .choices [aria-pressed="true"], .switch button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; }
   .switch button[aria-pressed="true"] { --ring: HighlightText; } /* its ring is on its own ground */
   .guide, .reader, .panel.half { border-top: var(--line) solid; } /* the page behind them has the same colour */
@@ -550,9 +569,10 @@ svg, canvas, img { display: block; }
    behind the words. And nothing to press. When a panel is open, it is what somebody wants on paper.
    A page adds what its own parts need. */
 @media print {
-  *, ::before, ::after { --ground: #FFF !important; --quiet: #FFF !important; --ink: #14121F !important; --accent: #14121F !important; --floor: #FFF !important; --floor-ink: #14121F !important; --floor-accent: #14121F !important; --floor-line: #14121F !important; }
+  *, ::before, ::after { --ground: #FFF !important; --quiet: #FFF !important; --ink: #14121F !important; --paper: #FFF !important; --pen: #14121F !important; --accent: #14121F !important; --cut-out: 0 !important; --cut-other: 0 !important; --cut-sheet: 0 !important; --floor: #FFF !important; --floor-ink: #14121F !important; --floor-accent: #14121F !important; --floor-line: #14121F !important; }
   html { font-size: 13px; }
   .skip, .voice, .top button, .btn, .guide, .panel-head .words, body:has(> .panel[open]) > :not(.panel[open]) { display: none !important; }
+  .switch, .ballot { border: var(--line) solid var(--ink); }
   /* What is chosen has a solid ground on the screen. Here it has a frame. */
   .switch button[aria-pressed="true"], .choices [aria-pressed="true"], .choices [aria-current]:not([aria-current="false"]) { background: none; color: var(--ink); outline: var(--line) solid var(--ink); outline-offset: calc(-1 * var(--line)); }
   .panel[open] { position: static; height: auto; max-height: none; padding: 0; overflow: visible; animation: none; }
