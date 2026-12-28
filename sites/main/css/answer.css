@@ -19,6 +19,9 @@
 .among:empty, .among:not(:empty) ~ .sentence .t-say { display: none; }
 .among:not(:empty) { flex: 0 0 100%; font-size: min(var(--t-say), 2.75rem, calc(97cqi / var(--wide, 9.8))); }
 .result:has(.among:not(:empty)) { container-type: inline-size; flex-wrap: wrap; row-gap: .75rem; }
+/* That it is only the closest question to what they said. On a phone it is one line, in which their words are cut. */
+.only-closest { display: block; margin-top: .5rem; font: 400 var(--t-small)/1.25 var(--text); letter-spacing: 0; }
+.only-closest:empty, .only-closest .brief { display: none; }
 /* What became of everybody else, each group on a line of its own. */
 .others { display: block; margin-top: .6rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
 .others > span { display: block; text-wrap: pretty; }
@@ -30,7 +33,7 @@
 /* With the width for it, it stands beside what the others could win. */
 @media (min-width: 60.01rem) {
   .loss .sentence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
-  .loss :is(.t-say, .rest) { grid-column: 1 / -1; }
+  .loss :is(.t-say, .rest, .only-closest) { grid-column: 1 / -1; }
   .still { align-self: end; font-size: 1.5rem; }
 }
 @media (min-width: 78.01rem) {
@@ -272,7 +275,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .look { display: grid; grid-template: "result" auto "pain" auto "stand" var(--people) "sides" auto "next" auto / minmax(0, 1fr);
     --free: calc(100svh - var(--bar, 0px) - var(--above, 0px));
     --both: calc(var(--free) - var(--between, 0px) - var(--last, 0px) - .4rem);
-    --next-waits: clamp(0px, (min(50vw, 20rem) - var(--both)) * 999, var(--last, 0px) + 1px); /* and not a line of it is seen above the bar */
+    --next-waits: clamp(0px, (var(--enough, min(50vw, 20rem)) - var(--both)) * 999, var(--last, 0px) + 1px); /* and not a line of it is seen above the bar */
     --least: clamp(6rem, 100svh - 4.75rem - var(--above, 0px) - var(--between, 0px) - .8rem, 8.5rem);
     --all-wait: clamp(0px, (var(--least) + var(--between, 0px) + .75rem - var(--free)) * 999, var(--between, 0px) + .75rem);
     --people: max(var(--least), min(var(--both), 64vw) + var(--next-waits) + var(--all-wait)); }
@@ -291,6 +294,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .sentence .t-say { margin-bottom: -.12em; font-size: clamp(1.75rem, 5vw, 2.75rem); white-space: normal; text-wrap: balance; }
   .rest { grid-column: 1 / -1; margin: 0; font-size: clamp(1.5rem, 3.6vw, 2.125rem); }
   .others { grid-column: 1 / -1; margin: 0; font-size: clamp(1.25rem, 2.8vw, 1.5rem); }
+  .only-closest { grid-column: 1 / -1; margin: 0; }
   .still { grid-column: 1 / -1; margin: 0; padding: .35rem .75rem .5rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); text-wrap: pretty; }
   .loss .rest { font-size: clamp(1.4375rem, 3.6vw, 2.125rem); }
   .loss .t-number { font-size: clamp(7.25rem, 26vw, 13rem); }
@@ -315,6 +319,11 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .who { margin-top: .1rem; font: 400 var(--t-small)/1.2 var(--text); letter-spacing: 0; text-wrap: pretty; }
   .rest { margin-top: .375rem; font-size: clamp(1.375rem, 3.6vw, 2.125rem); }
   .others, .still, .others + .who { clear: both; margin-top: .375rem; }
+  .only-closest { clear: both; font-size: 1.125rem; line-height: 1.15; }
+  .look:has(.only-closest:not(:empty)) { --enough: 44vw; } /* the line takes its room from the people, not from the next step */
+  .only-closest .whole { display: none; }
+  .only-closest .brief { display: flex; white-space: pre; }
+  .brief > bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .next .btn { min-height: var(--touch); }
 }
 /* On a low phone the people and the switch come first (heights.js). The words above them get smaller, and the line about

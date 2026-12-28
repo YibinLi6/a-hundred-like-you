@@ -46,7 +46,8 @@
 .band.unasked { border-block: var(--line) solid var(--ink); }
 .unasked .said { padding-bottom: .25rem; }
 .closest { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; padding: .5rem 0 1.25rem; }
-.unasked > img { grid-row: 1 / span 2; }
+:is(.unasked, .instead) > img { grid-row: 1 / span 2; }
+.instead .said { padding-bottom: .5rem; }
 .band.out { grid-template-columns: minmax(0, 1fr) auto; background: none; border-top: var(--line) solid var(--ink); }
 .band.more { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 2rem; padding-block: 1.25rem; background: none; }
 .band.unasked + .band.more { padding-top: 1.5rem; }

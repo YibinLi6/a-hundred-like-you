@@ -46,10 +46,11 @@ export function headline(id) {
   const of100 = el("span", { class: "t-say" });
   const who = el("span", { class: "who" }); // for the first look on a phone (answer.css)
   const rest = el("span", { class: "rest" });
+  const closest = el("span", { class: "only-closest" });
   const others = el("span", { class: "others" });
   const still = el("span", { class: "still" });
   const element = el("h1", { class: "result", id, tabindex: "-1" }, hundred, " ",
-    el("span", { class: "figure" }, small, " ", figure), " ", el("span", { class: "sentence" }, of100, " ", rest, " ", others, " ", still));
+    el("span", { class: "figure" }, small, " ", figure), " ", el("span", { class: "sentence" }, of100, " ", rest, " ", closest, " ", others, " ", still));
   const pen = document.createElement("canvas").getContext("2d");
 
   /** A sentence about some of the hundred, with its numbers standing out. */
@@ -60,8 +61,9 @@ export function headline(id) {
    * go on right beside the number. `what` comes below that. `more` are sentences about the others, with `aside`
    * behind the last of them, and `loss` is for somebody who can do it already. `like` is who these people are, if
    * they are like the visitor, and `name` what they are called: "women with a disability" and "People like you".
+   * `instead` says that this is only the closest question to what the visitor said: see onlyClosest() in wording.js.
    */
-  function write({ share, of, what = "", more = [], aside = "", loss = "", like = null, name = "" }) {
+  function write({ share, of, what = "", more = [], aside = "", loss = "", like = null, name = "", instead = null }) {
     const [than, digits] = share === null ? ["", 0] : inFigures(share), [before, beside] = around(of);
     fill(hundred, before);
     fill(small, than);
@@ -75,6 +77,9 @@ export function headline(id) {
     // Where the hundred comes first, the sentence goes on right behind the number: "12" and "people could ...".
     fill(of100, before ? "" : beside);
     fill(rest, before ? together(beside, what) : what);
+    // Where there is little room it is one line, and what they said is cut there, not the page's own words (answer.css).
+    const inTheirDirection = (sentence) => sentence.with(({ text }) => el("bdi", {}, text)); // Arabic begins on the right
+    fill(closest, instead && [el("span", { class: "whole" }, inTheirDirection(instead.whole)), el("span", { class: "brief" }, inTheirDirection(instead.brief))]);
     fill(others, more.map(line));
     if (aside) others.lastChild.append(String(SPACE), el("span", { class: "aside" }, aside));
     others.style.setProperty("--fit", `min(${["var(--large)", ...[...others.children].map(fitting)]})`);

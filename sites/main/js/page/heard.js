@@ -1,9 +1,12 @@
 // Scene 2: the visitor's own words, each next to the question people were really asked. Every goal
 // is a band in the colours of its world, the same it will have on stage later. What nobody was ever
-// asked has no world and no number, so its band has no colour.
+// asked has no number of its own. While that is all they said, the page goes on with the closest question
+// by itself, and shows it as it shows every other goal (Visit.closestFor). Next to a goal with a question of
+// its own it takes nothing for them: then such a wish has no world, and its band has no colour.
 
 import { calm, el, fill, onResize } from "../../ui/dom.js";
-import { langOf, SPACE, t } from "../../ui/translate.js";
+import { tell } from "../../ui/ears.js";
+import { langOf, SPACE, t, together } from "../../ui/translate.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
 import { askForWhom } from "./for-whom.js";
@@ -16,7 +19,7 @@ const noQuestions = (several) => (several
   ? t`No questions this time. Whatever people said before the operation, these numbers were much the same.`
   : t`No questions this time. Whatever people said before the operation, this number was much the same.`);
 
-/** The title counts, because on a phone the second band can lie below the edge of the screen. */
+/** The title counts what they said, because on a phone the second band can lie below the edge of the screen. */
 function titleFor(goals) {
   const said = goals.some((goal) => goal.quote);
   if (goals.length < 2) return said ? t`Here is what I heard` : t`Here is what you chose`;
@@ -79,16 +82,19 @@ export function heard(page) {
 
   function band(goal) {
     const question = visit.questions.get(goal.question);
-    const words = goal.quote ? el("q", { class: "whole-words", lang: langOf(goal.quote, visit.finder.language) }, goal.quote) : t(question.name);
-    if (goal.state === "dropped") {
+    const isOut = goal.state === "dropped"; // then their words stand in a line of the page's own, else the heading has their direction
+    const words = goal.quote ? el("q", { class: "whole-words", lang: langOf(goal.quote, visit.finder.language), dir: isOut && "auto" }, goal.quote) : t(question.name);
+    if (isOut) {
       const out = el("p", { class: "t-lead", id: `out-${goal.id}` }, t`Left out: ${words}`);
       return el("li", { class: "band out", dataset: { goal: goal.id } }, out,
         el("button", { class: "words", type: "button", "aria-describedby": out.id, dataset: { careful: "" }, onClick: () => visit.keep(goal.id) }, t`Put it back`));
     }
     // Everything that was heard is in, and one tap leads on. So a goal has nothing to press but the way out. Its button says
     // the same for each, so whoever hears it is told whose it is.
-    const name = el("h2", { id: `goal-${goal.id}`, style: { "--widest": widestIn(goal.quote || words) } }, words);
+    const name = el("h2", { id: `goal-${goal.id}`, dir: goal.quote && "auto", style: { "--widest": widestIn(goal.quote || words) } }, words);
     const drop = el("button", { class: "words", type: "button", "aria-describedby": name.id, onClick: () => visit.drop(goal.id) }, t`Not this`);
+    const closest = visit.questions.get(visit.closestFor(goal.id));
+    if (closest) return instead(goal, closest, name, drop);
     if (!question) return unasked(goal, name, drop);
     const { when, what } = askedOthers(question);
     return el("li", { class: "band", dataset: { goal: goal.id }, style: colours(question.scene) },
@@ -97,6 +103,24 @@ export function heard(page) {
         el("p", {}, when && [when, SPACE], what),
         broughtBy(page, (card) => card.goal === goal.id)),
       drop);
+  }
+
+  /** Nobody was asked about it, and the page goes on with the closest question. One tap takes another one. */
+  function instead(goal, question, name, drop) {
+    const { when, what } = askedOthers(question), others = goal.closest.filter((id) => id !== question.id).map((id) => visit.questions.get(id)).filter(Boolean);
+    const isIn = visit.goals.find((one) => one.question === question.id)?.id;
+    const take = ({ id }) => {
+      visit.takeInstead(goal.id, id);
+      tell(together(t`The closest question:`, askedOthers(visit.questions.get(id)).what));
+    };
+    return el("li", { class: "band instead", dataset: { goal: goal.id }, style: colours(question.scene) },
+      person(question, { size: 190 }),
+      el("div", { class: "said" }, name,
+        el("p", {}, el("b", {}, t`Nobody was asked about this.`), SPACE, when ? t`The closest question was asked only afterwards:` : t`The closest question:`, SPACE, what),
+        broughtBy(page, (card) => Boolean(isIn) && card.goal === isIn)),
+      drop,
+      others.length > 0 && el("div", { class: "closest" }, el("p", {}, t`Or is this closer?`),
+        others.map((other) => el("button", { class: "btn small line", type: "button", onClick: () => take(other) }, lower(t(other.name))))));
   }
 
   function unasked(goal, name, drop) {
@@ -117,7 +141,8 @@ export function heard(page) {
     visit.setJoint(joint);
     const { agents, guide } = page.voice;
     if (agents.busy) return;
-    if (agents.unsaid) guide.say(agents.unsaid);
+    const words = agents.closest || agents.unsaid;
+    if (words) guide.say(words);
     else guide.hush(); // it asked the same, or said something before that
     agents.unsaid = null;
   }
@@ -154,13 +179,13 @@ export function heard(page) {
    * place. Once they have said which joint it is, the title has something new to say.
    */
   function holdingFocus(write) {
-    const at = tapped ?? document.activeElement, goal = at.closest(".band")?.dataset.goal;
+    const at = tapped ?? document.activeElement, goal = at.closest(".band")?.dataset.goal, isChoice = at.closest(".instead .closest") !== null;
     const part = at.closest(".switch") ? null : goal ? `[data-goal="${CSS.escape(goal)}"]` : ".foot";
     write();
     if (at === document.activeElement) return;
     const place = part && section.querySelector(part), buttons = [...place?.querySelectorAll("button") ?? []];
     const same = buttons.find(({ textContent }) => textContent === at.textContent);
-    const first = buttons.find((one) => one.matches(".band > button, .foot > button") && one.offsetHeight > 0);
+    const first = buttons.find((one) => one.matches(isChoice ? ".closest > button" : ".band > button, .foot > button") && one.offsetHeight > 0);
     (same ?? first ?? title).focus({ preventScroll: true });
   }
 
@@ -171,14 +196,16 @@ export function heard(page) {
   }
 
   function list() {
-    const kept = visit.goals.filter((goal) => goal.state !== "dropped"), questions = kept.filter(({ question }) => question).map(({ question }) => visit.questions.get(question));
-    fill(title, titleFor(visit.goals));
+    const kept = visit.goals.filter((goal) => goal.state !== "dropped"), closest = new Set(kept.map(({ id }) => visit.closestFor(id)).filter(Boolean));
+    const questions = [...new Set([...kept.flatMap(({ question }) => question ?? []), ...closest])].map((id) => visit.questions.get(id));
+    const isShown = ({ question, state }) => state === "dropped" || !closest.has(question); // the others stand with the wish they are the closest question to
+    fill(title, titleFor(visit.goals.filter(({ quote, from }) => quote || !from)));
     putForWhomBefore(bands);
     forWhom.draw();
-    const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Below it is what others were asked.` : t`Below each is what others were asked.`);
+    const asked = questions.length > 0 && closest.size === 0 && (visit.goals.length === 1 ? t`Below it is what others were asked.` : t`Below each is what others were asked.`);
     fill(under, kept.length > 0 && [t`Is that right?`, asked && [SPACE, el("span", {}, asked)]]);
     const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
-    fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));
+    fill(bands, visit.goals.filter(isShown).map(band), loose && el("li", { class: "band more" }, loose));
     hasNext = kept.length > 0;
     fill(next, whatNext(questions));
     fill(foot, el("button", { class: hasNext ? "btn line" : "btn", type: "button", onClick: () => page.places.go({ scene: "heard", view: "pictures" }) }, t`Something else`),
