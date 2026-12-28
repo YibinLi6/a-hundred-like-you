@@ -5,12 +5,12 @@ const words = {
   stroke: "AVC/infarctus | crise cardiaque | attaque cérébrale",
   honest: "pour être/etre honnête/franc/franche/sincère | à vrai dire | à dire vrai | franchement/honnêtement/sincèrement | en toute honnêteté/franchise | si je suis honnête | pour tout vous/te dire | pour ne rien vous/te cacher | je vous/t'/t avoue que | je vous/t'/t avoue | j'avoue que | j'avoue",
   idioms: `
-    meurs/mourir/mourrais/morte/mort de/d'/pour/avant/sans | grand air | tombé* amoureuse/amoureux/malade | vivre en/seul/seule/avec/comme/ici/sans/ainsi/chez/près/loin/normalement/longtemps/mieux/ma/mon | à couper le souffle | coupe le souffle/les jambes | étouffe/suffoque de chaleur/rire | étouffe sous | ça manque d'air
+    meurt/meurs/mourir/mourrais/morte/mort de/d'/pour/avant/sans | grand air | tombé* amoureuse/amoureux/malade | vivre en/seul/seule/avec/comme/ici/sans/ainsi/chez/près/loin/normalement/longtemps/mieux/ma/mon | à couper le souffle | coupe le souffle/les jambes | étouffe/suffoque de chaleur/rire | étouffe sous | ça manque d'air
     en finir avec ce/cette/ces/mon/mes/le/les | en finir une bonne fois | tuer/tue/tué à/au/dans/en/sur/avec/ma/mon | couper les ongles/cheveux/pieds | fend/brise le cœur | qu'est-ce qu'un/qu'une/que | risque/risques/danger/danger/probabilité d'un/d'une/de/d'AVC/d'infarctus | peur d'un/d'une/d'avoir/de/que
     finisse/termine/passe bien/vite | @pills par/chaque/tous/toutes jour/nuit/semaine/les | saute/sauter de joie | bout de souffle après | morte/mort/mourir que … bassin/couche/couches/sonde`,
   quiet: `
     peux/peut plus/pas marcher/rester/plier … longtemps/loin/beaucoup/bien/sans | lever d'un/d'une/de/du ma/mon/lit/canapé/fauteuil/chaise | relever quand | perd-on/perdre … sang
-    quand/quels/si … appeler le 999/15/secours/ambulance | sang pendant/durant/lors | sang à l'opération | pris/prélevé … sang | quand … appeler | qu'est-ce qu'une urgence | ambulance … maison | quand/si/fois … par terre | quand/si/fois … au sol | quand faut-il/dois-je/doit-on | voir/vois/vue … sang | évanoui* … vue/vois/voir … sang`,
+    quand/quels/si … appeler le 999/15/secours/ambulance | sang pendant/durant/lors | sang à l'opération | pris/prélevé … sang | quand … appeler | qu'est-ce qu'une urgence | ambulance … maison | quand/si/fois … par terre | quand/si/fois … au sol | quand faut-il/dois-je/doit-on | voir/vois/vue … sang | évanoui* … vue/vois/voir … sang | mourir/meurt … pouvoir/m'occuper | sur l'embrayage/l'accélérateur | sur le/la frein/pédale | pied/jambe sur un/une/le/la/mon pédale/tabouret/chaise/marche/étrier/marchepied | texte/lettres/écriture/bouton/boutons/ligne/lignes … pâle*/gris*/bleu* | failli/presque … évanoui*/évanouir/tomber/perdre`,
   no: "pas/sans/jamais/aucun*/ni | n'ai/n'a plus",
   turn: "mais/et/car/parce/depuis/maintenant/quand",
   goesOn: "car/parce/depuis/quand/que/si/lorsque",
@@ -32,8 +32,8 @@ const words = {
   sudden: "@onset | ce matin/soir | cette nuit | aujourd'hui/hier",
   woke: "réveillé*/réveil",
   usual: "toujours/souvent/parfois/d'habitude | tous/toutes les jours/nuits/matins/soirs | chaque jour/nuit/matin/soir/fois | depuis … ans/mois/années",
-  operated: "depuis … opération/intervention/retour | opéré*/opération … il/hier/*di | ma/sa/la nouvelle hanche/prothèse | hanche/genou opéré* | douleur … dans la prothèse | mon/son nouveau genou | de l'hôpital | été opéré* | a posé/mis … prothèse/hanche/genou",
-  after: "après … opération/intervention/prothèse",
+  operated: "depuis … opération/intervention/retour | opéré*/opération … il/hier/*di | ma/sa/la nouvelle hanche/prothèse | hanche/genou opéré* | douleur … dans la prothèse | mon/son nouveau genou | de l'hôpital | été opéré* | a posé/mis … prothèse/hanche/genou | prothèse/hanche … *di | hanche/prothèse neuve | opération … *di",
+  after: "après … opération/intervention/prothèse", others: "combien/pourcentage/proportion/probabilité*/probable/statistiques/résultats/expériences/espoir | quel/quelle/quels/quelles/les … chances/part/proportion | autres/gens/patients/personnes/plupart/majorité | comment ça/c'est/est-ce | c'est comment/mieux | est-ce que ça/je/il/elle/on/les/mes | est-ce mieux/possible/réaliste/probable | ça va/passe/change/s'améliore | va mieux | dort-on/peut-on/remarche-t-on | on refait/peut/remarche/redort | pourrai/pourra/pourrais/remarcherai/remarchera/redanserai | attendre/m'attendre | en général | taux/fraction/partie/généralement/apporte | quelqu'un de | vaut le", mine: "mon/ma/son/sa/notre opération/intervention/prothèse/hanche/genou/nouvelle/nouveau | j'ai/a/ai eu/été | été/hier/*di/douleur/depuis/hôpital/dernière",
   dementia: "démence/alzheimer",
 
   noBreath: `
@@ -98,15 +98,15 @@ const words = {
   nonstop: "arrête pas/plus | s'arrête pas/plus | @cant … arrêter | sans arrêt",
   fall: "tombé*/chute/glissé/trébuché | @who est par terre | cassé la figure/gueule | gamelle/vautré* | suis/est … par terre | suis/est … au sol | raté/loupé/manqué une/la marche",
   cantGetUp: "@cant … relever/lever/debout | par terre",
-  cantStand: "@noWeight | @cant … marcher/debout/bouger | impossible de tenir/marcher/poser",
-  noWeight: "@cant … appuyer/poser | tient/porte/supporte plus",
+  cantStand: "@noWeight | @cant … marcher/debout/bouger/appuyer/poser | @cant … lever depuis | impossible de tenir/marcher/poser | tient/porte/supporte plus",
+  noWeight: "@cant m'appuyer/s'appuyer | @cant … appuyer … dessus/jambe/hanche/pied | @cant … poser … pied/jambe/talon | @cant … mettre … pied/jambe … terre/sol | jambe/hanche/pied/genou … tient/porte/supporte plus | me/le/la tient/porte plus | tient/tiens plus debout/sur",
   hurtHead: "cogné*/tapé/heurté/mal/blessé* … tête/cou/nuque",
   story: "radio",
   numb: "engourdi*/fourmi* | sens/sent plus … jambe/pied",
   hip: "hanche/prothèse",
   badPain: "très/trop/si/vraiment/super/tellement/affreusement/horriblement/terriblement/atrocement mal | mal … horrible/terrible/atroce/affreux/fou/chien | douleur* … atroce*/horrible*/terrible*/insupportable*/violente*/affreuse*/intense*/fulgurante* | atroce*/horrible*/terrible*/insupportable*/violente*/affreuse* … douleur*",
   hipOut: "hanche/prothèse … déboîté*/luxé*/démis*/déplacée | déboîté/luxé/démis … hanche | hanche/prothèse est/soit/a sorti*/sauté",
-  pop: "craquement/claquement/crac/clac | entendu/senti … craquer/craqué/claquer/claqué",
+  pop: "craquement/claquement/crac/clac | entendu/senti … craquer/craqué/claquer/claqué | craqué",
   odd: "partie/parti/bizarre/drôle/lâché/sortie",
   bent: "jambe/genou/pied/cheville … tordu*/plié*/déformé*/bizarre | jambe/genou/pied … de travers",
   injury: "blessure/accident/choc/renversé*",
@@ -116,7 +116,7 @@ const words = {
   shorter: "jambe*/pied … courte/court/raccourci*",
   turned: "jambe*/pied … tourné*/tordu*/extérieur/intérieur",
   cantMoveIt: "@cant … la/le bouger | @cant bouger … jambe",
-  dying: "je crois que je vais mourir/meurs | sens que je vais mourir/meurs | je suis en train de mourir | crois qu'il/qu'elle est en train de mourir | impression de mourir",
+  dying: "je crois que je vais mourir/meurs | sens que je vais mourir/meurs | en train de mourir | impression de mourir | @who meurt | @who va mourir | @who/il/elle se meurt | @who … mourant/mourante",
   ambulance: `
     besoin d'une ambulance | envoyez/envoyer … ambulance/samu/secours/pompiers | pouvez/pourriez/peut/faut vous/on/svp appeler … ambulance/samu/secours/pompiers | appelez … ambulance/samu/secours/pompiers/999
     ambulance vite/svp/urgence/rapidement | c'est une urgence`,

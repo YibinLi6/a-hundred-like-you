@@ -11,7 +11,7 @@ const words = {
   quiet: `
     vorbi cu/despre | nu … merg/stau/umblu/îndoi … mult/departe/bine/fără/prea | ridic*/scol*/scoal* … scaun/pat/fotoliu/canapea | se pierde … sânge | analize/analiza/recoltat/luat/donat/donez sânge | când … sun/chem … 999/112/ambulanța/salvarea
     sânge la/în operație | sânge în timpul | luat … sânge | sânge … analize | o să sânger* | voi/va/pot/poate sânger* | ambulanță acasă/până | acasă … ambulanță | când … chem/sun/sunat/chemat | ce este o urgență/ambulanță | când/dacă … pe jos/podea | când trebuie/să
-    văd/vedea/vederea … sânge/sângelui | leșin* … văd/vedea/vederea … sânge/sângelui | pot face | trezesc noaptea/de/la/cu/din | trezesc în timpul/mijlocul/toiul | teamă/frică … trezesc`,
+    văd/vedea/vederea … sânge/sângelui | leșin* … văd/vedea/vederea … sânge/sângelui | pot face | trezesc noaptea/de/la/cu/din | trezesc în timpul/mijlocul/toiul | teamă/frică … trezesc | moare/moarte … îngrij* | textul/literele/scrisul/butonul/butoanele/linia/liniile … palid*/gri/albastr* | aproape am/a leșin* | era să leșin*`,
   no: "nu/fără/nici/niciodată",
   turn: "dar/și/fiindcă/când",
   goesOn: "fiindcă/când/că/dacă/să",
@@ -34,7 +34,7 @@ const words = {
   usual: "mereu/întotdeauna/deseori/uneori/adesea/obicei | în fiecare zi/dimineață/noapte/seară | de ani de zile | de mulți/câțiva/atâția ani | de câteva/multe luni | de multă vreme | des",
   operated: `de la operație | operat/operată/operația/operație … zile/săptămâni/săptămână/ieri/luni/marți/miercuri/joi/vineri | șoldul/genunchiul meu/ei/lui nou | șoldul/genunchiul/noul/noua nou/șold/genunchi/proteză
     din spital | fost operat/operată | pus/schimbat/înlocuit … șold/șoldul/genunchi/genunchiul/proteză`,
-  after: "după … operație/operația/intervenție/proteză/proteza",
+  after: "după … operație/operația/intervenție/proteză/proteza", others: "câți/câte/câtă | cât de | ce … șanse/procent/procentaj/parte/probabilitate/speranțe/spun/povestesc/aștept | la ce … aștept | alții/altora/altele/alte/ceilalți/celorlalți/celor/oameni/oamenii/oamenilor/lumea/pacienții/majoritatea | cum e/este/le/se/merge | se îmbunătățește/ameliorează/schimbă/doarme/poate/mai | e/este mai bine | e/este probabil/posibil | o să mai/pot/poată/fie/treacă | voi/va putea/merge/dansa/fi | rezultate/experiențe/statistici/șanse/speranțe | de obicei | rata/fracțiune/merită | cineva de | ce ajută", mine: "operația/șoldul/proteza mea/lui/ei | meu/nou | fost/pus/schimbat/înlocuit/am/zile/săptămâni/săptămână/ieri/spital | de la",
   dementia: "demență/demența/alzheimer",
 
   noBreath: `nu respiră | nu mai respiră | încetat/oprit să mai respire | încetat/oprit … respire/respirația/respirat | nu are puls | fără puls | nu … simt/găsesc … puls/pulsul | inima … oprit | oprit inima | stop cardiac/respirator/cardiorespirator
@@ -98,8 +98,8 @@ const words = {
   nonstop: "nu … oprește/oprește | @cant … opri/oprim/opresc/oprească | fără oprire",
   fall: "căzut/căzută/cădere/căzătură/alunecat/împiedicat | @who e/este pe jos | trântă/bușitură | sunt/e/este/zac/zace/stau … pe jos/podea",
   cantGetUp: "@cant … ridic*/scol*/scoal* | pe podea | e/este pe jos | @cant … aduna",
-  cantStand: "@noWeight | @cant … merg*/meargă/picioare/picior/mișc*",
-  noWeight: "@cant … calc*/sprijin* | nu mă/îl/o … ține piciorul | nu … țin/ține pe picior | @cant … pun/pune … picior*",
+  cantStand: "@noWeight | @cant … merg*/meargă/picioare/picior/mișc*/calc*/sprijin* | nu … țin/ține",
+  noWeight: "@cant … calc*/sprijin* pe/în … picior*/el | @cant sprijin* | nu mă/îl/o … ține piciorul | nu … țin/ține pe picior | piciorul … nu mă/îl/o … ține | @cant … pun/pune … picior* jos/pe … podea/pământ | @cant … pun/pune … picior* jos",
   hurtHead: "lovit/lovită/rănit/doare … cap/capul/gâtul",
   story: "radiografi*",
   numb: "amorțit*/furnic* | nu … simt/simte … piciorul/laba",
@@ -116,7 +116,7 @@ const words = {
   shorter: "piciorul/picior … scurt/scurtat | scurtat … picior*",
   turned: "piciorul/picior/laba … răsucit*/strâmb*/întors*/afară/înăuntru",
   cantMoveIt: "@cant … mișca/mișc/miște/mișcă",
-  dying: "cred/simt că mor | mor acum/aici | cred că moare",
+  dying: "cred/simt că mor | mor acum/aici | cred că moare | tatăl/mama/mamă/tată … moare | @who moare | @who mea/meu moare | @who/mea/meu e/este pe moarte | e/este pe moarte | moare @who | trage să moară",
   ambulance: `
     nevoie de o ambulanță/salvare | trimiteți/trimite/chemați/cheamă … ambulanță/ambulanța/salvare/salvarea | puteți/poate … chema/trimite … ambulanță/ambulanța/salvare/salvarea
     ambulanță/ambulanța/salvarea repede/urgent/acum/rog | este/e o urgență`,

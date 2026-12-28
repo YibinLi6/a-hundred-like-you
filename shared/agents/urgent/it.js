@@ -5,13 +5,13 @@ const words = {
   stroke: "ictus/infarto | attacco di cuore | attacco cardiaco",
   honest: "a dire il vero | a dirla tutta | a/per essere/esser sincera/sincero/onesta/onesto | se devo essere sincera/sincero/onesta/onesto | se devo dire la verità | sinceramente/onestamente/francamente | in tutta onestà/sincerità",
   idioms: `
-    tagliarmi le unghie | tagliarmi i capelli | muoio/morire/morirei/moriva/morta/morto/morti di/dal/dalla/dalle/per/prima/senza/così | mi uccide/ammazza | mi ammazzo di/in/su/sulle/sulla/per/dalle/dalla/a/scendendo/salendo | spezza il cuore | l'aria/aria aperta/fresca/buona | da togliere il fiato
+    tagliarmi le unghie | tagliarmi i capelli | muore/morendo/muoio/morire/morirei/moriva/morta/morto/morti di/dal/dalla/dalle/per/prima/senza/così | mi uccide/ammazza | mi ammazzo di/in/su/sulle/sulla/per/dalle/dalla/a/scendendo/salendo | spezza il cuore | l'aria/aria aperta/fresca/buona | da togliere il fiato
     vivere in/da/con/così/sola/solo/senza/qui/vicino/vicina/lontano/meglio/bene/normalmente/a/al/nella/dai/la/una | soffoco/soffocato/soffoca dal/di caldo/risate | finita con questo/questa/questi/queste/il/i/le/lo | tutto questo/quest'attesa | finisca/vada/finirà bene/presto | cos'è un
     rischio/rischi/pericolo/probabilità/possibilità di/d'un/d'/@stroke/avere | paura di/che/dell'/d' | @pills al/per/ogni giorno/notte/settimana/mattina/sera | salto/saltare di gioia | morta/morto/morire che … padella/pannolone/catetere`,
   quiet: `
     non riesco/riesce … camminare/stare/piegare … molto/lungo/bene/tanto/senza/lontano/come | alzar* dalla/dal/da sedia/letto/divano/poltrona/una | parlare con/col/al/di | serve/servirebbe/bisogno/voglio/vorrei/aspetto … ginocchio nuovo | serve/servirebbe/bisogno/voglio/vorrei/aspetto … nuovo ginocchio | serve/servirebbe/bisogno/voglio/vorrei/aspetto … anca nuova | serve/servirebbe/bisogno/voglio/vorrei/aspetto … nuova anca
     si perde/perderò/perdere … sangue | analisi/esami/esame/prelievo/prelevato/donato … sangue | quando … chiamare/chiamo … 999/112/118/ambulanza | sangue durante | sangue nell' operazione/intervento | ambulanza per/a casa | a casa … ambulanza | quando … chiamare | cos'è un'emergenza | quando/se/volta … terra/pavimento
-    quando devo/dovrei/bisogna | vedere/vedo/vista … sangue | svengo/svenire quando/alla/a vedo/vista/vedere … sangue`,
+    quando devo/dovrei/bisogna | vedere/vedo/vista … sangue | svengo/svenire quando/alla/a vedo/vista/vedere … sangue | morendo/muore … poter*/assister* | piede sul/sulla/su pedale/sgabello/sedia/gradino | testo/lettere/scritta/scritte/pulsante/pulsanti/riga/righe … pallid*/grigi*/blu | quasi svenut*/sviene/svengo | quasi perso`,
   no: "non/senza/mai/nessun/nessuna",
   turn: "ma/e/perché/però/adesso/ora/quando",
   goesOn: "perché/quando/che/se",
@@ -34,7 +34,7 @@ const words = {
   usual: "sempre/spesso/volte/solito | ogni mattina/giorno/notte/sera/volta | tutte/tutti le/i mattine/giorni/notti/sere | da … anni/mesi",
   operated: `dall' operazione/intervento/ospedale | operata/operato da | hanno operata/operato | dolore … alla protesi | operato/operata/operazione … fa/ieri/lunedì/martedì/mercoledì/giovedì/venerdì | mia/sua/la nuova anca/protesi | messo/messa … anca/protesi | anca nuova
     mio/suo nuovo ginocchio | ginocchio nuovo | stata/stato operata/operato`,
-  after: "dopo … operazione/intervento/protesi",
+  after: "dopo … operazione/intervento/protesi", others: "quanti/quante/quanta/quanto | che/quale/quali percentuale/probabilità/possibilità/parte/speranze | altri/altre/gente/persone/pazienti/maggior | com'è/come va/vanno/stanno/sta/si | migliora/cambia/passa | si dorme/torna/può/riesce | è meglio/probabile/possibile | potrò/potrà/tornerò/tornerà/riuscirò/riuscirà/migliorerà | cosa … aspettarmi/aspettarsi/dicono/raccontano | risultati/esperienze/statistiche/speranza/speranze | di solito | tasso/frazione | qualcuno della/di | vale la | cosa serve", mine: "mia/sua/nostra/mio/suo operazione/intervento/anca/protesi/nuova/nuovo/ginocchio | stata/stato/ha/ho/hanno/messo/messa | fa/ieri/dolore/dall'/lunedì/martedì/mercoledì/giovedì/venerdì/ospedale",
   dementia: "demenza/alzheimer",
 
   noBreath: `non respira | non sta respirando | ha smesso di respirare | smette di respirare | senza battito/polso | non ha/sento/trovo … polso/battito | cuore … fermato/fermo | arresto cardiaco/respiratorio
@@ -99,8 +99,8 @@ const words = {
   nonstop: "non si ferma/blocca/arresta | non smette | @cant … fermare/fermarlo/fermarla/bloccare",
   fall: "caduta/caduto/cascata/cascato/scivolata/scivolato/inciampata/inciampato | @who è per/a terra | capitombolo/ruzzolone/ruzzolat* | sono/è/siamo … per/a/in terra | sono/è/siamo … sul pavimento",
   cantGetUp: "@cant … alzar*/rialzar* | non si alza | per/a terra | non mi/si tiro/tira … su | @cant … tirarmi su",
-  cantStand: "@noWeight | @cant … piedi/camminare/muover* | non cammino/cammina | non sto/sta in piedi",
-  noWeight: "@cant … appoggiar*/peso | non … appoggio/appoggia | non … regge/tiene",
+  cantStand: "@noWeight | @cant … piedi/camminare/muover*/appoggiar*/peso | non cammino/cammina | non sto/sta in piedi | non … appoggio/appoggia/regge/tiene | non si alza più",
+  noWeight: "@cant appoggiar*/poggiare | @cant … appoggiar* … gamba/piede/anca/terra | @cant … mettere/caricare/dare … peso | @cant … caricare … gamba/piede/anca | @cant … mettere/posare/poggiare … piede/gamba … terra/pavimento | non appoggio/appoggia | gamba/anca/piede/protesi … non … regge/tiene | non mi/lo/la regge/tiene",
   hurtHead: "battuto/sbattuto/colpito/botta/male … testa/collo",
   story: "radiografia/lastra",
   numb: "intorpidit*/formicol* | non sento/sente … gamba/piede",
@@ -117,7 +117,7 @@ const words = {
   shorter: "gamba/piede … corta/corto/accorciat*",
   turned: "gamba/piede … girata/girato/storta/storto/ruotat*/fuori/infuori",
   cantMoveIt: "@cant … muoverla/muoverlo/muovermi/muoversi | @cant muovere … gamba/anca | non la muove/muovo",
-  dying: "sto morendo | credo/sento/penso di morire | credo/sento/penso che muoio/morirò | credo/penso che stia/sta morendo",
+  dying: "sto morendo | credo/sento/penso di morire | credo/sento/penso che muoio/morirò | @who … sta/stia morendo | sta/stia morendo | @who muore | muore @who/mio/mia",
   ambulance: `
     serve/servirebbe/occorre un'ambulanza | bisogno di un'ambulanza | mandate/mandatemi/mandi/chiamate/chiamatemi/chiami … ambulanza/999/112/118 | potete/può/potrebbe/potreste chiamare/mandare … ambulanza
     ambulanza subito/presto/favore/urgente | è un'emergenza`,

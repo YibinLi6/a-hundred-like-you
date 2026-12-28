@@ -22,7 +22,8 @@ const MUDDLED_WITH = [...DROWSY_WITH, "fall"];
  * when   any of these is enough. Each names lines of a language file that all have to be there,
  *        in one sentence or in two that follow each other. With commas: in one sentence. A plus: also when it is denied, as in
  *        "she's not been well since the operation". "=": it is all that somebody typed, as in "I can't
- *        go on", which means less next to a painful knee.
+ *        go on", which means less next to a painful knee. "^": it has happened, and is not only part of a question about
+ *        how others got on, as in "how many can do it after a new hip?"
  *        A minus: this one takes the sign away where it stands in the same clause, and never anywhere
  *        else. "My knee has been bad for years, and today I'm out of breath" still counts. The sign
  *        itself is the first line without a mark. Only with "!" it must not be there at all
@@ -54,7 +55,8 @@ export const SIGNS = [
   { id: "fall", call: "999", when: ["fall cantGetUp", "fall hurtHead !story"] },
   { id: "legAfterFall", call: "999", or: "A&E", when: ["fall cantStand", "wentDown offLegs", "fall badHip !story", "fall +hip badPain !story", "fall numb !story"] },
   { id: "legTurned", call: "999", or: "A&E", when: ["shorter onset", "turned sudden", "shorter +operated -usual -slightly", "shorter +after -usual -slightly", "turned +operated -usual", "turned +after -usual", "legTurned fall", "legTurned wentDown", "legTurned pop", "legTurned cantMoveIt -usual", "shorter turned", "bentWrong", "bent fall -usual", "bent injury -usual"] },
-  { id: "hipCantStand", call: "999", or: "A&E", when: ["+hip cantStand onset -usual", "+hip noWeight sudden -usual", "+hip cantStand +operated -usual", "+hip cantStand +after -usual"] },
+  // Who can't put any weight on it needs help whatever they ask. Who can't walk far may be waiting for a new hip.
+  { id: "hipCantStand", call: "999", or: "A&E", when: ["+hip cantStand +onset -usual", "+hip noWeight +sudden -usual", "+hip noWeight +operated -usual", "+hip noWeight +after -usual", "+hip cantStand ^operated -usual", "+hip cantStand ^after -usual"] },
   { id: "newHipPain", call: "999", or: "A&E", when: ["badHip onset +operated -usual", "badHip onset +after -usual", "+hip badPain onset +operated -usual", "+hip badPain onset +after -usual"] },
   { id: "numbLeg", call: "999", or: "A&E", doubt: true, when: ["staysNumb +injection", "notWornOff"] },
   { id: "shivering", call: "999", or: "A&E", when: ["shivering +operated", "shivering +after", "shivering woundIs"] },

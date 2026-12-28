@@ -12,7 +12,7 @@ const words = {
     nie mogę/może … długo/daleko/dobrze/bez … chodzić/stać/iść | nie mogę/może … chodzić/stać … długo/daleko/bez | wstać/się z/ze … krzesła/fotela/łóżka/kanapy | odpowiada na/mi/za
     traci/straci/stracę … krwi | badani*/pobra*/oddać/oddał* … krwi | będę/będzie/mogę/może … krwawić | kiedy … dzwonić/zadzwonić/wezwać … 999/112/pogotowie/karetkę | krwi podczas/przy operacji/operacją/zabiegu | krwi w czasie/trakcie
     karetka … do domu | kiedy … wezwać/dzwonić/zadzwonić | co to jest | kiedy/gdy/jak/jeśli … na podłodze/ziemi | kiedy trzeba/należy/mam/powinnam/powinienem | widok/widoku/widzę … krew/krwi | mdleję/zemdleję … widok/widoku/widzę … krew/krwi
-    budzi/budzić się z/w/o/co | obudzić się z/w/o/po | się obudzić z/w/o/po | z narkozy | boję … obudz* | obudz* … podczas/trakcie/czasie`,
+    budzi/budzić się z/w/o/co | obudzić się z/w/o/po | się obudzić z/w/o/po | z narkozy | boję … obudz* | obudz* … podczas/trakcie/czasie | umiera … móc/opiek* | tekst/litery/napis/napisy/przycisk/przyciski/linia/linie … blad*/szar*/nieb*/sin* | prawie/mało zemdl* | mało nie/co zemdl*`,
   no: "nie/bez/nigdy/ani/żadnego/żadnej",
   turn: "ale/i/bo/teraz/kiedy/gdy",
   goesOn: "bo/kiedy/gdy/że/czy/jeśli",
@@ -32,8 +32,8 @@ const words = {
   sudden: "@onset | dziś/dzisiaj/wczoraj | w nocy",
   woke: "obudził*/przebudził*/budzę",
   usual: "zawsze/często/czasem/czasami/zwykle/zazwyczaj/codziennie | każdego dnia/ranka/wieczoru | każdej nocy | od … lat/miesięcy",
-  operated: "od operacji/zabiegu | operacj* … temu/wczoraj | mia* operację | moje/jej/jego/mamy/taty nowe biodro/kolano | endoprotezie … ból | ze szpitala | nowe/nowym biodro/biodrze/kolano/kolanie | wstawi*/wymieni*/wszczepi* … biodro/kolano/protezę/endoprotezę",
-  after: "po operacji/zabiegu/endoprotezie",
+  operated: "od operacji/zabiegu | operacj* … temu/wczoraj | mia* operację | moje/jej/jego/mamy/taty nowe biodro/kolano | endoprotezie … ból | ze szpitala | nowe/nowym biodro/biodrze/kolano/kolanie | wstawi*/wymieni*/wszczepi* … biodro/kolano/protezę/endoprotezę | operacj* … była/miała | operowan* … temu",
+  after: "po operacji/zabiegu/endoprotezie", others: "ilu/ile | jaki/jaka/jakie/jak … procent/odsetek/szanse/część/prawdopodobieństwo/nadzieja/wygląda | inni/innych/innym/inne/ludzie/ludzi/ludziom/osób/osoby/pacjenci/większość/większości | jak jest/to/się | czy będę/będzie/można/ktoś/się/śpi | czy to się/możliwe/prawdopodobne/wróci | czy jest lepiej/możliwe | czego … spodziewać/oczekiwać | co … mówią/opowiadają | wyniki/doświadczenia/statystyki/szanse/nadzieja | zwykle/zazwyczaj/skuteczność/warto/daje/dało | ktoś w", mine: "moj*/mój/jej/jego/mamy/taty operacj*/zabieg*/now*/biodr*/endoprotez* | mia*/temu/ból/wczoraj/od/szpitala/wstawi*/wymieni*/wszczepi*",
   dementia: "demencj*/alzheimer*",
 
   noBreath: `nie oddycha | przestał* oddychać | nie ma tętna/pulsu/oddechu | nie czuję/wyczuwam … tętna/pulsu | bez tętna/pulsu/oddechu | serce … stanęło/zatrzymało | stanęło serce | zatrzymanie akcji/krążenia/oddechu | masaż serca`,
@@ -97,8 +97,8 @@ const words = {
   nonstop: "nie … przestaje/przestać/ustaje | @cant … zatamować/zatrzymać/powstrzymać",
   fall: "upadł*/upadek/upadku/przewrócił*/poślizgn*/potkn*/spadł*/wywrócił* | leży … podłodze/ziemi | orła/runął/runęła/wyłożył*/wywalił* | leżę/leży/leżymy … podłodze/ziemi",
   cantGetUp: "@cant … wstać/podnieść | leży … podłodze/ziemi | @cant … pozbierać",
-  cantStand: "@noWeight | @cant … stać/chodzić/iść/ruszyć | nie ustoję/ustoi | nie … staje/staję/stanie",
-  noWeight: "@cant … obciążyć/oprzeć/stanąć | nie … staje/staję/stanie na",
+  cantStand: "@noWeight | @cant … stać/chodzić/iść/ruszyć/stanąć/oprzeć | od … @cant wstać | nie ustoję/ustoi | nie … staje/staję/stanie",
+  noWeight: "@cant … obciążyć/obciążać | @cant … stanąć/oprzeć na/o … nodze/nogę/niej/stopie/stopę | @cant … postawić … nogi/nogę/stopy/stopę | nie … staje/staję/stanie na … nodze/nogę/niej/stopie/stopę | noga/biodro … nie trzyma/utrzymuje",
   hurtHead: "uderzył*/stłukł*/rozbił*/boli … głow*/szyj*/kark*",
   story: "rentgen*/prześwietlen*",
   numb: "drętw*/zdrętw*/mrowi* | nie czuję/czuje … nogi/stopy",
@@ -115,7 +115,7 @@ const words = {
   shorter: "noga/nogę/stopa … krótsz*",
   turned: "noga/nogę/stopa … wykręcon*/skręcon*/wykrzywion*/zewnątrz/wewnątrz",
   cantMoveIt: "@cant … ruszyć/poruszyć/ruszać/poruszać … nogą/nią/biodrem/się | @cant … nią/nogą … ruszyć/poruszyć/ruszać/poruszać",
-  dying: "chyba/ja umieram | czuję że umieram | chyba on/ona/mąż/żona/mama/tata umiera | umieram pomocy/ratunku",
+  dying: "chyba/ja umieram | czuję że umieram | @who umiera | @who mi/nam/właśnie/chyba umiera | umiera mi/nam/@who/moja/mój | umieram pomocy/ratunku",
   ambulance: `
     potrzebuję/potrzebujemy/potrzebuje/potrzebna karetki/karetka/pogotowia | przyślijcie/przyślij/przysłać/wyślijcie/wysłać/wezwijcie/wezwij … karetkę/pogotowie | proszę … karetkę/pogotowie | możecie/może/mógłby/mogłaby … wezwać/przysłać … karetkę/pogotowie
     zadzwońcie/dzwońcie … 999/112/pogotowie | karetkę/karetka szybko/natychmiast/proszę/pilnie | to nagły wypadek | to nagły przypadek`,

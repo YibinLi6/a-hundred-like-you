@@ -4,11 +4,11 @@ const words = {
   pills: "comprimidos/remédios/calmantes/analgésicos/paracetamol/morfina/codeína/tramadol/medicamentos",
   honest: "para ser sincera/sincero/honesta/honesto/franca/franco | a/para dizer a verdade | a bem dizer | na verdade | verdade seja dita | sinceramente/honestamente/francamente | com toda a sinceridade/honestidade",
   idioms: `
-    vai/vão me matar | vai/vão matar-me | está/estão a matar-me | ar livre/fresco/puro/condicionado | viver em/num/numa/com/assim/sozinha/sozinho/sem/perto/longe/melhor/bem/normalmente/na/no/a/como | morrer/morrendo/morro/morreu/morria/morta/morto/mortas de/por/sem/antes/com | mato-me a/na/nas/nos/em/no/por | me mato na/nas/nos/em/no/por/de
+    vai/vão me matar | vai/vão matar-me | está/estão a matar-me | ar livre/fresco/puro/condicionado | viver em/num/numa/com/assim/sozinha/sozinho/sem/perto/longe/melhor/bem/normalmente/na/no/a/como | morre/morrer/morrendo/morro/morreu/morria/morta/morto/mortas de/por/sem/antes/com | mato-me a/na/nas/nos/em/no/por | me mato na/nas/nos/em/no/por/de
     sufoco/sufoca de calor/riso | calor sufocante | parte-me/parte o coração | acabar com esta/este/estas/estes/a dor | acabe/termine/corra/acabar bem/depressa | risco/riscos/perigo/probabilidade/possibilidade de @stroke/um/ter/uma | medo de um/uma/ter/que/não/acordar | que é um/uma | @pills por/ao/cada dia/noite/semana/manhã | salto/saltar de alegria | cortar as unhas/relva | cortar o cabelo | morta/morto/morrer que … arrastadeira/fralda/fraldas/algália`,
   quiet: `
     não consigo/consegue/posso … andar/estar/caminhar/ficar/dobrar … muito/longe/bem/sem/tanto/tempo | levantar* da/do/de cadeira/cama/sofá/uma | falar com/ao/do/da/sobre | preciso/quero/queria/espera … joelho/quadril novo | preciso/quero/queria/espera … anca nova | perde-se/perder … sangue | análise*/exame*/tirar*/dar/doar … sangue | vou/vai/irei/posso/pode sangrar
-    quando … ligar/ligo/chamar … 999/112/192/ambulância | sangue na/durante a operação/cirurgia | sangue na/durante operação/cirurgia | sangue … análises/exames | ambulância para casa | para casa … ambulância | quando … chamar | que é uma emergência | quando/se … no chão | quando devo/deve/tenho/é | ver/vejo/vista … sangue | desmai* quando/ao/a vejo/ver … sangue`,
+    quando … ligar/ligo/chamar … 999/112/192/ambulância | sangue na/durante a operação/cirurgia | sangue na/durante operação/cirurgia | sangue … análises/exames | ambulância para casa | para casa … ambulância | quando … chamar | que é uma emergência | quando/se … no chão | quando devo/deve/tenho/é | ver/vejo/vista … sangue | desmai* quando/ao/a vejo/ver … sangue | morrer/morrendo … poder/cuidar | apoiar a/o/na/no bicicleta/bengala/parede/mesa | pisar no/na/num/numa degrau/embreagem/embraiagem/travão/freio/acelerador/pedal/escada | texto/letra/letras/linha/linhas/botão/botões … pálid*/cinzent*/azu* | quase desmai*`,
   no: "não/sem/nunca/nem/nenhum*",
   turn: "mas/e/porque/desde/agora/quando",
   goesOn: "porque/desde/quando/que/se",
@@ -28,8 +28,8 @@ const words = {
   sudden: "@onset | hoje/ontem | esta manhã/tarde/noite",
   woke: "acordei/acordou/acordar",
   usual: "sempre/vezes/normalmente/costume/frequentemente | todos/todas os/as dias/noites/manhãs | cada dia/noite/manhã | há … anos/meses",
-  operated: "desde … operação/cirurgia | operad*/operação/cirurgia/prótese … há/ontem/segunda/terça/quarta/quinta/sexta | minha/sua/a nova anca/prótese | anca/prótese nova | dor … na prótese | joelho/quadril novo | novo joelho/quadril | do hospital | fui/foi operad*",
-  after: "depois/após … operação/cirurgia/prótese",
+  operated: "desde … operação/cirurgia | operad*/operação/cirurgia/prótese … há/ontem/segunda/terça/quarta/quinta/sexta | minha/sua/a nova anca/prótese | anca/prótese nova | dor … na prótese | joelho/quadril novo | novo joelho/quadril | do hospital | fui/foi operad* | puseram … anca/prótese",
+  after: "depois/após … operação/cirurgia/prótese", others: "quantos/quantas/quanta/quanto | que/qual/quais … percentagem/porcentagem/parte/probabilidade/hipóteses/chances/possibilidades | outros/outras/pessoas/pacientes/doentes/maioria/quem | como corre/é/costuma/estão/ficam/vai | melhora/muda/dorme-se/volta-se | é melhor/provável/possível | isso/isto melhora/muda/passa | vou/vai/vamos conseguir/voltar/poder/andar/melhorar | o que … esperar/dizem/contam | resultados/experiências/estatísticas/esperança | costuma/costumam/taxa/fração/normalmente | alguém da/de | vale a | que serve", mine: "minha/sua/nossa operação/cirurgia/anca/prótese/nova | fui/foi/fez/fiz/dor/há/ontem/desde/hospital | segunda/terça/quarta/quinta/sexta",
   dementia: "demência/alzheimer",
 
   noBreath: `não respira | não está a respirar | não está respirando | deixou/parou de respirar | sem pulso | não tem/sinto/encontro … pulso | coração … parou | parou o coração | paragem/parada cardíaca/cardiorrespiratória/respiratória
@@ -91,8 +91,8 @@ const words = {
   nonstop: "não pára/estanca | @cant … parar/estancar | sem parar",
   fall: "caí/caiu/queda/caído/tropecei/tropeçou/escorreguei/escorregou/cair | @who está no chão | trambolhão/tombo/estatelei/estatelou | estou/está/estamos … no chão",
   cantGetUp: "@cant … levantar* | está/ficou/caíd* no chão | não me/se endireito/endireita/levanto/levanta",
-  cantStand: "@noWeight | @cant … andar/caminhar/pé/mexer | não anda/ando | não … de pé | não me/se aguento/aguenta/seguro/tenho em/de pé",
-  noWeight: "@cant … apoiar*/pisar/peso | @cant … pôr … chão | não aguenta | não … apoio/apoia/pousa",
+  cantStand: "@noWeight | @cant … andar/caminhar/pé/mexer/apoiar*/pisar/peso | @cant … levantar desde | não anda/ando | não … de pé | não me/se aguento/aguenta/seguro/tenho/tem em/de pé",
+  noWeight: "@cant apoiar/apoiá-la/apoiá-lo/apoiar-me | @cant … apoiar … perna/pé/anca/quadril/chão | @cant pisar | @cant … pôr/colocar/botar … peso na/no/nela/nele/em | @cant … pôr/colocar/botar/pousar … pé/perna … chão | não aguenta | não … apoio/apoia/pousa",
   hurtHead: "bati/bateu/batido/mago*/machuc*/machuq*/dói … cabeça/pescoço",
   story: "radiografia",
   numb: "dormente*/formigu* | não sinto/sente … perna/pé",
@@ -109,7 +109,7 @@ const words = {
   shorter: "perna/pé … curt*/encolh*",
   turned: "perna/pé … virad*/tort*/rodad*/fora",
   cantMoveIt: "@cant … mexer/mexê-la/mexê-lo/mover/movê-la",
-  dying: "acho/sinto/parece que estou a morrer | acho/sinto/parece que estou morrendo | estou a morrer | estou morrendo | acho/parece que … está a morrer | acho/parece que … está morrendo | sinto que vou morrer",
+  dying: "acho/sinto/parece que estou a morrer | acho/sinto/parece que estou morrendo | estou a morrer | estou morrendo | está/tá a morrer | está/tá morrendo | sinto que vou morrer | @who morre",
   ambulance: `
     preciso/precisamos/precisa de uma ambulância | mandem/mande/enviem/envie/chamem/chame … ambulância/999/112 | podem/pode/poderiam/poderia chamar/mandar/enviar … ambulância
     ambulância já/depressa/rápido/favor/urgente | é uma emergência`,

@@ -44,7 +44,7 @@ for (const lang of LANGUAGES) {
 
   test(`${lang}: every sign it has phrases for has a name, and every notice says whom to call`, () => {
     const { words, names, say } = phrases[lang];
-    const lines = (when) => when.flatMap((one) => one.split(" ")).filter((line) => !/^[-!]/.test(line)).map((line) => line.replace("+", ""));
+    const lines = (when) => when.flatMap((one) => one.split(" ")).filter((line) => !/^[-!]/.test(line)).map((line) => line.replace(/^[+^]/, ""));
     const known = SIGNS.filter(({ when }) => when.some((one) => lines([one]).every((line) => words[line])));
     assert.deepEqual(known.filter(({ id }) => !names[id]).map(({ id }) => id), []);
     assert.deepEqual(Object.keys(names).filter((id) => !known.some((sign) => sign.id === id)), []);
@@ -126,6 +126,23 @@ test("only a plain no, or somebody else's old story, takes one of the gravest si
   for (const [id, texts] of Object.entries(cases)) for (const text of texts) assert.equal(String((await urgentSign(text))?.id ?? null), id, text);
 });
 
+test("a question about how others got on is nobody's own operation", async () => {
+  const isHeard = async (text) => (await urgentSign(text))?.id === "hipCantStand";
+  const own = [
+    "She can't walk after a new hip. How many people get this?", "How many people get this? She can't walk since her hip operation.", // two sentences
+    "After a hip operation she can't walk, how many people get this?", "Hello people, after the hip operation I can't walk", // the sign stands in the same one
+    "She can't walk. It doesn't get better after the hip operation.", // that asks nothing
+    "She can't walk. How likely is that after her hip operation?", "She can't walk. Is that normal after a hip operation?",
+    "She can't put any weight on her leg. How many people get that after a hip operation?", // that needs help whatever they ask
+  ];
+  const others = [
+    "She can't walk. How many people get better after a hip operation?", "She can't walk. After a hip operation, how many people can?", "She can't walk. Six months after a hip operation, how many people can?",
+    "She can't walk. Will she walk again after a hip operation?", "How many people who can't walk now can do it after a hip operation?",
+  ];
+  for (const text of own) assert.equal(await isHeard(text), true, text);
+  for (const text of others) assert.equal(await urgentSign(text), null, text);
+});
+
 test("the month of an operation takes nothing away from what is there now", async () => {
   assert.equal((await urgentSign("I had surgery last month, now my calf is swollen and hot."))?.id, "leg");
   assert.equal(await urgentSign("Last month my calf was swollen and hot."), null);
@@ -174,7 +191,7 @@ test("English sentences without a sign stay quiet for every other language too",
   const alarms = [];
   for (const lang of LANGUAGES.slice(1)) {
     const { words } = phrases[lang];
-    const known = SIGNS.filter(({ when }) => when.some((one) => one.split(" ").every((line) => words[line.replace(/^[+-]/, "")])));
+    const known = SIGNS.filter(({ when }) => when.some((one) => one.split(" ").every((line) => words[line.replace(/^[+^-]/, "")])));
     for (const text of fixtures.en.quiet) {
       for (const sentence of sentencesIn(text)) {
         const reading = new Reading([sentence], words);

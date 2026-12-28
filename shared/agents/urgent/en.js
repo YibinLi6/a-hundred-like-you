@@ -25,13 +25,13 @@ const words = {
   honest: "to be honest/fair/frank/truthful with/wi you/ye | to be honest/fair/frank/truthful | to be perfectly/completely/totally/brutally/quite/really/very honest/frank | to tell you/ye the truth/honest | to tell the truth | truth be told/known | if i'm/im/i being honest/truthful | if i'm/im/i honest/truthful/am | in all honesty/truth | being honest | tbh | honestly",
   idioms: `
     chest of drawers | chest freezer | hay fever | seat belt | seatbelt | gasping for a/my/another cup/cuppa/drink/tea/coffee/pint/brew/smoke/fag/cigarette/break/rest | of/about having/getting a stroke/heart | nearly/almost had/have a heart attack/stroke | heart attack/attacks risk/risks | stroke risk/risks | how likely/common is/are a/the stroke/heart
-    dying to/for/of | dying with this/my/the | die for a/an/the/my | die laughing | dead leg/legs | racing/pounding/faster/fast when/whenever i/we/he/she think/thinks/thought/see/saw/hear/heard/imagine/look | racing/pounding/faster at the thought/idea/sight/prospect
+    dying to/for/of/inside | dying with this/my/the | dying my/his/her hair | dying … cancer/hospice/dementia | dying … able to | dying … look/looking/care/caring after/for | cutting …own @things | to cut …own @things | die for a/an/the/my | die laughing | dead leg/legs | racing/pounding/faster/fast when/whenever i/we/he/she think/thinks/thought/see/saw/hear/heard/imagine/look | racing/pounding/faster at the thought/idea/sight/prospect
     kill/killing myself trying/laughing/doing/getting/climbing/tripping/falling | kill/killing myself if i try/fall/trip/slip/climb/carry/go | kill/killing myself on/in/down the/these/those/that/this/my stairs/steps/step/path/ice/garden/drive/rug/carpet/bath/shower/ladder/hill | life back | life in/into my | @pills a/per/every/each day/week/night/morning
     collapsed in/into/on/onto/with a/the/my/his/her chair/armchair/heap/sofa/settee/bed/laughter | slipped disc/disk/discs | slipped to/back/by | fallen arch/arches/behind/out/through/asleep/ill/apart | fell asleep/ill/apart/through/behind | fell out with/over | fell in love | fell for a/him/her/it
     a wee bit/walk/drink/while/stroll/dram/dance/rest/job/dog/garden/one/ones/girl/boy | way out of a/the/this/my | words to/for | breathless with excitement/joy/laughter/anticipation | choking/choked back | choked up | choking/gasping/wheezing with laughter/emotion/tears/laughing | once/twice a/per/every day/night/week | twice daily | die/dead than … bedpan/commode/nappy/catheter/knife | die/dead than wear/ask/use/eat/drive/watch/join/miss/admit/see/sit/touch/pay | die/dead than let/give/get/put/take/do/be the/that/those/any/someone/somebody/seen/caught | could/could've/could have shoot/shot/kick/kicked myself for/when/because | had to stop smoking/gardening/working/work/dancing/playing/driving/swimming/cycling | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … out/short of breath | what if i/he/she/we/you get/gets/got/become/feel/am/is/are … breathless`,
   quiet: `get/getting down on the/my floor | get/getting on the/my floor | sit/kneel/play/lie/sleep/crawl/squat/pray on the/my floor | sit/kneel/play/lie/sleep/crawl/squat/pray down/crosslegged/flat/properly/comfortably on the/my floor | exercises/exercise/yoga/pilates/stretches/games/lego/jigsaws … on the/my floor | old/squat/squatting kind/type/sort/style/one/toilet … on the floor | sleep/sleeping/sleeps/slept/lie/turn/turning/roll/rolling/rest/resting/comfortable/comfy on/onto/over the/my/his/her/either/one side/back | turn/turning/roll/rolling over/onto on/onto the/my/his/her side/back | lying on my side/back is/hurts/at/in/without/again | 
     get/gets/getting/keep/stay … wet/damp/dry | be/being/getting cut open | hard to/for/work/time/going | nearly/almost/not healed | how tight/hard/big/warm/hot/much/long | hot water bottle on/for/to/helps/and | hot bath/shower/tub/weather/day/days/summer/drink*/meal/food/flush*/pack*/sun
-    nearly fainted/passed | passed out laughing | be unconscious | popped out to | hair … grey | black and blue | faint hope/chance/scar/idea/line/smell | confused about/by/with/which/what/how/whether/if/as/why/when/where/who/over/on
+    nearly/almost fainted/fainting/passed/passing | @screen …onScreen pale/grey/blue | passed out laughing | be unconscious | popped out to | hair … grey | black and blue | faint hope/chance/scar/idea/line/smell | confused about/by/with/which/what/how/whether/if/as/why/when/where/who/over/on
     @cant walk/stand/move/bend …so far/long/much/properly/well/yet/like | @cant walk/stand/move/bend to/without/as | @cant walk/stand/bend for long/more/very/a/an/any/ages/hours/five/ten/twenty/5/10/15/20/30 | @cant walk/get … up/down the/stairs/hill* | @cant walk the/my/our dog/dogs/length | @cant walk alone/unaided/outside/anywhere/round/around/upstairs/downstairs
     @cant stand the/this/it/waiting | @cant get up … from/out/off …so low/chair/sofa/settee/armchair/bed/bath/toilet/loo/car/seat/kneeling/knees/flower | @cant get up without/early/in/at/for
     waiting/need*/want*/getting/having/before/until … new/replacement hip/knee/hips/knees | when to/do/should … 999/111/ambulance | what should/shall/can/do i/we do
@@ -55,13 +55,19 @@ const words = {
   cant: "can't/cannot | can no longer | unable to",
   atOnce: "sudden/suddenly | out of nowhere | out of the blue | all at once | was fine | just started/now | hour*/minutes ago",
   onset: "@atOnce | since … morning/night/evening/afternoon/*day",
-  sudden: "@onset | today/tonight/yesterday | this morning/afternoon/evening | last night",
+  sudden: "@onset | and now @cant put | today/tonight/yesterday | this morning/afternoon/evening | last night",
   woke: "woke/woken",
   usual: "always/often/sometimes/usually | every/most/some day/days/time/night/morning | for … years/months",
   operated: `
     since … @op | @op/replaced/operated/done … days/week/weeks/fortnight ago/back | got/had … new hip/knee … days/week/weeks/fortnight ago/back | @op/replaced/done … yesterday
-    @op/replaced/done … last/on week/*day | days/week/weeks after/since/post | post op | operated/replaced leg/knee/hip | from hospital | my/her/his/the/mum's/dad's new hip/knee | new hip/knee since/on/last | @op/operated/replaced/done last month | @op/operated/replaced/done … month/months ago | came/got/been/home/just/am/i'm out of hospital`,
+    @op/replaced/done … last/on week/*day | days/week/weeks after/since/post | post op | operated/replaced leg/knee/hip | from hospital | my/her/his/the/mum's/dad's new hip/knee | new hip/knee since/on/last | new hip/knee … days/week/weeks/fortnight ago/back | weight on/through new hip/knee | @op/operated/replaced/done last month | @op/operated/replaced/done … month/months ago | came/got/been/home/just/am/i'm out of hospital | @op was *day/yesterday/this/last`,
   after: "after … @op/hip/knee",
+  others: `
+    how many/often/common/likely/realistic/probable/long/far/soon/good/high/well | how do/does/did/is/was/are/were people/others/patients/most/it/that/things/walking/life | how it/that/things/they/others goes/go/went/is/are/was/works | what/which … share/percentage/percent/proportion/part/fraction/number | chance/chances/odds/likelihood/probability/percentage/proportion/statistic*/data/results/outcomes/hope/prospects | likely/realistic/possible to/that
+    what's/whats/what is/was it/that/life like | what happens/happened | what … expect | what do/did/have/can/will/would/could people/others/patients/other/most/they/it/i/he/she | will/would i/he/she/it/that/this/they/we/things/there/my/the | would/will @who | can/could/does/do/is/are/did … better/again/improve/easier/change/back/realistic/likely/possible | do/does/did/can/could/are/have/has/will/would/for people/others/patients/most/many/other/anyone/anybody/women/men | people/patients/women/men/others who/that can't/couldn't | people/women/men her/his/my/their age | rate/rates/fraction/experiences/stories/usually/typically | worth it/having | anybody/anyone my/her/his/their`,
+  things: "toenail*/nail*/hair/grass/lawn/hedge*/bread/roses/wood/logs/meat/vegetables/veg/flowers/cloth/fabric/paper",
+  own: "@so/own/toe/finger/long/tall/some/fresh",
+  mine: "my/her/his/our/their/@who @op/hip/joint | my/her/his/our/their/@who new/second/first/left/right/total/own hip/@op | i/@who had/got | in the new hip/knee | since | ago/yesterday/last/hospital | on *day",
   dementia: "dementia/alzheimer's",
 
   // 999
@@ -120,6 +126,8 @@ const words = {
   faint: `
     fainted/fainting | going to faint | feel*/felt faint | feel*/felt really/very/so/quite/all faint | feel*/felt a bit/little faint | pass*/passed out | out cold | blacked out | unconscious | @who/i/i've/just/has/have/suddenly/and/then collapsed | keeled over
     gone/went/all clammy | @who …so slumped | he's/she's/@who …so gone/went …so floppy/limp | lost consciousness | came/come over …so funny/queer/strange/faint`,
+  screen: "text/letters/lettering/button/buttons/line/lines/box/font/print/page/writing/link/links/background/heading/title/icon/icons/number/numbers/menu/screen",
+  onScreen: "@screen/the/on/in/under/over/a/is/are/so/very/too/of/and/this/that/your/here/rather/quite/really/bit/looks/look/all/for/me/to/read",
   colour: `
     lip/lips/mouth/tongue/skin/face …so blu*/grey/pale/purple/blotchy | blue/grey/pale/purple/blotchy lips/skin/face | very/so/deathly pale/grey/blotchy
     white as a sheet | grey/blue colour`,
@@ -161,8 +169,9 @@ const words = {
   cantStand: `
     @cant/couldn't …so stand/walk | hasn't/haven't/not/isn't …so stood/walked/standing | tries/try/trying to stand | @noWeight | @cant move …so leg/hip/it | @cant take …so step`,
   noWeight: `
-    @cant/couldn't/hasn't/haven't/isn't/not …so put/get/bear/keep/take/pit/putting …so weight/pressure | put/get/bear/keep/putting no weight | @cant/couldn't/hasn't/haven't/isn't/not …so put/get/lean/step/putting …so on/under/down/to it/me/her/him/leg/foot/side/floor/ground/the/that
-    won't/not/doesn't/hasn't …so take/hold/holding/carry/carrying/held me/my/any/weight/up/him/her/his`,
+    @cant/couldn't/hasn't/haven't/isn't/not …so put/get/bear/keep/take/pit/putting …so weight/pressure | @cant/couldn't put any/my/her/his wait on | put/get/bear/keep/putting no weight | @cant/couldn't/hasn't/haven't/isn't/not …so put/lean/step/stand/walk/tread/putting/standing/walking …so on it | @cant/couldn't/hasn't/haven't/isn't/not …so put/get/lean/step/stand/walk/tread/putting/standing/walking …so on/under/to …theLeg leg/foot/side/hip | @cant/couldn't/hasn't/haven't/isn't/not …so put/get/putting …so leg/foot/heel/it …so floor/ground | @cant/couldn't/hasn't/haven't/isn't/not …so put/putting …theLeg leg/foot/heel/it down
+    won't/not/doesn't/hasn't …so take/hold/holding/carry/carrying/held me/any/weight/up/him/her`,
+  theLeg: "the/my/his/her/this/that/new/operated/op/replaced/left/right/bad/sore/other/poor",
   // after a fall, more words tell that a leg doesn't carry any more
   offLegs: `
     @cant/couldn't/won't/hasn't/haven't/isn't/not/doesn't/didn't … stand/stood/standing/rise/walk/walked/walking/step/weight/pressure/lean/upright/bear/straighten/move/moved/moving/hold/holding/held/carry/carrying/support*/take/taking/use/work/have/ground/floor/feet/down/put/do/under/touch/lift/budge
@@ -191,7 +200,7 @@ const words = {
   shorter: "leg/legs/foot …so shorter | one leg …so short",
   turned: "leg/foot …so turned/turning/twisted/pointing …so in/out/inwards/outwards/sideways | shorter and …so twisted/turned/bent | twisted/turned/bent and …so shorter",
   cantMoveIt: "@cant/couldn't move …so leg/hip/it",
-  dying: "i'm dying | think/feel/looks/looking …so he's/she's dying | he's/she's dying | think my … is dying",
+  dying: "i'm/he's/she's/@who dying/dieing | @who is/are/may/might/must/looks dying/dieing | @who is/are/may/might/must/looks now/really/actually/just/be/like dying/dieing | think my … is dying",
   ambulance: `
     i/we/he/she/husband/wife/mum/dad need/needs an ambulance | can/could you/someone/somebody … ambulance | send/get/call/phone/ring an/the/for ambulance | send/get me/us/him/her an ambulance | ambulance now/please/quick/quickly
     call/phone/ring 999 now/please/quick/quickly/for | please/someone/somebody/quick/quickly/help call/phone/ring 999 | it's an emergency | this is an emergency | emergency please/help/now | call/phone/ring/send for an ambulance`,

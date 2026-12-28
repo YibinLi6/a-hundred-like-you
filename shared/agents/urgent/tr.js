@@ -14,9 +14,9 @@ const words = {
     sıcaktan/gülmekten/işten/işlerden/kokudan boğuluyor* | yalnız/tek/evinde/evde/burada/böyle/orada/ağrıyla/ağrısıyla/ağrılarla/yakın/yakınında/yanında/birlikte/uzak/uzakta/normal/onsuz/onlarla/onunla/köyde/şehirde/huzurevinde … yaşamak | @stroke riski/ihtimali/olasılığı/riskini/ihtimalini
     kaç kişi/kişide/hasta/hastada/insan … @stroke geçir* | kaç kişi/kişide/hasta/hastada/insan … @stroke | kendimi/kendini … kanepeye/koltuğa/yatağa/dışarı/bahçeye/sokağa … at* | ölmek/ölmeyi … sürgü*/bez*/sonda* | gülmekten/sevinçten/heyecandan/ağlamaktan nefesim/nefessiz/nefesimiz`,
   quiet: `
-    uzun/çok/fazla/uzağa/iyi/rahat … yürüyemiyor*/duramıyor*/basamıyor* | sandalyeden/koltuktan/yataktan/kanepeden … kalkamıyor* | doktor*/hastane* … konuşamıyor*
+    uzun/çok/fazla/uzağa/iyi/rahat … yürüyemiyor*/duramıyor* | uzun/fazla/iyi/rahat … basamıyor* | sandalyeden/koltuktan/yataktan/kanepeden … kalkamıyor* | doktor*/hastane* … konuşamıyor*
     kan kaybeder*/kaybedilir/kaybedecek*/tahlil*/testi/verdim/aldılar/bağış* | kanar mı* | ne zaman … 999/112/ambulans*/acil* | ameliyatta … kan | ameliyat sırasında … kan | ne zaman … ambulans | eve … ambulans | ambulans … eve | acil durum nedir | yere otur* | yerdeyken
-    narkoz* uyan* | narkoz* … uyanmaz*/uyanamaz*/uyanamam*/uyanmam* | uyanamamaktan | kan görünce/gördüğümde/görmek/görmeye | sırasında/ortasında … uyan*`,
+    narkoz* uyan* | narkoz* … uyanmaz*/uyanamaz*/uyanamam*/uyanmam* | uyanamamaktan | kan görünce/gördüğümde/görmek/görmeye | sırasında/ortasında … uyan* | ölüyor … bakabil*/bakmak | pedala/debriyaja/frene/gaza/basamağa … basamıyor* | kilo … veremiyor* | az kalsın/daha bayıl* | neredeyse bayıl*`,
   no: "ne … ne de | ne … ne | hiç/hiçbir",
   noAfter: "yok/yoktu/değil/değildi/olmadı/istemiyor*/istemem/hissetmiyor*/yaşamadım | hiç yok",
   asksAfter: "riski/ihtimali/olur/olursa/*arsa/*irse/önlemek/önlenir/önlenebilir | nasıl önlenir/önlerim/önleyebilirim | vermekten korkuyor*",
@@ -36,8 +36,8 @@ const words = {
   sudden: "@onset | bugün*/dün/dünden | bu sabah*/gece*/akşam*",
   woke: "uyandı*/uyandığ*/kalktığ*/uyanınca",
   usual: "hep/bazen/genelde/genellikle/yıllardır/aylardır | her zaman/gün/sabah/gece/akşam | sık sık | günler/geceler/zamanlar",
-  operated: "ameliyattan/ameliyatından beri | ameliyat oldum/oldu/olalı/olmuştu | gün/hafta önce ameliyat | yeni kalçam/kalçası/dizim/dizi/protezi/protezim | protezde/protezimde … ağrı | hastaneden | diz*/kalça*/protez* takıl* | yeni kalça* | kalçam/dizim değişti",
-  after: "ameliyattan/ameliyatından/ameliyat/protezden sonra/sonrası",
+  operated: "ameliyattan/ameliyatından beri | ameliyat oldum/oldu/olalı/olmuştu | gün/hafta önce ameliyat | yeni kalçam/kalçası/dizim/dizi/protezi/protezim | protezde/protezimde … ağrı | hastaneden | diz*/kalça*/protez* takıl* | yeni kalça* | kalçam/dizim değişti | ameliyatı/ameliyatım *ydi/*ydı | ameliyatı oldum/oldu",
+  after: "ameliyattan/ameliyatından/ameliyat/protezden sonra/sonrası", others: "kaç/kaçı/kaçta/yüzde/nasıl | başkaları*/diğer*/insanlar*/hastalar*/kişi*/yaşındakiler*/çoğu* | şans*/ihtimal*/olasılı*/umut/deneyim*/oran*/sonuçlar* | ne bekle*/anlat*/kadar/diyor | *ebilir/*abilir/*ebilecek/*abilecek/*ebiliyor/*abiliyor/eder/düzelir/düzeliyor/iyileşir/iyileşiyor/değişir/değişiyor/oluyor/olur/uyunur/binilir/geçer miyim/mi/mu/mı/muyum | daha iyi | genelde/genellikle/fayda*/başarı/değer | yaşımda/yaşında biri", mine: "ameliyatım*/yeni kalçam/kalçası/protezim/dizim/ameliyattan | ağrı/oldum/oldu/olalı/olmuştu/beri/önce/geçen/hastaneden/takıldı*",
   dementia: "demans/bunama/alzheimer*",
 
   noBreath: "nefes almıyor/almaz | nefes almayı bıraktı/kesti | nefesi/solunumu/kalbi durdu/durmuş | nefes alıp vermiyor | nabzı/nabız yok/atmıyor | nabzını … alamıyor*/bulamıyor*/hissedem* | solunum/solunumu yok | kalp masajı",
@@ -100,8 +100,8 @@ const words = {
   nonstop: "durmuyor/durmadı/durmadan/durduram*/kesilmiyor/dinmiyor",
   fall: "düştü/düştüm/düşmüş/düştükten/düşüp/kaydı/kaydım | yerde kaldı/yatıyor | kapaklandı*/yuvarlandı*/devrildi*/serildi* | yerdeyim/yerdeyiz | yerde … yatıyorum/yatıyor/kaldım/kaldı",
   cantGetUp: "kalkamıyor*/kalkamadı*/kaldıramıyor* | yerde yatıyor/kaldı | doğrulam*/toparlanam*",
-  cantStand: "@noWeight | yürüyemiyor*/duramıyor*/oynatamıyor* | ayağa kalkamıyor*",
-  noWeight: "basamıyor*/veremiyor*/taşımıyor",
+  cantStand: "@noWeight | yürüyemiyor*/duramıyor*/oynatamıyor*/basamıyor*/veremiyor* | ayağa kalkamıyor*",
+  noWeight: "basamıyor* | yük/ağırlık/üstüne/üzerine … veremiyor* | taşımıyor | ayağ*/bacağ* … yere koyamıyor*",
   hurtHead: "başını/başımı/kafasını/kafamı/boyn* … çarp*/vur*/@aches/incit*/kanıyor",
   story: "röntgen*",
   numb: "uyuş*/karınca* | bacağımı/bacağını/ayağımı/ayağını … hissetm*/hissedem*",
@@ -119,7 +119,7 @@ const words = {
   turned: "bacağ*/ayağ* … dönük/dönmüş/döndü/yamuk",
   cantMoveIt: "bacağ*/kalça* … oynatam*/kımıldatam* | hareket ettirem*",
   dyingAlone: "ölüyorum | ben ölüyorum",
-  dying: "ömekteyim | galiba/sanırım/edin/imdat oluyorum | galiba/sanırım ölüyor/öleceğim/öleceğiz",
+  dying: "ömekteyim | galiba/sanırım/edin/imdat oluyorum | galiba/sanırım ölüyor/öleceğim/öleceğiz | @who ölüyor | @who ölmek üzere | ölüyor yardım/imdat | can çekişiyor",
   ambulance: `
     ambulans … lazım/gönderin/gönderir/çağırın/çağırır/istiyorum/yollayın/gerekiyor/gelsin | ambulans gerek | acil/hemen ambulans | 112'yi/999'u arayın
     acil bir durum | acil durum var`,
