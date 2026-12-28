@@ -196,7 +196,9 @@ An AI assistant that can use an MCP server needs only an address, and no key:
 
 **This way the request does reach our server.** There is no visitor's browser that could count. Our server keeps and
 logs nothing, and it asks the assistant to send only what the question needs. We have tried it with MCP's own inspector,
-with two of its official clients and with the one in this toolkit, and [not yet with Claude itself](checks/mcp.md).
+with two of its official clients and with the one in this toolkit. [What came back](checks/mcp.md) is written down.
+
+We have not tried it with Claude itself yet.
 
 ## Our other desks
 

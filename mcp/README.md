@@ -30,9 +30,10 @@ of the server that is running keeps the cards that it has.
 
 ## What it sees, and what it keeps
 
-**On our websites no word that somebody writes about themselves reaches a server of ours. Here it does.** The
-assistant runs somewhere else, so there is no visitor's browser that could count. The page says so before it says how to
-add the address, and every tool says it to the assistant.
+**On our website the counting comes to the visitor. Here the question comes to our server.** On the website an AI
+reads what somebody types, but their answers about themselves never leave the page, because their own browser counts. An
+assistant runs somewhere else, so there is no such browser. The page says so before it says how to add the address,
+and every tool says it to the assistant.
 
 - It keeps nothing and logs nothing. Workers logs and traces are switched off in `wrangler.jsonc`. Whoever
   owns the Cloudflare account could watch live requests with `wrangler tail`.
