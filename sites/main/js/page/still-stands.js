@@ -53,7 +53,10 @@ export function stillStands(page) {
     type: "button",
     "aria-describedby": says.id,
     dataset: { careful: "" },
-    onClick: () => ask(page, sayStudies(visit, cards).open, element, () => says),
+    onClick: () => {
+      page.story.press(button.textContent);
+      ask(page, sayStudies(visit, cards).open, element, () => says);
+    },
   });
   const element = el("section", { class: "still-stands" }, sheets, says, button);
   let width = innerWidth;
@@ -149,6 +152,7 @@ export function onCard(page, card, question) {
     "aria-describedby": words.id,
     dataset: { careful: "" },
     onClick: async () => {
+      page.story.press(button.textContent);
       await ask(page, sayStudies(visit, [card]).open, last, () => (last.hidden ? first : last));
       last.style.minHeight = "";
       if (!last.hidden || !document.activeElement.matches("body")) return;
@@ -226,6 +230,7 @@ export function byGuide(page, { parts, studies: { studies, isAgreed } }, ways) {
         type: "button",
         dataset: { careful: "" },
         onClick: () => {
+          page.story.press(words);
           look();
           tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
         },

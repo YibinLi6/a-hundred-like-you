@@ -265,6 +265,40 @@ test("what the page would not let stand is told, and the AI's own words can stil
   assert.deepEqual(answered.made.line, text("Nobody can promise that."));
 });
 
+test("a button with which other websites are asked is a step of theirs, and what comes back is no answer to the last message", async () => {
+  const { agents, story } = await open("What helps people kneel?");
+  const chose = agents.call("guide", { calls: [["evidence_desk", { inquiry: "What helps people kneel?" }]] });
+  agents.ask("What helps people kneel?");
+  story.press("Ask CiteGuard");
+  agents.ask("10.1000/invented", { site: "CiteGuard", whose: "partner", to: "citeguard.example", byCode: "alone" });
+  const told = story.tell();
+  assert.deepEqual(inShort(told), ["you wrote", "guide chose", "their AI looked", "you pressed", "page asked"]);
+  const [, asking, , pressed] = acts(told);
+  assert.equal(asking.entry, chose);
+  assert.deepEqual(
+    asking.made.sent.map(({ site }) => site),
+    ["The evidence desk"],
+  );
+  assert.equal(pressed.button, "Ask CiteGuard");
+  assert.deepEqual(JSON.parse(JSON.stringify(story.notes)), story.notes, "it can be kept over a reload");
+});
+
+test("who only taps after the first message has the whole way to the paper in sight", async () => {
+  const { agents, story } = await open("I want to kneel again.");
+  const askCiteGuard = () =>
+    agents.ask("10.1000/invented", { site: "CiteGuard", whose: "partner", to: "citeguard.example", byCode: "alone" });
+  agents.call("listener", { text: "NO" });
+  for (let i = 0; i < 6; i += 1) {
+    story.press("Ask CiteGuard");
+    askCiteGuard();
+  }
+  story.press("Ask CiteGuard");
+  assert.deepEqual([story.tell().steps.length, story.tell().more], [15, []]);
+  askCiteGuard();
+  const { steps, more } = story.tell();
+  assert.deepEqual([steps.length, more.length, more[0].after, more[0].steps.length], [14, 1, 14, 2]);
+});
+
 test("many questions fold in their place, and one where something was crossed out stays in sight", async () => {
   const { agents, story, says } = await open("I want to kneel again.");
   for (let i = 1; i <= 9; i += 1) {

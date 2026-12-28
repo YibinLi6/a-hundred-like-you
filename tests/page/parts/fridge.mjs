@@ -323,6 +323,26 @@ export function fridge(world) {
     ])
       assert.ok(list.includes(part), `${part} is not in: ${list}`);
     assert.deepEqual(world.sites.model.askedAbout("month by month"), [], "no AI read any of it");
+
+    // Above it stands who did what: the tap comes before what it brought, and somebody else's website is called one.
+    const steps = page.locator("dialog.asked[open] .story .step"),
+      told = (await steps.allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim());
+    const tap = told.findIndex((step) => /^You .*Tapped “Ask three websites”\.$/.test(step));
+    assert.notEqual(tap, -1, told.join("\n"));
+    assert.match(told[tap + 1], /^This page Asked the recovery desk, without an AI\. It sent \d+ of its \d+ cards\./);
+    assert.match(
+      told[tap + 1],
+      /Asked Sow Clock, without an AI\. It is another team's website\. It answered in its own words\./,
+    );
+    const clock = steps
+      .nth(tap + 1)
+      .locator("details.proof")
+      .last();
+    await clock.locator("summary").click();
+    assert.match(
+      await clock.innerText(),
+      /What went out\s+get_crop_catalog\s+What came back\s+[^]*Not sent to it: your answers to the short questions/,
+    );
   });
 
   test("when nobody answers, the page says so, can be printed as it is, and is full after another try", async (t) => {

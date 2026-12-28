@@ -65,6 +65,8 @@ function saidByYou(act) {
             ? t`Said yes to both letters.`
             : t`Said yes to ${letters} letters.`,
       );
+    case "pressed":
+      return line(t`Tapped ${t`“${act.button}”`}.`);
     case "answered back":
       return line(t`Answered “${t(QUESTIONS[act.question].asks)}” Only the answer went out.`);
     default:
@@ -178,6 +180,7 @@ function doneByPage(act, page, before) {
     case "asked":
       return inTurn(
         t`Asked ${DESKS[act.entry.whose] ?? act.entry.site}, without an AI.`,
+        act.entry.whose === "partner" && t`It is another team's website.`,
         ...brought(act, {
           some: (cards, all) => t`It sent ${cards} of its ${all} cards.`,
           none: t`It has no card on this.`,

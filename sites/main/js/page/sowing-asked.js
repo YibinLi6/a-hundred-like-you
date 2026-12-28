@@ -23,6 +23,7 @@ export function askGarden(page, { parts, sowing }, ways) {
         class: "btn small",
         type: "button",
         onClick: () => {
+          page.story.press(words);
           look();
           tell(t`Asking Sow Clock.`, () => sowClock.isAsked);
         },

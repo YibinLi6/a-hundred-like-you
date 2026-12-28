@@ -8,6 +8,8 @@ import { NEVER_WRITTEN } from "./proposal.js";
 
 /** So many steps are in sight. The others are one tap away. */
 const IN_SIGHT = 10;
+/** Whoever only taps after their first message goes the whole way to the paper in one piece. That much of it is in sight. */
+const AT_FIRST = 14;
 /** A question, somebody who listens for a call for help, an answer, and what the page made of it. */
 const SHORT = 4;
 /** Those of our agents whose words the visitor reads, or who can choose what comes next. */
@@ -29,6 +31,7 @@ const isOver = ({ reply, failed }) => Boolean(reply || failed);
  *   { decided }    their yes or no to what the guide offered to ask: see VisitAgents
  *   { allowed }    their yes or no to a request that an AI has written, or that nobody had offered
  *   { back }       that they have answered what a desk asked back with its entry `id`: { id, question, isSent }
+ *   { pressed }    the words on a button with which they had the page itself ask other websites
  */
 export class Story {
   #visit;
@@ -96,6 +99,11 @@ export class Story {
 
   #note(note) {
     this.notes.push(note);
+  }
+
+  /** They have pressed a button that says whom the page then asks, by code. `words` are those on it. */
+  press(words) {
+    this.#note({ pressed: String(words) });
   }
 
   /** Notes how it is now, if that has changed. Taps one after the other are one note. */
@@ -269,6 +277,10 @@ export function storyOf({ notes, transcript, log }) {
     },
     back: ({ question, isSent }) => step("you", { did: isSent ? "answered back" : "declined", question }),
     allowed: (yes) => step("you", { did: yes ? "agreed" : "declined", letters: 1 }),
+    pressed: (button) => {
+      step("you", { did: "pressed", button });
+      turn = {}; // what comes back now is no answer to the last message
+    },
   };
   for (const note of notes) for (const [what, news] of Object.entries(note)) tellers[what]?.(news);
 
@@ -305,7 +317,7 @@ const hasRefused = (steps) =>
 
 /** The start of the visit, and then as many questions as there is room for: first those where something was refused. */
 function inSight([first = [], ...others]) {
-  const start = first.length > IN_SIGHT + 1 ? first.slice(0, IN_SIGHT) : first,
+  const start = first.length > AT_FIRST + 1 ? first.slice(0, AT_FIRST) : first,
     open = new Set();
   let room = IN_SIGHT + 1 - start.length;
   const [refused] = others.filter(hasRefused);
@@ -316,7 +328,7 @@ function inSight([first = [], ...others]) {
     room -= chapter.length;
   }
   const steps = [...start],
-    more = start === first ? [] : [{ after: start.length, questions: 0, steps: first.slice(IN_SIGHT) }];
+    more = start === first ? [] : [{ after: start.length, questions: 0, steps: first.slice(AT_FIRST) }];
   for (const chapter of others) {
     if (open.has(chapter)) steps.push(...chapter);
     else if (more.at(-1)?.after === steps.length && more.at(-1).questions)

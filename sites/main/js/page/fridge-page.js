@@ -180,6 +180,16 @@ export function fridgePage(page, { section, kitchen, words }) {
 
   const button = (name, onClick, look = "btn") =>
     el("button", { class: look, type: "button", dataset: { careful: "" }, onClick }, name);
+  /** One with which they have `some` of them asked. */
+  const askButton = (name, some, look) =>
+    button(
+      name,
+      () => {
+        page.story.press(name);
+        ask(some);
+      },
+      look,
+    );
   const nameOf = ({ who, site }) =>
     who === "hospitals" ? t`the desks of the hospitals` : (DESKS[who] ?? t`${site.name}`);
 
@@ -214,7 +224,7 @@ export function fridgePage(page, { section, kitchen, words }) {
         doing,
         ["knee", "hip"].map((one) => button(MY_JOINT[one], () => visit.setJoint(one))),
       );
-    else fill(doing, now && button(ASK[now.asked.length], () => ask([...now.asked, HOSPITALS])));
+    else fill(doing, now && askButton(ASK[now.asked.length], [...now.asked, HOSPITALS]));
     return fill(
       goesOut,
       now && [
@@ -248,7 +258,7 @@ export function fridgePage(page, { section, kitchen, words }) {
           tell(text);
         },
       });
-    fill(doing, ways(taken), missing.length > 0 && button(t`Ask again`, () => ask(missing), "btn line"));
+    fill(doing, ways(taken), missing.length > 0 && askButton(t`Ask again`, missing, "btn line"));
     fill(goesOut);
     const note = el("p");
     fill(below, el("div", { class: "do" }, ways(note)), note);
