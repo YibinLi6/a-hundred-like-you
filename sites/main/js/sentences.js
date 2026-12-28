@@ -64,7 +64,9 @@ export function sentencesIn(code) {
     if (all.length < 2) return all.join("");
     return own.join?.(all, last) ?? `${all.slice(0, -1).join(", ")} ${last} ${all.at(-1)}`;
   };
-  const quotes = (words, last) => listed(words.map(inQuotes), last);
+  // "Kneel and scrub the floor" also stands in "I want to kneel and scrub the floor". Two questions can fit that, but it is one wish.
+  const apart = (words) => words.filter((one) => !words.some((other) => other !== one && other.includes(one)));
+  const quotes = (words, last) => listed(apart(words).map(inQuotes), last);
   // A figure without some regions says so. Otherwise a part of England would pass for all of it.
   const missing = (regions = []) => (regions.length ? own.missing(listed(regions.map((name) => regionIn(own, name)), own.and)) : "");
   // "30 more could, but with more difficulty, and 58 could not."
