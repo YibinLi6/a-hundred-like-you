@@ -178,6 +178,7 @@ export function guide(world) {
     const at = new URL(world.sites.origins.evidence).host;
     assert.equal(await textOf(page, "dialog.request .to"), `The evidence desk our own website about what research has found ${at}`);
     assert.equal(await textOf(page, "dialog.request .slip > p"), "Only these words go there.");
+    assert.equal(await page.locator("#request-why").count(), 0, "a question needs no word about what can't wait");
     assert.deepEqual(await question.getByRole("button").allInnerTexts(), ["Send it", "Don't send", "Send, and don't ask again today"]);
     assert.equal(sent(), 0);
     await question.getByRole("button", { name: "Don't send" }).click();
@@ -213,6 +214,14 @@ export function guide(world) {
     await scene(page, "found");
     assert.equal(await page.locator("dialog.asked[open]").count(), 0);
     assert.equal(await textOf(page, "#found .leaf h3"), title);
+  });
+
+  test("beside a letter that only tells how somebody is stands what can't wait for a desk", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
+    await tell(page, "The skin beside the scar is numb");
+    await page.locator("dialog.request[open]").waitFor();
+    assert.equal(await textOf(page, "dialog.request blockquote"), "New knee: The skin beside the scar is numb");
+    assert.equal(await textOf(page, "#request-why"), "Chest pain, trouble breathing or a bad fall: call 999. Anything else that can't wait: call 111.");
   });
 
   test("an answer that comes late takes nothing away from somebody who has gone on", async (t) => {

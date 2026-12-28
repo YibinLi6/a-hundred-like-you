@@ -5,7 +5,8 @@
 
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
-import { asSaid, isElsewhere, topicsIn } from "../agents/topics.js";
+import { fold } from "../agents/quotes.js";
+import { asSaid, isElsewhere, topicsIn, TROUBLES } from "../agents/topics.js";
 import { toldIn } from "../agents/words.js";
 import { questionBesides } from "./route.js";
 import { sentencesIn } from "./sentences.js";
@@ -77,4 +78,15 @@ export function requestForDesk(visit, desk, request = "", said = questionBesides
   const fitting = own.filter(Boolean).map(withLabel).find(isFit);
   if (fitting) return fitting;
   return topics.length || !isFit(oneLine(request)) ? inOurs() : oneLine(request);
+}
+
+const WITH_LABEL = /^[^:：]{2,60}[:：]\s*/; // "New knee: "
+
+/**
+ * Whether a letter to a desk tells how somebody is, and asks nothing: "My scar smells." Whoever writes that
+ * may need a doctor sooner than a desk, and our signs (agents/urgent.js) don't know every way to say it.
+ */
+export function tellsHowTheyAre({ finder, text }, letter) {
+  const isTheirs = fold(text).text.includes(fold(letter.replace(WITH_LABEL, "")).text);
+  return (isTheirs && !finder.asksSomething(letter) && !finder.asksFor(letter).length) || topicsIn(letter).some((topic) => TROUBLES.includes(topic));
 }

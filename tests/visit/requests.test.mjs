@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load, openVisit } from "./helpers/world.mjs";
 
-const { requestForDesk } = await load("sites/main/js/requests.js");
+const { requestForDesk, tellsHowTheyAre } = await load("sites/main/js/requests.js");
 const { learn } = await load("sites/main/js/sentences.js");
 const { learnAsks } = await load("shared/agents/asks.js");
 const { allTopics, learnTopics, topicsIn } = await load("shared/agents/topics.js");
@@ -25,6 +25,19 @@ test("a desk gets the visitor's own words, with the joint in front", async () =>
   assert.equal(await asked("Is it safe to kneel on a new knee? My friend was told never to.", "recovery"), "Is it safe to kneel on a new knee? My friend was told never to.", "they name it themselves");
   assert.equal(await asked("Which exercises help?", "evidence", { first: null }), "Which exercises help?", "nobody has said which joint");
   assert.equal(await asked("¿Cuándo puedo volver a conducir?", "recovery", { first: "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla." }), "Prótesis de rodilla: ¿Cuándo puedo volver a conducir?");
+});
+
+test("a letter that tells how somebody is comes with what can't wait, and one that asks something doesn't", async () => {
+  const tells = async (words, desk = "recovery", first = KNEE) => {
+    const { visit } = await openVisit({ words: first ? [first, words] : [words] });
+    visit.matchWords();
+    return tellsHowTheyAre(visit, requestForDesk(visit, desk));
+  };
+  for (const words of ["My scar smells", "There's a funny smell from under the plaster", "I went all wobbly in the kitchen just now", "My leg is swollen"]) assert.equal(await tells(words), true, words);
+  assert.equal(await tells("Mrs Prentice came home last week and her wound still leaks."), true, "code words this one, and it is about a wound");
+  for (const words of ["When can I drive again?", "What do I need ready at home?", "Which exercises help?", "Is a raised toilet seat worth it?"]) assert.equal(await tells(words), false, words);
+  assert.equal(await tells("El vendaje huele raro", "recovery", "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla."), true);
+  assert.equal(await tells("¿Cuándo puedo volver a conducir?", "recovery", "Quiero volver a arrodillarme en el huerto. Me operan de la rodilla."), false);
 });
 
 test("the joint in front is set as the language sets it", async () => {
