@@ -82,6 +82,10 @@ const AS_SAID = {
   passenger: "getting into a car as a passenger", "pass water": "passing water", clots: "blood clots", "giving way": "a leg giving way", stick: "walking with a stick", groin: "pain in the groin",
   approach: "the way in, from the front or the back,", goals: "setting goals", "how long it lasts": "how long new joints last", "partial knee": "having half the knee replaced", "full knee": "having the full knee replaced",
   precautions: "movements to avoid", shower: "having a shower", "back to work": "going back to work", aids: "gadgets",
+  wound: "caring for the wound", "numb skin": "numb skin", clicking: "a joint that clicks", insomnia: "sleeping badly", "a bath": "having a bath", "a fall": "having a fall",
+  "weight on the leg": "putting weight on the leg", "sick note": "a sick note", "getting ready": "getting ready for the operation", packing: "packing a bag for the hospital",
+  ice: "cooling with ice", lifting: "lifting things", allergy: "allergies", recovery: "how long recovery takes", strength: "getting stronger", balance: "keeping their balance",
+  "first steps": "the first steps", "check-up": "the check-up",
 };
 /**
  * A topic in words that can stand in a sentence of ours: "What should somebody know about walking further?" The visitor

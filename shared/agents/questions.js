@@ -4,10 +4,16 @@
 // mucho" and "cuando puedo andar", so those stand here with the word that comes after them.
 
 import { languageOf, languagesOf } from "./language.js";
-import { HAN } from "./phrases.js";
+import { HAN, long } from "./phrases.js";
 import { clauses, fold } from "./quotes.js";
 
-const QUESTION = /[?？؟]\s*$|^\s*(?:what|whats|how|which|who|whos|whose|where|when(?! (?:i|we|she|he|they|it|my|her|his|the|mum|mom|dad)\b)|why|can|could|may|must|is|are|was|were|am(?= (?:i|we)\b)|does|do|did|has|have|will|would|should|tell|show|find|explain|any (?=.* (?:in|for|to|with|if)\b))\b/i;
+const HAS_ITS_MARK = /[?？؟]\s*$/;
+const BEGINS = /^\s*(?:what|whats|how|which|who|whos|whose|where|when(?! (?:i|we|she|he|they|it|my|her|his|the|mum|mom|dad)\b)|why|can|could|may|must|is|are|was|were|am(?= (?:i|we)\b)|does|do|did|has|have|will|would|should|tell|show|find|explain|any (?=.* (?:in|for|to|with|if)\b)|any(?:one|body)(?= (?:else|know|knows|here|had|got|have|tried|find|found)\b))\b/i;
+// "What I can't do is kneel" tells, and "what can I do" asks. So do "what I want to know is", "what matters most" and "what I can eat".
+const TELLS_WHAT = long(/^(?:(?:and|but|so|because) )?(?:(?:what|where|when|how|why) (?:(?:really|mostly|mainly|most) )?(?:i|im|ive|id|we|he|hes|she|shes)(?! (?:can|could|should|must|may|will) (?!.*\b(?:is|was)\b))|what (?:(?:really|mostly|mainly|most) )?(?:matters|counts|bothers|worries|scares|frightens|terrifies|upsets|annoys|saddens|hurts|kills|gets|keeps|stops|beats|defeats)(?= (?:\w+ ){0,5}is\b)) (?!.*\b(?:know|ask|asking|wonder\w*|understand|hear|find out|work out|figure out|sure|told|tell)\b)/);
+// Many who type leave out who it is about: "Can't kneel any more", "Was a nurse for 30 years", "Find it hard to get up".
+const LEAVES_OUT_WHO = long(/^(?:(?:and|but|so) )?(?:cant (?!(?:i|we|you|he|she|it|they|the|a|my|people)\b)|(?:can|could) (?:(?:still|just|only|barely|hardly|usually|sometimes|also|even|now) )*(?:kneel|walk|climb|do|get|go|manage|sit|stand|sleep|bend|drive|swim|run|dance|cycle|play|reach|lift|feel|see|not|no longer)\b|(?:was|were) (?:an?|told|always|never|in|at|on|once|so|very|really|quite|diagnosed|offered|supposed|hoping|due|going) |(?:would|could|should) (?:love|like|give|dearly|really|just|rather|prefer|also|still)\b|(?:have|has) (?:an?|to|no|not|never|always|been|had|got|two|three|sex|lunch|dinner|tea|my|fun|friends) |did (?:an?|some|not|with|it|that|them|\d+) |(?:did|do|does|was|is|has|had|can|could|would|will)$|do (?:all (?!people|patients)|everything|things|(?:my|her|his|our|their) own|miss|love|like|enjoy|feel|struggle|still|not|get) |(?:is|are) (?:getting|still|now|very|so|just|not|bone) |will (?:be|have|not|never|probably|try|keep) |should (?:be|have|get|hear) |must (?:admit|say|be|confess) |may (?:be|have|well|sound) |find (?:it|that|my|i|the \w+|\w+ing) |any (?:longer|further) |which (?:is (?:an?|why|how|what|where|when|not|so|very|really)|means|meant|makes|made|i|we|he|she|they|my)\b)/);
+
 // "It still puffs up, is that normal"
 const AFTER_A_COMMA = /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
 // "Front crawl ok", "a numb patch beside the scar, normal": a verdict at the end asks for one, but not "I'm ok" and
@@ -21,7 +27,8 @@ const WHO_DOES = "i|we|you|they|he|she|it|that|who|people|to|cant|never|still|al
 const INSIDE = new RegExp(`\\b(?:can|could|should|(?<!\\b(?:${WHO_DOES}) )(?:do|does)|will|would|is|are|what|(?:know|wonder|wondering|tell|say|ask|sure|idea|about|out|and|or) when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\\b`);
 
 // inside counts anywhere in a sentence, and first only where one of its clauses begins. With a full stop behind it, one that
-// begins with a duty tells: "Tengo que conducir todos los días."
+// begins with a duty tells: "Tengo que conducir todos los días." What `tells` finds, and the clause behind it, are no beginning
+// of a question: "Was ich vermisse, ist das Knien."
 const OTHERS = {
   es: {
     inside: /\b(?<!\b(?:en|unos|unas) )cuant[oa]s?\b(?! antes| mas)|\bcuando (?:me |se |nos |la |lo |le |te )?(?:puedo|puede|pueden|podre|podra|podria|podriamos|podremos|podemos|voy a|vamos a|va a|van a|debo|debe|deberia|tengo que|hay que|toca|empiezo|empezare|estare|sera|volvere|vuelvo a)\b|\bcomo (?:me |se |lo |la |le |nos )?(?:puedo|puede|hago|hacer|debo|evito|evitar|cuido|cuidar|subo|bajo|lavo|pongo|ducho|visto|siento|levanto|acuesto|preparo|sabe|saber|se|es de|funciona)\b|(?<!\blo )\bque (?:puedo|podria|debo|deberia|tengo que|hay que|se puede|pasa|pasara|pasaria|hago|hacemos|necesito|necesitare|ejercicios?|sillas?|movimientos|ropa|hace falta|me llevo|es mejor)\b|\bsab(?:e|en|eis) si\b|\bno (?:se|sabemos|tengo claro|estoy segur[ao]) (?:de )?(?:si|que|cual|cuando|cuanto|como|quien|donde)\b|\bpreguntan? (?:si|cuando|cuanto|como)\b|\b(?:quiero|quisiera|querria|queria|gustaria|necesito) saber\b|\bme pregunto\b/,
@@ -35,6 +42,7 @@ const OTHERS = {
   de: {
     inside: /\b(?:wann|wie (?:lang|lange|viele?|oft|weit|schwer|schnell|hoch|bald)|wieviele?|warum|wieso|weshalb|womit|wofur|wozu|wohin|woher)\b|\bwie (?:komme|kann|soll|geht|mache|macht|muss|darf|bekomme|steige|gehe|ziehe|wasche|schlafe|liege|sitze|pflege|helfe|lauft|fuhlt|bereite)\b|\b(?:will|mochte|wurde)\b.{0,20}\bwissen\b|\bwusste gern\w*|\bfrage mich\b/,
     first: /^(?:(?:mit |auf |in |fur |ab |bis )?(?:wer|wem|was|welche[rsnm]?)\b|wo\b|(?:darf|kann|konnen|muss|mussen|soll|sollte|sollen|konnte|durfte|werde|wird|werden|ist|sind|gibt|hilft|helfen|bringt|bringen|lohnt|braucht|kommt|zahlt|tut|geht|reicht|stimmt|schadet|macht|halt|halten|dauert) (?:ich|man|es|sie|er|wir|das|die|der|jemand|ein\w*|mein\w*|sich)\b|(?:habe|kriege|bekomme|brauche|brauch) ich\b|hat (?:man|jemand)\b)/,
+    tells: /^(?:was|wo|wer|wem) (?:(?:ich|wir) (?!(?:tun|machen|essen|mitnehmen|beachten) )|mich|mir|uns|ihn|ihm|ihr|mein\w*|unser\w*)\b/,
   },
   it: {
     inside: /(?<!\b(?:in|tanto|per) )\bquant[oaie]\b(?! prima)|\bquando (?:posso|potro|si puo|si potra|potremo|potra|devo|dovro|mi (?:fanno|danno|tolgono|dimettono|mandano)|torno|tornero|comincio|sara)\b|\bcome (?:posso|si|faccio|devo|mi|evito)\b|\bcosa (?:posso|devo|si|fare|succede|serve|porto|mi|puo|aiuta|bisogna)\b|\b(?:voglio|vorrei|volevo|piacerebbe) sapere\b|\bmi (?:chiedo|domando)\b/,
@@ -66,18 +74,35 @@ const OTHERS = {
 };
 const OPENS = /^(?:(?:hola|oiga|perdone|y|pero|entonces|bonjour|et|mais|alors|hallo|und|aber|also|buongiorno|e|ma|allora|ola|entao|dzien dobry|a|ale|buna ziua|si|dar) )+/;
 
-function isAsking({ inside, first, duty }, { text }, isClosed) {
-  const begins = text.replace(OPENS, "");
-  return inside.test(text) || Boolean(first?.test(begins) && !(isClosed && duty?.test(begins)));
+function isAsking({ inside, first, duty, tells }, { text }, before, isClosed) {
+  const begins = text.replace(OPENS, ""), isTold = [begins, before?.text.replace(OPENS, "") ?? ""].some((one) => tells?.test(one));
+  return inside.test(text) || Boolean(!isTold && first?.test(begins) && !(isClosed && duty?.test(begins)));
+}
+/** The languages that a sentence may be in, or none when nobody can tell. */
+function codesOf(sentence) {
+  const { code } = languageOf(sentence) ?? {};
+  return HAN.test(sentence) ? ["zh"] : code ? [code] : languagesOf(sentence);
 }
 function asksElsewhere(sentence) {
-  const { code } = languageOf(sentence) ?? {}, codes = HAN.test(sentence) ? ["zh"] : code ? [code] : languagesOf(sentence), some = Object.keys(OTHERS).filter((code) => !codes.length || codes.includes(code));
+  const codes = codesOf(sentence), some = Object.keys(OTHERS).filter((code) => !codes.length || codes.includes(code));
   const isClosed = /[^.]\.\s*$/.test(sentence);
-  return some.length > 0 && clauses(sentence).map(({ text }) => fold(text)).some((clause) => some.some((code) => isAsking(OTHERS[code], clause, isClosed)));
+  return some.length > 0 && clauses(sentence).map(({ text }) => fold(text)).some((clause, i, all) => some.some((code) => isAsking(OTHERS[code], clause, all[i - 1], isClosed)));
+}
+
+/** Whether a sentence only begins like a question: "What I miss most is my garden". */
+export const onlyTells = (sentence) => {
+  const { text } = fold(sentence);
+  return !HAS_ITS_MARK.test(sentence) && (TELLS_WHAT.test(text) || LEAVES_OUT_WHO.test(text));
+};
+
+// "Was" opens a question in German, and "do" stands before a goal in Polish.
+function mayBeEnglish(sentence) {
+  const codes = codesOf(sentence);
+  return !codes.length || codes.includes("en");
 }
 
 /** Whether a sentence is a question by its question mark, or by the way it begins. */
-export const asksOpenly = (sentence) => [QUESTION, AFTER_A_COMMA, WANTS_A_VERDICT, FORGOT, CHOOSES].some((one) => one.test(sentence)) || asksElsewhere(sentence);
+export const asksOpenly = (sentence) => HAS_ITS_MARK.test(sentence) || (BEGINS.test(sentence) && mayBeEnglish(sentence) && !onlyTells(sentence)) || [AFTER_A_COMMA, WANTS_A_VERDICT, FORGOT, CHOOSES].some((one) => one.test(sentence)) || asksElsewhere(sentence);
 
 /** The same, and also for one that has its question inside: "I'd like to know what I can sow." */
-export const isQuestion = (sentence) => asksOpenly(sentence) || INSIDE.test(fold(sentence).text);
+export const isQuestion = (sentence) => asksOpenly(sentence) || (!TELLS_WHAT.test(fold(sentence).text) && INSIDE.test(fold(sentence).text));
