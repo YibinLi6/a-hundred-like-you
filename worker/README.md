@@ -108,6 +108,10 @@ count last. When a visitor leaves, or our page has read enough, it never comes, 
 For calls like ours the guess is one and a half times the truth. So the limit comes a little early
 rather than late. On the free plan that means a little before Cloudflare's own.
 
+When the counter's answer gets lost, the relay can't know whether the counter has heard it. What was used
+it then says again, but what a guess was too high by it gives up. And a call that runs over midnight (UTC)
+gives nothing back to the new day. So a fault like that makes the limit come early, too.
+
 **Nobody waits for it.** The model starts at once, while the counter is told. A call waits for the
 counter's word only in the last tenth of the day's share, or when its copy of the relay is more than
 100 neurons ahead of the counter. That is so in a rush, and with any very long request.
