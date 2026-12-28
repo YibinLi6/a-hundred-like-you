@@ -61,6 +61,12 @@ export function pulled(world) {
     const place = (await page.locator("dialog.panel[open]:not(.half)").count())
       ? "dialog[open] > .pulled"
       : "body > .pulled";
+    // A panel slides in. The line comes with it.
+    await page
+      .waitForFunction((place) => document.querySelector(place)?.getBoundingClientRect().top === 0, place, {
+        timeout: 5000,
+      })
+      .catch(() => {});
     const [line] = await boxes(page, place);
     assert.ok(line, `no line ${where}`);
     assert.deepEqual([line.top, line.left], [0, 0], `the line ${where}`);
