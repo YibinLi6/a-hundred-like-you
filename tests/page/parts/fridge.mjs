@@ -408,6 +408,18 @@ export function fridge(world) {
     }
   });
 
+  test("after a larger window the fridge is as large as if it had never been there", async (t) => {
+    const { page } = await filled(t), size = { width: 1440, height: 900 };
+    const wide = () => page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done(document.querySelector(".fridge-door").offsetWidth))); }));
+    await page.setViewportSize(size);
+    await page.evaluate(() => dispatchEvent(new Event("resize")));
+    const before = await wide();
+    await page.setViewportSize({ width: 2560, height: 1300 });
+    assert.ok(await wide() > before);
+    await page.setViewportSize(size);
+    assert.equal(await wide(), before);
+  });
+
   test("only the paper is printed: dark words on white, and the signs that can't wait in white on black", async (t) => {
     const { page } = await filled(t), { blank, pale, lost, press } = await print(page);
     const band = await page.locator(".fridge-door .fridge-calls").evaluate((one) => ({ words: [...one.querySelectorAll("a, p")].map(({ textContent }) => textContent), ground: getComputedStyle(one).backgroundColor, adjust: getComputedStyle(one).printColorAdjust }));

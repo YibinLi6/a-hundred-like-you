@@ -86,7 +86,7 @@ export function whom(page, { id, onTry }) {
     (sentence.querySelector(`[data-trait="${trait}"]`) ?? sentence).focus({ preventScroll: true });
   }
 
-  /** A phrase runs on over the lines of the sentence, which a real button can't do. Whoever only hears "women, button" can't know what it is for. */
+  /** A phrase is a word of the sentence, so it is no real button. Whoever only hears "women, button" can't know what it is for. */
   function phrase({ trait, text }) {
     const act = () => open(trait);
     return el("span", { class: text.length < SHORT && "short", role: "button", tabindex: "0", "aria-haspopup": "dialog", "aria-label": t`${text}, change this`, dataset: { trait }, onClick: act, onKeydown: (event) => {

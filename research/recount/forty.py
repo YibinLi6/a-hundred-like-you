@@ -92,7 +92,7 @@ both("Be pleased with the result: knee, hip", "knee-result", "hip-result")
 both("Went wrong after a new knee: another operation on it, back in hospital, trouble with the wound", "knee-again", "knee-readmitted", "knee-wound")
 both("The same after a new hip", "hip-again", "hip-readmitted", "hip-wound")
 typical = found["unseen"]["2024/25, from both years before"]["typical goal (median of 24)"]
-other("In a year nobody had looked at: points off for a typical goal, and chance alone", "README, /check/", "0.9 and 0.6",
+other("In a year nobody here had looked at: points off for a typical goal, and chance alone", "README, /check/", "0.9 and 0.6",
       f"{typical['off by']:.1f} and {typical['chance alone']:.1f}", f"{typical['off by']:.2f}; {typical['chance alone']:.2f}")
 row("Of 100 who could kneel before the operation, how many no longer could", "research/README", "Of 100 of them, no longer could")
 

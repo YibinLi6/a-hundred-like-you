@@ -47,6 +47,7 @@
 .unasked .said { padding-bottom: .25rem; }
 .closest { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; padding: .5rem 0 1.25rem; }
 .unasked > img { grid-row: 1 / span 2; }
+@media (min-width: 56.01rem) and (max-height: 44rem) { .unasked > img { grid-row: 1; } } /* or the foot stands before all but their hand */
 .band.out { grid-template-columns: minmax(0, 1fr) auto; background: none; border-top: var(--line) solid var(--ink); }
 .band.more { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 2rem; padding-block: 1.25rem; background: none; }
 .band.unasked + .band.more { padding-top: 1.5rem; }
@@ -93,8 +94,8 @@
 .more p { margin-top: .75rem; }
 .conditions { columns: 3; column-gap: 2.5rem; margin-top: 1rem; }
 .conditions li { padding-block: .1rem; break-inside: avoid; }
-/* The answers as slips side by side, each with its words in the middle. Five of them are one wide scale, and two are no wider than they need. */
-.ballot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 24rem); gap: .75rem; margin-top: 1.5rem; }
+/* The answers as slips side by side, each with its words in the middle. Five of them are one wide scale, and two are as wide together. */
+.ballot { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .75rem; margin-top: 1.5rem; }
 .ballot button { display: grid; place-items: center; min-height: 5rem; padding: .875rem 1.25rem 1rem; border-radius: var(--cut-out); background: var(--paper); color: var(--pen); --ring: var(--pen); font: 600 1.625rem/1.08 var(--display); letter-spacing: -.01em; text-align: center; text-wrap: balance; }
 .ballot button[aria-pressed="true"] { background: var(--ink); color: var(--ground); --ring: var(--ground); }
 .ballot button:focus-visible { outline-offset: -10px; }
@@ -272,12 +273,12 @@
 .visitor img { width: auto; height: min(30rem, var(--high) - 17rem); margin-inline-start: auto; }
 .over { display: flex; flex-direction: column; gap: .75rem; }
 .from-site { display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
-.leaves { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .75rem; overflow: clip; }
+.leaves { grid-area: 1 / 1; position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .75rem; overflow: clip; }
 /* The last one reaches down to the bar. Its paper is as high as its words, and hangs where the hand is. */
 .from-site:last-child { flex: 1 0 auto; }
 .from-site:last-child .leaves { align-content: safe center; }
 .clerk { grid-area: 1 / 2; align-self: end; position: sticky; bottom: var(--bar, 0px); margin-inline-end: calc(-1 * var(--side)); }
-.clerk img { position: relative; width: auto; height: 13rem; margin-inline-start: -.5rem; }
+.clerk img { position: relative; width: auto; height: 13rem; margin-inline-start: -.625rem; } /* the paper covers their fingers */
 .sign { padding: .75rem 1.25rem 1rem; margin-inline-start: 1.25rem; border-end-start-radius: .25rem; background: var(--desk); color: var(--words); }
 .sign::before { content: ""; display: block; height: 1rem; margin: -.75rem -1.25rem .75rem -2rem; border-bottom: .25rem solid var(--ground); border-start-start-radius: .3125rem .25rem; background: var(--desk); }
 .sign p { margin-top: .25rem; font-size: 1.25rem; line-height: 1.2; }
@@ -340,17 +341,19 @@
   [data-papers="1"] .quoted .t-lead { font-size: var(--t-label); }
 }
 
-/* First the hands come over the desks, then the papers, and at last the visitor's hand. When a letter goes over first, the
-   papers wait for it (flight.js). */
+/* First the hands come over the desks, then what they ask back and the papers, and at last the visitor's hand. When a
+   letter goes over first, all of that waits for it (flight.js), so that it crosses no words. */
 @media (prefers-reduced-motion: no-preference) {
   .coming { --late: 0s; }
   .coming + .coming { --late: .1s; }
   .coming .clerk img { animation: reach .28s var(--late) ease-out both; }
   .coming .leaf, .leaf.coming { animation: hand-over .55s calc(.2s + var(--late) + var(--after, 0s)) cubic-bezier(.3, .5, .2, 1) both; }
+  .coming .bubble { animation: ask-back .14s calc(.12s + var(--late) + var(--after, 0s)) ease-out backwards; }
   .visitor.coming img { animation: take .3s calc(.62s + var(--after, 0s)) ease-out both; }
 }
 @keyframes reach { from { transform: translateX(5rem); } }
 @keyframes hand-over { from { transform: translateX(100%); } }
+@keyframes ask-back { from { opacity: 0; } }
 @keyframes take { from { transform: translateX(-1.75rem); } }
 @media (prefers-reduced-motion: no-preference) {
   .dots i { animation: think 1.2s ease-in-out infinite; }
@@ -375,8 +378,8 @@
   .asker > div:first-child { row-gap: .5rem; }
   .from-site { display: block; }
   .clerk { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0 0 .25rem; overflow-x: clip; }
-  .clerk img { order: 1; height: 4.5rem; margin-inline-start: -.5rem; }
-  .sign { margin: 0; padding: .5rem 1rem; border-radius: var(--cut-sheet); }
+  .clerk img { order: 1; height: 4.5rem; margin-inline-start: -.1875rem; }
+  .sign { position: relative; z-index: 1; margin: 0; padding: .5rem 1rem; border-radius: var(--cut-sheet); }
   .sign::before { content: none; }
   .bubble { margin: 1rem 0 .75rem; padding: .875rem 1rem 1rem; }
   .bubble::after { top: auto; bottom: calc(100% - 1px); left: auto; right: 1.25rem; width: 1.5rem; height: 1.25rem; clip-path: polygon(0 100%, 70% 0, 100% 100%); }

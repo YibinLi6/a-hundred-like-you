@@ -363,7 +363,11 @@ export function fridgePage(page, { section, kitchen, words }) {
     const room = parseFloat(getComputedStyle(paper).minHeight);
     if (room > 0 && paper.offsetHeight > room) kitchen.style.setProperty("--fits", (room / paper.offsetHeight).toFixed(3));
   }
-  addEventListener("resize", () => { if (!section.hidden) fitWindow(); });
+  addEventListener("resize", () => {
+    if (section.hidden) return;
+    voice.guide.keepRoom(); // the paper is as high as the bar leaves room
+    fitWindow();
+  });
 
   /** The largest type with which it is still one page, for both sizes of paper. */
   function fitPaper() {

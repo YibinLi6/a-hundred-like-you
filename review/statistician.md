@@ -231,7 +231,7 @@ did not see this part in a browser.
 | 36 | Be pleased with the result: knee, hip | answer, desks | 87 and 93 of 100 | 87 and 93 of 100 | 55,614 of 64,268 = 86.53; 51,124 of 54,954 = 93.03 |
 | 37 | Went wrong after a new knee: another operation on it, back in hospital, trouble with the wound | answer, desks | 3, 7 and 12 of 100 | 3, 7 and 12 of 100 | 1,829 of 64,291 = 2.84; 4,539 of 64,257 = 7.06; 6,182 of 51,367 = 12.03 |
 | 38 | The same after a new hip | answer, desks | 2, 6 and 8 of 100 | 2, 6 and 8 of 100 | 1,018 of 54,981 = 1.85; 3,111 of 54,942 = 5.66; 3,734 of 44,936 = 8.31 |
-| 39 | In a year nobody had looked at: points off for a typical goal, and chance alone | README, /check/ | 0.9 and 0.6 | 0.9 and 0.6 | 0.90; 0.60 |
+| 39 | In a year nobody here had looked at: points off for a typical goal, and chance alone | README, /check/ | 0.9 and 0.6 | 0.9 and 0.6 | 0.90; 0.60 |
 | 40 | Of 100 who could kneel before the operation, how many no longer could | research/README | 35 of 100 | 35 of 100 | 818 of 2,325 = 35.18 |
 
 All 40 are the same.

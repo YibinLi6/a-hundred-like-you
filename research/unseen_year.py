@@ -1,4 +1,4 @@
-"""The figures on the page, tested on 2024/25: a year nobody had looked at.
+"""The figures on the page, tested on 2024/25: a year nobody here had looked at.
 
 What is tested, and when it would have failed, was written down in unseen-year.md before anybody opened the answers. The
 catalogue of that moment is kept in data/, so the test stays what it was when the catalogue changes later.

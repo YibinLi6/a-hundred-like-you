@@ -6,8 +6,8 @@
 // tones for the clothes next to it, from which it stands out by 3:1. The last five are for white,
 // silver, grey, dark and sandy hair. `pale` is the tone of those who do it too, only with more
 // trouble. It is lighter than the ground, so that all three can be told apart by lightness alone.
-// In the garden most stay standing, and nobody saw them, dark green on dark green. So there `quiet` and
-// the clothes are lighter than the ground, too, and `pale` is far lighter still.
+// In the garden most stay standing, and nobody saw them, dark green on dark green, and nobody saw those who are up at
+// night. So in these two `quiet` and the clothes are lighter than the ground, too, and `pale` is far lighter still.
 //
 // `can`, `partly` and `cannot` name the poses of the three groups; "about" is however that person
 // stands about. The middle ones do the same thing with an effort one can see: a hand on the knee, a
@@ -56,9 +56,9 @@ export const SCENES = {
     describe: tell(["is kneeling and gardening", "are kneeling and gardening"], ["kneels with both hands on one knee", "kneel with both hands on one knee"], standing),
   },
   windows: {
-    ground: "#1C2A5E", ink: "#FFE9B0", accent: YELLOW, quiet: "#14204A", pale: "#696F8A", paper: "#AEB6DA", pen: "#101A3E", wear: ["#FFF1CC", YELLOW, "#F0826A", SKY], outfit: "night", seat: "#4C66BE",
-    shade: ["#887A81", "#0C1749", "#05083A", "#7D696C", "#070E40", "#01001E", "#705759", "#010026", "#010012",
-      "#4F5877", "#424C6D", "#333D5E", "#14204A", "#414152"],
+    ground: "#1C2A5E", ink: "#FFE9B0", accent: YELLOW, quiet: "#394987", pale: "#949BB8", paper: "#AEB6DA", pen: "#101A3E", wear: ["#FFF1CC", YELLOW, "#F0826A", SKY], outfit: "night", seat: "#4C66BE",
+    shade: ["#D9CDD1", "#475899", "#3F5092", "#C6AAA2", "#475899", "#3F5092", "#2C1810", "#5568A4", "#596BA8",
+      "#A9B0C8", "#8E96B2", "#6F789B", "#0B1230", "#9A948E"],
     can: ["sleep"], partly: ["awake"], cannot: ["about"], beds: 3, room: 112, reach: [59, 59],
     icon: ["sleep", "awake"],
     describe: tell(["is asleep under a blanket", "are asleep under blankets"], ["sits up in bed", "sit up in bed"], ["is up and awake", "are up and awake"]),

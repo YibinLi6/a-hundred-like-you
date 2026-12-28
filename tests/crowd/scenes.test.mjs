@@ -34,8 +34,8 @@ test("who does it stands out by lightness too, not only by hue", () => {
   }
 });
 
-/** In the garden most stay standing. Dark green on dark green nobody saw them, so there they are lighter than the ground, and stand out more. */
-const isLighter = (name) => name === "kneel";
+/** In the garden most stay standing. Dark green on dark green nobody saw them, nor dark blue at night, so there they are lighter than the ground, and stand out more. */
+const isLighter = (name) => ["kneel", "windows"].includes(name);
 
 test("those in the shade can be told from the ground, and stay behind it", () => {
   for (const [name, scene] of Object.entries(SCENES)) {

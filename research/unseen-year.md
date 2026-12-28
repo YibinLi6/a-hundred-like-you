@@ -1,4 +1,4 @@
-# A year nobody had looked at
+# A year nobody here had looked at
 
 Written on 23 December 2026 at 03:01 Eastern Time, before anybody opened the answers it is about.
 
@@ -118,6 +118,9 @@ Some answers that we leave out because of the earlier years look sound in the ne
 the plan says.
 
 **The new year can be used**, so the page can count all three years together.
+
+**What changed in the title.** On 28 December 2026 we put in the word "here". The files had been public, so somebody else may
+have looked at them before us.
 
 **What changed in the scripts afterwards.** Nothing in the test. `unseen_year.py` now also gives the test without the forms from
 RCB. Seven hospitals came into our register later, and `against_model.py` goes on without their regions. With them, four figures
