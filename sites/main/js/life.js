@@ -23,7 +23,7 @@ import { makeNext } from "../agents/phrases.js";
 import { clauses, findExact, findNearest } from "../agents/quotes.js";
 import { urgentSign } from "../agents/urgent.js";
 import { Reading } from "../agents/urgent/reading.js";
-import { toldIn } from "../agents/words.js";
+import { toldIn } from "../agents/questions.js";
 import { ABOUT_THEIR_LIFE } from "./action-list.js";
 import { learn, sentencesIn } from "./sentences.js";
 

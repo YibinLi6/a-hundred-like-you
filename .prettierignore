@@ -10,6 +10,7 @@ shared/agents/asks/
 shared/agents/groups/
 shared/agents/topics/
 shared/agents/urgent/
+shared/agents/everyday-words.js
 shared/agents/listener-words.js
 shared/agents/other-languages.js
 shared/crowd/body.js

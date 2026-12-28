@@ -1,7 +1,7 @@
 // What the guide asks a hospital's desk, and which desk that is. Code words the request, from
 // the question the visitor means: a small model asks "How did it go?" and gets no answer.
 
-import { inShort } from "../agents/words.js";
+import { inShort } from "../agents/match-goals.js";
 
 const LONGEST_REQUEST = 140; // characters, as in shared/agents/step-tools.js
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };

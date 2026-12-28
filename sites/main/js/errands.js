@@ -27,7 +27,7 @@ import { sentencesOf } from "../agents/caption.js";
 import { readAs } from "../agents/phrases.js";
 import { clauses } from "../agents/quotes.js";
 import { Reading } from "../agents/urgent/reading.js";
-import { askedIn } from "../agents/words.js";
+import { askedIn } from "../agents/questions.js";
 import { lifeLines, wordsHere } from "./life.js";
 import { monthName, monthsIn } from "./months.js";
 import { sentencesIn } from "./sentences.js";

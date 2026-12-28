@@ -6,7 +6,7 @@ import { findCards } from "../agents/cards.js";
 import { isEnglish, languageOf } from "../agents/language.js";
 import { contentWords, findExact, fold, hasWord } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
-import { toldIn } from "../agents/words.js";
+import { toldIn } from "../agents/questions.js";
 import { readReference } from "../guard/references.js";
 import { sentencesIn, speaks } from "./sentences.js";
 

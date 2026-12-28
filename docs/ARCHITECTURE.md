@@ -486,21 +486,21 @@ says it in words. Other websites get the question at the end of the reply, and c
 desk's own page its agent has read what the visitor wrote, so it decides alone. The question stands below its answer
 there, and a tap leads to the card, which is on that page already.
 
-**When no AI answers, code finds the goals.** `shared/agents/words.js` goes through a message clause by clause. Its lists
-say which words name a question, and in which company. That is enough for a request from another website. What visitors
-write of themselves is read more openly, because they see what was heard and can take it off. For English this is
-`sites/main/js/openly/en.js`, with more words and six files that look at how somebody says it. `telling.js` leaves out
-what is only told, such as the bus they came with. `wishes.js` hears a wish that no list has a word for, and `jobs.js` a
-job they have now. `whose.js` hears whose hip or knee it is. Wherever the words name somebody the page asks: "Is this
-about you, or somebody else?" Where they leave it open it speaks to the visitor until a tap says otherwise, and where
-it is certain that person is chosen already, so one tap puts any mistake right. `slips.js` mends typing mistakes first,
-and `english.js` keeps all of this away from other languages: "mam 68 lat" is Polish for "I am 68". The page fetches
-them when somebody begins to write (`learnEnglish` in `sites/main/js/life.js`), so the first screen stays light, and the
-desks never load them. How far it gets: ten AI helpers who did not know our questions wrote 400 first messages, and
-others wrote down what a careful reader hears in them. In the half that nobody who works on it has read, it hears two of
-three things that people want, and in one message of six also something that nobody said.
-`tests/visit/understanding.test.mjs` counts again with every change, and its bar may only rise.
-`node tests/visit/helpers/hear.mjs "I want to kneel"` shows what it hears in any sentence.
+**When no AI answers, code finds the goals.** `shared/agents/match-goals.js` goes through a message clause by clause.
+The lists in `everyday-words.js` say which words name a question, and in which company. That is enough for a request
+from another website. What visitors write of themselves is read more openly, because they see what was heard and can
+take it off. For English this is `sites/main/js/openly/en.js`, with more words and six files that look at how somebody
+says it. `telling.js` leaves out what is only told, such as the bus they came with. `wishes.js` hears a wish that no
+list has a word for, and `jobs.js` a job they have now. `whose.js` hears whose hip or knee it is. Wherever the words
+name somebody the page asks: "Is this about you, or somebody else?" Where they leave it open it speaks to the visitor
+until a tap says otherwise, and where it is certain that person is chosen already, so one tap puts any mistake right.
+`slips.js` mends typing mistakes first, and `english.js` keeps all of this away from other languages: "mam 68 lat" is
+Polish for "I am 68". The page fetches them when somebody begins to write (`learnEnglish` in `sites/main/js/life.js`),
+so the first screen stays light, and the desks never load them. How far it gets: ten AI helpers who did not know our
+questions wrote 400 first messages, and others wrote down what a careful reader hears in them. In the half that nobody
+who works on it has read, it hears two of three things that people want, and in one message of six also something that
+nobody said. `tests/visit/understanding.test.mjs` counts again with every change, and its bar may only rise. `node
+tests/visit/helpers/hear.mjs "I want to kneel"` shows what it hears in any sentence.
 
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
