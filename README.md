@@ -89,7 +89,7 @@ And others can ask us. Any agentic website can ask ours how it went for people l
 - **What you type is read by an AI, and the page says by which.** With our daily allowance that is Gemma 4 26B, an open model on Cloudflare's computers, and [our relay](worker/README.md#what-it-never-does) stores nothing you write. With your own key it is the company you chose, and with a model on your computer nobody else.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
 - **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name a card of theirs, and the page then shows that card.
-- **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the first screen names 999 for everybody.
+- **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it. So an agent that has only this job, the listener, reads every other message at the same moment as the guide, in whatever language it is. It answers with one word, and what the visitor reads then is ours. It can be wrong in both directions: it can miss a call for help, and it can hear one where there is none. So its notice asks, and the first screen names 999 for everybody.
 
 Because code checks and mends what they write, small models can do it, but not every one.
 
@@ -142,7 +142,7 @@ npm test                                  # everything: about 25 minutes with 4 
 
 | File | Why |
 | --- | --- |
-| [`sites/main/agents/hundred.hocon`](sites/main/agents/hundred.hocon) | the three agents of our page: what each is told, and what it may do |
+| [`sites/main/agents/hundred.hocon`](sites/main/agents/hundred.hocon) | the four agents of our page: what each is told, and what it may do |
 | [`kit/lib/hide.js`](kit/lib/hide.js) | how two desks agree on the same random numbers without sending them |
 | [`shared/count/count.js`](shared/count/count.js) | adds the hidden tables up in the browser, and names a desk whose table was changed on the way |
 | [`shared/guard/guard.js`](shared/guard/guard.js) | stands between a model's words and the page |
