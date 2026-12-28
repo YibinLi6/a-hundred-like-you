@@ -467,14 +467,19 @@ for (const [what, fault, why] of [["doesn't answer", 404, "did not send its tabl
 }
 
 test("a slow line holds up no press, and the desks that were asked in advance join in the same rhythm", { skip }, async (t) => {
-  const page = await open(t, { still: false, before: (window) => window.route("**/tables/*.bin", async (route) => { await new Promise((resolve) => { setTimeout(resolve, 300); }); await route.continue(); }) });
-  await page.waitForTimeout(500);
+  const LINE = 1500; // so long each table takes, in milliseconds. Whoever waits for one after the press is later than any slow computer
+  let come = 0;
+  const page = await open(t, { still: false, before: async (window) => {
+    window.on("requestfinished", (request) => { if (/\/tables\/[^/]+\.bin$/.test(request.url())) come += 1; });
+    await window.route("**/tables/*.bin", async (route) => { await new Promise((resolve) => { setTimeout(resolve, LINE); }); await route.continue(); });
+  } });
+  while (come < 2) await page.waitForTimeout(50); // the first desk, and the next one in advance
   const flying = await page.evaluate(() => new Promise((resolve) => {
     const start = performance.now();
     new MutationObserver((_, watch) => { if (document.querySelector("#together [data-status]").textContent.startsWith("2 of ")) { watch.disconnect(); resolve(performance.now() - start); } }).observe(document.querySelector("#together [data-status]"), { childList: true, subtree: true });
     document.querySelector("#together [data-next]").click();
   }));
-  assert.ok(flying < 1100, `${Math.round(flying)} ms, and the way there takes 860`);
+  assert.ok(flying < LINE + 500, `${Math.round(flying)} ms, and the way there takes 860`);
 });
 
 test("a file that was changed on its way is not added up, and the page says so", { skip }, async (t) => {
