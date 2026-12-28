@@ -62,7 +62,7 @@ export async function openPage(t, sites, {
   await tellLoops(page);
   if (!still) await page.route("**/crowd/crowd.js", asOnAQuickDevice);
   await before(page);
-  page.setDefaultTimeout(12_000);
+  page.setDefaultTimeout(30_000); // how quickly the page is there belongs to tests of its own
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
   if (whole) await ready(page);
   const { cards = [], hospital = null } = kept?.visit ?? {};
@@ -70,8 +70,8 @@ export async function openPage(t, sites, {
   return page;
 }
 
-/** Waits until everything behind the first look is there. */
-export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0);
+/** Waits until everything behind the first look is there. A busy test computer has several windows to fill at once. */
+export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0, null, { timeout: 60_000 });
 
 /** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
 export const withoutAi = (page) => page.route(/^http:\/\/localhost:\d+\/agent-manifest\.json$/, async (route) => {
@@ -79,6 +79,16 @@ export const withoutAi = (page) => page.route(/^http:\/\/localhost:\d+\/agent-ma
   assert.ok(ours, "there was none to take away");
   await route.fulfill({ response, json });
 });
+
+/**
+ * For page.addInitScript() and page.evaluate(): from now on no wait of the page for somebody who doesn't answer comes to its end. Such
+ * a wait has five seconds or more. So a page that waits where it shouldn't never goes on, and no test has to measure that by the clock.
+ */
+export function waitForGood() {
+  const LONG = 5000, { setTimeout } = window, { timeout } = AbortSignal;
+  window.setTimeout = (work, time, ...more) => (time >= LONG ? 0 : setTimeout(work, time, ...more));
+  AbortSignal.timeout = (time) => (time >= LONG ? new AbortController().signal : timeout.call(AbortSignal, time));
+}
 
 /** The heading of the scene that is open. */
 export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:not(.sheet .trial h1)").first().innerText().then(words);

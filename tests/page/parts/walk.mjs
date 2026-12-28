@@ -11,6 +11,16 @@ const KNEELING = { scene: "answer", question: "knee-kneel" };
 
 /** Waits until the desks have answered and the result stands. */
 export const answered = (page) => page.locator("#answer:not([hidden]):not(.asking) .whom:not(:empty)").waitFor();
+/** Waits for what comes a moment after the number, too: the line about the pain, what the missing people could change, and the page's own letters. */
+export async function wholeAnswer(page) {
+  await answered(page);
+  const { place: { question } } = await page.evaluate(() => history.state);
+  await page.waitForFunction((hasMissing) => {
+    const pain = document.querySelector("#answer .pain"), missing = document.querySelector("#limits .ruled li[hidden]");
+    return (pain.hidden || !pain.classList.contains("later")) && !(hasMissing && missing);
+  }, `${question}-if-worse` in facts);
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
+}
 
 export function walk(world) {
   test("somebody without a mouse gets from the first screen to a printed sheet", async (t) => {

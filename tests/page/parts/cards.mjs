@@ -7,7 +7,7 @@ import { inRoot, readJson } from "../../../tools/files.mjs";
 import { openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, scene, textOf } from "../helpers/window.mjs";
-import { answered } from "./walk.mjs";
+import { answered, wholeAnswer } from "./walk.mjs";
 
 const PHONE = { width: 390, height: 844 };
 const cardsOf = async (desk) => new Map((await readJson(inRoot("sites", desk, "cards.json"))).map((card) => [card.ref, card]));
@@ -105,6 +105,7 @@ export function cards(world) {
     for (const id of ["knee-work", "knee-kneel"]) { // the longest one, and the one with the question about sowing
       const page = await openPage(t, world.sites, { ...PHONE, ...at(id) });
       await withCards(page);
+      await wholeAnswer(page);
       await page.locator("#wrong").waitFor();
       if (id === "knee-kneel") await page.locator("#weeks .sowing").waitFor();
       const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);

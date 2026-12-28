@@ -8,7 +8,7 @@ import { letter } from "../helpers/offers.mjs";
 import { catalogue, facts, THEIRS, visitWith } from "../helpers/visits.mjs";
 import { answerWith, boxes, caption, openPage, ready, scene, textOf, write } from "../helpers/window.mjs";
 import { remember, turned } from "./languages.mjs";
-import { answered } from "./walk.mjs";
+import { answered, wholeAnswer } from "./walk.mjs";
 
 const GOALS = [
   { quote: "kneel in my garden again", question: "knee-kneel" },
@@ -99,7 +99,7 @@ export function looks(world) {
       const page = await openPage(t, world.sites, { kept, place });
       await scene(page, place.view ?? place.scene);
       if (name === "answer") {
-        await answered(page);
+        await wholeAnswer(page);
         await page.locator("#weeks .sowing").waitFor(); // the last one to come
         await letter(page, "#help").waitFor(); // about this goal nobody has been asked yet
       }
@@ -123,7 +123,7 @@ export function looks(world) {
         const page = await openPage(t, world.sites, { kept, place, before: (page) => remember(page, code) });
         await turned(page, code);
         await scene(page, place.view ?? place.scene);
-        if (name === "answer") await answered(page);
+        if (name === "answer") await wholeAnswer(page);
         if (name === "pain") await page.locator("#pain .whom:not(:empty)").waitFor();
         if (name === "sheet") await letter(page, "#sheet .other-sites").waitFor();
         if (place.refs) await page.locator("#found h2").first().waitFor();
