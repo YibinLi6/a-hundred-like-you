@@ -308,7 +308,9 @@ export class Offers {
   }
 
   #offer(desk, says, about) {
-    const quotes = [...new Set(about.map((one) => this.#told.get(one)).filter(Boolean))],
+    // "My wife died in May" says that they live alone. Nobody wants to read it there as the reason for a letter.
+    const isToShow = (words) => words && !this.#visit.finder.tellsOfADeath(words);
+    const quotes = [...new Set(about.map((one) => this.#told.get(one)).filter(isToShow))],
       request = inEnglish(says);
     return { id: request, desk, request, says, quote: quotes.join(" … ") || null, about };
   }
