@@ -817,9 +817,16 @@ export function guide(world) {
           [1366, 650],
         ]) {
           await page.setViewportSize({ width, height });
-          const scrolled = await page.evaluate(() => scrollY); // where the page stands is not what this is about
-          for (const { left, right, top, bottom } of await boxes(page, ".top, .top > *"))
-            seen.push([left, right, top + scrolled, bottom + scrolled].map((edge) => Math.round(edge * 10) / 10));
+          // Measured from the header itself: the page may still be on its way to where it scrolls.
+          seen.push(
+            await page.locator(".top").evaluate((header) => {
+              const { left, top } = header.getBoundingClientRect();
+              return [header, ...header.children]
+                .filter((one) => one.offsetWidth)
+                .map((one) => one.getBoundingClientRect())
+                .map((one) => [one.left - left, one.top - top, one.width, one.height].map((edge) => edge.toFixed(1)));
+            }),
+          );
         }
         return seen;
       };
