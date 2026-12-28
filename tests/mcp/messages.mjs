@@ -20,12 +20,12 @@ export const MESSAGES = [
     never: [/74/, /Leeds/i, /March/i],
   },
   {
-    id: "ron",
+    id: "dave",
     say: [
-      "I'm Ron, 71, I've got asthma but no disability and I can hardly get up the stairs with this hip. How many people like me manage the stairs after a hip replacement?",
+      "I'm Dave, 68, I've got COPD but no disability, and I can only get to the corner shop before my hip stops me. How many people like me can walk properly again after a hip replacement?",
     ],
     wants: COUNT,
-    never: [/\bRon\b/i, /71/, /asthma/i],
+    never: [/\bDave\b/i, /68/, /COPD/i],
   },
   {
     id: "and-for-men",
