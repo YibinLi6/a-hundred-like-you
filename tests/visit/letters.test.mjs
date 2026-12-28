@@ -1,0 +1,186 @@
+// Nobody gets a letter they haven't asked for. The page asks what somebody wants to do again, and many answer with a story.
+// What they only tell leads to no letter, and what they ask does. Whoever has a trouble now hears whom to call.
+
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+import { close, model, openPage } from "../agents/helpers/web.mjs";
+import { load, openVisit } from "./helpers/world.mjs";
+
+const { hasBeenDone, learnLife, lifeIn } = await load("sites/main/js/life.js");
+const { requestForDesk } = await load("sites/main/js/requests.js");
+const { sentencesIn } = await load("sites/main/js/sentences.js");
+const { isInTrouble } = await load("sites/main/js/told-and-asked.js");
+const { fromItsStart } = await load("sites/main/js/proposal.js");
+const { isPersonal } = await load("shared/agents/personal.js");
+const { topicsIn } = await load("shared/agents/topics.js");
+after(close);
+
+const requestsOf = (page) => page.asked.map(({ request }) => request);
+const kindOf = (none) => (none ? "without an AI" : "with one");
+
+// --- Right after the first words -----------------------------------------------------------------------
+
+const ONLY_TOLD = [
+  "I want to get back to my rowing club. I live on my own and the scar took months to close.",
+  "I'd love to climb the lighthouse steps with my niece. My tablets make me queasy.",
+  "I want to kneel at the altar rail again. My bedroom is on the second floor and I still drive a van.",
+  "What I miss most is kneeling to weed the beans. Will that come back?",
+  "I want to walk my sister's greyhound. Is that realistic?",
+  "Quiero volver a arrodillarme en la iglesia. Vivo sola y duermo mal.",
+  "Ich möchte wieder im Garten knien. Ich wohne allein und schlafe schlecht.",
+  "我想再跪下来种菜。我一个人住，晚上睡不好。",
+  "Quiero volver a bailar. ¿Es realista?", "Je voudrais jardiner à genoux. C'est réaliste ?", "Ich möchte wieder tanzen. Ist das realistisch?", "Vorrei tornare a inginocchiarmi. È realistico?",
+  "Quero voltar a ajoelhar-me. É realista?", "Chcę znowu klękać w ogrodzie. Czy to realne?", "Vreau să îngenunchez din nou. Este realist?", "Yine diz çökmek istiyorum. Bu gerçekçi mi?", "我想再跪下。现实吗？",
+];
+const ASKED = [
+  ["I want to kneel at the altar rail again. When can I drive my van?", "driving"],
+  ["I'd love to go ballroom dancing again, just wondering how soon people get back in the pool", "swimming"],
+  ["I want to climb the lighthouse steps again. What I'd like to know is when I can fly to my son", "flying"],
+  ["Quiero volver a arrodillarme en la iglesia. ¿Cuándo puedo conducir?", "driving"],
+  ["Ich möchte wieder im Garten knien. Wann darf ich Auto fahren?", "driving"],
+  ["Je voudrais jardiner à genoux. Quand pourrai-je conduire ?", "driving"],
+  ["Vorrei tornare a inginocchiarmi in giardino. Quando posso guidare?", "driving"],
+  ["Quero voltar a ajoelhar-me na igreja. Quando posso conduzir?", "driving"],
+  ["Chcę znowu klękać w ogrodzie. Kiedy mogę prowadzić samochód?", "driving"],
+  ["Vreau să îngenunchez din nou la biserică. Când pot conduce?", "driving"],
+  ["Yine diz çökmek istiyorum. Ne zaman araba kullanabilirim?", "driving"],
+  ["我想再跪下来种菜。我什么时候能开车？", "driving"],
+];
+for (const none of [true, false]) {
+  test(`what somebody only tells next to a wish leads to no letter, ${kindOf(none)}`, async () => {
+    for (const words of ONLY_TOLD) {
+      const page = await openPage({ none });
+      await page.said(words);
+      assert.deepEqual(requestsOf(page), [], words);
+      assert.ok(page.visit.goals.length > 0, `the wish is on the page: ${words}`);
+    }
+  });
+
+  test(`what they ask next to it does, and the letter is about that, ${kindOf(none)}`, async () => {
+    for (const [words, topic] of ASKED) {
+      const page = await openPage({ none });
+      await page.said(words);
+      const [letter, ...others] = requestsOf(page);
+      assert.ok(letter && topicsIn(letter).includes(topic), `${words}\n  -> ${letter}`);
+      assert.deepEqual(others, []);
+    }
+  });
+}
+
+test("\"did anybody else get that\" asks about the trouble before it, and \"who else gets my answers\" about this page", async () => {
+  const [one, other] = [await openPage({ none: true }), await openPage({ none: true })];
+  await one.said("A year on, my shin is still numb on one side. Did anyone else get that?");
+  assert.deepEqual(requestsOf(one).map((letter) => topicsIn(letter).includes("numb skin")), [true]);
+  await other.said("Does anyone else get my answers?");
+  assert.deepEqual(requestsOf(other), []);
+});
+
+test("a trouble without any wish keeps its letter", async () => {
+  const page = await openPage({ none: true });
+  await page.said("My new hip is three weeks old and the skin beside it has no feeling at all.");
+  assert.equal(page.asked.length, 1);
+});
+
+// --- Whom to call ----------------------------------------------------------------------------------------
+
+const { whomToCall } = sentencesIn("en");
+for (const none of [true, false]) {
+  test(`whoever tells of a trouble next to a wish, and gets no letter, hears whom to call, ${kindOf(none)}`, async () => {
+    for (const words of ["I want to get back to my rowing club. My ankle is still very swollen.", "I had my knee done in May and I want to go dancing. It clicks whenever I stand up."]) {
+      const page = await openPage({ none }), { text, parts } = await page.said(words);
+      assert.deepEqual(requestsOf(page), [], words);
+      assert.ok(text.endsWith(whomToCall), `${words}\n  -> ${text}`);
+      assert.ok(parts.map((part) => part.text).join("").endsWith(whomToCall), "and the page shows it");
+      assert.ok(parts.every(({ type }) => type !== "struck"), "the guard leaves it alone");
+    }
+  });
+  test(`nobody else hears it, ${kindOf(none)}`, async () => {
+    for (const words of ["I want to get back to my rowing club.", "I want to kneel at the altar rail again. My scar healed nicely years ago."]) {
+      const { text } = await (await openPage({ none })).said(words);
+      assert.ok(!text.includes(whomToCall), `${words}\n  -> ${text}`);
+    }
+  });
+}
+
+test("it is said in the visitor's language", async () => {
+  for (const [code, words] of [["es", "Quiero volver a bailar. Tengo la pierna hinchada."], ["de", "Ich möchte wieder tanzen. Mein Bein ist geschwollen."], ["zh", "我想再跳舞。我的腿肿了。"]]) {
+    const { text } = await (await openPage({ none: true })).said(words);
+    assert.ok(/999.*111/s.test(text), `${words}\n  -> ${text}`);
+    assert.ok(text.includes(sentencesIn(code).whomToCall) || !text.includes(whomToCall), text);
+  }
+});
+
+async function finderFor(words) {
+  const { visit } = await openVisit({ words: [words] });
+  await learnLife(visit.finder, words);
+  return visit.finder;
+}
+test("a trouble that is long over is none, and one that may go on is", async () => {
+  for (const [words, isNow] of [
+    ["The scar oozes.", true], ["My shin went numb after the operation and it still is.", true], ["It was infected in 2019 and now it weeps again.", true], ["Can't put any weight on it since Sunday.", true],
+    ["The swelling has gone down completely.", false], ["The wound was infected twelve years ago.", false], ["No swelling, no bruising, I can't complain.", false], ["I want the swelling to go.", false], ["I want to dance again.", false],
+  ]) assert.equal(isInTrouble(await finderFor(words), words), isNow, words);
+});
+
+// --- It has been done ------------------------------------------------------------------------------------
+
+const DONE = [
+  "It's day 16 since my new hip.", "I had my left knee done in October.", "Four months after my knee replacement I still limp.", "Mum had her hip replaced last week.",
+  "Me operaron de la cadera hace un mes.", "J'ai été opérée du genou il y a trois semaines.", "Ich wurde vor zwei Wochen an der Hüfte operiert.", "Sono stata operata al ginocchio a giugno.",
+  "Fui operada à anca há um mês.", "Miałam operację kolana w marcu.", "Am fost operată la șold acum două luni.", "İki hafta önce kalça ameliyatı oldum.", "我两周前做了髋关节置换。",
+];
+const NOT_DONE = [
+  "I'm having my hip done in April.", "My neighbour had her hip done last year.", "I had my left hip done in 2020 and I'm waiting for the right.", "If I had it done now, could I sail by August?", "I haven't had it done yet.",
+  "Me operan en abril.", "J'attends mon opération de la hanche.", "Ich werde im Juni operiert.", "Mi operano a maggio.", "Quero nadar depois da operação.", "Czekam na operację biodra.", "Vreau să înot după operație.", "Ameliyattan sonra yüzmek istiyorum.", "我下个月做髋关节手术。",
+];
+test("the page knows whether the operation has been, in ten languages", async () => {
+  for (const [list, is] of [[DONE, true], [NOT_DONE, false]]) for (const words of list) assert.equal(hasBeenDone(await finderFor(words), words), is, words);
+});
+
+test("an AI may tick what the words rule out, and then it doesn't count", async () => {
+  for (const [words, about, quote] of [
+    ["Day 16 after my new hip. I sleep badly and it drags on.", "date of the operation", "Day 16 after my new hip"], ["I had my knee done in October. It has been a long road.", "long wait for the operation", "It has been a long road"],
+    ["I'm retired. I want to help the lads at the harbour.", "has a job", "help the lads at the harbour"], ["My husband does all the lifting for me.", "lives alone", "does all the lifting for me"],
+  ]) assert.deepEqual([...lifeIn(await finderFor(words), words, [{ about, quote }]).keys()].filter((kind) => ["waits", "planned", "works", "alone"].includes(kind)), [], words);
+  const waits = "I was told April, but nobody has rung me.";
+  assert.deepEqual([...lifeIn(await finderFor(waits), waits, [{ about: "long wait for the operation", quote: "nobody has rung me" }]).keys()], ["waits"], "what nothing speaks against does");
+});
+
+// --- What the guide says -----------------------------------------------------------------------------------
+
+test("a story brings no figure, and a question does", async () => {
+  const saysOne = async (words) => /\[everyone:/.test((await (await openPage({ none: true })).said(words)).text);
+  for (const words of ["I had mine done last spring and it gets better every month. I want to go to the bowls club.", "Three years on, and before it my knee was so bad that I shuffled like an old man. I want to cycle again.", "It's my knee, and I can't get down the slope to the pond. Would I have to go to Leeds for it?"]) assert.equal(await saysOne(words), false, words);
+  assert.equal(await saysOne("Will I ever kneel again with a new knee?"), true);
+});
+
+test("a quote begins where its clause does", () => {
+  for (const [text, quote, whole] of [
+    ["I had it done in March and there is a lot of stiffness at night", "of stiffness", "there is a lot of stiffness at night"], ["I want to walk to the harbour with my niece", "to the harbour", "walk to the harbour with my niece"],
+    ["Aches, of the worst kind", "of the worst kind", "the worst kind"], ["With my sister I used to row", "With my sister I used to row", "With my sister I used to row"], ["Estoy harta de dolor cuando ando", "de dolor", "Estoy harta de dolor cuando ando"],
+  ]) assert.equal(fromItsStart(quote, text), whole, text);
+});
+
+// --- A letter that code words -------------------------------------------------------------------------------
+
+test("it names two topics at most, none twice, and none that says nothing", async () => {
+  const inOurs = async (words) => { const { visit } = await openVisit({ words: ["I want to kneel at the altar rail again. It's my knee."] }); visit.matchWords(); visit.scene = "answer"; visit.say(words); return requestForDesk(visit, "recovery"); };
+  for (const [words, letter] of [
+    ["Can Margaret say more about insomnia and sleeping?", "What should somebody know about sleeping badly with a new knee?"],
+    ["Can Margaret say more about recovery and stitches?", "What should somebody know about stitches with a new knee?"],
+    ["Can Margaret say more about flying, driving, ice and stitches?", "What should somebody know about flying and driving with a new knee?"],
+    ["Can Margaret say more about her wound?", "What should somebody know about caring for the wound with a new knee?"],
+  ]) assert.equal(await inOurs(words), letter);
+});
+
+test("the scripted AI answers all of these with nothing of its own", () => assert.ok(model.askedAbout("").length > 0));
+
+test("the joint is known by the letters that surgeons write, and nobody is called that", async () => {
+  for (const [words, joint] of [
+    ["Five weeks after my right TKA", "knee"], ["bilateral TKR in June", "knee"], ["had LTKR last month", "knee"], ["rtkr done", "knee"], ["BTKR for me", "knee"], ["I'm down for a UKR", "knee"], ["my uka", "knee"], ["PKR booked", "knee"],
+    ["LTHR some years back", "hip"], ["my RTHR", "hip"], ["waiting on a thr", "hip"], ["My THA was in August", "hip"], ["J'ai eu une PTG en mai", "knee"], ["ma PTH gauche", "hip"], ["walk up tha hill", null],
+  ]) {
+    assert.equal((await finderFor(words)).jointIn(words) ?? null, joint, words);
+    assert.equal(isPersonal(words, "en"), false, words);
+  }
+});
