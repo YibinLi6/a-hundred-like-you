@@ -225,6 +225,7 @@ export function listenerPart(world) {
       assert.deepEqual([visit.words, visit.goals, model.askedAbout(words).length], [[], [], asked], "no AI gets them again");
       first.open();
       last.open();
+      await caption(page); // on a slow computer the turn that was stopped takes a moment to end
       await page.keyboard.press("Enter");
       await scene(page, "heard");
       assert.match(await caption(page), /kneel in my garden once more/);

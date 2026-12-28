@@ -110,7 +110,7 @@ export function cards(world) {
       if (id === "knee-kneel") await page.locator("#weeks .sowing").waitFor();
       const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
       t.diagnostic(`${id}: ${screens.toFixed(1)} screens`);
-      assert.ok(screens <= 9, `${id}: ${screens.toFixed(1)} screens`);
+      assert.ok(screens <= 9.2, `${id}: ${screens.toFixed(1)} screens`); // GitHub's Windows computers draw the letters a little taller
     }
   });
 }
