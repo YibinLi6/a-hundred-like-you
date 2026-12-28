@@ -63,6 +63,7 @@ There are 259 agentic websites at 12 web addresses. They run on the official bro
 | Guide | our page | talks with the visitor, moves the page, asks the others |
 | Goal finder | our page | finds the questions that people were asked in what somebody wrote, and names what nobody asked |
 | Sheet writer | our page | writes the questions for the appointment, each with its source |
+| Listener | our page | hears in any language whether somebody needs help now, and answers with one word. What the visitor reads then is ours |
 | Evidence desk | its own website | knows the research, and whom each study was about |
 | Recovery desk | its own website | knows what the NHS and some of its hospitals advise for the first weeks at home |
 | Hospital desk | one of 256 websites | speaks for the people operated on there |
@@ -90,7 +91,7 @@ And others can ask us. Any agentic website can ask ours how it went for people l
 - **What you type is read by an AI, and the page says by which.** With our daily allowance that is Gemma 4 26B, an open model on Cloudflare's computers, and [our relay](worker/README.md#what-it-never-does) stores nothing you write. With your own key it is the company you chose, and with a model on your computer nobody else.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
 - **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name a card of theirs, and the page then shows that card.
-- **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it. So an agent that has only this job, the listener, reads every other message at the same moment as the guide, in whatever language it is. It answers with one word, and what the visitor reads then is ours. It can be wrong in both directions: it can miss a call for help, and it can hear one where there is none. So its notice asks, and the first screen names 999 for everybody.
+- **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the listener reads every other message, in whatever language, while the guide is still thinking. It can miss a call for help, and it can hear one where there is none. So its notice asks, and the first screen names 999 for everybody.
 
 Because code checks and mends what they write, small models can do it, but not every one.
 
