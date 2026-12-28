@@ -5,6 +5,7 @@
     "main": "http://localhost:8100",
     "evidence": "http://localhost:8101",
     "recovery": "http://localhost:8102",
+    "ask": "http://localhost:8787",
     "desks": {
       "north-east": "http://localhost:8111",
       "north-west": "http://localhost:8112",
@@ -25,6 +26,7 @@
     "evidence": "https://evidence.{account}.workers.dev",
     "recovery": "https://recovery.{account}.workers.dev",
     "relay": "https://hundred-like-you-relay.{account}.workers.dev/v1",
+    "ask": "https://ask.{account}.workers.dev",
     "desks": {
       "north-east": "https://desks-north-east.{account}.workers.dev",
       "north-west": "https://desks-north-west.{account}.workers.dev",

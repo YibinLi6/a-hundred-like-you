@@ -1,0 +1,29 @@
+{
+  "name": "ask",
+  // Put together by build.mjs, from the files of our websites.
+  "main": "../dist/prod/ask/code/src/index.js",
+  "build": { "command": "node build.mjs --env prod", "watch_dir": "src" },
+  "minify": true,
+  "compatibility_date": "2026-12-01",
+  // It reads the public files of our websites, which are Workers of the same account. Without this flag
+  // Cloudflare refuses that (error 1042). With it the request goes the way that every visitor's goes.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+
+  // What somebody reads who opens the address in a browser.
+  "assets": { "directory": "../dist/prod/ask/page", "binding": "ASSETS", "run_worker_first": ["/mcp", "/mcp/"], "not_found_handling": "404-page" },
+
+  // 600 questions a minute from one address. An assistant asks for many people from the same few addresses, so this
+  // is far more than one person needs. Counted per Cloudflare location and only roughly.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 600, "period": 60 } }
+  ],
+
+  // Nothing about a request is recorded. New Workers have logs on unless told otherwise.
+  "observability": {
+    "enabled": false,
+    "logs": { "enabled": false, "invocation_logs": false },
+    "traces": { "enabled": false }
+  }
+}
