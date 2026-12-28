@@ -1,5 +1,6 @@
 // Who stands where, doing what. No page and no canvas needed, so the moving crowd, the printed picture
 // and the tests all share it.
+import { K } from "./body.js";
 import { dressed } from "./people.js";
 import { POSES, RISE, stance } from "./poses.js";
 import { loose, rows } from "./layout.js";
@@ -11,6 +12,21 @@ const FLIGHT = 5; // steps in a flight, windows in a bus
 const APART = 0.2; // so far behind their place the middle group stands, in heights of a person: a strip of ground sets off the counted ones
 
 const choose = (list, who, i) => list[Math.floor(who.temper * 89 + i) % list.length];
+
+// These places of a row turn to the left: about a third, and never two of three in a row in the same rhythm. In the
+// next row it is others. Nobody does at the ends of a row or of a group, where there is only room for their things on the usual side.
+const TURNED = new Set([1, 5, 7, 10, 14, 17, 18, 22]);
+const isTurned = ({ row, col, cols }) => col > 0 && col < cols - 1 && TURNED.has((col + row * 9) % 25);
+
+/** No two people hold their heads alike, also when they do the same thing: a pose with the head as this person holds it. */
+function loosened(goal, who) {
+  if (goal.hold?.asleep) return goal;
+  const part = (n) => ((who.temper * n) % 1) * 2 - 1, pose = Float64Array.from(goal.pose), side = pose[K.yaw] > 90 ? -1 : 1;
+  pose[K.nod] += part(37) * 6;
+  pose[K.look] += side * (part(53) + 0.5) * 14; // rather towards us than away
+  pose[K.roll] += part(71) * 4;
+  return { ...goal, pose };
+}
 
 /** The person as this scene dresses them. */
 export const costume = (who, name) => dressed(who, SCENES[name].outfit);
@@ -79,12 +95,15 @@ export function arrange({ name, joint = "knee", question, mode, share = 1, front
     const back = does && step > 0 && (scene.pairs ? place.col >> 1 : place.col) % 2; // half a row behind the neighbours
     let pose = showing ? (counted && alone ? "danceAlone" : choose(counted ? can : middle ? some : cannot, who, i)) : "about";
     if ((back || place.col === cols - 1) && POSES[pose]?.clear) pose = can.find((name) => !POSES[name].clear);
-    const pair = scene.pairs && place.col % 2, goal = { x: place.x, y: place.y, k: place.k, row: place.row, col: place.col };
+    const pair = scene.pairs && place.col % 2, turned = does && i !== front && scene.turns && !POSES[pose].clear && isTurned(place), goal = { x: place.x, y: place.y, k: place.k, row: place.row, col: place.col };
     goal.tone = (mode === "ask" ? rank.get(i) < known : ahead) ? 1 : 0;
     goal.pale = middle ? 1 : 0;
-    Object.assign(goal, pose === "about" ? about(who) : stance(pose, (does && name === "stairs") || pair || (showing && !does && who.left) ? "left" : "right"));
+    Object.assign(goal, pose === "about" ? about(who) : stance(pose, (does && name === "stairs") || pair || turned || (showing && !does && who.left) ? "left" : "right"));
     if (does) {
-      goal.x += goal.shift * place.k;
+      Object.assign(goal, loosened(goal, who));
+      goal.x += goal.shift * (turned ? -1 : 1) * place.k;
+      // Somebody who turns to the one beside them has the same bed of flowers before them.
+      if (turned && goal.hold?.before && !isTurned({ ...place, col: place.col - 1 }) && goal.hold.before === "flowers") goal.hold = { ...goal.hold, before: null };
       // Partners dance at arm's length, however wide the places are.
       if (scene.pairs) goal.x += ((wide - 37 * place.k) / 2) * (pair ? -1 : 1);
       if (step) goal.y = place.at.y - (back ? step * (middle && last ? 0.85 : 1) : 0);

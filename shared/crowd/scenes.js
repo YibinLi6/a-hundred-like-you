@@ -17,8 +17,8 @@
 // the left and right of their place, `above` how many rows higher than the last one somebody may
 // stand. `icon` names the two poses of the single picture, doing it and not, where they differ from
 // the crowd's. In a line of small figures close together `row` names the poses, where they differ from
-// `can`, and `beds` is how many beds stand one above the other. `own` holds what single questions show
-// instead, by id.
+// `can`, and `beds` is how many beds stand one above the other. Where `turns` is set, some of them
+// face the other way. `own` holds what single questions show instead, by id.
 const INK = "#1D1B2E", BLACK = "#14121F", CREAM = "#FFF6E0", WHITE = "#FFFFFF";
 const RED = "#D7301F", ORANGE = "#F0703A", YELLOW = "#F9C22E", BLUE = "#1F5FA8", SKY = "#6FB1E8", WINE = "#8F1D22", GREEN = "#125E39", PINK = "#F4A9BC";
 
@@ -44,7 +44,7 @@ export const SCENES = {
     ground: GREEN, ink: CREAM, accent: YELLOW, quiet: "#317D57", pale: "#93BE9F", wear: [CREAM, YELLOW, ORANGE, INK], bloom: [YELLOW, ORANGE, CREAM], leaf: "#4FB06A",
     shade: ["#F1EDD2", "#418E68", "#38845E", "#E0D1A6", "#358059", "#2F7A54", "#452B17", "#4B916D", "#448A66",
       "#A9C9B6", "#8FB5A0", "#6F9A85", "#12382A", "#A9A878"],
-    can: ["kneel", "kneelOne", "kneelReach"], partly: ["kneelPush"], cannot: ["about"], room: 66, reach: [42, 49], above: 0.17,
+    can: ["kneelOne", "kneelReach", "kneelRest", "kneel", "kneelBrow"], partly: ["kneelPush", "kneelLow", "kneelTurned", "kneelRise"], cannot: ["about"], turns: true, room: 66, reach: [42, 49], above: 0.17,
     icon: ["kneelOne", "ground"],
     describe: tell(["is kneeling and gardening", "are kneeling and gardening"], ["kneels with both hands on one knee", "kneel with both hands on one knee"], standing),
   },
@@ -75,7 +75,7 @@ export const SCENES = {
     ground: PINK, ink: INK, accent: RED, quiet: "#E08CA2", pale: "#FAD6DF", wear: [WHITE, RED, BLUE, "#7A1F3D"], outfit: "robe",
     shade: ["#FFF9F4", "#C37C8E", "#BD7689", "#FFE9DE", "#BA7486", "#B36E80", "#70382C", "#CE8799", "#C88093",
       "#F0C6D1", "#DB9DAF", "#CC8EA0", "#B37386", "#DA9294"],
-    can: ["bath"], partly: ["bathHold"], cannot: ["towel"], room: 78, reach: [40, 47],
+    turns: true, can: ["bath"], partly: ["bathHold"], cannot: ["towel"], room: 78, reach: [40, 47],
     describe: tell(["is washing in the bath", "are washing in the bath"], ["sits in the bath and holds on to the rim", "sit in the bath and hold on to the rim"], ["stands and waits in a bathrobe", "stand and wait in their bathrobes"]),
   },
   bus: {
@@ -90,7 +90,7 @@ export const SCENES = {
     ground: "#F59A23", ink: INK, accent: WHITE, quiet: "#DB800D", pale: "#FACF95", wear: [WHITE, WINE, GREEN, INK], seat: "#9A4A12",
     shade: ["#FFF2E7", "#C97A00", "#C17500", "#FFDFC6", "#BB7100", "#B36C00", "#673605", "#D38100", "#CC7B00",
       "#EDC086", "#D8943F", "#C88531", "#AF6A16", "#D78925"],
-    can: ["walkDog", "walk", "walkScarf", "walk", "walkDog", "walkScarf", "walk"], partly: ["stroll", "stroll", "walkStick", "stroll", "stroll", "stroll"], cannot: ["bench"], room: 58, reach: [39, 39], above: 0.5,
+    turns: true, can: ["walkDog", "walk", "walkScarf", "walkOther", "walkDog", "walkScarf", "walk"], partly: ["stroll", "stroll", "walkStick", "stroll", "stroll", "stroll"], cannot: ["bench"], room: 58, reach: [39, 39], above: 0.5,
     icon: ["walkDog", "bench"],
     describe: tell(["strides out for a walk", "stride out for a walk"], ["walks with short steps", "walk with short steps"], ["sits on a bench", "sit on benches"]),
   },
@@ -98,7 +98,7 @@ export const SCENES = {
     ground: WINE, ink: CREAM, accent: YELLOW, quiet: "#701318", pale: "#B56763", wear: [CREAM, YELLOW, PINK, INK], seat: "#E8604C",
     shade: ["#D8907A", "#7D0313", "#70000E", "#C87A61", "#75000F", "#66000B", "#B6644B", "#67000C", "#580008",
       "#944E52", "#874348", "#80545A", "#5F191F", "#9D5B42"],
-    can: ["rise", "up", "upAside"], partly: ["pushUp"], cannot: ["sit"], room: 58, reach: [41, 41], above: 0.5,
+    turns: true, can: ["rise", "up", "upAside"], partly: ["pushUp"], cannot: ["sit"], room: 58, reach: [41, 41], above: 0.5,
     icon: ["rise", "sit"],
     describe: tell(["has stood up from the chair", "have stood up from their chairs"], ["pushes up from the seat with both hands", "push up from the seat with both hands"], ["stays seated", "stay seated"]),
   },
@@ -106,7 +106,7 @@ export const SCENES = {
     ground: "#C3A8EA", ink: INK, accent: RED, quiet: "#A98BD6", pale: "#E2D5F5", wear: [WHITE, RED, "#4B2E83", INK],
     shade: ["#FFF9F5", "#9F85C4", "#997FBE", "#FFE9E0", "#967CBA", "#9176B5", "#653D42", "#AA8FCF", "#A389C8",
       "#D4C5EB", "#B29DD6", "#A38DC7", "#8A73AD", "#B191BB"],
-    can: ["walk"], partly: ["shortStep"], cannot: ["limpHip", "limpLeg", "limpHip"], room: 58, above: 0.5,
+    turns: true, can: ["walk", "walkOther"], partly: ["shortStep"], cannot: ["limpHip", "limpLeg", "limpHip"], room: 58, above: 0.5,
     icon: ["walk", "limp"],
     describe: tell(["walks with an even step", "walk with an even step"], ["takes short steps, with a hand on the leg", "take short steps, with a hand on the leg"], ["walks with a limp", "walk with a limp"]),
   },
@@ -114,7 +114,7 @@ export const SCENES = {
     ground: "#1A5595", ink: CREAM, accent: YELLOW, quiet: "#123F72", pale: "#688CAE", wear: [CREAM, YELLOW, "#F0563A", INK], tool: YELLOW,
     shade: ["#B1AEBA", "#064685", "#003F7B", "#A2999F", "#00417E", "#003A72", "#928288", "#003A73", "#003366",
       "#4D6F95", "#41648B", "#516A87", "#183A62", "#6E716F"],
-    can: ["sweep", "barrow", "cook"], partly: ["sweepOne"], cannot: ["about"], room: 58, reach: [31, 54], above: 0.5,
+    turns: true, can: ["sweep", "barrow", "cook"], partly: ["sweepOne"], cannot: ["about"], room: 58, reach: [31, 54], above: 0.5,
     icon: ["sweep", "restBroom"],
     describe: tell(["is at work with a broom, a barrow or a pan", "are at work with brooms, barrows and pans"], ["sweeps with one hand on the back", "sweep with one hand on the back"], ["stands by", "stand by"]),
   },
@@ -130,7 +130,7 @@ export const SCENES = {
     ground: "#F58FB0", ink: INK, accent: YELLOW, quiet: "#DE7097", pale: "#FAC9D9", wear: [WHITE, YELLOW, GREEN, INK], leaf: "#2E8B57",
     shade: ["#FFF7F2", "#D37192", "#CC6B8C", "#FFE7DB", "#C96889", "#C26283", "#75332C", "#DF7B9C", "#D77596",
       "#EFB8CB", "#DA88A7", "#CA7998", "#B15E7E", "#D97D8C"],
-    can: ["carry"], partly: ["pullTrolley"], cannot: ["emptyBag"], room: 58, above: 0.5,
+    turns: true, can: ["carry", "carryOther"], partly: ["pullTrolley"], cannot: ["emptyBag"], room: 58, above: 0.5,
     describe: tell(["carries the shopping home", "carry their shopping home"], ["pulls it home in a trolley", "pull it home in a trolley"], ["stands with an empty bag", "stand with empty bags"]),
   },
   stairs: {
@@ -145,7 +145,7 @@ export const SCENES = {
     ground: "#9CCB4B", ink: INK, accent: RED, quiet: "#82B032", pale: "#CFE6A9", wear: [WHITE, "#F26B3A", BLUE, INK], seat: "#5B7F22",
     shade: ["#FFF4C9", "#6E9A00", "#6A9400", "#F5E69C", "#668F00", "#618900", "#573F05", "#75A212", "#709C00",
       "#C1D899", "#95B85B", "#85A94C", "#6C8E32", "#94AD40"],
-    can: ["pullSock"], partly: ["sockReach"], cannot: ["bareFoot"], room: 66, reach: [38, 48],
+    turns: true, can: ["pullSock"], partly: ["sockReach"], cannot: ["bareFoot"], room: 66, reach: [38, 48],
     describe: tell(["is pulling on a sock", "are pulling on their socks"], ["just reaches the foot", "just reach the foot"], ["sits with one foot bare", "sit with one foot bare"]),
   },
   cheer: {
