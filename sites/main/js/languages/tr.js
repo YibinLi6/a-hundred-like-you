@@ -113,8 +113,7 @@ export default {
   plant: (name, from, to) => `${name} (${from} ila ${to})`, // not read yet
   plants: { "bush-bean": "fasulye", sunflower: "ayçiçeği", basil: "fesleğen", zucchini: "kabak", cucumber: "salatalık", pumpkin: "bal kabağı", "sweet-corn": "tatlı mısır", pea: "bezelye", carrot: "havuç", lettuce: "marul", radish: "turp", spinach: "ıspanak", kale: "karalahana" }, // not read yet
 
-  helpNow: "Şu anda biri tehlikedeyse 999'u arayın (Birleşik Krallık dışında kendi acil numaranızı), emin değilseniz 111'i. Biriyle konuşmaya ihtiyacınız varsa Samaritans'ı 116 123'ten arayın, ücretsiz, gece gündüz.",
-  whomToCall: "Göğüs ağrısı, nefes darlığı veya kötü bir düşme: 999'u arayın. Bekleyemeyecek başka bir şey: 111'i arayın.", // not read yet
+  whomToCall: "Göğüs ağrısı, nefes darlığı veya ciddi bir düşme durumunda 999'u arayın. Bekleyemeyecek başka bir durum varsa 111'i arayın.", // written by an AI, checked by another one, no person has read it
   whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve size benzeyen 100 kişiden kaçının bunu yapabildiğini görün.",
   whereFrom: "İngiltere'de NHS, ilk kalça ya da diz protezinden önce ve yaklaşık altı ay sonra aynı soruları sordu. NHS England yanıtları isimsiz yayımlıyor, bu sayfa da onları sayıyor: Nisan 2022 ile Mart 2025 arasındaki ameliyatlar.",
   whoseIsIt: "Burası NHS değil: bağımsız bir sayfadır, hiçbir hastane onu yönetmiyor ya da denetlemedi. Hastaların NHS'ye verdiği yanıtları sayar ve hiçbir şey satmaz.",
@@ -179,7 +178,8 @@ export default {
   whichJoint: "Dizinizle mi, kalçanızla mı ilgili?",
   choice: "Ameliyat olup olmamaya siz ve cerrahınız karar verirsiniz.",
   ifRight: "Doğruysa devam edin.",
-  nothingHeard: "Bunda sayılacak bir şey bulamadım: yeniden ne yapabilmek istiyorsunuz? Şu anda birinin yardıma ihtiyacı varsa 999'u arayın, emin değilseniz 111'i.",
+  nothingHeard: "Bunda sayılacak bir şey bulamadım: yeniden ne yapabilmek istiyorsunuz?",
+  ifHelpIsNeeded: "Şu anda birinin yardıma ihtiyacı varsa 999'u arayın, emin değilseniz 111'i.",
   thereAlready: "Bu zaten sayfada.",
   ofEveryone: "Bu, herkes içindir.",
   thenLikeYou: "Sizinle benzer durumda olanlar için lütfen sayfadaki sizinle ilgili soruları dokunarak yanıtlayın.",

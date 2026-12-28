@@ -78,7 +78,7 @@
   {"on":null,"asked":"my knees","answers":["=whatAgain"]},
   {"on":null,"asked":"hello there","answers":["=whatThisIs"]},
   {"on":null,"asked":"good evening","answers":["=whatThisIs"]},
-  {"on":null,"asked":"help","answers":["=nothingHeard","=helpNow","=whatThisIs"]},
+  {"on":null,"asked":"help","answers":["=nothingHeard","=whatThisIs"]},
   {"on":null,"asked":"I'm not sure what to do","answers":["=whatAgain"]},
   {"on":"knee-kneel","asked":"¿Cuándo puedo volver a trabajar en el huerto?","answers":["H21","H20"]},
   {"on":"knee-stairs","asked":"¿Quién cuida de mi madre después de la operación?","answers":["H05","H04"]},

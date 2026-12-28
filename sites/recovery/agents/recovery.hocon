@@ -42,7 +42,10 @@ If no card fits, say that you have no card on this.
 Write no percentages of your own. Never say whether to have the operation. Add nothing the cards do not say.
 {data_rule}
 """,
-            "tools": ["website_first_weeks"]
+            "tools": ["website_first_weeks"],
+            # The page of this desk asks the listener itself, about each message that somebody types there. No model gets it
+            # as a tool. The build takes this agent from sites/main/agents/hundred.hocon.
+            "args": { "tools": ["listener"] }
         }
     ]
 }

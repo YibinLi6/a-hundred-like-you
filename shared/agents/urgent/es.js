@@ -233,8 +233,8 @@ const say = {
   111: "llame al 111, de día o de noche. Si se siente muy mal, llame al 999.", "111 or GP": "pida una cita urgente con su médico (GP) o llame al 111. Si se siente muy mal, llame al 999.",
   overdose: "llame al 999 o vaya a urgencias (A&E). No conduzca usted. Si se encuentra bien y solo quiere un consejo, llame al 111.",
   suddenPain: "llame al 999 o vaya a urgencias (A&E) si es una cadera nueva. Si no, pida una cita urgente con su médico (GP) o llame al 111.",
-  end: "Esta página puede esperar. Fuera del Reino Unido, llame a su número de emergencias.",
-  alone: "Ha escrito sobre {sign}. Por favor, no se quede sin ayuda. Si puede pasar algo ahora, llame al 999 de inmediato. También puede llamar a Samaritans, 116 123, gratis, de día y de noche, o al 111 y elegir la opción de salud mental (mental health).",
+  end: "Puede volver a esta página más tarde. Fuera del Reino Unido, llame al número de emergencias local.", // written by an AI, checked by another one, no person has read it
+  alone: "Ha escrito sobre {sign}. Por favor, no se quede sin ayuda. Si puede pasar algo grave ahora mismo, llame al 999 de inmediato. También puede llamar a Samaritans al 116 123, gratis, de día y de noche, o llamar al 111 y elegir la opción de salud mental (mental health).", // written by an AI, checked by another one, no person has read it
   legCantStand: "llame al 999 o vaya a urgencias (A&E) si es una cadera nueva. Si es una rodilla, llame al 111.", // not read yet
 };
 export default { words, names, say };

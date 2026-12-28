@@ -31,7 +31,7 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 /**
  * :param out: the folder that becomes an agentic site
  * :param up: the way from that folder to the root of its origin, "./" or "../"
- * :param network: { name, text, fill, labels } for compileNetwork
+ * :param network: { name, text, fill, labels, also } for compileNetwork
  * :param more: further networks for other sites to call, each { name, text, fill, labels, aliases }.
  *   They stand after the first one, which is the page's own.
  * :param brand: the site's name

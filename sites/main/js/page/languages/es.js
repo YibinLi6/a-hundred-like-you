@@ -1100,7 +1100,7 @@ const sentences = {
   "Call {1} now": "Llame ahora al {1}",
   "Please talk to someone now": "Hable con alguien ahora, por favor",
   "NHS 111, mental health option": "NHS 111, opción de salud mental (mental health)",
-  "If something could happen now": "Si algo pudiera pasar ahora mismo",
+  "If something bad could happen now": "Si puede pasar algo grave ahora mismo", // not read yet
   "Go on with this page": "Seguir con esta página",
   "It is not happening now. Go on": "No está pasando ahora. Seguir",
 
@@ -1416,6 +1416,7 @@ const sentences = {
   "{1} of them got no answer.": "{1} de ellas no recibieron respuesta.",
   "Guide": "Guía",
   "Goal finder": "Buscador de objetivos",
+  "Listener": "Agente que escucha si alguien necesita ayuda", // not read yet
   "Sheet writer": "Redactor de la hoja",
   "answered in {1} seconds": "respondió en {1} segundos", // not read yet
   "What went out": "Lo que se envió",

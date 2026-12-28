@@ -112,8 +112,7 @@ export default {
   plant: (name, from, to) => `${name} (de la ${from} la ${to})`, // not read yet
   plants: { "bush-bean": "fasole", sunflower: "floarea-soarelui", basil: "busuioc", zucchini: "dovlecei", cucumber: "castraveți", pumpkin: "dovleci", "sweet-corn": "porumb dulce", pea: "mazăre", carrot: "morcovi", lettuce: "salată", radish: "ridichi", spinach: "spanac", kale: "varză kale" }, // not read yet
 
-  helpNow: "Dacă cineva este în pericol acum, sunați la 999 (în afara Regatului Unit, la numărul dumneavoastră de urgență) sau la 111 dacă nu sunteți sigur. Dacă aveți nevoie să vorbiți cu cineva, sunați la Samaritans, 116 123, gratuit, zi și noapte.",
-  whomToCall: "Durere în piept, respirație grea sau o căzătură urâtă: sunați la 999. Altceva care nu poate aștepta: sunați la 111.", // not read yet
+  whomToCall: "Durere în piept, respirație grea sau o căzătură urâtă: sunați la 999. Orice altceva care nu poate aștepta: sunați la 111.", // written by an AI, checked by another one, no person has read it
   whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni ca dumneavoastră puteau.",
   whereFrom: "În Anglia, NHS a pus aceleași întrebări înainte de prima proteză de șold sau de genunchi și la aproximativ șase luni după. NHS England publică răspunsurile fără nume, iar pagina aceasta le numără: operații din aprilie 2022 până în martie 2025.",
   whoseIsIt: "Acesta nu este NHS: este o pagină independentă, pe care niciun spital nu o administrează și nu a verificat-o. Numără răspunsurile pe care pacienții le-au dat NHS-ului și nu vinde nimic.",
@@ -178,7 +177,8 @@ export default {
   whichJoint: "Este vorba despre genunchi sau despre șold?",
   choice: "Dacă vă operați sau nu decideți dumneavoastră împreună cu chirurgul.",
   ifRight: "Dacă este corect, mergeți mai departe.",
-  nothingHeard: "Nu am găsit nimic de numărat aici: ce ați vrea să puteți face din nou? Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",
+  nothingHeard: "Nu am găsit nimic de numărat aici: ce ați vrea să puteți face din nou?",
+  ifHelpIsNeeded: "Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",
   thereAlready: "Este deja pe pagină.",
   ofEveryone: "Asta este pentru toți.",
   thenLikeYou: "Pentru oameni ca dumneavoastră, răspundeți la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile.",

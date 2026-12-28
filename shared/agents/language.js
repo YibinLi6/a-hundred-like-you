@@ -32,6 +32,8 @@ const WORDS = [
   ["tr", "Turkish", "ve bir istiyorum benim icin ile cok nasil sonra ama bu degil yapmak tekrar kisi kisiden diz dizim kalca bacak annem babam da mi gibi daha en ne ben var yok kadar gece ameliyat ameliyattan oldu olmak yeniden once beni su demek nedir neden kim nerede hangi kac protez karim esim kocam ameliyatta ameliyattan ameliyati ameliyat baston kan geldi diye", /[ğıİ]/],
   ["nl", "Dutch", "de het een ik wil kan mijn en met zonder niet weer te is hoe na voor op"],
   ["cy", "Welsh", "y yr yn i fy dw eisiau gallu a ac ar o sut mae ddim eto"],
+  ["so", "Somali", "waa waxa waxaan waxay wuxuu iyo ayaa ayay aan aad inaan hadda markii laakiin kadib rabaa doonayaa karaa kartaa hooyo hooyaday aabahay ayeeyo ayeeyaday lugta lugtayda jilib jilibka jilibkayga misigta misigtayda xanuun xanuunka xanuunaya xanuunayaa xanuunaysaa qalliin qalliinka socon socdo jaranjarada laabta neefta neefsan dhacay dhacday qof caawimo baahan haddii wac wuu uu igu ilaa saaka maanta caawa shalay aabbahay awoowe jilibkaygu sintayda dhiig dhiigga wareersan suuxday suuxay kici eegaysaa hadlayo hadlayso hadlin"],
+  ["vi", "Vietnamese", "toi khong muon duoc nguoi goi hong cua nhung truoc thuat khop thang vuon xuong phai ngay gio xin chuyen xem ngoai thoai bi nga kho ngat chay hom nay", /[ơưđ\u1ea0-\u1ef9]/i],
 ].map(([code, name, words, letters]) => ({ code, name, small: new Set(words.split(" ")), letters }));
 const LETTERS_COUNT = 2; // a letter that only one of them has says as much as two small words
 

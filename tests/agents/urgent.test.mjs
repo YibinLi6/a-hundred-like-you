@@ -328,7 +328,7 @@ test("the most serious sign wins, whatever comes first", async () => {
 
 test("every notice says what to do outside the UK, and that the page can wait", async () => {
   const notice = await urgentSign("I have chest pain right now.");
-  assert.equal(notice.say, "You mentioned chest pain. If that is happening now, call 999 or go to A&E. Don't drive yourself. This page can wait. Outside the UK, call your own emergency number.");
+  assert.equal(notice.say, "You mentioned chest pain. If that is happening now, call 999 or go to A&E. Don't drive yourself. You can come back to this page later. Outside the UK, call the emergency number there.");
   const spanish = await urgentSign("Tengo un dolor muy fuerte en el pecho desde esta mañana.");
   assert.equal(spanish.say, spanish.lines.map((line) => line.text).join("\n"));
   assert.match(spanish.lines[0].text, /^Ha mencionado/);

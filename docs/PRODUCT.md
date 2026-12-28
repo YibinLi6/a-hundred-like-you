@@ -160,8 +160,21 @@ ten languages. An AI translated the page, and no person has read it yet. The pag
 ### When it can't wait
 
 If somebody writes of chest pain, a leaking wound or not wanting to live, no AI is asked first. The number
-to call fills the window, and a tap dials it. No list of words knows every way to say it, so the first screen
-names 999 for everybody.
+to call fills the window, and a tap dials it.
+
+No list of words knows every way to say it, and ours are in ten languages. So every other message that somebody
+types goes to an agent with this one job, the listener, at the moment when the guide begins to read it. It reads
+whatever language they write in, and answers with one word. What the visitor sees then are sentences of ours, in
+twenty languages and always in English, too:
+
+- *Does somebody need help now?* A notice with 999 and 111 comes in front of the page, while the guide goes on
+  behind it. "It is not happening now. Go on" leads to the guide's answer.
+- Whoever writes of wanting to die sees who is there to talk to. "Go on with this page" only closes that notice: the guide
+  doesn't answer, and what they wrote stands in the box again. If they meant something else, they can send it once more.
+- When a nurse or a doctor should hear of it today, one calm line above the guide's answer says whom to call.
+
+The listener can be wrong in both directions: it can miss a call for help, and it can hear one where there is
+none. So the first screen names 999 for everybody.
 
 ## The agents
 
@@ -170,6 +183,7 @@ names 999 for everybody.
 | Guide | our page | talks with the visitor, moves the page, asks the other websites |
 | Goal finder | our page | finds the questions that people were asked in what somebody wrote |
 | Sheet writer | our page | writes the questions for the appointment |
+| Listener | our page, the evidence desk and the recovery desk | hears whether somebody needs help now, in whatever language they write |
 | Evidence desk | its own website | picks research cards, and says whom each was tried on |
 | Recovery desk | its own website | picks advice from the NHS and some of its hospitals for the first weeks at home |
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |

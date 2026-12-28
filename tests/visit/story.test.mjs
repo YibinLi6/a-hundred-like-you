@@ -15,8 +15,8 @@ class InventedAgents extends Emitter {
   transcript = [];
   log = [];
 
-  say(who, words, parts = text(words)) {
-    this.transcript.push(who === "visitor" ? { who, at: "", text: words } : { who, at: "", parts });
+  say(who, words, parts = text(words), more = {}) {
+    this.transcript.push(who === "visitor" ? { who, at: "", text: words } : { who, at: "", parts, ...more });
     this.emit("said", {});
   }
 
@@ -141,6 +141,17 @@ test("a listener who only listens does not answer: what the page says by itself 
   agents.call("listener", { text: "NO" });
   agents.say("page", "We did.");
   assert.deepEqual(inShort(story.tell()), ["you wrote", "listener listened", "page replied"]);
+});
+
+test("whom to call is what the page made of the listener's word, and not of the guide's answer", async () => {
+  const { agents, story } = await open("نانی ہمیں دیکھ رہی ہیں مگر کچھ نہیں بول رہیں"), answer = text("What do you want to do again?");
+  agents.call("listener", { text: "NOW" });
+  agents.call("guide", { text: "What do you want to do again?" });
+  for (const line of ["اگر یہ ابھی ہو رہا ہے تو 999 پر فون کریں۔", "If this is happening now, call 999."]) agents.say("page", line, text(line), { heard: "NOW" });
+  agents.say("guide", "", answer);
+  const told = story.tell(), [, listened, answered] = acts(told);
+  assert.deepEqual(inShort(told), ["you wrote", "listener listened", "guide answered"]);
+  assert.deepEqual([listened.heard, listened.made.line, answered.made.line], [true, text("اگر یہ ابھی ہو رہا ہے تو 999 پر فون کریں۔"), answer]);
 });
 
 test("a no is a step, and nothing was sent", async () => {

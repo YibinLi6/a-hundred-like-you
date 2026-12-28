@@ -19,11 +19,13 @@ async function withCard(options) {
   assert.deepEqual((await visit.showCards(["E01"])).shown, ["E01"]);
   return { ...page, studies: studiesBehind(visit.cards) };
 }
+/** How often an AI or a website was asked, besides the listener, who gets every message. */
+const askedIn = ({ log }) => log.filter(({ agent }) => agent !== "listener").length;
 const textOf = (parts) => parts.map(({ text }) => text).join("");
 
 for (const [who, options] of Object.entries({ "with our free AI": {}, "with an AI of their own": { own: true }, "without an AI": { none: true } })) {
   test(`${who}: the guide offers it, and a yes is understood by code`, async () => {
-    const { agents, said, studies } = await withCard(options), sent = agents.log.length, bridges = overBridges.length;
+    const { agents, said, studies } = await withCard(options), sent = askedIn(agents), bridges = overBridges.length;
     const words = `Has this study been withdrawn?`, asked = model.askedAbout(words).length;
     const offer = await said(words);
     assert.equal(offer.text, OFFER);
@@ -32,7 +34,7 @@ for (const [who, options] of Object.entries({ "with our free AI": {}, "with an A
     const yes = await said("Yes, please.");
     assert.equal(textOf(yes.parts), "CiteGuard is looking.");
     assert.deepEqual(yes.studies, { studies, isAgreed: true });
-    assert.deepEqual([model.askedAbout(words).length, agents.log.length, overBridges.length, frames.size], [asked, sent, bridges, 0], "no AI and no website has heard of it");
+    assert.deepEqual([model.askedAbout(words).length, askedIn(agents), overBridges.length, frames.size], [asked, sent, bridges, 0], "no AI and no website has heard of it");
   });
 }
 

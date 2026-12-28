@@ -74,9 +74,9 @@ export function urgentPart(world) {
           await page.locator("dialog.urgent").waitFor({ state: "hidden" });
           assert.deepEqual((await inSight(page, "#guide")).map((one) => one.dials), dials([...large, ...inWords]));
           assert.deepEqual(await page.locator("#guide .caption").evaluate((caption) => {
-            const [numbers, words, onward] = [".ways-first", ".sub", ".btn.line"].map((one) => caption.querySelector(one).getBoundingClientRect());
-            return numbers.bottom <= words.top && words.bottom <= onward.top;
-          }), true, "the numbers come before the words, and the way on after them");
+            const [numbers, words, onward] = [".ways-first", ".sub", ".btn.line"].map((one) => caption.querySelector(one)?.getBoundingClientRect());
+            return [numbers.bottom <= words.top, onward && words.bottom <= onward.top];
+          }), [true, large.length === 1 ? true : undefined], "the numbers come before the words, and the way on after them, if there is one");
           assert.deepEqual((await faultsOf(page)).filter((one) => !isMore(one)), []);
         });
       }
@@ -102,7 +102,7 @@ export function urgentPart(world) {
   test("beside the numbers to call no next step calls, and it is back after a tap on Hide and with the next message", async (t) => {
     const heard = visitWith([{ quote: "kneel at church again", question: "knee-kneel" }, { quote: "climb the stairs", question: "knee-stairs" }], { state: "heard", off: true });
     for (const [width, height, letters] of [[360, 640, 24], [390, 844, 16]]) {
-      for (const [words, first] of [["I have chest pain", "tel:999"], ["I don't want to live any more", "tel:116123"]]) {
+      for (const [words, first, others = words] of [["I have chest pain", "tel:999"], ["I don't want to live any more", "tel:116123", "I want to die"]]) {
         await t.test(`${words}, ${width}x${height}, letters of ${letters}`, async (t) => {
           const page = await openPage(t, world.sites, { kept: heard, place: { scene: "heard" }, width, height, ...phone(width) });
           await lettersOf(page, letters);
@@ -119,7 +119,7 @@ export function urgentPart(world) {
           await page.locator("#guide").getByRole("button", { name: "Hide" }).click();
           await next.waitFor();
           assert.equal(await page.locator("#guide .caption").isVisible(), false);
-          await say(page, words, "en", "#guide-box");
+          await say(page, others, "en", "#guide-box");
           await close();
           await page.locator("#guide-box").fill("I want to sleep through the night");
           await page.keyboard.press("Enter");
@@ -128,6 +128,26 @@ export function urgentPart(world) {
         });
       }
     }
+  });
+
+  test("“Go on with this page” sends nothing after words about dying: they stand in the box again, and the same words once more get an answer to the rest", async (t) => {
+    const { model } = world.sites, wish = "I want to climb the stairs again, it is my knee", words = `${wish}. Some days I just want to die.`;
+    for (const [box, where] of [["#say", { scene: "arrive" }], ["#guide-box", { scene: "answer", question: "knee-kneel" }]]) await t.test(box, async (t) => {
+      const page = await openPage(t, world.sites, { ...(box === "#guide-box" && { kept: visitWith(["knee-kneel"]), place: where }), width: 390, height: 844, ...phone(390) }), asked = model.askedAbout(wish).length;
+      await say(page, words, "en", box);
+      await page.locator("dialog.urgent").getByRole("button", { name: "Go on with this page" }).click();
+      await page.locator("dialog.urgent").waitFor({ state: "hidden" });
+      await page.waitForTimeout(600);
+      assert.deepEqual(await page.locator(box).evaluate((one) => [one.value, one === document.activeElement]), [words, true]);
+      assert.equal(await page.locator(`#${where.scene}`).isVisible(), true, "the page stays where it was");
+      assert.deepEqual((await inSight(page, "#guide")).map((one) => one.dials), dials(["116 123", "111", "999"]));
+      assert.equal(model.askedAbout(wish).length, asked, "nothing was sent");
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      assert.equal(await page.locator("dialog.urgent").isVisible(), false);
+      const sent = model.askedAbout(wish).slice(asked);
+      assert.ok(sent.length > 0 && sent.every(({ messages }) => !JSON.stringify(messages).includes("want to die")), "what is for people reaches no AI");
+    });
   });
 
   test("whoever says that it is not happening now gets an answer to their words", async (t) => {

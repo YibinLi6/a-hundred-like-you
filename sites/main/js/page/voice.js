@@ -122,7 +122,10 @@ export function openVoice(page, { base, saved = null }) {
   // have just told of a trouble.
   const comesWithACall = (request) => tellsHowTheyAre(visit, request) || (visit.words.length > 0 && isInTrouble(visit.finder, visit.words.at(-1)));
   const { askVisitor } = agents;
-  agents.askVisitor = (question) => askVisitor(DESKS.includes(question.site?.kind) && comesWithACall(question.request) ? { why: URGENT, ...question } : question);
+  agents.askVisitor = async (question) => {
+    await urgent.closed();
+    return askVisitor(DESKS.includes(question.site?.kind) && comesWithACall(question.request) ? { why: URGENT, ...question } : question);
+  };
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
   const asked = mountAsked(document.getElementById("asked"), {
     agents,
@@ -139,7 +142,17 @@ export function openVoice(page, { base, saved = null }) {
     },
   });
   agents.on("asks-back", () => asked.update());
-  const urgent = urgentNotice({ goOn: () => guide.send(visit.words.at(-1), { with: (words, options) => agents.goOn(options) }) });
+  // What somebody writes about wanting to die is for people. The page is where it was when they wrote it, unless they have gone on since.
+  agents.on("heard", ({ word }) => {
+    if (word !== "TALK") return;
+    page.hearing = "";
+    if (page.places.now === here) page.places.go(from, { replace: true, byGuide: true });
+  });
+  const urgent = urgentNotice({
+    agents, guide,
+    goOn: () => guide.send(visit.words.at(-1) ?? "", { with: (words, options) => agents.goOn(options) }),
+    where: () => (page.places.now.scene === "arrive" && !page.places.now.view ? page.arrive : guide),
+  });
 
   let turning = false; // true while the page follows what the guide just did
 
@@ -159,6 +172,7 @@ export function openVoice(page, { base, saved = null }) {
   }
 
   function follow(turn) {
+    if (turn.stopped && agents.heard === "TALK") return; // the page is where it was
     if (turn.urgent) {
       guide.show(turn.parts, urgent.bar(turn.urgent));
       urgent.open(turn.urgent);
@@ -265,8 +279,9 @@ export function openVoice(page, { base, saved = null }) {
 
   let sent = []; // what this message has brought on stage, as references
   let later = []; // what came when the visitor had gone on to something else
-  let here = null; // the place at which they asked, or to which the guide has taken them since
-  agents.on("change", ({ busy }) => { if (busy) [sent, later, here] = [[], [], page.places.now]; });
+  let from = null; // the place at which they asked
+  let here = null; // the same, or the one to which the guide has taken them since
+  agents.on("change", ({ busy }) => { if (busy) [sent, later, from, here] = [[], [], page.places.now, page.places.now]; });
   const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
 
   // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
@@ -318,7 +333,10 @@ export function openVoice(page, { base, saved = null }) {
       guide.box(place.scene !== "arrive" || Boolean(place.view));
       offer.moved(place, { isKnown: Boolean(visit.shown(place.question)) });
       // When the visitor goes on by tapping, the last caption is old news.
-      if (before && !agents.busy && !turning) guide.hush();
+      if (before && !agents.busy && !turning) {
+        guide.hush();
+        guide.call();
+      }
       guide.keepRoom(); // the scene comes next, and its first picture has to fit
     },
   };

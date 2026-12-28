@@ -33,6 +33,8 @@ function reportIn(content) {
   return text.replace(/^Tell the visitor this: /, "");
 }
 
+// The page asks the listener (shared/agents/listener.js) about every message that somebody types. It is a request of its own.
+const isListener = ({ messages }) => String(messages[0]?.content).startsWith("You are the listener");
 const isAbout = ({ messages }, words) => messages.some(({ role, content }) => role === "user" && String(content).includes(words));
 
 /** What each of its answers says that it took, as the AIs online do. */
@@ -50,25 +52,27 @@ export function gate(answer = null) {
  *
  * Tests run side by side, so each of them knows its own requests by the visitor's words.
  *
- * :return: { url, askedAbout(words), when(words, step), close }. `step` gets { tools, words, last, messages }
- *   and returns { text }, { tool, input }, { calls } with several of these, { status, says } for a server
- *   that fails, or null for the usual answer. It may be async. With `thinks`, a promise, an AI that streams
+ * :return: { url, askedAbout(words), when(words, step), heardAbout(words), hears(words, answer), close }. `step` gets
+ *   { tools, words, last, messages } and returns { text }, { tool, input }, { calls } with several of these, { status, says }
+ *   for a server that fails, or null for the usual answer. It may be async. With `thinks`, a promise, an AI that streams
  *   shows a sign of life at once and says its words only when that settles.
+ *   The listener is left out of the first two and has two of its own. It says NO at once, unless hears() has given it
+ *   another `answer`, such as "TODAY", or a step like the ones above.
  */
 export async function startModel() {
-  const asked = [], script = [];
+  const asked = [], script = [], heard = [];
   const server = createServer(async (request, response) => {
     let body = "";
     for await (const part of request) body += part;
-    const { messages, tools = [], stream } = JSON.parse(body);
+    const { messages, tools = [], stream, temperature, max_tokens: most } = JSON.parse(body);
     const question = {
       messages, tools: tools.map((tool) => tool.function.name),
       words: messages.findLast((message) => message.role === "user")?.content ?? "",
-      last: messages.at(-1),
+      last: messages.at(-1), temperature, most,
     };
     asked.push(question);
-    const step = script.findLast(({ words }) => isAbout(question, words))?.step;
-    const answer = await step?.(question) ?? obey(question);
+    const { step } = (isListener(question) ? heard : script).findLast(({ words }) => isAbout(question, words)) ?? {};
+    const answer = await step?.(question) ?? (isListener(question) ? { text: "NO" } : obey(question));
     if (response.destroyed) return;
     if (answer.status) return response.writeHead(answer.status, { "Content-Type": "application/json" }).end(JSON.stringify({ error: { message: answer.says ?? "out of order" } }));
     const { text = "", tool, input, calls = tool ? [{ tool, input }] : [] } = answer;
@@ -91,8 +95,10 @@ export async function startModel() {
   });
   return {
     url: addressOf(server),
-    askedAbout: (words) => asked.filter((question) => isAbout(question, words)),
+    askedAbout: (words) => asked.filter((question) => !isListener(question) && isAbout(question, words)),
     when: (words, step) => script.push({ words, step }),
+    heardAbout: (words) => asked.filter((question) => isListener(question) && isAbout(question, words)),
+    hears: (words, answer) => heard.push({ words, step: typeof answer === "string" ? () => ({ text: answer }) : answer }),
     close: () => { server.closeAllConnections(); return new Promise((resolve) => server.close(resolve)); },
   };
 }

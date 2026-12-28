@@ -229,8 +229,8 @@ const say = {
   111: "gece ya da gündüz 111'i arayın. Kendinizi çok kötü hissederseniz 999'u arayın.", "111 or GP": "aile hekiminizden (GP) acil randevu isteyin ya da 111'i arayın. Kendinizi çok kötü hissederseniz 999'u arayın.",
   overdose: "999'u arayın ya da acil servise (A&E) gidin. Arabayı kendiniz kullanmayın. Kendinizi iyi hissediyorsanız ve yalnızca bilgi almak istiyorsanız 111'i arayın.",
   suddenPain: "ve kalçanız yeniyse 999'u arayın ya da acil servise (A&E) gidin. Kalçanız yeni değilse aile hekiminizden (GP) acil randevu isteyin ya da 111'i arayın.",
-  end: "Bu sayfa bekleyebilir. Birleşik Krallık dışındaysanız kendi acil numaranızı arayın.",
-  alone: "Yazdıklarınızda şu var: {sign}. Lütfen bununla yalnız kalmayın. Şu anda bir şey olabilecekse hemen 999'u arayın. Samaritans'ı da 116 123'ten arayabilirsiniz, ücretsizdir ve gece gündüz açıktır. Ya da 111'i arayıp ruh sağlığı seçeneğini (mental health) seçin.",
+  end: "Bu sayfaya daha sonra dönebilirsiniz. Birleşik Krallık dışındaysanız bulunduğunuz ülkenin acil durum numarasını arayın.", // written by an AI, checked by another one, no person has read it
+  alone: "Yazdıklarınızda şu var: {sign}. Lütfen bu durumda yalnız kalmayın. Şu anda kötü bir şey olma ihtimali varsa hemen 999'u arayın. Ayrıca Samaritans'ı 116 123'ten gece gündüz ücretsiz arayabilirsiniz. Ya da 111'i arayıp ruh sağlığı (mental health) seçeneğini seçebilirsiniz.", // written by an AI, checked by another one, no person has read it
   legCantStand: "ve kalçanız yeniyse 999'u arayın ya da acil servise (A&E) gidin. Dizinizse 111'i arayın.", // not read yet
 };
 export default { words, short, names, say };

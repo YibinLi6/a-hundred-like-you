@@ -43,15 +43,15 @@ export function guide(world) {
     assert.match(await textOf(page, "#heard .band:nth-child(2)"), /^(?:and )?to tango Nobody was asked about this, so there is no number for it\. It goes on the page for the appointment, as a question for the surgeon\./);
     assert.match(await caption(page), /Kneeling to plant my tulips again/);
 
-    const asked = model.askedAbout(words).length;
-    assert.ok(asked >= 1);
+    const asked = [...model.askedAbout(words), ...model.heardAbout(words)];
+    assert.ok(asked.length >= 2);
     assert.equal(await textOf(page, "#asked"), "Who was asked"); // the line at the top counts desks and websites only
     await page.locator("#asked").click();
-    assert.match(await textOf(page, "dialog.asked"), new RegExp(` 0 other websites .* ${asked} calls? to an AI ${PRIVACY} `));
+    assert.match(await textOf(page, "dialog.asked"), new RegExp(` 0 other websites .* ${asked.length} calls to an AI ${PRIVACY} `));
     await page.locator("dialog.asked .asked-call").first().waitFor();
     for (const call of await page.locator("dialog.asked .asked-call").all()) await call.evaluate((one) => { one.open = true; });
     const log = await page.locator("dialog.asked").innerText();
-    for (const { messages } of model.askedAbout(words)) for (const { content } of messages) if (content) assert.ok(log.includes(content), "a message is not in the list as it was sent");
+    for (const { messages } of asked) for (const { content } of messages) if (content) assert.ok(log.includes(content), "a message is not in the list as it was sent");
   });
 
   test("when the goals stand there, nobody is still looking for them", async (t) => {

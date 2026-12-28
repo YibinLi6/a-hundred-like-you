@@ -140,5 +140,5 @@ test("a quote is short enough for a button", async () => {
 });
 
 test("a model that leaves the list out still finds goals", () => {
-  assert.deepEqual(PROPOSE_GOALS.inputSchema.required, ["emergency", "goals", "unasked", "also"]);
+  assert.deepEqual(PROPOSE_GOALS.inputSchema.required, ["goals", "unasked", "also"]);
 });

@@ -232,8 +232,8 @@ const say = {
   111: "rufen Sie 111 an, bei Tag oder Nacht. Wenn es Ihnen sehr schlecht geht, rufen Sie 999 an.", "111 or GP": "bitten Sie Ihre Hausarztpraxis (GP) um einen dringenden Termin oder rufen Sie 111 an. Wenn es Ihnen sehr schlecht geht, rufen Sie 999 an.",
   overdose: "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E). Fahren Sie nicht selbst. Wenn es Ihnen gut geht und Sie nur einen Rat möchten, rufen Sie 111 an.",
   suddenPain: "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E), falls es eine neue Hüfte ist. Falls nicht, bitten Sie Ihre Hausarztpraxis (GP) um einen dringenden Termin oder rufen Sie 111 an.",
-  end: "Diese Seite kann warten. Außerhalb Großbritanniens rufen Sie Ihre eigene Notrufnummer an.",
-  alone: "Sie haben über {sign} geschrieben. Bitte bleiben Sie damit nicht allein. Wenn jetzt etwas passieren könnte, rufen Sie sofort 999 an. Sie können auch die Samaritans unter 116 123 anrufen, kostenlos, Tag und Nacht, oder 111 und dort die Auswahl für psychische Gesundheit (mental health).",
+  end: "Sie können später auf diese Seite zurückkehren. Außerhalb Großbritanniens rufen Sie die örtliche Notrufnummer an.", // written by an AI, checked by another one, no person has read it
+  alone: "Sie haben über {sign} geschrieben. Bitte bleiben Sie damit nicht allein. Wenn jetzt etwas Schlimmes passieren könnte, rufen Sie sofort 999 an. Sie können auch die Samaritans unter 116 123 anrufen, kostenlos, Tag und Nacht, oder 111 anrufen und dort die Option für psychische Gesundheit (mental health) wählen.", // written by an AI, checked by another one, no person has read it
   legCantStand: "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E), falls es eine neue Hüfte ist. Falls es ein Knie ist, rufen Sie 111 an.", // not read yet
 };
 // What people write without umlauts, and as they speak in Bavaria, in Austria and in Switzerland.

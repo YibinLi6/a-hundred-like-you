@@ -292,8 +292,25 @@ svg, canvas, img { display: block; }
 .guide form .btn { min-width: 8.25rem; min-height: 3.75rem; padding-block: 1.05rem; text-align: center; }
 .guide textarea:focus-visible { outline-offset: -4px; --ring: #1D1B2E; }
 /* Either the guide asks something or it can be asked. What somebody is writing stays in sight. */
-.guide.busy:not(.handing) > .guide-asks, .guide:not(.busy) > :is(.caption:not([hidden]), form:is(:focus-within, :has(textarea:not(:placeholder-shown)))) ~ .guide-asks { display: none; }
-.guide:not(.busy) > .caption[hidden] ~ form:not(:focus-within, :has(textarea:not(:placeholder-shown))):has(~ .guide-asks:not([hidden])) { display: none; }
+.guide.busy:not(.handing) > .guide-asks, .guide:not(.busy) > :is(:is(.to-call, .caption):not([hidden]), form:is(:focus-within, :has(textarea:not(:placeholder-shown)))) ~ .guide-asks { display: none; }
+.guide:not(.busy) > .to-call[hidden] ~ .caption[hidden] ~ form:not(:focus-within, :has(textarea:not(:placeholder-shown))):has(~ .guide-asks:not([hidden])) { display: none; }
+
+/* Whom to call, above whatever the guide says. Each language has lines of its own and begins on its own side. Where neither
+   a caption nor the box follows, the floor goes on below it. */
+.to-call { --reach: min(.875rem, var(--side)); position: relative; z-index: 1; margin: 0 calc(-1 * var(--reach)); padding: 1.125rem var(--reach) 0; overflow-y: auto; }
+.to-call p { max-width: 42em; font: 400 clamp(1.3125rem, 1.95vw, 1.75rem)/1.32 var(--text); }
+.to-call p + p { margin-top: .5rem; font-size: var(--t-small); }
+.to-call p[dir="ltr"] { margin-right: auto; }
+.to-call a { font-weight: 650; white-space: nowrap; }
+.to-call .btn { margin-top: .75rem; }
+@media (min-height: 26.01rem) { /* it shares the window with the caption and the box. In a lower one the bar goes along with the page: see below */
+  .to-call { max-height: 40svh; }
+  .to-call:has(button) { max-height: 58svh; }
+  .to-call:has(~ .caption[hidden]) { max-height: min(70svh, 100svh - 14rem); }
+  .guide:has(> .to-call:not([hidden])) > .caption { max-height: 35svh; }
+  .guide:has(> .to-call:not([hidden]) button) > .caption { max-height: 24svh; }
+}
+.to-call:has(~ form[hidden]):has(~ .caption[hidden]) { padding-bottom: 1.125rem; }
 
 /* Its buttons reach out of their lines, into the bar's own margins and the space above the message box. */
 .caption { --reach: min(.875rem, var(--side)); position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 3rem; align-items: start; max-height: 50svh; margin: 0 calc(-1 * var(--reach)) calc(-1 * var(--space)); padding: 1.125rem var(--reach) var(--space); overflow-y: auto; }
@@ -414,25 +431,51 @@ svg, canvas, img { display: block; }
 .helplines b { display: block; margin-bottom: .25rem; color: #F9C22E; font: 700 var(--t-poster)/.95 var(--display); letter-spacing: -.035em; white-space: nowrap; }
 @media (hover: hover) { .helplines a:hover { text-decoration: underline; text-decoration-thickness: 3px; } }
 /* The number is the poster. A white field with a number in it dials. */
-.urgent:not(.alone) h2 { font-size: min(14.2vw, 34svh); line-height: 1; white-space: nowrap; }
+.urgent:not(.alone, .heard) h2 { font-size: min(14.2vw, 34svh); line-height: 1; white-space: nowrap; }
 /* "Llame ahora al 999" is much longer than "Call 999 now". There the number is as large, but its words are smaller
    and may take another line, so that it never leaves the window. */
-:root:not(:lang(en)) .urgent:not(.alone) h2 { font-size: min(6vw, 14svh); white-space: normal; }
-:root:not(:lang(en)) .urgent:not(.alone) h2 a { font-size: min(14.2vw, 34svh); }
+:root:not(:lang(en)) .urgent:not(.alone, .heard) h2 { font-size: min(6vw, 14svh); white-space: normal; }
+:root:not(:lang(en)) .urgent:not(.alone, .heard) h2 a { font-size: min(14.2vw, 34svh); }
+/* What the listener has heard may be wrong. So its notice asks, and each of the two numbers says what it is for. Its words
+   are in the visitor's language, whatever the page speaks, and many scripts are higher than ours. */
+.urgent.heard h2 { font-size: var(--t-title); line-height: 1; }
+.urgent[lang]:not([lang="en"]) h2 { line-height: 1.25; }
+:root:lang(zh) .urgent[lang] h2:not(:has(wbr)) { word-break: normal; text-wrap: wrap; } /* it came before the page spoke Chinese, so nobody has said where its words end */
+.urgent.heard .panel-body { gap: 1.5rem; }
+.urgent[dir="rtl"] .helplines b { text-align: right; }
+.heard .helplines { gap: 1rem; }
+.heard .helplines a { padding: 1rem 1.5rem 1.25rem; border: 0; border-radius: var(--cut-out); background: var(--floor-accent); color: var(--floor-pen); }
+.heard .helplines b { color: var(--floor); font-size: min(14.2vw, 24svh); }
 .urgent :is(h2, p) a { display: inline-block; padding: 0 .1em .07em; border-radius: var(--cut-out); background: var(--floor-accent) padding-box; color: var(--floor); text-decoration: none; }
 .urgent p a { margin: -.9375rem; border: .9375rem solid transparent; outline-offset: -.6875rem; } /* room for a finger that nobody sees */
 .urgent .panel-body { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 40.01rem) { :root:lang(zh) .urgent h2 a { margin-inline: .08em; } } /* Chinese has no space in front of a number */
-@media (min-width: 62.01rem) { .urgent:not(.alone) .t-head { max-width: none; font-size: var(--t-say); } }
+@media (min-width: 62.01rem) {
+  .urgent:not(.alone, .heard) .t-head { max-width: none; font-size: var(--t-say); }
+  /* Two languages stand side by side, so that the way on is in sight on a laptop, too. */
+  .urgent:is(.alone, .heard) .panel-body:has(> p + p) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+  .urgent:is(.alone, .heard) .panel-body > :not(p) { grid-column: 1 / -1; }
+}
 @media (max-width: 40rem) {
-  .urgent:not(.alone) h2 { font-size: min(4.25rem, 24vw); }
-  :root:not(:lang(en)) .urgent:not(.alone) h2 { font-size: min(3rem, 12vw); }
-  .urgent h2 a, :root:not(:lang(en)) .urgent:not(.alone) h2 a { display: block; width: calc(100vw - 2 * var(--side)); margin-block: .75rem; padding-inline: 0; font-size: min((100vw - 2 * var(--side)) / 2.2, 26svh); text-align: center; }
+  .urgent:not(.alone, .heard) h2 { font-size: min(4.25rem, 24vw); }
+  :root:not(:lang(en)) .urgent:not(.alone, .heard) h2 { font-size: min(3rem, 12vw); }
+  .urgent h2 a, :root:not(:lang(en)) .urgent:not(.alone, .heard) h2 a { display: block; width: calc(100vw - 2 * var(--side)); margin-block: .75rem; padding-inline: 0; font-size: min((100vw - 2 * var(--side)) / 2.2, 26svh); text-align: center; }
   .urgent .t-head { font-size: min(var(--t-head), 12.5vw); }
   .urgent .btn { padding-inline: min(2rem, 8vw); font-size: min(var(--t-sub), 10vw); }
-  .alone .panel-body { gap: 1.25rem; }
-  .alone .helplines { gap: .75rem; }
+  .urgent[lang]:not([lang="en"]) h2 { font-size: min(var(--t-title), 11vw); }
+  .urgent:is(.alone, .heard) .panel-body { gap: 1.125rem; }
+  :is(.alone, .heard) .helplines { gap: .75rem; }
   .alone .helplines b { font-size: min(16vw, 3.75rem); }
+  /* What the number is for stands beside it, or below it where a word is too long for that. */
+  .heard .helplines a { display: flex; flex-wrap: wrap; gap: 0 .75rem; align-items: center; padding: .5rem .875rem; }
+  .heard .helplines b { margin: 0; font-size: 25vw; }
+  .heard .helplines span { flex: 1 1 7rem; min-width: min-content; }
+}
+/* In a low window the title leaves room for the first number. */
+@media (max-height: 26rem) {
+  .panel.urgent:is(.alone, .heard) { padding-top: .75rem; }
+  .panel.urgent:is(.alone, .heard) h2 { font-size: var(--t-head); }
+  .urgent:is(.alone, .heard) .panel-body { margin-top: .75rem; }
 }
 
 .talk li { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; padding: 1.125rem 0 1.25rem; border-top: var(--line) solid var(--floor-line); font-size: 1.5rem; line-height: 1.4; }
@@ -540,12 +583,12 @@ svg, canvas, img { display: block; }
   .guide { --space: .5rem; position: var(--first-line, sticky); bottom: calc(var(--peek) - var(--tall)); } /* a site with a strip of its own in sight can say "static" */
   .guide:focus-within { position: sticky; bottom: 0; }
   :root:has(.guide:focus-within) { scroll-padding-bottom: 0; } /* otherwise the page scrolls on with every letter */
-  .caption, .caption.in-full { max-height: calc(100svh - 6rem); }
+  .to-call, .caption, .caption.in-full { max-height: calc(100svh - 6rem); }
 }
 /* With letters twice as large the caption alone fills a small phone. It stands there whole, from its first line on, and the box comes after it. */
 @media (max-height: 26rem) and (max-width: 14rem) {
   .guide:focus-within { bottom: min(0px, 100svh - var(--tall)); }
-  .caption, .caption.in-full { max-height: none; }
+  .to-call, .caption, .caption.in-full { max-height: none; }
 }
 
 /* Only for ears. */

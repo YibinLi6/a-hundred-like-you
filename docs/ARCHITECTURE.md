@@ -363,11 +363,12 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 | `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, `website_compare`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there, and the websites of other teams with the first message (`sites/main/neighbours.json`) |
 | `goal_finder` | `website_propose_goals` |
 | `sheet_writer` | `website_write_sheet` |
+| `listener` | none. Our page asks it, and no model gets it as a tool. `guide` names it under `args`, where the official check looks for it |
 
 | Page action | Effect | Input | Result (only the last one holds a count) |
 | --- | --- | --- | --- |
 | `look` | read | `card`, or nothing | one card: its title, what it says, on whom it was tried and its limits. Without one: the card that fits the visitor's last words, or else what this page is, the scene, joint, question on stage, goals and their state, cards shown, sheet state |
-| `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life, `emergency` | a sentence that says what was heard, and which were refused and why (quote not found, unknown question) |
+| `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life | a sentence that says what was heard, and which were refused and why (quote not found, unknown question) |
 | `show_answer` | write | `question`, `group`: `like_me` or `everyone` | a sentence with the reference in it; or that the visitor has to tap something first, that nobody was asked about this, or that no figures can be read |
 | `compare` | write | `by`: whom the visitor wants the figure counted again for, such as `women and men`, `how it was before`, `age`, or `why theirs is different`. `question`, or nothing for the figure on the screen | finished sentences with references in them, which the visitor reads word for word; or that nobody was asked about this; or what they have to tap first |
 | `write_sheet` | write | `language`, `questions: [{ask, ask_en, source}]` | which were refused and why (an unknown source, a number, no question, too long, the second for one source) |
@@ -403,6 +404,34 @@ that desk's site, checks it and shows it, so the guide need not retell it. When 
 card means, `look` gives the guide its text. Then the guide answers in its own words, and the guard
 reads them. A hospital's desk has three partners of its own, for what it can't say: `people_like`,
 `evidence` and `recovery`.
+
+**Whether somebody needs help now.** Code looks first, in every message and before any model has it
+(`shared/agents/urgent.js`). It has words for ten languages. A message in which it finds nothing goes to the
+`listener`, too, at the moment when the guide begins to read it (`shared/agents/listener.js`). So it costs no time, but
+one short call more for each message that somebody types. It is not asked about words that a button writes, about a
+letter to a desk, about a message after "It is not happening now. Go on", and about the same words once more after `TALK`.
+
+It gets the message as it was typed, and nothing else. It answers with one word, which only our page sees:
+
+| Its word | What the visitor sees |
+| --- | --- |
+| `NOW` | a notice in front of the page: "Does somebody need help now?", 999 and 111, while the guide goes on behind it |
+| `TALK` | the notice for whoever writes of wanting to die: whom to talk to. The guide's answer is not shown |
+| `TODAY` | one calm line above the guide's answer |
+| `NO`, or anything else | nothing |
+
+After `TALK` nothing goes on by itself, and neither does it when code has found such words. "Go on with this page" only
+closes the notice. The page is where it was, the numbers to call stay in the guide's bar until the next message, and what
+they wrote stands in the box again. No AI gets it again, and no goal that was heard in it stays. Whoever sends exactly the
+same words once more has read the notice and meant something else, so then they get an answer.
+
+An answer that is ready waits for that word one second at most. A word that comes later still counts, until the next
+message goes out. All these sentences are ours. They stand ready in twenty languages (`shared/agents/listener-words.js`),
+with the English ones below them, so that no model has to word or translate a call for help while somebody waits. The
+listener can be wrong in both directions: it can miss a call for help, and it can hear one where there is none. So the
+notice asks, one tap leads on, and the first screen names 999 for everybody. The networks `evidence` and `recovery` have
+the same agent for their own pages, and it is written down once, in `sites/main/agents/hundred.hocon`. The hospitals'
+desks have no AI of ours, so there only code looks. `tests/live/alarms.json` has messages in six languages to try it with.
 
 **The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
@@ -541,8 +570,9 @@ together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter 
 and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
 and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What
 an answer cost stands next to its tokens, as `usage.cost` in US dollars. Prices are in
-`worker/src/models.js` and nowhere else. When the model has brought nothing after 2.5 seconds, the relay asks it a
-second time and passes on whichever answers first (`worker/src/twice.js`).
+`worker/src/models.js` and nowhere else. When the model has brought nothing after 2.5 seconds, or
+after 1.2 where the listener is to say its one word, the relay asks it a second time and passes on whichever answers
+first (`worker/src/twice.js`).
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 

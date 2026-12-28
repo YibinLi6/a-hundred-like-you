@@ -121,10 +121,9 @@ for (const code of LANGUAGES) {
   });
 
   test(`${code}: the numbers to call are there`, () => {
-    for (const number of ["999", "111", "116 123"]) assert.ok(say.helpNow.includes(number), number);
-    for (const number of ["999", "111"]) assert.ok(say.nothingHeard.includes(number), number);
-    assert.equal(callsForHelp(say.helpNow), true);
-    assert.equal(callsForHelp(say.nothingHeard), true);
+    for (const number of ["999", "111"]) for (const text of [say.ifHelpIsNeeded, say.whomToCall]) assert.ok(text.includes(number), number);
+    assert.equal(callsForHelp(say.ifHelpIsNeeded), true);
+    assert.equal(callsForHelp(say.nothingHeard), false);
     assert.equal(callsForHelp(say.notOurs), false);
   });
 

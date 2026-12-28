@@ -148,7 +148,7 @@ export function storyOf({ notes, transcript, log }) {
       const { asks } = partners.findLast(({ id, asks }) => id < entry.id && asks) ?? {};
       return asks?.state === "kept" && asks.by === "guide" ? step("ai", { did: "kept back", ...act, because: asks.because }, by) : undefined; // otherwise the visitor was asked, and that is told
     }
-    if (agent === "listener") return step("ai", { did: "listened", ...act, ...listenedIn(reply) }, by);
+    if (agent === "listener") return step("ai", turn.listened = { did: "listened", ...act, ...listenedIn(reply) }, by);
     if (!SPEAKS.includes(agent)) return step("ai", { did: "took part", ...act }, by);
     const proposed = reply.calls.find(({ name }) => name === "website_propose_goals"), wrote = reply.calls.find(({ name }) => name === "website_write_sheet");
     if (proposed) return step("ai", turn.heard = { did: "heard", ...act, ...heardIn(proposed) }, by);
@@ -158,11 +158,15 @@ export function storyOf({ notes, transcript, log }) {
     step("ai", turn.answer = { did: "answered", ...act }, by);
   };
 
-  const tellLine = ({ who, text, parts = [] }) => {
+  const tellLine = ({ who, text, parts = [], heard }) => {
     if (who === "visitor") {
       chapters.push([]);
       turn = {};
       return step("you", { did: "wrote", text });
+    }
+    if (heard && turn.listened) { // whom to call: that is no answer, and what the guide says to it comes besides
+      turn.listened.made.line ??= parts;
+      return;
     }
     for (const act of [turn.answer, turn.translated]) if (act) act.made.line ??= parts;
     const struck = parts.filter(({ type }) => type === "struck").map(({ text: words, why }) => ({ text: words, why })), figures = parts.filter(({ type }) => type === "number").length;

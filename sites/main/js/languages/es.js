@@ -112,8 +112,7 @@ export default {
   plant: (name, from, to) => `${name} (de ${from} a ${to})`, // not read yet
   plants: { "bush-bean": "judías", sunflower: "girasoles", basil: "albahaca", zucchini: "calabacines", cucumber: "pepinos", pumpkin: "calabazas", "sweet-corn": "maíz dulce", pea: "guisantes", carrot: "zanahorias", lettuce: "lechugas", radish: "rábanos", spinach: "espinacas", kale: "col rizada" }, // not read yet
 
-  helpNow: "Si alguien está en peligro ahora mismo, llame al 999 (fuera del Reino Unido, a su número de emergencias), o al 111 si tiene dudas. Si necesita hablar con alguien, llame a Samaritans, 116 123, gratis, de día y de noche.",
-  whomToCall: "Dolor en el pecho, falta de aire o una mala caída: llame al 999. Otra cosa que no pueda esperar: llame al 111.",
+  whomToCall: "Dolor en el pecho, falta de aire o una mala caída: llame al 999. Cualquier otra cosa que no pueda esperar: llame al 111.", // written by an AI, checked by another one, no person has read it
   whatThisIs: "Esta página muestra cómo les fue a personas de Inglaterra que recibieron una prótesis de cadera o de rodilla. Dígame qué quiere volver a poder hacer y vea cuántas de cada 100 personas como usted podían hacerlo.",
   whereFrom: "El NHS de Inglaterra hizo las mismas preguntas antes de la primera prótesis de cadera o de rodilla y unos seis meses después. NHS England publica las respuestas sin nombres, y esta página las cuenta: operaciones de abril de 2022 a marzo de 2025.",
   whoseIsIt: "Esto no es el NHS: es una página independiente, y ningún hospital la gestiona ni la ha revisado. Cuenta las respuestas que los pacientes dieron al NHS y no vende nada.",
@@ -178,7 +177,8 @@ export default {
   whichJoint: "¿Se trata de la rodilla o de la cadera?",
   choice: "Si debe operarse o no lo deciden usted y su cirujano.",
   ifRight: "Si es así, siga adelante.",
-  nothingHeard: "No he encontrado ningún objetivo en eso, así que dígame: ¿qué quiere volver a poder hacer? Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",
+  nothingHeard: "No he encontrado ningún objetivo en eso, así que dígame: ¿qué quiere volver a poder hacer?",
+  ifHelpIsNeeded: "Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",
   thereAlready: "Eso ya está en la página.",
   ofEveryone: "Eso vale para todas las personas.",
   thenLikeYou: "Para personas como usted, responda a las preguntas sobre usted en la página, tocando las respuestas.",

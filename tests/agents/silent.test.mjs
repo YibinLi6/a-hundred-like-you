@@ -39,7 +39,7 @@ test("after 20 seconds without a sign of the AI, the page answers without it", a
   clocks.restore();
   assert.equal(turn.stopped, undefined);
   assert.ok(turn.text, "the page says nothing");
-  const [first, ...more] = agents.log.filter(({ kind }) => kind === "model");
+  const [first, ...more] = agents.log.filter(({ agent }) => agent !== "listener");
   assert.deepEqual([first.agent, Boolean(first.failed), more], ["guide", true, []]);
   assert.ok(first.ms < 30_000 / 20, `given up only after ${(first.ms * 20) / 1000} seconds`); // our relay gives a model 45
 });
@@ -57,6 +57,6 @@ test("an AI that thinks aloud has longer", async (t) => {
   done();
   await turn;
   clocks.restore();
-  const [first] = agents.log.filter(({ kind }) => kind === "model");
+  const [first] = agents.log.filter(({ agent }) => agent !== "listener");
   assert.deepEqual([first.agent, first.failed], ["guide", undefined]);
 });

@@ -231,8 +231,8 @@ const say = {
   111: "chiami il 111, di giorno o di notte. Se si sente molto male, chiami il 999.", "111 or GP": "chieda una visita urgente al suo medico (GP) o chiami il 111. Se si sente molto male, chiami il 999.",
   overdose: "chiami il 999 o vada al pronto soccorso (A&E). Non si metta alla guida. Se si sente bene e vuole solo un consiglio, chiami il 111.",
   suddenPain: "chiami il 999 o vada al pronto soccorso (A&E) se è un'anca nuova. Altrimenti chieda una visita urgente al suo medico (GP) o chiami il 111.",
-  end: "Questa pagina può aspettare. Fuori dal Regno Unito, chiami il suo numero di emergenza.",
-  alone: "Ha scritto di {sign}. Per favore, non resti senza aiuto. Se può succedere qualcosa adesso, chiami subito il 999. Può anche chiamare i Samaritans al 116 123, gratis, giorno e notte, oppure il 111 e scegliere l'opzione per la salute mentale (mental health).",
+  end: "Può tornare su questa pagina più tardi. Fuori dal Regno Unito, chiami il numero di emergenza locale.", // written by an AI, checked by another one, no person has read it
+  alone: "Ha scritto di {sign}. Per favore, non resti senza aiuto. Se c'è il rischio che succeda qualcosa di grave adesso, chiami subito il 999. Può anche chiamare i Samaritans al 116 123, gratis, giorno e notte, oppure chiamare il 111 e scegliere l'opzione per la salute mentale (mental health).", // written by an AI, checked by another one, no person has read it
   legCantStand: "chiami il 999 o vada al pronto soccorso (A&E) se è un'anca nuova. Se è un ginocchio, chiami il 111.", // not read yet
 };
 // What people write in a hurry, and as they speak in Rome.

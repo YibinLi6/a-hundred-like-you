@@ -34,7 +34,7 @@ const TOOL_NOTES = {
 // for goals that our own words are sure of. An AI of the visitor's own may think first, or run on a slow
 // computer. In milliseconds.
 const PATIENCE = { free: 5_000, own: 12_000 };
-const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
+const NOTHING_NEW = { joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
 
 /**
  * It has three more events than the others: "offers", when the guide offers to ask something else, "asks-back", when
@@ -83,7 +83,7 @@ export class VisitAgents extends Agents {
     const ours = (tools) => tools.filter((tool) => !(tool in neighbours.tools));
     super({
       base,
-      actions: visitActions(visit, { isCalm: () => this.#isCalm, notice: (also) => this.#offers.notice(latestWords(visit), also) }),
+      actions: visitActions(visit, { notice: (also) => this.#offers.notice(latestWords(visit), also), listener: () => this.heard }),
       guardData: () => ({
         numbers: visit.numbers(),
         cards: cardsOf(visit),
@@ -143,6 +143,7 @@ export class VisitAgents extends Agents {
     /** What our recovery desk asks back, and what came of it. */
     this.askedBack = new AskedBack({ visit, offers: this.#offers, agents: this });
     this.#studies = new StudiesAsked(visit);
+    this.on("heard", ({ word }) => { if (word === "TALK") visit.takeBack(); }); // it is for people, and no AI gets it again
     this.on("said", ({ who, parts }) => { if (who === "guide") this.#named = parts.flatMap(({ ref }) => ref ?? []); });
     this.on("partner-reply", ({ site, request }) => {
       const entry = this.log.findLast(({ kind, to, what }) => kind === "partner" && to === site?.host && what === request);
@@ -312,10 +313,10 @@ export class VisitAgents extends Agents {
   }
 
   // Whoever tells of a trouble next to what they want to do again gets no letter about it, and hears whom to call. A
-  // letter says so itself, and so does the notice for an urgent sign.
+  // letter says so itself, and so does the notice for an urgent sign, and what the page says when the listener has heard one.
   #withWhomToCall(turn, { onCaption }) {
     const visit = this.#visit;
-    if (!turn.text || !turn.parts || turn.urgent || turn.asked || this.#isCalm || !WHERE_IT_ASKS.includes(visit.scene) || callsForHelp(turn.text)) return turn;
+    if (!turn.text || !turn.parts || turn.urgent || turn.asked || this.#isCalm || ["NOW", "TODAY"].includes(this.heard) || !WHERE_IT_ASKS.includes(visit.scene) || callsForHelp(turn.text)) return turn;
     if (!isInTrouble(visit.finder, latestWords(visit))) return turn;
     const { whomToCall } = sentencesIn(visit.finder.language), parts = [...turn.parts, { type: "text", text: `${gapAfter(turn.text)}${whomToCall}` }];
     this.note(whomToCall);
@@ -326,10 +327,11 @@ export class VisitAgents extends Agents {
   async #answered(text, options) {
     if (this.busy) return super.send(text, options);
     const visit = this.#visit;
-    if (!options.goOn) visit.say(text); // keeps it, unless it is empty or holds a key
+    const isWarned = options.goOn || this.isAskedAgain(text);
+    if (!isWarned || this.heard === "TALK") visit.say(text); // keeps it, unless it is empty or holds a key
     const things = () => visit.goals.length + visit.references().length;
     const before = things();
-    this.#isCalm = options.goOn === true;
+    this.#isCalm = isWarned;
     const turn = await super.send(text, options);
     turn.studies = this.#studies.next(turn.text);
     if (turn.urgent) visit.reword(turn.urgent.rest);

@@ -381,8 +381,8 @@ const say = {
   "111 or GP": "ask for an urgent GP appointment or call 111. If you feel very ill, call 999.",
   overdose: "call 999 or go to A&E. Don't drive yourself. If you feel well and only want advice, call 111.",
   suddenPain: "call 999 or go to A&E if it is a new hip. If not, ask for an urgent GP appointment or call 111.",
-  end: "This page can wait. Outside the UK, call your own emergency number.",
-  alone: "You wrote about {sign}. Please don't stay alone with this. If something could happen now, call 999 straight away. You can also call Samaritans on 116 123, free, day and night, or call 111 and choose the mental health option.",
+  end: "You can come back to this page later. Outside the UK, call the emergency number there.",
+  alone: "You wrote about {sign}. Please don't stay alone with this. If something bad could happen now, call 999 straight away. You can also call Samaritans on 116 123, free, day and night, or call 111 and choose the mental health option.",
   legCantStand: "call 999 or go to A&E if it is a new hip. If it is a knee, call 111.",
 };
 

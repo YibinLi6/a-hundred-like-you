@@ -114,9 +114,9 @@ export async function start({ stage, arrive, base, hospital = null }) {
       return visit.goals.filter((goal) => goal.state === "kept" && goal.question);
     },
 
-    /** Takes what the visitor typed on the first page. */
-    say(text) {
-      return this.voice.guide.send(text);
+    /** Takes what the visitor typed on the first page, or one of the examples there. */
+    say(text, options) {
+      return this.voice.guide.send(text, options);
     },
 
     /** An AI has begun to read what the visitor typed. */

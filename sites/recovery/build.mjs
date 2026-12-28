@@ -2,19 +2,21 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { agentIn } from "../../shared/agents/build/network.mjs";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
 import { writePage } from "./js/page/build/page.mjs";
 
 export default async function buildRecovery({ out, ...built }) {
+  const read = (file) => readFile(new URL(file, import.meta.url), "utf8");
   await publishAgents({
     out,
     brand: "The recovery desk of A Hundred Like You",
-    network: { name: "recovery", text: await readFile(new URL("agents/recovery.hocon", import.meta.url), "utf8") },
+    network: { name: "recovery", text: await read("agents/recovery.hocon"), also: [agentIn(await read("../main/agents/hundred.hocon"), "listener")] },
     aliases: ["recovery_desk", "first_weeks"],
     pageActions: ["first_weeks"],
     bridgeActions: [],
     relay: built.origins.relay || null,
-    links: JSON.parse(await readFile(new URL("links.json", import.meta.url), "utf8")),
+    links: JSON.parse(await read("links.json")),
   });
   // The bridge gives our own main page another answer than the rest of the web. And the page says from the
   // start whether our free AI is on.

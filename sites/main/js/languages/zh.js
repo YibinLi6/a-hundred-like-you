@@ -110,8 +110,7 @@ export default {
   plant: (name, from, to) => `${name}（${from}到${to}）`, // not read yet
   plants: { "bush-bean": "豆角", sunflower: "向日葵", basil: "罗勒", zucchini: "西葫芦", cucumber: "黄瓜", pumpkin: "南瓜", "sweet-corn": "甜玉米", pea: "豌豆", carrot: "胡萝卜", lettuce: "生菜", radish: "樱桃萝卜", spinach: "菠菜", kale: "羽衣甘蓝" }, // not read yet
 
-  helpNow: "如果现在有人有危险，请拨打999（在英国以外，请拨打当地的急救电话）；如果不确定，请拨打111。如果您想找人说说话，可以拨打Samaritans的116 123，免费，日夜都有人接听。",
-  whomToCall: "胸口痛、呼吸困难或摔得很重：请拨打999。其他不能等的情况：请拨打111。",
+  whomToCall: "胸口痛、呼吸困难或摔得很重：请拨打999。其他不能等的情况：请拨打111。", // written by an AI, checked by another one, no person has read it
   whatThisIs: "本页显示英格兰换过髋关节或膝关节的人后来怎么样。请告诉我您想重新做什么，看看每100个像您这样的人中有多少人能做到。",
   whereFrom: "英格兰的NHS在人们首次换髋关节或膝关节之前和大约六个月之后，问了他们同样的问题。NHS England公布这些回答，不带姓名，本页对它们进行统计：2022年4月至2025年3月的手术。",
   whoseIsIt: "这不是NHS：这是一个独立的网页，没有哪家医院管理或检查过它。它统计的是患者告诉NHS的回答，不卖任何东西。",
@@ -177,7 +176,8 @@ export default {
   whichJoint: "是膝关节，还是髋关节（胯部）？",
   choice: "做不做手术由您和您的外科医生决定。",
   ifRight: "如果没错，请继续。",
-  nothingHeard: "我没有从中找到可以统计的内容，您希望能重新做什么？如果现在有人需要帮助，请拨打999；如果不确定，请拨打111。",
+  nothingHeard: "我没有从中找到可以统计的内容，您希望能重新做什么？",
+  ifHelpIsNeeded: "如果现在有人需要帮助，请拨打999；如果不确定，请拨打111。",
   thereAlready: "这已经在页面上了。",
   ofEveryone: "这是所有人的情况。",
   thenLikeYou: "想看和您情况相似的人，请在页面上点选，回答关于您的问题。",

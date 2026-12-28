@@ -115,8 +115,8 @@ export async function openVoice() {
 
   function button({ short, text, place, url, people, desk, request, ...way }) {
     const label = isOnPhone() && short ? short : way.label;
-    if (text) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(text) }, label);
-    if (desk) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(request, { with: (words, options) => agents.send(words, { ...options, to: desk }) }) }, label);
+    if (text) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(text, { byButton: true }) }, label);
+    if (desk) return el("button", { class: "btn small", type: "button", onClick: () => guide.send(request, { byButton: true, with: (words, options) => agents.send(words, { ...options, to: desk }) }) }, label);
     return el("a", { class: "btn small", href: place ? `#${place}` : url ?? onMainPage(people) }, label);
   }
 }

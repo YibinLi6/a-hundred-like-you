@@ -20,6 +20,9 @@ line. Whoever reads that language next looks for this mark.
 - The first screen says in every language to call 999 in an emergency. It stands there before anything
   is written, so nobody depends on us finding the sign in their words. A page that has turned says more:
   which signs can't wait, and when to call 111.
+- When it sounds as if somebody needs help now, the page says whom to call in twenty languages: the ten of the
+  guide, and Panjabi, Urdu, Arabic, Bengali, Gujarati, Tamil, Hindi, Somali, Persian and Vietnamese. The English
+  words always stand below. In any other language they stand alone.
 - When the guide wants to ask another website, the visitor reads the question in their own language,
   and below it the English words that would go out.
 - The sheet has two pages: one in their language, and the same in English for the surgeon.
@@ -120,7 +123,8 @@ need people. If one of these languages is yours, please correct us.
 
 This is enough for the languages that the guide already speaks. For a new one, the guide needs a file, too,
 its lines in `shared/agents/which-ai.js`, and above all its own words for signs that can't wait:
-`shared/agents/urgent/`.
+`shared/agents/urgent/`. What the page says when an agent hears such a sign is in `shared/agents/listener-words.js`,
+for twenty languages.
 
 ## Which language comes next
 
@@ -148,8 +152,11 @@ Urdu, Bengali and Arabic wait. Urdu and Arabic are written from right to left, s
 drawn and checked again: the people, the scales, the sheet. And the letters of all three are heavier to
 load than those of Panjabi and Gujarati.
 
-Nobody here can tell whether the page recognises a sign that can't wait in Panjabi, Gujarati, Urdu,
-Bengali or Arabic. Whoever writes in one of these languages stays on the English page, so that page, too,
+Our own code has no words for a sign that can't wait in Panjabi, Gujarati, Urdu, Bengali or Arabic. There an
+agent hears it, the listener, or nobody does. It can miss one, and no person who speaks these languages has
+tried it yet. What the page says then is in
+[`shared/agents/listener-words.js`](../shared/agents/listener-words.js): an AI wrote it, another AI checked it, and
+no person has read it. Whoever writes in one of these languages stays on the English page, so that page, too,
 names 999 on its first screen. Every translated page also says there which signs can't wait, and when to
 call 111. And whoever adds one of these languages needs somebody who grew up with it.
 

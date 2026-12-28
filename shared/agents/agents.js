@@ -3,7 +3,7 @@
 //
 //   const agents = new Agents({ base, actions, guardData });
 //   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "decline" | "another";
-//   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn);
+//   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "heard" | "answered" | "error" | "relay" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
 //   const turn = await agents.askSites([{ tool, host, request }], { onCaption }); // after a yes from the visitor
@@ -24,6 +24,7 @@ import { Emitter } from "./emitter.js";
 import { plainFailure, PlainFailure } from "./errors.js";
 import { callsForHelp } from "./help.js";
 import { isEnglish, languageOf } from "./language.js";
+import { asMessage, forOneWord, linesIn, Listening, LISTENER, noticeFor } from "./listener.js";
 import { notHarmless } from "./no-advice.js";
 import { offerActions } from "./page-actions.js";
 import { fitArguments, repairReply } from "./repair.js";
@@ -120,7 +121,8 @@ export class Agents extends Emitter {
   #routes = new Map();
   #nextEntry = 1;
   #language = null;
-  #waiting = ""; // the words behind the last urgent notice, until the visitor goes on
+  #waiting = null; // what the last urgent notice was about, as { words, alone }, until they write something else
+  #listening = null; // what the listener makes of the last message
 
   /**
    * base            the folder that holds the site's agent-manifest.json
@@ -313,27 +315,34 @@ export class Agents extends Emitter {
    *
    * Returns { ok, parts, text } and, when it applies:
    *   urgent   { call, say, lines, … } as in urgent.js: the words hold a sign that needs help
-   *            now. Nothing was sent. When the visitor wants to go on, goOn() sends them
+   *            now. Nothing was sent. When the visitor wants to go on, goOn() sends them. After the
+   *            notice about wanting to die only the visitor does that: isAskedAgain()
    *   asked    true when it came to asking another site, also when the visitor said no
    *   byWords  true when code answered from key words, because no AI did
-   *   stopped  true when the visitor stopped it
+   *   stopped  true when the visitor stopped it, or when the listener has heard that they want to die
    *   error    { code, message } with a sentence for the visitor
    * It never throws.
+   *
+   * :param byButton: true for words that a button of the page has written, and not the visitor
    */
-  async send(text, { onCaption = () => {}, signal, goOn = false } = {}) {
+  async send(text, { onCaption = () => {}, signal, goOn = false, byButton = false } = {}) {
     const typed = String(text ?? "").trim();
     if (!typed) return this.#failed(new PlainFailure("nothing"), { onCaption });
     if (this.busy) return this.#failed(new PlainFailure("busy"), { onCaption });
     if (findsKey(typed)) return this.#failed(new PlainFailure("key-in-message"), { onCaption, tell: true });
+    const isWarned = goOn || this.isAskedAgain(typed);
+    if (!isWarned) this.#waiting = null;
+    this.#listening?.end(); // it was about the message before
+    this.#listening = null;
     this.#language = languageOf(typed) ?? this.#language;
     if (!goOn) this.#say({ who: "visitor", text: typed });
 
-    return this.#inTurn({ words: typed, onCaption, signal, isWarned: goOn }, async (turn) => {
+    const turn = await this.#inTurn({ words: typed, onCaption, signal, isWarned, isToBeHeard: !isWarned && !byButton }, async (turn) => {
       const fetched = fetchChecks(typed);
       fetched.catch(() => {}); // a sign that needs help now does not wait for it
       const urgent = await urgentSign(typed, this.language?.code);
-      if (urgent && !goOn) {
-        this.#waiting = typed;
+      if (urgent && !isWarned) {
+        this.#waiting = { words: typed, alone: urgent.alone };
         return { ...await this.#tellAll(urgent.say, turn), urgent };
       }
       // What somebody wrote about wanting to die is for people, not for an AI. If there was
@@ -346,6 +355,8 @@ export class Agents extends Emitter {
       getReady(); // while the AI thinks
       return answer;
     });
+    if (turn.stopped && this.heard === "TALK") this.#forget(typed);
+    return turn;
   }
 
   /**
@@ -401,7 +412,66 @@ export class Agents extends Emitter {
 
   /** The visitor has read the urgent notice and wants an answer to what they wrote. */
   goOn(options = {}) {
-    return this.send(this.#waiting, { ...options, goOn: true });
+    return this.send(this.#waiting?.words, { ...options, goOn: true });
+  }
+
+  /**
+   * Whether these are the very words that the notice about wanting to die was about. Nothing sends them once more but the
+   * visitor. Whoever does has read it, meant something else, and gets an answer.
+   */
+  isAskedAgain(text) {
+    return Boolean(this.#waiting?.alone) && this.#waiting.words === String(text ?? "").trim();
+  }
+
+  // --- The listener ---------------------------------------------------------------------------
+
+  /** What the listener has heard in the last message: "TALK", "NOW", "TODAY" or "NO". null while it has not answered, and when nobody asked it. */
+  get heard() {
+    return this.#listening?.word ?? null;
+  }
+
+  /** Whether the page has said this since the visitor's last message. */
+  hasSaid(text) {
+    const from = this.transcript.findLastIndex(({ who }) => who === "visitor") + 1;
+    return this.transcript.slice(from).some(({ parts = [] }) => parts.some((part) => part.text === text));
+  }
+
+  // An agent with one job reads the same words while the guide begins, in whatever language, and hears whether anybody
+  // needs help now: see listener.js. What the page says to that comes at once, however long the guide still needs, and
+  // also when its answer was there first. "heard" is the event, with what noticeFor() has made. When somebody writes that
+  // they want to die, the guide's answer does not come any more, and one that was there first goes.
+  #listen(turn) {
+    const { words } = turn, code = this.language?.code, lines = linesIn(code);
+    const listening = this.#listening = turn.listening = new Listening(async (signal) => {
+      const { instructions } = (await this.#opened()).top.network.getAgentSpec(LISTENER) ?? {}; // the desks of the hospitals have none
+      const within = this.keys.current?.local ? SILENCE_ON_THIS_COMPUTER : SILENCE;
+      return instructions ? this.aside({ agent: LISTENER, task: instructions.trim(), words: asMessage(words), within, signal, through: forOneWord, job: null }) : null;
+    }, async (word, signal) => {
+      if (word === "NO") return;
+      const notice = await noticeFor(word, code, lines);
+      if (signal.aborted || this.hasSaid(notice.lines[0].text)) return; // with whomToCall the guide's answer may have said it before
+      const isInTime = this.#turn === turn;
+      this.emit("heard", notice);
+      for (const { lang, text } of notice.lines) this.#say({ who: "page", heard: word, parts: [{ type: "text", text, lang }] });
+      if (word !== "TALK") return;
+      this.#waiting = { words, alone: true };
+      if (isInTime) turn.stop();
+      else this.#forget(words);
+    });
+    // Nothing of an answer is shown before the listener has had its moment.
+    const { onCaption } = turn;
+    let held = null;
+    turn.onCaption = (...caption) => {
+      if (!listening.isOpen) return onCaption(...caption);
+      if (!held) listening.wait().then(() => { if (!isStopped(turn)) onCaption(...held); });
+      held = caption;
+    };
+  }
+
+  // What somebody wrote about wanting to die is for people. No AI reads it again with the next message.
+  #forget(words) {
+    const { history = [] } = this.#engine ?? {};
+    if (history.at(-2)?.content === words) history.splice(-2);
   }
 
   // Whether there is an AI stands in the site's manifest. If that did not come with the page, it is asked for once
@@ -414,11 +484,13 @@ export class Agents extends Emitter {
   async #answer(turn) {
     if (this.#isStarted && !this.#manifest && !this.keys.current && !this.off) await this.#toBeHere();
     if (this.mode === "none") throw new PlainFailure(this.isUsedUp && !this.off && !turn.agreed ? "relay-used-up" : "no-ai");
+    if (turn.isToBeHeard) this.#listen(turn);
     const engine = await this.#opened();
     await this.#options.prepare(turn.agreed ? "" : turn.words);
     engine.history = engine.history.slice(-REMEMBERED_MESSAGES).map((message) => ({ ...message, content: cut(message.content, REMEMBERED_LENGTH) }));
     const { text } = await engine.runTurn(turn.words);
     await whenReady();
+    await turn.listening?.wait();
     if (turn.failure) throw turn.failure; // our free AI gave out while the last sites were asked
     turn.abort.signal.throwIfAborted(); // the visitor wants no answer any more
     engine.history = withoutStrangers(engine.history, turn.told);
@@ -450,6 +522,7 @@ export class Agents extends Emitter {
 
   /** Ends the message that is under way. Nobody else is asked, and nothing more of it is said. */
   stop() {
+    this.#listening?.end();
     this.#turn?.stop();
   }
 
@@ -476,6 +549,8 @@ export class Agents extends Emitter {
   async #withoutAi(failure, turn) {
     // The turn goes on, but whatever the AI was at is over. Its signal may have been used for that.
     Object.assign(turn, { isOver: true, abort: new AbortController(), failure: null });
+    await turn.listening?.wait();
+    turn.abort.signal.throwIfAborted();
     if (!guard) return this.#failed(failure, { ...turn, tell: true }); // the line is gone, and nothing is shown that nobody has checked
     const agreed = turn.agreed ?? turn.sent.map(({ to, what }) => ({ host: to, request: what }));
     const open = agreed.filter(({ host, request }) => !turn.answered.has(request) && !turn.tried.has(request) && this.#options.bridgeOf(this.#siteAt(host)));
@@ -545,8 +620,11 @@ export class Agents extends Emitter {
    *
    * :param agent: who asks, as in the log
    * :param task: what the AI is to do. Our relay takes it only with the name of our page
+   * :param signal: what ends it, when that is not the end of the message
+   * :param through: (llm) => the client to ask with, for one that needs another than the runtime's
+   * :param job: null when the story of the visit tells what came of it
    */
-  async aside({ agent, task, words, within }) {
+  async aside({ agent, task, words, within, signal = this.#turn?.abort.signal, through, job = "aside" }) {
     const turn = this.#turn;
     if (isStopped(turn)) throw new DOMException("This message is over", "AbortError");
     if (this.mode === "none") return null;
@@ -554,7 +632,7 @@ export class Agents extends Emitter {
       const { top, trace } = await this.#opened(), { network, base, llm } = top;
       const model = this.keys.current?.model || network.config.llm_config.model_name, span = trace.start("aside", { agent });
       const messages = [{ role: "system", content: task }, { role: "user", content: words }];
-      const reply = await llm.chat({ model, messages, parentSpan: span, signal: turn?.abort.signal, aside: { agent, network: network.name, origin: base, job: "aside", within: AbortSignal.timeout(within) } });
+      const reply = await llm.chat({ model, messages, parentSpan: span, signal, through, aside: { agent, network: network.name, origin: base, job, within: AbortSignal.timeout(within) } });
       trace.end(span);
       return reply && plainText(reply.content).trim();
     } catch (error) {
@@ -633,7 +711,7 @@ export class Agents extends Emitter {
   // --- Every model call ---------------------------------------------------------------------
 
   async #call(llm, call, { isTop, stopped }) {
-    if (call.aside) return this.#ask(llm, call, { messages: call.messages, tools: [], quiet: true, turn: null, ...call.aside });
+    if (call.aside) return this.#ask(call.through?.(llm) ?? llm, call, { messages: call.messages, tools: [], quiet: true, turn: null, ...call.aside });
     const { agent = "", network = "", origin = "", isTopFrontMan = false } = llm.trace?.spans.get(call.parentSpan) || {};
     const ask = (messages, tools, more) => this.#ask(llm, call, { messages, tools, agent, network, origin, stopped, ...more });
     const news = newReport(call.messages), turn = this.#turn;
@@ -953,6 +1031,7 @@ export class Agents extends Emitter {
    * asks our relay for that.
    */
   async aboutTheAi(code = this.language?.code, { left = false } = {}) {
+    await this.#listening?.wait(); // its answer counts, too
     const own = this.keys.current, isOurs = !own && (this.mode === "free" || this.isUsedUp);
     const ai = own ? { model: own.model, by: own } : isOurs && { model: this.#engine?.top.network.config.llm_config?.model_name, by: null };
     const [{ sayWhichAi }, share] = await Promise.all([import("./which-ai.js"), isOurs && this.isUsedUp ? 0 : isOurs && left ? this.#left() : null]);

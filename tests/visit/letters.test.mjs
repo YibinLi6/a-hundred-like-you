@@ -68,7 +68,7 @@ async function wantedFor(words) {
   await learnEnglish(visit.finder);
   await learnLife(visit.finder, words);
   const atOnce = toolsWanted(visit);
-  visitActions(visit).find(({ name }) => name === "propose_goals").execute({ emergency: "no", joint: "not said", goals: [], unasked: [], also: [] });
+  visitActions(visit).find(({ name }) => name === "propose_goals").execute({ joint: "not said", goals: [], unasked: [], also: [] });
   return { tools: [...new Set([...atOnce, ...toolsWanted(visit)])], visit }; // some go out only once the goals are on the page
 }
 

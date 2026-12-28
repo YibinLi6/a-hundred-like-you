@@ -23,6 +23,7 @@ import { handed } from "./parts/handed.mjs";
 import { hospitalPart } from "./parts/hospital.mjs";
 import { how } from "./parts/how.mjs";
 import { languages } from "./parts/languages.mjs";
+import { listenerPart } from "./parts/listener.mjs";
 import { looks } from "./parts/looks.mjs";
 import { movement } from "./parts/movement.mjs";
 import { offers } from "./parts/offers.mjs";
@@ -62,6 +63,7 @@ const part = (name, tests) => describe(name, { concurrency: 3, skip }, () => tes
 
 part("the first screen", first);
 part("a sign that needs help now", urgentPart);
+part("what the listener hears", listenerPart);
 part("how it works", how);
 part("movement", movement);
 part("what it looks like", looks);

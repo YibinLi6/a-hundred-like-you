@@ -113,8 +113,7 @@ export default {
   plant: (name, from, to) => `${name} (${from} à ${to})`, // not read yet
   plants: { "bush-bean": "haricots", sunflower: "tournesols", basil: "basilic", zucchini: "courgettes", cucumber: "concombres", pumpkin: "potirons", "sweet-corn": "maïs doux", pea: "petits pois", carrot: "carottes", lettuce: "laitues", radish: "radis", spinach: "épinards", kale: "chou kale" }, // not read yet
 
-  helpNow: "Si quelqu'un est en danger en ce moment, appelez le 999 (hors du Royaume-Uni, votre numéro d'urgence), ou le 111 si vous n'êtes pas sûr. Si vous avez besoin de parler à quelqu'un, appelez les Samaritans au 116 123, gratuitement, jour et nuit.",
-  whomToCall: "Douleur dans la poitrine, mal à respirer ou mauvaise chute : appelez le 999. Autre chose qui ne peut pas attendre : appelez le 111.", // not read yet
+  whomToCall: "Douleur dans la poitrine, difficulté à respirer ou mauvaise chute : appelez le 999. Toute autre chose qui ne peut pas attendre : appelez le 111.", // written by an AI, checked by another one, no person has read it
   whatThisIs: "Cette page montre comment cela s'est passé pour des personnes en Angleterre qui ont reçu une nouvelle hanche ou un nouveau genou. Dites-moi ce que vous voulez pouvoir refaire, et voyez combien de personnes sur 100 comme vous y arrivaient.",
   whereFrom: "En Angleterre, le NHS a posé les mêmes questions avant une première prothèse de hanche ou de genou et environ six mois après. NHS England publie les réponses sans les noms, et cette page les compte : opérations d'avril 2022 à mars 2025.",
   whoseIsIt: "Ce n'est pas le NHS : c'est une page indépendante, et aucun hôpital ne la gère ni ne l'a vérifiée. Elle compte les réponses que des patients ont données au NHS et ne vend rien.",
@@ -179,7 +178,8 @@ export default {
   whichJoint: "S'agit-il du genou ou de la hanche ?",
   choice: "Se faire opérer ou non, c'est à vous et à votre chirurgien d'en décider.",
   ifRight: "Si c'est bien cela, continuez.",
-  nothingHeard: "Je n'y ai rien trouvé à compter : qu'aimeriez-vous pouvoir refaire ? Si quelqu'un a besoin d'aide tout de suite, appelez le 999, ou le 111 si vous n'êtes pas sûr.",
+  nothingHeard: "Je n'y ai rien trouvé à compter : qu'aimeriez-vous pouvoir refaire ?",
+  ifHelpIsNeeded: "Si quelqu'un a besoin d'aide tout de suite, appelez le 999, ou le 111 si vous n'êtes pas sûr.",
   thereAlready: "C'est déjà sur la page.",
   ofEveryone: "C'est pour tout le monde.",
   thenLikeYou: "Pour des personnes comme vous, répondez aux questions sur vous sur la page, en touchant les réponses.",

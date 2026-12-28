@@ -87,8 +87,9 @@ then reached our server. The page should stop it first, with `findsKey` from `sr
 `DAILY_NEURONS` in `wrangler.jsonc` is the most that our free AI may use in a day, for all visitors
 together. Neurons are Cloudflare's measure for what a model call costs. An account has 10,000 a day
 for free. On the Workers Paid plan it can use more, and 1,000 of those cost $0.011. We have that plan
-and 50,000 a day, enough for about 380 whole visits. The day begins at 00:00 UTC. A call like ours takes 11 neurons: eight of them had about 1,070 tokens in and 35 out
-(December 2026).
+and 50,000 a day, enough for about 320 whole visits. The day begins at 00:00 UTC. A call like ours takes 11 neurons: eight of them had about 1,070 tokens in and 35 out
+(December 2026). The listener, which reads each message that somebody types, takes 4: sixteen calls had about 440 tokens
+in and 2 out.
 
 | `DAILY_NEURONS` | A day costs, when it is used up | Calls like ours |
 | --- | --- | --- |
@@ -143,6 +144,8 @@ equal call that begins meanwhile is through in 2 or 3 (December 2026). Our page 
 the relay has nothing to pass on after `SECOND_TRY_MS` in `wrangler.jsonc`, it asks the same a second time
 (`src/twice.js`). The visitor gets whichever answers first, and the other call is ended. `0` switches it off.
 
+- For a request that wants at most 16 tokens it is `SECOND_TRY_FOR_ONE_WORD_MS`, 1.2 seconds: the page asks one agent for a
+  single word, whether somebody needs help now, and there every second counts.
 - There is never a third call, and no second one after a call that has failed or a visitor who has left.
   If one of the two fails, the relay waits for the other. Both together have the 45 seconds of one.
 - An answer whose first word has gone out is never begun again.
@@ -153,8 +156,8 @@ the relay has nothing to pass on after `SECOND_TRY_MS` in `wrangler.jsonc`, it a
 **What it brings and costs.** We asked for the goals in a message 60 times. Nine answers in ten were there after 3.1
 seconds, and none took 5. With the second call after 4 seconds, 4 of 70 did. It takes about 20 calls more for every
 hundred. Cloudflare's pages say how a call can be ended, with a `signal` for `env.AI.run`, but not what such a call
-costs. So it counts at our guess, like one that a visitor leaves, and the day's share is used up about a quarter
-sooner: after some 290 whole visits instead of 380. The most that a day can cost stays the same.
+costs. So it counts at our guess, like one that a visitor leaves, and the day's share is used up about a fifth
+sooner: after some 250 whole visits instead of 320. The most that a day can cost stays the same.
 
 The relay on your own computer (`dev.mjs`) never asks twice.
 
@@ -191,14 +194,14 @@ another. For the other two everything else is ready in `src/models.js`:
 | `@cf/openai/gpt-oss-20b` | 490 calls like ours, and answers arrive in one piece |
 
 These are the same calls as in the table of [the daily limit](#the-daily-limit), at Cloudflare's
-prices of December 2026. A whole visit in our own tests makes 12 of them. To use a model that is not
+prices of December 2026. A whole visit in our own tests makes 12 of them, and six short ones to the listener. To use a model that is not
 listed, add it to `MODELS` and, with its price, to `src/models.js`, check that it is free on the
 Workers Free plan, and try tool calls with it. `@cf/qwen/qwen3-30b-a3b-fp8` was retired on
 20 November 2026.
 
 ## Limits of the free plan
 
-- The allowance is small: about 70 whole visits a day.
+- The allowance is small: about 60 whole visits a day.
 - Somebody with a script can use up the day's allowance. On this plan it cannot cost money. The limit
   for each visitor is approximate.
 - The counter is free, too: 100,000 requests and 100,000 written rows a day. A model call needs two

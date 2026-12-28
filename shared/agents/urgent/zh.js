@@ -202,8 +202,8 @@ const say = {
   111: "请拨打111，白天夜里都可以。如果感觉很不舒服，请拨打999。", "111 or GP": "请向家庭医生（GP）要求紧急看诊，或拨打111。如果感觉很不舒服，请拨打999。",
   overdose: "请拨打999或去急诊（A&E）。不要自己开车。如果您感觉良好，只想咨询一下，请拨打111。",
   suddenPain: "而且是换过的髋关节，请拨打999或去急诊（A&E）。如果没有换过，请向家庭医生（GP）要求紧急看诊，或拨打111。",
-  end: "这个网页可以等。如果您不在英国，请拨打当地的急救电话。",
-  alone: "您提到了{sign}。请不要一个人扛着。如果现在可能会出事，请马上拨打999。您也可以拨打Samaritans的电话116 123，免费，白天夜里都有人接听；或拨打111，选择心理健康（mental health）选项。",
+  end: "这个网页可以稍后再看。如果您不在英国，请拨打当地的紧急求助电话。", // written by an AI, checked by another one, no person has read it
+  alone: "您提到了{sign}。请不要一个人扛着。如果现在可能会出事，请马上拨打999。您也可以拨打Samaritans的电话116 123，免费，白天夜里都有人接听；或拨打111，选择心理健康（mental health）选项。", // written by an AI, checked by another one, no person has read it
   legCantStand: "而且是换过的髋关节，请拨打999或去急诊（A&E）。如果是膝盖，请拨打111。", // not read yet
 };
 export default { words, names, say };
