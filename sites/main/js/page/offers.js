@@ -6,6 +6,7 @@ import { el, fill, onResize } from "../../ui/dom.js";
 import { CLERKS, giver, taker } from "../../ui/handover.js";
 import { COMMA, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
+import { hold } from "./flight.js";
 import { wordsOf } from "./letters.js";
 
 /** So long the first number stands on the stage before the guide offers anything, in milliseconds. */
@@ -90,7 +91,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
     fill(slips, all.map(({ site, ...offer }) => {
       const [name, whose, subject = whose] = to(site);
-      return el("li", {}, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), wordsOf(offer)), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), el("span", { class: "whole-words whose" }, whose), el("span", { class: "whole-words subject" }, subject)));
+      return el("li", { dataset: { kind: site.kind } }, el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), wordsOf(offer)), taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), el("p", {}, el("b", {}, name), el("i", {}, COMMA), el("span", { class: "whole-words whose" }, whose), el("span", { class: "whole-words subject" }, subject)));
     }));
     if (from < Infinity || element.offsetHeight) comesUp();
   }
@@ -102,6 +103,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     isGoing = true;
     const answered = ask(drawn);
     draw();
+    hold([...slips.children].map((one) => ({ kind: one.dataset.kind, slip: one.querySelector("blockquote") })), element.querySelector(".giver")); // it is seen until the answer comes
     await answered;
     isGoing = false;
     draw();

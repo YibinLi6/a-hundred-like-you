@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { tabTo } from "../helpers/ears.mjs";
 import { answerRequest, askHere, letter } from "../helpers/offers.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { caption, openPage, ready, scene, textOf, titleOf, write, untilNextClick } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
@@ -182,6 +182,7 @@ export function walk(world) {
       assert.equal(await textOf(page, "#about .nth"), "1 of 3", `where ${old} was`);
       assert.ok(questions.get("hip-night").nowQuestion.startsWith(await titleOf(page)), await titleOf(page));
     }
+    await untilNextClick(page); // the same place was clicked a moment ago
     await page.getByRole("button", { name: "Every night" }).click();
     await nth("2 of 3");
   });

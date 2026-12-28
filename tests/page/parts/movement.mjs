@@ -162,6 +162,30 @@ export function movement(world) {
     }
   });
 
+  test("people play the wish that somebody writes, and stop when the words go. None of it leaves the page or moves it", async (t) => {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await openPage(t, world.sites, { width, height, hasTouch: width < 500, still: false, kept: visitWith([], { off: true }), before: watchPaints }), box = page.locator("#say");
+      await page.waitForTimeout(6000);
+      await box.fill("I"); // what reads the words comes with the first letter
+      await page.waitForTimeout(4000);
+      await movements(page);
+      const asked = [], at = await page.evaluate(() => scrollY);
+      page.on("request", (request) => asked.push(request.url()));
+      const look = () => page.locator("#stage canvas").evaluate((canvas) => canvas.toDataURL());
+      const before = await look();
+      await box.fill("I want to climb my stairs again");
+      await page.waitForTimeout(4500);
+      const seen = await movements(page), playing = await look();
+      assert.ok(seen.length > 0 && seen.at(-1).to - seen[0].from <= 5000, `${width}: ${JSON.stringify(seen)}`);
+      assert.notEqual(playing, before, `nobody plays at ${width}`);
+      await box.fill("");
+      await page.waitForTimeout(4500);
+      assert.equal(await look(), before, `they go on at ${width}`);
+      assert.deepEqual([asked, await page.evaluate(() => scrollY)], [[], at]);
+      await page.close();
+    }
+  });
+
   test("with less movement asked for, people are simply there", async (t) => {
     const page = await openPage(t, world.sites, { before: watchPaints });
     await page.waitForTimeout(3000);

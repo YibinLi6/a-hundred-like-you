@@ -67,6 +67,9 @@ One page, and the same hundred people on it all the time.
 *My knee* or *My hip* and then pictures. Below, the page says where the numbers come from, why it takes
 256 desks, and that it isn't the NHS.
 
+While somebody writes, a few people near the box act out what they read there: they kneel and plant tulips, or
+lift a foot for the stairs. The page finds these wishes itself, as it does without an AI, and nothing is sent for it.
+
 While the AI reads, the two halves of the crowd walk towards each other and meet.
 
 ### "I heard two things"

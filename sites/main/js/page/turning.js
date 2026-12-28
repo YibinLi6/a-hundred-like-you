@@ -50,7 +50,7 @@ export function come(section, { changes }) {
   const title = section.querySelector("h1");
   if (calm() || !title) return;
   const from = changes ? ON_NEW : ON_SAME, rest = [];
-  for (let at = title; at !== section; at = at.parentElement) rest.push(...[...at.parentElement.children].filter((one) => one !== at));
+  for (let at = title; at !== section; at = at.parentElement) rest.push(...[...at.parentElement.children].filter((one) => one !== at && !one.matches("[data-moves]"))); // whoever moves into place is there from the start
   show(title, from);
   for (const one of rest) if (one.getBoundingClientRect().top < innerHeight) show(one, from + BEAT);
 }

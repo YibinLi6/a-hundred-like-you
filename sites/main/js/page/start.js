@@ -284,7 +284,13 @@ export async function start({ stage, arrive, base, hospital = null }) {
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
-  const begin = () => learn().then(() => page.voice.agents.getReady()), box = document.getElementById("say");
+  const box = document.getElementById("say");
+  const begin = () => {
+    const learned = learn();
+    learned.then(() => page.voice.agents.getReady());
+    // Only for eyes, so the page is whole without it.
+    Promise.all([import("./play-along.js"), learned]).then(([{ playAlong }]) => playAlong(box, page), () => {});
+  };
   // What was heard in these words is on the page, so they were said. The guide had only not finished its sentence when the page was loaded again.
   if (saved && !isUnread && box.value.trim() === visit.words.at(-1)) box.value = "";
   if (box.value) begin(); // they began before the page was whole

@@ -9,6 +9,7 @@ import { t } from "../../ui/translate.js";
 import { nameOf, pageOf, WHOSE } from "./asking.js";
 import { bubble } from "./asks-back.js";
 import { clothes, deskOf } from "./desk.js";
+import { AFTER, canFly, fly } from "./flight.js";
 import { figureLeaf, leafOf, theirWords } from "./leaves.js";
 import { loneFigure } from "./lone.js";
 import { onward } from "./onward.js";
@@ -93,9 +94,16 @@ export function found(page) {
     given.classList.toggle("on-yellow", world === "arrive");
     given.dataset.papers = refs.length;
     fill(title, sayWho(senders.length));
-    visitor.classList.toggle("coming", senders.some(isNew));
+    const isNewTo = senders.filter(isNew).map(({ kind }) => kind), flies = canFly(isNewTo);
+    visitor.classList.toggle("coming", isNewTo.length > 0);
+    visitor.toggleAttribute("data-moves", flies); // see turning.js
+    given.style.setProperty("--after", `${flies ? AFTER : 0}ms`);
     fill(visitor, reaching({ colours }));
     fill(over, senders.map((sender) => deskOf({ ...sender, whose: WHOSE[sender.kind] }, { colours, title: "h2", isNew: isNew(sender), says: sender.says }, sender.leaves(senders.length > 1))));
+    if (flies) {
+      const clerks = Object.fromEntries([...over.children].filter((one) => one.matches(".coming")).map((one) => [one.dataset.kind, one.querySelector(".clerk img")]));
+      requestAnimationFrame(() => fly({ sender: visitor.firstChild, clerks })); // by then the window shows the top of the scene
+    }
     for (const { refs: theirs } of senders) theirs.forEach((ref) => handed.add(ref));
     rest();
   }

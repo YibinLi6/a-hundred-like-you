@@ -13,6 +13,7 @@
 //   await crowd.gather();                           those in front stay, others like them come in
 //   crowd.attend(x, y);                             those near a point turn their heads to it, and away again
 //   crowd.greet(x, y);                              they look up, and one of them waves
+//   crowd.play(["kneel"], x, y);                    in the first scene a few near a point do what they hear of
 //   crowd.stir();                                   somebody makes a small gesture, and one beside them looks
 //   crowd.point(4); crowd.at(x, y);                 mark one person; find the one at a point, and their group
 //   crowd.toSVG({ width, height, mono });           the same picture for print
@@ -29,7 +30,7 @@
 import { FRAME, HEAD, HIP, K, KNEE, L, R, joints } from "./body.js";
 import { hundred, random, shuffle } from "./people.js";
 import { Actor, ease, strolls, turns } from "./motion.js";
-import { COUNT, arrange, costume } from "./stage.js";
+import { COUNT, arrange, costume, playing } from "./stage.js";
 import { between, bolder, paintCrowd, print } from "./paint.js";
 import { SCENES } from "./scenes.js";
 import { picture } from "./draw.js";
@@ -49,6 +50,7 @@ const ALIVE = 4700; // so long after a call the last small gesture has ended, in
 const MOMENTS = [0, 380, 640]; // when each of three small moments begins after the first one
 const SMALL = 2250; // so long one of them takes at most
 const REACH = 135; // so far from their heads people notice something, in units of their size
+const PLAYERS = 4; // no more than so many people do what somebody writes about
 const NEAR = 24; // so many pixels above their place heads are still clear of the words there
 
 export class Crowd {
@@ -59,7 +61,7 @@ export class Crowd {
   #frame = 0; #due = false; #timer = 0; #paused = false; #hidden = false; #change = null; #marked = null; #lively; #chance;
   #seen = 0; #look; // how far down the screen the element was seen last, and what notes that
   #slow; #pauses = []; #last = 0; #onFoot = 0; #later = 0; // whether this device keeps up, the pauses between its last busy frames, when the last frame was, how many people were drawn anew in it, and the work that waits until nobody moves
-  #walk = false; #way = {}; #slide = null; #rows = {}; // whether people close a gap from the next frame on, how they were sent last, the slide of the picture, and how many stand in a row in each mode of this scene
+  #walk = false; #way = {}; #slide = null; #rows = {}; #plays = new Map(); // whether people close a gap from the next frame on, how they were sent last, the slide of the picture, and how many stand in a row in each mode of this scene, and who plays what: { scene, nth, x }
 
   constructor(element, { seed = 7, reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches, moreContrast = matchMedia("(prefers-contrast: more), (forced-colors: active)").matches, lively = true, slow = null, onReady } = {}) {
     this.#element = element; this.#seed = seed; this.#still = reducedMotion; this.#bold = moreContrast; this.#lively = lively; this.#chance = random(seed + 5); this.#slow = slow; this.#ready = onReady;
@@ -96,6 +98,7 @@ export class Crowd {
   area({ top = 0, left = 0, right = 0, bottom = 0, from = 0, to = 0 } = {}, { walk = false, now = false } = {}) {
     const next = { top, left, right, bottom, from, to }, changes = Object.keys(next).some((edge) => next[edge] !== this.#free[edge]);
     this.#free = next;
+    if (walk) this.#plays.clear();
     if (walk && !this.#still) {
       if (this.#keep() || changes) { this.#walk = true; this.#run(true); }
     } else if (changes || (!now && Math.abs(this.#moved) >= 0.5)) this.#refit({ now });
@@ -107,6 +110,7 @@ export class Crowd {
     if (!SCENES[name]) throw new Error(`There is no scene "${name}". There are: ${Object.keys(SCENES).join(", ")}.`);
     if (name !== this.#name) this.#change = { from: this.#colours(performance.now()), start: null }; // it begins with the next frame, as that of the page does
     if (name !== this.#name || question !== this.#question) this.#rows = {};
+    this.#plays.clear();
     this.#name = name; this.#joint = joint; this.#question = question; this.#marked = null;
     this.#state = name === "arrive" ? { mode: "arrive", share: 1, front: 0 } : { mode: "ask", share: 0, front: 0 };
     if (name === "arrive") this.#cast(this.#everyone);
@@ -195,6 +199,42 @@ export class Crowd {
     const near = this.#around(x, y, 1.6 * REACH * this.#actors[0].k).slice(0, 6), now = performance.now();
     this.attend(x, y - 30, { most: 6, reach: 1.6 * REACH * this.#actors[0].k });
     near.find(({ actor }) => isFree(actor) && !actor.gesture)?.actor.fidget(now + 260, { name: "hello" });
+  }
+
+  /**
+   * While people stand about, a few of them near a point do what `scenes` are about, each on the spot, and those next
+   * to them look. Whoever does something of it already goes on. With an empty list all of them stand about again.
+   */
+  play(scenes, x, y) {
+    if (this.#name !== "arrive" || (scenes.length && !this.#answers)) return;
+    const wanted = [...new Set(scenes)].slice(0, PLAYERS), each = Math.max(1, Math.floor(PLAYERS / Math.max(1, wanted.length)));
+    const now = performance.now(), { goals, box } = this.#goals(new Map()), of = (scene) => [...this.#plays].filter(([, play]) => play.scene === scene);
+    const names = this.#actors.map((actor) => this.#plays.get(actor)?.scene);
+    for (const [actor, play] of this.#plays) if (!wanted.includes(play.scene) || of(play.scene).length > each) this.#plays.delete(actor);
+    // In front, where all of them is to be seen, and not side by side.
+    const near = this.#actors.map((actor, i) => ({ actor, goal: goals[i], far: Math.hypot(goals[i].x - x, goals[i].y - y) + goals[i].row * 60 * goals[i].k }))
+      .filter(({ actor, goal }) => goal.row < 2 && !actor.busy && !goal.hold).sort((a, b) => a.far - b.far);
+    const isClear = (goal) => [...this.#plays.keys()].every((other) => Math.hypot(other.goal.x - goal.x, other.goal.y - goal.y) > 58 * goal.k);
+    for (const scene of wanted) {
+      for (const { actor, goal } of near) {
+        const nth = of(scene).length;
+        if (nth >= each) break;
+        if (!this.#plays.has(actor) && isClear(goal) && playing(goal, scene, nth, x, box)) this.#plays.set(actor, { scene, nth, x });
+      }
+    }
+    if (this.#actors.every((actor, i) => this.#plays.get(actor)?.scene === names[i])) return;
+    this.#goals().goals.forEach((goal, i) => {
+      const actor = this.#actors[i];
+      if (this.#plays.get(actor)?.scene === names[i]) return;
+      const nth = [...this.#plays.keys()].indexOf(actor), start = now + 60 + Math.max(0, nth) * 170 + actor.who.temper * 90;
+      actor.send(goal, start, { within: [0, 1100] });
+      if (nth >= 0) actor.fidget(start + 1250);
+    });
+    for (const [actor] of this.#plays) {
+      const { x: left, y: foot, k } = actor.goal;
+      for (const { actor: other } of this.#around(left, foot - 60 * k).slice(1, 3)) if (!this.#plays.has(other)) other.heed(other.towards(left, foot - 45 * k), now + 350 + other.who.temper * 200, now + 2100 + other.who.temper * 500);
+    }
+    this.#run();
   }
 
   /** One small moment: somebody does what they do here, and somebody beside them looks. */
@@ -329,11 +369,12 @@ export class Crowd {
   }
 
   /** What everybody should be doing in the present state, and where. In one scene they keep to their rows. */
-  #goals() {
+  #goals(plays = this.#plays) {
     const { w, h } = this.#size, f = this.#free;
-    const box = { x: f.left, y: f.top, w: Math.max(80, w - f.left - f.right), h: Math.max(80, h - f.top - f.bottom), gap: f.to > f.from ? { from: f.from, to: f.to } : null };
+    const box = { x: f.left, y: f.top, w: Math.max(80, w - f.left - f.right), h: Math.max(80, h - f.top - f.bottom), gap: f.to > f.from ? { from: f.from, to: f.to } : null, floor: h };
     const goals = arrange({ name: this.#name, joint: this.#joint, question: this.#question, ...this.#state, cols: this.#rows[this.#state.mode] }, this.#actors.map((a) => a.who), this.#order, box, this.#seed);
     this.#rows[this.#state.mode] = goals.cols;
+    if (plays.size) this.#actors.forEach((actor, i) => { const play = plays.get(actor); if (play) Object.assign(goals[i], playing(goals[i], play.scene, play.nth, play.x, box)); });
     return { goals, box };
   }
 
