@@ -33,6 +33,7 @@ import { Actor, ease, strolls, turns } from "./motion.js";
 import { COUNT, arrange, costume, playing } from "./stage.js";
 import { between, bolder, paintCrowd, print } from "./paint.js";
 import { SCENES } from "./scenes.js";
+import { sight } from "./sight.js";
 import { picture } from "./draw.js";
 
 export { beats } from "./motion.js";
@@ -203,34 +204,45 @@ export class Crowd {
 
   /**
    * While people stand about, a few of them near a point do what `scenes` are about, each on the spot, and those next
-   * to them look. Whoever does something of it already goes on. With an empty list all of them stand about again.
+   * to them look. Whoever would disappear behind them steps aside. Whoever does something of it already goes on. With an
+   * empty list all of them stand about again.
    */
   play(scenes, x, y) {
     if (this.#name !== "arrive" || (scenes.length && !this.#answers)) return;
     const wanted = [...new Set(scenes)].slice(0, PLAYERS), each = Math.max(1, Math.floor(PLAYERS / Math.max(1, wanted.length)));
-    const now = performance.now(), { goals, box } = this.#goals(new Map()), of = (scene) => [...this.#plays].filter(([, play]) => play.scene === scene);
-    const names = this.#actors.map((actor) => this.#plays.get(actor)?.scene);
-    for (const [actor, play] of this.#plays) if (!wanted.includes(play.scene) || of(play.scene).length > each) this.#plays.delete(actor);
+    const now = performance.now(), { goals, box } = this.#goals(new Map()), players = () => [...this.#plays].filter(([, play]) => play.scene), of = (scene) => players().filter(([, play]) => play.scene === scene);
+    const does = (actor) => { const { scene, aside } = this.#plays.get(actor) ?? {}; return scene ?? aside?.join(); }, names = this.#actors.map(does), before = players();
+    const { step } = sight(goals, this.#actors.map(({ who }) => who), box);
+    /** Lets somebody play, if nobody is hidden then. */
+    const plays = (i, play) => {
+      const goal = !this.#plays.has(this.#actors[i]) && playing(goals[i], play.scene, play.nth, play.x, box), aside = goal && step(i, goal);
+      if (!aside) return;
+      this.#plays.set(this.#actors[i], play);
+      for (const [j, { x, y }] of aside) this.#plays.set(this.#actors[j], { aside: [x - goals[j].x, y - goals[j].y].map((way) => way / goals[j].k), beside: this.#actors[i] });
+    };
+    this.#plays.clear();
+    for (const [actor, play] of before) if (wanted.includes(play.scene) && of(play.scene).length < each) plays(this.#actors.indexOf(actor), play);
     // In front, where all of them is to be seen, and not side by side.
-    const near = this.#actors.map((actor, i) => ({ actor, goal: goals[i], far: Math.hypot(goals[i].x - x, goals[i].y - y) + goals[i].row * 60 * goals[i].k }))
+    const near = this.#actors.map((actor, i) => ({ actor, i, goal: goals[i], far: Math.hypot(goals[i].x - x, goals[i].y - y) + goals[i].row * 60 * goals[i].k }))
       .filter(({ actor, goal }) => goal.row < 2 && !actor.busy && !goal.hold).sort((a, b) => a.far - b.far);
-    const isClear = (goal) => [...this.#plays.keys()].every((other) => Math.hypot(other.goal.x - goal.x, other.goal.y - goal.y) > 58 * goal.k);
+    const isClear = (goal) => players().every(([other]) => Math.hypot(other.goal.x - goal.x, other.goal.y - goal.y) > 58 * goal.k);
     for (const scene of wanted) {
-      for (const { actor, goal } of near) {
+      for (const { i, goal } of near) {
         const nth = of(scene).length;
         if (nth >= each) break;
-        if (!this.#plays.has(actor) && isClear(goal) && playing(goal, scene, nth, x, box)) this.#plays.set(actor, { scene, nth, x });
+        if (isClear(goal)) plays(i, { scene, nth, x });
       }
     }
-    if (this.#actors.every((actor, i) => this.#plays.get(actor)?.scene === names[i])) return;
+    if (this.#actors.every((actor, i) => does(actor) === names[i])) return;
+    const line = players().map(([actor]) => actor);
     this.#goals().goals.forEach((goal, i) => {
       const actor = this.#actors[i];
-      if (this.#plays.get(actor)?.scene === names[i]) return;
-      const nth = [...this.#plays.keys()].indexOf(actor), start = now + 60 + Math.max(0, nth) * 170 + actor.who.temper * 90;
+      if (does(actor) === names[i]) return;
+      const nth = line.indexOf(this.#plays.get(actor)?.beside ?? actor), start = now + 60 + Math.max(0, nth) * 170 + actor.who.temper * 90;
       actor.send(goal, start, { within: [0, 1100] });
-      if (nth >= 0) actor.fidget(start + 1250);
+      if (line.includes(actor)) actor.fidget(start + 1250);
     });
-    for (const [actor] of this.#plays) {
+    for (const actor of line) {
       const { x: left, y: foot, k } = actor.goal;
       for (const { actor: other } of this.#around(left, foot - 60 * k).slice(1, 3)) if (!this.#plays.has(other)) other.heed(other.towards(left, foot - 45 * k), now + 350 + other.who.temper * 200, now + 2100 + other.who.temper * 500);
     }
@@ -374,7 +386,11 @@ export class Crowd {
     const box = { x: f.left, y: f.top, w: Math.max(80, w - f.left - f.right), h: Math.max(80, h - f.top - f.bottom), gap: f.to > f.from ? { from: f.from, to: f.to } : null, floor: h };
     const goals = arrange({ name: this.#name, joint: this.#joint, question: this.#question, ...this.#state, cols: this.#rows[this.#state.mode] }, this.#actors.map((a) => a.who), this.#order, box, this.#seed);
     this.#rows[this.#state.mode] = goals.cols;
-    if (plays.size) this.#actors.forEach((actor, i) => { const play = plays.get(actor); if (play) Object.assign(goals[i], playing(goals[i], play.scene, play.nth, play.x, box)); });
+    if (plays.size) this.#actors.forEach((actor, i) => {
+      const { scene, nth, x, aside } = plays.get(actor) ?? {}, goal = goals[i];
+      if (scene) Object.assign(goal, playing(goal, scene, nth, x, box));
+      else if (aside) Object.assign(goal, { x: goal.x + aside[0] * goal.k, y: goal.y + aside[1] * goal.k });
+    });
     return { goals, box };
   }
 
