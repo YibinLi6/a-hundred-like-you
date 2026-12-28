@@ -11,17 +11,20 @@ import { caption, openPage, ready, scene, textOf, titleOf, write } from "../help
 import { answered } from "./walk.mjs";
 
 const PHONE = { isMobile: true, hasTouch: true, width: 390, height: 844 };
-const finger = (page, x, y) => page.touchscreen.tap(x, y), mouse = (page, x, y) => page.mouse.click(x, y);
-/** Two taps in the same place, `gap` milliseconds apart and more. A slow finger needs 700, and by then something else can stand there. */
-export async function tapTwice(page, target, gap = 700, hand = finger) {
-  await page.waitForTimeout(1100); // to read what is there now
+/** Where somebody presses who has read what is there now, and the hand they do it with. */
+async function reachFor(page, target, { isFinger }) {
+  await page.waitForTimeout(1100);
   await target.evaluate((one) => one.scrollIntoViewIfNeeded()); // at once: a page that draws itself anew can put another button in its place
   const { x, y, width, height } = await target.boundingBox();
-  const tap = () => hand(page, x + Math.min(width / 2, 60), y + height / 2);
-  const first = tap(); // the page may take its time with it. The finger doesn't wait for that
-  await page.waitForTimeout(gap);
-  await Promise.all([first, tap()]);
+  return { place: { x: x + Math.min(width / 2, 60), y: y + height / 2 }, hand: await handOn(page, { isFinger }) };
 }
+/** Two taps in the same place, `gap` milliseconds apart. A slow finger needs 700, and by then something else can stand there. */
+export async function tapTwice(page, target, gap = 700, { isFinger = true } = {}) {
+  const { place, hand } = await reachFor(page, target, { isFinger });
+  await hand.press(place, 0);
+  await hand.press(place, gap);
+}
+const clickTwice = (page, target, gap) => tapTwice(page, target, gap, { isFinger: false });
 /** Twice in the same place, whatever stands there by the second time. */
 const HANDS = {
   "a mouse": { options: {}, twice: (page, target) => target.dblclick({ delay: 60 }) },
@@ -30,15 +33,14 @@ const HANDS = {
 /** Twice in the same place, so slowly that a browser takes it for two. How slowly that is with a mouse, each computer has its own setting for. */
 const SLOWLY = {
   "a slow second tap": { options: PHONE, twice: (page, target) => tapTwice(page, target) },
-  "a second click after 400 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 400, mouse) },
+  "a second click after 400 ms": { options: {}, twice: (page, target) => clickTwice(page, target, 400) },
 };
 /** The same where the second one would send something, stop it, clear it or take it back. Nobody can have read that so soon, whatever they did in between. */
 const CAREFULLY = {
   ...SLOWLY,
-  "a second click after 850 ms": { options: {}, twice: (page, target) => tapTwice(page, target, 850, mouse) },
+  "a second click after 850 ms": { options: {}, twice: (page, target) => clickTwice(page, target, 850) },
   "a slow second tap behind a push of the page": { options: PHONE, twice: async (page, target) => {
-    await page.waitForTimeout(1100);
-    const { x, y, width, height } = await target.boundingBox(), place = { x: x + Math.min(width / 2, 60), y: y + height / 2 }, hand = await handOn(page, { isFinger: true });
+    const { place, hand } = await reachFor(page, target, { isFinger: true });
     await hand.press(place, 0);
     await hand.push({ x: 195, y: 300 }, 60, 200);
     await hand.press(place, 750);
