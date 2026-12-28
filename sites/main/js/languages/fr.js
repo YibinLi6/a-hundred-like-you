@@ -122,7 +122,7 @@ export default {
   aboutDesks: "Chaque guichet est un petit site à nous qui parle pour les personnes opérées dans un hôpital. Quand vous regardez un objectif, ils comptent tous ensemble.",
   whoRuns: (all) => `Aucun hôpital ne tient encore le sien. Nous avons fait ${all ? `les ${all} guichets` : "tous ces guichets"} à partir d'une liste publique, donc nous savons ce que contient chaque tableau. Quand les hôpitaux tiendront le leur, personne ne pourra lire un seul de ces tableaux, et nous non plus.`,
   slow: "L'IA est lente en ce moment, alors j'ai cherché les mots que je connais.",
-  noAi: "Il n'y a pas d'IA ici, alors j'ai cherché les mots que je connais.",
+  noAi: "Sans IA, j'ai cherché les mots que je connais.",
   needsAi: "Sans IA, je ne peux pas répondre à cela.",
   askLater: "Reposez-moi la question plus tard, s'il vous plaît.",
   setOneUp: "Vous pouvez en configurer une ou continuer en touchant les boutons.",

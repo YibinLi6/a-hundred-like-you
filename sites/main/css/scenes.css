@@ -3,7 +3,7 @@
 .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 3rem; align-items: center; padding: .5rem var(--side) 1.25rem; }
 /* What stands beside the title may take half of the line and no more, and less if the title would need two lines. */
 @media (min-width: 40.01rem) { .head { grid-template-columns: minmax(min-content, 1fr) fit-content(50%); } }
-@media (min-width: 62.01rem) { .head:has(.t-lead) { grid-template-columns: fit-content(66%) minmax(0, 1fr); } .head .t-lead { justify-self: end; text-wrap: balance; } }
+@media (min-width: 62.01rem) { .head:has(.t-lead:not(:empty)) { grid-template-columns: fit-content(66%) minmax(0, 1fr); } .head .t-lead { justify-self: end; text-wrap: balance; } }
 .head .t-lead:empty { display: none; }
 
 /* --- Pictures ------------------------------------------------------------------------------------ */

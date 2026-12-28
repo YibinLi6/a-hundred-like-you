@@ -54,7 +54,7 @@ const SAYS = {
   zh: {
     open: "也做一张贴在冰箱上", title: "冰箱上也贴一张。", ask: "问三个网站", again: "再问一次", print: "打印",
     filled: "由三个网站和256家医院的网页填写。Sow Clock是另一个团队的。",
-    out: "发给它们的只有这些：“换膝关节之前和之后，每个月应该做什么？这个人的情况：一个人住和要走楼梯。这个人想要：跪下和夜里睡好觉。” 发出去的是英文：“What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” 只向Sow Clock要它的植物清单。它是另一个团队的网站。",
+    out: "发给它们的只有这些：“换膝关节之前和之后，每个月应该做什么？这个人的情况：一个人住和要走楼梯。这个人希望：跪下和夜里睡好觉。” 发出去的是英文：“What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” 只向Sow Clock要它的植物清单。它是另一个团队的网站。",
     rows: [["二月 手术前"], ["三月 前2周"], ["四月 第2到6周"], ["五月 第6到12周"], ["六月 3个月后", "医生同意了吗？在软的东西上试着跪一跪。", "最后一次霜冻之后，播种豆角、向日葵和罗勒。"], ["九月 6个月后", /^每100个像我这样的人中，有\d+人/]],
   },
 };

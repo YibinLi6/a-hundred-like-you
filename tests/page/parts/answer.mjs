@@ -214,7 +214,7 @@ export function answer(world) {
       caption.hidden = line.hidden = !words;
       line.textContent = words;
     }, words);
-    const line = "That is on the page already.", three = `There's no AI here, so I went by the words I know. ${line}`;
+    const line = "That is on the page already.", three = `No AI here, so I went by words I know. ${line}`;
     for (const [view, ...parts] of [["#answer", ".next .btn", ".switch"], ["#pain", ".next .btn"]]) {
       if (view === "#pain") {
         await pain(page).click();

@@ -122,7 +122,7 @@ export default {
   aboutDesks: "Her danışma, bir hastanede ameliyat olan kişiler adına konuşan küçük bir sitemizdir. Bir hedefe baktığınızda hepsi birlikte sayar.",
   whoRuns: (all) => `Henüz hiçbir hastane kendi danışmasını yürütmüyor. ${all ? `${all} danışmanın hepsini` : "Hepsini"} herkese açık bir listeden biz yaptık, bu yüzden her tabloda ne olduğunu biliyoruz. Hastaneler kendi danışmalarını yürüttüğünde bu tabloların tek birini bile kimse okuyamaz, biz de okuyamayız.`,
   slow: "Yapay zekâ şu anda yavaş, bu yüzden bildiğim sözcüklere göre baktım.",
-  noAi: "Burada yapay zekâ yok, bu yüzden bildiğim sözcüklere göre baktım.",
+  noAi: "Yapay zekâ yok, bildiğim sözcüklere baktım.",
   needsAi: "Yapay zekâ olmadan bunu yanıtlayamam.",
   askLater: "Lütfen bana daha sonra yeniden sorun.",
   setOneUp: "Bir yapay zekâ ayarlayabilir ya da dokunarak devam edebilirsiniz.",

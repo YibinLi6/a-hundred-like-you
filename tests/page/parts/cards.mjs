@@ -44,7 +44,7 @@ export function cards(world) {
 
     for (const [id, { says, limits }] of [[research[1], RESEARCH.get(research[1])], [advice[0], ADVICE.get(advice[0])]]) {
       const title = `#card-${id} h3`;
-      await page.locator(title).scrollIntoViewIfNeeded();
+      await page.locator(title).evaluate((one) => one.scrollIntoView({ block: "center", behavior: "instant" })); // clear of the guide's bar
       const [before] = await boxes(page, title);
       await page.waitForTimeout(600); // sooner, a second click in the same place would count as one with the first (once.js)
       await page.mouse.click(before.right - 4, before.top + 4);

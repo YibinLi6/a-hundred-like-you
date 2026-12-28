@@ -313,7 +313,7 @@ const countFrames = (page) => page.evaluate(() => {
 });
 
 test("small gestures end within five seconds of the call, and a crowd at rest draws nothing at all", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t);
+  const page = await open(t, { options: ", slow: false" }); // on a slow device, such as a busy test computer, people make none
   await countFrames(page);
   const { settled, small, rest } = await page.evaluate(async () => {
     await crowd.scene("kneel");
@@ -328,7 +328,7 @@ test("small gestures end within five seconds of the call, and a crowd at rest dr
 });
 
 test("heads near a point turn to it and away again, a wave answers a finger, and in between nobody draws a frame", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t);
+  const page = await open(t, { options: ", slow: false" }); // on a slow device, such as a busy test computer, people make none
   await countFrames(page);
   const seen = await page.evaluate(async () => {
     const canvas = stage.querySelector("canvas"), look = () => canvas.toDataURL();
@@ -353,7 +353,7 @@ test("heads near a point turn to it and away again, a wave answers a finger, and
 });
 
 test("a few people near a point play a wish, go on with it when another one comes, and stand as before when it goes", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t);
+  const page = await open(t, { options: ", slow: false" }); // on a slow device, such as a busy test computer, people make none
   await countFrames(page);
   const seen = await page.evaluate(async () => {
     const canvas = stage.querySelector("canvas"), look = () => canvas.toDataURL(), out = {};

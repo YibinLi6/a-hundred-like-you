@@ -121,7 +121,7 @@ export default {
   aboutDesks: "Jede Auskunft ist eine kleine Website von uns, die für die Menschen spricht, die in einem Krankenhaus operiert wurden. Wenn Sie sich ein Ziel ansehen, zählen alle zusammen.",
   whoRuns: (all) => `Noch betreibt kein Krankenhaus selbst eine. Wir haben alle${all ? ` ${all}` : ""} aus einer öffentlichen Liste gemacht und wissen deshalb, was in jeder Tabelle steht. Wenn Krankenhäuser ihre eigene betreiben, kann niemand eine einzelne dieser Tabellen lesen, auch wir nicht.`,
   slow: "Die KI ist gerade langsam, deshalb bin ich nach den Wörtern gegangen, die ich kenne.",
-  noAi: "Hier gibt es keine KI, deshalb habe ich nach den Wörtern gesucht, die ich kenne.",
+  noAi: "Ohne KI habe ich nach Wörtern gesucht, die ich kenne.",
   needsAi: "Ohne KI kann ich das nicht beantworten.",
   askLater: "Bitte fragen Sie mich später noch einmal.",
   setOneUp: "Sie können eine einrichten oder durch Antippen weitermachen.",

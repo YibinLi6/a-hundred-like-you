@@ -200,12 +200,13 @@ export function walk(world) {
     await page.getByRole("button", { name: "Yes, show me how it went" }).click();
     await answered(page);
     await letter(page, "#help").waitFor(); // about the hip nobody has been asked yet
-    assert.equal(await textOf(page, "#answer .down button"), "What might help?");
+    const way = page.locator("#answer .down button", { hasText: "What might help?" });
+    assert.equal(await way.innerText(), "What might help?");
     await askHere(page, "#help");
     const cards = page.locator("#help article");
     await cards.first().waitFor();
     const count = await cards.count();
-    assert.equal(await textOf(page, "#answer .down button"), `What might help? ${count} ${count === 1 ? "card" : "cards"}`);
+    assert.equal(await way.innerText(), `What might help? ${count} ${count === 1 ? "card" : "cards"}`);
   });
 
   test("where the other joint leaves no goal, the pictures for that joint are there", async (t) => {

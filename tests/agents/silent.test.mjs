@@ -4,9 +4,10 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { neighbour } from "./helpers/neighbour.mjs";
-import { close, model, openPage, putOnline } from "./helpers/web.mjs";
+import { askAgents, close, model, openPage, putOnline } from "./helpers/web.mjs";
 
 after(close);
+askAgents();
 
 const GARDEN = "https://wbavon.github.io/sow-clock/sow_clock";
 const WISH = "My new knee is planned for March. What could I still sow in my garden this year, once I may kneel again?";

@@ -39,7 +39,7 @@ const sentences = {
   "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
   "What do you want to do again?": "¿Qué quiere volver a hacer?",
   "Write in any language. An AI reads what you type.": "En cualquier idioma. Una IA lo lee.",
-  "There is no AI here, so the page goes by the words it knows. What you type stays here.": "Aquí no hay IA, así que la página se guía por las palabras que conoce. Lo que usted escribe se queda aquí.", // not read yet
+  "No AI here: the page goes by words it knows. What you type stays here.": "Sin IA, la página busca palabras que conoce. Lo que usted escribe se queda aquí.", // not read yet
   "Write it here, or tap My knee or My hip.": "Escríbalo aquí, o toque Mi rodilla o Mi cadera.", // not read yet
   "Your text is too long for this box, so its end is missing. Please begin with what you want to do again.": "Su texto es demasiado largo y le falta el final. Empiece, por favor, por lo que quiere volver a hacer.", // not read yet
   "Find people like me": "Buscar personas como yo",
@@ -1192,7 +1192,7 @@ const sentences = {
   "Send": "Enviar",
   "Please stop": "Pare, por favor",
   "Try again": "Volver a intentarlo",
-  "Everything said so far": "Todo lo dicho hasta ahora",
+  "Everything said so far": "Lo dicho hasta ahora",
   "Nothing has been said yet.": "Todavía no se ha dicho nada.",
   "more": "más",
   "Hide": "Ocultar",

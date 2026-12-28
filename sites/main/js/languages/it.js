@@ -121,7 +121,7 @@ export default {
   aboutDesks: "Ogni sportello è un nostro piccolo sito che parla per le persone operate in un ospedale. Quando guarda un obiettivo, contano tutti insieme.",
   whoRuns: (all) => `Nessun ospedale gestisce ancora il suo. Li abbiamo fatti noi, tutti${all ? ` e ${all}` : ""}, da un elenco pubblico, quindi sappiamo che cosa c'è in ogni tabella. Quando gli ospedali gestiranno il proprio, nessuno potrà leggere una sola di quelle tabelle, e nemmeno noi.`,
   slow: "L'IA è lenta in questo momento, quindi ho cercato le parole che conosco.",
-  noAi: "Qui non c'è un'IA, quindi ho cercato le parole che conosco.",
+  noAi: "Senza IA, ho cercato le parole che conosco.",
   needsAi: "Senza un'IA non posso rispondere a questo.",
   askLater: "Me lo chieda di nuovo più tardi, per favore.",
   setOneUp: "Può configurarne una o andare avanti toccando i pulsanti.",

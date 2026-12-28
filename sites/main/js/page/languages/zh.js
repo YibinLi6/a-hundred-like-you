@@ -41,7 +41,7 @@ const sentences = {
   "In an emergency, call 999.": "紧急情况请拨打999。", // not read yet
   "What do you want to do again?": "您希望能重新做什么？",
   "Write in any language. An AI reads what you type.": "用哪种语言写都行。您写的内容由人工智能（AI）来读。",
-  "There is no AI here, so the page goes by the words it knows. What you type stays here.": "这里没有AI，所以本页只按它认识的词来找。您写的内容留在这里。", // not read yet
+  "No AI here: the page goes by words it knows. What you type stays here.": "这里没有AI，本页只找它认识的词。您写的内容留在这里。", // not read yet
   "Write it here, or tap My knee or My hip.": "请写在这里，或直接点“我的膝关节”或“我的髋关节”。", // not read yet
   "Your text is too long for this box, so its end is missing. Please begin with what you want to do again.": "您写的文字太长，输入框放不下，后面的内容没有放进来。请先写您想重新做到的事。", // not read yet
   "Find people like me": "找像我这样的人",

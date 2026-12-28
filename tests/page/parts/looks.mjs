@@ -213,6 +213,21 @@ export function looks(world) {
     assert.ok((await boxes(page, "#answer .switch button")).every(({ left, right }) => left >= 0 && right <= 320), "on the smallest phone the switch breaks its words");
   });
 
+  test("on every phone the three at the top stand side by side, whomever the page has asked", async (t) => {
+    const anAi = { id: 1, at: "2026-12-22T09:30:00.000Z", kind: "model", agent: "guide", what: [{ role: "user", content: "Can I kneel?" }], tools: [], size: 4000, ms: 900, reply: { text: "Some can.", calls: [] } };
+    for (const [name, log, place] of [["Who was asked", [anAi], { scene: "heard" }], ["256 desks", [], SCENES.answer], ["256 desks, 1 website", [THEIRS], SCENES.answer]]) {
+      const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { log }), place });
+      await page.locator("#ai", { hasText: "AI guide: on" }).waitFor();
+      await page.locator("#asked", { hasText: name }).waitFor();
+      for (const width of [320, 344, 360, 375, 385, 390, 402, 412, 430, 480]) {
+        await page.setViewportSize({ width, height: 844 });
+        const shown = (await boxes(page, ".top > *")).filter((one) => one.width > 0), tops = shown.map(({ top, bottom }) => (top + bottom) / 2);
+        assert.equal(shown.length, 3);
+        assert.ok(shown.slice(1).every(({ left }, at) => left >= shown[at].right) && Math.max(...tops) - Math.min(...tops) < 12, `${name}, ${width} wide: ${JSON.stringify(shown.map(({ left, right, top, bottom }) => [left, right, top, bottom].map(Math.round)))}`);
+      }
+    }
+  });
+
   // One question stands beside the desk it goes to. Of two each says itself where it goes.
   for (const [what, told, windows] of [["two questions", [["alone", "I live alone"]], WINDOWS], ["one question", [], [[260, 563], ...PHONES, [1280, 720]]]]) {
     test(`an offer of ${what} is whole and clear, as it comes and with its slips`, async (t) => {

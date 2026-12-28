@@ -206,6 +206,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
 .folds p { margin-top: .5rem; font-size: 1.3125rem; }
 .folds p.t-label { font: 640 var(--t-label)/1.15 var(--display); }
 .folds details:not([open]) > summary::after { content: ""; position: absolute; inset: 0; }
+.folds details:not([open]) > summary:active { transform: none; } /* it would shrink to its own words under the finger, and the tap beside them would be lost */
 .folds details > :last-child { padding-bottom: 1.25rem; }
 .folds summary { display: block; }
 .folds summary::-webkit-details-marker { display: none; }

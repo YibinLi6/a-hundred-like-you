@@ -121,7 +121,7 @@ export default {
   aboutDesks: "Fiecare punct de informare este un mic site al nostru care vorbește pentru oamenii operați la un spital. Când vă uitați la un obiectiv, numără toate împreună.",
   whoRuns: (all) => `Niciun spital nu îl administrează încă pe al lui. Noi le-am făcut pe toate${all ? ` cele ${all}` : ""} dintr-o listă publică, așa că știm ce este în fiecare tabel. Când spitalele le vor administra pe ale lor, nimeni nu va putea citi niciunul dintre aceste tabele, nici noi.`,
   slow: "AI-ul este lent acum, așa că am căutat după cuvintele pe care le cunosc.",
-  noAi: "Aici nu este AI, așa că am căutat după cuvintele pe care le cunosc.",
+  noAi: "Fără AI, am căutat cuvintele pe care le cunosc.",
   needsAi: "Fără un AI nu pot răspunde la asta.",
   askLater: "Întrebați-mă din nou mai târziu, vă rog.",
   setOneUp: "Puteți configura unul sau puteți continua atingând butoanele.",

@@ -127,7 +127,7 @@ export default {
   aboutDesks: "Każdy punkt informacji to nasza mała strona, która mówi w imieniu osób operowanych w jednym szpitalu. Gdy otwiera się cel, wszystkie liczą razem.",
   whoRuns: (all) => `Żaden szpital nie prowadzi jeszcze swojego punktu. Wszystkie${all ? ` ${all}` : ""} zrobiliśmy sami z publicznej listy, więc wiemy, co jest w każdej tabeli. Gdy szpitale będą prowadzić własne, nikt nie odczyta ani jednej z tych tabel, my też nie.`,
   slow: "AI działa teraz wolno, więc kieruję się słowami, które rozpoznaję.",
-  noAi: "Tutaj nie ma AI, więc kieruję się słowami, które rozpoznaję.",
+  noAi: "Bez AI szukam słów, które znam.",
   needsAi: "Bez AI nie odpowiem na to pytanie.",
   askLater: "Proszę zapytać mnie później jeszcze raz.",
   setOneUp: "Można ją ustawić albo dalej korzystać ze strony, dotykając przycisków.",

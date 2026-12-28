@@ -21,8 +21,8 @@ const OFTEN = 90, SELDOM = 700;
 const RARELY = 6000;
 /** From so far away, in pixels, those who stand below a box turn to it when somebody writes there. */
 const HEARING = 420;
-/** How long the last picture takes to fade when other people stand in the same places, in milliseconds. */
-const FADE = 450;
+/** How long the last picture takes to fade when other people stand in the same places, and when the same people stand elsewhere in the next scene, in milliseconds. */
+const FADE = 450, FADE_AWAY = 260;
 /** The crowd lets one begin after the other. When a number changes, no more than this many wait for each other. */
 const IN_A_ROW = 6;
 
@@ -184,23 +184,31 @@ export class Stage {
     this.crowd.show({ counted, partly });
   }
 
-  /** What there is to see now stays in front of whatever comes, and fades. */
-  #fade() {
+  /** What there is to see now stays in front of whatever comes, and fades. With `away` it stays where it is on the page while the stage takes another place, and those there come into sight meanwhile. */
+  #fade({ away = false } = {}) {
     const people = this.#element.querySelector("canvas"), last = document.createElement("canvas");
     Object.assign(last, { width: people.width, height: people.height });
     last.style.cssText = people.style.cssText;
     last.setAttribute("aria-hidden", "true");
     last.getContext("2d").drawImage(people, 0, 0);
-    this.#element.append(last);
-    const away = () => last.remove();
-    last.animate({ opacity: [1, 0] }, { duration: FADE, easing: "ease-in-out", fill: "forwards" }).finished.then(away, away);
+    if (away) {
+      const { offsetTop, offsetWidth, offsetHeight, style: { clipPath } } = this.#element;
+      Object.assign(last.style, { inset: `${offsetTop}px auto auto 0`, width: `${offsetWidth}px`, height: `${offsetHeight}px`, clipPath, zIndex: 0, pointerEvents: "none" });
+      this.#element.after(last);
+    } else this.#element.append(last);
+    const gone = () => last.remove(), how = { duration: away ? FADE_AWAY : FADE, easing: "ease-in-out", fill: "forwards" };
+    last.animate({ opacity: [1, 0] }, how).finished.then(gone, gone);
+    if (away) this.#element.animate({ opacity: [0, 1] }, { ...how, fill: "none" });
   }
 
   /** The place where people may stand from now on. Without one the crowd is away for a while. */
   stand(place) {
     // Only the scene that waits for an AI has the time and the room for a gap to close before one's eyes.
     this.#together = this.#apart && place?.parentElement.parentElement.id === "listening";
-    if (place !== this.#stand && this.#stays && !this.#together) this.crowd.finish(); // nobody walks on into the words of the next scene
+    if (place !== this.#stand && this.#stays && !this.#together) {
+      if (place && this.#stand && !calm() && !this.crowd.slow) this.#fade({ away: true });
+      this.crowd.finish(); // nobody walks on into the words of the next scene
+    }
     if (this.#stand) this.#watch.unobserve(this.#stand);
     this.#stand = place;
     this.#element.hidden = !place;

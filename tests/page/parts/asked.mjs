@@ -23,7 +23,7 @@ const cardsOn = (page) => page.evaluate((titles) => {
   return titles.filter((title) => all.textContent.includes(title));
 }, CARDS.map(({ title }) => title));
 const idsIn = (page, part) => page.locator(`${part} article[id]`).evaluateAll((all) => all.map(({ id }) => id.replace("card-", "")));
-const ways = (page) => page.locator("#answer .down button").first();
+const ways = (page) => page.locator("#answer .down button", { hasText: "What might help?" });
 /** What went to other websites so far, as the page remembers it. */
 const wentOut = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).agents.log.filter(({ kind }) => kind === "partner").map(({ what }) => what));
 

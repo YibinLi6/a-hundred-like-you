@@ -249,7 +249,7 @@ export function setup(world) {
 
   // The page once said that the AI is off, or that the key is deleted. Then the same AI got their words once more.
   for (const [change, flowers, says] of [
-    ["Go on without an AI", "dahlias", /^There's no AI here, so I went by the words I know\. Please check\./],
+    ["Go on without an AI", "dahlias", /^No AI here, so I went by words I know\. Please check\./],
     ["Stop using it", "lilies", /^The key is deleted from this browser\./],
     ["Save and use it with Groq", "asters", /^The AI guide is on: Groq, /],
   ]) test(`"${change}", while an AI reads: it gets nothing more, and the page says so`, async (t) => {
