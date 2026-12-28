@@ -6,7 +6,7 @@ import { findCards } from "../agents/cards.js";
 import { isEnglish, languageOf } from "../agents/language.js";
 import { contentWords, findExact, fold, hasWord } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
-import { hasHalf } from "../agents/words.js";
+import { toldIn } from "../agents/words.js";
 import { readReference } from "../guard/references.js";
 import { sentencesIn, speaks } from "./sentences.js";
 
@@ -43,6 +43,12 @@ function shareOut(cards, goals, finder, told) {
   const loose = left.filter((card) => card.when !== "urgent" && !goals.some((goal) => isFor(card, goal)));
   for (const card of new Set([...findCards(loose, finder, { about: told }), ...left])) give(card, goals.find((goal) => isFor(card, goal))?.id ?? null);
   return shared;
+}
+
+/** Whether somebody tells that only half their knee is new, or will be. "Is a half knee better?" tells nothing. */
+export function hasHalf(text) {
+  const told = topicsIn(toldIn(text).join(" "));
+  return told.includes("partial knee") && !told.includes("full knee");
 }
 
 /**

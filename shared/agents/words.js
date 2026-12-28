@@ -228,11 +228,6 @@ const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|que (?:
 export const toldIn = (text) => sentencesIn(text).flatMap((sentence) => (asksOpenly(sentence)
   ? clauses(sentence).slice(0, -1).map((clause) => clause.text).filter((clause) => !asksOpenly(clause))
   : [sentence]));
-/** Whether somebody tells that only half their knee is new, or will be. "Is a half knee better?" tells nothing. */
-export function hasHalf(text) {
-  const told = topicsIn(toldIn(text).join(" "));
-  return told.includes("partial knee") && !told.includes("full knee");
-}
 const requestsIn = (text) => sentencesIn(text).filter((sentence) => asksOpenly(sentence) || text.trim().length <= SHORT);
 
 /** The sentences of a text that ask something, also inside: "I'd like to know what I can sow." */

@@ -6,9 +6,9 @@
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
 import { asSaid, isElsewhere, topicsIn } from "../agents/topics.js";
-import { hasHalf } from "../agents/words.js";
 import { questionBesides } from "./route.js";
 import { sentencesIn } from "./sentences.js";
+import { hasHalf } from "./sheet-questions.js";
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
