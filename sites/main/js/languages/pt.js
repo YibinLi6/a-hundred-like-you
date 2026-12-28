@@ -113,6 +113,7 @@ export default {
   plants: { "bush-bean": "feijão", sunflower: "girassóis", basil: "manjericão", zucchini: "curgetes", cucumber: "pepinos", pumpkin: "abóboras", "sweet-corn": "milho doce", pea: "ervilhas", carrot: "cenouras", lettuce: "alface", radish: "rabanetes", spinach: "espinafres", kale: "couve kale" }, // not read yet
 
   helpNow: "Se alguém está em perigo agora, ligue para o 999 (fora do Reino Unido, para o seu número de emergência), ou para o 111 se não tiver a certeza. Se precisa de falar com alguém, ligue para os Samaritans, 116 123, grátis, dia e noite.",
+  whomToCall: "Dor no peito, falta de ar ou uma queda grave: ligue para o 999. Outra coisa que não possa esperar: ligue para o 111.", // not read yet
   whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer, e veja quantas em 100 pessoas em situação parecida o conseguiam.",
   whereFrom: "Em Inglaterra, o NHS fez as mesmas perguntas antes da primeira prótese da anca ou do joelho e cerca de seis meses depois. O NHS England publica as respostas sem nomes, e esta página conta-as: operações de abril de 2022 a março de 2025.",
   whoseIsIt: "Isto não é o NHS: é uma página independente, e nenhum hospital a gere nem a verificou. Conta as respostas que os doentes deram ao NHS e não vende nada.",

@@ -84,6 +84,7 @@ export default {
   plants: { "bush-bean": "beans", sunflower: "sunflowers", basil: "basil", zucchini: "courgettes", cucumber: "cucumbers", pumpkin: "pumpkins", "sweet-corn": "sweetcorn", pea: "peas", carrot: "carrots", lettuce: "lettuce", radish: "radishes", spinach: "spinach", kale: "kale" },
 
   helpNow: "If anyone is in danger right now, call 999 (outside the UK, your own emergency number), or 111 if you are not sure. If you need someone to talk to, call Samaritans on 116 123, free, day and night.",
+  whomToCall: "Chest pain, trouble breathing or a bad fall: call 999. Anything else that can't wait: call 111.",
   whatThisIs: "This page shows how it went for people in England who had a new hip or knee. Tell me what you want to be able to do again, and see how many of 100 people like you could.",
   whereFrom: "The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and this page counts them: operations from April 2022 to March 2025.",
   whoseIsIt: "This is not the NHS: it is an independent page, and no hospital runs it or has checked it. It counts answers that patients gave the NHS, and it sells nothing.",

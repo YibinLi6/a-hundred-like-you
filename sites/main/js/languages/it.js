@@ -113,6 +113,7 @@ export default {
   plants: { "bush-bean": "fagioli", sunflower: "girasoli", basil: "basilico", zucchini: "zucchine", cucumber: "cetrioli", pumpkin: "zucche", "sweet-corn": "mais dolce", pea: "piselli", carrot: "carote", lettuce: "lattuga", radish: "ravanelli", spinach: "spinaci", kale: "cavolo riccio" }, // not read yet
 
   helpNow: "Se qualcuno è in pericolo adesso, chiami il 999 (fuori dal Regno Unito, il suo numero di emergenza), o il 111 se non è sicuro. Se ha bisogno di parlare con qualcuno, chiami i Samaritans al 116 123, gratis, giorno e notte.",
+  whomToCall: "Dolore al petto, fiato corto o una brutta caduta: chiami il 999. Altro che non può aspettare: chiami il 111.", // not read yet
   whatThisIs: "Questa pagina mostra com'è andata a persone in Inghilterra che hanno ricevuto un'anca o un ginocchio nuovo. Mi dica che cosa vuole poter fare di nuovo, e veda quante persone su 100 come lei ci riuscivano.",
   whereFrom: "In Inghilterra il NHS ha fatto le stesse domande prima di una prima protesi d'anca o di ginocchio e circa sei mesi dopo. NHS England pubblica le risposte senza nomi, e questa pagina le conta: operazioni da aprile 2022 a marzo 2025.",
   whoseIsIt: "Questo non è il NHS: è una pagina indipendente, e nessun ospedale la gestisce o l'ha controllata. Conta le risposte che i pazienti hanno dato al NHS e non vende niente.",

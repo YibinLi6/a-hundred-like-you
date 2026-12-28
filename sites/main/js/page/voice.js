@@ -15,6 +15,7 @@ import { readReference } from "../../guard/references.js";
 import { joined } from "../../agents/caption.js";
 import { shortName } from "../../agents/hospital-names.js";
 import { tellsHowTheyAre } from "../requests.js";
+import { isInTrouble } from "../told-and-asked.js";
 import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
 import { isReply, replyRef } from "./found.js";
 import { askForHospital } from "./hospital.js";
@@ -115,9 +116,11 @@ export function openVoice(page, { base, saved = null }) {
     },
   });
   mountRequest({ agents, words: { to: askedOne }, other: { hospital: ({ request, signal }) => askForHospital(page, { heard: request, signal }) } });
-  // A letter that tells how somebody is comes with what can't wait for a desk.
+  // A letter that tells how somebody is comes with what can't wait for a desk. So does any other that they get when they
+  // have just told of a trouble.
+  const comesWithACall = (request) => tellsHowTheyAre(visit, request) || (visit.words.length > 0 && isInTrouble(visit.finder, visit.words.at(-1)));
   const { askVisitor } = agents;
-  agents.askVisitor = (question) => askVisitor(DESKS.includes(question.site?.kind) && tellsHowTheyAre(visit, question.request) ? { why: URGENT, ...question } : question);
+  agents.askVisitor = (question) => askVisitor(DESKS.includes(question.site?.kind) && comesWithACall(question.request) ? { why: URGENT, ...question } : question);
   const desksIn = (regions) => regions.reduce((sum, { desks }) => sum + desks, 0);
   const asked = mountAsked(document.getElementById("asked"), {
     agents,
