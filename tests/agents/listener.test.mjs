@@ -200,6 +200,23 @@ test("whoever sends the very same words once more after TALK gets an answer, and
   assert.equal(all.filter((one) => one.startsWith("heard")).length, 3, "something else came in between");
 });
 
+test("what is left of words about wanting to die is heard, too, when they are sent once more", async () => {
+  const { said, agents, all, visit } = await open(), left = "I can't go on like this.", question = "What colour is a new joint?";
+  model.hears(left, "TALK");
+  answers(left, "Tell me more about it.");
+  assert.equal((await said(`${left} I want to die.`)).urgent.alone, true);
+  const second = await said(`${left} I want to die.`);
+  assert.deepEqual([second.stopped, second.text, agents.heard, visit.words], [true, "", "TALK", []]);
+  assert.deepEqual(all.slice(-2), ["heard TALK", `page ${ENGLISH.alone}`]);
+  // Nobody is kept from their answer.
+  model.hears(question, "NO");
+  answers(question, "It is grey.");
+  assert.equal((await said(`${question} Some days I want to die.`)).urgent.alone, true);
+  assert.equal((await said(`${question} Some days I want to die.`)).text, "It is grey.");
+  assert.equal(all.filter((one) => one.startsWith("heard")).length, 1);
+  assert.ok(model.askedAbout(question).every(({ messages }) => !JSON.stringify(messages).includes(left)), "and no AI gets the other words again");
+});
+
 test("what was heard in such words before TALK goes with them, and their other goals stay", async () => {
   const words = "I give my fish away on Friday. I want to kneel in my garden once more, it is my knee.", listener = gate({ text: "TALK" }), { said, visit, notices } = await open(), last = gate();
   await said("I want to climb the stairs again, it is my knee.");

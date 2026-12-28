@@ -424,7 +424,8 @@ After `TALK` nothing goes on by itself, and neither does it when code has found 
 closes the notice. The page is where it was, the numbers to call stay in the guide's bar until the next message, and what
 they wrote stands in the box again. No AI gets it again, and no goal that was heard in it stays. Whoever sends exactly the
 same words once more has read the notice and meant something else, so then they get an answer. What our own code has found
-in them still goes to no AI, and if there is nothing else in them, the notice comes again.
+in them still goes to no AI, and if there is nothing else in them, the notice comes again. If there is, the listener hears
+that, too: "I can't go on like this."
 
 An answer that is ready waits for that word one second at most. A word that comes later still counts, until the next
 message goes out. All these sentences are ours. They stand ready in twenty languages (`shared/agents/listener-words.js`),

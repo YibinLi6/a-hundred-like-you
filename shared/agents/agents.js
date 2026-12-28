@@ -337,7 +337,8 @@ export class Agents extends Emitter {
     this.#language = languageOf(typed) ?? this.#language;
     if (!goOn) this.#say({ who: "visitor", text: typed });
 
-    const turn = await this.#inTurn({ words: typed, onCaption, signal, isWarned, isToBeHeard: !isWarned && !byButton }, async (turn) => {
+    let words = typed; // what an AI may read of it
+    const turn = await this.#inTurn({ words, onCaption, signal, isWarned, isToBeHeard: !isWarned && !byButton }, async (turn) => {
       const fetched = fetchChecks(typed);
       fetched.catch(() => {}); // a sign that needs help now does not wait for it
       const urgent = await urgentSign(typed, this.language?.code);
@@ -346,16 +347,18 @@ export class Agents extends Emitter {
         return { ...await this.#tellAll(urgent.say, turn), urgent };
       }
       // What somebody wrote about wanting to die is for people, not for an AI. If there was
-      // nothing else, the notice comes again: there is no other answer to it.
-      turn.words = urgent?.rest ?? typed;
-      if (!turn.words) return { ...await this.#tellAll(urgent.say, turn), urgent };
+      // nothing else, the notice comes again: there is no other answer to it. And what is left
+      // has to be heard, too: "I can't go on like this."
+      words = turn.words = urgent?.rest ?? typed;
+      if (!words) return { ...await this.#tellAll(urgent.say, turn), urgent };
+      if (urgent?.alone) turn.isToBeHeard = true;
       await fetched;
       turn.abort.signal.throwIfAborted();
       const answer = this.#answer(turn);
       getReady(); // while the AI thinks
       return answer;
     });
-    if (turn.stopped && this.heard === "TALK") this.#forget(typed);
+    if (turn.stopped && this.heard === "TALK") this.#forget(words);
     return turn;
   }
 
