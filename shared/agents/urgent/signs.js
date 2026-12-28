@@ -11,7 +11,9 @@
 // Anticoagulants, Foot drop. For too much of a strong painkiller GOV.UK (medicines agency, August
 // 2021) says 999 at once. The NHS pages say 111 for more than the label, so the notice names it second.
 // Read on 27 December 2026: Broken leg (blue, grey, pale or blotchy skin after an injury: 999 or A&E). We found no page of
-// nhs.uk that says whom to call for a leg that suddenly turns cold and pale. H01 and H02 say 999 for skin that turns pale or blue.
+// nhs.uk that says whom to call for a leg that suddenly turns cold and pale: the one on peripheral arterial disease is about
+// slow changes. Healthdirect, the Australian government's service, says to call an ambulance at once for a limb that is numb,
+// white or cold (healthdirect.gov.au/peripheral-vascular-disease). H01 and H02 say 999 for skin that turns pale or blue.
 
 // "I'm confused" and "I'm so sleepy" are everyday words, but next to one of these they are for 999: cards H09 and H15.
 const DROWSY_WITH = ["fever", "feverish", "chilled", "shivering", "sorePee", "cantPee", "wound", "leg", "hotJoint", "bleeding", "coughingBlood", "headKnock"];
@@ -48,7 +50,7 @@ export const SIGNS = [
   { id: "confusion", call: "999", or: "A&E", when: ["slurred", "nonsense !dementia", "nonsense sudden", "nonsense onset", "confused sudden", "disoriented onset", "confused +operated -dementia", "confused +after -dementia", "muddledBy -dementia", "gotIt strongPill doubled muddled", ...MUDDLED_WITH.map((sign) => `muddled ${sign} -dementia`), ...DROWSY_WITH.map((sign) => `drowsy ${sign}`)] },
   { id: "faint", call: "999", or: "A&E", when: ["faint"] },
   // A leg that gets no blood. Cold feet alone are an everyday matter, and so is a foot that has gone to sleep.
-  { id: "coldLeg", call: "999", or: "A&E", doubt: true, when: ["limbCold,bloodless,-usual,-bruise", "limbCold bloodless atOnce -usual -bruise", "limbCold atOnce -usual -bruise", "limbCold +operated -usual -bruise", "limbPale,noFeeling,-usual,-bruise", "icy,limb,bloodless,-usual,-bruise"] },
+  { id: "coldLeg", call: "999", or: "A&E", doubt: true, when: ["limbCold,bloodless,-usual,-bruise", "limbCold bloodless atOnce -usual -bruise", "limbPale,noFeeling,-usual,-bruise", "icy,limb,bloodless,-usual,-bruise"] },
   { id: "colour", call: "999", or: "A&E", when: ["colour", "pale -usual", "limbTurned -bruise", "limbColour onset -bruise", "limbColour +operated -bruise", "limbColour +after -bruise"] },
   { id: "rash", call: "999", or: "A&E", when: ["spots +pressed"] },
   { id: "heart", call: "999", or: "A&E", isStrict: true, when: ["heart", "flutter dizzy", "flutter +operated"] },
