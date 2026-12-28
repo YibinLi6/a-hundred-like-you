@@ -3,25 +3,25 @@
 Our page reads what people write in two ways. Our own code looks for words that we have written down. And AI agents read
 the whole message. Is the AI worth it? We gave both the same messages and counted.
 
-The AI is Gemma 4 26B, a small open model, with the instructions that it has on the page. These are results of one run on
-one day, 28 December 2026. Another run can come out a little differently.
+The AI is Gemma 4 26B, a small open model, with the instructions that it has on the page. These are results of
+one day, 28 December 2026. On another day they can come out a little differently.
 
 ## Does the page find what people want?
 
 Our code knows words in ten languages. Panjabi, Urdu, Arabic, Bengali, Gujarati and Tamil are not among them. Gemini, an AI
 of another company, wrote 72 first messages in these six, twelve in each. It also wrote down what a careful reader should
-hear in them: 174 wishes and worries. When the AI on our page read them for the first time, nobody had changed anything for
-these messages.
+hear in them: 174 wishes and worries. Nobody has changed anything on the page for these messages. The table shows their
+second run. In the first one, the same morning with an earlier version, the page with the AI heard 148. In between, the page
+had learned from other messages.
 
 | Of 174 wishes and worries | Page with the AI | Our code alone |
 | --- | --- | --- |
-| heard | 148 | 9 |
-| not heard, but offered to another website as a question | 2 | 0 |
-| missed | 24 | 165 |
+| heard | 156 | 9 |
+| not heard, but offered to another website as a question | 0 | 0 |
+| missed | 18 | 165 |
 | made up: heard, though it is not in the message | 0 | 0 |
 
-The code finds a few because people mix languages: "Tesco", "urine infection". Once the AI was too busy to answer. That
-message counts as missed, too.
+The code finds a few because people mix languages: "Tesco", "urine infection".
 
 **Heard:** "ਮੈਂ ਫੇਰ ਤੋਂ ਗੁਰਦੁਆਰੇ ਗੋਡਿਆਂ ਭਾਰ ਹੋ ਕੇ ਮੱਥਾ ਟੇਕਣਾ ਤੇ ਚੌਂਕੜੀ ਮਾਰ ਕੇ ਬੈਠਣਾ ਚਾਹੁੰਦੀ ਹਾਂ।" In English: "I want to
 kneel down to bow at the gurdwara and sit cross-legged again." The page heard both wishes. The code heard neither.
@@ -58,7 +58,8 @@ heard it.
 ## What these exams don't show
 
 - **How real people write.** AIs wrote the messages, and AIs wrote down what is right. No person has read either.
-- **How sure the figures are.** It was one run, with few messages in each language. All of them are short.
+- **How sure the figures are.** Of the wishes, the AI heard 148 in one run and 156 in the next. The listener's exam came out
+  the same twice. But there are few messages in each language, and all of them are short.
 - **That a call for help is always heard.** One of 50 was missed here. So the first screen names 999 for everybody.
 - **Whether the word was the best one.** The listener can say that something can't wait, or that it should be today. We
   only counted whether it said anything.
