@@ -1,7 +1,8 @@
 // How one person gets from what they do to what they should do. No page and no canvas needed.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Actor, turns } from "../../shared/crowd/motion.js";
+import { K } from "../../shared/crowd/body.js";
+import { Actor, beats, strolls, turns } from "../../shared/crowd/motion.js";
 import { cast } from "../../shared/crowd/draw.js";
 import { SCENES } from "../../shared/crowd/scenes.js";
 import { arrange } from "../../shared/crowd/stage.js";
@@ -13,15 +14,36 @@ const asked = goals({ mode: "ask", share: 1 }), shown = goals({ mode: "show", fr
 const standing = (i) => { const actor = new Actor(people[i]); actor.settle(asked[i]); return actor; };
 const seen = ({ x, y, tone, pale, pose }) => ({ x, y, tone, pale, pose: [...pose] });
 
-test("the counted ones begin one after the other, then those in the middle, and the others make room at once", () => {
+test("the first counted one moves with the number, then the middle group turns pale, then the others go into the shade", () => {
+  const { partly: partlyAt, others: othersAt } = beats();
+  assert.ok(partlyAt > 200 && othersAt > partlyAt + 200);
   for (const [front, partly] of [[12, 30], [30, 41], [1, 1], [0, 60], [60, 40], [100, 0]]) {
     const groups = people.map((_, i) => (i < front ? "counted" : i < front + partly ? "partly" : "others"));
     const starts = turns(people.map((who, i) => ({ actor: { who }, goal: { col: i % 25 }, group: groups[i] }))), of = (group) => starts.filter((_, i) => groups[i] === group);
     const last = Math.max(0, ...of("counted").map(({ start }) => start)), about = `${front} and ${partly}`;
-    for (const { start, early } of of("partly")) assert.ok((!front || start > last) && early < 500, `${about}: light after ${early} ms, moves after ${start}, the last counted one after ${last}`);
-    for (const { start, early } of of("others")) assert.ok(start < 500 && early === undefined, about);
+    for (const { start, early } of of("partly")) assert.ok((!front || start > last) && early >= partlyAt && early < partlyAt + 300, `${about}: light after ${early} ms, moves after ${start}, the last counted one after ${last}`);
+    for (const { start, early } of of("others")) assert.ok(start < 500 && early >= othersAt && early < 900, about);
+    if (front) assert.equal(of("counted")[0].start, 0, about);
     assert.ok(starts.every(({ start }) => start >= 0 && start < 2600), about);
   }
+});
+
+test("people come in for the first time in small parties, each at its own time and pace, and all of them are there soon", () => {
+  let last = 0;
+  const chance = () => (last = (last * 7 + 0.31) % 1);
+  const moves = people.map((who, i) => ({ actor: { who }, goal: { row: Math.floor(i / 25), col: i % 25 }, far: 40 + 30 * Math.min(i % 25, 24 - (i % 25)) })), plan = strolls(moves, chance);
+  const starts = plan.map(({ start }) => start), ends = plan.map(({ start, within }) => start + within[0]);
+  assert.ok(Math.min(...starts) < 100 && Math.max(...starts) > 1000 && Math.max(...ends) <= 3300, `${Math.min(...starts)} to ${Math.max(...starts)}, there after ${Math.max(...ends)}`);
+  assert.ok(new Set(plan.map(({ within }) => Math.round(within[0]))).size > 20);
+});
+
+test("whoever has walked turns at the end of the way, the head before the body, and does it without a jump", () => {
+  const actor = standing(20), goal = { ...asked[20], x: asked[20].x + 300 * asked[20].k }, yaw = [], face = [];
+  actor.go(goal, 0);
+  for (let now = 0; actor.moving; now += 16) { actor.update(now); yaw.push(actor.pose[K.yaw]); face.push(actor.pose[K.yaw] + actor.pose[K.look]); }
+  const jumps = (list) => Math.max(...list.slice(1).map((turn, i) => Math.abs(turn - list[i]))), half = (list) => list.length - list.toReversed().findIndex((turn) => Math.abs(turn - list.at(-1)) > 40);
+  assert.ok(jumps(yaw) < 9 && jumps(face) < 9, `${jumps(yaw)} and ${jumps(face)} degrees in one frame`);
+  assert.ok(half(face) < half(yaw), "the head turns first");
 });
 
 test("in every scene a number is there within five seconds, another one within three, and the counted ones go first", () => {

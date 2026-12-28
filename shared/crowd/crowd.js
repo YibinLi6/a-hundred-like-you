@@ -28,12 +28,13 @@
 // itself, or `slow` says it.
 import { FRAME, HEAD, HIP, K, KNEE, L, R, joints } from "./body.js";
 import { hundred, random, shuffle } from "./people.js";
-import { Actor, ease, turns } from "./motion.js";
+import { Actor, ease, strolls, turns } from "./motion.js";
 import { COUNT, arrange, costume } from "./stage.js";
 import { between, bolder, paintCrowd, print } from "./paint.js";
 import { SCENES } from "./scenes.js";
 import { picture } from "./draw.js";
 
+export { beats } from "./motion.js";
 export { SCENES, sceneOf } from "./scenes.js";
 export { icon, picture, row } from "./draw.js";
 
@@ -42,6 +43,7 @@ const FADE = 320; // how long the colours of one scene take to become those of t
 const SLIDE = 240; // how long the picture slides if people were seen where words are now
 const TOO_LONG = 30; // so many milliseconds may lie between two frames in which everybody moves
 const AT_A_TIME = 8; // so many new pictures of people are made in one go, so that no frame takes long
+const DOOR = 22; // the same for those who come in at the beginning: they are in sight at once
 const WINGS = 40; // so far beyond the edge somebody waits who is about to come in, in units of their size
 const ALIVE = 4700; // so long after a call the last small gesture has ended, in milliseconds
 const MOMENTS = [0, 380, 640]; // when each of three small moments begins after the first one
@@ -151,7 +153,7 @@ export class Crowd {
       this.#cast([...stay, ...this.#newcomers(COUNT - front, sex, stay)]);
     }
     this.#state = { mode: "ask", share: 1, front: 0 };
-    return this.#place();
+    return this.#place({ soon: true });
   }
 
   /** Marks one person, by their place (0 is the front row's left end), or nobody with null. */
@@ -288,12 +290,12 @@ export class Crowd {
 
   /**
    * Sends everybody to where the present state wants them, or puts them there `now`. `again` is for
-   * another number of the same picture. The promise resolves when all of them have settled.
+   * another number of the same picture, and `soon` for people who come in while somebody waits for a number. The promise resolves when all of them have settled.
    */
-  #place({ again = false, now = false } = {}) {
+  #place({ again = false, now = false, soon = false } = {}) {
     if (!this.#size.w) return Promise.resolve();
     now ||= this.#still;
-    const changes = (now || !this.#walk) && this.#send({ again, now }); // whoever is about to walk goes to what is wanted then
+    const changes = (now || !this.#walk) && this.#send({ again, now, soon }); // whoever is about to walk goes to what is wanted then
     const fading = now && (changes || this.#change) ? this.#snapshot() : null;
     if (now) this.#change = null;
     this.#settled();
@@ -340,28 +342,31 @@ export class Crowd {
    * `since` is when they were told, if meanwhile only their place has changed: everybody keeps their
    * turn, so that it does not take longer. False if everybody does all that already.
    */
-  #send({ now = false, again = false, walk = false, since = performance.now() }) {
-    this.#walk = false; this.#way = { again, walk, since };
+  #send({ now = false, again = false, walk = false, soon = false, since = performance.now() }) {
+    this.#walk = false; this.#way = { again, walk, soon, since };
     const { goals, box } = this.#goals(), slow = this.#isSlow;
     /** On a slow device nobody walks who is to stand in the shade. */
     const appears = ({ tone, pale, under }) => slow && !tone && !pale && !under;
     const time = performance.now(), after = (wait) => Math.max(time, since + wait), moves = [];
+    const strolling = this.#state.mode === "arrive" && !walk && this.#actors.every((actor) => !actor.goal);
     let changes = false;
     this.#actors.forEach((actor, i) => {
       const goal = goals[i];
       if (!(this.#change && appears(goal)) && same(actor, goal)) return;
       changes = true;
       if (now || this.#still) return actor.settle(goal);
+      let far = 0;
       if (!actor.goal) { // not on stage yet: in from the nearer side, with empty hands
-        const side = goal.x < box.x + box.w / 2 ? -1 : 1, out = (side < 0 ? goal.x - box.x : box.x + box.w - goal.x) + goal.k * WINGS;
+        const side = goal.x < box.x + box.w / 2 ? -1 : 1, out = (side < 0 ? goal.x - box.x : box.x + box.w - goal.x) + goal.k * (strolling ? DOOR : WINGS);
+        far = out / goal.k;
         actor.settle({ ...goal, x: goal.x + side * out, hold: null, name: null });
       }
-      moves.push({ actor, goal, group: this.#group(i) });
+      moves.push({ actor, goal, far, group: this.#group(i) });
     });
-    turns(moves, { again, together: walk }).forEach(({ start, early, within }, i) => {
+    (strolling ? strolls(moves, this.#chance) : turns(moves, { again, soon, together: walk })).forEach(({ start, early, within }, i) => {
       const { actor, goal } = moves[i];
       if (appears(goal)) actor.appear(goal, after(start));
-      else actor.send(goal, after(start), { early: early === undefined ? null : after(early), within });
+      else actor.send(goal, after(start), { early: early === undefined ? null : after(early), within, enters: moves[i].far > 0 });
     });
     if (now || this.#still) this.#leaving = [];
     for (const actor of this.#leaving) if (actor.next?.goal !== null && !actor.fade?.leaves) actor.appear(null, time + actor.who.temper * 200);
@@ -449,12 +454,12 @@ export class Crowd {
     this.#frame = requestAnimationFrame((now) => {
       this.#frame = 0;
       if (this.#walk) { this.#measure(); this.#keep(); this.#send({ walk: true }); } // the page may have scrolled since it told them to, or have become wider
+      if (this.#change) this.#change.start ??= now;
       if (this.#slide?.start === Infinity) this.#slide.start = now;
       this.#look();
       if (this.#last && this.#onFoot > COUNT / 2) this.#pauses = [now - this.#last, ...this.#pauses.slice(0, 5)];
       this.#leaving = this.#leaving.filter((actor) => actor.update(now));
       let moving = Boolean(this.#change || this.#slide || this.#leaving.length), busy = moving;
-      if (this.#change) this.#change.start ??= now;
       for (const actor of this.#actors) { moving = actor.update(now) || moving; busy ||= actor.busy || actor.slip !== null; }
       if (moving || this.#due) this.#draw(now);
       this.#last = moving ? now : 0;

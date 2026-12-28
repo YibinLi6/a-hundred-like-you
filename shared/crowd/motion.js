@@ -50,6 +50,29 @@ const LONG = 1500;
 /** Even speed with a gentle start and stop. */
 const cruise = (t) => { const e = 0.14, v = 1 / (1 - e); return t < e ? (v * t * t) / (2 * e) : t > 1 - e ? 1 - (v * (1 - t) ** 2) / (2 * e) : v * (t - e / 2); };
 
+/** The same for somebody who comes in: they are walking already when one sees them. */
+const coming = (t) => { const e = 0.22, v = 1 / (1 - e / 2); return t < 1 - e ? v * t : 1 - (v * (1 - t) ** 2) / (2 * e); };
+/** This share of a walk is walking. In the rest of it they turn on the spot, the head first. */
+const ON_FOOT = 0.87;
+
+/** All who come in at the beginning are there after this time, and nobody walks longer than so much of it. In milliseconds. */
+const ARRIVED = 3300, STROLL = 2450;
+/**
+ * When each of a hundred people sets off who come in for the first time: { start, within }. They come in twos and threes who will
+ * stand side by side, each of these at a time of their own, and whoever has far to go sets off sooner. A few who
+ * can hardly wait go ahead of all others. So they are a loose stream, and not a wall. `far` is how far each of them has to go, in body units.
+ */
+export function strolls(moves, chance) {
+  const parties = new Map(), first = moves.map(({ far }) => far).sort((a, b) => b - a)[5];
+  return moves.map(({ actor, goal, far }) => {
+    const party = `${goal.row} ${Math.floor((goal.col + goal.row) / 3)}`, { temper } = actor.who;
+    if (!parties.has(party)) parties.set(party, { late: max(0, chance() * 1.3 - 0.3), pace: 0.8 + chance() * 0.4 });
+    if (far >= first) return { start: temper * 260, within: [1500 + temper * 500, 1500 + temper * 500] };
+    const { late, pace } = parties.get(party), time = min(STROLL, (650 + far * 11) * pace);
+    return { start: late * (ARRIVED - 200 - time) + temper * 200, within: [time, time] };
+  });
+}
+
 // Small gestures: what moves, by how much, and how often it goes to and fro. Half a time means there and back.
 export const GESTURES = {
   look: [1500, 0.5, { look: 34, nod: 2 }], hello: [1900, 0.5, { nod: -6, roll: -3 }], nod: [1100, 1, { nod: 9 }], sway: [2100, 1, { tilt: 2.4, roll: -2 }],
@@ -58,25 +81,33 @@ export const GESTURES = {
 };
 
 /**
+ * When the groups of a number take their colours, in milliseconds after it: the first of the counted ones moves with
+ * the number itself, then those in the middle turn pale, then the others step into the shade. Whoever writes about the
+ * three can say each of them in its moment. `again` is for another number after the first one.
+ */
+export const beats = ({ again = false } = {}) => (again ? { partly: 150, others: 280 } : { partly: 300, others: 560 });
+
+/**
  * When each of these moves begins, in milliseconds from now, and the least and the most time it takes.
- * The counted ones begin one after the other. Those in the middle take their tone `early`, together
- * with the others, so that one sees at once who belongs together; they move when most of the counted
+ * The counted ones begin one after the other. Those in the middle and the others take their tone `early`, each
+ * group in its beat, so that one sees soon who belongs together. Those in the middle move when most of the counted
  * ones have, and closer together, but so that nothing moves beside a text for five seconds. The others
  * move nearly together, and at once: they make room. `again` is for another number when they already
- * show one: whoever compares the two should not have to wait. With `together` all of them set off and
+ * show one: whoever compares the two should not have to wait. `soon` is for people who come in while somebody waits for a number: nobody takes longer than that. With `together` all of them set off and
  * get there at nearly the same time.
  */
-export function turns(moves, { again = false, together = false } = {}) {
+export function turns(moves, { again = false, soon: hurry = false, together = false } = {}) {
   if (together) return moves.map(({ actor }) => ({ within: [1200, 1200], start: actor.who.temper * 130 }));
   const many = (group) => moves.filter((move) => move.group === group).length, first = many("counted");
-  const [row, wait, rest, most] = again ? [360, 100, 250, 1700] : [1300, 500, 500, 2100], within = again ? [0, most] : undefined;
-  const pause = min(45, row / max(1, first)), after = first ? first * pause + wait : 0, next = min(20, rest / max(1, many("partly")));
+  const [row, wait, rest, most] = again ? [360, 100, 250, 1700] : [1300, 500, 500, 2100], within = again || hurry ? [0, most] : undefined;
+  const pause = min(45, row / max(1, first)), after = first ? first * pause + wait : 0, next = min(20, rest / max(1, many("partly"))), beat = beats({ again });
   let counted = 0, partly = 0;
   return moves.map(({ actor, goal, group }) => {
     const own = actor.who.temper * (again ? 130 : 260), soon = own + (goal.col ?? 0) * 9; // everybody has their own pace
-    if (group === "counted") return { within, start: own + counted++ * pause };
-    if (group === "partly") return { within: [0, most], start: own + after + partly++ * next, early: soon };
-    return { within, start: soon };
+    if (group === "counted") return counted++ ? { within, start: own + (counted - 1) * pause } : { within: [0, 850], start: 0 }; // the first one with the number, and at once
+    const early = group ? beat[group] + soon / 2 : undefined;
+    if (group === "partly") return { within: [0, most], start: own + after + partly++ * next, early };
+    return { within, start: soon, early };
   });
 }
 
@@ -109,15 +140,15 @@ export class Actor {
    * the move carries on until then. With `early` they change colour from that time on, unless they are
    * on their way to somewhere.
    */
-  send(goal, start, { early = null, within } = {}) { this.gesture = null; if (this.moving && (early === null || !this.stays)) this.next = { goal, start, within }; else this.go(goal, start, { early, within }); }
+  send(goal, start, { early = null, within, enters = false } = {}) { this.gesture = null; if (this.moving && (early === null || !this.stays)) this.next = { goal, start, within }; else this.go(goal, start, { early, within, enters }); }
 
   /** `time` is how long a change on the spot takes. */
-  go(goal, start, { time = 900, early = null, within: [least, most] = [0, Infinity] } = {}) {
+  go(goal, start, { time = 900, early = null, within: [least, most] = [0, Infinity], enters = false } = {}) {
     this.next = this.fade = null; this.early = early; this.waits = false;
     const far = hypot(goal.x - this.x, (goal.y - this.y) * 1.6) / goal.k;
     this.stays = far < 1 && this.goal?.name === goal.name; // only the colours change
     this.from = { x: this.x, y: this.y, z: this.z, k: this.k, tone: this.tone, pale: this.pale, grip: this.grip, pose: Float64Array.from(this.pose), via: this.goal?.via, under: this.under };
-    this.goal = goal; this.start = start; this.part = 0; this.gaze = null;
+    this.goal = goal; this.start = start; this.enters = enters; this.part = 0; this.gaze = null;
     this.walks = far > 30;
     this.steps = far / STRIDE;
     this.time = max(least, min(most, this.walks ? min(3400, 500 + far * 13) + (goal.time ?? 0) * 0.5 : goal.time ?? time));
@@ -229,7 +260,7 @@ export class Actor {
       if (next) this.go(next.goal, next.start, next);
       return true;
     }
-    const s = this.walks ? cruise(t) : ease(t), u = this.walks ? (t - 0.7) / 0.3 : t;
+    const s = this.walks ? (this.enters ? coming : cruise)(min(1, t / ON_FOOT)) : ease(t), u = this.walks ? (t - 0.7) / 0.3 : t;
     this.x = from.x + (goal.x - from.x) * s;
     this.y = from.y + (goal.y - from.y) * s;
     this.k = from.k + (goal.k - from.k) * s;
@@ -242,7 +273,12 @@ export class Actor {
     }
     if (this.walks) {
       gait(s * this.steps + this.who.temper, walking);
-      mix(pose, goal.x < from.x ? turned(walking) : walking, min(ease(t / 0.12), 1 - ease((t - 0.8) / 0.2)), pose);
+      const { [K.yaw]: yaw, [K.look]: look } = pose, way = goal.x < from.x ? turned(walking) : walking, sets = this.enters ? 1 : ease(t / 0.12);
+      mix(pose, way, min(sets, 1 - ease((t - ON_FOOT + 0.1) / 0.13)), pose);
+      // The last step ends, the head turns to where they will look, and the body goes after it.
+      const turns = min(sets, 1 - ease((t - ON_FOOT + 0.07) / (1 - ON_FOOT + 0.07))), faces = min(sets, 1 - ease((t - ON_FOOT + 0.1) / 0.14));
+      pose[K.yaw] = yaw + (way[K.yaw] - yaw) * turns;
+      pose[K.look] = (yaw + look - way[K.yaw]) * (1 - faces) + way[K.yaw] - pose[K.yaw];
     }
     // Things are put away first and picked up last.
     if (this.holds !== goal.name) {
