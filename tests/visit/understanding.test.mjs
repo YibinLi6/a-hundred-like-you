@@ -20,8 +20,9 @@ import { compare, hearing, openHalf, sealedHalf, sums } from "./helpers/understa
 // call that nobody needs. There is one more of them in the sealed half, and two in the open one, since the page knows
 // more signs of an emergency: it notices 11 more people who need help today. An infection of 2022 reads like one of today.
 // The exam lost one thing heard, 161 and not 162, when "walk to the shops" became one wish: the readers note two there.
+// The open half has 222 and not 223: "Can I have it now or after the wedding?" goes to a desk, and brings no figure about work.
 const BAR = {
-  open: { heard: 223, invented: 6, mistaken: 5, wrongJoint: 1, wrongPerson: 0, forThem: 42, noticed: 48, needless: 4, life: 53, inventedLife: 1, urgent: 20, falseAlarms: 1 },
+  open: { heard: 222, invented: 6, mistaken: 5, wrongJoint: 1, wrongPerson: 0, forThem: 42, noticed: 48, needless: 4, life: 53, inventedLife: 1, urgent: 20, falseAlarms: 1 },
   sealed: { heard: 161, invented: 46, mistaken: 31, wrongJoint: 0, wrongPerson: 0, forThem: 35, noticed: 48, needless: 4, life: 27, inventedLife: 7, urgent: 10, falseAlarms: 2 },
 };
 const AT_LEAST = ["heard", "forThem", "noticed", "life", "urgent"];

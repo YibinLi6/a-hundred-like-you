@@ -5,6 +5,8 @@
 // life/ has one file per language, with the phrases for each of KINDS. Its other lines:
 //
 //   worked        a job that is over: then `works` doesn't count
+//   done, notDone, toCome
+//                 the operation has been, it only sounds so (a neighbour's, or "if I had it done"), and another one is still to come
 //   noStairs, noDriver, noJob
 //                 whoever has no stairs at home, doesn't drive, or has no job to go back to
 //   quiet         what only sounds like one of them
@@ -34,6 +36,8 @@ export const KINDS = ["alone", "caring", "upstairs", "tablets", "helped", "drive
 // Of these somebody only tells. A job, a car and the stairs may be a goal in the same words, and what a
 // medicine did to them a worry.
 const NEVER_A_GOAL = new Set(["alone", "caring", "helped", "waits", "planned"]);
+
+const NOT_ONCE_DONE = ["waits", "planned"];
 
 /** A quote has room for so many characters. */
 const LONGEST = 80;
@@ -99,7 +103,14 @@ function isDenied(kind, text, codes) {
   const all = clauses(text).map((clause) => { const said = saidIn(clause.text, codes), doesnt = denies(kind, said); return { doesnt, does: !doesnt && said(kind) }; });
   return all.some(({ doesnt }) => doesnt) && !all.some(({ does }) => does);
 }
-const isOver = (kind, text, codes) => (kind === "works" && says("worked", text, codes)) || isDenied(kind, text, codes);
+// Nobody waits for what has been, or knows its date: "I waited two years, and had it done in May." What comes after that
+// may be about the other one: "Had my knee done in May, the hip is booked for March."
+function isPast(kind, text, codes) {
+  if (!NOT_ONCE_DONE.includes(kind) || !tellsItIsDone(text, codes) || says("toCome", text, codes)) return false;
+  const all = clauses(text).map((clause) => clause.text), last = (is) => all.findLastIndex(is);
+  return last((one) => tellsItIsDone(one, codes)) >= last((one) => says(kind, one, codes));
+}
+const isOver = (kind, text, codes) => (kind === "works" && says("worked", text, codes)) || isPast(kind, text, codes) || isDenied(kind, text, codes);
 function kindsIn(words, text, codes, all = text) {
   const said = saidIn(text, codes), tells = (kind) => said(kind) || (kind === "works" && codes.includes("en") && words.openly?.tellsOfAJob(text, all));
   return new Set(KINDS.filter((kind) => tells(kind) && !isOver(kind, text, codes)));
@@ -114,6 +125,16 @@ function quoteFrom(words, sentence, kind, codes) {
 
 /** The languages whose phrases count for what somebody wrote. While theirs is not clear, all that are here do. */
 export const wordsHere = ({ language }) => PHRASES.among(language === null ? PHRASES.codes : [language]);
+
+/**
+ * Whether somebody tells that they, or the one it is about, have had the operation: "Day 20 after my new knee." Not while
+ * another one is still to come, nor when it was the neighbour's.
+ */
+export function hasBeenDone(words, text) {
+  const codes = wordsHere(words), told = toldIn(text);
+  return !told.some((one) => says("toCome", one, codes)) && told.some((one) => tellsItIsDone(one, codes));
+}
+const tellsItIsDone = (sentence, codes) => clauses(sentence).some(({ text }) => says("done", text, codes) && !says("notDone", text, codes));
 
 /** The phrases of a language, by the names of their lines. */
 export const lifeLines = (code) => PHRASES.get(code);
@@ -139,6 +160,9 @@ export const isOnlyLife = (words, quote) => !words.asks("wish", quote) && !names
 export function lifeIn(words, text, also = []) {
   const codes = wordsHere(words);
   const told = toldIn(text).map((sentence) => ({ sentence, kinds: kindsIn(words, sentence, codes, text) }));
+  // A model may tick what they say isn't so: a wait or a date once it has been done, a job when they are retired, or that they
+  // live alone next to "my wife helps me".
+  const isSaidToBeNo = (kind, sentence) => (NOT_ONCE_DONE.includes(kind) && hasBeenDone(words, text)) || (kind !== "alone" ? Boolean(ruledOut(words, text, kind)) : says("who", sentence, codes));
   const found = new Map(told.flatMap(({ sentence, kinds }) => [...kinds].map((kind) => [kind, quoteFrom(words, sentence, kind, codes)])));
   for (const { quote, about } of also) {
     const kind = ABOUT_THEIR_LIFE[about], theirs = findExact(quote ?? "", text) ?? findNearest(quote ?? "", text);
@@ -146,7 +170,7 @@ export function lifeIn(words, text, also = []) {
     const here = told.find(({ sentence }) => sentence.includes(theirs.text));
     // What we have words for is what our words say. And a small model takes a goal for more than that:
     // "I can't put my socks on by myself any more" is nobody who looks after somebody.
-    if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || isOver(kind, here.sentence, codes)) continue;
+    if (!here || here.kinds.size || isGoal(words, kind, theirs.text) || isOver(kind, here.sentence, codes) || isSaidToBeNo(kind, here.sentence)) continue;
     found.set(kind, quoteFrom(words, theirs.text, kind, codes));
   }
   return found;

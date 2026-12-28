@@ -114,6 +114,7 @@ export default {
   plants: { "bush-bean": "fasulye", sunflower: "ayçiçeği", basil: "fesleğen", zucchini: "kabak", cucumber: "salatalık", pumpkin: "bal kabağı", "sweet-corn": "tatlı mısır", pea: "bezelye", carrot: "havuç", lettuce: "marul", radish: "turp", spinach: "ıspanak", kale: "karalahana" }, // not read yet
 
   helpNow: "Şu anda biri tehlikedeyse 999'u arayın (Birleşik Krallık dışında kendi acil numaranızı), emin değilseniz 111'i. Biriyle konuşmaya ihtiyacınız varsa Samaritans'ı 116 123'ten arayın, ücretsiz, gece gündüz.",
+  whomToCall: "Göğüs ağrısı, nefes darlığı veya kötü bir düşme: 999'u arayın. Bekleyemeyecek başka bir şey: 111'i arayın.", // not read yet
   whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve size benzeyen 100 kişiden kaçının bunu yapabildiğini görün.",
   whereFrom: "İngiltere'de NHS, ilk kalça ya da diz protezinden önce ve yaklaşık altı ay sonra aynı soruları sordu. NHS England yanıtları isimsiz yayımlıyor, bu sayfa da onları sayıyor: Nisan 2022 ile Mart 2025 arasındaki ameliyatlar.",
   whoseIsIt: "Burası NHS değil: bağımsız bir sayfadır, hiçbir hastane onu yönetmiyor ya da denetlemedi. Hastaların NHS'ye verdiği yanıtları sayar ve hiçbir şey satmaz.",

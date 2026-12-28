@@ -930,6 +930,10 @@ const sentences = {
   "How do people look after the wound after {1}?": "¿Cómo se cuida la herida después de {1}?",
   "What helps with trouble passing water after {1}?": "¿Qué ayuda cuando cuesta orinar después de {1}?",
   "What should people know about bleeding after {1}?": "¿Qué hay que saber sobre el sangrado después de {1}?",
+  "What helps with swelling after {1}?": "¿Qué ayuda contra la hinchazón después de {1}?", // not read yet
+  "How long do people have bruising after {1}?": "¿Cuánto duran los moratones después de {1}?", // not read yet
+  "How long does the skin stay numb after {1}?": "¿Cuánto tiempo sigue dormida la piel después de {1}?", // not read yet
+  "Is clicking usual after {1}?": "¿Es normal oír chasquidos después de {1}?", // not read yet
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 

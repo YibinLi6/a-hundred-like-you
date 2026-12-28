@@ -245,6 +245,7 @@ const visitOf = (joint, question) => ({
   joint, question, questions: new Map(catalogue.questions.map((one) => [one.id, one])), finder: new Words(catalogue),
   goals: question ? [{ id: "g1", question, state: "kept" }] : [],
 });
+const TROUBLES = ["wound", "swelling", "bruising", "numb", "clicks"];
 function offersFor(told, joint, question = null) {
   const offers = new Offers(visitOf(joint, question));
   offers.restore({ told: told.map((kind) => [kind, "x"]) });
@@ -253,7 +254,7 @@ function offersFor(told, joint, question = null) {
 
 test("whatever it offers to ask, the desk has a card on it", () => {
   for (const joint of ["knee", "hip"]) {
-    for (const kind of [...KINDS, "lasts"]) {
+    for (const kind of [...KINDS, "lasts", ...TROUBLES]) {
       const [offer] = offersFor([kind], joint);
       const card = cardFor(offer);
       assert.ok(card, offer.request);
@@ -293,7 +294,7 @@ test("every goal has a letter to the recovery desk, and each letter brings a car
 test("no request says anything about the visitor, or more than fits on the slip", () => {
   for (const joint of ["knee", "hip", null]) {
     const requests = [
-      ...KINDS.flatMap((kind) => KINDS.flatMap((other) => offersFor([kind, other], joint))),
+      ...[...KINDS, ...TROUBLES].flatMap((kind) => KINDS.flatMap((other) => offersFor([kind, other], joint))),
       ...catalogue.questions.filter((one) => one.joint === joint).flatMap(({ id }) => [[], ["alone"]].flatMap((told) => offersFor(told, joint, id))),
       ...catalogue.questions.filter((one) => one.joint === joint).flatMap(({ id }) => ["recovery", "evidence"].flatMap((desk) => new Offers(visitOf(joint, id)).letter(desk, [id]) ?? [])),
     ].map(({ request }) => request);

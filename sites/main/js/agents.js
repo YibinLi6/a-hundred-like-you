@@ -2,7 +2,7 @@
 
 import { Agents } from "../agents/agents.js";
 import { SEARCH } from "../agents/bridge.js";
-import { joined, speaksOfData } from "../agents/caption.js";
+import { gapAfter, joined, speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
 import { languageNamed } from "../agents/language.js";
 import { goesFirst } from "../agents/language-files.js";
@@ -16,10 +16,11 @@ import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { comparisonAsked, deskAskedFor, figureSaid, findsGoals, isAWish, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, questionIn, toolNeeded, toolsFor, toolsWanted, wishIn } from "./route.js";
+import { comparisonAsked, deskAskedFor, figureSaid, findsGoals, isAWish, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, questionIn, toolNeeded, toolsFor, toolsWanted, WHERE_IT_ASKS, wishIn } from "./route.js";
 import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
 import { listIn } from "./sow-clock.js";
 import { StudiesAsked } from "./studies-asks.js";
+import { isInTrouble } from "./told-and-asked.js";
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -297,6 +298,22 @@ export class VisitAgents extends Agents {
 
   /** Takes what the visitor typed, with or without AI. Returns what Agents.send returns. */
   async send(text, options = {}) {
+    return this.#withWhomToCall(await this.#answered(text, options), options);
+  }
+
+  // Whoever tells of a trouble next to what they want to do again gets no letter about it, and hears whom to call. A
+  // letter says so itself, and so does the notice for an urgent sign.
+  #withWhomToCall(turn, { onCaption }) {
+    const visit = this.#visit;
+    if (!turn.text || !turn.parts || turn.urgent || turn.asked || this.#isCalm || !WHERE_IT_ASKS.includes(visit.scene) || callsForHelp(turn.text)) return turn;
+    if (!isInTrouble(visit.finder, latestWords(visit))) return turn;
+    const { whomToCall } = sentencesIn(visit.finder.language), parts = [...turn.parts, { type: "text", text: `${gapAfter(turn.text)}${whomToCall}` }];
+    this.note(whomToCall);
+    onCaption?.(parts, { final: true });
+    return { ...turn, parts, text: joined([turn.text, whomToCall]) };
+  }
+
+  async #answered(text, options) {
     if (this.busy) return super.send(text, options);
     const visit = this.#visit;
     if (!options.goOn) visit.say(text); // keeps it, unless it is empty or holds a key

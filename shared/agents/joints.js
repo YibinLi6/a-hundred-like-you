@@ -5,15 +5,16 @@ import { HAN, patternOf, plain } from "./phrases.js";
 import { fold } from "./quotes.js";
 
 // The words for the two joints: in folded text, and as written for scripts that lose their
-// vowel signs when folded.
+// vowel signs when folded. Many write what stands in their letter from the hospital: "my right TKR", "BTKR", "THA",
+// "PTG" in French. But "tha" is also how some write "the".
 const JOINTS = {
   knee: {
-    folded: /\bknees?\b|\bkneecaps?\b|\btkr\b|\brodillas?\b|\bgenoux?\b|\bknie[ns]?\b|\bknie(?:gelenk|prothes|operation|schmerz|ersatz|op\b|tep\b)|\bginocchi[oa]?\b|\bjoelhos?\b|\bkolan\w*|\bgenunchi\w*|\bdiz(?:im\w*|ler\w*|i|e|de|den)?\b/,
+    folded: /\bknees?\b|\bkneecaps?\b|\b(?:[lrb]?tk[ra]s?|[lrb]?(?:pk|uk)rs?|[lrb]?ukas?|ptg|ptr|atj)\b|\brodillas?\b|\bgenoux?\b|\bknie[ns]?\b|\bknie(?:gelenk|prothes|operation|schmerz|ersatz|op\b|tep\b)|\bginocchi[oa]?\b|\bjoelhos?\b|\bkolan\w*|\bgenunchi\w*|\bdiz(?:im\w*|ler\w*|i|e|de|den)?\b/,
     written: /колен|колін|膝|무릎|घुटन[ाेो]|ਗੋਡ[ਾੇਿ]|হাঁটু|ઘૂંટણ|ઢીંચણ|முழங்கால|گھٹن[اےو]|ركب[ةتن]|زانو|γόνατ|γονάτ/u,
   },
   hip: {
-    folded: /\bhips?\b(?! hop)|\bthr\b|\bcaderas?\b|\bhanches?\b|\bhuft\w*|\b(?:l|un|all|dell|nell|sull)?ancas?\b|\bquadril\b|\bbiodr\w*|\bsold(?:ul|ului|uri)\b|\bheup(?:en)?\b|\bkalca\w*/,
-    written: /бедр|тазобедр|стегн|[髋髖胯]|股関節|고관절|कूल्ह|ਚੂਲ[ਾੇ]|নিতম্ব|થાપ[ાો]|இடுப்பு|کولہ|ورك|لگن|[șş]old|ισχί/iu,
+    folded: /\bhips?\b(?! hop)|\b(?:[lrb]?thrs?|[lrb]thas?|pth|atq)\b|(?<=\b(?:an?|my|her|his|left|right|total|bilateral|post) )\btha\b|\btha(?= (?:surgery|recovery)\b)|\bcaderas?\b|\bhanches?\b|\bhuft\w*|\b(?:l|un|all|dell|nell|sull)?ancas?\b|\bquadril\b|\bbiodr\w*|\bsold(?:ul|ului|uri)\b|\bheup(?:en)?\b|\bkalca\w*/,
+    written: /(?<!\p{Lu} )\bTHA\b(?! \p{Lu})|бедр|тазобедр|стегн|[髋髖胯]|股関節|고관절|कूल्ह|ਚੂਲ[ਾੇ]|নিতম্ব|થાપ[ાો]|இடுப்பு|کولہ|ورك|لگن|[șş]old|ισχί/iu,
   },
 };
 const NAME = "(?:knees?|hips?|rodilla|cadera|genou|hanche|knie|hufte|ginocchio|(?:l|all)?anca|joelho|quadril|kolan\\w*|biodr\\w*|genunchi\\w*|sold\\w*)";
@@ -78,5 +79,5 @@ export function namesOnlyAJoint(text) {
   if (HAN.test(text)) return !text.replace(AROUND_IN_SIGNS, "");
   const words = plain(text), left = words.replace(AROUND, " ").split(" ").filter(Boolean);
   // In a language without a line up there three words have to do: "Nee, mijn heup."
-  return left.every((word) => names("knee", word, word) || names("hip", word, word)) || (left.length <= 3 && left.length === words.split(" ").length);
+  return left.every((word) => names("knee", word, word) || names("hip", word, word) || word === "tha") || (left.length <= 3 && left.length === words.split(" ").length);
 }

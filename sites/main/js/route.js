@@ -6,8 +6,7 @@ import { knownAsks } from "../agents/asks.js";
 import { joined, sentencesOf } from "../agents/caption.js";
 import { breathe } from "../agents/language-files.js";
 import { isPersonal } from "../agents/personal.js";
-import { asksOpenly } from "../agents/questions.js";
-import { clauses, fold } from "../agents/quotes.js";
+import { contentWords, fold } from "../agents/quotes.js";
 import { desksOn, topicsIn, TROUBLES } from "../agents/topics.js";
 import { PAINS, suffixOf } from "../agents/words.js";
 import { readReference, referencesIn } from "../guard/references.js";
@@ -16,7 +15,9 @@ import { halvesOf } from "./besides.js";
 import { countWhatIsAsked, figureAsked, isAForecast, sayWhatIsAsked } from "./figure-asked.js";
 import { fridgeAnswer } from "./fridge-asks.js";
 import { placeNamed, questionForHospital } from "./hospital-desk.js";
+import { hasBeenDone } from "./life.js";
 import { overallOf, sentencesIn, worriesOf } from "./sentences.js";
+import { inHalves, isATrouble, isInTroubleToday, questionsIn } from "./told-and-asked.js";
 import { learnWhatElse, OTHER_JOINT, sayWhoAnswered, whatElse, withWhatElse } from "./what-else.js";
 
 // Who can answer what finder.asksFor() tells apart.
@@ -40,7 +41,7 @@ export const latestWords = (visit) => visit.words.at(-1) ?? "";
 const read = new WeakMap(); // visit > { key, halves } of its last message. A turn asks for them ten times, and a phone needs a while for them
 function halves(visit) {
   const words = latestWords(visit), key = [visit.joint, visit.finder.language, knownAsks().length, words].join(" ");
-  if (read.get(visit)?.key !== key) read.set(visit, { key, halves: halvesOf(visit, words, (piece) => toolsWanted(visit, piece, words).length > 0) });
+  if (read.get(visit)?.key !== key) read.set(visit, { key, halves: halvesOf(visit, words, (piece) => toolsFrom(visit, piece, piece, mayBeAskedApart(visit, piece, words)).length > 0) });
   return read.get(visit).halves;
 }
 
@@ -65,8 +66,10 @@ const isOnPage = (visit, id) => visit.goals.some(({ question, state }) => questi
 // "What do you want to do again?", asks the page, and "Walk the dog" answers that, as the first wish and as the next one.
 // It asks no desk for what it knows about walking. Once there are figures, "Stairs, please" does. Null when it is no such
 // answer, or the wish has been there since an earlier message.
-const WHERE_IT_ASKS = ["arrive", "heard"];
+const LONGEST_LETTER = 140; // characters, as in requests.js
+export const WHERE_IT_ASKS = ["arrive", "heard"];
 const THINGS = ["clots", "the anaesthetic", "aids", "crutches", "stick", "painkillers", "sick note", "car insurance"]; // cards are on them, and nobody does them
+const A_THING = 2; // words, at most, that only name one
 function shortAnswer({ finder, joint, scene, goals: there }, words) {
   if (!WHERE_IT_ASKS.includes(scene) || !finder.isRequest(words) || finder.asksSomething(words)) return null;
   const { goals, unasked } = finder.match(words, joint || "knee"), { text } = fold(words), isAThing = finder.topicsIn(words).some((topic) => THINGS.includes(topic));
@@ -215,11 +218,8 @@ const IS_NORMAL = /\bnormal\w*|\busual\b|正常/;
  *
  * :param message: the whole message that the words are from
  */
-function mayBeForADesk(visit, words, message) {
-  const { finder, joint } = visit, inHalves = (sentence) => {
-    const parts = clauses(sentence), asking = parts.find(({ text }) => asksOpenly(text)), start = asking?.start ?? (asksOpenly(sentence) ? 0 : sentence.length);
-    return [sentence.slice(0, start), sentence.slice(start)];
-  };
+function mayBeAskedApart(visit, words, message) {
+  const { finder, joint } = visit;
   const told = sentencesOf(message).map((one) => inHalves(one)[0]).join(" "), asked = sentencesOf(words).map((one) => inHalves(one)[1]).filter(Boolean);
   const { goals, unasked } = finder.match(message, joint || "knee"), isCounted = goals.some(({ strong }) => strong);
   if (!asked.length || !(isCounted || unasked.length)) return true;
@@ -234,15 +234,65 @@ function mayBeForADesk(visit, words, message) {
   return rest.length > 0 && (tells || hasASubject || Boolean(tellingTopic(visit, told)) || (!isCounted && asksForLeave(visit, message)));
 }
 
+// While the page asks what they want to do again, a message without a question brings a letter only if it tells of a
+// trouble that they have now, and names no wish. With a question, the letter is about that.
+function mayBeForADesk(visit, words, message) {
+  if (WHERE_IT_ASKS.includes(visit.scene) && !asksForSomething(visit, message)) return isInTroubleToday(visit.finder, message) && !namesAWish(visit, message);
+  if (isAStoryOfTheirs(visit, message) && sentencesOf(message).some((one) => inHalves(one)[1]) && !besides(visit, words, message).length) return false;
+  if (tellsAWish(visit, message) && !besides(visit, words, message).length) return false;
+  return mayBeAskedApart(visit, words, message);
+}
+
+// "Show me the ones who regret it" asks, too, and so does "crutches", which nobody wants to do again.
+const SHOW_ME = /^(?:(?:please|can you|just) )?(?:tell|show|give|send|explain|find|help) (?:me|us)\b|^(?:info|information|advice|tips|anything) (?:on|about)\b/;
+function asksForSomething(visit, message) {
+  const { finder } = visit;
+  if (sentencesOf(message).some((one) => inHalves(one)[1] || SHOW_ME.test(fold(one).text))) return true;
+  return contentWords(message).length <= A_THING && finder.isRequest(message) && finder.topicsIn(message).some((topic) => THINGS.includes(topic));
+}
+// "Again" and "too" also stand where nobody wants anything: "It weeps again."
+const NO_WISH_ALONE = /\b(?:again|also|too)\b/gi;
+const namesAWish = (visit, message) => tellsAWish(visit, message) || sentencesOf(message).some((one) => WOULD_LIKE.test(fold(one).text) || Boolean(visit.finder.wordsFor("wish", one.replace(NO_WISH_ALONE, ""))));
+
+const WOULD_LIKE = /\b(?:id|would|wud|youd) (?:like|love)\b/;
+// As long as the page asks what they want to do again, most messages tell a wish. Pain after the operation is none, nor is
+// "My knee clicks when I walk" or "I was told never to kneel", and "When can I kneel again?" only asks.
+function tellsAWish(visit, message) {
+  const { finder, joint, scene } = visit;
+  if (!WHERE_IT_ASKS.includes(scene)) return false;
+  const wishes = (told) => WOULD_LIKE.test(fold(told).text) || Boolean(finder.wordsFor("wish", NEVER_AGAIN.test(fold(told).text) ? told.replace(/\bagain\b/gi, "") : told)), names = (topics) => finder.topicsIn(message).some((topic) => topics.includes(topic));
+  if (names(THINGS) && !wishes(message) && contentWords(message).length <= A_THING) return false; // "crutches" asks for a card
+  const isNone = (told) => !wishes(told) && (isATrouble(told) || Boolean(finder.wordsFor("saidSo", told)) || tellingTopic(visit, told) === "told not to");
+  const told = sentencesOf(message).map((one) => inHalves(one)[0]).filter((one) => one && !isNone(one)).join(" "), isDone = hasBeenDone(finder, message);
+  const { goals, unasked } = finder.match(told, joint || "knee");
+  return unasked.length > 0 || goals.some(({ question }) => finder.byId.get(question).kind !== "worry" && !(isDone && PAINS.has(suffixOf(question))));
+}
+// More than a letter has room for. What it is to be about has to be found first.
+const isAStoryOfTheirs = ({ scene }, message) => WHERE_IT_ASKS.includes(scene) && message.length > LONGEST_LETTER;
+// What a message asks next to all that it tells, as questionsIn() has it. `words` are a part of the message, or a question that stands for one.
+function besides({ finder }, words, message) {
+  if (!message.includes(words)) return questionsIn(finder, words);
+  return questionsIn(finder, message).filter(({ question }) => words.includes(question) || question.includes(words));
+}
+
+/** What a letter to one of our desks is about: what the last message asks, without the story around it. */
+export function wordsForADesk(visit, words = questionIn(visit), message = latestWords(visit)) {
+  const about = isAStoryOfTheirs(visit, message) || tellsAWish(visit, message) ? besides(visit, words, message).map((one) => one.about) : [];
+  return about.join(" ") || words;
+}
+
 /**
  * The tools that answer what the visitor asks for, as far as their words tell.
  *
  * :param message: the whole message that the words are from
  */
 export function toolsWanted(visit, words = questionIn(visit), message = words === questionIn(visit) ? latestWords(visit) : words) {
-  if (visit.finder.onlyLeadsUp(words) || whatElse(visit.finder, words).notTold === OTHER_JOINT || !mayBeForADesk(visit, words, message)) return [];
-  const tools = plainlyWanted(visit, words);
-  return tools.length ? tools : byTopic(visit, words);
+  return toolsFrom(visit, words, wordsForADesk(visit, words, message), mayBeForADesk(visit, words, message));
+}
+function toolsFrom(visit, words, about, isForOne) {
+  if (visit.finder.onlyLeadsUp(words) || whatElse(visit.finder, words).notTold === OTHER_JOINT || !isForOne) return [];
+  const tools = plainlyWanted(visit, about);
+  return tools.length ? tools : byTopic(visit, about);
 }
 
 // The same, by the ways to ask alone.

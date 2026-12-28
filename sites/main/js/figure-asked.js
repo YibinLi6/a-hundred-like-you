@@ -1,10 +1,13 @@
 // "How many people like me can kneel again?" Whoever asks for a figure that we have gets it from the page, at once and
 // without an AI. Words such as "people like me" only say whose figure it is. What it is about is the thing they name.
 
-import { joined } from "../agents/caption.js";
+import { joined, sentencesOf } from "../agents/caption.js";
 import { asksOpenly } from "../agents/questions.js";
+import { fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { overallOf, sentencesIn } from "./sentences.js";
+import { pointsBack } from "./besides.js";
+import { asksIt } from "./told-and-asked.js";
 import { whatElse } from "./what-else.js";
 
 // A question that has another one in it: whoever gets down on their knees gets up again, too. And nearly every one of
@@ -13,6 +16,9 @@ const COVERS = { kneel: ["stand", "shop"], limp: ["walk", "stairs"], stairs: ["w
 const PAIN = "pain", BETTER = "better"; // "sleep better"
 const MOST = 2; // questions in one answer
 const ADDING = ["arrive", "heard"];
+const SHORT = 30; // characters. "How likely is that?" and "¿Es normal?" are about what stands before them
+// "Would I have to go to Leeds for it?" "Can I have the operation in May?"
+const NO_OUTCOME = /\b(?:would|will) (?:i|we|he|she) (?:have|need) to (?:go|travel|wait|pay)\b|\b(?:can|could) (?:i|we|he|she) (?:do|have|get) (?:the |my |an? )?(?:operation|op|surgery)\b/;
 /** Whether somebody asks what will become of them: "Will I kneel again?" And not how many can. */
 export const isAForecast = (asked) => ["willI", "canI"].includes(asked?.how);
 // Ways to ask that also stand in a question for one of our desks: "Has anybody tested whether lessons help?" "How do
@@ -28,7 +34,10 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
  *   isOfAll      they ask how it went for everyone
  */
 export function figureAsked({ finder, joint, partners, scene }, words) {
-  const asked = finder.asksForAFigure(words) ?? needsAFigure(finder, words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
+  // Whoever tells their story says much that sounds like one: "Every week I walk further." So there only a question counts.
+  const asking = ADDING.includes(scene) ? sentencesOf(words).filter((one) => asksIt(one) && !NO_OUTCOME.test(fold(one).text)) : [words];
+  if (!asking.length) return null;
+  const asked = finder.asksForAFigure(asking.join(" ")) ?? needsAFigure(finder, words), isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene))) return null;
   if (MAY_BE_FOR_A_DESK.includes(asked.how) && ["evidence", "recovery"].some((desk) => finder.asksFor(words).includes(desk))) return null;
   if (["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) || ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) || partners?.placeIn?.(words)) return null;
@@ -44,8 +53,8 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
   };
   const named = questionsIn(asked.about, asked.things);
   // "It still wakes me. Is that usual?" But "I'll be in the car by then. Do people still not drive?" is about driving.
-  const pointsBack = !topicsIn(asked.about).length && ["isItTrue", "compare"].some((kind) => finder.asks(kind, asked.about));
-  const around = named.length || isNext ? named : questionsIn(words, pointsBack ? finder.named(words).things : []);
+  const isOnTheRest = !topicsIn(asked.about).length && ["isItTrue", "compare"].some((kind) => finder.asks(kind, asked.about));
+  const around = named.length || isNext ? named : questionsIn(asking.some((one) => one.length < (pointsBack(finder, one) ? 2 * SHORT : SHORT)) ? words : asking.join(" "), isOnTheRest ? finder.named(words).things : []);
   // "Will I be able to do the flower beds?" has words that we only know from what people want to do again.
   const all = around.length || !isForecast ? around : joints.flatMap((one) => finder.match(words, one).goals).flatMap(({ question, strong }) => (strong && isAGoal(question) ? [question] : []));
   const covered = new Set(all.flatMap((id) => COVERS[suffixOf(id)] ?? []));

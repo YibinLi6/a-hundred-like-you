@@ -882,6 +882,10 @@ const sentences = {
   "How do people look after the wound after {1}?": "{1}后，怎么护理伤口？",
   "What helps with trouble passing water after {1}?": "{1}后，小便困难时什么有帮助？",
   "What should people know about bleeding after {1}?": "{1}后，关于出血应该知道什么？",
+  "What helps with swelling after {1}?": "{1}后，怎么消肿？", // not read yet
+  "How long do people have bruising after {1}?": "{1}后，瘀青要多久才消？", // not read yet
+  "How long does the skin stay numb after {1}?": "{1}后，皮肤会麻木多久？", // not read yet
+  "Is clicking usual after {1}?": "{1}后，有咔嗒声正常吗？", // not read yet
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 

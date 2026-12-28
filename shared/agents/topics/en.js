@@ -29,7 +29,7 @@ export default {
     look/looks/looking after myself/herself/himself | home alone | nobody/noone … home/help/there/me | no one … home/help/there/me | have/has/got nobody/noone | widow/widower/widowed | empty house/flat/home | without anybody/anyone/help at home
     just/only me | on my/her/his tod | im/am/are/youre/shes/hes/if single | without a/any partner/family/husband/wife/relatives | nobody/noone … in/stay/near/nearby/around/take/look | no one … in/stay/near/nearby/around/take/look | no family/relatives/partner | havent anybody/anyone/got
     alarm/pendant/pendants … neck/button/cord/wrist/pendant/pendants | personal/call alarm | lifeline/careline`,
-  "living alone not": "on my/her/his/your own socks/shoes/shoelaces/laces/tights/stockings/trousers/pants/knickers/underwear/clothes/bra/slippers/boots/feet/two/terms",
+  "living alone not": "is it just/only me | just me or | on my/her/his/your own socks/shoes/shoelaces/laces/tights/stockings/trousers/pants/knickers/underwear/clothes/bra/slippers/boots/feet/two/terms",
   "help at home": `help … at home | who/someone/somebody/anyone/anybody … help/helps/helping me/us … home | who … help/helps/helping me/us/her/him … wash/washing/dress/dressing/shower/bath/cook/shop/clean/up/first/days/weeks/nights/after/afterwards
     someone/somebody/anyone/anybody … help/come/comes/coming … wash/washing/dress/dressing/shower/bath/cook/shop/clean | who … look/looks/looking/care/caring after/for me/us | look/looks/looking/care/caring after/for me/us | need/have/want someone/somebody/anyone/anybody … with/there/overnight | need/have/want someone/somebody/anyone/anybody … at home | with her/him/me overnight | day and night
     someone/somebody/anyone/anybody … be/stay/stays with/overnight … me/us | someone/somebody/anyone/anybody … come/comes/coming … home/house | who … cook/cooks/shop/shops/clean/cleans/wash/washes … for/me/us
@@ -96,7 +96,7 @@ export default {
   "clots not": `steroid/cortisone injection/injections/jab/jabs | injection/injections/jab/jabs … as/instead/better/rather/help/helps/work/works/before
     clot/clots/dvt … flight/flights/fly/flying/plane/cruise/trip/journey | flight/flights/fly/flying/plane/trip/journey … clot/clots/dvt/socks | injection/injections/jab/jabs … back/spine/wear/wears/worn`,
   bleeding: "bleed/bleeds/bled/nosebleed/nosebleeds/haemorrhage/blood | nose bleed/bleeds",
-  "bleeding not": "blood clot/clots/thinner/thinners/thinning/thin/pressure/test/tests/flow/transfusion/injection/injections/sugar/group/type | blood … bandage/dressing/plaster/wound/scar/stitches/gauze | bandage/dressing/plaster/gauze … blood",
+  "bleeding not": "poison/poisons/poisoned/poisoning … blood | blood supply/not/isnt/going/count/cell/cells/poisoning/disorder/disease | blood clot/clots/thinner/thinners/thinning/thin/pressure/test/tests/flow/transfusion/injection/injections/sugar/group/type | blood … bandage/dressing/plaster/wound/scar/stitches/gauze | bandage/dressing/plaster/gauze … blood",
   shower: "shower*/bathroom/wash/washes/washing/washed | clean myself | get/gets/getting the/my/it knee/hip/leg wet",
   "shower not": `washing up/machine/line/powder | do/doing/done/hang/hanging … washing | wash/washing the/my/a car/dishes/windows/floor/floors/clothes/dog/pots/curtains | bathroom floor/rail/rails | clean/cleaning … bathroom | shower/bath stool/chair/seat/board
     help/helping/get/getting/lift/lifting/wash/washing/show/bathe/bathing my/our/the/_ him/her/them/mum/mam/mom/mother/dad/father/wife/husband/partner/sister/brother/gran/nan/friend … up/down/stairs/upstairs/shower/bath/dress/dressed/wash/socks/shoes | help/helping/get/getting/lift/lifting/wash/washing/bathe/bathing him/her/them/mum/mam/mom/mother/dad/father/wife/husband/partner/sister/brother/gran/nan/friend … up/down/stairs/upstairs/shower/bath/dress/dressed/wash/socks/shoes
@@ -121,7 +121,8 @@ export default {
     bunged/blocked/bungs/blocks/bung/block me/you/her/him/them/people/us up | number two/twos | keep/keeping/stay/staying/be/get regular | strain/straining … loo/toilet/poo | go/going to the toilet/loo properly`,
   "constipation not": "shower/bath/kitchen/perching/bar/a/the stool",
   "pass water": "wee/weeing/pee/peeing/urine/urinate/urinating/urination/bladder/catheter/waterworks/cystitis | passing water | water infection",
-  sex: "sexual/sexually/intimate/intimacy/lovemaking | make/making/made love | love/married life | marital/married/physical relations | have/having relations | sleep/sleeping with my/her/his/the husband/wife/partner/boyfriend/girlfriend | bedroom activities | in the bedroom | as a couple | make/making whoopee | marital",
+  sex: "sexual/sexually/intimate/intimacy/lovemaking | make/making/made love | love/married life | marital/married/physical relations | have/having relations | sleep/sleeping with my/her/his/the husband/wife/partner/boyfriend/girlfriend | bedroom activities | in the bedroom | as a couple | in bed … i mean | in bed with | be/being with my/your/her/his husband/wife/partner again | make/making whoopee | marital",
+  "sex not": "age and/or/n sex | sex and/or age | same/by/your/which/whatever sex | sex and/or joint/weight",
   swimming: "swim/swims/swam/pool/breaststroke/crawl/aquarobics | aqua aerobics",
   "swimming not": "pool of blood",
   cycling: "cycle/cycles/bike/bikes/biking/bicycle/bicycles/ebike",
@@ -249,5 +250,6 @@ export default {
 
   // These only say with which joint it is.
   "partial knee": "half/partial knee/replacement/one | half a/the/my/her/his/your/of knee | half of my/her/his/the/a knee | only/just half/part/partly | partly/partially replaced/done | inner/outer half/side/part | partial/unicompartmental",
+  "partial knee not": "part of it/this/that/the/life/getting/being/recovery/recovering/healing",
   "full knee": "whole/full/total/complete new/_ knee/replacement/one | whole/full/total knee/replacement/one | not … half/partial",
 };

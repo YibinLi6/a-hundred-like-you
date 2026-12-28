@@ -8,11 +8,13 @@ import { isPersonal } from "../agents/personal.js";
 import { fold } from "../agents/quotes.js";
 import { asSaid, isElsewhere, topicsIn, TROUBLES } from "../agents/topics.js";
 import { toldIn } from "../agents/words.js";
-import { questionBesides } from "./route.js";
+import { wordsForADesk } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { hasHalf } from "./sheet-questions.js";
+import { asksIt, NO_SUBJECT } from "./told-and-asked.js";
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
+const MOST = 2; // topics in a letter that code words
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 const ABOUT = {
   evidence: (topics, joint, isBefore) => `What helps with ${topics || "daily life"} ${isBefore ? "for" : "after"} ${joint}?`,
@@ -33,10 +35,19 @@ function goalMeant(visit) {
   return !english && goal.quote ? inSentence(goal.quote, language) : visit.questions.get(goal.question).name.toLowerCase();
 }
 
+// Of these one is enough: "insomnia and sleeping". The one that says more comes first.
+const ALIKE = [["insomnia", "sleeping"], ["swelling", "a warm joint"], ["shower", "a bath"], ["stick", "crutches"], ["groin", "lasting pain", "painkillers", "pain"], ["back to work", "sick note"], ["first steps", "weight on the leg", "further"], ["exercise before the operation", "strength", "physiotherapy"], ["a fall", "balance"], ["help at home", "living alone", "looking after"]];
+const saysLess = (one, other) => ALIKE.some((group) => group.includes(other) && group.indexOf(one) > group.indexOf(other));
+// The topics that a letter names, the most telling ones first. "New knee" is said anyway.
+function forALetter(topics) {
+  const telling = topics.filter((topic) => !NO_SUBJECT.includes(topic)), first = [...telling].sort((one, other) => TROUBLES.includes(other) - TROUBLES.includes(one));
+  return (first.length ? first : topics).filter((topic, _, all) => !all.some((other) => saysLess(topic, other)));
+}
+
 // What a text is about, in words of ours: "driving, living alone".
 function topicsOf({ finder, questions, joint }, text) {
   const topics = finder.topicsIn(text);
-  if (topics.length) return topics.map(asSaid);
+  if (topics.length) return forALetter(topics).map(asSaid);
   const { asked, unasked } = finder.readRequest(text, joint ?? undefined);
   return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => `"${topic}"`)].filter((name) => !isPersonal(name));
 }
@@ -47,7 +58,7 @@ function topicsOf({ finder, questions, joint }, text) {
  * :param said: what the visitor wrote about it. Without it, that is their last message, or the question in it that
  *   came next to a goal
  */
-export function requestForDesk(visit, desk, request = "", said = questionBesides(visit) || visit.words.at(-1)) {
+export function requestForDesk(visit, desk, request = "", said = wordsForADesk(visit)) {
   const { finder, joint } = visit;
   const words = oneLine(said ?? "");
   const topics = topicsOf(visit, words);
@@ -66,13 +77,18 @@ export function requestForDesk(visit, desk, request = "", said = questionBesides
   const shorter = sentencesOf(words).filter(asks).join(" ");
   const own = topics.length || asks(words) || finder.asksWhatNoCardTells(words) ? [isClear(half) && half, words, (!topics.length || isClear(shorter)) && shorter] : [];
   const inOurs = () => {
-    const named = topics.slice(0, 3), isBefore = named.length > 0 && named.every((topic) => BEFORE_IT.has(topic));
+    const named = topics.slice(0, MOST), isBefore = named.length > 0 && named.every((topic) => BEFORE_IT.has(topic));
     // "They only replaced half my knee." There is a card on that, and the one on a full new knee says something else.
     const theirs = hasHalf(visit.text) ? "a partial new knee" : NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee";
     return ABOUT[desk](named.join(" and "), theirs, isBefore);
   };
   const fitting = own.filter(Boolean).map(withLabel).find(isFit);
-  if (fitting) return fitting;
+  // Of a long story only the question goes, and that has to say it is about half a knee.
+  const leavesOutHalf = words !== oneLine(visit.words.at(-1) ?? "") && hasHalf(visit.words.at(-1)) && !hasHalf(words);
+  if (fitting && !leavesOutHalf) return fitting;
+  // "What helps with daily life?" is nobody's question. Their own is better, without what they tell around it.
+  const alone = !topics.length && !isFit(oneLine(request)) && sentencesOf(words).filter(asksIt).map(withLabel).findLast(isFit);
+  if (alone) return alone;
   return topics.length || !isFit(oneLine(request)) ? inOurs() : oneLine(request);
 }
 

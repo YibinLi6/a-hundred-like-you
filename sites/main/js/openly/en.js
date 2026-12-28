@@ -12,7 +12,7 @@
 //   english.js   whether so few words are English at all
 
 import { jointIn } from "../../agents/joints.js";
-import { asksOpenly, isQuestion } from "../../agents/questions.js";
+import { asksOpenly, isQuestion, onlyTells } from "../../agents/questions.js";
 import { long, quick } from "../../agents/phrases.js";
 import { clauses, fold, withoutOpening } from "../../agents/quotes.js";
 import { isTheWayToTheShops } from "../../agents/to-the-shops.js";
@@ -237,16 +237,14 @@ const IF_THEY_CAN = /\bknow (?:what|if|whether)(?= (?:(?:i|he|she|we|they) (?:ca
 // "My knees are fine", "my neighbour did both knees" and "go down on one knee" do not name the joint they come with. "THR"
 // is a total hip replacement, and "thr hill" is a slip.
 const NOT_THEIR_JOINT = /\b(?:on|onto) (?:one|bended) knees?\b|\b(?:my|the|her|his) (?:knee|hip)s? (?:are|is|s|work|works) (?:just |perfectly |still )?(?:fine|ok|okay|alright|all right|good|great)\b|\b(?:neighbou?r|friend|colleague|cousin|(?:brother|sister) in law|mate|pal)s? (?:did|got|had|has had) (?:\w+ ){0,2}?(?:knee|hip)s?\b(?: (?:done|replaced|replacement|op|operation))?/g;
-const THR = /(?<!\b(?:a|my|her|his|had|left|right|total|after|since|post|for) )\bthr\b(?! (?:surgery|op|operation|recovery)\b)/g;
+const THR = /(?<!\b(?:a|my|her|his|had|left|right|total|bilateral|double|after|since|post|for) )\bthr\b(?! (?:surgery|op|operation|recovery)\b)/g;
 const POINTS_TO_THE_HIP = /^(?!.*\b(?:knee|hip)s?\b).*\b(?:groin|dysplasia)\b/;
 
 // "To do the gutters" and "it hurts when I get up" ask nothing, though agents/asks.js has to look into them.
 const ASKS_IN_PASSING = /\b(?:can|could|should|will|would|may|am|is|are|does|did|do) (?:i|we|she|he|they|you)\b|\b(?:does|will|would|is|can|could|should) it\b|\b(?:wonder\w*|(?:to|dont|not) know|tell me|asking|ask|sure|no idea|find out|curious) (?:\w+ ){0,3}(?:if|whether|what|when|how|who|which|where|why)\b/;
-// "What I can't do is kneel" tells, and "what can I do" asks. So do "what I want to know is" and "what matters most".
-const TELLS_WHAT = long(/^(?:(?:and|but|so|because) )?(?:(?:what|where|when|how|why) (?:(?:really|mostly|mainly|most) )?(?:i|im|ive|id|we|he|hes|she|shes)|what (?:(?:really|mostly|mainly|most) )?(?:matters|counts|bothers|worries|scares|frightens|terrifies|upsets|annoys|saddens|hurts|kills|gets|keeps|stops|beats|defeats)(?= (?:\w+ ){0,5}is\b)) (?!.*\b(?:know|ask|asking|wonder\w*|understand|hear|find out|told|tell)\b)/);
 function isPutAsAQuestion(sentence) {
   const plain = fold(sentence).text;
-  return asksOpenly(sentence) && (/[?？]/.test(sentence) || !(isADoing(plain) || TELLS_WHAT.test(plain)));
+  return asksOpenly(sentence) && (/[?？]/.test(sentence) || !(isADoing(plain) || onlyTells(sentence)));
 }
 const asks = (sentence) => isPutAsAQuestion(sentence) || ASKS_IN_PASSING.test(fold(sentence).text);
 

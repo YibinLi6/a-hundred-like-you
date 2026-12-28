@@ -35,6 +35,9 @@ const isAFear = (piece) => speaksOfDying(piece) && IS_AFRAID.test(fold(piece).te
 // "My knee hurts and is swollen" asks nothing, and neither does "… and when I walk it gives way".
 const BEGINS_TO_ASK = /^(?:whats|(?:what|how|where|why|when(?! (?:the|my|i|we|he|she|it|they|im|its)\b))(?: \w+){0,3}? (?:can|could|may|must|is|are|was|am|do|does|did|has|have|will|would|should)\b|(?:can|could|may|must|is|are|am|do|does|did|has|have|will|would|should) (?:i|we|you|he|she|it|they|this|that|the|there|my|your|people|somebody|someone|anyone|anybody)\b)/;
 
+/** Whether a question only points to what stands before it: "Does that go away?" */
+export const pointsBack = ({ language }, text) => Boolean(POINTS_BACK[language ?? "en"]?.test(fold(text).text));
+
 /**
  * The halves of a text: { wish, question }. When it is all one thing, wish is the whole text and question is empty.
  * A question with a goal in it belongs to both: "When can I kneel again?" And one that says nothing of what it is about
@@ -57,7 +60,6 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
   const { told: isTold, notTold } = whatElse(finder, text);
   const isOnAnotherJoint = (piece) => notTold === OTHER_JOINT && finder.asks("matters", piece) && !finder.wordsFor(OTHER_JOINT, piece); // "My hip hurts too. Does that matter?"
 
-  const pointsBack = (piece) => Boolean(POINTS_BACK[finder.language ?? "en"]?.test(fold(piece).text));
   const asksHowMany = (piece) => { const { how } = finder.asksForAFigure(piece) ?? {}; return Boolean(how) && how !== "andX"; }; // "And stairs?" is one more goal
   const isAQuestion = (piece) => {
     if (isOnHowLong(piece) || isOnAnotherJoint(piece) || asksHowMany(piece) || isAFear(piece)) return true;
@@ -70,7 +72,7 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
     if (ABOUT_THE_REST.some(asks)) return false;
     if (asksADesk(piece) || finder.asksADoctor(piece)) return true;
     const { goals, unasked } = finder.match(piece, work);
-    return !goals.length && !unasked.length && !finder.onlyAsks(piece) && own >= (pointsBack(piece) ? ENOUGH : 1);
+    return !goals.length && !unasked.length && !finder.onlyAsks(piece) && own >= (pointsBack(finder, piece) ? ENOUGH : 1);
   };
 
   // "I want to walk to the shops again, and is it safe at 82?" From the first clause on that asks, all of it does.
@@ -79,7 +81,7 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
     const begins = ({ text: part }, i) => i === 0 || isMarked || isAFear(part) || finder.asksAboutThePage(part) || BEGINS_TO_ASK.test(fold(part).text);
     const from = parts.findIndex((part, i) => begins(part, i) && isAQuestion(part.text));
     const isCut = from > 0 && !parts.slice(0, from).some((part) => isAQuestion(part.text)); // and not "What helps with kneeling, and what do I need at home?"
-    const isOnIt = isCut && pointsBack(parts[from].text) && topicsIn(sentence.slice(0, parts[from - 1].end)).includes(ON_THE_REST); // "Gait training, does it work?"
+    const isOnIt = isCut && pointsBack(finder, parts[from].text) && topicsIn(sentence.slice(0, parts[from - 1].end)).includes(ON_THE_REST); // "Gait training, does it work?"
     if (isCut && !isOnIt) return [sentence.slice(0, parts[from - 1].end), sentence.slice(parts[from].start)];
     return from >= 0 || isAQuestion(sentence) ? ["", sentence] : [sentence, ""];
   };
