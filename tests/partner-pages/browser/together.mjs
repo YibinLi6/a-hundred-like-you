@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { ask, askDesk, consent as card, FINGER, FROM_RECORDS, hear, NARROW, PHONE, press, sites, TABLET, visit, WIDE } from "../helpers/browser.mjs";
+import { ask, askDesk, consent as card, FINGER, FROM_RECORDS, hear, NARROW, PHONE, press, sendIt, sites, TABLET, visit, WIDE } from "../helpers/browser.mjs";
 import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
 
 const KNEELING = "How many women with a disability could kneel down and get up again, about six months after a new knee?";
@@ -22,7 +22,7 @@ async function agree(page) {
 async function askAll(page) {
   await page.locator(".to-begin").click();
   await card(page);
-  await press(page, "Send it");
+  await sendIt(page);
   return answered(page);
 }
 /** Everything that goes to the bridge of our main site from now on. */
