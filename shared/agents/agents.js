@@ -865,7 +865,7 @@ export class Agents extends Emitter {
       if (isTooSlow) return null;
       if (stopped?.aborted) throw error;
       const failure = plainFailure(error, { local: this.keys.current?.local, free: this.mode === "free" });
-      entry.failed = failure.message;
+      entry.failed = isStopped(turn) ? "It was stopped before it had answered." : failure.message;
       if (turn) turn.broken = failure;
       throw error;
     }
