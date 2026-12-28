@@ -2,7 +2,7 @@
 // Whatever the visitor taps in between, js/early.js keeps until the rest is there.
 
 import { countOnce } from "../ui/once.js";
-import { giveUp, release, report } from "./early.js";
+import { giveUp, pulled, release, report } from "./early.js";
 import { arrive } from "./page/arrive.js";
 import { hospitalIn } from "./page/from-hospital.js";
 import { ownLanguage } from "./page/language.js";
@@ -56,6 +56,7 @@ new IntersectionObserver(
 ).observe(below);
 
 try {
+  await pulled;
   const base = new URL("../", import.meta.url).href;
   const { start } = await import("./page/start.js");
   page = await start({ stage, arrive: first, base, hospital });
