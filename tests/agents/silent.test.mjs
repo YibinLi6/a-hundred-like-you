@@ -45,7 +45,7 @@ test("after 20 seconds without a sign of the AI, the page answers without it", a
   assert.equal(turn.stopped, undefined);
   assert.ok(turn.text, "the page says nothing");
   assert.equal(agents.isOut, true);
-  const next = "Do you like my armchair?";
+  const next = "Do you like tulips?";
   model.when(next, () => ({ text: "What would you like to do again?" }));
   await said(next);
   assert.equal(agents.isOut, false, "it is there again");
