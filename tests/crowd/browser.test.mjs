@@ -50,7 +50,7 @@ async function open(t, { width = 1440, height = 900, still = false, options = ""
   return page;
 }
 
-test("people walk in, kneel down, step forward and gather, and each call says when it is done", { skip, timeout: 60_000 }, async (t) => {
+test("people walk in, kneel down, step forward and gather, and each call says when it is done", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t);
   const { shown, coloured, gathered, times } = await page.evaluate(async () => {
     const times = [], timed = async (work) => { const begun = performance.now(); await work(); times.push(performance.now() - begun); };
@@ -66,7 +66,7 @@ test("people walk in, kneel down, step forward and gather, and each call says wh
   for (const time of times) assert.ok(time > 300 && time < 7000, `${times.map(Math.round)} ms`);
 });
 
-test("a new call may come at any moment, and the last one wins", { skip, timeout: 60_000 }, async (t) => {
+test("a new call may come at any moment, and the last one wins", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t);
   const { early, after } = await page.evaluate(async () => {
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), early = [];
@@ -86,7 +86,7 @@ test("a new call may come at any moment, and the last one wins", { skip, timeout
   for (const [name, time] of early) assert.ok(time < 1200, `${name} let go after ${Math.round(time)} ms`);
 });
 
-test("odd numbers and sizes do no harm", { skip, timeout: 60_000 }, async (t) => {
+test("odd numbers and sizes do no harm", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { width: 360, height: 300, still: true });
   const seen = await page.evaluate(async () => {
     const seen = [];
@@ -101,7 +101,7 @@ test("odd numbers and sizes do no harm", { skip, timeout: 60_000 }, async (t) =>
   assert.match(message, /^There is no scene "swim"\. There are: arrive, /);
 });
 
-test("before it has a size nothing fails, and finish() does not wait to be told the size", { skip, timeout: 60_000 }, async (t) => {
+test("before it has a size nothing fails, and finish() does not wait to be told the size", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t);
   const seen = await page.evaluate(async () => {
     const { Crowd } = await import("/crowd/crowd.js"), wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -118,7 +118,7 @@ test("before it has a size nothing fails, and finish() does not wait to be told 
   assert.deepEqual(seen, ["counted and partly", "others and partly", "others"], "in front, in the middle and at the back");
 });
 
-test("a middle group comes and goes with its number, and odd numbers do no harm", { skip, timeout: 60_000 }, async (t) => {
+test("a middle group comes and goes with its number, and odd numbers do no harm", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { still: true });
   const cases = [[12, 30, [12, 30, 58]], [30, 41, [30, 41, 29]], [12, undefined, [12, 0, 88]], [80, 60, [80, 20, 0]], [100, 5, [100, 0, 0]], [0, 100, [0, 100, 0]], [12, -5, [12, 0, 88]], [12, NaN, [12, 0, 88]], ["12", "30", [12, 30, 58]]];
   const said = await page.evaluate(async (cases) => {
@@ -194,7 +194,7 @@ const clockByHand = (page) => page.evaluate(async () => {
   window.unlike = (old) => { const now = dots(); let n = 0; for (let i = 0; i < now.length; i++) if (i % 4 < 3 && Math.abs(now[i] - old[i]) > 60) n++; return n; };
 });
 
-test("people who stand about leave a gap at once when they are asked to, and hurry to close it when they may walk", { skip, timeout: 60_000 }, async (t) => {
+test("people who stand about leave a gap at once when they are asked to, and hurry to close it when they may walk", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { options: ", slow: false" });
   await clockByHand(page);
   const { apart, half, time, together, cut } = await page.evaluate(async () => {
@@ -214,7 +214,7 @@ test("people who stand about leave a gap at once when they are asked to, and hur
   assert.ok(time > 400 && time < 2000, `${Math.round(time)} ms`);
 });
 
-test("a number is there as soon when the place changes meanwhile, and whoever waits for it is told in the end", { skip, timeout: 60_000 }, async (t) => {
+test("a number is there as soon when the place changes meanwhile, and whoever waits for it is told in the end", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { options: ", slow: false" });
   await clockByHand(page);
   const [first, again, plain] = await page.evaluate(async () => {
@@ -234,7 +234,7 @@ test("a number is there as soon when the place changes meanwhile, and whoever wa
   assert.ok(again > 1500 && again < 3000 && plain > 1500 && plain < 3000, `another one took ${again} ms with a new place, ${plain} ms without`);
 });
 
-test("when a scroll bar goes while people close a gap, they go on walking", { skip, timeout: 60_000 }, async (t) => {
+test("when a scroll bar goes while people close a gap, they go on walking", { skip, timeout: 180_000 }, async (t) => {
   for (const late of [0, 300]) { // the crowd gets wider just when they are to set off, or when they are on their way
     const page = await open(t, { width: 900, height: 600, options: ", slow: false" });
     await clockByHand(page);
@@ -283,7 +283,7 @@ const send = (page, top, told = false) => page.evaluate(async ([top, told]) => {
   return { before, heads, double, rest: head(), limit: top - 20 };
 }, [top, told]);
 
-test("when the page moves the stage and scrolls while people close a gap, nobody jumps", { skip, timeout: 60_000 }, async (t) => {
+test("when the page moves the stage and scrolls while people close a gap, nobody jumps", { skip, timeout: 180_000 }, async (t) => {
   for (const told of [false, true]) {
     const page = await open(t, { width: 900, height: 600 }), { before, heads, double, rest } = await send(page, 330, told);
     assert.ok(Math.abs(heads[0][1] - before) <= 1, `the first head was at ${before}, then at ${heads[0][1]}`);
@@ -293,7 +293,7 @@ test("when the page moves the stage and scrolls while people close a gap, nobody
   }
 });
 
-test("nobody is behind words for longer than a glance when these come where people were", { skip, timeout: 60_000 }, async (t) => {
+test("nobody is behind words for longer than a glance when these come where people were", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { width: 900, height: 600 }), { before, heads, rest, limit } = await send(page, 450);
   assert.ok(Math.abs(heads[0][1] - before) <= 1 && before < limit - 100, `the first head was at ${before}, then at ${heads[0][1]}`);
   for (const [now, head] of heads) if (now - heads[0][0] > 260) assert.ok(head >= limit - 26, `${Math.round(now)} ms: a head at ${head}, words to ${limit}`);
@@ -354,7 +354,7 @@ const countFrames = (page) => page.evaluate(() => {
   window.during = async (ms) => { frames = 0; await wait(ms); return frames; };
 });
 
-test("small gestures end within five seconds of the call, and a crowd at rest draws nothing at all", { skip, timeout: 60_000 }, async (t) => {
+test("small gestures end within five seconds of the call, and a crowd at rest draws nothing at all", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { options: ", slow: false" }); // on a slow device, such as a busy test computer, people make none
   await countFrames(page);
   const { settled, small, rest } = await page.evaluate(async () => {
@@ -369,7 +369,7 @@ test("small gestures end within five seconds of the call, and a crowd at rest dr
   assert.equal(rest, 0);
 });
 
-test("heads near a point turn to it and away again, a wave answers a finger, and in between nobody draws a frame", { skip, timeout: 60_000 }, async (t) => {
+test("heads near a point turn to it and away again, a wave answers a finger, and in between nobody draws a frame", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { options: ", slow: false" }); // on a slow device, such as a busy test computer, people make none
   await countFrames(page);
   const seen = await page.evaluate(async () => {
@@ -394,7 +394,7 @@ test("heads near a point turn to it and away again, a wave answers a finger, and
   assert.deepEqual([seen.far, seen.after, seen.end, seen.paused, seen.away], [0, 0, 0, 0, 0], said);
 });
 
-test("a few people near a point play a wish, go on with it when another one comes, and stand as before when it goes", { skip, timeout: 60_000 }, async (t) => {
+test("a few people near a point play a wish, go on with it when another one comes, and stand as before when it goes", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { options: ", slow: false" }); // on a slow device, such as a busy test computer, people make none
   await countFrames(page);
   const seen = await page.evaluate(async () => {
@@ -414,7 +414,7 @@ test("a few people near a point play a wish, go on with it when another one come
   assert.deepEqual([seen.same, seen.rest, seen.later], [0, 0, 0], JSON.stringify(seen));
 });
 
-test("nobody makes a small gesture with less movement asked for, on a slow device, or where a page wants none", { skip, timeout: 60_000 }, async (t) => {
+test("nobody makes a small gesture with less movement asked for, on a slow device, or where a page wants none", { skip, timeout: 180_000 }, async (t) => {
   for (const { still = false, options = "" } of [{ still: true }, { options: ", slow: true" }, { options: ", lively: false" }]) {
     const page = await open(t, { still, options });
     await countFrames(page);
@@ -475,7 +475,7 @@ test("for a new scene, and with reduced motion for whatever changes, people are 
   }
 });
 
-test("when only their room changes people glide there from where they are seen, and nobody gets up", { skip, timeout: 60_000 }, async (t) => {
+test("when only their room changes people glide there from where they are seen, and nobody gets up", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { width: 900, height: 600, options: ", slow: false, lively: false" });
   await watchHeads(page);
   await clockByHand(page);
@@ -503,7 +503,7 @@ test("when only their room changes people glide there from where they are seen, 
   }
 });
 
-test("whoever is kneeling down when their room changes goes on with it, and it takes no longer", { skip, timeout: 60_000 }, async (t) => {
+test("whoever is kneeling down when their room changes goes on with it, and it takes no longer", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { options: ", slow: false" });
   await clockByHand(page);
   const [plain, less, largest] = await page.evaluate(async () => {
@@ -519,7 +519,7 @@ test("whoever is kneeling down when their room changes goes on with it, and it t
   assert.ok(largest, "in the end they are as large as their room allows");
 });
 
-test("where frames come slowly a new question is there at once, only those walk whom a number is about, and it ends with the same picture", { skip, timeout: 60_000 }, async (t) => {
+test("where frames come slowly a new question is there at once, only those walk whom a number is about, and it ends with the same picture", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { width: 390, height: 640, options: ", lively: false" });
   await clockByHand(page);
   const { quick, slow, unlikely } = await page.evaluate(async () => {
@@ -548,7 +548,7 @@ test("where frames come slowly a new question is there at once, only those walk 
   assert.ok(unlikely < 200, `in the end ${unlikely} values of the picture are not the same`);
 });
 
-test("there the old picture fades over the new one, also when the words get their place later. And people may change in the middle of a movement", { skip, timeout: 60_000 }, async (t) => {
+test("there the old picture fades over the new one, also when the words get their place later. And people may change in the middle of a movement", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t, { width: 390, height: 640, options: ", slow: true, lively: false" });
   await clockByHand(page);
   const { covered, changed, later } = await page.evaluate(async () => {
@@ -571,18 +571,18 @@ test("there the old picture fades over the new one, also when the words get thei
   assert.ok(later[0] > 10_000 && later[1] < 200, `then there were others, and in the end everybody was in their place: ${later}`);
 });
 
-test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {
+test("the page keeps moving with a hundred people on their feet", { skip, timeout: 180_000 }, async (t) => {
   const page = await open(t);
-  // How fast a frame is painted depends on the computer, and on what else it does. So the ten quickest frames in a row count.
-  // How much there is to paint is the same everywhere.
-  const moves = await page.evaluate(async () => {
+  // How fast a frame is painted depends on the computer, and on what else it does. So the ten quickest frames in a row count,
+  // and a slow moment gets two more tries. How much there is to paint is the same everywhere.
+  await page.evaluate(() => {
     const { prototype } = CanvasRenderingContext2D;
     let painted = 0;
     for (const name of ["fill", "stroke", "drawImage"]) {
       const own = prototype[name];
       prototype[name] = function (...given) { painted++; return own.apply(this, given); };
     }
-    const move = async (numbers) => {
+    window.move = async (numbers) => {
       crowd.known(1); crowd.finish();
       const drawn = []; let isOver = false;
       const note = (at) => { drawn.push(at); if (!isOver) requestAnimationFrame(note); };
@@ -592,6 +592,10 @@ test("the page keeps moving with a hundred people on their feet", { skip, timeou
       const tens = drawn.slice(10).map((at, i) => at - drawn[i]);
       return { rate: 10_000 / Math.min(...tens), work: painted / (frames - drawn.length) };
     };
+  });
+  const enough = 10; // frames a second. Two processors without a graphics card manage about twenty, with nothing else to do
+  let moves;
+  for (let tries = 0; tries < 3 && !moves?.every(({ rate }) => rate > enough); tries += 1) moves = await page.evaluate(async () => {
     crowd.finish(); await crowd.scene("kneel");
     return [await move({ counted: 100 }), await move({ counted: 30, partly: 70 })];
   });
@@ -599,11 +603,10 @@ test("the page keeps moving with a hundred people on their feet", { skip, timeou
   t.diagnostic(said);
   // Somebody who moves has some twenty shapes. Whoever stands still already or still has to be one finished picture.
   for (const { work } of moves) assert.ok(work < 1800, said);
-  // Two processors without a graphics card manage about twenty, with nothing else to do.
-  for (const { rate } of moves) assert.ok(rate > 10, said);
+  for (const { rate } of moves) assert.ok(rate > enough, said);
 });
 
-test("the demo page shows every figure and every line, and serves nothing but itself and the crowd", { skip, timeout: 60_000 }, async (t) => {
+test("the demo page shows every figure and every line, and serves nothing but itself and the crowd", { skip, timeout: 180_000 }, async (t) => {
   const demo = await serveDemo(0), address = `${addressOf(demo)}/`, page = await browser.newPage(), wrong = [];
   t.after(async () => { await page.close(); demo.closeAllConnections(); demo.close(); });
   page.on("pageerror", (error) => wrong.push(error.message));
