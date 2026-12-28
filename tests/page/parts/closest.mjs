@@ -45,7 +45,8 @@ export function closest(world) {
       assert.ok(words.includes(theirs) && theirs.includes("hikes"), theirs);
       assert.ok((await band(page)).startsWith(`${theirs} Nobody was asked about this. The closest question: ${WALKING}`), await band(page));
       assert.match(await band(page), /Or is this closer\? stand up from a chair without it hurting$/);
-      if (size !== PHONE) await page.waitForFunction(() => /closest question is “walk for more than a quarter of an hour”/.test(document.querySelector("#guide .caption").textContent));
+      // It is old news once they go on, but on a slow computer it might come only then. On a phone it is not there without an AI.
+      if (hasAi || size !== PHONE) await page.waitForFunction((said) => new RegExp(said).test(document.querySelector("#guide .caption").textContent), size === PHONE ? "Nobody was asked about" : "closest question is “walk for more than a quarter of an hour”");
       await toTheNumber(page);
       assert.match(await textOf(page, "#answer-title"), /could walk for more than a quarter of an hour/);
       const line = await textOf(page, `#answer .only-closest ${size === PHONE ? ".brief" : ".whole"}`);
