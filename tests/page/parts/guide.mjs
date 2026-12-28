@@ -224,6 +224,22 @@ export function guide(world) {
     assert.equal(await textOf(page, "#request-why"), "Chest pain, trouble breathing or a bad fall: call 999. Anything else that can't wait: call 111.");
   });
 
+  test("a trouble told next to a wish brings no letter over what the page heard, and the guide says whom to call", async (t) => {
+    const words = "I want to get back to kneeling at the altar rail. The skin beside my scar is still numb, and I live on my own.";
+    world.sites.model.when(words, hears([{ quote: "kneeling at the altar rail", question: "knee-kneel" }]));
+    for (const [width, height] of [[1440, 900], [390, 844], [320, 568]]) {
+      const page = await openPage(t, world.sites, { width, height });
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      const line = page.locator("#guide .caption").getByText(/Anything else that can.t wait: call 111\./);
+      await line.waitFor();
+      assert.equal(await page.locator("dialog.request[open]").count(), 0, `${width}: no letter`);
+      assert.ok(await line.isVisible());
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/calm-${width}.png` });
+    }
+  });
+
   test("an answer that comes late takes nothing away from somebody who has gone on", async (t) => {
     for (const [width, height, asked] of [[1440, 900, "What helps people kneel after the operation?"], [390, 844, "What does research say about kneeling lessons at home?"]]) {
       const desk = gate();
