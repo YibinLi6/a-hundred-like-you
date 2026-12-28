@@ -142,26 +142,28 @@ function aboutThem(text, whose) {
   });
 }
 
-/** So much of what somebody said is told again next to a number, in characters. */
-const LONGEST = 60;
+/** So much of what somebody said is told again next to a number, in characters, and so much of each when they said several things. */
+const LONGEST = 60, EACH = 30;
 /** What says nothing of the wish itself takes the room of what does. */
 const OPENING = /^(?:(?:i want |i(?:['’]d| would) like |to )?(?:to )?be(?:ing)? able to |(?:i want|i(?:['’]d| would) like) to |(?:quiero|quisiera|me gustaría|poder) (?:poder )?(?:volver a )?)/i;
-const shortened = (quote) => (quote.length > LONGEST ? `${quote.slice(0, LONGEST).replace(/\s+\S*$/u, "")}…` : quote);
+const shortened = (quote, most) => (quote.length > most ? `${quote.slice(0, most).replace(/\s+\S*$/u, "")}…` : quote);
 
 /**
  * That a number is about the closest question and not about what they said: { whole, brief, paper }. brief is for a line
  * that has no room for more, and paper for the sheet. In the first two their words are { text }, so that a page can
- * give them a direction of their own. Null when they were asked about just that.
+ * give them a direction of their own. Of many things these two name only the first. Null when they were asked about just that.
  *
  * :param wishes: their words, from Visit.standsFor
  */
 export function onlyClosest(wishes) {
   if (wishes.length === 0) return null;
-  const quoted = (type, change = shortened) => list(wishes.map((quote) => ({ text: t`“${change(quote)}”` })), type), plain = (sentence) => sentence.with(({ text }) => text);
+  const { length } = wishes, most = length === 1 ? LONGEST : EACH, isMany = length > 3;
+  const named = wishes.slice(0, isMany ? 2 : 3).map((quote) => ({ text: t`“${shortened(quote, most)}”` }));
+  const [first, ...others] = wishes.map((quote) => t`“${quote.replace(OPENING, "")}”`);
   return {
-    whole: t`Nobody was asked about ${quoted("disjunction")}. This is the closest question.`,
-    brief: t`Closest question to ${{ text: plain(quoted("conjunction", (quote) => quote.replace(OPENING, ""))) }}`,
-    paper: t`The closest question to ${plain(quoted("conjunction"))}, which nobody was asked about.`,
+    whole: t`Nobody was asked about ${list(isMany ? [...named, t`${length - 2} more things you said`] : named, "disjunction")}. This is the closest question.`,
+    brief: length > 2 ? t`Closest question to ${{ text: first }} and ${others.length} more` : t`Closest question to ${{ text: list([first, ...others]) }}`,
+    paper: t`The closest question to ${list(wishes.map((quote) => t`“${shortened(quote, LONGEST)}”`))}, which nobody was asked about.`,
   };
 }
 

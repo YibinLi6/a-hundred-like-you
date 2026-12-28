@@ -71,11 +71,34 @@ test("one tap takes another of the closest questions, before the yes and after i
   for (const isAfter of [false, true]) {
     const { visit } = await wrote(HIKE), [{ id }] = visit.goals;
     if (isAfter) visit.agree();
-    visit.takeInstead(id, "knee-stand");
+    visit.takeInstead("knee-walk", "knee-stand");
     assert.deepEqual([visit.closestFor(id), asked(visit)], ["knee-stand", isAfter ? ["knee-stand"] : []]);
     visit.agree();
     assert.deepEqual([asked(visit), visit.standsFor("knee-stand"), visit.standsFor("knee-walk")], [["knee-stand"], [HIKE], []]);
   }
+});
+
+test("another question that is taken counts for all that had the same closest one, also where it was not close by itself", async () => {
+  for (const isAfter of [false, true]) {
+    const { visit } = await wrote("I want to ski, play tennis, play hockey and run again");
+    assert.deepEqual(closest(visit), Array(4).fill("knee-walk"));
+    if (isAfter) visit.agree();
+    visit.takeInstead("knee-walk", "knee-limp");
+    assert.deepEqual(closest(visit).filter(Boolean), Array(4).fill("knee-limp"));
+    visit.agree();
+    assert.deepEqual([asked(visit), visit.standsFor("knee-limp").length], [["knee-limp"], 4]);
+  }
+});
+
+test("next to the number only the first of many wishes are named, and the paper has all of them", () => {
+  const plain = (sentence) => String(sentence.with(({ text }) => text)), said = (...wishes) => { const { whole, brief, paper } = onlyClosest(wishes); return [plain(whole), plain(brief), String(paper)]; };
+  assert.deepEqual(said("ski", "play golf", "hike", "ride my bike again"), [
+    "Nobody was asked about “ski”, “play golf” or 2 more things you said. This is the closest question.",
+    "Closest question to “ski” and 3 more",
+    "The closest question to “ski”, “play golf”, “hike” and “ride my bike again”, which nobody was asked about.",
+  ]);
+  assert.equal(said("ski", "play golf", "hike")[0], "Nobody was asked about “ski”, “play golf” or “hike”. This is the closest question.");
+  assert.equal(said("ski", "to be able to run")[1], "Closest question to “ski” and “run”");
 });
 
 test("“Not this” takes the closest question out with the wish, and both come back", async () => {
@@ -125,7 +148,7 @@ test("after a reload all of it is as it was", async () => {
     await other.restore(JSON.parse(JSON.stringify(visit.snapshot())));
     return other;
   };
-  visit.takeInstead(visit.goals[0].id, "knee-stand");
+  visit.takeInstead("knee-walk", "knee-stand");
   assert.deepEqual(closest(await again()), ["knee-stand"]);
   visit.agree();
   const other = await again();

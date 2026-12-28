@@ -150,6 +150,9 @@ const sentences = {
   "Nobody was asked about this, so there is no number for it.": "A nadie se le preguntó por esto, así que no hay ninguna cifra.",
   "It goes on the page for the appointment, as a question for the surgeon.": "Irá en la hoja para la cita, como pregunta para el cirujano.",
   "Nobody was asked about this.": "A nadie se le preguntó por esto.", // not read yet
+  "Nobody was asked about these.": "A nadie se le preguntó por nada de esto.", // not read yet
+  "{1} more things you said": "{1} cosas más que dijo", // not read yet
+  "Closest question to {1} and {2} more": "Pregunta más parecida a {1} y {2} más", // not read yet
   "The closest question:": "La pregunta más parecida:", // not read yet
   "The closest question was asked only afterwards:": "La pregunta más parecida se hizo solo después:", // not read yet
   "Or is this closer?": "¿O se parece más esto?", // not read yet

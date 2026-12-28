@@ -91,10 +91,65 @@ export function closest(world) {
     assert.match(await textOf(page, "#answer .only-closest .brief"), /^Closest question to “.*hikes/);
   });
 
+  test("wishes with the same closest question are one band, each with its own way out, and one choice counts for all", async (t) => {
+    const page = await wrote(t, world, "I want to ski, play tennis, play hockey and run, with a new knee"), wishes = page.locator("#heard .band.instead .wishes li");
+    assert.equal(await titleOf(page), "I heard four things");
+    assert.equal(await page.locator("#heard .band").count(), 1);
+    assert.equal(await page.locator("#heard .band img").count(), 1);
+    assert.match(await band(page), /^ski Not this play tennis Not this play hockey Not this run.* Nobody was asked about these\. The closest question: How long can you walk/);
+    await untilNextClick(page);
+    await wishes.nth(0).getByRole("button").click();
+    await page.waitForFunction(() => document.querySelectorAll("#heard .wishes li").length === 3);
+    assert.match(await textOf(page, "#heard .band.out"), /^Left out: ski/);
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Put it back");
+    await page.waitForTimeout(1200); // it stands where another button was a moment ago
+    await page.locator("#heard .band.out button").click();
+    await page.waitForFunction(() => document.querySelectorAll("#heard .wishes li").length === 4);
+    assert.equal(await page.evaluate(() => document.activeElement.closest(".wishes li")?.querySelector("h2").textContent), "ski", "the focus is lost");
+    await untilNextClick(page);
+    await page.locator("#heard .instead .closest").getByRole("button", { name: "walk without a limp" }).click();
+    await page.waitForFunction(() => /walk for more than/.test(document.querySelector("#heard .instead .closest").textContent));
+    assert.deepEqual([await page.locator("#heard .band").count(), await wishes.count()], [1, 4]);
+    await toTheNumber(page);
+    assert.match(await textOf(page, "#answer-title"), /without a limp/);
+    assert.equal(await textOf(page, "#answer .only-closest .brief"), "Closest question to “ski” and 3 more");
+  });
+
+  test("wishes with different closest questions are two bands", async (t) => {
+    const page = await wrote(t, world, "I want to run and do yoga with a new knee");
+    assert.deepEqual([await page.locator("#heard .band.instead").count(), await page.locator("#heard .wishes").count()], [2, 0]);
+    assert.match(await band(page, 2), /do yoga.* The closest question: Can you kneel down and get up again\?/);
+    await toTheNumber(page, 5);
+  });
+
+  for (const [how, choose] of Object.entries({
+    "a picture chosen": async (page) => {
+      await page.locator("#pictures .tile", { hasText: "Kneel down" }).click();
+      await page.goBack();
+    },
+    "a wish typed": async (page) => {
+      await page.locator("#guide-box").fill("kneel in my garden");
+      await page.keyboard.press("Enter");
+    },
+  })) test(`${how} under “Something else” leads on, and the first wish has no number then`, async (t) => {
+    const page = await wrote(t, world, HIKE);
+    await page.locator("#heard .foot").getByRole("button", { name: "Something else" }).click();
+    await scene(page, "pictures");
+    await untilNextClick(page);
+    await choose(page);
+    await scene(page, "heard");
+    await page.waitForFunction(() => document.querySelectorAll("#heard .band").length === 2);
+    assert.equal(await page.locator("#heard .band.instead").count(), 0);
+    assert.match(await textOf(page, "#heard .band.unasked"), /hikes.* Nobody was asked about this, so there is no number for it\./);
+    await toTheNumber(page);
+    assert.match(await textOf(page, "#answer-title"), /could kneel down/);
+    assert.equal(await textOf(page, "#answer .only-closest"), "");
+  });
+
   test("two wishes with the same closest question are two things heard, and one number", async (t) => {
     const page = await wrote(t, world, "Play hockey and run, with a new knee");
     assert.equal(await titleOf(page), "I heard two things");
-    assert.equal(await page.locator("#heard .band.instead").count(), 2);
+    assert.equal(await page.locator("#heard .band.instead").count(), 1);
     await toTheNumber(page);
     assert.match(await textOf(page, "#answer .only-closest .brief"), /^Closest question to “Play hockey” and “run/);
     await page.goBack();
@@ -140,6 +195,10 @@ export function closest(world) {
       assert.deepEqual(await page.locator("#heard .instead :is(h2, h2 q, p)").evaluateAll((all) => all.map((one) => getComputedStyle(one).direction)), [direction, direction, "ltr"]);
       await toTheNumber(page);
       assert.equal(await page.locator("#answer .only-closest .brief bdi").evaluate((one) => getComputedStyle(one).direction), direction);
+      await page.locator("#answer .next .btn").click();
+      await scene(page, "sheet");
+      const directions = await page.locator("#sheet .paper :is(h3[dir], h3 bdi, .asks bdi)").evaluateAll((all) => all.map((one) => getComputedStyle(one).direction));
+      assert.deepEqual([directions.length, new Set(directions)], [3, new Set([direction])]);
     }
   });
 }

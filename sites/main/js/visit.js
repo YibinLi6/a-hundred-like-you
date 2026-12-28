@@ -388,8 +388,7 @@ export class Visit extends Emitter {
   }
 
   #nearest({ closest, nearest }) {
-    const left = closest.filter((id) => this.questions.has(id) && !this.#goals.some(({ question, state }) => question === id && state === "dropped"));
-    return left.includes(nearest) ? nearest : left[0] ?? null;
+    return [nearest, ...closest].find((id) => this.questions.has(id) && !this.#goals.some(({ question, state }) => question === id && state === "dropped")) ?? null;
   }
 
   /**
@@ -402,12 +401,12 @@ export class Visit extends Emitter {
     return wish && !this.#open().some((goal) => goal.question && !standsIn(goal)) ? this.#nearest(wish) : null;
   }
 
-  /** They choose another of the closest questions, and that one takes the place of the one before. */
-  takeInstead(goalId, questionId) {
-    const wish = this.#goal(goalId), before = this.closestFor(goalId), isIn = before !== null && this.#goals.some(({ question }) => question === before);
-    wish.nearest = questionId;
-    this.#takeOut(wish, before);
-    if (isIn) this.#putIn(wish);
+  /** They choose another of the closest questions. It takes the place of the one before for every goal that had that one. */
+  takeInstead(before, questionId) {
+    const wishes = this.#wishes().filter(({ id }) => this.closestFor(id) === before), isIn = this.#goals.some(({ question }) => question === before);
+    for (const wish of wishes) wish.nearest = questionId;
+    for (const wish of wishes) this.#takeOut(wish, before);
+    if (isIn && wishes.length > 0) this.#putIn(wishes[0]);
     this.#changed("goals");
   }
 

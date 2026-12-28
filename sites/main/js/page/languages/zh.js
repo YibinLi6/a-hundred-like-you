@@ -152,6 +152,9 @@ const sentences = {
   "Nobody was asked about this, so there is no number for it.": "当时没有问过人们这件事，所以没有数字。",
   "It goes on the page for the appointment, as a question for the surgeon.": "它会作为要问外科医生的问题，写进您的问题单。",
   "Nobody was asked about this.": "当时没有问过人们这件事。", // not read yet
+  "Nobody was asked about these.": "当时没有问过人们这些事。", // not read yet
+  "{1} more things you said": "您说的另外{1}件事", // not read yet
+  "Closest question to {1} and {2} more": "最接近{1}和另外{2}件事的问题", // not read yet
   "The closest question:": "最接近的问题：", // not read yet
   "The closest question was asked only afterwards:": "最接近的问题，只在手术后问过：", // not read yet
   "Or is this closer?": "还是这个更接近？", // not read yet
