@@ -1,0 +1,30 @@
+/* Experiment 7: a wall with four plugs in it. What stands below each of them is a link to the page without that one thing. */
+
+.plug, .plug + .folds { --ground: #C3A8EA; --ink: #1D1B2E; --paper: #E1D3F5; --pen: #1D1B2E; --quiet: #9F7FD1; --accent: #1D1B2E; }
+
+.plugs { grid-area: scene; contain: inline-size; align-self: end; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 2.4vw, 2.25rem); margin: 1rem var(--side) 1.5rem; }
+.plugs li { position: relative; display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.plugs .btn { padding-inline: .75rem; }
+.plugs p { margin-top: .85rem; font-size: var(--t-small); line-height: 1.4; }
+.plugs svg { width: 100%; height: auto; max-height: 38svh; overflow: visible; }
+/* The drawing and the words can be pressed, too. */
+.plugs .btn::after { content: ""; position: absolute; inset: 0; }
+.plugs .btn:active { transform: none; } /* or that would be only as large as the button, and a tap beside it would be lost */
+.plugs .pulled-out { transition: transform .25s cubic-bezier(.2, .75, .3, 1.3); }
+.plugs li:has(.btn:hover, .btn:focus-visible) .pulled-out { transform: translateX(26px); }
+@media (prefers-reduced-motion: reduce) { .plugs .pulled-out { transition: none; } }
+.plug .note { padding: 0 var(--side) 1.5rem; font: 400 var(--t-small)/1.4 var(--text); opacity: 1; visibility: visible; }
+
+@media (max-width: 62rem) { .plugs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plugs li:nth-child(n + 3) { margin-top: 1.5rem; } }
+/* On a phone the drawing stands beside its words. */
+@media (max-width: 44rem) {
+  .plug { grid-template: "top" auto "title" auto "do" auto "scene" auto "note" auto / minmax(0, 1fr); }
+  .plug .do { position: static; padding: .75rem var(--side) 0; border: 0; background: none; }
+  .plugs { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1.25rem; }
+  .plugs li, .plugs li:nth-child(n + 3) { display: grid; grid-template: "picture button" auto "picture says" 1fr / minmax(0, 7.5rem) minmax(0, 1fr); gap: 0 1rem; margin: 0; }
+  .plugs [data-plug] { grid-area: picture; align-self: end; overflow: hidden; }
+  .plugs p { font-size: 1.1875rem; line-height: 1.35; margin-top: .6rem; }
+  .plugs .btn { min-height: var(--touch); padding-block: .9rem 1rem; font-size: 1.3125rem; }
+}
+/* With large letters there is no room beside it. */
+@media (max-width: 19rem) { .plugs li, .plugs li:nth-child(n + 3) { grid-template: "picture" auto "button" auto "says" auto / minmax(0, 1fr); } .plugs svg { max-height: 9rem; } }

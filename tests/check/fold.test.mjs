@@ -1,4 +1,4 @@
-// Between the six steps the page has a line for each thing that only some readers want to know. It opens with a press,
+// Between the seven steps the page has a line for each thing that only some readers want to know. It opens with a press,
 // and for everybody who follows a link into it.
 
 import assert from "node:assert/strict";
@@ -27,8 +27,8 @@ const openParts = (page) =>
 const topOf = (page, id) => page.locator(`#${id}`).evaluate((part) => part.getBoundingClientRect().top);
 
 for (const [name, size, screens] of [
-  ["a laptop", {}, 11],
-  ["a phone", PHONE, 16],
+  ["a laptop", {}, 12],
+  ["a phone", PHONE, 17],
 ]) {
   test(
     `on ${name} the page is hardly longer than its steps, and what is folded says what it is about`,
