@@ -14,7 +14,7 @@ import { findsKey } from "../guard/keys.js";
 import { readReference } from "../guard/references.js";
 import { outOfHundred } from "../kit/lib/answer.js";
 import { deskOf } from "./partners.js";
-import { readFinding } from "./proposal.js";
+import { fromItsStart, readFinding } from "./proposal.js";
 import { learn, sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 import { Paper, pickQuestions, readyQuestions } from "./sheet-questions.js";
@@ -231,7 +231,8 @@ export class Visit extends Emitter {
   }
 
   // Puts one finding on the page. Returns the goal, or a reason why not.
-  #take({ quote, question = null, closest = [], by }) {
+  #take({ quote: found, question = null, closest = [], by }) {
+    const quote = fromItsStart(found, this.text);
     const same = question
       ? this.#goals.find((goal) => goal.question === question)
       : this.#goals.find((goal) => !goal.question && fold(goal.quote || "").text === fold(quote).text);

@@ -84,6 +84,20 @@ export function readFinding(finder, { quote, field, asked, joint, text }) {
   return { findings, why: "That question is not on the list." };
 }
 
+// "Of pain" and "of the steps at the front" begin in the middle of a phrase.
+const MID_PHRASE = /^(?:(?:of|than|per|from|by|with|for|about|into|onto|without)\b|to (?:the|my|a|an|our|his|her|their|some)\b|(?:de|del|du|des|d|von|vom|di|dei|della|dell|do|da|dos|das|z|ze|od|din)\b(?= ))/;
+const NEVER_FIRST = /^(?:of|than|per)\b/;
+const JOINED = /^(?:and|but|so|or|then|because|as|if|when|y|et|und|e|ma|i|si|ve|mais|aber|pero)?$/;
+/** A quote that begins where its clause does. When that has no room on a card, the first word goes at least. */
+export function fromItsStart(quote, text) {
+  if (!quote || !MID_PHRASE.test(fold(quote).text)) return quote;
+  const exact = findExact(quote, text), clause = exact && clauseAt(text, exact.start);
+  const isAtStart = !clause || JOINED.test(fold(text.slice(clause.start, exact.start)).text);
+  const whole = isAtStart ? "" : withoutOpening({ ...clause, text: text.slice(clause.start, Math.max(clause.end, exact.end)) }).text;
+  if (whole && whole.length <= LONG_QUOTE) return whole;
+  return !isAtStart || NEVER_FIRST.test(fold(quote).text) ? quote.replace(/^\S*?[\s'’]+/u, "") : quote;
+}
+
 // Finds the visitor's own words for a quote.
 function settleQuote(finder, quote, ids, text) {
   const fits = (clause) => ids.some((id) => finder.fit(id, clause));
