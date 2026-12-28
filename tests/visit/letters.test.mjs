@@ -172,6 +172,15 @@ test("a trouble that is long over is none, and one that may go on is", async () 
   ]) assert.equal(isInTrouble(await finderFor(words), words), isNow, words);
 });
 
+test("a clot is a trouble, and what somebody takes against one is none", async () => {
+  for (const [words, isOne] of [
+    ["I have a blood clot in my leg", true], ["They found a DVT last night", true], ["Tengo un trombo en la pierna", true], ["J'ai une phlébite", true], ["Ich habe eine Thrombose", true], ["Ho una trombosi", true],
+    ["Tenho um coágulo na perna", true], ["Mam zakrzep w nodze", true], ["Am un cheag la picior", true], ["Bacağımda pıhtı var", true], ["我腿上有血栓", true],
+    ["I am 78 and I take warfarin", false], ["I'm on blood thinners since my stroke", false], ["They gave me injections for 28 days", false], ["I wear the white stockings", false],
+    ["Me han puesto heparina", false], ["Ich nehme Marcumar", false], ["Biorę Xarelto", false], ["我在吃华法林", false],
+  ]) assert.equal(isInTrouble(await finderFor(words), words), isOne, words);
+});
+
 // --- It has been done ------------------------------------------------------------------------------------
 
 const DONE = [
