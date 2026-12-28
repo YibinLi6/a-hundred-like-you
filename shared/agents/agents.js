@@ -3,7 +3,7 @@
 //
 //   const agents = new Agents({ base, actions, guardData });
 //   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "decline" | "another";
-//   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "heard" | "answered" | "error" | "relay" | "change", fn);
+//   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "heard" | "answered" | "error" | "relay" | "out" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
 //   const turn = await agents.askSites([{ tool, host, request }], { onCaption }); // after a yes from the visitor
@@ -135,6 +135,7 @@ export class Agents extends Emitter {
   #manifest = null;
   #opening = null;
   #isStarted = false;
+  #isSilent = false; // whether the last try to get an answer out of an AI has failed
   #emptyOn = ""; // the day on which our free AI was used up. The next one begins at 00:00 UTC, as the relay counts them
   #history = [];
   #turn = null;
@@ -248,6 +249,7 @@ export class Agents extends Emitter {
     this.transcript = [];
     /** The AI settings: providers(), save(), forget(), models(), connectOtari(), connectOpenRouter(). */
     this.keys = new Setup(() => {
+      this.#isSilent = false; // another AI, and nobody has tried it yet
       this.#open();
       return this.#opened();
     });
@@ -274,6 +276,19 @@ export class Agents extends Emitter {
   /** Whether the day's share of the site's free AI is used up, as far as our relay has said. */
   get isUsedUp() {
     return this.#emptyOn === today();
+  }
+
+  /** Whether there is an AI that gives no answer: the last try has failed, or the day's share is used up. */
+  get isOut() {
+    if (this.keys.current) return this.#isSilent;
+    return !this.off && (this.isUsedUp || (this.mode === "free" && this.#isSilent));
+  }
+
+  // Only what the visitor waits for counts, and no question beside it: that the listener is there helps nobody who gets no answer.
+  #answers(isIt) {
+    if (this.#isSilent === !isIt) return;
+    this.#isSilent = !isIt;
+    this.emit("out", { isOut: this.isOut });
   }
 
   /** Whether the visitor wants no AI at all. A site can have a switch for that. */
@@ -1096,6 +1111,7 @@ export class Agents extends Emitter {
       tools: tools.map((tool) => tool.function.name),
       size,
     });
+    const isWaitedFor = !job && !call.aside;
     const started = performance.now();
     const enough = new AbortController(),
       silence = new AbortController();
@@ -1124,6 +1140,7 @@ export class Agents extends Emitter {
         .finally(() => clearTimeout(silent));
       entry.ms = Math.round(performance.now() - started);
       this.#checkRoute(call.parentSpan, reply, turn);
+      if (isWaitedFor) this.#answers(true);
       const repaired = repairReply(reply, tools);
       entry.reply = {
         text: reply.content,
@@ -1134,6 +1151,9 @@ export class Agents extends Emitter {
       return repaired;
     } catch (error) {
       entry.ms ??= Math.round(performance.now() - started);
+      // Whoever ends a request says nothing about the AI. A notice of our relay does, and it ends the turn itself.
+      const isEnded = stops.some((one) => one !== silence.signal && one.aborted);
+      if (isWaitedFor && (error instanceof PlainFailure || !isEnded)) this.#answers(false);
       const isTooSlow = within?.aborted && !turn?.abort.signal.aborted;
       if (isTooSlow || stopped?.aborted) entry.failed = "It took too long, so nobody waited for it.";
       if (isTooSlow) return null;

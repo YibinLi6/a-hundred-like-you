@@ -195,6 +195,22 @@ export function pulled(world) {
       nothingWent(went, plug);
     });
 
+  test("with the AI unplugged the button at the top says off from the start, and on again without the plug", async (t) => {
+    const { page } = await open(t, "ai");
+    const says = () => textOf(page, "#ai");
+    await page.locator("#ai", { hasText: "AI guide: off" }).waitFor();
+    await page.locator("#say").fill("I want to kneel in my garden again with my new knee");
+    await page.keyboard.press("Enter");
+    await scene(page, "heard");
+    await caption(page);
+    assert.equal(await says(), "AI guide: off");
+    await page.locator("#ai").click();
+    await page.locator("dialog[open]").getByText("It gives no answer just now.").waitFor();
+    await page.locator("dialog[open] > .pulled").getByRole("link", { name: "Plug it back in" }).click();
+    await page.waitForURL(`${world.sites.origins.main}/`);
+    await page.locator("#ai", { hasText: "AI guide: on" }).waitFor();
+  });
+
   test("what an AI makes up reaches the visitor crossed out, or not at all", async (t) => {
     const { page, went } = await open(t, "nonsense", {
       kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }),

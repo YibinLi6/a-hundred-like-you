@@ -70,6 +70,7 @@ export async function pull(plug) {
   const isCut = PLUGS[plug](await import("../bridge/sites.js")); // written by build.mjs
   cut(isCut, plug === "nonsense" ? playTheAi : fail);
   if (plug === "nonsense") nameTheAi();
+  if (plug === "ai") await sayOff();
 }
 
 /** What fetch() does when a line is dead. */
@@ -88,6 +89,18 @@ function cut(isCut, instead) {
     ...src,
     set(address) {
       if (!goesThere(address)) src.set.call(this, address);
+    },
+  });
+}
+
+/** The page would hear of it with the first message, and say "AI guide: on" until then. */
+async function sayOff() {
+  const { Agents } = await import("../agents/agents.js"),
+    asEver = Object.getOwnPropertyDescriptor(Agents.prototype, "isOut");
+  Object.defineProperty(Agents.prototype, "isOut", {
+    ...asEver,
+    get() {
+      return asEver.get.call(this) || this.mode !== "none";
     },
   });
 }

@@ -36,6 +36,7 @@ const DESKS = [
 ];
 const ON = /^AI.guide: on$/,
   OFF = /^Set up the AI.guide$/,
+  OUT = /^AI.guide: off$/, // it gives no answer
   READER = "An AI reads what you type.";
 const USED_UP = "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.";
 
@@ -72,7 +73,7 @@ for (const desk of DESKS)
             sent = asked(page),
             typed = `${words} (${viewport.width})`;
           assert.match(
-            /<button type="button" id="ai" data-on>([^<]+)</.exec(html)?.[1] ?? "",
+            /<button type="button" id="ai" data-on data-room="[^"]+">([^<]+)</.exec(html)?.[1] ?? "",
             ON,
             "the page says so before its scripts have run",
           );
@@ -172,7 +173,7 @@ for (const desk of DESKS)
           (await buttons(page)).includes("AI settings") && !(await buttons(page)).includes("Try again"),
           "trying again would not help today",
         );
-        assert.match(await page.locator("#ai").innerText(), OFF);
+        assert.match(await page.locator("#ai").innerText(), OUT);
         if (name === "the evidence desk")
           assert.ok((await shownCards(page)).length < 20, "only what it found is on show");
         else assert.equal(new URL(page.url()).hash, card);
@@ -206,10 +207,12 @@ for (const desk of DESKS)
             await hear(page, says);
             const offered = await buttons(page);
             assert.deepEqual([offered[0], offered.includes("AI settings")], ["Try again", true]);
+            assert.match(await page.locator("#ai").innerText(), OUT);
             broken = false;
             await page.locator("[data-agent-check=input]").focus(); // The press takes the focus from the box. Nothing may move at that moment.
             await press(page, "Try again");
             await answered(page, desk);
+            assert.match(await page.locator("#ai").innerText(), ON);
           },
           step ? {} : { without: cutOff },
         );

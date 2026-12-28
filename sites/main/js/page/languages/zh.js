@@ -29,6 +29,7 @@ const sentences = {
   "How it works": "如何运作",
   "Set up the AI guide": "设置AI助手",
   "AI guide: on": "AI助手：已开",
+  "AI guide: off": "AI助手：已关", // not read yet
   "Load it again": "重新加载",
   "If this page looks bare, some of its parts did not come. {1}": "如果本页看起来不完整，说明有些部分没有加载出来。{1}", // not read yet
   "Thinking about a new hip or knee?": "正在考虑换髋关节或膝关节吗？",
@@ -1380,6 +1381,7 @@ const sentences = {
   "Our free AI": "我们的免费AI", // not read yet
   "It runs on our account and costs you nothing.": "它用的是我们的账户，您不用花钱。", // not read yet
   "This one is on now.": "现在用的就是这个。",
+  "It gives no answer just now.": "它现在没有回应。", // not read yet
   "It is used up for today.": "今天的已经用完了。",
   "Use it": "使用这个",
   "The AI guide is on, with our free allowance.": "AI助手已打开，用的是我们的免费额度。",

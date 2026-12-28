@@ -13,7 +13,7 @@
 // of another company is not saved.
 
 import { findsKey } from "../guard/keys.js";
-import { AI_BUTTON } from "./ai-button.js";
+import { AI_BUTTON, ROOM } from "./ai-button.js";
 import { el, fill } from "./dom.js";
 import { tell as read } from "./ears.js";
 import { panel } from "./panel.js";
@@ -28,6 +28,7 @@ export const SETUP_WORDS = {
     title: t`Our free AI`,
     about: t`It runs on our account and costs you nothing.`,
     on: t`This one is on now.`,
+    silent: t`It gives no answer just now.`,
     empty: t`It is used up for today.`,
     use: t`Use it`,
     back: t`The AI guide is on, with our free allowance.`,
@@ -411,7 +412,8 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
     );
     free.hidden = !coming && !agents.manifest?.llm_router?.publisher_funded;
     fill(about, isFree ? which : say.free.about);
-    const label = isUsedUp ? own && say.free.empty : mode === "free" ? say.free.on : coming && say.wait;
+    const isOn = agents.isOut ? say.free.silent : say.free.on;
+    const label = isUsedUp ? own && say.free.empty : mode === "free" ? isOn : coming && say.wait;
     fill(
       allowance,
       label
@@ -473,16 +475,18 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   }
 
   const name = () => {
-    const on = agents.mode !== "none";
-    if (coming && !on && !agents.off) return; // nobody can tell yet
-    fill(button, on ? say.on : say.off);
-    button.toggleAttribute("data-on", on);
+    const { isOut } = agents,
+      isThere = isOut || agents.mode !== "none";
+    if (coming && !isThere && !agents.off) return; // nobody can tell yet
+    fill(button, isOut ? say.out : isThere ? say.on : say.off);
+    button.toggleAttribute("data-on", isThere);
   };
   function known() {
     coming = false;
     name();
     state();
   }
+  button.dataset.room = ROOM;
   const open = () => {
     state();
     build();
@@ -495,6 +499,10 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   });
   agents.on("error", known);
   agents.on("relay", () => {
+    name();
+    if (sheet.element.open) state();
+  });
+  agents.on("out", () => {
     name();
     if (sheet.element.open) state();
   });

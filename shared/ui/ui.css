@@ -198,6 +198,9 @@ svg, canvas, img { display: block; }
 .top a, .top button { display: inline-block; padding: 1rem 0; font: inherit; text-decoration: none; }
 .top button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 .top :is(a, button)::before { content: ""; display: block; width: 48px; } /* some names are short in Chinese. A min-width would let the long ones be torn */
+/* "AI guide: on" can become "AI guide: off". The room for the longer one is kept, see ai-button.js. */
+.top > button[data-on] { text-align: end; }
+.top > button[data-on]::after { content: attr(data-room); content: attr(data-room) / ""; display: block; height: 0; overflow: hidden; visibility: hidden; white-space: pre-line; }
 @media (hover: hover) { .top a:hover, .top button:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .28em; } }
 
 /* On a phone, where three of them do not fit, each stands in two short lines. */

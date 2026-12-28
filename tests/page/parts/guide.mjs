@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
 import { offer } from "../helpers/offers.mjs";
-import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -796,6 +796,53 @@ export function guide(world) {
     assert.equal(await page.getByRole("button", { name: "Try again" }).count(), 0);
     assert.equal(model.askedAbout(words)[before].last.content, words);
   });
+
+  for (const [locale, on, off] of [
+    ["en-GB", "AI guide: on", "AI guide: off"],
+    ["es-ES", "IA activada", "IA apagada"],
+    ["zh-CN", "AI助手：已开", "AI助手：已关"],
+  ])
+    test(`${locale}: while the AI gives no answer the button at the top says so, and nothing beside it moves`, async (t) => {
+      const lost = `Standing up from my low armchair (${locale})`,
+        found = `Getting out of my old bathtub (${locale})`;
+      world.sites.model.when(lost, () => ({ status: 500 }));
+      world.sites.model.when(found, () => ({ text: "What would you like to know about it?" }));
+      const page = await openPage(t, world.sites, { locale, expected: /Failed to load resource/ });
+      const button = (says) => page.locator("#ai", { hasText: says }).waitFor();
+      const header = async () => {
+        const seen = [];
+        for (const [width, height] of [
+          [320, 568],
+          [390, 844],
+          [1366, 650],
+        ]) {
+          await page.setViewportSize({ width, height });
+          seen.push(await boxes(page, ".top, .top > *"));
+        }
+        return seen;
+      };
+      await button(on);
+
+      await write(page, lost);
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      await button(off);
+      const without = await header();
+      await write(page, found);
+      await page.keyboard.press("Enter");
+      await button(on);
+      assert.deepEqual(await header(), without);
+      // The first screen has other things beside the button. They have to stand as still.
+      await page.evaluate(() => {
+        location.hash = "#/arrive";
+      });
+      await scene(page, "arrive");
+      const again = await header();
+      await page.evaluate((off) => {
+        document.getElementById("ai").textContent = off;
+      }, off);
+      assert.deepEqual(await header(), again);
+    });
 
   test("without an AI the page looks for words it knows and asks nobody", async (t) => {
     const words = "I want to walk my dog again with my new hip";

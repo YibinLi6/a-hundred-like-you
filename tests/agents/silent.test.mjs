@@ -31,6 +31,7 @@ test("Stop ends the wait for a website that says nothing", async () => {
   });
   const turn = await said(WISH);
   assert.equal(turn.stopped, true);
+  assert.equal(agents.isOut, false, "that somebody pressed Stop says nothing about the AI");
   assert.ok(performance.now() - stoppedAt < 2000, "it waited for the website all the same"); // it has 8 seconds
 });
 
@@ -43,6 +44,11 @@ test("after 20 seconds without a sign of the AI, the page answers without it", a
   clocks.restore();
   assert.equal(turn.stopped, undefined);
   assert.ok(turn.text, "the page says nothing");
+  assert.equal(agents.isOut, true);
+  const next = "Do you like my armchair?";
+  model.when(next, () => ({ text: "What would you like to do again?" }));
+  await said(next);
+  assert.equal(agents.isOut, false, "it is there again");
   const [first, ...more] = agents.log.filter(({ agent }) => agent !== "listener");
   assert.deepEqual([first.agent, Boolean(first.failed), more], ["guide", true, []]);
   assert.ok(first.ms < 30_000 / 20, `given up only after ${(first.ms * 20) / 1000} seconds`); // our relay gives a model 45

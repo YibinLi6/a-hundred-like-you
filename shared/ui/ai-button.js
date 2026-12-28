@@ -3,4 +3,11 @@
 
 import { t } from "./translate.js";
 
-export const AI_BUTTON = { off: t`Set up the AI\u00A0guide`, on: t`AI\u00A0guide: on` };
+export const AI_BUTTON = {
+  off: t`Set up the AI\u00A0guide`,
+  on: t`AI\u00A0guide: on`,
+  out: t`AI\u00A0guide: off`, // there is one, and it gives no answer
+};
+
+/** The button is as wide as the longer of these two (ui.css), so nothing beside it moves when an AI fails or comes back. */
+export const ROOM = `${AI_BUTTON.on}\n${AI_BUTTON.out}`;
