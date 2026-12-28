@@ -335,8 +335,8 @@ because its 24 visits come next in the order of 24 December, 07:43. That order s
 the visits.
 
 **28 December, 11:00, where it stands, and how we read.** Our limit for the day stopped the asking at 10:51. Both rounds and the
-visitor's question are complete for Gemma, Granite and gpt-oss 120B. Half of the visitors' words for Gemma, all of them for
-Granite, and Gemma with thinking are left for 19:00. What we read ourselves in the answers of these three is already written
+visitor's question are complete for Gemma, Granite and gpt-oss 120B. One of the 96 answers to the visitors' words for
+Gemma, all 96 for Granite, and Gemma with thinking are left for 19:00. What we read ourselves in the answers of these three is already written
 down, before any of them was counted. The rules are those that the page of results names. They needed these additions:
 
 - gpt-oss 120B often gives several numbers for the visitor's question, for kneeling on a cushion, for a short time or without
