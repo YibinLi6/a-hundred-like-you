@@ -35,6 +35,7 @@
 .band h2 { font-size: 2.125rem; line-height: 1.05; }
 .said { padding: 1.125rem 0 1.25rem; }
 .said p { margin-top: .4rem; font-size: 1.3125rem; line-height: 1.35; }
+.said .not-theirs { display: block; margin-top: .2rem; }
 /* "Is this about you, or somebody else?" stands above the list, or above the pictures, and below "Is it a knee or a hip?" */
 .for-whom { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; padding: 0 var(--side) 1.5rem; }
 @media (max-width: 40rem) {

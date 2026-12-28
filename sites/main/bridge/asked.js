@@ -5,6 +5,7 @@
 import { questionsOf } from "../agents/for-others.js";
 import { joinLittleOrNo } from "../agents/question-start.js";
 import { clauses, fold } from "../agents/quotes.js";
+import { DOWN, UP } from "../js/up-or-down.js";
 
 /** Other forms of a word, and two things that are one: "kneel down and get up again". */
 const SAME = [
@@ -45,7 +46,7 @@ const ASIDE = {
 /**
  * Words that lead to a question although people were asked something a little different: there is a
  * figure for walking, but none for golf. On our own page visitors see which question was taken, and
- * can change it. On another site they can't, so there the reply has to say it.
+ * can change it, and only of the stairs it says more. On another site they can't, so there the reply has to say it.
  */
 const NEARLY = {
   kneel:
@@ -61,10 +62,7 @@ const NEARLY = {
   work: /\b(?:back|return\w*) (?:to|at) (?:(?!usual|normal)\w+ ){0,2}(?:work|job)\b|\b(?:jobs?|diy|decorating)\b/g,
   giveway: /\b(?:fall(?:s|ing)?|fell)\b/g,
   // Those with a new knee were asked about the way down, those with a new hip about the way up.
-  stairs: {
-    knee: /(?<!\bdown (?:and|or) )\b(?:climb\w*|up) (?:(?!down)\w+ ){0,3}(?:stairs?|staircase|steps|flight)\b|\bupstairs\b/g,
-    hip: /(?<!\bup (?:and|or) )\bdown (?:(?!up)\w+ ){0,3}(?:stairs?|staircase|steps|flight)\b|\bdownstairs\b/g,
-  },
+  stairs: { knee: UP.en, hip: DOWN.en },
   socks: /\b(?:shoes?|boots|laces|dress\w*|toenails?)\b/g,
   pain: /\bpain ?killers?\b/g,
   readmitted: /\bcomplications?\b|\bback (?:in|to) (?:a e|casualty)\b/g,

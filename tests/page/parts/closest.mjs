@@ -17,6 +17,7 @@ import {
   withoutAi,
   write,
 } from "../helpers/window.mjs";
+import { remember } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
 const PROPOSE = "website_propose_goals";
@@ -302,5 +303,29 @@ export function closest(world) {
         .evaluateAll((all) => all.map((one) => getComputedStyle(one).direction));
       assert.deepEqual([directions.length, new Set(directions)], [3, new Set([direction])]);
     }
+  });
+
+  test("whoever writes only of the way up the stairs is told that people were asked about the way down", async (t) => {
+    const THEIRS = {
+      en: ["My knee. I want to climb the stairs again", "People were asked about going down, not up."],
+      es: ["Es la rodilla. Quiero volver a subir las escaleras", "A la gente se le preguntó por bajar, no por subir."],
+      zh: ["我要换膝关节。我想能上楼梯", "当时问人们的是下楼，不是上楼。"],
+    };
+    const lines = async (words, code) => {
+      const before = async (page) => {
+        await withoutAi(page);
+        await remember(page, code);
+      };
+      const page = await openPage(t, world.sites, { ...PHONE, before });
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      return page.locator("#heard .not-theirs").allInnerTexts();
+    };
+    for (const [code, [words, line]] of Object.entries(THEIRS)) assert.deepEqual(await lines(words, code), [line]);
+    assert.deepEqual(await lines("My hip. I want to walk down the stairs again", "en"), [
+      "People were asked about going up, not down.",
+    ]);
+    assert.deepEqual(await lines("My knee. I want to go up and down the stairs again", "en"), []);
   });
 }

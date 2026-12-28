@@ -149,6 +149,8 @@ const sentences = {
   "{1} more below": "Hay {1} más abajo",
   "Nobody was asked about this, so there is no number for it.": "A nadie se le preguntó por esto, así que no hay ninguna cifra.",
   "It goes on the page for the appointment, as a question for the surgeon.": "Irá en la hoja para la cita, como pregunta para el cirujano.",
+  "People were asked about going down, not up.": "A la gente se le preguntó por bajar, no por subir.", // not read yet
+  "People were asked about going up, not down.": "A la gente se le preguntó por subir, no por bajar.", // not read yet
   "Nobody was asked about this.": "A nadie se le preguntó por esto.", // not read yet
   "Nobody was asked about these.": "A nadie se le preguntó por nada de esto.", // not read yet
   "{1} more things you said": "{1} cosas más que dijo", // not read yet

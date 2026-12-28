@@ -5,9 +5,11 @@
 // is one band. Next to a goal with a question of its own the page takes nothing for them: then such a wish has no
 // world, and its band has no colour.
 
+import { fold } from "../../agents/quotes.js";
 import { calm, el, fill, keepAbove, onResize } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { langOf, SPACE, t, together } from "../../ui/translate.js";
+import { isOtherWay } from "../up-or-down.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
 import { askForWhom } from "./for-whom.js";
@@ -132,10 +134,22 @@ export function heard(page) {
         "div",
         { class: "said" },
         name,
-        el("p", {}, when && [when, SPACE], what),
+        el("p", {}, when && [when, SPACE], what, notTheirWay(goal, question)),
         broughtBy(page, (card) => card.goal === goal.id),
       ),
       drop,
+    );
+  }
+
+  /** Under a question about the stairs, for whoever wrote only of the other way. */
+  function notTheirWay({ quote }, { scene, joint }) {
+    if (scene !== "stairs" || !quote || !isOtherWay(fold(quote).text, joint)) return null;
+    return el(
+      "span",
+      { class: "not-theirs" },
+      joint === "knee"
+        ? t`People were asked about going down, not up.`
+        : t`People were asked about going up, not down.`,
     );
   }
 
