@@ -293,6 +293,8 @@ This is different from what it would have been in Windows:
   December ran in Windows' Chrome.
 - **It draws in software.** An assistant never sees how a page looks, only its words. But the time until an answer is there may
   be a little longer, also because the browser shares the computer with our other tests.
+- **It may use six of the computer's sixteen processors**, since 12:09 today, so that Windows always has some. With the stand-in,
+  24 visits took 46 seconds before and 45 after.
 - **Node** is version 24.21 there, and 24.22 in Windows.
 
 Everything else is the same. All files of our network and of the walking group's website were copied from the version that
