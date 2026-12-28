@@ -844,9 +844,12 @@ export function guide(world) {
       for (const text of [copied, heard]) assert.ok(/can kneel/.test(text) && !/most|three|87/i.test(text), text);
     };
     await isGone("#guide .caption .sub");
-    assert.match(await caption(page), /Crossed out: a share without a source, a time without a source and a percentage without a source\./);
+    assert.match(
+      await caption(page),
+      /Crossed out: a share without a source, a time without a source and a percentage without a source\./,
+    );
     await page.getByRole("button", { name: "Everything said so far" }).click();
-    await isGone("#guide-all .talk li:last-child > div > p:first-child");
+    await isGone(".talk li:last-child > div > p:first-child");
     await page.keyboard.press("Escape");
 
     // With a few colours of their own somebody has the plain line.
