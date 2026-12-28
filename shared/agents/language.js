@@ -98,7 +98,8 @@ export function likeliestOf(text) {
   return most ? ranked.filter(({ hits }) => hits === most).map(({ code }) => code) : [];
 }
 
-const CLAUSE_ENDS = /(?<=[.!?…])\s+|(?<=\p{L}{3}[.!?…]+)(?=\p{L})|[\n,;:()"“”„«»、，；：。！？「」『』]+|\s[-–—]+\s|[–—]/u;
+const SENTENCE_ENDS = /(?<=[.!?…])\s+|(?<=\p{L}{3}[.!?…]+)(?=\p{L})|[\n。！？]+/u;
+const CLAUSE_ENDS = new RegExp(`${SENTENCE_ENDS.source}|[,;:()"“”„«»、，；：「」『』]+|\\s[-–—]+\\s|[–—]`, "u");
 const IN_A_ROW = 5; // words
 const inRows = (words) => words.slice(IN_A_ROW - 1).map((_, i) => words.slice(i, i + IN_A_ROW).join(" "));
 
@@ -125,6 +126,19 @@ export function languagesWithin(text, isStrange = () => false) {
   }
   return [...found];
 }
+
+/**
+ * All languages of a text: ["en", "es"] for "Shall I look it up? La mayoría puede volver a caminar." A sentence or a clause
+ * adds its own where that is clear, or all it may be in when the whole is in none of them. This is stricter than
+ * languagesWithin(), for what is read with thousands of phrases in each.
+ */
+export const languagesIn = remembering((text) => {
+  const whole = languagesOf(text), parts = whole.length ? [SENTENCE_ENDS, CLAUSE_ENDS].flatMap((ends) => text.split(ends)) : [];
+  return [...new Set([...whole, ...parts.flatMap((part) => {
+    const clear = languageOf(part)?.code, may = languagesOf(part);
+    return clear ?? (may.some((code) => whole.includes(code)) ? [] : may);
+  })])];
+});
 
 const NAMES = new Map([...SCRIPTS, ...ARABIC, ...CYRILLIC, ...WORDS.map(({ code, name }) => [code, name])].map(([code, name]) => [code, { code, name }]));
 /** The language with this code, as languageOf() returns it, or null when we don't know it. */
