@@ -2,7 +2,7 @@
 
 **Thinking about a new hip or knee? Say what you want to do again, and see how it went for a hundred people like you.**
 
-![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips.](docs/pictures/answer.png)
+![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips. At the foot the guide says: “You wrote ‘I live alone’. Shall I ask two other websites?” It holds out two letters, and every word of them can be read.](docs/pictures/answer.png)
 
 **[Open the site](https://a-hundred.like-you.workers.dev)** · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
 
