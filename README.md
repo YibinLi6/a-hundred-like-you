@@ -48,6 +48,8 @@ So each of the 256 hospitals with such answers in the file has a desk here: an a
 
 **This is a working rehearsal, and we play all the hospitals.** We built the 256 desks from the public file, blanks and all. No hospital runs one or approves of them, and every desk says so. That is what lets anyone check the idea: the hidden sums equal a direct count in all 56,925 cells. A hospital that wants to go further can try [the kit](kit/) with its own answers. No cryptographer has reviewed the code yet, and that has to happen before it is used for answers that aren't public. [What its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down.
 
+**What if a hospital drops out, or some of them get together?** No server holds a key: each desk makes its own. If a desk is missing on the closing day, the sum stays noise, and the others start again without it ([how, and when they must not](kit/README.md#starting-a-group-leaving-it-joining-it)). To open one hospital's table, somebody needs that desk's key, or all the other desks of its region together. [What the hiding protects, and what it does not](kit/README.md#what-the-hiding-protects-and-what-it-does-not) goes through the rest.
+
 **We had our own desks attacked, by an AI.** It found no way through the hiding. But it showed that exact totals can give people away, that one dishonest hospital could make our page say anything, and that one of our instructions could open the table of a hospital that is late. We closed what we could. The page now compares the nine regions and leaves out one that doesn't fit, but a small lie still gets through. [The rest is written down](review/attack.md), and every attack is a program that you can run.
 
 ## Agents that ask each other
