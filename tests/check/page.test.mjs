@@ -219,37 +219,33 @@ test("on the size we film, every experiment and the pictures are one full screen
   }
 });
 
-test(
-  "a press before the page has its scripts counts, and one in every experiment with a button",
-  { skip },
-  async (t) => {
-    const { before, letGo } = holdBack("**/check/js/main.js");
-    const page = await openPage(t, world.site, { before, until: "commit" });
-    const buttons = [
-      "#together [data-next]",
-      "#blank [data-give]",
-      "#change [data-change]",
-      "#count [data-choose]",
-      "#hospital [data-lie]",
-      "#tap [data-ask]",
-    ];
-    for (const button of buttons) await page.locator(button).click({ force: true });
-    assert.equal(await page.locator(".kept").count(), buttons.length, "each of them shows that it counts");
-    letGo();
-    await untilText(page, "#together [data-aloud]", "2 of 12 desks");
-    await untilText(page, "#blank [data-give]", "Back to the public file");
-    await untilText(page, "#change [data-change]", "Put it back");
-    await untilText(
-      page,
-      "#count [data-aloud]",
-      `${facts["cells-compared"].text} compared, ${facts["cells-compared"].text} equal.`,
-      60_000,
-    );
-    await untilText(page, "#hospital [data-lie]", "Now a smaller lie");
-    await untilText(page, "#tap [data-aloud]", "One message has left this page.");
-    assert.equal(await page.locator(".soon, .kept").count(), 0);
-  },
-);
+test("a press before the scripts are there counts, in every experiment with a button", { skip }, async (t) => {
+  const { before, letGo } = holdBack("**/check/js/main.js");
+  const page = await openPage(t, world.site, { before, until: "commit" });
+  const buttons = [
+    "#together [data-next]",
+    "#blank [data-give]",
+    "#change [data-change]",
+    "#count [data-choose]",
+    "#hospital [data-lie]",
+    "#tap [data-ask]",
+  ];
+  for (const button of buttons) await page.locator(button).click({ force: true });
+  assert.equal(await page.locator(".kept").count(), buttons.length, "each of them shows that it counts");
+  letGo();
+  await untilText(page, "#together [data-aloud]", "2 of 12 desks");
+  await untilText(page, "#blank [data-give]", "Back to the public file");
+  await untilText(page, "#change [data-change]", "Put it back");
+  await untilText(
+    page,
+    "#count [data-aloud]",
+    `${facts["cells-compared"].text} compared, ${facts["cells-compared"].text} equal.`,
+    60_000,
+  );
+  await untilText(page, "#hospital [data-lie]", "Now a smaller lie");
+  await untilText(page, "#tap [data-aloud]", "One message has left this page.");
+  assert.equal(await page.locator(".soon, .kept").count(), 0);
+});
 
 test("without one of its scripts nothing works, and every experiment says so", { skip }, async (t) => {
   const { before, letGo } = holdBack("**/check/js/main.js");

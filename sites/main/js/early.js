@@ -20,7 +20,7 @@ const isTooOld = (() => {
   }
 })();
 /** Whoever has pulled a plug on "Check our work" gets the page without that one thing. js/main.js waits for this before it asks for anything. */
-const [, plug] = /[?&]pulled=([\w-]+)/.exec(location.search) ?? [];
+export const [, plug] = /[?&]pulled=([\w-]+)/.exec(location.search) ?? [];
 export const pulled = plug && import("./pulled.js").then(({ pull }) => pull(plug));
 /** After so many milliseconds somebody who waits hears why, and later that the page may be stuck. */
 const SLOW = 600,

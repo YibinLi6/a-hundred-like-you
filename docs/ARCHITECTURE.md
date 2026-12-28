@@ -715,20 +715,21 @@ in copied words, too, and such a visit is kept apart from the usual one. Only a 
 | --- | --- | --- |
 | our free AI can't be reached | looks for the words it knows, says so, and asks the visitor to check. The figure, both desks and the sheet are there without an AI | `tests/page/parts/pulled.mjs`, `without-ai.mjs` |
 | its share for the day is used up | the same, and says when the next share begins | `tests/page/parts/guide.mjs`, `setup.mjs` |
-| it is slow | goes on after 5 seconds with its own words, if they are sure of a goal | `tests/agents/browser.test.mjs` |
+| it is slow | goes on after 5 seconds with its own words, if they are sure of a goal. An AI of the visitor's own has 12 | `tests/agents/browser.test.mjs` |
 | it falls silent | gives up after 20 seconds, or longer while it thinks aloud, and answers without it | `tests/agents/silent.test.mjs` |
-| it makes up a figure or gives advice | crosses the figure out, and says something of its own instead of the advice | `tests/page/parts/pulled.mjs`, `tests/guard/` |
+| it makes up a figure or gives advice | crosses the figure out, and says something of its own instead of the advice | `tests/page/parts/pulled.mjs`, `tests/guard/`, `tests/hostile/ai.test.mjs` |
 | it writes broken JSON or half a tool call | reads what can be read, and never makes up the rest. Otherwise it goes by its own words | `tests/agents/repair.test.mjs`, `tests/page/parts/pulled.mjs` |
 | somebody has chest pain, and there is no AI | our own code hears the words that it knows, and shows whom to call | `tests/page/parts/pulled.mjs`, `tests/agents/urgent.test.mjs` |
 | the recovery or evidence desk can't be reached | brings what the other one sent, and says which one did not answer | `tests/page/parts/pulled.mjs`, `offers.mjs`, `down.mjs` |
-| it hangs | gives the bridge ten seconds, then the same | `tests/page/parts/down.mjs` |
-| another team's website hangs, or answers with something else | leaves it after five seconds, and shows only sentences that fit its trade | `tests/hostile/` |
+| it hangs | waits up to 12 seconds for its agent, then asks it without an AI, over its bridge. If nobody is there for ten seconds, the same as above | `tests/agents/offers-without-ai.test.mjs` |
+| another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 8 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
+| it answers with something else than it should | shows only what fits its trade, under its name | `tests/hostile/words.test.mjs`, `sow-clock.test.mjs` |
 | a region can't be reached | counts without it, and names it beside the figure | `tests/page/parts/pulled.mjs`, `down.mjs` |
-| it hangs | shows the figure of those that are in, and counts it in when it comes | `tests/count/browser.test.mjs`, `count.test.mjs` |
+| it hangs | gives it 8 seconds, then counts without it | `tests/count/browser.test.mjs`, `count.test.mjs` |
 | it sends something else than its table, or one changed byte | leaves it out, and names the desk if it can | `tests/count/count.test.mjs` |
-| its sum makes no sense, or doesn't fit the others | leaves it out, and says what doesn't fit | `tests/count/compare.test.mjs`, `tests/page/parts/down.mjs` |
+| its sum makes no sense, or doesn't fit the others | leaves it out, and says what doesn't fit | `tests/hostile/desk.test.mjs`, `tests/count/compare.test.mjs`, `tests/page/parts/down.mjs` |
 | no region can be reached | shows no figure, says so, and asks again when told to | `tests/page/parts/down.mjs` |
-| we put new files online while a page is open | notices that they don't fit, reads the list again and goes on | `tests/count/edition.test.mjs` |
+| we put new files online while a page is open | notices that they don't fit, reads the list again and goes on | `tests/count/edition.test.mjs`, `tests/page/parts/down.mjs` |
 | a file of the page itself doesn't come | says so without it, and offers to load again. The visitor's words are kept | `tests/page/parts/trouble-older.mjs`, `trouble-network.mjs` |
 
 ## Security rules

@@ -2,6 +2,7 @@
 
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
+import { plug } from "../early.js";
 import { opensFridge } from "../fridge-asks.js";
 import { learnLife, practise } from "../life.js";
 import { Partners } from "../partners.js";
@@ -43,7 +44,7 @@ async function patiently(open) {
 
 /** Loads the page as if for the first time. The browser must forget the place, or it brings it back. */
 function openAfresh() {
-  history.replaceState(null, "", location.pathname + location.search);
+  history.replaceState(null, "", plug ? `./?pulled=${plug}` : "./"); // whoever has pulled a plug puts it back in themselves
   scrollTo({ top: 0, behavior: "instant" }); // otherwise the page stands where the visitor was in the sheet, in the middle of the first screen
   location.reload();
 }

@@ -69,6 +69,7 @@ export async function pull(plug) {
   sayIt(plug); // before anything can go wrong
   const isCut = PLUGS[plug](await import("../bridge/sites.js")); // written by build.mjs
   cut(isCut, plug === "nonsense" ? playTheAi : fail);
+  if (plug === "nonsense") nameTheAi();
 }
 
 /** What fetch() does when a line is dead. */
@@ -92,6 +93,18 @@ function cut(isCut, instead) {
 }
 
 // --- An AI that writes nonsense ------------------------------------------------------------------------
+
+/** "Who was asked" names the AI that the page was given. Nobody may read there that a real one wrote this. */
+function nameTheAi() {
+  const { fetch } = globalThis;
+  globalThis.fetch = async (asked, how) => {
+    const response = await fetch(asked, how);
+    if (!response.ok || !new URL(asked.url ?? asked, location.href).pathname.endsWith(".network.json")) return response;
+    const network = await response.json();
+    if (network.llm_config) network.llm_config.model_name = "nonsense, played by this page";
+    return Response.json(network);
+  };
+}
 
 let said = 0;
 

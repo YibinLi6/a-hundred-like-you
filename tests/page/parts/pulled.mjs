@@ -231,9 +231,38 @@ export function pulled(world) {
       shown.join("\n"),
     );
     nothingWent(went, "nonsense");
+
+    await page.locator("#asked").click();
+    await page.locator("dialog.asked[open]").waitFor();
+    const story = await page.locator("dialog.asked").evaluate((dialog) => dialog.textContent);
+    assert.ok(story.includes("nonsense, played by this page"));
+    assert.doesNotMatch(story, /gemma/i, "no real AI is said to have written that");
   });
 
-  test("the usual page finds nothing of such a visit, and starting again leaves the plug pulled", async (t) => {
+  test("starting again leaves a plug pulled, and nothing else that stood in the address", async (t) => {
+    const kept = visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }),
+      place = { scene: "sheet" };
+    for (const [path, then] of [
+      ["?pulled=ai", "?pulled=ai"],
+      ["?error=x", ""],
+      ["?code=x", ""],
+    ]) {
+      const page = then
+        ? (await open(t, "ai", { kept, place })).page
+        : await openPage(t, world.sites, { path, kept, place, expected: /./ });
+      await scene(page, "sheet");
+      // The software of the AI may take these words off by itself. Here they are still there.
+      await page.evaluate((path) => history.replaceState(history.state, "", `./${path}${location.hash}`), path);
+      await page.getByRole("button", { name: "Start again" }).click();
+      await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).press("Enter")]);
+      await scene(page, "arrive");
+      assert.equal(page.url(), `${world.sites.origins.main}/${then}`);
+      assert.equal(await page.locator(".pulled").count(), then ? 1 : 0);
+      await page.close();
+    }
+  });
+
+  test("the usual page finds nothing of such a visit", async (t) => {
     const { page } = await open(t, "ai", { path: "" });
     await page.getByRole("button", { name: "My knee" }).click();
     await scene(page, "pictures");
