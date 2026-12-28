@@ -46,8 +46,14 @@ export function inFull({ figures, details, open, changes, limits, lead, link, mo
   return join([join([figures, details]), join([open, changes]), join([limits, source, more && `${more.lead}: ${at(more.link)}.`])], isShort ? " " : "\n\n");
 }
 
-/** Its core as plain text, for a note beside the agent's answer: the figures with what became of the others, what was not known, the limits and where it is from. */
-export const inShort = ({ figures, open, limits, lead, link }) => join([figures, open, limits, lead && `${lead}.`, link && `A Hundred Like You: ${link}`]);
+/** What the note is for. The assistant has just said the same, and the official chat writes above the note that the assistant can't see it. */
+export const COPY = "This copy went around the assistant and came straight from our website, so you can compare.";
+
+/**
+ * Its core as plain text, for a note beside the agent's answer: what the note is for, the figures with what became of the
+ * others, what was not known, the limits and where it is from. In a reply to a thank you there is nothing to compare.
+ */
+export const inShort = ({ figures, open, limits, lead, link }) => join([link && COPY, figures, open, limits, lead && `${lead}.`, link && `A Hundred Like You: ${link}`]);
 
 /** What a count may not know about somebody, and how to say so. */
 const TOPIC = {

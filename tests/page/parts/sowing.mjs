@@ -147,13 +147,17 @@ export function sowing(world) {
   });
 
   test("it stands next to the advice on kneeling, and nowhere else", async (t) => {
-    const shows = async (options) => {
+    const open = async (options) => {
       const page = await openPage(t, world.sites, { ...PHONE, ...options });
       await withCards(page);
+      return page;
+    };
+    const shows = async (options) => {
+      const page = await open(options);
       await page.waitForLoadState("networkidle");
       return page.locator(HERS).isVisible();
     };
-    assert.equal(await shows(byTheirWords("I want to kneel in my garden again")), true);
+    await (await open(byTheirWords("I want to kneel in my garden again"))).locator(HERS).waitFor();
     assert.equal(await shows(byTheirWords("I want to kneel down to pray")), false, "that is not about a garden");
     assert.equal(await shows(at("knee-night")), false);
     assert.equal(await shows(at("hip-socks")), false);

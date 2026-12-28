@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { faultsOf } from "../helpers/looks.mjs";
-import { CLUB } from "../helpers/sites.mjs";
+import { CLUB, CODE } from "../helpers/sites.mjs";
 import { openPage } from "../helpers/window.mjs";
 
 /** Past every part of the page once, so that each has drawn its picture. */
@@ -89,7 +89,7 @@ export function how(world) {
     const { origins } = world.sites, page = await openPage(t, world.sites), link = (name) => page.locator(`#how [data-site="${name}"]`);
     await link("garden-club").waitFor();
     for (const [name, address] of Object.entries({ evidence: origins.evidence, recovery: origins.recovery, "garden-club": CLUB })) assert.equal(await link(name).evaluate(({ href }) => new URL(href).origin), address, name);
-    assert.equal(await link("source").isVisible(), false, "our code has no address yet");
+    assert.equal(await link("source").evaluate((one) => one.checkVisibility() && one.href), CODE);
     const beside = await page.getByRole("link", { name: "How to ask us" }).evaluate((one) => one.nextElementSibling.textContent);
     assert.equal(beside, "See a made-up garden club do it");
   });

@@ -2,7 +2,7 @@
 
 **Thinking about a new hip or knee? Say what you want to do again, and see how it went for a hundred people like you.**
 
-![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips.](docs/pictures/answer.png)
+![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips. At the foot the guide says: “You wrote ‘I live alone’. Shall I ask two other websites?” It holds out two letters, and every word of them can be read.](docs/pictures/answer.png)
 
 **[Open the site](https://a-hundred.like-you.workers.dev)** · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
 
@@ -29,7 +29,7 @@ No key needed.
 2. Tap **Yes, go on** and answer four questions. A hundred people show how it went.
 3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**. One of them asks something back.
 4. Now ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for women.
-5. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
+5. Open **256 desks, 2 websites** at the top. It tells the story of your visit: what you wrote, what each AI made of it and how long that took, and what the page checked, counted and crossed out. Every word that left the page stands there, too.
 6. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Let a hospital lie, and see its region go out. Then play the AI and try to make it lie.
 
 There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the six steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Without an AI you can't talk freely with the guide, or ask other teams' agents. A key of your own or a model on your computer brings the agents back.
@@ -86,6 +86,7 @@ And others can ask us. Any agentic website can ask ours how it went for people l
 - **No agent on our page sees or writes a count.** An agent writes a reference such as `[count:knee-kneel]`, and the page puts the number in. Only an agent of another site gets the figure itself, in sentences that our code wrote, because it has no page of ours to put it on.
 - **The page looks for figures that a model makes up, and strikes them out.** Quotes must be in what the visitor wrote. A source must exist on the website it comes from. Some made-up sentences still get through. [How many](docs/ARCHITECTURE.md#references-and-the-guard-sharedguard) is written down.
 - **What you tap about yourself stays in the page.** It goes to no desk, no server and no AI. [A test](tests/page/taps.test.mjs) makes the same visit twice with different answers and compares every request.
+- **You read every word before it goes to another website.** A yes is for these words and no others. Where only the numbers of studies go, or the request for a list, the page says so before the tap.
 - **What you type is read by an AI, and the page says by which.** With our daily allowance that is Gemma 4 26B, an open model on Cloudflare's computers, and [our relay](worker/README.md#what-it-never-does) stores nothing you write. With your own key it is the company you chose, and with a model on your computer nobody else.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
 - **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name a card of theirs, and the page then shows that card.

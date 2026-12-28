@@ -608,8 +608,14 @@ export class Words {
     return ABOUT_THE_PERSON.test(fold(text).text);
   }
 
+  // Another language that a sentence is in, where that is clear: "I want to walk again. Mi madre quiere arrodillarse."
+  #anotherIn(sentence) {
+    const code = languageOf(sentence)?.code;
+    return code !== (this.language ?? "en") && (code === "en" || Object.hasOwn(OTHER_LANGUAGES, code)) ? code : null;
+  }
+
   /** How well a clause fits a question: "strong", "weak" or null. */
-  fit(id, clause, language = this.language) {
+  fit(id, clause, language = this.#anotherIn(clause) ?? this.language) {
     const folded = fold(clause).text;
     const other = (language ?? "en") === "en" ? null : OTHER_LANGUAGES[language] ?? {};
     const isElsewhere = PAINS.has(suffixOf(id)) && (other ? other.elsewhere : ELSEWHERE)?.test(folded) && !this.jointIn(clause);
@@ -672,7 +678,17 @@ export class Words {
    * Quotes are stretches of the text.
    */
   match(text, joint) {
-    return this.english && this.openly ? this.openly.match(text, joint) : this.#matchIn(text, joint, this.language);
+    const { goals, unasked } = this.english && this.openly ? this.openly.match(text, joint) : this.#matchIn(text, joint, this.language);
+    const inAnother = (part) => { const code = this.#anotherIn(part); return code ? [this.#matchIn(part, joint, code)] : []; };
+    const isNew = (one, all) => !all.some(({ question, quote }) => (one.question ? question === one.question : quote.includes(one.quote)));
+    for (const sentence of sentencesIn(text)) {
+      const whole = inAnother(sentence), others = whole.length ? whole : clauses(sentence).flatMap((clause) => inAnother(clause.text));
+      for (const more of others) {
+        goals.push(...more.goals.filter((one) => isNew(one, goals)));
+        unasked.push(...more.unasked.filter((one) => isNew(one, [...unasked, ...goals])));
+      }
+    }
+    return { goals, unasked };
   }
 
   #matchIn(text, joint, language) {

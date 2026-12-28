@@ -71,14 +71,15 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const id = element.id || "guide";
 
   const along = el("span", { class: "along" }); // runs along the edge for a moment whenever somebody starts on something
+  const wrote = el("p", { class: "wrote", hidden: true }); // the words that all this answers, in one line
   const before = el("div", { class: "more-ways ways-first" });
   const doing = el("p", { class: "doing", hidden: true });
-  const line = el("p", { class: "sub", hidden: true });
+  const line = el("p", { class: "sub", dir: "auto", hidden: true });
   const why = el("p", { class: "why", hidden: true });
   const more = el("div", { class: "more-ways" });
   const all = el("button", { class: "words", type: "button", onClick: openAll }, say.all);
   const hide = el("button", { class: "words", type: "button", onClick: () => { hush(); call(); } }, say.hide);
-  const spoken = el("div", {}, before, doing, line, why, more);
+  const spoken = el("div", {}, wrote, before, doing, line, why, more);
   const calls = el("div", { class: "to-call", hidden: true });
   const caption = el("div", { class: "caption", hidden: true }, spoken, el("div", { class: "caption-ways" }, all, hide));
   const step = el("div", { class: "guide-step", hidden: true });
@@ -169,6 +170,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     fill(line, shown);
     const help = callsForHelp(line.textContent), hasNumbers = Boolean(before.firstChild);
     caption.classList.toggle("in-full", isWhole || help);
+    wrote.hidden = help || !wrote.firstChild; // nothing takes room from that, and nobody has to read once more what is wrong
     putStep();
     // On a phone only what brings somebody on is a button. An outlined way is one that the page has at its top as well. It
     // is words behind the sentence there, and shares its lines. The one below numbers to call is there only.
@@ -206,10 +208,17 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
       else tooMany = some;
     }
     const put = (count) => fill(line, count < pieces.length ? [pieces.slice(0, count), rest] : shown);
-    const words = pieces.map((piece) => piece.textContent ?? piece), end = cutAt(words, fits, (count) => {
+    const words = pieces.map((piece) => piece.textContent ?? piece), longest = () => cutAt(words, fits, (count) => {
       put(count);
       return element.offsetHeight <= document.documentElement.clientHeight / 3;
     });
+    let end = longest();
+    if (end < pieces.length && !wrote.hidden) { // the visitor knows their own words, so these give way before a sentence of the guide does
+      wrote.hidden = true;
+      const without = longest();
+      if (without > end) end = without;
+      else wrote.hidden = false;
+    }
     if (end === pieces.length || endsSentence(words[end - 1])) return put(end);
     const kept = pieces.slice(0, end);
     const last = kept.at(-1), bare = (text) => text.replace(/[\s.,;:(，、；：（]+$/, "");
@@ -301,11 +310,18 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
    * the words, and then `saying` tells who is at work on it. `byButton` says that a button has written them.
    */
   function send(text, options) {
+    showWrote(options?.saying || quiet() ? "" : text);
     if (!loading) return sendNow(text, options);
     working(say.loading);
     tell(say.loading, () => Boolean(held));
     held ??= loading.then(() => sendNow(text, options));
     return held;
+  }
+
+  /** What the visitor has written last stands above what the guide says to it. Nothing stands there when the guide or the page speaks first, or when the page shows these words itself. */
+  function showWrote(text) {
+    wrote.hidden = !text;
+    fill(wrote, text && t`You: ${el("q", { dir: "auto", lang: langOf(text) }, text)}`);
   }
 
   async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options), saying = "", byButton = false } = {}) {
@@ -336,6 +352,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   /** Nothing came of these words, so they stand in the box again, to be changed and sent once more. */
   function putBack(text) {
     if (box.value) return;
+    showWrote("");
     box.value = text;
     fitToText(box);
   }
@@ -397,6 +414,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     /** A line from the page itself. It goes into the list too. */
     say(text, options) {
       agents.note(String(text));
+      showWrote("");
       show([{ type: "text", text }], options);
     },
     box(visible) {

@@ -8,6 +8,7 @@ th, td { padding: .5rem; border-bottom: 1px solid #ddd0c0; text-align: left; }
 /* The runtime takes its colours from these. The last rules keep its chat readable. */
 #agent-app { --ns-fg: #2c2420; --ns-primary: #8a3b1c; --ns-accent: #8a3b1c; --ns-border: #ddd0c0; --ns-bg: #fff; --ns-panelbg: #fff; --ns-msgbg: #f6ece0; --ns-muted: #6b5d52; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 40rem; }
+#agent-app .ns-header { flex-wrap: wrap; }
 #agent-app .ns-chat { background: #fff; }
 #agent-app .ns-msg { font-size: 1.05rem; overflow-wrap: break-word; }
 #agent-app .ns-consent { background: #fffbeb; }

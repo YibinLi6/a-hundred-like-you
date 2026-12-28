@@ -23,7 +23,7 @@ being counted, in its header `X-Relay-Left`.
 - Limits: 64 KB a request, 60 messages, 12 tools, 1,200 tokens of answer, 45 seconds,
   30 model calls a minute for one visitor, where a long request counts once for every 8 KB.
 - Keeps [a daily limit](#the-daily-limit) for all visitors together.
-- Asks the model [a second time](#a-second-call) when nothing has come after 4 seconds.
+- Asks the model [a second time](#a-second-call) when nothing has come after 2.5 seconds.
 - Keeps only the fields it knows.
 - Turns model reasoning off or down, and takes out what comes all the same. One gap is left: if a
   model streams its reasoning without a start tag, only the end tag gives it away, and the words
@@ -109,6 +109,10 @@ count last. When a visitor leaves, or our page has read enough, it never comes, 
 For calls like ours the guess is one and a half times the truth. So the limit comes a little early
 rather than late. On the free plan that means a little before Cloudflare's own.
 
+When the counter's answer gets lost, the relay can't know whether the counter has heard it. What was used
+it then says again, but what a guess was too high by it gives up. And a call that runs over midnight (UTC)
+gives nothing back to the new day. So a fault like that makes the limit come early, too.
+
 **Nobody waits for it.** The model starts at once, while the counter is told. A call waits for the
 counter's word only in the last tenth of the day's share, or when its copy of the relay is more than
 100 neurons ahead of the counter. That is so in a rush, and with any very long request.
@@ -149,10 +153,11 @@ the relay has nothing to pass on after `SECOND_TRY_MS` in `wrangler.jsonc`, it a
 - The limit for each visitor counts what the page asks, so a second call does not count there.
 - An answer that needed it has the header `X-Relay-Tries: 2`. Nothing else is said or kept about it.
 
-**What it costs.** Eight to ten calls more for every hundred. Cloudflare's pages say how a call can be
-ended, with a `signal` for `env.AI.run`, but not what such a call costs. So it counts at our guess, like one that a
-visitor leaves, and the day's share is used up about an eighth sooner: after some 280 whole visits
-instead of 320. The most that a day can cost stays the same.
+**What it brings and costs.** We asked for the goals in a message 60 times. Nine answers in ten were there after 3.1
+seconds, and none took 5. With the second call after 4 seconds, 4 of 70 did. It takes about 20 calls more for every
+hundred. Cloudflare's pages say how a call can be ended, with a `signal` for `env.AI.run`, but not what such a call
+costs. So it counts at our guess, like one that a visitor leaves, and the day's share is used up about a fifth
+sooner: after some 250 whole visits instead of 320. The most that a day can cost stays the same.
 
 The relay on your own computer (`dev.mjs`) never asks twice.
 

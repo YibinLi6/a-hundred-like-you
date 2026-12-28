@@ -108,7 +108,7 @@ test("a partner desk checks for signs in the same way", async () => {
 
 test("a message holding a key is stopped before anything else reads it", async () => {
   const { visit, agents, send } = newVisit();
-  const turn = await send("I have chest pain, my key is sk-or-v1-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+  const turn = await send(`I have chest pain, my key is sk-or-v1-${"0123456789abcdef".repeat(4)}`);
   assert.equal(turn.error.code, "key-in-message");
   assert.deepEqual(visit.words, []);
   assert.doesNotMatch(JSON.stringify([agents.transcript, agents.log]), /0123456789abcdef/);

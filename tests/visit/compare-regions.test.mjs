@@ -131,7 +131,7 @@ test("a region with a lying desk is left out of every row, as it is out of the a
   assert.match(await now.says("And at 82?"), /^I can't compare ages right now\. A region is missing from the figure on the page, [^\[]+$/);
   assert.equal(visit.comparison.open.by, "why");
   assert.match(await now.says("What about women over 80?"), /^I can't compare ages right now\. .+ Among people like you otherwise, \[count:knee-kneel:woman\] of 100 women could /);
-  assert.deepEqual(visit.comparison.open, { question: KNEEL, by: "sex", ofAll: false });
+  assert.deepEqual(visit.comparison.open, { question: KNEEL, by: "sex", value: "woman", ofAll: false });
   assert.deepEqual(Object.keys(visit.numbers()).filter((ref) => /60|70|80/.test(ref)), []);
 });
 

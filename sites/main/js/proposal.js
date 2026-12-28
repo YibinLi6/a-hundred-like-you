@@ -7,6 +7,8 @@ import { clauseAt, clauses, contentWords, findExact, findNearest, fold, withoutO
 
 /** A card has room for so many characters. */
 export const LONG_QUOTE = 80;
+/** Why a quote is refused that is nowhere in what the visitor typed. */
+export const NEVER_WRITTEN = "The visitor did not write that. Copy their own words.";
 
 // How people say what they want or miss. Small models also report the rest of a long message as
 // something nobody was asked about: "My husband passed two years ago". In English we can tell.
@@ -114,7 +116,7 @@ function settleQuote(finder, quote, ids, text) {
   if (said) {
     const near = findNearest(quote, text, fits);
     if (near) return { quote: near.text };
-    return { each: [], why: "The visitor did not write that. Copy their own words." };
+    return { each: [], why: NEVER_WRITTEN };
   }
   // "I" or "Mum can": look for the clause that holds a word of the question.
   const each = ids.map((id) => [id, clauses(text).find((clause) => finder.fit(id, clause.text))]).filter(([, clause]) => clause);

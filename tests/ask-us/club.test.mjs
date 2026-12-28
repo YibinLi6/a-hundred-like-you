@@ -12,6 +12,7 @@ import { originsOf } from "../../tools/origins.mjs";
 import { NOTICES } from "../../worker/src/notices.js";
 import { NEEDS_DATA } from "../count/world.mjs";
 import { openSites } from "../sites.mjs";
+import { COPY } from "./judge.mjs";
 import { ask, openCaller } from "./helpers/caller.mjs";
 import { FREE_BEDS, gardener, missingFor, MOTHER, openClub, play, REQUEST, tapAndAsk } from "./helpers/club.mjs";
 import { useScript } from "./helpers/script.mjs";
@@ -172,7 +173,7 @@ test("what a real model leaves out or gets wrong is named, for a try at the addr
   const figure = "About six months after a new knee, 12 of 100 women with a disability could kneel.", page = "https://ours.example/#knee-kneel";
   const good = {
     text: `${figure} Source: A Hundred Like You.\n\nBed 4 is free, and it needs no kneeling.`, links: [page],
-    note: `${figure} This is what happened to others. A Hundred Like You: ${page}`, cards: [{ title: "🔗 Contact A Hundred Like You on your behalf?", request: `“${REQUEST}”` }],
+    note: `${COPY} ${figure} This is what happened to others. A Hundred Like You: ${page}`, cards: [{ title: "🔗 Contact A Hundred Like You on your behalf?", request: `“${REQUEST}”` }],
   };
   assert.deepEqual(missingFor(good), []);
   const says = (change) => missingFor({ ...good, ...change });

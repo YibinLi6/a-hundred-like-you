@@ -293,7 +293,7 @@ test("the counts come as the noise goes, and go as it comes: the field is never 
 test("the last words fit exactly into the room that is kept for them", { skip }, async (t) => {
   for (const width of [1440, 1280, 1200, 1100]) {
     const page = await open(t, { width });
-    const room = () => page.locator("#together [data-status]").evaluate((words) => words.getBoundingClientRect().height);
+    const room = () => page.locator("#together [data-says]").evaluate((words) => words.getBoundingClientRect().height);
     await pressed(page, "more");
     await says(page, "One is missing");
     const kept = await room();
@@ -409,6 +409,72 @@ test("it works with every region", { skip }, async (t) => {
     assert.match(await textOf(page, "#together [data-status] b"), new RegExp(`^Of everyone in (the )?${name}, \\d+ of 100 could kneel`));
     assert.deepEqual((await squares(page)).map(({ text }) => Number(text.replace(",", ""))), people[id], name);
   }
+});
+
+/** The desks' own addresses in the order in which the page has asked them. `before` is meant for openPage. */
+function ownAddresses() {
+  const asked = [];
+  return { asked, before: (window) => window.on("request", (request) => { if (/\/tables\/[a-z-]+\.bin$/.test(request.url())) asked.push({ address: request.url(), words: request.postData(), headers: request.headers() }); }) };
+}
+const foldersOf = async (region) => (await readJson(path.join(world.site.desks, region, "region.json"))).desks.map(({ code, name }) => ({ name, page: `${world.site.origins.desks[region]}/${code.toLowerCase()}/`, table: `${world.site.origins.desks[region]}/${code.toLowerCase()}/tables/${QUESTION}.bin` }));
+const where = (page) => textOf(page, "#together [data-asked]");
+const last = (page) => page.locator("#together [data-asked] a").getAttribute("href");
+
+test("each desk is asked once at its own address, one ahead of those that are in, and the page says where the last table came from", { skip }, async (t) => {
+  const { asked, before } = ownAddresses(), page = await open(t, { before }), desks = await foldersOf(REGION);
+  const addresses = () => asked.map(({ address }) => address);
+  assert.deepEqual(addresses(), desks.slice(0, 2).map(({ table }) => table));
+  assert.deepEqual([await where(page), await last(page)], ["It was asked at its own address. Open its page", desks[0].page]);
+  await pressed(page, "next");
+  await says(page, "2 of 12 desks");
+  assert.deepEqual(addresses(), desks.slice(0, 3).map(({ table }) => table));
+  assert.deepEqual([await where(page), await last(page)], ["Each of the 2 was asked at its own address. Open the page of the last one", desks[1].page]);
+  await pressed(page, "more");
+  await says(page, "One is missing");
+  assert.deepEqual(addresses().toSorted(), desks.map(({ table }) => table).toSorted());
+  await pressed(page, "next");
+  await says(page, "The last desk is in");
+  assert.equal(await page.locator("#together [data-asked]").isVisible(), false, "the last words need its room");
+  await pressed(page, "next");
+  await pressed(page, "next");
+  await says(page, "The last desk is in");
+  await pressed(page, "next");
+  await says(page, "One desk is out");
+  assert.deepEqual([await where(page), await last(page)], ["Each of the 11 was asked at its own address. Open the page of the last one", desks[4].page], "the one that was put back");
+  assert.equal(asked.length, 12, "whoever takes one away and puts it back asks nobody again");
+  for (const { words, headers } of asked) assert.deepEqual([words, headers.cookie || "", headers.referer || ""], [null, "", ""]);
+});
+
+for (const [what, fault, why] of [["doesn't answer", 404, "did not send its table."], ["sends something else", (bytes) => { const other = Buffer.from(bytes); other[7] ^= 1; return other; }, "sent another table than its region has for it, so it is not used."]]) {
+  test(`a desk that ${what} is named, the noise stays without it, and it can be asked again`, { skip }, async (t) => {
+    const { faults } = world.site, desks = await foldersOf(REGION), { name, table } = desks[3];
+    faults.set(table, fault);
+    t.after(() => faults.delete(table));
+    const page = await open(t, { expected: /404/ });
+    await pressed(page, "more");
+    await says(page, `10 of 12 desks in the North East are in. ${name} ${why} Without it the noise stays.`);
+    await pressed(page, "next");
+    await says(page, "11 of 12 desks");
+    assert.ok((await textOf(page, "#together [data-status]")).endsWith("Without it the noise stays."));
+    assert.equal(await page.getAttribute("#together", "data-counts"), "");
+    assert.equal(await textOf(page, "#together [data-next]"), "Ask again");
+    assert.equal(await page.locator("#together [data-desks] button").nth(3).getAttribute("aria-pressed"), "false");
+    faults.delete(table);
+    await pressed(page, "next");
+    await says(page, "The last desk is in and the noise is gone.");
+    assert.equal(await last(page), desks[3].page);
+  });
+}
+
+test("a slow line holds up no press, and the desks that were asked in advance join in the same rhythm", { skip }, async (t) => {
+  const page = await open(t, { still: false, before: (window) => window.route("**/tables/*.bin", async (route) => { await new Promise((resolve) => { setTimeout(resolve, 300); }); await route.continue(); }) });
+  await page.waitForTimeout(500);
+  const flying = await page.evaluate(() => new Promise((resolve) => {
+    const start = performance.now();
+    new MutationObserver((_, watch) => { if (document.querySelector("#together [data-status]").textContent.startsWith("2 of ")) { watch.disconnect(); resolve(performance.now() - start); } }).observe(document.querySelector("#together [data-status]"), { childList: true, subtree: true });
+    document.querySelector("#together [data-next]").click();
+  }));
+  assert.ok(flying < 1100, `${Math.round(flying)} ms, and the way there takes 860`);
 });
 
 test("a file that was changed on its way is not added up, and the page says so", { skip }, async (t) => {

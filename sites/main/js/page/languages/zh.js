@@ -83,7 +83,7 @@ const sentences = {
   "Run a desk of your own": "自己管理一个这样的网页（英文）",
   "An AI finds the words.": "AI只管文字。",
   "It never counts.": "它从不计数。",
-  "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you can read every word that went out.": "它读您写的内容，从当时问过人们的问题里找出相关的。只有您同意，它才会去问别的网站；发出去的每个字，您都可以看到。", // not read yet
+  "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you read every word before it goes there.": "它读您写的内容，从当时问过人们的问题里找出相关的。只有您同意，它才会去问别的网站；每个字您都先看到，然后才会发出去。", // not read yet
   "The page looks for figures that it makes up, and crosses them out.": "本页会查找它编造的数字，并把找到的划掉。", // not read yet
   "Play the AI and try to make it lie": "您来当AI，试试能不能骗过本页（英文）",
   "Your website can ask, too.": "您的网站也可以来问。",
@@ -1152,6 +1152,7 @@ const sentences = {
 
   "The guide": "助手",
   "You": "您",
+  "You: {1}": "您：{1}", // not read yet
   "This page": "本页",
   "Ask the guide, in any language": "问助手，什么语言都可以",
   "Ask the guide": "问助手",
@@ -1181,6 +1182,7 @@ const sentences = {
   "You said no, so nothing was sent": "您选择了不发送，所以什么也没有发出去",
   "{1} says:": "{1}说：",
   "See the card": "看这张卡片",
+  "Show me": "带我去看", // not read yet
   "See the {1} cards": "看这{1}张卡片",
   "See what came back": "看收到的回答", // not read yet
   "{1}, at {2}": "{1}，{2}",
@@ -1234,10 +1236,95 @@ const sentences = {
   "Only these words go there.": "只有这些字会发到那里。",
   "Send it": "发送",
   "Don't send": "不发送",
-  "Send, and don't ask again today": "发送，今天不用再问我",
   "May the guide do this?": "助手可以做这件事吗？",
   "Do it": "可以",
   "Don't do it": "不要",
+
+  // --- Who did what --------------------------------------------------------------------------------
+
+  "Who did what": "谁做了什么", // not read yet
+  "An AI": "AI", // not read yet
+  "write, tap and allow": "写、点、同意", // not read yet
+  "reads and answers": "读和回答", // not read yet
+  "checks, counts and crosses out": "核对、计算、划掉", // not read yet
+  "the desk for your hospital": "您医院的网页", // not read yet
+  "the goal finder": "找目标的助手", // not read yet
+  "the sheet writer": "写问题单的助手", // not read yet
+  "a website of another team": "另一个团队的网站", // not read yet
+  "Tapped {1}.": "点了{1}。", // not read yet
+  "Answered 1 question with a tap.": "点一下回答了1个问题。", // not read yet
+  "Answered {1} questions with a tap.": "用点选回答了{1}个问题。", // not read yet
+  "Skipped 1 question.": "跳过了1个问题。", // not read yet
+  "Skipped {1} questions.": "跳过了{1}个问题。", // not read yet
+  "Changed an answer.": "改了一个回答。", // not read yet
+  "No AI has read the answers. They stayed on this page.": "没有AI读过这些回答。它们只留在本页。", // not read yet
+  "Said yes to the letter.": "同意发出这封信。", // not read yet
+  "Said yes to both letters.": "两封信都同意发出。", // not read yet
+  "Said yes to {1} letters.": "同意发出{1}封信。", // not read yet
+  "Answered “{1}” Only the answer went out.": "回答了“{1}”，发出的只有这个回答。", // not read yet
+  "Said no. Nothing was sent.": "没有同意。什么都没有发出。", // not read yet
+  "It answered in its own words.": "它用自己的话回答了。", // not read yet
+  "It sent its figure.": "它发来了它的数字。", // not read yet
+  "It sent cards.": "它发来了卡片。", // not read yet
+  "It asked back: “{1}”": "它反问：“{1}”", // not read yet
+  "Heard {1}.": "听出了{1}。", // not read yet
+  "Heard a sign that may need help now.": "听出了可能需要马上求助的迹象。", // not read yet
+  "Heard no wish in it.": "没有从中听出愿望。", // not read yet
+  "Listener": "留意求助的助手", // not read yet
+  "Listened for a call for help, in any language.": "留意有没有人求助，不管用什么语言。", // not read yet
+  "It heard one.": "听到了求助。", // not read yet
+  "It heard none.": "没有听到求助。", // not read yet
+  "Was asked, and gave an answer.": "被问到，并作了回答。", // not read yet
+  "Put that into your language.": "把它译成了您的语言。", // not read yet
+  "Kept that question back, because you had written “{1}”.": "没有转达那个问题，因为您写过“{1}”。", // not read yet
+  "Wrote questions for your appointment.": "为您的预约写了问题。", // not read yet
+  "Chose to ask {1}.": "决定去问{1}。", // not read yet
+  "Chose what this page does next.": "选了本页下一步做什么。", // not read yet
+  "Brought {1} of its {2} cards.": "从它的{2}张卡片中拿来了{1}张。", // not read yet
+  "Found no card on this.": "没有找到这方面的卡片。", // not read yet
+  "Answered in its own words.": "用自己的话回答了。", // not read yet
+  "Crossed out: you never wrote that.": "已划掉：您没有写过这句话。", // not read yet
+  "Went by the words it knows.": "按它认识的词来找。", // not read yet
+  "Found the rest in your own words.": "其余的在您写的话里都找到了。", // not read yet
+  "Found that in your own words.": "在您写的话里找到了。", // not read yet
+  "It fits one of the questions that patients were asked.": "这对应患者被问过的一个问题。", // not read yet
+  "It fits {1} of the questions that patients were asked.": "这对应患者被问过的{1}个问题。", // not read yet
+  "Nobody was asked about {1}.": "没有人被问过{1}。", // not read yet
+  "Added up {1} hospital desks and found {2} people like you.": "把{1}家医院的网页加在一起，找到了{2}个像您这样的人。", // not read yet
+  "Added up {1} hospital desks, with the answers of {2} people.": "把{1}家医院的网页加在一起，里面有{2}人的回答。", // not read yet
+  "Saw {1} and offered to ask {2}.": "看到{1}，提出可以去问{2}。", // not read yet
+  "Offered to ask {1}.": "提出可以去问{1}。", // not read yet
+  "Asked {1}, without an AI.": "问了{1}，没有用AI。", // not read yet
+  "It sent {1} of its {2} cards.": "它从{2}张卡片中发来了{1}张。", // not read yet
+  "It has no card on this.": "它没有这方面的卡片。", // not read yet
+  "Put in the figure itself. The AI only wrote its name.": "数字是本页自己填的。AI只写了它的名称。", // not read yet
+  "Put in {1} figures itself. The AI only wrote their names.": "{1}个数字是本页自己填的。AI只写了它们的名称。", // not read yet
+  "Did not let that stand, and used words of its own.": "没有采用那些话，换成了自己的话。", // not read yet
+  "Answered by itself, without an AI.": "自己回答了，没有用AI。", // not read yet
+  "an AI": "AI", // not read yet
+  "an AI on another website": "另一个网站上的AI", // not read yet
+  "an AI on somebody else's website": "别人网站上的AI", // not read yet
+  "{1} seconds": "{1}秒", // not read yet
+  "Word for word": "逐字查看", // not read yet
+  "What the AI wrote": "AI写了什么", // not read yet
+  "What the page made of it": "本页怎么处理", // not read yet
+  "which nobody was asked about": "没有人被问过这件事", // not read yet
+  "which you never wrote": "您没有写过", // not read yet
+  "To {1}:": "发给{1}：", // not read yet
+  "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "方括号里是AI想用、但自己没有的数字的名称。数字是本页填上的。", // not read yet
+  "This page asked at its address for other websites:": "本页是在它给其他网站用的地址上问的：", // not read yet
+  "This page fetched the file that describes its agents:": "本页取来了描述它的智能体的文件：", // not read yet
+  "your answers to the short questions": "您对那几个简短问题的回答", // not read yet
+  "No AI took part.": "没有用到AI。", // not read yet
+  "the rest of what you wrote": "您写的其他内容", // not read yet
+  "Not sent to it: {1}.": "没有发给它的有：{1}。", // not read yet
+  "Where the figures come from": "数字从哪里来", // not read yet
+  "The desks of {1}, all in one file:": "{1}的所有网页，都在一个文件里：", // not read yet
+  "Adding them up needs no AI. The desks have agents, too, for questions in words.": "把它们加起来不需要AI。这些网页也有智能体，用来回答文字提问。", // not read yet
+  "No AI took part. The page went by the words it knows.": "没有用到AI。本页是按它认识的词来做的。", // not read yet
+  "And {1} more steps": "还有{1}步", // not read yet
+  "And 1 more question": "还有1个问题", // not read yet
+  "And {1} more questions": "还有{1}个问题", // not read yet
 
   // --- Who was asked ------------------------------------------------------------------------------
 

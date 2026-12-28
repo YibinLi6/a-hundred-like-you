@@ -81,7 +81,7 @@ const sentences = {
   "Run a desk of your own": "Lleve su propia página (en inglés)",
   "An AI finds the words.": "Una IA busca las palabras.",
   "It never counts.": "Los números no los pone ella.",
-  "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you can read every word that went out.": "Lee lo que usted escribe y busca las preguntas que se hicieron a la gente. Solo pregunta a otras páginas web si usted dice que sí, y usted puede leer cada palabra que se envió.", // not read yet
+  "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you read every word before it goes there.": "Lee lo que usted escribe y busca las preguntas que se hicieron a la gente. Solo pregunta a otras páginas web si usted dice que sí, y usted lee cada palabra antes de que se envíe.", // not read yet
   "The page looks for figures that it makes up, and crosses them out.": "La página busca las cifras que la IA se inventa y las tacha.", // not read yet
   "Play the AI and try to make it lie": "Haga usted de IA e intente que mienta (en inglés)",
   "Your website can ask, too.": "Su página web también puede preguntar.",
@@ -1200,6 +1200,7 @@ const sentences = {
 
   "The guide": "La guía",
   "You": "Usted",
+  "You: {1}": "Usted: {1}", // not read yet
   "This page": "Esta página",
   "Ask the guide, in any language": "Pregunte a la guía, en cualquier idioma",
   "Ask the guide": "Pregunte a la guía",
@@ -1229,6 +1230,7 @@ const sentences = {
   "You said no, so nothing was sent": "Usted ha dicho que no, así que no se ha enviado nada",
   "{1} says:": "{1} dice:",
   "See the card": "Ver la ficha",
+  "Show me": "Enséñemelo", // not read yet
   "See the {1} cards": "Ver las {1} fichas",
   "See what came back": "Ver lo que llegó", // not read yet
   "{1}, at {2}": "{1}, en {2}",
@@ -1282,10 +1284,95 @@ const sentences = {
   "Only these words go there.": "Solo se envían estas palabras.",
   "Send it": "Enviar",
   "Don't send": "No enviar",
-  "Send, and don't ask again today": "Enviar y no volver a preguntar hoy",
   "May the guide do this?": "¿Puede la guía hacer esto?",
   "Do it": "Sí, hacerlo",
   "Don't do it": "No hacerlo",
+
+  // --- Who did what --------------------------------------------------------------------------------
+
+  "Who did what": "Quién hizo qué", // not read yet
+  "An AI": "Una IA", // not read yet
+  "write, tap and allow": "escribe, toca y permite", // not read yet
+  "reads and answers": "lee y responde", // not read yet
+  "checks, counts and crosses out": "comprueba, cuenta y tacha", // not read yet
+  "the desk for your hospital": "la página de su hospital", // not read yet
+  "the goal finder": "el buscador de objetivos", // not read yet
+  "the sheet writer": "el redactor de la hoja", // not read yet
+  "a website of another team": "la página web de otro equipo", // not read yet
+  "Tapped {1}.": "Tocó {1}.", // not read yet
+  "Answered 1 question with a tap.": "Respondió 1 pregunta con un toque.", // not read yet
+  "Answered {1} questions with a tap.": "Respondió {1} preguntas con un toque.", // not read yet
+  "Skipped 1 question.": "Saltó 1 pregunta.", // not read yet
+  "Skipped {1} questions.": "Saltó {1} preguntas.", // not read yet
+  "Changed an answer.": "Cambió una respuesta.", // not read yet
+  "No AI has read the answers. They stayed on this page.": "Ninguna IA ha leído las respuestas. Se quedaron en esta página.", // not read yet
+  "Said yes to the letter.": "Dijo que sí a la carta.", // not read yet
+  "Said yes to both letters.": "Dijo que sí a las dos cartas.", // not read yet
+  "Said yes to {1} letters.": "Dijo que sí a {1} cartas.", // not read yet
+  "Answered “{1}” Only the answer went out.": "Respondió a «{1}». Solo salió la respuesta.", // not read yet
+  "Said no. Nothing was sent.": "Dijo que no. No se envió nada.", // not read yet
+  "It answered in its own words.": "Respondió con sus propias palabras.", // not read yet
+  "It sent its figure.": "Envió su cifra.", // not read yet
+  "It sent cards.": "Envió tarjetas.", // not read yet
+  "It asked back: “{1}”": "Preguntó a su vez: «{1}»", // not read yet
+  "Heard {1}.": "Entendió {1}.", // not read yet
+  "Heard a sign that may need help now.": "Notó una señal que quizá necesite ayuda ahora.", // not read yet
+  "Heard no wish in it.": "No encontró ningún deseo.", // not read yet
+  "Listener": "Oyente", // not read yet
+  "Listened for a call for help, in any language.": "Estuvo atenta a si alguien pedía ayuda, en cualquier idioma.", // not read yet
+  "It heard one.": "Oyó una petición de ayuda.", // not read yet
+  "It heard none.": "No oyó ninguna petición de ayuda.", // not read yet
+  "Was asked, and gave an answer.": "Se le preguntó y respondió.", // not read yet
+  "Put that into your language.": "Lo puso en su idioma.", // not read yet
+  "Kept that question back, because you had written “{1}”.": "Se guardó esa pregunta, porque usted había escrito «{1}».", // not read yet
+  "Wrote questions for your appointment.": "Escribió preguntas para su cita.", // not read yet
+  "Chose to ask {1}.": "Decidió preguntar a {1}.", // not read yet
+  "Chose what this page does next.": "Eligió qué hace esta página después.", // not read yet
+  "Brought {1} of its {2} cards.": "Trajo {1} de sus {2} tarjetas.", // not read yet
+  "Found no card on this.": "No encontró ninguna tarjeta sobre esto.", // not read yet
+  "Answered in its own words.": "Respondió con sus propias palabras.", // not read yet
+  "Crossed out: you never wrote that.": "Tachado: usted nunca escribió eso.", // not read yet
+  "Went by the words it knows.": "Se guio por las palabras que conoce.", // not read yet
+  "Found the rest in your own words.": "Encontró el resto en lo que usted escribió.", // not read yet
+  "Found that in your own words.": "Lo encontró en lo que usted escribió.", // not read yet
+  "It fits one of the questions that patients were asked.": "Encaja con una de las preguntas que se hicieron a los pacientes.", // not read yet
+  "It fits {1} of the questions that patients were asked.": "Encaja con {1} de las preguntas que se hicieron a los pacientes.", // not read yet
+  "Nobody was asked about {1}.": "A nadie se le preguntó por {1}.", // not read yet
+  "Added up {1} hospital desks and found {2} people like you.": "Sumó las páginas de {1} hospitales y encontró a {2} personas como usted.", // not read yet
+  "Added up {1} hospital desks, with the answers of {2} people.": "Sumó las páginas de {1} hospitales, con las respuestas de {2} personas.", // not read yet
+  "Saw {1} and offered to ask {2}.": "Vio {1} y ofreció preguntar a {2}.", // not read yet
+  "Offered to ask {1}.": "Ofreció preguntar a {1}.", // not read yet
+  "Asked {1}, without an AI.": "Preguntó a {1}, sin IA.", // not read yet
+  "It sent {1} of its {2} cards.": "Envió {1} de sus {2} tarjetas.", // not read yet
+  "It has no card on this.": "No tiene ninguna tarjeta sobre esto.", // not read yet
+  "Put in the figure itself. The AI only wrote its name.": "Puso ella misma la cifra. La IA solo escribió cómo se llama.", // not read yet
+  "Put in {1} figures itself. The AI only wrote their names.": "Puso ella misma {1} cifras. La IA solo escribió cómo se llaman.", // not read yet
+  "Did not let that stand, and used words of its own.": "No lo dejó así y usó sus propias palabras.", // not read yet
+  "Answered by itself, without an AI.": "Respondió por sí sola, sin IA.", // not read yet
+  "an AI": "una IA", // not read yet
+  "an AI on another website": "una IA en otra página web", // not read yet
+  "an AI on somebody else's website": "una IA en la página web de otras personas", // not read yet
+  "{1} seconds": "{1} segundos", // not read yet
+  "Word for word": "Palabra por palabra", // not read yet
+  "What the AI wrote": "Lo que escribió la IA", // not read yet
+  "What the page made of it": "Lo que hizo con ello la página", // not read yet
+  "which nobody was asked about": "por lo que no se preguntó a nadie", // not read yet
+  "which you never wrote": "que usted nunca escribió", // not read yet
+  "To {1}:": "A {1}:", // not read yet
+  "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "Entre corchetes, la IA nombra una cifra que no tiene. Esta página puso la cifra.", // not read yet
+  "This page asked at its address for other websites:": "Esta página preguntó en su dirección para otras páginas web:", // not read yet
+  "This page fetched the file that describes its agents:": "Esta página descargó el archivo que describe sus agentes:", // not read yet
+  "your answers to the short questions": "sus respuestas a las preguntas cortas", // not read yet
+  "No AI took part.": "No participó ninguna IA.", // not read yet
+  "the rest of what you wrote": "el resto de lo que escribió", // not read yet
+  "Not sent to it: {1}.": "No se le envió: {1}.", // not read yet
+  "Where the figures come from": "De dónde salen las cifras", // not read yet
+  "The desks of {1}, all in one file:": "Las páginas de {1}, todas en un archivo:", // not read yet
+  "Adding them up needs no AI. The desks have agents, too, for questions in words.": "Para sumarlas no hace falta IA. Esas páginas tienen también agentes, para preguntas con palabras.", // not read yet
+  "No AI took part. The page went by the words it knows.": "No participó ninguna IA. La página se guio por las palabras que conoce.", // not read yet
+  "And {1} more steps": "Y {1} pasos más", // not read yet
+  "And 1 more question": "Y 1 pregunta más", // not read yet
+  "And {1} more questions": "Y {1} preguntas más", // not read yet
 
   // --- Who was asked ------------------------------------------------------------------------------
 

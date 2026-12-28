@@ -58,13 +58,13 @@ async function read(response) {
   return events.map(({ choices: [{ delta }] }) => delta.content ?? "").join("");
 }
 
-test("the relay that goes online asks a second time after 4 seconds", () => {
-  assert.equal(SECOND_TRY_MS, 4000);
+test("the relay that goes online asks a second time after 2.5 seconds", () => {
+  assert.equal(SECOND_TRY_MS, 2500);
 });
 
 test("whoever wants one word waits 1.2 seconds, and whoever wants more doesn't", async (t) => {
   assert.equal(SECOND_TRY_FOR_ONE_WORD_MS, 1200);
-  for (const [most, after] of [[12, 1200], [16, 1200], [17, 4000], [undefined, 4000]]) {
+  for (const [most, after] of [[12, SECOND_TRY_FOR_ONE_WORD_MS], [16, SECOND_TRY_FOR_ONE_WORD_MS], [17, SECOND_TRY_MS], [undefined, SECOND_TRY_MS]]) {
     const { env, calls, pass, over } = byHand(t), asked = post(env, ask("Is anybody in danger?", { max_tokens: most }));
     await pass(after - 1);
     assert.equal(calls.length, 1, `${most} tokens, a moment before`);

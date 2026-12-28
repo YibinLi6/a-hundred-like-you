@@ -13,6 +13,11 @@ const answered = async (page) => {
   await page.locator(".together").first().waitFor();
   return (await page.locator(".together").allInnerTexts()).map((text) => text.replace(/\s+/g, " "));
 };
+/** The visitor reads the words and says yes, with a key: so soon after the last one, a click in the same place would count as one with it (once.js). */
+async function agree(page) {
+  await card(page);
+  await page.getByRole("button", { name: "Send it", exact: true }).press("Enter");
+}
 /** Presses the button that every hospital's page has from the start, and says yes. */
 async function askAll(page) {
   await page.locator(".to-begin").click();
@@ -38,7 +43,7 @@ describe("all desks together answer for people that one desk can't speak for", F
       "This desk", "on this page",
       KNEELING, "Only these words go there.",
       "A Hundred Like You", "our own website, where all desks count together", new URL(sites.addresses.main).host,
-      "Send it", "Don't send", "Send, and don't ask again today",
+      "Send it", "Don't send",
     ], "the card names who gets which words");
     assert.deepEqual(urls, []);
     await press(page, "Send it");
@@ -78,17 +83,18 @@ describe("all desks together answer for people that one desk can't speak for", F
     await askAll(page);
     assert.deepEqual(await offers(), ["The same for men"]);
     await press(page, "The same for men");
-    await card(page);
-    await press(page, "Send, and don't ask again today");
+    await agree(page);
     const next = "How many people with a disability had no knee pain in bed at night, or only on one or two nights in four weeks?";
     await page.getByRole("button", { name: next }).waitFor();
     assert.deepEqual([await about(), await offers()], [["Women with a disability", "Men with a disability"], [next]]);
     await press(page, next);
+    await agree(page);
     await page.locator("#knee-night .together h4", { hasText: "People with a disability" }).waitFor();
     const [last] = await offers();
     assert.ok(last !== next && /^How many people with a disability /.test(last), last);
     // Somebody who asks for the same people again finds them there once.
     await ask(page, "How many women with a disability could kneel?");
+    await agree(page);
     await page.waitForFunction(() => document.querySelector("#knee-kneel .together:last-of-type h4").textContent === "Women with a disability");
     assert.deepEqual([await about(), await offers()], [["Men with a disability", "Women with a disability"], [last]]);
     assert.equal(new Set(await page.locator("[id]").evaluateAll((all) => all.map(({ id }) => id))).size, await page.locator("[id]").count(), "no name is given twice");
@@ -128,12 +134,11 @@ describe("all desks together answer for people that one desk can't speak for", F
     });
   });
 
-  test("somebody who says yes for today is not asked again, and can read what went out", () => visit(LARGE, WIDE, async (page) => {
-    await page.locator(".to-begin").click();
-    await card(page);
-    await press(page, "Send, and don't ask again today");
-    await answered(page);
+  test("a yes is for one question, and the visitor can read later what went out", () => visit(LARGE, WIDE, async (page) => {
+    await askAll(page);
     await press(page, "The same for men");
+    assert.ok((await card(page)).includes(KNEELING.replace("women", "men")), "the next one is read, too");
+    await agree(page);
     await page.locator(".together h4", { hasText: "Men with a disability" }).waitFor();
     await page.click("#asked");
     const list = (await page.locator("dialog[open]").innerText()).replace(/\s+/g, " ");

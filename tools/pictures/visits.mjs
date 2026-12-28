@@ -4,10 +4,14 @@
 const button = (page, name) => page.locator("main > section:not([hidden])").getByRole("button", { name }).first();
 
 export const VISITS = {
-  /** The first example on the page, from a woman with a disability who can't kneel. Our texts have the same one. */
+  /**
+   * The first example on the page, from a woman with a disability who can't kneel. Our texts have the same one. The guide
+   * has noticed that she lives alone, and holds out the letters it would like to send.
+   */
   async answer(page) {
     await page.locator("#arrive textarea").fill(await page.locator("[data-example]").first().textContent());
     for (const name of ["Find people like me", /^Yes, go on/, "No, not at all", "Most nights", "Yes", "A woman"]) await button(page, name).click();
     await button(page, /^Next: /).waitFor();
+    await page.locator(".offer .slips").waitFor();
   },
 };

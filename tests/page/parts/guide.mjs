@@ -47,7 +47,7 @@ export function guide(world) {
     assert.ok(asked.length >= 2);
     assert.equal(await textOf(page, "#asked"), "Who was asked"); // the line at the top counts desks and websites only
     await page.locator("#asked").click();
-    assert.match(await textOf(page, "dialog.asked"), new RegExp(`^Who was asked Close 0 other websites .* ${asked.length} calls to an AI ${PRIVACY} `));
+    assert.match(await textOf(page, "dialog.asked"), new RegExp(` 0 other websites .* ${asked.length} calls to an AI ${PRIVACY} `));
     await page.locator("dialog.asked .asked-call").first().waitFor();
     for (const call of await page.locator("dialog.asked .asked-call").all()) await call.evaluate((one) => { one.open = true; });
     const log = await page.locator("dialog.asked").innerText();
@@ -179,7 +179,7 @@ export function guide(world) {
     assert.equal(await textOf(page, "dialog.request .to"), `The evidence desk our own website about what research has found ${at}`);
     assert.equal(await textOf(page, "dialog.request .slip > p"), "Only these words go there.");
     assert.equal(await page.locator("#request-why").count(), 0, "a question needs no word about what can't wait");
-    assert.deepEqual(await question.getByRole("button").allInnerTexts(), ["Send it", "Don't send", "Send, and don't ask again today"]);
+    assert.deepEqual(await question.getByRole("button").allInnerTexts(), ["Send it", "Don't send"], "there is no yes for later letters");
     assert.equal(sent(), 0);
     await question.getByRole("button", { name: "Don't send" }).click();
     await caption(page);
@@ -187,7 +187,7 @@ export function guide(world) {
     assert.equal(await page.locator("#answer").isVisible(), true);
 
     await tell(page, words);
-    await question.getByRole("button", { name: "Send, and don't ask again today" }).click();
+    await question.getByRole("button", { name: "Send it" }).click();
     await scene(page, "found");
     assert.equal(await titleOf(page), "Another website has answered.");
     assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
@@ -195,8 +195,10 @@ export function guide(world) {
     assert.ok(sent() > 0);
 
     await tell(page, words);
+    await question.waitFor();
+    assert.equal(await textOf(page, "dialog.request blockquote"), request, "a yes was for one letter, so this one is read, too");
+    await question.getByRole("button", { name: "Send it" }).click();
     await caption(page);
-    assert.equal(await question.isVisible(), false);
     assert.equal(await textOf(page, "#asked"), `${facts.desks.text} desks, 1 website`);
     await page.locator("#asked").click();
     const log = await textOf(page, "dialog.asked");
@@ -279,6 +281,18 @@ export function guide(world) {
     assert.match(replies[1], /It answered: Nothing yet\.$/);
   });
 
+  test("an answer in Arabic begins on the right, and an English one with Arabic in it on the left", async (t) => {
+    const { model } = world.sites, side = (page) => page.locator("#guide .sub[dir]").evaluate((one) => getComputedStyle(one).direction);
+    model.when("Thank you for your help with my garden.", () => ({ text: "You are welcome. In Arabic that is “عفوا”." }));
+    model.when("شكرا جزيلا لك على كل هذا", () => ({ text: "عفوا، أنا هنا إذا احتجت إلى شيء آخر." })); // the later one counts: both are in the request
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
+    for (const [words, begins, answer] of [["Thank you for your help with my garden.", "ltr", /عفوا/], ["شكرا جزيلا لك على كل هذا", "rtl", /احتجت/]]) {
+      await tell(page, words);
+      await page.locator("#guide .sub[dir]").getByText(answer).waitFor();
+      assert.equal(await side(page), begins, words);
+    }
+  });
+
   test("where the guide itself names a number to call, its words are not cut", async (t) => {
     const words = "Thank you, that is good to know."; // no desk has anything to say to that, and the guide answers by itself
     world.sites.model.when(words, () => ({ text: "For a wound that leaks or smells, or a calf that swells and hurts, call 111 at any time of the day or night. For pain in the chest or trouble with breathing, call 999." }));
@@ -301,7 +315,7 @@ export function guide(world) {
     for (const [file, all] of files) assert.deepEqual(all.map(({ origin }) => origin).sort(), regions.toSorted(), file);
     await page.locator("#asked").click();
     const said = await textOf(page, "dialog.asked");
-    assert.match(said, /^Who was asked Close 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /);
+    assert.match(said, / 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /);
     assert.equal([String(facts.desks.value), regions.length].join(), "256,9");
     assert.deepEqual(await page.locator("dialog.asked .stack > p a").evaluateAll((all) => all.map(({ pathname }) => pathname)), ["/check/", "/kit/"]);
   });

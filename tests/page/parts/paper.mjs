@@ -94,7 +94,7 @@ export function paper(world) {
     await page.locator("dialog.asked[open]").waitFor();
     assert.deepEqual(await print(page), CLEAN);
     assert.equal(await page.locator("main").isVisible(), false);
-    assert.match(await textOf(page, "dialog.asked"), new RegExp(`^Who was asked ${facts.desks.text} hospital desks`));
+    assert.match(await textOf(page, "dialog.asked"), new RegExp(`^Who was asked Who did what .* ${facts.desks.text} hospital desks`));
   });
 
   test("of the sheet nothing is printed but the paper", async (t) => {

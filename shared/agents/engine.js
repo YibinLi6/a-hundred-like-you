@@ -8,7 +8,8 @@
 //   page goes away.
 
 import { Engine } from "../runtime/engine.js";
-import { setActionWindowPrompt } from "../runtime/action-transport.js";
+import { sameOriginAsset, setActionWindowPrompt } from "../runtime/action-transport.js";
+import { RemoteRegistry } from "../runtime/remote.js";
 import { anySignal } from "./any-signal.js";
 
 // An error whose text the calling agent reads as the result of its tool call.
@@ -32,8 +33,8 @@ function within(most, promise, stopped) {
 
 // The runtime takes a site's hidden page away only when its own time is over, and that can be three minutes. So
 // long it would run on behind ours, though nobody waits for it.
-function takeAway(origin) {
-  for (const frame of document.querySelectorAll("iframe")) if (frame.hidden && new URL(frame.src).origin === origin) frame.remove();
+function takeAway(page) {
+  for (const frame of document.querySelectorAll("iframe")) if (frame.hidden && frame.src === page) frame.remove();
 }
 
 // Code to run here, services to call, other people's networks: a desk needs none of that.
@@ -55,14 +56,17 @@ function leaveOutTheHelpless(network, shared) {
 }
 
 export class SiteEngine extends Engine {
-  #waits = new Map(); // the origin of a partner > an AbortController. Once that aborts, nobody waits for it any more
+  // All three by a partner's folder and name, because one origin can have many partners: all desks of a region share theirs.
+  #waits = new Map(); // a partner > an AbortController. Once that aborts, nobody waits for it any more
+  #pages = new Map(); // a partner > the address of its hidden page
+  #files = new Map(); // a partner > the address of the file that holds its network
   #ending = new WeakSet(); // the actions of partners that end with it
 
   /**
    * page.call(llm, call, { isTop, stopped })   runs one model call. stopped is a signal: nobody waits for
    *                                            this partner any more
-   * page.askPartner(info)                      "allow", "always" or "decline"
-   * page.partnerReply({ base, network, request, text, error })   returns { text, failed }: what our agent reads, and
+   * page.askPartner(info)                      "allow" or "decline"
+   * page.partnerReply({ base, network, file, request, text, error })   returns { text, failed }: what our agent reads, and
    *                                            whether the partner gave no answer. It can have one after an error
    * page.slots                                 { agent: [name] } its partners that only the page can name.
    *                                            More may come before any message
@@ -84,10 +88,14 @@ export class SiteEngine extends Engine {
 
   async _compile(base, manifest, entry, { isTop = false } = {}) {
     const compiled = await super._compile(base, manifest, entry, { isTop });
-    // Next comes the site's hidden page. After files that came too late nobody waits for it.
-    if (!isTop) this.#waits.get(new URL(base).origin)?.signal.throwIfAborted();
     if (isTop) this.#addSlots(compiled.network);
-    else onlyReads(compiled.network);
+    else {
+      const partner = RemoteRegistry.keyOf(base, entry.name);
+      this.#waits.get(partner)?.signal.throwIfAborted(); // next comes the site's hidden page. After files that came too late nobody waits for it
+      onlyReads(compiled.network);
+      this.#files.set(partner, compiled.hoconUrl);
+      if (manifest.actions) this.#pages.set(partner, sameOriginAsset(base, manifest.actions.bridge));
+    }
     const { llm } = compiled;
     const watched = Object.create(llm);
     watched.chat = (call) => this.page.call(llm, call, { isTop, stopped: watched.stopped });
@@ -131,13 +139,13 @@ export class SiteEngine extends Engine {
   }
 
   async resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase = this.top.base) {
-    const { origin } = new URL(ref, `${sourceBase}/`);
+    const { origin } = new URL(ref, `${sourceBase}/`), { key: partner } = RemoteRegistry.peerOf(ref, sourceBase);
     const answer = (details) => this.page.partnerReply({ url: ref, origin, ...details });
     const patience = this.page.patienceWith(ref), stopped = this.page.stopped(), wait = new AbortController();
-    this.#waits.set(origin, wait);
+    this.#waits.set(partner, wait);
     const giveUp = (error) => {
       wait.abort(error);
-      takeAway(origin);
+      takeAway(this.#pages.get(partner));
     };
     let session;
     try {
@@ -149,13 +157,13 @@ export class SiteEngine extends Engine {
     }
     for (const [key, action] of this.actions.entries) {
       if (action.base !== session.base) continue;
-      if (action.effect === "read") this.#endWithIt(action, origin);
+      if (action.effect === "read") this.#endWithIt(action, partner);
       else this.actions.entries.delete(key);
     }
     leaveOutTheHelpless(session.network, new Set([...this.actions.entries.values()].filter(({ base }) => base === session.base).map(({ name }) => name)));
     return {
       invoke: async (request, options) => {
-        const reply = { base: session.base, network: session.network.name, request: request.user_message.text, text: "", error: null };
+        const reply = { base: session.base, network: session.network.name, file: this.#files.get(partner), request: request.user_message.text, text: "", error: null };
         session.llm.stopped = wait.signal;
         try {
           reply.text = (await within(patience?.toAnswer, session.invoke(request, options), stopped)).result.text;
@@ -171,10 +179,10 @@ export class SiteEngine extends Engine {
   }
 
   // The runtime keeps the actions of a site for the next message, so each is changed only once.
-  #endWithIt(action, origin) {
+  #endWithIt(action, partner) {
     if (this.#ending.has(action)) return;
     this.#ending.add(action);
     const run = action.execute;
-    action.execute = (args, more) => run(args, { ...more, signal: anySignal([more.signal, this.#waits.get(origin).signal]) });
+    action.execute = (args, more) => run(args, { ...more, signal: anySignal([more.signal, this.#waits.get(partner).signal]) });
   }
 }

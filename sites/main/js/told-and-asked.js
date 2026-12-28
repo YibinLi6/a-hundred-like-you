@@ -93,8 +93,10 @@ const isOver = (sentence) => {
 // "No swelling, no infection." But no feeling is a trouble.
 const HAS_NONE = /\b(?:no|without|never had|zero|nor|sin|sans|ohne|kein\w*|senza|sem|bez|fara)(?: (?:any|a|more|real|sign of|signs of))?\s+(?!(?:any |more |real )?(?:feeling|sensation|sign|signs)\b)[\p{L}-]+(?:(?:,| or| nor| and)\s+(?:no |any )?(?!(?:i|my|the|it|he|she|we)\b)[\p{L}-]+)?/giu;
 
+// The topic of clots has the tablets, jabs and stockings against them as well: "I take warfarin" tells of no trouble.
+const A_CLOT = /\b(?:clots?|dvt|thrombos\w*|embol\w*|coagulos?|coaguli?|tromb(?:os?|i|us|os\w*|oz\w*)|caillots?|phlebites?|flebit\w*|(?:blut)?gerinnsel|zakrzep\w*|skrzep\w*|zator\w*|cheag\w*|pihti\w*)\b|血栓|血[块塊]|栓塞/;
 /** Whether some words name a trouble, over or not. */
-export const isATrouble = (words) => topicsIn(words).some((topic) => SIGNS.includes(topic));
+export const isATrouble = (words) => topicsIn(words).some((topic) => SIGNS.includes(topic) && (topic !== "clots" || A_CLOT.test(fold(words).text)));
 /** The sentences of a message, and of those with a wish only the clauses without it. */
 function toldWithoutWishes(finder, text) {
   const wishes = (words) => finder.wordsFor("wish", words.replace(/\bagain\b/gi, "")) !== ""; // "it weeps again" is none

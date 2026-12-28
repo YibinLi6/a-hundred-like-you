@@ -1,6 +1,6 @@
 {
   "account": "like-you",
-  "source": null,
+  "source": "https://github.com/YibinLi6/a-hundred-like-you",
   "local": {
     "main": "http://localhost:8100",
     "evidence": "http://localhost:8101",

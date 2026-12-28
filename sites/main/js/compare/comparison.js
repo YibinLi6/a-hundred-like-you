@@ -35,9 +35,9 @@ export class Comparison {
   }
 
   /**
-   * What the page shows side by side, or null: { question, by, match, ofAll }. `by` is "why" or one of FACTS in groups.js, match
-   * somebody who has several things in common, and ofAll tells that the groups are of everybody, not only of those who are like
-   * the visitor otherwise.
+   * What the page shows side by side, or null: { question, by, value, match, ofAll }. `by` is "why" or one of FACTS in groups.js,
+   * and `value` the one of its groups that somebody has named: "And for men?" match is somebody who has several things in common,
+   * and ofAll tells that the groups are of everybody, not only of those who are like the visitor otherwise.
    */
   get open() {
     return this.#open && { ...this.#open };
@@ -47,6 +47,14 @@ export class Comparison {
   show(open, { byGuide = false } = {}) {
     this.#open = open;
     this.#visit.emit("change", { what: "comparison", byGuide });
+  }
+
+  /** The row of the group that somebody has named, or null. Ages have none: they are counted from another file. */
+  get named() {
+    const { question, by, value, match } = this.#open ?? {};
+    if (!match && (value === undefined || by === AGE)) return null;
+    const isNamed = match ? (row) => Object.keys(match).length === Object.keys(row.match).length && Object.entries(match).every(([fact, one]) => row.match[fact] === one) : (row) => row.match[by] === value;
+    return this.rows(this.#visit.questions.get(question), this.#open).findLast(isNamed) ?? null;
   }
 
   /** The rows for the page, as Groups.rows has them. */
@@ -174,10 +182,10 @@ export class Comparison {
     if (!isStill()) return { shown: false, report: say.whatNext }; // they have said that it is the other joint
     if (!report) return { shown: false, report: say.noneReadable };
     if (visit.shown(id)) {
-      if (visit.scene !== "answer" || visit.question !== id) visit.go("answer", id);
+      visit.go("answer", id);
       const { by, value = null, match = null } = this.#heldOf(question, asked).held ?? { by: WHY }, isByFact = by in GROUPS && !match;
       this.show({
-        question: id, by: isByFact ? by : WHY, ...(match && { match }),
+        question: id, by: isByFact ? by : WHY, ...(match && { match }), ...(isByFact && value !== null && { value }),
         ...(isByFact && { ofAll: !this.#alike(question, by, value) }),
       }, { byGuide: true });
     }

@@ -98,6 +98,36 @@ test("the visitor can widen the group, and the choice stays over a new count", a
   assert.throws(() => visit.choose("knee-kneel", 0), /Count this question first/);
 });
 
+test("a narrower group that the visitor chose stays on the page as long as the same people are in it", async () => {
+  const { visit, count } = await withGoals(KNEE, { most: 16 });
+  tapAll(visit);
+  const { steps, chosen } = await visit.answer("knee-kneel"), narrow = steps.length - 1, figure = () => visit.numbers()["count:knee-kneel"];
+  assert.ok(narrow > chosen && steps[narrow].people < 100);
+  const ours = figure();
+  visit.choose("knee-kneel", narrow);
+  const theirs = figure();
+  assert.notEqual(theirs, ours);
+  for (const group of [null, "like_me"]) { // the next question in the chat is about the same figure
+    await visit.answer("knee-kneel", { group });
+    assert.deepEqual([visit.shown("knee-kneel").step, figure()], [narrow, theirs]);
+  }
+  const { visit: later } = await openVisit({ most: 16 });
+  await later.restore(JSON.parse(JSON.stringify(visit.snapshot())));
+  await later.answer("knee-kneel");
+  assert.equal(later.shown("knee-kneel").step, narrow, "after a reload, too");
+
+  // Without one of the regions there are fewer, or it has no such group at all.
+  const { answer } = count;
+  for (const left of [(all) => all.map((step, i) => (i === narrow ? { ...step, people: step.people - 9 } : step)), (all) => all.slice(0, narrow)]) {
+    visit.choose("knee-kneel", narrow);
+    count.answer = (...asked) => { const all = answer.apply(count, asked); return { ...all, steps: left(all.steps) }; };
+    await visit.answer("knee-kneel");
+    assert.deepEqual([visit.shown("knee-kneel").step, figure()], [chosen, ours]);
+    count.answer = answer;
+    await visit.answer("knee-kneel");
+  }
+});
+
 test("the numbers behind the references read the way the page says them", async () => {
   const { visit } = await withGoals();
   tapAll(visit);

@@ -383,7 +383,13 @@ that call it. The page itself runs `hundred`.
 Spanish and Chinese it understands the question itself, before any model is asked. Otherwise the guide calls `compare`
 and gets finished sentences. The figures in them are references. It can read that two groups of everyone hardly differ,
 but not to which of them the visitor belongs. The page goes to "Why 12 and not 30?", where each group stands in a row
-of its own, and a tap puts these people on the stage. What the visitor said about themselves stays as it is.
+of its own, and a tap puts these people on the stage. Whoever has named a group, such as men, sees it on the stage at
+once. What the visitor said about themselves stays as it is.
+
+**The page goes to the figure.** Whatever the visitor has in front of them, when the guide answers with a figure of the
+page, the hundred come back and show it (`sites/main/js/page/to-figure.js`). It makes no difference whether an agent
+answered or code. But nobody is moved who has gone on since they asked: who writes, scrolls, taps, or has opened
+something. Then a button beside the guide's words leads there.
 
 Three rules hold for all of it. Nothing is called a cause. No figure is about fewer than 100 people. And every row is
 counted over the same regions as the answer beside it. `ages.json` can't leave a region out, so there are no ages
@@ -433,6 +439,12 @@ model overlooks (`sites/main/js/life.js`). Code also writes the request (`sites/
 visitor reads the exact words before they go, and no model can put more about somebody into them. A tap sends
 at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
+
+**A yes is for one letter.** What an agent wants to send to another website passes one gate, `#askPartner` in
+`shared/agents/agents.js`. The visitor reads every word before it goes, on a card (`shared/ui/request.js`) or in an
+offer, and nothing remembers a yes for the next letter. What an AI has written never goes to another team's website.
+Two requests have no words to read: our code sends CiteGuard the numbers of studies and Sow Clock the request for its
+list, after a tap beside a sentence that says so.
 
 **Nothing of a desk is on the page before somebody has asked it.** The answer and the sheet show a letter
 instead. `agents.letterTo(desk, questionIds)` gives its words, or null: what they told about their life, and
@@ -558,7 +570,7 @@ together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter 
 and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
 and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What
 an answer cost stands next to its tokens, as `usage.cost` in US dollars. Prices are in
-`worker/src/models.js` and nowhere else. When the model has brought nothing after 4 seconds, or
+`worker/src/models.js` and nowhere else. When the model has brought nothing after 2.5 seconds, or
 after 1.2 where the listener is to say its one word, the relay asks it a second time and passes on whichever answers
 first (`worker/src/twice.js`).
 
@@ -674,7 +686,7 @@ await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts c
 agents.stop()                      // ends the message that is under way: nobody else is asked, and nothing more of it is said
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
 agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn)
-agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
+agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "decline" | "another"
 //   "another": they mean another hospital than this one, and are asked which
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
 ```

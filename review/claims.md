@@ -20,7 +20,7 @@ These matter most. The third column is what stands there now.
 | Where | It said | It says now | Why |
 | --- | --- | --- | --- |
 | Main page, "Who was asked" | Each file "is the sum of its desks' hidden tables" | Each "holds the hidden tables of all its desks, and your browser added them up" | Nobody but the visitor's browser makes the sum. That is the point of the hiding |
-| Main page | "You see every word before it goes" to another website | "It asks other websites only if you say yes, and you can read every word that went out" | After "Send, and don't ask again today" the next questions, written by our own code, are not shown first |
+| Main page | "You see every word before it goes" to another website | "It asks other websites only if you say yes, and you can read every word that went out". Since 28 December: "and you read every word before it goes there" | After "Send, and don't ask again today" the next questions, written by our own code, were not shown first. On 28 December that button was taken away |
 | Settings for a model on your own computer | "Nothing leaves your computer" | "The AI runs on your computer, so what you type goes to no company" | The page still loads its tables, and after a yes it asks another website |
 | README, emergencies | "No AI is asked" | "No AI is asked first" | Whoever has read the number to call can go on, and then the AI gets the message |
 | Product document | "No language model writes a number or a medical claim on the page" | "The page crosses out what it recognises" and "Some of it still gets through" | In the project's own test 27 of 117 made-up sentences got through |

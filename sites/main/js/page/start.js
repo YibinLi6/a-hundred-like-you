@@ -6,6 +6,7 @@ import { opensFridge } from "../fridge-asks.js";
 import { learnLife, practise } from "../life.js";
 import { Partners } from "../partners.js";
 import { since } from "../since.js";
+import { Story } from "../story.js";
 import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
@@ -67,6 +68,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
     arrive,
     places: null,
     voice: null,
+    /** Who did what in this visit, for "Who was asked". */
+    story: null,
     /** Asks another team's website whether studies have been withdrawn: citeguard.js. */
     citeGuard: null,
     /** Asks another one for its list of what can be sown when: sow-clock.js. */
@@ -258,7 +261,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   function keep() {
     const { agents } = page.voice;
-    memory.keep({ mark, place: page.places?.now, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, forThem: page.forThem, fridge: page.fridge });
+    memory.keep({ mark, place: page.places?.now, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, forThem: page.forThem, fridge: page.fridge, story: page.story.notes });
   }
 
   /** What a message is read with is a large part of the page. It comes while they write one, and whoever only taps never needs it. */
@@ -275,6 +278,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
     if (visit.text) await learn(); // before anything is drawn, because what they wrote says whose knee it is
     page.voice = openVoice(page, { base, saved: saved?.agents });
+    page.story = new Story({ visit, agents: page.voice.agents, notes: saved?.story });
     page.citeGuard = citeGuard(page);
     page.sowClock = sowClock(page);
   } catch (error) {
@@ -312,6 +316,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     },
     opened: edge(document.getElementById("guide")),
     isSlow: () => stage.crowd.slow,
+    mayGo: (question) => page.voice.figure.mayGo(question),
     mark,
   });
   if (isUnread) arrive.write(visit.words.at(-1) ?? "");

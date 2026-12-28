@@ -133,6 +133,7 @@ for (const code of LANGUAGES) {
     assert.ok(say.whatWasHeard(["sleep"], []).includes('"sleep"'));
     assert.ok(say.whatWasHeard([], ["dance"]).includes('"dance"'));
     assert.equal(say.whatWasHeard([], []), say.thereAlready);
+    assert.equal(say.whatWasHeard(["scrub the floor", "I want to scrub the floor again"], []), say.whatWasHeard(["I want to scrub the floor again"], []));
     const long = "I want to walk with my dog along the river to the old mill and back again every morning";
     assert.match(say.whatWasHeard([long], []), /"I want to walk with my dog along the river to the old mill…"/);
   });

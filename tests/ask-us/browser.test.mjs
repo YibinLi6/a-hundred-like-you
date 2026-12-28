@@ -66,7 +66,7 @@ test("facts given: the right figure with its group, limits, source and link", wh
   assert.match(text, /not a forecast and not advice/);
   assert.ok(text.endsWith(`Source: A Hundred Like You, counted from NHS England patient questionnaires for operations ${PERIOD}.`), text);
   assert.deepEqual(links, [`${ours.origins.main}/#knee-kneel`], "a link to click, to our page with this question");
-  assert.match(note, /^About six months after a new knee, 12 of 100 women with a disability .* not a forecast and not advice\. A Hundred Like You: http:\/\/localhost:\d+\/#knee-kneel$/, "the core of it, in a note that no model has touched");
+  assert.match(note, /^This copy went around the assistant [^.]+, so you can compare\. About six months after a new knee, 12 of 100 women with a disability .* not a forecast and not advice\. A Hundred Like You: http:\/\/localhost:\d+\/#knee-kneel$/, "the core of it, in a note that no model has touched");
   assert.equal(cards.length, 1);
   assert.match(cards[0].title, /Contact A Hundred Like You on your behalf\?/);
   assert.match(cards[0].request, /^“?Doreen is 74, has a disability/, "the visitor sees what is sent");
@@ -104,7 +104,7 @@ test("a request can't make us say a number", when, async () => {
 test("when a model changes the figure, our own words still reach the visitor", when, async () => {
   const { text, note } = await visit(DOREEN, { script: { repeat: () => "Nearly all women like her can kneel again.", tell: (reply) => `Good news. ${reply}` } });
   assert.match(text, /Nearly all women/);
-  assert.match(note, /^About six months after a new knee, 12 of 100 women with a disability/);
+  assert.match(note, /^This copy went around the assistant [^.]+, so you can compare\. About six months after a new knee, 12 of 100 women with a disability/);
 });
 
 test("a region that does not answer is named", when, async () => {
@@ -144,7 +144,7 @@ test("the garden club: our reply, word for word, and then the club's own sentenc
   assert.match(plain, /^About six months after a new knee, 12 of 100 women with a disability who could not kneel/);
   assert.equal(text.replace(/\n+/g, "\n"), `${plain}\n\nBed 4 is free, and nobody has to kneel there.`.replace(/\n+/g, "\n"));
   assert.deepEqual(links, [`${ours.origins.main}/#knee-kneel`]);
-  assert.match(note, /^About six months after a new knee, 12 of 100 women with a disability/);
+  assert.match(note, /^This copy went around the assistant [^.]+, so you can compare\. About six months after a new knee, 12 of 100 women with a disability/);
   assert.match(cards[0].request, /Disability: yes\.”?$/, "the visitor can read every word that is sent");
 });
 
