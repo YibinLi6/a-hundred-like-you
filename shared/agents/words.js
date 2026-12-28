@@ -116,6 +116,8 @@ export const COMPANY = {
   painkiller: { not: /allerg|react|sick/ },
   morphine: { only: /allerg|react|sick|side effect/ },
   blood: { not: /blood (?:clot|pressure|test|sugar|thinner)/ },
+  // "This bleeding knee is killing me": somebody swears, and nothing bleeds.
+  bleeding: { not: /^(?!.*\b(?:blood|wounds?|dressings?|bandages?|plasters?|stitches|scar|soak\w*|stop\w*)\b).*\b(?:this|that|these|those|the|my|your|his|her|our|their) bleeding (?:(?:left|right|other|old|new|bad) )?(?:knees?|hips?|legs?|joints?)\b/ },
   bed: { weak: true, not: /(?:in|into|out of|under|behind|beside) (?:\w+ )?bed|\b(?:mak|chang|strip)\w* (?:\w+ ){0,2}bed/ },
   night: { not: /hospital|\bwards?\b/ }, // and not "afterwards"
   nights: { not: /hospital|\bwards?\b|some nights/ },

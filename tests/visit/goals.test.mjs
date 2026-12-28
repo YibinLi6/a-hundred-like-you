@@ -127,6 +127,18 @@ test("the operation is never a goal, and neither are somebody's age and home", a
   assert.deepEqual(heard(visit), ["hip-shop", "hip-socks"]);
 });
 
+test("nothing bleeds when somebody only swears", async () => {
+  for (const [words, quote, expected] of [
+    ["This bleeding hip is killing me on the stairs. I want to walk to the match again.", "This bleeding hip", ["hip-stairs", "hip-walk"]],
+    ["My bloody knee! I want to kneel in church again.", "My bloody knee", ["knee-kneel"]],
+    ["Since the operation my bleeding knee soaks every dressing.", "my bleeding knee soaks every dressing", ["knee-bleeding"]],
+  ]) {
+    const joint = quote.includes("hip") ? "hip" : "knee", { visit } = await openVisit({ words: [words] });
+    visit.propose({ joint, goals: [{ quote, question: `${joint}-bleeding` }], unasked: [{ quote, closest: [`${joint}-pain`] }] }); // as Gemma 4 26B has done it
+    assert.deepEqual(heard(visit), expected, words);
+  }
+});
+
 const BACKGROUND = {
   en: ["They've offered me a new knee", "I'm on the waiting list for a new hip", "My surgeon suggested a total knee replacement", "My mum is 78"],
   es: ["Me han ofrecido una rodilla nueva", "Estoy en lista de espera para una cadera nueva", "Tengo 71 años y vivo sola"],

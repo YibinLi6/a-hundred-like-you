@@ -44,9 +44,12 @@ const NAMES_SOMEBODY = long(new RegExp(`(?<= |^)(?:${patternOf(SOMEBODY)})(?= |$
 const ONE = long(new RegExp(`^(?:${patternOf(WORDS)}|[${SIGNS}]|\\d+)$`, "u"));
 const ONE_OF_A_CHOICE = long(new RegExp(`^(?:${patternOf(CHOICE)}|[${CHOICE_SIGNS}])$`, "u"));
 
+// "This bleeding knee", and small models take it for a question about bleeding.
+const SWEARING = /\b(?:bleeding|bloody|blasted|blooming|flipping|damn(?:ed)?|sodding) (?=(?:(?:left|right|other|old|new|bad) )?(?:knees?|hips?|joints?)\b)/gi;
+
 /** True when a quote such as "they've offered me a new knee" says nothing else. */
 export function isBackground(quote) {
-  const words = contentWords(plain(quote));
+  const words = contentWords(plain(quote.replace(SWEARING, "")));
   return words.length > 0 && words.every((word) => ONE.test(word));
 }
 
