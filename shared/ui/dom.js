@@ -59,6 +59,9 @@ export function onResize(elements, act) {
   for (const element of [elements].flat()) sizes.observe(element);
 }
 
+/** Whether it has a place on the page now. Safari before 17.4 has no checkVisibility(), which would say the same. */
+export const isShown = (node) => node.getClientRects().length > 0;
+
 /**
  * When the bar at the foot of the window rises over what the visitor needs next, the page moves up with it. Where they have
  * scrolled away from that, it stays.
@@ -72,7 +75,7 @@ export function keepAbove(bar, find) {
       hasGrown = height > was,
       one = find();
     was = height;
-    if (!hasGrown || !one?.checkVisibility()) return;
+    if (!hasGrown || !one || !isShown(one)) return;
     const at = one.getBoundingClientRect();
     if (at.bottom > top && at.top < innerHeight) one.scrollIntoView({ block: "nearest", behavior: "instant" });
   });

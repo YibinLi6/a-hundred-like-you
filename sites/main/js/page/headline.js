@@ -1,7 +1,7 @@
 // The largest thing on the screen: a number out of a hundred, what it says, and what became of the others.
 
 import { beats } from "../../crowd/crowd.js";
-import { calm, el, fill } from "../../ui/dom.js";
+import { calm, el, fill, isShown } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { Sentence, SPACE, t, together } from "../../ui/translate.js";
 import { widthOf } from "./widest.js";
@@ -189,7 +189,7 @@ export function headline(id) {
       if (words === told) return;
       told = words;
       isRead = false;
-      tell(sentence, () => words === told && !isRead && element.getClientRects().length > 0); // checkVisibility() is missing in Safari before 17.4
+      tell(sentence, () => words === told && !isRead && isShown(element));
     },
   };
 }

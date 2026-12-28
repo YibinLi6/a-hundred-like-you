@@ -4,7 +4,7 @@
 
 import { CLOSE, sayNumber } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
-import { calm, el, fill, onResize } from "../../ui/dom.js";
+import { calm, el, fill, isShown, onResize } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
 import { OWN_WAYS } from "./to-figure.js";
@@ -219,7 +219,7 @@ export function compare(page, { draw, toPart }) {
       own = body.querySelector('.set[aria-pressed="true"]');
     const goal = Math.max(start, Math.min(end, own ? own.getBoundingClientRect().top : end)),
       least = isFirst ? goal : Math.max(0, goal);
-    const behind = [...body.querySelectorAll(":scope > .sets ~ *")].filter((one) => one.checkVisibility()),
+    const behind = [...body.querySelectorAll(":scope > .sets ~ *")].filter(isShown),
       room = { forward: title.getBoundingClientRect().top - least - 1, back: least - end };
     const by = least + toWholeLine(behind.flatMap(linesIn), least + foot + air, room);
     if (isFirst || Math.abs(by) > 1) scrollBy({ top: by, behavior: calm() ? "instant" : "smooth" });

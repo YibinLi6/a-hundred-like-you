@@ -6,9 +6,9 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { filesIn, inRoot } from "../../tools/files.mjs";
 
-/** Ways with lists that came in 2023 and 2024. Chrome 109 lacks them, the last one for Windows 7 and 8, and some Safari 16 and 17, too. */
+/** What came in 2023 and 2024. Chrome 109 lacks most of it, the last one for Windows 7 and 8, and Safari 16 and 17.3 lack the rest. */
 const TOO_NEW =
-  /\.(toSorted|toReversed|toSpliced)\(|\.with\((-?\d|at\b|i\b)|\b(Object|Map)\.groupBy\(|\bPromise\.(withResolvers|try)\(|\bArray\.fromAsync\(/;
+  /\.(toSorted|toReversed|toSpliced)\(|\.with\((-?\d|at\b|i\b)|\b(Object|Map)\.groupBy\(|\bPromise\.(withResolvers|try)\(|\bArray\.fromAsync\(|\.checkVisibility\(/;
 
 test("no page needs a browser of the last two years", async () => {
   const found = [];

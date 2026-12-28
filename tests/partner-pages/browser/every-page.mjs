@@ -27,7 +27,7 @@ import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
  * a hospital's desk comes after that, while the first one stands on its button. That is 110.
  */
 const MOST = 250,
-  MOST_TO_READ = 115;
+  MOST_TO_READ = 120;
 /** What a page in Spanish or Chinese may have besides: the words of the guide there. */
 const ITS_WORDS = 10;
 

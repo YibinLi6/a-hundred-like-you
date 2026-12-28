@@ -4,7 +4,7 @@
 // Our code finds such signs in the visitor's words before any AI has them (shared/agents/urgent.js). An agent
 // listens for them, too (shared/agents/listener.js), and what it hears comes here by itself, whatever the page is at.
 
-import { el, fill } from "./dom.js";
+import { el, fill, isShown } from "./dom.js";
 import { panel } from "./panel.js";
 import { t } from "./translate.js";
 
@@ -113,10 +113,8 @@ export function urgentNotice({ agents, guide, goOn, where = () => guide }) {
             guide.call();
             // The scene may have changed behind the notice. Then nothing is left of what had the focus, and it is still on this button.
             const at = document.activeElement;
-            if (at === document.body || !at.checkVisibility())
-              [...document.querySelectorAll("main h1")]
-                .find((one) => one.checkVisibility())
-                ?.focus({ preventScroll: true });
+            if (at === document.body || !isShown(at))
+              [...document.querySelectorAll("main h1")].find(isShown)?.focus({ preventScroll: true });
             guide.repeat();
           },
         },
