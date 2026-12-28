@@ -356,7 +356,7 @@ svg, canvas, img { display: block; }
 .panel .t-lead { max-width: 40em; }
 .panel .pair { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); }
 .panel form { width: 100%; }
-.panel [role="status"], .panel [role="status"] + .row { scroll-margin-block: 1.5rem; }
+.panel [role="status"], .panel [role="status"] + .row, .setup .btn { scroll-margin-block: 1.5rem; }
 /* An empty one takes no room. It is there all the same, or a screen reader would miss the first words in it. */
 .panel [role="status"]:empty { position: absolute; }
 .setup .now { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.5rem; }
