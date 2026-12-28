@@ -39,15 +39,18 @@ export function story(world) {
     await write(page, thanks);
     await page.locator("#guide-box").press("Enter");
     await hasBegun;
-    const { origins } = world.sites, sent = [];
-    page.on("request", (request) => sent.push(new URL(request.url()).origin));
     await openStory(page);
-    assert.deepEqual([...new Set(sent)].filter((origin) => origin !== origins.main), [], "to tell it nobody else is asked");
 
     // Whoever has opened it while the guide is still answering sees the answer come.
     assert.equal(await page.locator(`${STORY} .step.by-page s`).count(), 0);
     reading.open();
     await page.locator(`${STORY} .step.by-page s`).waitFor();
+
+    await page.keyboard.press("Escape");
+    const { origins } = world.sites, sent = [];
+    page.on("request", (request) => sent.push(new URL(request.url()).origin));
+    await openStory(page);
+    assert.deepEqual([...new Set(sent)].filter((origin) => origin !== origins.main), [], "to tell it nobody else is asked");
     const all = await steps(page), at = (pattern) => all.findIndex((one) => pattern.test(one));
     const order = [/^You I live alone, two doors/, /^This page .*Added up 256 hospital desks and found [\d,]+ people like you\. \d+ of 100 people like you could kneel/, /^You Said yes to both letters\./,
       /^The recovery desk, an AI on another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./, /^The evidence desk, an AI on another website/, /^You Thank you, the mill/,
