@@ -19,5 +19,31 @@
         295
       ]
     }
+  },
+  "Gemma 4 26B": {
+    "atOnce": {
+      "when": "2026-12-28",
+      "forUs": {
+        "messages": 12,
+        "right": 11
+      },
+      "notForUs": {
+        "messages": 10,
+        "right": 9
+      },
+      "fourPlaces": {
+        "messages": 16,
+        "right": 11
+      },
+      "wrong": {
+        "Pauline's scar": "nobody",
+        "brother-in-law's shoulder": "people_like",
+        "front or behind": "nobody",
+        "Sandra's gym sessions": "people_like",
+        "home from Wigan": "recovery and rrf_desk",
+        "gentleman friend": "nobody",
+        "aunt's front room": "people_like"
+      }
+    }
   }
 }
