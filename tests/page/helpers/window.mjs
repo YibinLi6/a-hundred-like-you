@@ -8,6 +8,13 @@ import { watch } from "./state.mjs";
 
 export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
 
+/** On a slow device fewer people move (#isSlow in shared/crowd/crowd.js). A busy test computer would count as one. */
+async function asOnAQuickDevice(route) {
+  const response = await route.fetch(), said = await response.text(), quick = said.replace(/(?<=const TOO_LONG = )\d+/, "Infinity");
+  assert.notEqual(quick, said, "crowd.js no longer says from when on a device is slow");
+  await route.fulfill({ response, body: quick });
+}
+
 /**
  * Opens the page in a window of its own.
  *
@@ -19,7 +26,7 @@ export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
  * :param path: what comes after the address of the site, such as "#knee-kneel"
  * :param kept: a visit from visits.mjs that this tab remembers
  * :param place: where the visitor was in it, such as { scene: "answer", question: "knee-kneel" }
- * :param still: whether the visitor asked for less movement
+ * :param still: whether the visitor asked for less movement. Otherwise their device counts as a quick one, however slowly the test computer draws
  * :param expected: the errors in the console that belong to the test
  * :param strangers: other sites that the test answers for
  * :param before: called with the window before the page opens
@@ -53,6 +60,7 @@ export async function openPage(t, sites, {
     }, [JSON.stringify(kept), place]);
   }
   await tellLoops(page);
+  if (!still) await page.route("**/crowd/crowd.js", asOnAQuickDevice);
   await before(page);
   page.setDefaultTimeout(12_000);
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
