@@ -1,10 +1,13 @@
 // How it works, below the first screen: its pictures say what its words say, and its links lead somewhere.
 
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { faultsOf } from "../helpers/looks.mjs";
 import { CLUB } from "../helpers/sites.mjs";
 import { openPage } from "../helpers/window.mjs";
+
+const { source } = JSON.parse(await readFile(new URL("../../../tools/origins.json", import.meta.url), "utf8"));
 
 /** Past every part of the page once, so that each has drawn its picture. */
 async function wander(page) {
@@ -89,7 +92,7 @@ export function how(world) {
     const { origins } = world.sites, page = await openPage(t, world.sites), link = (name) => page.locator(`#how [data-site="${name}"]`);
     await link("garden-club").waitFor();
     for (const [name, address] of Object.entries({ evidence: origins.evidence, recovery: origins.recovery, "garden-club": CLUB })) assert.equal(await link(name).evaluate(({ href }) => new URL(href).origin), address, name);
-    assert.equal(await link("source").isVisible(), false, "our code has no address yet");
+    assert.equal(await link("source").evaluate((one) => one.checkVisibility() && one.href), source);
     const beside = await page.getByRole("link", { name: "How to ask us" }).evaluate((one) => one.nextElementSibling.textContent);
     assert.equal(beside, "See a made-up garden club do it");
   });
