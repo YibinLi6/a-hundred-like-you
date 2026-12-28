@@ -24,7 +24,7 @@ import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
  * Kilobytes that a page may load by itself, compressed and without the fonts. The largest is the evidence
  * desk with 241. About 50 of them draw the people, and 100 are the guide, among them the words for signs that
  * need help now. The other 90 are the page itself with its cards, styles and buttons. What reads a question at
- * a hospital's desk comes after that, while the first one stands on its button. That is 110.
+ * a hospital's desk comes after that, while the first one stands on its button. That is 115.
  */
 const MOST = 250,
   MOST_TO_READ = 120;
