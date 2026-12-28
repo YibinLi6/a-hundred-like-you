@@ -11,6 +11,7 @@ const PASSING = [
   /\b(?:sleeps|sleeping|slept|i sleep|walks|walking|eats|works?|working) (?:fine|well|ok|okay|alright|all right|like a)\b/g,
   /^(?:\w+ ){0,3}\w+s (?:fine|ok|okay|no bother|no problem)$/g,
   /\b(?:neighbou?rs?|friend|lady|man|woman|people|family|girl|boy) (?:from|on) (?:the )?(?:\w+ )?floor\b/g,
+  /\b(?:the|a|an|my|our|his|her) (?:\w+ )?(?:shop|store|office|school|hospital|place|warehouse|factory|library|cafe|pub|garage|bank|depot|yard|site) where (?:i|he|she|we) (?:still )?works?\b/g,
   // Where somebody is, and not what they do there.
   new RegExp(`\\b(?:sit|sits|sitting|sat|sleep|sleeps|sleeping|slept|doz\\w+|nap|naps|napping|wait|waits|waiting|natter\\w*|chat\\w*|liv\\w+|spend\\w*|spent|offer\\w*|bring\\w*|brought|puts?|putting) (?:\\w+ ){0,4}?(?:in|on|at|by|from|me|him|her|us|outside) (?:(?:the|a|an|my|his|her|our|their|that|this|old|same) ){0,2}(?:\\w+ )?${PLACE}\\b(?: downstairs)?`, "g"),
   /\b(?:drive|drives|drove|driving) (?:a|the) (?:\w+ )?(?:cab|taxi|van|lorry|bus|truck|coach|tractor|hgv)(?: for a living)?\b/g,
@@ -89,13 +90,13 @@ const PASSING = [
 ].map(long);
 // "I can't sit in the car" is a trouble, and "I want to sleep in a bed" a wish.
 const MATTERS = /\b(?:cant|cannot|can not|couldnt|unable|want|wants|wish|hope|love to|like to|again|without|struggl\w*|miss|missing|goal|hard|difficult|hurts?|pain\w*|get|gets|getting)\b/;
-const ONLY_IN_PASSING = 6; // the patterns before this one leave what matters alone
+const ONLY_IN_PASSING = 7; // the patterns before this one leave what matters alone
 
 // Somebody does something or something is: "a girl pulled out in front of a bus", "I take the minibus". "The stairs at home" tells nothing.
 const TELLS = long(/\b(?:i|we|he|she|they|it|you|there|who|im|ive|hes|shes|its|theres|theyre|weve|theyve|is|are|was|were|has|had|have|does|did|says|said|tells|told|say|think|thinks|comes|came|goes|went|lives|takes|took|gets|got|makes|made|puts|sells|sits|sat|stands|stood|works|wants|uses|\w{3,}ed)\b|\b(?:son|daughter|friend|mate|pal|neighbou?r|boss|colleague|cousin|grandson|granddaughter) \w+s\b/);
 // A wish, a trouble, a fear or a question. Then the bus is not only a place.
 const SIGN = long(new RegExp(`\\b(?:${[
-  "want\\w*|wanna|supposed to|mean to|meant to|intends? to|due to|booked|planning|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
+  "want\\w*|wanna|supposed to|mean to|meant to|intends? to|due to|booked|planning|(?:im|i am|we are|hes|shes) (?:\\w+ )?(?:going to|gonna)(?! (?:the|a|an|my|our|his|her|be|have|get|see|need|find|miss)\\b)|fingers crossed|(?:it|that) was (?:\\w+ ){1,3}for me|wish\\w*|hop(?:e|es|ing)|like to|love to|would|id|hed|shed|wed|dream\\w*|miss|misses|missing|longs?|longing|rather|looking forward|prefer|must|need\\w*|let me|so (?:i|he|she|we|they) can",
   "again|back|able|without|on (?:my|his|her) own|by (?:my|him|her)self|alone|myself|properly|finally|proper",
   "cant|cannot|can not|couldnt|could not|wont|dont|doesnt|didnt|not|no(?! (?:computer|internet|email|phone)\\b)|never|no longer|nor|hardly|barely|scarcely|nothing|nobody|isnt|wasnt|hasnt|havent|hadnt|arent|canna|cannae",
   // What they love to do, and what they do every week: they do not want to lose it.
