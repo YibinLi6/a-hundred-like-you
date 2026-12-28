@@ -72,6 +72,12 @@ async function tell(day, counter, limit, wants = 0) {
   }
 }
 
+// Whether a call may begin without the counter's word.
+function isPlenty(day, wants, limit) {
+  const ahead = day.unconfirmed + wants;
+  return ahead <= AHEAD && day.used + ahead <= limit * NEAR;
+}
+
 export class Allowance {
   #kept = null;
 
@@ -110,25 +116,41 @@ export class Allowance {
     if (!limit || Date.now() < day.closedUntil) throw usedUp();
 
     const wants = guess(chat);
-    const report = () => later(tell(day, counter, limit).catch(() => {}));
-    const ahead = () => day.unconfirmed + wants;
-    if (ahead() <= AHEAD && day.used + ahead() <= limit * NEAR) {
-      use(day, wants);
-      report();
-    } else {
-      const fits = await tell(day, counter, limit, wants).catch(() => null);
-      if (fits === false) {
-        day.closedUntil = Date.now() + CLOSED;
-        throw usedUp();
-      }
-      // The counter is out of order. That is no reason to send a visitor away, but it can't go
-      // on for ever, because nothing else would stop a bill.
-      if (fits === null && ahead() > ALONE) throw new Error("No word from the counter");
-      if (fits === null) use(day, wants);
+    if (isPlenty(day, wants, limit)) return this.#count(day, chat, { counter, limit, later });
+
+    const fits = await tell(day, counter, limit, wants).catch(() => null);
+    if (fits === false) {
+      day.closedUntil = Date.now() + CLOSED;
+      throw usedUp();
     }
+    // The counter is out of order. That is no reason to send a visitor away, but it can't go
+    // on for ever, because nothing else would stop a bill.
+    if (fits === null && day.unconfirmed + wants > ALONE) throw new Error("No word from the counter");
+    if (fits === null) use(day, wants);
+    return this.#atTheEnd(day, chat, { counter, limit, later });
+  }
+
+  /**
+   * The same for a second call for one request (see twice.js). It can be done without, so it begins only
+   * while much is left and the counter has said so. Returns null if it may not begin, and never waits.
+   */
+  beginSecond(chat, { counter, limit, later }) {
+    const day = this.#day;
+    if (!day.heardAt || Date.now() < day.closedUntil || !isPlenty(day, guess(chat), limit)) return null;
+    return this.#count(day, chat, { counter, limit, later });
+  }
+
+  // Counts a call at a guess and lets the counter hear of it meanwhile.
+  #count(day, chat, { counter, limit, later }) {
+    use(day, guess(chat));
+    later(tell(day, counter, limit).catch(() => {}));
+    return this.#atTheEnd(day, chat, { counter, limit, later });
+  }
+
+  #atTheEnd(day, chat, { counter, limit, later }) {
     return (end) => {
-      use(day, taken(chat, end) - wants);
-      report();
+      use(day, taken(chat, end) - guess(chat));
+      later(tell(day, counter, limit).catch(() => {}));
     };
   }
 }

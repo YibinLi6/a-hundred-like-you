@@ -529,7 +529,8 @@ together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter 
 and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
 and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What
 an answer cost stands next to its tokens, as `usage.cost` in US dollars. Prices are in
-`worker/src/models.js` and nowhere else.
+`worker/src/models.js` and nowhere else. When the model has brought nothing after 4 seconds, the relay asks it a
+second time and passes on whichever answers first (`worker/src/twice.js`).
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 

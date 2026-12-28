@@ -6,7 +6,7 @@ own key never reach it.
 
 It has been tested against a stand-in for Workers AI, against a real model on our own computer
 (`dev.mjs`), and in Cloudflare's own runtime on our computer (`wrangler dev`), the limit per
-visitor and the limit per day included. At Cloudflare itself every answer shows that the day is
+visitor, the limit per day and the second call included. At Cloudflare itself every answer shows that the day is
 being counted, in its header `X-Relay-Left`.
 
 ## What it does
@@ -23,6 +23,7 @@ being counted, in its header `X-Relay-Left`.
 - Limits: 64 KB a request, 60 messages, 12 tools, 1,200 tokens of answer, 45 seconds,
   30 model calls a minute for one visitor, where a long request counts once for every 8 KB.
 - Keeps [a daily limit](#the-daily-limit) for all visitors together.
+- Asks the model [a second time](#a-second-call) when nothing has come after 4 seconds.
 - Keeps only the fields it knows.
 - Turns model reasoning off or down, and takes out what comes all the same. One gap is left: if a
   model streams its reasoning without a start tag, only the end tag gives it away, and the words
@@ -130,6 +131,27 @@ not stop it. Then everybody reads that our free AI is used up for today, and the
 on working. A share of the day for each address would help more. It is not built, because we would then
 keep more than one number, and because people behind one address, such as an office, would have to
 divide it.
+
+## A second call
+
+About one call in twelve gets stuck at Workers AI and brings nothing for 14 to 25 seconds, while an
+equal call that begins meanwhile is through in 2 or 3 (December 2026). Our page gives up after 20. So when
+the relay has nothing to pass on after `SECOND_TRY_MS` in `wrangler.jsonc`, it asks the same a second time
+(`src/twice.js`). The visitor gets whichever answers first, and the other call is ended. `0` switches it off.
+
+- There is never a third call, and no second one after a call that has failed or a visitor who has left.
+  If one of the two fails, the relay waits for the other. Both together have the 45 seconds of one.
+- An answer whose first word has gone out is never begun again.
+- There is no second call in the last tenth of the day's share, or when the counter has not spoken.
+- The limit for each visitor counts what the page asks, so a second call does not count there.
+- An answer that needed it has the header `X-Relay-Tries: 2`. Nothing else is said or kept about it.
+
+**What it costs.** Eight to ten calls more for every hundred. Cloudflare's pages say how a call can be
+ended, with a `signal` for `env.AI.run`, but not what such a call costs. So it counts at our guess, like one that a
+visitor leaves, and the day's share is used up about an eighth sooner: after some 330 whole visits
+instead of 380. The most that a day can cost stays the same.
+
+The relay on your own computer (`dev.mjs`) never asks twice.
 
 ## Deploy in five steps
 

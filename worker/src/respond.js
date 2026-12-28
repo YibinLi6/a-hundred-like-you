@@ -52,11 +52,12 @@ async function* joined(first, rest) {
   }
 }
 
-export async function respond(answer, { model, stream, status: known }) {
+/** onLeave hears when the visitor goes in the middle of a stream. */
+export async function respond(answer, { model, stream, status: known, onLeave = () => {} }) {
   const opened = await open(answer);
   const status = known || opened.status;
   const events = joined(opened.first, opened.rest);
-  return stream ? streamed(events, model, status) : whole(events, model, status);
+  return stream ? streamed(events, model, status, onLeave) : whole(events, model, status);
 }
 
 async function whole(events, model, status) {
@@ -83,7 +84,7 @@ async function whole(events, model, status) {
   );
 }
 
-function streamed(events, model, status) {
+function streamed(events, model, status, onLeave) {
   const head = envelope("chat.completion.chunk", model, status);
   let started = false;
   const chunk = (delta, finish = null, extra = {}) => {
@@ -113,7 +114,10 @@ function streamed(events, model, status) {
       if (last) controller.close();
     },
     // The visitor has left, so the model need not go on.
-    cancel: () => events.return(),
+    cancel() {
+      onLeave();
+      return events.return();
+    },
   });
   return new Response(body, {
     headers: { ...statusHeaders(status), "Content-Type": "text/event-stream; charset=utf-8" },
