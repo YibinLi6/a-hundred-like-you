@@ -109,8 +109,8 @@ test("somebody who writes of wanting to die sees who will talk with them, and no
       assert.deepEqual(await numbers("#guide"), ["tel:116123", "tel:111", "tel:999"], "once it is closed, they stand in the guide's bar");
       await page.waitForFunction((words) => document.activeElement.id === "guide-box" && document.activeElement.value === words, words);
       await page.keyboard.press("Enter"); // the same words once more
-      await page.waitForFunction(() => !document.getElementById("guide-box").value && !document.querySelector("#guide.busy"));
-      assert.deepEqual([await page.locator("dialog[open]").count(), await numbers("#guide")], [0, ["tel:116123", "tel:111", "tel:999"]], "nothing in them is for an AI");
+      await page.getByRole("heading", { name: "Please talk to someone now" }).waitFor();
+      assert.deepEqual(await numbers("dialog[open]"), ["tel:116123", "tel:111", "tel:999"], "nothing in them is for an AI");
     });
   }
 });

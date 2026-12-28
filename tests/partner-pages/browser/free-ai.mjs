@@ -162,6 +162,22 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     assert.deepEqual([sites.model.heardAbout(typed).length, await page.locator("#guide .to-call").isVisible()], [1, false]);
   }));
 
+  test("after the notice about wanting to die the words are theirs again, and only the same words once more get an answer", () => visit(name, PHONE, async (page) => {
+    const typed = `I give my cat away on Friday, then nobody has to bother with me. ${words}`, { open, step } = gate(), sent = asked(page);
+    sites.model.hears(typed, "TALK");
+    sites.model.when(typed, step);
+    await ask(page, typed);
+    await page.locator("dialog.urgent[open]").getByRole("button", { name: "Go on with this page" }).click();
+    await page.waitForFunction((typed) => document.activeElement.id === "guide-box" && document.activeElement.value === typed, typed);
+    const before = sent.length;
+    open();
+    await page.waitForTimeout(600);
+    assert.deepEqual([await page.locator("#guide .caption").isVisible(), await page.locator("#guide .to-call").isVisible(), sent.length], [false, true, before]);
+    await page.keyboard.press("Enter");
+    await answered(page, desk);
+    assert.deepEqual([sites.model.heardAbout(typed).length, await page.locator("#guide .to-call").isVisible()], [1, false]);
+  }));
+
   test("a stop ends it, and nothing comes afterwards", () => visit(name, WIDE, async (page) => {
     let go;
     const held = new Promise((resolve) => { go = resolve; });

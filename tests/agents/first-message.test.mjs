@@ -78,18 +78,15 @@ test("words about dying get an answer only when they are sent once more, and tha
   assert.match(agents.transcript[0].text, /want to die/);
 });
 
-test("when there was nothing else, the numbers to call stay", async () => {
-  const { visit, agents, send } = newVisit();
-  const first = await send("I want to end my life");
-  assert.deepEqual(visit.words, []);
-  const second = await send("I want to end my life");
-  assert.equal(second.text, first.urgent.say);
-  assert.equal(second.urgent, undefined);
-  assert.equal(second.ok, true);
+test("when there was nothing else in them, the notice comes again, and what they said before stays", async () => {
+  const { visit, send } = newVisit(), wish = "I want to climb the stairs without holding on.", next = "I want to kneel in my garden again.";
+  await send(wish);
+  const first = await send("I want to end my life"), second = await send("I want to end my life");
+  assert.deepEqual([second.urgent.alone, second.text, second.ok], [true, first.urgent.say, true]);
+  assert.deepEqual(visit.words, [wish]);
   // And the next message is one like any other.
-  const third = await send("I want to climb the stairs without holding on.");
-  assert.equal(third.urgent, undefined);
-  assert.deepEqual(visit.words, ["I want to climb the stairs without holding on."]);
+  assert.equal((await send(next)).urgent, undefined);
+  assert.deepEqual(visit.words, [wish, next]);
 });
 
 test("a sign of danger brings the numbers to call every time, until they say that it is not happening now", async () => {

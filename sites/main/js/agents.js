@@ -334,7 +334,7 @@ export class VisitAgents extends Agents {
     this.#isCalm = isWarned;
     const turn = await super.send(text, options);
     turn.studies = this.#studies.next(turn.text);
-    if (turn.urgent) visit.reword(turn.urgent.rest);
+    if (turn.urgent && !isWarned) visit.reword(turn.urgent.rest);
     if (turn.ok || turn.byWords) turn.sowing = this.#neighbours.offer;
     if (this.#neighbours.finish()) return turn;
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
