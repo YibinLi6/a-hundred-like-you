@@ -287,6 +287,20 @@ test("of the advice that is for no goal, the question about what the visitor tol
   }
 });
 
+test("whoever tells of a partial new knee gets no question about a full one for the surgeon", async () => {
+  const cards = JSON.parse(read("sites/evidence/cards.json")).map((card) => ({ ...card, desk: "evidence" }));
+  const aboutKneeling = async (words) => {
+    const { visit } = await withGoals(words);
+    return readyQuestions({ goals: visit.goals, cards, figures: [], finder: visit.finder, told: visit.text }).filter(({ kind }) => kind === "evidence").map(({ source }) => source);
+  };
+  assert.ok((await aboutKneeling("I'm having a new knee. I want to kneel in my garden again.")).includes("E02"));
+  assert.ok((await aboutKneeling("Is a half knee better? I want to kneel in my garden again.")).includes("E02"), "asking about one tells nothing");
+  for (const words of ["I'm having a partial knee replacement. I want to kneel in my garden again.", "They only replaced half my knee. I want to kneel again."]) {
+    const asked = await aboutKneeling(words);
+    assert.ok(asked.includes("E01") && !asked.includes("E02"), `${words}: ${asked}`);
+  }
+});
+
 test("what an agent writes for the sheet is checked", async () => {
   const { visit } = await withGoals();
   const { accepted, refused } = await visit.writeSheet({

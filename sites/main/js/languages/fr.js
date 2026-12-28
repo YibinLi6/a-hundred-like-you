@@ -67,8 +67,8 @@ export default {
   thanBefore: ["pour {n} sur 100, c'était mieux qu'avant l'opération", "pour {n} c'était pareil", "pour {n} c'était moins bien", "pour {n} sur 100, c'était comme avant l'opération", "pour personne ce n'était moins bien"],
   worseFirst: (joint) => [`ont dit que leurs problèmes ${JOINT[joint].of} étaient les mêmes qu'avant ou pires`, "{n} ont dit que cela allait beaucoup mieux"],
 
-  within: (usual, low, high) => `C'est dans ce que fait le hasard : ${usual}, et par le seul hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`,
-  outside: (usual, low, high) => `C'est un peu en dehors de ce que fait d'habitude le hasard : ${usual}, et par le seul hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}, mais pas tous.`,
+  within: (usual, low, high) => `Le hasard seul peut très bien expliquer la différence : ${usual}, et par le seul hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`, // not read yet
+  outside: (usual, low, high) => `L'écart est un peu plus grand que celui que donne d'habitude le hasard : ${usual}, et par le seul hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}, mais pas tous.`, // not read yet
   far: (usual, low, high) => `Le hasard seul n'explique guère la différence : ${usual}, et par hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`,
   usual: (n, alike) => `${alike ? "chez des personnes parties du même point" : "dans toute l'Angleterre"}, l'habituel est ${n} sur 100`,
   form: (usual) => `${usual}, mais la différence peut venir du formulaire : beaucoup de ceux de cet hôpital semblent avoir été recueillis autrement.`,

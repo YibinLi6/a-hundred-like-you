@@ -10,8 +10,8 @@ import { startingAgain } from "./again.js";
 import { nameOf } from "./asking.js";
 import { facts } from "./facts.js";
 import { letters } from "./letters.js";
-import { drawPaper } from "./paper.js";
-import { cardsOf, forSurgeon, fromWhere, linesOf, RISKS, saySheet, withAdvice } from "./sheet-words.js";
+import { drawPaper, HUNDREDS } from "./paper.js";
+import { cardsOf, figure, forSurgeon, fromWhere, linesOf, RISKS, saySheet, withAdvice } from "./sheet-words.js";
 import { stillStands } from "./still-stands.js";
 import { waysToTake } from "./take.js";
 
@@ -29,6 +29,31 @@ const STAYS = t`It is only on this screen, and this page sends it nowhere. If ot
 const TOO_LONG = t`This may need a second page. Leave something out to get it back on one.`;
 const WAIT = t`One moment. The desks are still counting.`;
 const MISSING = t`Some numbers are missing, because the desks can't be reached right now.`;
+
+/**
+ * Draws the small people of the papers for every answer that comes, one picture whenever the browser has nothing else
+ * to do. All of them take a slow phone up to a second, and it would stand still for that after the tap that opens this
+ * page. figures.js keeps them until then.
+ */
+export function drawAhead(page) {
+  const { visit } = page, rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 200)); // Safari has none
+  let left = [], isAtWork = false;
+  function next() {
+    left.shift()?.();
+    isAtWork = left.length > 0;
+    if (isAtWork) rest(next);
+  }
+  function begin() {
+    left = visit.goals.flatMap(({ question }) => HUNDREDS.map((draw) => () => {
+      const one = visit.shown(question) && figure(visit, visit.questions.get(question), page.whose);
+      if (one) draw(one);
+    }));
+    if (!isAtWork) rest(next);
+    isAtWork = true;
+  }
+  visit.on("change", ({ what }) => { if (what === "answer") begin(); });
+  begin();
+}
 
 export function sheet(page) {
   const { visit, stage, voice } = page;
@@ -168,7 +193,7 @@ export function sheet(page) {
       if (open.length === 0) return;
       const isOne = open.length === 1;
       fill(theirs, isOne ? t`${nameOf(open[0].site)} may know more to ask.` : t`Two other websites may know more to ask.`);
-      fill(whose, isOne ? t`It is a website of its own, and ours too. The questions it sends come onto this page.` : t`They are ours too, each with its own subject. The questions they send come onto this page.`);
+      fill(whose, isOne ? t`It is a website of its own, and ours too. The questions it sends come onto this page.` : t`Both are ours, each with its own subject. The questions they send come onto this page.`);
       letter.draw(open, FLOOR);
     }
     paper.querySelector(".asks").after(desks);

@@ -6,6 +6,8 @@ import { describe, test } from "node:test";
 import { ask, FINGER, FROM_RECORDS, goWithoutAi, inView, isHospitals, MORE, PAGES, PAPER, PHONE, sites, visit, when, WIDE } from "../helpers/browser.mjs";
 
 const LARGE = "a large hospital's desk", LEFT_OUT = "a hospital with answers left out";
+/** Two taps sooner than this count as one (ui/once.js). */
+const AFTER_A_TAP = 650;
 /** What is unfolded: a question by its name, any other line by its class. */
 const unfolded = (page) => page.locator(".fold[open]").evaluateAll((all) => all.map(({ id, className }) => id || className));
 const waitFor = (page, id) => page.locator(`#${id}[open] .notes`).waitFor();
@@ -30,9 +32,27 @@ describe("the lines of a hospital's page", FROM_RECORDS, () => {
     await line.tap();
     await page.locator("#knee-pain .hundred.drawn").waitFor();
     assert.ok(await page.locator("#knee-pain .notes").isVisible());
+    await page.waitForTimeout(AFTER_A_TAP);
     await line.tap();
     assert.deepEqual([await unfolded(page), await page.locator("#knee-pain .notes").isVisible()], [["knee-kneel"], false]);
   }, FINGER));
+
+  test("a double click and a double tap unfold a line, and don't fold it again", async () => {
+    for (const name of [LARGE, "the evidence desk", "the recovery desk"]) {
+      for (const finger of [false, true]) {
+        await visit(name, finger ? PHONE : WIDE, async (page) => {
+          const fold = page.locator("details:not([open])", { has: page.locator(":scope > summary:visible") }).first();
+          const line = await fold.locator(":scope > summary").elementHandle();
+          await line.scrollIntoViewIfNeeded();
+          const { x, y, width, height } = await line.boundingBox(), [at, down] = [x + width / 2, y + height / 2];
+          // Both times at the same place, as a finger or a mouse would.
+          if (finger) for (let tap = 0; tap < 2; tap += 1) await page.touchscreen.tap(at, down);
+          else await page.mouse.dblclick(at, down);
+          assert.ok(await line.evaluate((summary) => summary.parentElement.open), `${name}, ${finger ? "a finger" : "a mouse"}: the second one folded it again`);
+        }, finger ? FINGER : {});
+      }
+    }
+  });
 
   test("an address that names a question leads to its line, and unfolds it", async () => {
     await visit(LARGE, PHONE, async (page) => {

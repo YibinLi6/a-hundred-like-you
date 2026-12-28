@@ -30,8 +30,8 @@ export default {
   worseFirst: (joint) => [`said their ${joint} problems were the same as before or worse`, "{n} said much better"],
 
   // How one hospital's figure lies next to what chance does, as on the page of its desk.
-  within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts most hospitals with this many answers between ${low} and ${high}.`,
-  outside: (usual, low, high) => `That is a little outside what chance usually does: ${usual}, and chance alone puts most hospitals with this many answers between ${low} and ${high}, but not all of them.`,
+  within: (usual, low, high) => `Chance alone could easily explain the difference: ${usual}, and by chance alone most hospitals with this many answers come out between ${low} and ${high}.`,
+  outside: (usual, low, high) => `Chance alone does not often go that far: ${usual}, and by chance alone most hospitals with this many answers come out between ${low} and ${high}, but not all of them.`,
   far: (usual, low, high) => `Chance alone hardly explains the difference: ${usual}, and chance puts most hospitals with this many answers between ${low} and ${high}.`,
   usual: (n, alike) => (alike ? `${n} of 100 would be usual for people who started out alike` : `${n} of 100 is usual across England`),
   form: (usual) => `${usual}, but the difference may come from the form: many of this hospital's seem to have been collected in another way.`,

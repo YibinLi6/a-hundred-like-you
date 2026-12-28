@@ -8,9 +8,19 @@ import path from "node:path";
 import { filesIn } from "./files.mjs";
 
 const SHORT = /(<meta property="og:(?:image|url)" content=")([^"]+)/g;
+const OWN = /<meta property="og:url" content="([^"]+)">/;
 
-/** :param address: where the page will be */
-export const withWholeAddresses = (page, address) => page.replace(SHORT, (_, before, short) => before + new URL(short, address).href);
+/**
+ * Makes the addresses of a head whole. A page that search engines may list also tells them this address as
+ * its own, so that they list it once, whatever hangs on the address that somebody took it from.
+ *
+ * :param address: where the page will be
+ */
+export function withWholeAddresses(page, address) {
+  const whole = page.replace(SHORT, (_, before, short) => before + new URL(short, address).href);
+  if (/<meta name="robots" content="noindex|<link rel="canonical"/.test(whole)) return whole;
+  return whole.replace(OWN, (meta, own) => `${meta}<link rel="canonical" href="${own}">`);
+}
 
 /** Does that with every page in a folder that will be served at `origin`. */
 export async function completeHeads(folder, origin) {

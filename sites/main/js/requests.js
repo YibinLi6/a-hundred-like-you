@@ -6,9 +6,9 @@
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
 import { asSaid, isElsewhere, topicsIn } from "../agents/topics.js";
-import { toldIn } from "../agents/words.js";
 import { questionBesides } from "./route.js";
 import { sentencesIn } from "./sentences.js";
+import { hasHalf } from "./sheet-questions.js";
 
 const LONGEST = 140; // characters, as in shared/agents/agents.js
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
@@ -39,12 +39,6 @@ function topicsOf({ finder, questions, joint }, text) {
   return [...asked.map((id) => questions.get(id).name.toLowerCase()), ...unasked.map(({ topic }) => `"${topic}"`)].filter((name) => !isPersonal(name));
 }
 
-// "They only replaced half my knee." There is a card on that, and the one on a full new knee says something else.
-function hasHalf({ text }) {
-  const told = topicsIn(toldIn(text).join(" "));
-  return told.includes("partial knee") && !told.includes("full knee");
-}
-
 /**
  * :param desk: "evidence" or "recovery"
  * :param request: what the guide's model would ask, if one chose the desk
@@ -71,7 +65,8 @@ export function requestForDesk(visit, desk, request = "", said = questionBesides
   const own = topics.length || asks(words) || finder.asksWhatNoCardTells(words) ? [isClear(half) && half, words, (!topics.length || isClear(shorter)) && shorter] : [];
   const inOurs = () => {
     const named = topics.slice(0, 3), isBefore = named.length > 0 && named.every((topic) => BEFORE_IT.has(topic));
-    const theirs = hasHalf(visit) ? "a partial new knee" : NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee";
+    // "They only replaced half my knee." There is a card on that, and the one on a full new knee says something else.
+    const theirs = hasHalf(visit.text) ? "a partial new knee" : NEW_JOINT[joint ?? finder.jointIn(words)] ?? "a new hip or knee";
     return ABOUT[desk](named.join(" and "), theirs, isBefore);
   };
   const fitting = own.filter(Boolean).map(withLabel).find(isFit);

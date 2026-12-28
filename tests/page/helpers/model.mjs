@@ -52,7 +52,8 @@ export function gate(answer = null) {
  *
  * :return: { url, askedAbout(words), when(words, step), close }. `step` gets { tools, words, last, messages }
  *   and returns { text }, { tool, input }, { calls } with several of these, { status, says } for a server
- *   that fails, or null for the usual answer. It may be async.
+ *   that fails, or null for the usual answer. It may be async. With `thinks`, a promise, an AI that streams
+ *   shows a sign of life at once and says its words only when that settles.
  */
 export async function startModel() {
   const asked = [], script = [];
@@ -76,6 +77,11 @@ export async function startModel() {
     const finish_reason = calls.length ? "tool_calls" : "stop";
     if (!stream) return response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ choices: [{ index: 0, message, finish_reason }], usage: USAGE }));
     response.writeHead(200, { "Content-Type": "text/event-stream" });
+    if (answer.thinks) {
+      response.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta: { reasoning: "Hm." } }] })}\n\n`);
+      await answer.thinks;
+      if (response.destroyed) return;
+    }
     for (const [delta, reason] of [[message, null], [{}, finish_reason]]) response.write(`data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: reason }], ...(reason && { usage: USAGE }) })}\n\n`);
     response.end("data: [DONE]\n\n");
   });

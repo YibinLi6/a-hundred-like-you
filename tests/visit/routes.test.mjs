@@ -62,6 +62,24 @@ test("a language we know no words of goes to the goal finder too", async () => {
   assert.deepEqual(route(visit, "Θέλω να μπορώ να κατεβαίνω πάλι τις σκάλες χωρίς φόβο.").tools, ["goal_finder"]);
 });
 
+test("how it went for everyone is in the page's own figures, and showing how to do something is for a desk", async () => {
+  const visit = await standing();
+  for (const words of ["Show me how it went for everyone, please.", "Can you show me how it went for everyone?"]) {
+    const { known } = route(visit, words);
+    assert.match(known ?? "", /\[everyone:hip-socks\]/, words);
+  }
+  assert.deepEqual(route(visit, "Show me how to kneel again.").tools, ["evidence"]);
+});
+
+test("what people take for the pain is for the desk on the first weeks, and gets no figure", async () => {
+  const visit = await standing();
+  for (const words of ["What do people take for the pain?", "What do most people take for their pain?", "What do others use for the pain?"]) {
+    const { known, tools } = route(visit, words);
+    assert.equal(known, null, words);
+    assert.deepEqual(tools, ["recovery"], words);
+  }
+});
+
 test("what the page can answer needs no tool", async () => {
   const visit = await standing();
   const figure = "[count:hip-socks] of 100 people like you could put on their own socks, stockings or tights with little or no difficulty";

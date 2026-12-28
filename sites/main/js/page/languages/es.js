@@ -1122,7 +1122,7 @@ const sentences = {
   "{1} may know more to ask.": "{1} quizá sepa qué más preguntar.", // not read yet
   "Two other websites may know more to ask.": "Otras dos páginas web quizá sepan qué más preguntar.", // not read yet
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "Es una página web aparte, y también es nuestra. Las preguntas que envíe se añaden a esta hoja.", // not read yet
-  "They are ours too, each with its own subject. The questions they send come onto this page.": "También son nuestras, y cada una trata un tema. Las preguntas que envíen se añaden a esta hoja.", // not read yet
+  "Both are ours, each with its own subject. The questions they send come onto this page.": "Las dos son nuestras, y cada una trata un tema. Las preguntas que envíen se añaden a esta hoja.", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind these questions been withdrawn?": "¿Se ha retirado el estudio en el que se basan estas preguntas?", // not read yet

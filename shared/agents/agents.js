@@ -41,6 +41,8 @@ const CAPTION = 2; // sentences
 const REPORT = 3; // sentences, when they are ours
 const TIME_LIMIT = 90_000;
 const TIME_LIMIT_ON_THIS_COMPUTER = 300_000;
+// So long an AI may give no sign of life at all. Then the page answers without it.
+const SILENCE = 20_000, SILENCE_ON_THIS_COMPUTER = 90_000;
 // How long somebody else's website may take before it counts as one that didn't answer, and one of ours before the
 // page asks it without an AI. The agent of a website thinks with the visitor's AI. When that runs on their own
 // computer, the time is not the website's fault.
@@ -287,6 +289,7 @@ export class Agents extends Emitter {
         const { theirs, ours } = setup?.local ? PATIENCE_ON_THIS_COMPUTER : PATIENCE, site = this.#siteAt(hostOf(url), url);
         return isSomebodyElses(site) ? theirs : this.#options.bridgeOf(site) ? ours : null;
       },
+      stopped: () => this.#turn?.byVisitor.signal ?? AbortSignal.abort(), // without a turn nobody waits
       call: (llm, call, place) => this.#call(llm, call, place),
       askPartner: (info) => (this.#turn?.isOver ? "decline" : this.#askPartner(info)),
       partnerReply: (reply) => this.#partnerReply(reply),
@@ -366,11 +369,16 @@ export class Agents extends Emitter {
   // One turn, from its start to its end. `work` does it. Without an AI, or when that fails, code has the last word.
   async #inTurn({ signal, ...given }, work) {
     const turn = {
-      answered: new Set(), ...given, abort: new AbortController(), agent: "", steps: 0, written: "", isWaiting: null, shown: "", told: [], links: new Map(), slot: null, again: null,
+      answered: new Set(), ...given, abort: new AbortController(), byVisitor: new AbortController(), agent: "", steps: 0, written: "", isWaiting: null, shown: "", told: [], links: new Map(), slot: null, again: null,
       besides: null, asked: false, declined: false, ours: new Set(), sent: [], spent: new Map(), tried: new Set(), settled: false, broken: null, failure: null, isDown: false, isOver: false,
     };
     this.#turn = turn;
-    const stop = () => turn.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
+    // Our free AI can give out, too, and end the turn. Then a desk that is just answering may still do so.
+    const stop = turn.stop = () => {
+      const why = new DOMException("Stopped by the visitor", "AbortError");
+      turn.byVisitor.abort(why);
+      turn.abort.abort(why);
+    };
     signal?.addEventListener("abort", stop, { once: true });
     if (signal?.aborted) stop();
     this.emit("change", { busy: true });
@@ -444,7 +452,7 @@ export class Agents extends Emitter {
 
   /** Ends the message that is under way. Nobody else is asked, and nothing more of it is said. */
   stop() {
-    this.#turn?.abort.abort(new DOMException("Stopped by the visitor", "AbortError"));
+    this.#turn?.stop();
   }
 
   /**
@@ -750,8 +758,9 @@ export class Agents extends Emitter {
     // A copy of the messages: the runtime adds what its tools bring to its own list, and that didn't go out.
     const entry = this.#write({ kind: "model", to: hostOf(llm.baseUrl), by: own && { name: own.name, local: own.local }, agent, network, site: origin, model: call.model, what: [...messages], tools: tools.map((tool) => tool.function.name), size });
     const started = performance.now();
-    const enough = new AbortController();
-    const stops = [call.signal, turn?.abort.signal, stopped, within].filter(Boolean);
+    const enough = new AbortController(), silence = new AbortController();
+    const silent = setTimeout(() => silence.abort(new DOMException("Nothing came from the AI", "TimeoutError")), own?.local ? SILENCE_ON_THIS_COMPUTER : SILENCE);
+    const stops = [call.signal, turn?.abort.signal, stopped, within, silence.signal].filter(Boolean);
     let written = "";
     const onContentDelta = (text) => {
       written += text;
@@ -761,10 +770,10 @@ export class Agents extends Emitter {
       if (spent && written.length > WORTH.reply) enough.abort(new DOMException("Nobody would read more of it", "AbortError"));
     };
     try {
-      const reply = await llm.chat({ ...call, messages, tools, onContentDelta, signal: anySignal([...stops, enough.signal]) }).catch((error) => {
+      const reply = await withSignOfLife(llm, () => clearTimeout(silent)).chat({ ...call, messages, tools, onContentDelta, signal: anySignal([...stops, enough.signal]) }).catch((error) => {
         if (!enough.signal.aborted || stops.some((signal) => signal.aborted)) throw error;
         return { content: written, toolCalls: [], finishReason: "length", usage: null, model: call.model };
-      });
+      }).finally(() => clearTimeout(silent));
       entry.ms = Math.round(performance.now() - started);
       this.#checkRoute(call.parentSpan, reply, turn);
       const repaired = repairReply(reply, tools);
@@ -1146,6 +1155,22 @@ export class Agents extends Emitter {
 }
 
 const TOO_MUCH = "The site wanted more of the AI than a question is worth.";
+
+// The runtime's client tells only of words. An AI that thinks aloud or begins to call a tool has begun, too. A line that
+// starts with a colon, as some routers send while they wait, is no word of an AI.
+function withSignOfLife(llm, hasBegun) {
+  const client = Object.create(llm), reads = new TextDecoder();
+  client._readSse = ({ body }, ...more) => {
+    const reader = body.getReader();
+    const read = async () => {
+      const part = await reader.read();
+      if (part.value && /^data:/m.test(reads.decode(part.value, { stream: true }))) hasBegun();
+      return part;
+    };
+    return llm._readSse.call(client, { body: { getReader: () => ({ read, cancel: (why) => reader.cancel(why) }) } }, ...more);
+  };
+  return client;
+}
 
 // Whether the visitor has stopped this turn. When our free AI gives out it ends in the same way, but then code goes on.
 const isStopped = (turn) => turn !== null && !turn.failure && turn.abort.signal.aborted;

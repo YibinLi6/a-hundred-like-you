@@ -18,12 +18,16 @@ function readableFailure(text, cause) {
   return error;
 }
 
-// What a promise comes to, or an error when that takes longer than so many milliseconds.
-function within(most, promise) {
-  if (!most) return promise;
-  let timer;
-  const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("The site took too long.")), most); });
-  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+// What a promise comes to, or an error when that takes longer than so many milliseconds, or when the visitor stops it all.
+function within(most, promise, stopped) {
+  let timer, stop;
+  const late = new Promise((_, reject) => {
+    if (most) timer = setTimeout(() => reject(new Error("The site took too long.")), most);
+    stop = () => reject(stopped.reason);
+    stopped.addEventListener("abort", stop, { once: true });
+    if (stopped.aborted) stop();
+  });
+  return Promise.race([promise, late]).finally(() => { clearTimeout(timer); stopped.removeEventListener("abort", stop); });
 }
 
 // The runtime takes a site's hidden page away only when its own time is over, and that can be three minutes. So
@@ -67,6 +71,7 @@ export class SiteEngine extends Engine {
    * page.timeLimit                             milliseconds for one message
    * page.patienceWith(url)                     { toLoad, toAnswer } in milliseconds, for a site that may not
    *                                            take all of that, or null
+   * page.stopped()                             a signal: the visitor wants no answer to this message any more
    */
   constructor(options, page) {
     super(options);
@@ -128,7 +133,7 @@ export class SiteEngine extends Engine {
   async resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase = this.top.base) {
     const { origin } = new URL(ref, `${sourceBase}/`);
     const answer = (details) => this.page.partnerReply({ url: ref, origin, ...details });
-    const patience = this.page.patienceWith(ref), wait = new AbortController();
+    const patience = this.page.patienceWith(ref), stopped = this.page.stopped(), wait = new AbortController();
     this.#waits.set(origin, wait);
     const giveUp = (error) => {
       wait.abort(error);
@@ -136,7 +141,7 @@ export class SiteEngine extends Engine {
     };
     let session;
     try {
-      session = await within(patience?.toLoad, super.resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase));
+      session = await within(patience?.toLoad, super.resolveRemote(ref, chain, parentSpan, sourceManifest, sourceBase), stopped);
     } catch (error) {
       if (error?.code?.startsWith?.("COMPOSITION_")) throw error;
       giveUp(error);
@@ -153,7 +158,7 @@ export class SiteEngine extends Engine {
         const reply = { base: session.base, network: session.network.name, request: request.user_message.text, text: "", error: null };
         session.llm.stopped = wait.signal;
         try {
-          reply.text = (await within(patience?.toAnswer, session.invoke(request, options))).result.text;
+          reply.text = (await within(patience?.toAnswer, session.invoke(request, options), stopped)).result.text;
         } catch (error) {
           giveUp(error); // it may still be thinking
           reply.error = error;
