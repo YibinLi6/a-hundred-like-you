@@ -89,7 +89,7 @@ test("a site's build is told what the contract promises", { skip }, async () => 
 
 test("a page names its picture for a chat by its whole address", { skip }, () => {
   const { main } = originsOf("prod");
-  assert.equal(read("main", "check", "index.html"), `<!doctype html><title>Check</title><meta property="og:url" content="${main}/check/"><meta property="og:image" content="${main}/check/card.png">`);
+  assert.equal(read("main", "check", "index.html"), `<!doctype html><title>Check</title><meta property="og:url" content="${main}/check/"><link rel="canonical" href="${main}/check/"><meta property="og:image" content="${main}/check/card.png">`);
 });
 
 test("epoch.json names the files of the other sites by their hashes", { skip }, () => {
