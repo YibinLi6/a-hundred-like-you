@@ -191,6 +191,12 @@ test("the first table has the results of live.mjs", async () => {
   assert.ok(page.includes(table), `The table should be:\n${table}`);
 });
 
+test("the second table has the results of at-once.mjs", async () => {
+  const results = (await recordOf(({ atOnce }) => atOnce)).map(([name, { atOnce }]) => [name, ...["forUs", "notForUs", "fourPlaces"].map((part) => `${atOnce[part].right} of ${atOnce[part].messages}`)]);
+  const table = tableOf(["", "For us: it asked us", "Not for us: it left us alone", "For one of four: it asked that one"], results);
+  assert.ok(page.includes(table), `The table should be:\n${table}`);
+});
+
 test("plain words: no long dashes and no exclamation marks", () => {
   assert.doesNotMatch(page, /[—–!]/);
 });
