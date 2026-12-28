@@ -5,7 +5,7 @@ import test from "node:test";
 import { hears, listen, tabTo } from "../helpers/ears.mjs";
 import { LIE, liar } from "../helpers/liar.mjs";
 import { askHere, letter } from "../helpers/offers.mjs";
-import { openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { openPage, scene, textOf, titleOf, waitForGood } from "../helpers/window.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -110,11 +110,10 @@ export function down(world) {
     const page = await opening(t, { before: (page) => page.context().route((url) => url.origin === hangs, () => {}) }); // it never answers
     await answered(page); // when its time is up
     assert.match(await textOf(page, "#answer .info"), /London/);
-    const began = Date.now();
+    await page.evaluate(waitForGood); // the time of a region
     await page.locator('#answer .whom [data-trait="sex"]').click();
     await page.locator("dialog.tries").getByRole("button", { name: "A man" }).click();
     await page.waitForFunction(() => document.querySelector("#answer .whom").innerText.includes(" men "));
-    assert.ok(Date.now() - began < 6000, `after ${Date.now() - began} ms`); // a region is given 8 seconds
     assert.match(await textOf(page, "#answer .info"), /London/, "and it still says who is not in it");
   });
 
@@ -140,10 +139,12 @@ export function down(world) {
   const kept = visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" }, cards: ["E01"], hospital: "RTG", figures: ["RTG:knee-kneel"] });
 
   test("silent desks hold up no reload", async (t) => {
-    const began = Date.now(), silent = ({ origin, pathname }) => origin === world.sites.origins.evidence || pathname === "/desks.json";
-    const page = await opening(t, { before: (page) => page.context().route(silent, () => {}) }, { kept, restored: false });
+    const silent = ({ origin, pathname }) => origin === world.sites.origins.evidence || pathname === "/desks.json";
+    const page = await opening(t, { before: async (page) => {
+      await page.addInitScript(waitForGood);
+      await page.context().route(silent, () => {});
+    } }, { kept, restored: false });
     await answered(page);
-    assert.ok(Date.now() - began < 8000, `after ${Date.now() - began} ms`); // so long the page waits for a desk
   });
 
   test("what a desk had sent comes back on stage as soon as the desk answers", async (t) => {

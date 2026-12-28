@@ -10,7 +10,7 @@ import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
 import { askHere, letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { cards as inEnglish } from "../helpers/spoken.mjs";
-import { answerWith, caption, openPage, ready, scene, textOf, titleOf, wayOn, write } from "../helpers/window.mjs";
+import { answerWith, caption, openPage, ready, scene, textOf, titleOf, waitForGood, wayOn, write } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { answered } from "./walk.mjs";
@@ -99,13 +99,6 @@ async function late(page, code) {
   });
   return { asked, come };
 }
-/** How long something takes, in milliseconds. */
-async function timeOf(work) {
-  const from = Date.now();
-  await work();
-  return Date.now() - from;
-}
-
 export function languages(world) {
   /** A visit that is on its way, in a tab that has turned into this language. */
   async function inside(t, { code }, options) {
@@ -458,15 +451,13 @@ export function languages(world) {
       });
       await turned(page, code);
       await openSlips(page);
-      const time = await timeOf(async () => {
-        await page.getByRole("button", { name: language.askBoth }).click();
-        await scene(page, "found");
-      });
+      await page.evaluate(waitForGood);
+      await page.getByRole("button", { name: language.askBoth }).click();
+      await scene(page, "found"); // without waiting for the translation
       const lines = page.locator("#found .leaf > .by-ai"), english = await lines.allInnerTexts();
       await page.locator("#found .leaf a, #found .leaf button").first().focus();
       desks.come();
       await page.waitForFunction((line) => [...document.querySelectorAll("#found .leaf > .by-ai")].every((one) => one.textContent.startsWith(line)), language.byAi[0]);
-      assert.ok(time < 7000, `the answer came after ${time} ms`); // without the translation at all it would be 8 seconds and more. A busy computer has needed 5.5
       assert.ok(english.length >= 2 && english.every((words) => words === language.inEnglish), english.join(" | "));
       assert.equal(desks.asked.length, 2, "each desk was asked for it once");
       assert.deepEqual(await strange(page), []);
@@ -527,14 +518,12 @@ export function languages(world) {
         before: async (page) => { desks = await late(page, code); },
       });
       await withCards(page);
-      const time = await timeOf(async () => {
-        await page.locator("#language").click();
-        await turned(page, code);
-      });
+      await page.evaluate(waitForGood);
+      await page.locator("#language").click();
+      await turned(page, code); // without waiting for that of the cards
       const cards = await page.locator(CARDS).allInnerTexts();
       desks.come();
       await page.waitForFunction(([cards, line]) => [...document.querySelectorAll(cards)].every((card) => card.textContent.includes(line)), [CARDS, language.byAi[0]]);
-      assert.ok(time < 4000, `it turned after ${time} ms`);
       assert.ok(cards.length >= 4 && cards.every((text) => text.startsWith(language.inEnglish)), cards.join("\n"));
       assert.deepEqual(await strange(page), []);
     });

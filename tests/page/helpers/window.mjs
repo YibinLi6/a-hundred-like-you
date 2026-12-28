@@ -80,6 +80,16 @@ export const withoutAi = (page) => page.route(/^http:\/\/localhost:\d+\/agent-ma
   await route.fulfill({ response, json });
 });
 
+/**
+ * For page.addInitScript() and page.evaluate(): from now on no wait of the page for somebody who doesn't answer comes to its end. Such
+ * a wait has five seconds or more. So a page that waits where it shouldn't never goes on, and no test has to measure that by the clock.
+ */
+export function waitForGood() {
+  const LONG = 5000, { setTimeout } = window, { timeout } = AbortSignal;
+  window.setTimeout = (work, time, ...more) => (time >= LONG ? 0 : setTimeout(work, time, ...more));
+  AbortSignal.timeout = (time) => (time >= LONG ? new AbortController().signal : timeout.call(AbortSignal, time));
+}
+
 /** The heading of the scene that is open. */
 export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:not(.sheet .trial h1)").first().innerText().then(words);
 

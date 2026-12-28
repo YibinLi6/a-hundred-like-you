@@ -44,8 +44,12 @@ const lightIn = (page) => page.evaluate(() => {
 /** Waits until nobody has moved for a second. */
 const untilStill = (page) => page.waitForFunction(() => window.paints.length > 0 && performance.now() - window.paints.at(-1) > 1000);
 
-/** Waits until the words of a scene have come. They take less than half a second. */
-const wordsAreThere = (page, scene) => page.waitForFunction((id) => document.getElementById(id).getAnimations({ subtree: true }).every(({ playState }) => playState !== "running"), scene, { timeout: 500 });
+/** Waits until the words of a scene have come. They take less than half a second, by the clock of their own movement: a slow computer may show that late. */
+async function wordsAreThere(page, scene) {
+  const left = await page.locator(`#${scene}`).evaluate((section) => section.getAnimations({ subtree: true }).filter(({ playState }) => playState === "running").map(({ effect, currentTime }) => effect.getComputedTiming().endTime - currentTime));
+  assert.ok(left.every((time) => time <= 500), `they still take ${left} ms`);
+  await page.waitForFunction((id) => document.getElementById(id).getAnimations({ subtree: true }).every(({ playState }) => playState !== "running"), scene);
+}
 
 /** How well a colour can be read on another one, both as the browser says them. */
 function contrast(...colours) {
