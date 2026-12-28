@@ -1,8 +1,7 @@
 /* The frame of the page, and the first scene. The crowd is one canvas behind everything. Each scene
    keeps a free place for it, marked data-stand, and the script tells the crowd where that is. */
 
-/* The ground changes together with the crowd's: the same time, the same curve. */
-body { position: relative; min-height: 100svh; display: flex; flex-direction: column; padding-bottom: var(--bar, 0px); transition: background-color .42s cubic-bezier(.3333, 0, .6667, 1); }
+body { position: relative; min-height: 100svh; display: flex; flex-direction: column; padding-bottom: var(--bar, 0px); }
 #stage { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; height: max(100svh, 24rem); overflow: hidden; pointer-events: none; }
 main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; outline: none; }
 .scene { flex: 1; display: flex; flex-direction: column; --ground-here: var(--ground); --ink-here: var(--ink); } /* for a part with the colours turned round */

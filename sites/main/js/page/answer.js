@@ -23,8 +23,8 @@ import { inShort, whom } from "./whom.js";
 import { forWhom, fromMe, lower, smooth } from "./wording.js";
 import { wrong } from "./wrong.js";
 
-/** No answer waits longer than this for the last people to come in, in milliseconds. */
-const PATIENCE = 2600;
+/** No answer waits longer than this for people to come in, in milliseconds. The first ones are there by then, and whoever is still on their way does what the number says when they arrive. */
+const PATIENCE = 1700;
 /** With less height than this it is hard to see what a hundred people do, in pixels. */
 const LOW = 180;
 /** Windows as wide as this have another layout for that (answer.css). */
@@ -153,7 +153,7 @@ export function answer(page) {
     const coming = stage.gather(question, { sex: question.traits.includes("sex") ? visit.tapped("sex") : null });
     const patience = pause(PATIENCE);
     others.prepare();
-    if (visit.shown(question.id) && !again) return draw();
+    if (visit.shown(question.id) && !again) return draw({ isBack: true });
     const desks = visit.count.regions.reduce((all, region) => all + region.desks, 0);
     section.classList.add("asking");
     words = null;
@@ -215,7 +215,9 @@ export function answer(page) {
     return { question, answer, chosen, counted: people(chosen), said: mine };
   }
 
-  function draw() {
+  /** `isBack` is for somebody who comes back to an answer: all of it comes with the scene. */
+  function draw({ isBack = false } = {}) {
+    const isNew = section.classList.contains("asking"), was = isNew || isBack ? null : result.old();
     section.classList.remove("asking");
     const question = visit.questions.get(page.places.now.question);
     const { answer, said } = onStage(question);
@@ -224,6 +226,8 @@ export function answer(page) {
     memory.shown = { question: question.id, about: answer.about, match, people, can, leftOut: answer.regions.leftOut.map(({ id }) => id) };
     below.hidden = false;
     for (const part of parts) part.draw(all);
+    if (isNew) result.come({ after: [beside, pain.element, next, info] });
+    else if (was && was.textContent !== result.number) result.come({ was });
     stage.show({ counted: ofHundred(all.counted.share), partly: all.said.partly, sex: all.counted.match?.sex });
     page.voice.stands();
   }

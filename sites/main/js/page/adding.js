@@ -8,7 +8,7 @@ import { since } from "../since.js";
 import { forWhom } from "./wording.js";
 
 /** Each region has its moment, in milliseconds. After the first answer everybody knows how it works. */
-const FIRST = 125, LATER = 55;
+const FIRST = 110, LATER = 50;
 /** How long the last sentence stands there before the answer comes. */
 const BREATH = 1100;
 /** With fewer people than this in a hospital, a share says next to nothing. The desks keep to it, too (kit/lib/answer.js). */

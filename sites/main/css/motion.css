@@ -1,0 +1,29 @@
+/* What moves on the page itself. The crowd moves on its canvas, and how one scene takes the place of another is in turning.js. */
+
+/* The ground changes together with the crowd's: the same time, the same curve. */
+body { transition: background-color .32s cubic-bezier(.3333, 0, .6667, 1); }
+
+/* While it does, the words that stay, such as the name of the page, get their new colour in one moment: where the ground is
+   half way between the two, they can be read before it and after it. */
+@property --ground { syntax: "<color>"; inherits: true; initial-value: #F9C22E; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #1D1B2E; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #D7301F; }
+@property --quiet { syntax: "<color>"; inherits: true; initial-value: #E3A81C; }
+@media screen {
+  .turning { transition: --ground 0s .17s, --ink 0s .17s, --accent 0s .17s, --quiet 0s .17s; }
+  .turning body { background-color: var(--coming); }
+  /* The old scene is hidden already, and one sees it go. */
+  .turning main { overflow: clip; }
+  .scene.went { display: flex !important; position: absolute; inset-inline: 0; pointer-events: none; }
+  .went form { visibility: hidden; } /* people close the gap at once, and no words may stand on them */
+}
+
+/* The number: it grows from where it stands, and the last one shrinks to there. */
+.result .figure { transform-origin: 0 100%; }
+.figure.was { position: absolute; margin: 0; pointer-events: none; transform-origin: 0 100%; }
+
+/* Answers and pictures give way like buttons (ui.css). The larger they are, the less. */
+:is(.ballot button, .tile) { transition: transform .2s cubic-bezier(.3, 1.5, .6, 1); }
+.ballot button:active { transform: scale(.975); transition: transform .07s ease-out; }
+.tile:active { transform: scale(.985); transition: transform .07s ease-out; }
+@media (hover: hover) { :is(.ballot button, .tile):not(:active) { transition: transform .2s cubic-bezier(.3, 1.5, .6, 1), box-shadow .14s ease-out; } }

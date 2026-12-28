@@ -305,6 +305,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
       keep();
     },
     opened: edge(document.getElementById("guide")),
+    isSlow: () => stage.crowd.slow,
     mark,
   });
   if (isUnread) arrive.write(visit.words.at(-1) ?? "");

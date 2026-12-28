@@ -1,6 +1,7 @@
 // The largest thing on the screen: a number out of a hundred, what it says, and what became of the others.
 
-import { el, fill } from "../../ui/dom.js";
+import { beats } from "../../crowd/crowd.js";
+import { calm, el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { Sentence, SPACE, t, together } from "../../ui/translate.js";
 import { widthOf } from "./widest.js";
@@ -33,6 +34,9 @@ function fitting(line) {
   const numbers = wide(line.querySelectorAll("b")), small = wide(line.querySelectorAll(".then, .aside"));
   return `(100cqi - ${numbers} * var(--large) - ${small} * var(--small)) / ${wide([line]) - numbers - small}`;
 }
+
+/** The number is there with a small jump, and what is said about it comes as words do. In milliseconds. */
+const JUMPS = 260, COMES = 140, GOES = 110;
 
 /** `id` is the id of the heading. */
 export function headline(id) {
@@ -93,6 +97,35 @@ export function headline(id) {
   return {
     element,
     write,
+    /**
+     * Shows what was written: the number at once, and what it says about the others each time the crowd shows them.
+     * With `was`, what `old` returned before, the last number goes first. `after` are the parts of the page that come at the end.
+     */
+    come({ was = null, after = [] } = {}) {
+      if (calm()) return;
+      const { partly, others: last } = beats({ again: was !== null }), from = was ? GOES / 2 : 0;
+      const show = (one, delay) => one.animate([{ opacity: 0, offset: 0 }], { duration: COMES, delay, easing: "ease-out", fill: "backwards" });
+      if (was) {
+        element.closest("section").append(was);
+        was.animate({ opacity: [1, 0], transform: ["none", "scale(.9)"] }, { duration: GOES, easing: "ease-in", fill: "forwards" }).finished.then(() => was.remove(), () => was.remove());
+        show(figure.parentElement, from);
+      }
+      figure.parentElement.animate({ transform: ["scale(.86)", "scale(1.035)", "none"] }, { duration: JUMPS, delay: from, easing: "ease-out", fill: "backwards" });
+      const lines = [...others.children, still].filter((one) => one.textContent);
+      lines.forEach((one, i) => show(one, lines.length > 1 && i === 0 ? partly : last));
+      for (const one of after) show(one, last);
+    },
+    get number() { return figure.parentElement.textContent; },
+    /** The number that stands there, as a picture of itself where it is, for `come`. */
+    old() {
+      if (calm() || !figure.textContent) return null;
+      const from = element.closest("section").offsetParent.getBoundingClientRect(), { left, top, width } = figure.parentElement.getBoundingClientRect(), copy = figure.parentElement.cloneNode(true);
+      copy.classList.add("was");
+      copy.setAttribute("aria-hidden", "true");
+      Object.assign(copy.style, { left: `${left - from.left}px`, top: `${top - from.top}px`, width: `${width}px` });
+      copy.lastElementChild.style.fontSize = getComputedStyle(figure).fontSize;
+      return copy;
+    },
     /** What stands there while so many desks are added up. The 0 is only for the eyes. */
     wait(desks) {
       write({ share: null, of: t`Adding up ${desks} hospitals` });

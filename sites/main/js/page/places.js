@@ -10,11 +10,14 @@
 
 import { calm } from "../../ui/dom.js";
 import { report } from "../early.js";
+import { come, leave, next } from "./turning.js";
 
 const sectionOf = ({ scene, view }) => view || scene;
 const same = (a, b) => sectionOf(a) === sectionOf(b) && a.part === b.part && a.question === b.question && a.round === b.round && a.ask === b.ask && String(a.refs) === String(b.refs);
 // With the slash it is no element's id. Otherwise the browser would scroll to that element on the way back.
 const addressOf = ({ scene, view, part }) => (part ? `#${part}` : scene === "arrive" && !view ? location.pathname + location.search : `#/${view || scene}`);
+
+const groundNow = () => document.documentElement.style.getPropertyValue("--coming");
 
 export class Places {
   #visit;
@@ -24,19 +27,22 @@ export class Places {
   #onGo;
   #opened;
   #mark;
+  #isSlow;
   #now = null;
   #going = false;
 
   /**
-   * scenes   { name: { section, title, show(place), leave?() } }
+   * scenes   { name: { section, title, show(place), leave?(), news?() } }, where news() are the parts that are new when one place
+   *          of a scene follows another one of it
    * fit      (place) => the place that can really be shown for it, such as the first open question
    * named    (name) => the place an address with "#name" leads to, or null
    * onGo     (place, before, byGuide) hears of every step before the scene is shown, because the guide's bar says
    *          where people can stand. byGuide is true when the guide took the visitor there, and not a tap
    * opened   (section) hears of every scene that has opened, once the window shows where it begins
+   * isSlow   () => whether this device has enough to do without words that go and come
    * mark     tells this visit from every other one in the same tab
    */
-  constructor({ visit, scenes, fit, named, onGo, opened, mark }) {
+  constructor({ visit, scenes, fit, named, onGo, opened, isSlow = () => false, mark }) {
     this.#visit = visit;
     this.#scenes = scenes;
     // A tab can remember a place from an earlier version of this page that is gone.
@@ -45,6 +51,7 @@ export class Places {
     this.#onGo = onGo;
     this.#opened = opened;
     this.#mark = mark;
+    this.#isSlow = isSlow;
     addEventListener("popstate", ({ state }) => {
       for (const over of document.querySelectorAll("dialog[open]")) over.close(); // or it would lie over another scene
       if (state?.place) this.#show(this.#fit(this.#placeOf(state)));
@@ -129,6 +136,8 @@ export class Places {
     const old = before && this.#scenes[sectionOf(before)];
     this.#now = place;
     if (old !== scene) old?.leave?.();
+    const ground = groundNow();
+    if (before) leave(old === scene ? null : old.section, { isSlow: this.#isSlow() });
     for (const { section } of Object.values(this.#scenes)) section.hidden = section !== scene.section;
     this.#going = true;
     this.#visit.go(place.scene, place.question ?? null);
@@ -139,6 +148,8 @@ export class Places {
     else if (before && !stays) {
       scrollTo({ top: 0, behavior: "instant" });
       this.#focus(scene.section.querySelector("h1"));
+      if (old === scene) next(scene.news?.() ?? []);
+      else come(scene.section, { changes: groundNow() !== ground });
     }
     this.#opened(place.part ? null : scene.section);
   }

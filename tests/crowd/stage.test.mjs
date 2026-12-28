@@ -210,3 +210,14 @@ test("whoever arrives already stands near their later place", () => {
     assert.ok(far < 0.35, `somebody crosses ${(far * 100).toFixed(0)} percent of ${w} by ${h}`);
   }
 });
+
+test("of twelve who kneel few do it alike, a third of them faces left, and of the thirty behind them few are alike, too", () => {
+  for (const box of [[390, 520], [1024, 420], [1440, 490]]) {
+    const goals = stand({ name: "kneel", front: 12, partly: 30 }, box), first = goals.slice(0, 12), some = goals.slice(12, 42), kinds = (list) => new Set(list.map(({ name }) => name.split(",")[0])).size;
+    const left = first.filter(({ name }) => name.endsWith(", left")).length;
+    assert.ok(kinds(first) >= 4 && kinds(some) >= 3, `${kinds(first)} and ${kinds(some)} ways in ${box.join(" by ")}`);
+    assert.ok(left >= 2 && left <= 5, `${left} of twelve face left in ${box.join(" by ")}`);
+    // Of those who do it in the same way no two hold their heads alike.
+    assert.equal(new Set(first.map(({ name, pose }) => `${name} ${pose.join()}`)).size, 12);
+  }
+});

@@ -5,14 +5,14 @@ import { fill, fitToText, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { nothingToSend } from "../early.js";
 
-const WITHOUT_AI = t`No AI: the page looks for words it knows. What you type stays here.`;
-
 /** Returns { section, stand, write(words), readBy(ai), open(page) }. */
 export function arrive() {
   const section = document.getElementById("arrive");
   const form = section.querySelector("form");
   const box = form.elements.say;
-  const help = document.getElementById("say-help"), withAi = t(help.textContent);
+  // Both lines are there from the beginning, and js/early.js knows which of them is true. So nothing moves later.
+  const help = document.getElementById("say-help");
+  for (const line of help.children) fill(line, t(line.textContent));
 
   // Each line of the title fits, once its letters are there. From then on it may break, for whoever needs more space between them.
   const title = section.querySelector("h1");
@@ -52,7 +52,7 @@ export function arrive() {
     write,
     /** Who reads what is typed: an AI, or only this page. */
     readBy(ai) {
-      fill(help, ai ? withAi : WITHOUT_AI);
+      document.documentElement.classList.toggle("no-ai", !ai);
     },
     /** The page is whole, so from now on the scene does what is tapped. */
     open(page) {

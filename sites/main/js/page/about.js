@@ -11,8 +11,8 @@ import { forWhom, inTwo, SAY, smooth } from "./wording.js";
 
 /** How close the letters of a question stand, in em. See .t-say in ui.css. */
 const CLOSE = .03;
-/** So long the next question waits for people to step forward, in milliseconds. */
-const STEP = 60;
+/** So long the tapped answer stands there chosen before the next question comes, in milliseconds. Those who said the same step forward meanwhile. */
+const STEP = 140;
 
 /** Why these questions and no others. How they were chosen, and what age would add, is in research/README.md. */
 const REASON = t`We ask only what changes the number most.`;
@@ -74,12 +74,15 @@ export function about(page) {
 
   let tapped = false; // whether this question has its answer
 
-  async function tap(name, answer) {
+  async function tap(name, answer, button) {
     if (tapped) return;
     tapped = true;
+    for (const one of ballot.children) one.setAttribute("aria-pressed", String(one === button)); // one sees what was chosen until the next question comes
     visit.tap(name, answer.value);
     const isStill = since(() => page.places.now), stepping = stepOut(name, answer);
-    echo = await Promise.race([stepping, new Promise((resolve) => setTimeout(resolve, STEP))]);
+    const seen = new Promise((resolve) => setTimeout(resolve, STEP));
+    echo = await Promise.race([stepping, seen]);
+    await seen;
     if (!echo) stepping.then((late) => { if (late) tell(late, () => !section.hidden); });
     if (isStill()) page.nextAsk(); // not for somebody who has just gone back
     echo = null;
@@ -121,7 +124,7 @@ export function about(page) {
       conditions && el("ul", { class: "conditions" }, conditions.map((item) => el("li", {}, t(item)))),
       [rest, note && t(note)].filter(Boolean).map((text) => el("p", {}, text)));
     ballot.classList.add("fresh");
-    fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: () => tap(name, answer) }, el("span", { class: "whole-words" }, t(answer.label)))));
+    fill(ballot, answers.map((answer) => el("button", { type: "button", "aria-pressed": String(before === answer.value), onClick: ({ currentTarget }) => tap(name, answer, currentTarget) }, el("span", { class: "whole-words" }, t(answer.label)))));
     // Each question has its own, so that a slow second tap on one of them doesn't leave out the next question, too (ui/once.js).
     fill(ways, way(t`Back`, () => history.back()), way(t`Skip this one`, () => { visit.skip(name); page.nextAsk(); }));
     // The tables are on their way while the visitor reads.
@@ -151,5 +154,6 @@ export function about(page) {
     leave() {
       inside = false;
     },
+    news: () => [title, more, ...ballot.querySelectorAll("button > span")],
   };
 }
