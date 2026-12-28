@@ -65,7 +65,7 @@ const words = {
   others: `
     how many/often/common/likely/realistic/probable/long/far/soon/good/high/well | how do/does/did/is/was/are/were people/others/patients/most/it/that/things/walking/life | how it/that/things/they/others goes/go/went/is/are/was/works | what/which … share/percentage/percent/proportion/part/fraction/number | chance/chances/odds/likelihood/probability/percentage/proportion/statistic*/data/results/outcomes/hope/prospects | likely/realistic/possible to/that
     what's/whats/what is/was it/that/life like | what happens/happened | what … expect | what do/did/have/can/will/would/could people/others/patients/other/most/they/it/i/he/she | will/would i/he/she/it/that/this/they/we/things/there/my/the | would/will @who | can/could/does/do/is/are/did … better/again/improve/easier/change/back/realistic/likely/possible | do/does/did/can/could/are/have/has/will/would/for people/others/patients/most/many/other/anyone/anybody/women/men | people/patients/women/men/others who/that can't/couldn't | people/women/men her/his/my/their age | rate/rates/fraction/experiences/stories/usually/typically | worth it/having | anybody/anyone my/her/his/their`,
-  things: "toenail*/nail*/hair/grass/lawn/hedge*/bread/roses/wood/logs/meat/vegetables/veg/flowers/cloth/fabric/paper",
+  things: "toenail*/nail*/hair/grass/lawn*/hedge*/bread/food/cake/roses/wood/logs/peat*/turf/timber/trees/meat/vegetables/veg/flowers/cloth/fabric/paper",
   own: "@so/own/toe/finger/long/tall/some/fresh",
   mine: "my/her/his/our/their/@who @op/hip/joint | my/her/his/our/their/@who new/second/first/left/right/total/own hip/@op | i/@who had/got | in the new hip/knee | since | ago/yesterday/last/hospital | on *day",
   dementia: "dementia/alzheimer's",

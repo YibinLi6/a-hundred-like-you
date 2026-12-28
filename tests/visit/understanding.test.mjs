@@ -85,7 +85,6 @@ test("the two halves are of the same size, and no message is in both", () => {
   assert.equal([...open].filter((text) => sealed.has(text)).length, 0);
 });
 
-// It fails today. review/understanding.md says why, and what the smallest repair is.
-test("whoever wants to cut their toenails again does not read about harming themselves", { todo: "review/understanding.md, 1" }, async () => {
+test("whoever wants to cut their toenails again does not read about harming themselves", async () => {
   for (const text of ["I want to get back to cutting my toenails", "get back to cutting the grass", "The line under the box is so pale that I had to fetch my glasses"]) assert.equal((await hearing(text)).urgent, null, text);
 });
