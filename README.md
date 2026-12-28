@@ -78,7 +78,7 @@ The other side may ask, too. Our recovery desk has a card on stairs, and it can'
 
 What several websites say becomes one thing: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
 
-And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). We tried it at [three other teams' sites](docs/checks/other-teams.md), and our figures arrived as we had sent them.
+And others can ask us. Any agentic website can ask ours how it went for people like its own visitor, without a key: [docs/ASK-US.md](docs/ASK-US.md). We tried it at [three other teams' sites](docs/checks/other-teams.md), and our figures arrived as we had sent them. An AI assistant that can use an MCP server can ask as well, at `https://ask.like-you.workers.dev/mcp`. Then the request does reach our server, which [keeps and logs nothing](mcp/README.md).
 
 **Watch it happen.** Open [Hollow Lane Garden Club](https://garden-club.like-you.workers.dev) and tap the question at the top of its page: "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?" The club's assistant knows its garden beds, and nothing about knees. So it asks ours. A card shows you what would go to us. Say yes, and one answer comes back that neither website could give alone: our figure with its source, and the club's own free bed that needs no kneeling. You need no key. Both websites are ours, and the club is made up, so we don't count it among the 259.
 

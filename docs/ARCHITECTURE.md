@@ -49,6 +49,7 @@ addresses."
 | `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
 | `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
 | `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
+| `mcp/` | the server that AI assistants ask over MCP (Cloudflare Worker), put together from the files of the main site's bridge and the two desks'. [Its README](../mcp/README.md) says what it sees | separate |
 | `examples/` | small websites that others can copy, all made up, and our guard for other websites | the garden club has an address of its own |
 | `research/` | Python: how the matching rule was chosen and tested | no |
 | `tools/` | get-data, build, serve, checks. [Its README](../tools/README.md) lists them all | no |

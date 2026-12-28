@@ -51,9 +51,7 @@ test("the server online is compared with the one that was built", async () => {
       response.writeHead(file.status, Object.fromEntries(file.headers));
       return response.end(Buffer.from(await file.arrayBuffer()));
     }
-    const { default: worker } = await import(
-      `file:///${path.join(out, "ask/code/src/index.js").replaceAll("\\", "/")}`
-    );
+    const { default: worker } = await import(pathToFileURL(path.join(out, "ask", "code", "src", "index.js")).href);
     const body = Buffer.concat(await request.toArray());
     const answer = await worker.fetch(
       new Request("http://x/mcp", { method: "POST", headers: request.headers, body }),

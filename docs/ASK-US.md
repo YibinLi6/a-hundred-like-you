@@ -185,6 +185,19 @@ short sentence." Then you get two sentences and the link, about 500 characters.
   belongs in one request.
 - Use `people_like`, not `hundred`. That one is the guide on our own page.
 
+## From an assistant such as Claude
+
+An AI assistant that can use an MCP server needs only an address, and no key:
+
+`https://ask.like-you.workers.dev/mcp`
+
+[The page there](https://ask.like-you.workers.dev) says how to add it to Claude. The assistant can then call
+`people_like`, and `find_evidence` and `first_weeks` of the two desks below. The replies are the same.
+
+**This way the request does reach our server.** There is no visitor's browser that could count. Our server keeps and
+logs nothing, and it asks the assistant to send only what the question needs. We have tried it with MCP's own inspector,
+with two of its official clients and with the one in this toolkit, and [not yet with Claude itself](checks/mcp.md).
+
 ## Our other desks
 
 These answer with research, with advice from the NHS and some of its hospitals, or with a link to one

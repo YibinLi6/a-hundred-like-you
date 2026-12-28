@@ -25,15 +25,18 @@ const MADE = {
   "/people_like": inMain("people_like.html"),
   "/sitemap.xml": inMain("sitemap.xml"),
 };
+/** The server for AI assistants: its page, and what answers them. */
+const ASK = { "/": inRoot("mcp", "page", "index.html"), "/mcp": inRoot("mcp", "src", "index.js") };
 
 test("every address in them is one of ours and leads somewhere", () => {
   for (const name of READ_FIRST) {
     assert.doesNotMatch(text[name], /[{}]/, `${name}: every address is filled in`);
     for (const address of addresses(name)) {
       const { origin, pathname } = new URL(address);
-      const site = ["main", "evidence", "recovery"].find((one) => ORIGINS[one] === origin);
+      const site = ["main", "evidence", "recovery", "ask"].find((one) => ORIGINS[one] === origin);
       assert.ok(site, `${name}: ${address}`);
-      const file = (site === "main" && MADE[pathname]) || inRoot("sites", site, pathname.slice(1), "index.html");
+      const made = { main: MADE, ask: ASK }[site]?.[pathname],
+        file = made ?? inRoot("sites", site, pathname.slice(1), "index.html");
       assert.ok(existsSync(file), `${name}: ${address}`);
     }
   }
