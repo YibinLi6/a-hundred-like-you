@@ -534,8 +534,8 @@ svg, canvas, img { display: block; }
   :root { --tall: var(--bar, 0px); --peek: min(3rem, var(--tall)); scroll-padding-bottom: calc(var(--peek) + 1rem); }
   body { --bar: var(--peek); }
   :root :is(body, main) { padding-bottom: 0; } /* at the end of the page the bar covers nothing */
-  .guide { --space: .5rem; position: sticky; bottom: calc(var(--peek) - var(--tall)); }
-  .guide:focus-within { bottom: 0; }
+  .guide { --space: .5rem; position: var(--first-line, sticky); bottom: calc(var(--peek) - var(--tall)); } /* a site with a strip of its own in sight can say "static" */
+  .guide:focus-within { position: sticky; bottom: 0; }
   :root:has(.guide:focus-within) { scroll-padding-bottom: 0; } /* otherwise the page scrolls on with every letter */
   .caption, .caption.in-full { max-height: calc(100svh - 6rem); }
 }

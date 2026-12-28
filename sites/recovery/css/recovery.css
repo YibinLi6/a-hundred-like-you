@@ -111,9 +111,8 @@ svg { overflow: visible; }
 }
 /* A small window at 400% is lower still. There the strip and the message box would leave less than half of it for the advice, so both scroll away, too. */
 @media (max-height: 20rem) {
-  html { scroll-padding-block: 1rem; }
+  html { --first-line: static; scroll-padding-block: 1rem; }
   .call .at-once { position: static; }
-  .guide:not(:focus-within) { position: static; }
 }
 @media (max-width: 62rem) {
   :root { --above: 4.5rem; }
