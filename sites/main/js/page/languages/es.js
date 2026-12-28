@@ -418,7 +418,7 @@ const sentences = {
   "70 to 79": "De 70 a 79", // not read yet
   "80 or over": "80 o más", // not read yet
   "Fewer than {1} people": "Menos de {1} personas", // not read yet
-  "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras las hemos contado en los archivos de NHS England, no en nuestras páginas sobre los hospitales.", // not read yet
+  "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras se cuentan con los archivos de NHS England, no las cuentan nuestras páginas de los hospitales.", // not read yet
   "For {1} of 100 people with {2}, the files don't tell the age.": "De {1} de cada 100 personas con {2}, los archivos no dicen la edad.", // not read yet
   "These figures can't be loaded right now. Check your connection.": "Ahora mismo no se pueden cargar estas cifras. Compruebe su conexión.", // not read yet
 
@@ -1043,7 +1043,7 @@ const sentences = {
   "This page kept it back: you had written “{1}”.": "Esta página no le pasó la pregunta: usted ya había escrito «{1}».", // not read yet
   "This page kept it back: one question is enough.": "Esta página no le pasó la pregunta: con una basta.", // not read yet
   "This page kept it back: there was no good place for it.": "Esta página no le pasó la pregunta: no había un buen sitio para ponerla.", // not read yet
-  "This page kept it back: you had stopped.": "Esta página no le pasó la pregunta: usted ya había parado la consulta.", // not read yet
+  "This page kept it back: you had stopped.": "Esta página no le pasó la pregunta: usted ya había pulsado parar.", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
   "The guide asked: {1}": "La guía preguntó: {1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1} es una página web que no es nuestra. No la gestionamos ni la hemos revisado.",
@@ -1307,8 +1307,8 @@ const sentences = {
   "Tapped {1}.": "Tocó {1}.", // not read yet
   "Answered 1 question with a tap.": "Respondió 1 pregunta con un toque.", // not read yet
   "Answered {1} questions with a tap.": "Respondió {1} preguntas con un toque.", // not read yet
-  "Skipped 1 question.": "Saltó 1 pregunta.", // not read yet
-  "Skipped {1} questions.": "Saltó {1} preguntas.", // not read yet
+  "Skipped 1 question.": "Se saltó 1 pregunta.", // not read yet
+  "Skipped {1} questions.": "Se saltó {1} preguntas.", // not read yet
   "Changed an answer.": "Cambió una respuesta.", // not read yet
   "No AI has read the answers. They stayed on this page.": "Ninguna IA ha leído las respuestas. Se quedaron en esta página.", // not read yet
   "Said yes to the letter.": "Dijo que sí a la carta.", // not read yet
@@ -1321,18 +1321,18 @@ const sentences = {
   "It sent cards.": "Envió tarjetas.", // not read yet
   "It asked back: “{1}”": "Preguntó a su vez: «{1}»", // not read yet
   "Heard {1}.": "Entendió {1}.", // not read yet
-  "Heard a sign that may need help now.": "Notó una señal que quizá necesite ayuda ahora.", // not read yet
+  "Heard a sign that may need help now.": "Notó una señal de que quizá necesite ayuda ahora.", // not read yet
   "Heard no wish in it.": "No encontró ningún deseo.", // not read yet
   "Listener": "Oyente", // not read yet
-  "Listened for a call for help, in any language.": "Estuvo atenta a si alguien pedía ayuda, en cualquier idioma.", // not read yet
+  "Listened for a call for help, in any language.": "Escuchó por si alguien pedía ayuda, en cualquier idioma.", // not read yet
   "It heard one.": "Oyó una petición de ayuda.", // not read yet
   "It heard none.": "No oyó ninguna petición de ayuda.", // not read yet
   "Was asked, and gave an answer.": "Se le preguntó y respondió.", // not read yet
   "Put that into your language.": "Lo puso en su idioma.", // not read yet
-  "Kept that question back, because you had written “{1}”.": "Se guardó esa pregunta, porque usted había escrito «{1}».", // not read yet
+  "Kept that question back, because you had written “{1}”.": "No le pasó esa pregunta, porque usted había escrito «{1}».", // not read yet
   "Wrote questions for your appointment.": "Escribió preguntas para su cita.", // not read yet
   "Chose to ask {1}.": "Decidió preguntar a {1}.", // not read yet
-  "Chose what this page does next.": "Eligió qué hace esta página después.", // not read yet
+  "Chose what this page does next.": "Decidió qué haría esta página después.", // not read yet
   "Brought {1} of its {2} cards.": "Trajo {1} de sus {2} tarjetas.", // not read yet
   "Found no card on this.": "No encontró ninguna tarjeta sobre esto.", // not read yet
   "Answered in its own words.": "Respondió con sus propias palabras.", // not read yet
@@ -1345,12 +1345,12 @@ const sentences = {
   "Nobody was asked about {1}.": "A nadie se le preguntó por {1}.", // not read yet
   "Added up {1} hospital desks and found {2} people like you.": "Sumó las páginas de {1} hospitales y encontró a {2} personas como usted.", // not read yet
   "Added up {1} hospital desks, with the answers of {2} people.": "Sumó las páginas de {1} hospitales, con las respuestas de {2} personas.", // not read yet
-  "Saw {1} and offered to ask {2}.": "Vio {1} y ofreció preguntar a {2}.", // not read yet
-  "Offered to ask {1}.": "Ofreció preguntar a {1}.", // not read yet
+  "Saw {1} and offered to ask {2}.": "Vio {1} y se ofreció a preguntar a {2}.", // not read yet
+  "Offered to ask {1}.": "Se ofreció a preguntar a {1}.", // not read yet
   "Asked {1}, without an AI.": "Preguntó a {1}, sin IA.", // not read yet
   "It sent {1} of its {2} cards.": "Envió {1} de sus {2} tarjetas.", // not read yet
   "It has no card on this.": "No tiene ninguna tarjeta sobre esto.", // not read yet
-  "Put in the figure itself. The AI only wrote its name.": "Puso ella misma la cifra. La IA solo escribió cómo se llama.", // not read yet
+  "Put in the figure itself. The AI only wrote its name.": "Puso ella misma la cifra. La IA solo escribió el nombre de la cifra.", // not read yet
   "Put in {1} figures itself. The AI only wrote their names.": "Puso ella misma {1} cifras. La IA solo escribió cómo se llaman.", // not read yet
   "Did not let that stand, and used words of its own.": "No lo dejó así y usó sus propias palabras.", // not read yet
   "Answered by itself, without an AI.": "Respondió por sí sola, sin IA.", // not read yet
@@ -1421,7 +1421,7 @@ const sentences = {
   "{1} of them got no answer.": "{1} de ellas no recibieron respuesta.",
   "Guide": "Guía",
   "Goal finder": "Buscador de objetivos",
-  "Listener": "Agente que escucha si alguien necesita ayuda", // not read yet
+  "Listener": "Oyente", // not read yet
   "Sheet writer": "Redactor de la hoja",
   "answered in {1} seconds": "respondió en {1} segundos", // not read yet
   "What went out": "Lo que se envió",
@@ -1524,7 +1524,7 @@ const sentences = {
   "The site did not answer.": "Esa página no respondió.",
   "The site wanted more of the AI than a question is worth.": "Esa página pedía demasiado a la IA para una sola pregunta.", // not read yet
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
-  "It was stopped before it had answered.": "Se detuvo antes de que respondiera.", // not read yet
+  "It was stopped before it had answered.": "Se interrumpió antes de que respondiera.", // not read yet
   "The page was loaded again before an answer came.": "La página se volvió a cargar antes de que llegara una respuesta.", // not read yet
 
   // --- The page for the fridge -------------------------------------------------------------------

@@ -64,8 +64,8 @@ export default {
   thanBefore: ["每100人中有{n}人比手术前好", "{n}人和手术前一样", "{n}人比手术前差", "每100人中有{n}人和手术前一样", "没有人比手术前差"],
   worseFirst: (joint) => [`说自己的${JOINT[joint]}问题和以前一样或更差`, "{n}人说好多了"],
 
-  within: (usual, low, high) => `单凭偶然就可能出现这样的数字：${usual}，有这么多人回答的大多数医院，数字单凭偶然就会在${low}到${high}之间。`, // not read yet
-  outside: (usual, low, high) => `单凭偶然很少会差这么多：${usual}，有这么多人回答的大多数医院，数字单凭偶然会在${low}到${high}之间，但不是全部。`, // not read yet
+  within: (usual, low, high) => `单凭偶然就可能出现这样的数字：${usual}。在有这么多人回答的医院里，单凭偶然，大多数的数字就会在${low}到${high}之间。`, // not read yet
+  outside: (usual, low, high) => `单凭偶然很少会差这么多：${usual}。在有这么多人回答的医院里，单凭偶然，大多数的数字会在${low}到${high}之间，但不是全部。`, // not read yet
   far: (usual, low, high) => `仅靠偶然很难解释这个差别：${usual}，而因为偶然，回答人数这么多的大多数医院，数字会在${low}到${high}之间。`,
   usual: (n, alike) => `${alike ? "手术前情况差不多的人中" : "在整个英格兰"}，通常每100人中有${n}人`,
   form: (usual) => `${usual}，但差别可能来自问卷：这家医院的许多问卷似乎是用另一种方式收集的。`,
@@ -90,7 +90,7 @@ export default {
   missing: (regions) => `这里没有算上${regions}：那里的数字现在不能用。`,
   notSent: (site) => `什么也没有发给${site}，所以我不知道那里会怎么说。您可以再问我一次，或自己打开那个网页。`,
   noAnswer: (site) => `${site}没有回答，所以我不知道那里会怎么说。请过一会儿再试，或自己打开那个网页。`,
-  tooMuch: (site) => `${site}想用的AI太多了，超过一个问题该用的量，所以我让它停下了。您可以自己打开那个网页。`, // not read yet
+  tooMuch: (site) => `${site}要求的AI用量太大，超过了一个问题该用的量，所以我让它停下了。您可以自己打开那个网页。`, // not read yet
   noHospital: "您没有选择医院，所以没有问任何人。想选择医院时，请再问我一次。",
   takeToo: "那请把这张卡片也带上。",
   notNeeded: "那您不需要那张卡片。",
@@ -157,7 +157,7 @@ export default {
   withdrawn: (name) => `这项研究已被撤回：${name}。请不要相信它。`, // not read yet
   lookedOn: (day) => `CiteGuard是另一个团队的网站，它在${day}查过。`, // not read yet
   citesWithdrawn: (name) => `${name}：这项研究引用了一篇已被撤回的论文，但仅凭这一点，不能说明一项研究是错的。`, // not read yet
-  halfLooked: "它要查两个研究数据库，有时只查成了一个。", // not read yet
+  halfLooked: "有两个研究数据库，它有时只能查其中一个。", // not read yet
   noWordOn: (n) => `另外${n}项它没有回答，这不说明${n === 1 ? "那项" : "那些"}研究有没有被撤回。`, // not read yet
   noCiteGuard: "现在连接不上CiteGuard，这不说明这些研究有没有被撤回。", // not read yet
 

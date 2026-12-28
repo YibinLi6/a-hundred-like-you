@@ -628,7 +628,8 @@ describe("a desk with bad files", { concurrency: 3, skip }, () => {
               const response = await route.fetch();
               await route.fulfill({ response, body: change(Buffer.from(await response.body())) });
             } catch (error) {
-              if (!page.isClosed()) throw error; // the test was over before this file had come
+              // The test was over before this file had come. The window is closing then, and lets go of its replies first.
+              if (!page.isClosed() && !/disposed/.test(error.message)) throw error;
             }
           });
         }

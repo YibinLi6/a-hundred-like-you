@@ -119,8 +119,9 @@ export function closest(world) {
     );
     await write(page, asked);
     await page.keyboard.press("Enter");
+    // The caption before it says that nobody was asked, too, but it has no figure.
     await page.waitForFunction(() =>
-      /Nobody was asked about .*hikes/.test(document.querySelector("#guide .caption").textContent),
+      /Nobody was asked about .*hikes.*\d+ of 100/.test(document.querySelector("#guide .caption").textContent),
     );
     assert.match(
       await caption(page),
