@@ -30,7 +30,7 @@ They share these:
 | `epoch.mjs` | writes `epoch.json`, which names the data files of this edition by their hashes |
 | `signs.mjs` | writes what the main site says from our desks' cards by itself: when to call 999 or 111, and the questions for the surgeon in other languages |
 | `headers.mjs` | the headers that our websites send |
-| `comments.mjs` | empties the lines of our scripts that only explain the others: a browser has no use for them |
+| `comments.mjs` | empties the lines of our scripts that only explain the others, and lets each line begin at the left edge: a browser has no use for either |
 | `preload.mjs` | names in every page the files its scripts import, so that a browser fetches them all at once |
 | `heads.mjs` | writes whole addresses into the heads of our pages, for the picture that a link to them shows |
 | `listed.mjs` | writes robots.txt and sitemap.xml for every website of ours that has none of its own |

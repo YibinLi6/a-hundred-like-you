@@ -1,6 +1,7 @@
 // Our scripts and styles are written to be read, and about every sixth line only explains the others. A browser has no
-// use for those lines, so the build empties them, and pages come sooner. No line moves: an error in line 40 of a page's
-// script is in line 40 of the repository, too. What a page offers for reading keeps its comments.
+// use for those lines, nor for the space that a script's lines begin with, so the build leaves both out, and pages come
+// sooner. No line moves: an error in line 40 of a page's script is in line 40 of the repository, too. What a page offers
+// for reading stays as we wrote it.
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -38,12 +39,14 @@ const BEFORE_A_PATTERN = new Set([
 ]);
 
 /**
- * Where the comments of a script are. Strings, templates and patterns are read as well, because "//" can stand in them.
+ * Where a script has comments, and where space. Strings, templates and patterns are read as well, because both can stand
+ * in them, too.
  *
- * :return: a list of [start, end]
+ * :return: { comments, spaces }, two lists of [start, end]
  */
-export function commentsIn(code) {
-  const found = [],
+export function readScript(code) {
+  const comments = [],
+    spaces = [],
     braces = []; // for each open brace, whether it is the one of a ${ in a template
   let at = 0,
     isValue = false; // whether the last thing was a value, so that a "/" after it divides
@@ -60,10 +63,10 @@ export function commentsIn(code) {
     isValue = hit[1] === "`";
   };
   while (at < code.length) {
-    if (take(SPACE)) continue;
     const start = at;
     let word;
-    if (take(COMMENT)) found.push([start, at]);
+    if (take(SPACE)) spaces.push([start, at]);
+    else if (take(COMMENT)) comments.push([start, at]);
     else if (take(STRING) || (!isValue && take(PATTERN))) isValue = true;
     else if ((word = take(WORD))) isValue = !BEFORE_A_PATTERN.has(word[0]);
     else {
@@ -76,7 +79,7 @@ export function commentsIn(code) {
       }
     }
   }
-  return found;
+  return { comments, spaces };
 }
 
 const commentsInStyle = (style) =>
@@ -86,7 +89,7 @@ const commentsInStyle = (style) =>
 export function withoutComments(text, { isStyle = false } = {}) {
   let left = "",
     from = 0;
-  for (const [start, end] of isStyle ? commentsInStyle(text) : commentsIn(text)) {
+  for (const [start, end] of isStyle ? commentsInStyle(text) : readScript(text).comments) {
     const line = text.lastIndexOf("\n", start - 1) + 1,
       next = text.indexOf("\n", end),
       lineEnd = next < 0 ? text.length : next;
@@ -98,7 +101,18 @@ export function withoutComments(text, { isStyle = false } = {}) {
   return left + text.slice(from);
 }
 
-/** Empties the comments in all scripts and styles of a website that has just been built into a folder. */
+/** The same script, with each line that begins outside a template at its left edge. */
+export function atTheEdge(code) {
+  let left = "",
+    from = 0;
+  for (const [start, end] of readScript(code).spaces) {
+    left += code.slice(from, start) + code.slice(start, end).replace(/(\n)[^\n]+/g, "$1");
+    from = end;
+  }
+  return left + code.slice(from);
+}
+
+/** Leaves both out of all scripts and styles of a website that has just been built into a folder. */
 export async function emptyComments(folder) {
   const files = (await readdir(folder, { recursive: true, withFileTypes: true })).filter(
     (entry) => entry.isFile() && /\.(js|css)$/.test(entry.name),
@@ -109,7 +123,9 @@ export async function emptyComments(folder) {
       if (staysAsItIs(path.relative(folder, file).replaceAll(path.sep, "/"))) return;
       const text = await readFile(file, "utf8");
       try {
-        const shorter = withoutComments(text, { isStyle: name.endsWith(".css") });
+        const shorter = name.endsWith(".css")
+          ? withoutComments(text, { isStyle: true })
+          : atTheEdge(withoutComments(text));
         if (shorter !== text) await writeFile(file, shorter);
       } catch (error) {
         throw new Error(`${path.relative(folder, file)}: ${error.message}`, { cause: error });

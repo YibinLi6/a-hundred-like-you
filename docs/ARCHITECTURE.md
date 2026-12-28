@@ -641,9 +641,9 @@ gets ours.
 on the main site belongs in the site map.
 
 Then it empties the lines of our scripts and styles that are nothing but a comment (`tools/comments.mjs`): about a
-sixth of their weight. No line moves, so an error on a page points to the right line here. The runtime stays as
-the organisers wrote it, and the kit, "Check our work" and `count/compare.js`, to which it links, keep their comments, because we
-ask visitors to read them.
+sixth of their weight. It also leaves out the space that a script's lines begin with. No line moves, so an error on a
+page points to the right line here. The runtime stays as the organisers wrote it, and the kit, "Check our work" and
+`count/compare.js`, to which it links, stay as we wrote them, because we ask visitors to read them.
 
 Then it names in every page the files that its scripts import (`tools/preload.mjs`), so that a browser
 fetches them all at once instead of learning of them one after the other. The main page keeps most of

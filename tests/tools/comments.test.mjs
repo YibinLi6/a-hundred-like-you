@@ -1,4 +1,4 @@
-// The build empties the lines that only explain our code. Nothing else may change, and no line may move.
+// The build empties the lines that only explain our code, and lets the others begin at the left edge. Nothing else may change, and no line may move.
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
@@ -8,10 +8,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { commentsIn, emptyComments, staysAsItIs, withoutComments } from "../../tools/comments.mjs";
+import { atTheEdge, emptyComments, readScript, staysAsItIs, withoutComments } from "../../tools/comments.mjs";
 import { inRoot } from "../../tools/files.mjs";
 
-const comments = (code) => commentsIn(code).map(([start, end]) => code.slice(start, end));
+const comments = (code) => readScript(code).comments.map(([start, end]) => code.slice(start, end));
 
 test("a comment that has its lines to itself becomes as many empty lines", () => {
   const code = "// What it does.\nconst a = 1; // one\n  /**\n   * More.\n   */\nconst b = 2;\n/* c */ const c = 3;\n";
@@ -34,6 +34,11 @@ test("what only looks like a comment stays: in strings, templates and patterns",
 test("the terms under which a file may be used stay", () => {
   const code = "// SPDX-License-Identifier: Apache-2.0\n// What it does.\nconst a = 1;\n";
   assert.equal(withoutComments(code), "// SPDX-License-Identifier: Apache-2.0\n\nconst a = 1;\n");
+});
+
+test("each line of a script begins at the left edge, but not those of a template", () => {
+  const code = 'if (a) {\n  b = `\n    ${\n      c\n    }\n    d`;\n\n  \n\te = "  f";\n}\n';
+  assert.equal(atTheEdge(code), 'if (a) {\nb = `\n    ${\nc\n}\n    d`;\n\n\ne = "  f";\n}\n');
 });
 
 test("in a style the same goes for /* */, and an address in it is no comment", () => {
