@@ -22,6 +22,7 @@ export function readConfig(env) {
     models: list(env.MODELS),
     marker: String(env.MARKER || "").trim(),
     modelMs: Number(env.MODEL_TIMEOUT_MS) || LIMITS.modelMs,
+    secondTryMs: amount(env.SECOND_TRY_MS),
     dailyNeurons: amount(env.DAILY_NEURONS),
   };
 }
