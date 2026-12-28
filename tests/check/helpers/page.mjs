@@ -68,6 +68,9 @@ export async function openPage(t, site, { hash = "", width = 1440, height = 900,
   return page;
 }
 
+/** Presses a button as often as a test likes. With a key: a second click in the same place counts as one of an unsure hand if it comes this soon (shared/ui/once.js). */
+export const press = (page, selector) => page.locator(selector).press("Enter");
+
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = async (page, selector) => (await page.locator(selector).first().innerText()).replace(/\s+/g, " ").trim();
 
@@ -101,6 +104,12 @@ async function evidenceDesk(page) {
 
 /** Waits until nothing moves. Even with less movement there are very short transitions, one after another down the tree. */
 export const settled = (page) => page.waitForFunction(() => document.getAnimations().every(({ playState }) => playState !== "running"), null, { polling: LOOK });
+
+/** Waits until the first table lies there and the buttons work. It comes by itself, so the page doesn't say it aloud. */
+export async function firstTable(page) {
+  await page.waitForFunction(() => document.querySelector("#together [data-status]").textContent.startsWith("1 of ") && !document.querySelector("#together .soon"), null, { polling: LOOK });
+  await settled(page);
+}
 
 /** Holds a file back, so that a test can do something before it is there. `before` is meant for openPage. */
 export function holdBack(file) {

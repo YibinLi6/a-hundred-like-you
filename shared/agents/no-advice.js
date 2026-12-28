@@ -23,7 +23,7 @@ const NOT_HARMLESS = {
   de: "Ob das harmlos ist, kann ich nicht beurteilen. Rufen Sie bitte 111 an, Tag und Nacht, oder im Notfall 999.",
   it: "Non posso sapere se è una cosa innocua. Chiami il 111, di giorno o di notte, o il 999 se è un'emergenza.",
   pt: "Não consigo saber se isso é inofensivo. Ligue para o 111, de dia ou de noite, ou para o 999 se for uma emergência.",
-  pl: "Nie mogę ocenić, czy to niegroźne. Proszę zadzwonić pod 111, w dzień lub w nocy, a w nagłym wypadku pod 999.",
+  pl: "Nie mogę ocenić, czy to niegroźne. Proszę zadzwonić pod numer 111, w dzień lub w nocy, a w nagłym wypadku pod numer 999.",
   ro: "Nu pot să știu dacă este ceva inofensiv. Sunați la 111, ziua sau noaptea, sau la 999 dacă este o urgență.",
   tr: "Bunun zararsız olup olmadığını bilemem. Lütfen gece gündüz 111'i, acil durumda 999'u arayın.",
   zh: "我无法判断这是否无害。请拨打 111（昼夜都可以），紧急情况请拨打 999。",

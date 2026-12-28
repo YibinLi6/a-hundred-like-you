@@ -2,9 +2,10 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { hears, listen, tabTo } from "../helpers/ears.mjs";
 import { LIE, liar } from "../helpers/liar.mjs";
 import { askHere, letter } from "../helpers/offers.mjs";
-import { openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { openPage, scene, textOf, titleOf, waitForGood } from "../helpers/window.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -81,6 +82,17 @@ export function down(world) {
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${facts["example-people"].text} women`));
   });
 
+  test("whoever listens hears behind the number which region is not in it, and once it is there the number again", async (t) => {
+    const line = cutOff([world.sites.origins.desks["north-east"]]);
+    const page = await opening(t, { before: async (page) => { await listen(page); await line.before(page); } });
+    const could = "says: About six months after a new knee, # of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.";
+    await hears(page, `${could} The North East is left out: it could not be reached. The other eight regions answered.`);
+    line.restore();
+    await tabTo(page, "Ask them again");
+    await page.keyboard.press("Enter");
+    await hears(page, `heading: Adding up ${facts.desks.text} hospitals`, could);
+  });
+
   test("when a desk lies, its region is not in the answer, and the page says what doesn't fit", async (t) => {
     const { question, group, its_lie: { with_the_rule: figure } } = LIE;
     const page = await opening(t, { before: await liar(world.sites) }, { kept: visitWith([question], { taps: group }), place: { scene: "answer", question } });
@@ -98,11 +110,10 @@ export function down(world) {
     const page = await opening(t, { before: (page) => page.context().route((url) => url.origin === hangs, () => {}) }); // it never answers
     await answered(page); // when its time is up
     assert.match(await textOf(page, "#answer .info"), /London/);
-    const began = Date.now();
+    await page.evaluate(waitForGood); // the time of a region
     await page.locator('#answer .whom [data-trait="sex"]').click();
     await page.locator("dialog.tries").getByRole("button", { name: "A man" }).click();
     await page.waitForFunction(() => document.querySelector("#answer .whom").innerText.includes(" men "));
-    assert.ok(Date.now() - began < 6000, `after ${Date.now() - began} ms`); // a region is given 8 seconds
     assert.match(await textOf(page, "#answer .info"), /London/, "and it still says who is not in it");
   });
 
@@ -128,10 +139,12 @@ export function down(world) {
   const kept = visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" }, cards: ["E01"], hospital: "RTG", figures: ["RTG:knee-kneel"] });
 
   test("silent desks hold up no reload", async (t) => {
-    const began = Date.now(), silent = ({ origin, pathname }) => origin === world.sites.origins.evidence || pathname === "/desks.json";
-    const page = await opening(t, { before: (page) => page.context().route(silent, () => {}) }, { kept, restored: false });
+    const silent = ({ origin, pathname }) => origin === world.sites.origins.evidence || pathname === "/desks.json";
+    const page = await opening(t, { before: async (page) => {
+      await page.addInitScript(waitForGood);
+      await page.context().route(silent, () => {});
+    } }, { kept, restored: false });
     await answered(page);
-    assert.ok(Date.now() - began < 8000, `after ${Date.now() - began} ms`); // so long the page waits for a desk
   });
 
   test("what a desk had sent comes back on stage as soon as the desk answers", async (t) => {

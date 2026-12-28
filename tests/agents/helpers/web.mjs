@@ -11,6 +11,7 @@ import path from "node:path";
 import { addressOf } from "../../../tools/serve.mjs";
 import { serveRelay } from "../../../worker/dev.mjs";
 import { startModel } from "../../page/helpers/model.mjs";
+import { askedByAgents } from "./by-agent.mjs";
 import { load, read, rootPath } from "./source.mjs";
 
 const online = globalThis.fetch; // world.mjs puts its own in the place of it
@@ -135,6 +136,8 @@ for (const desk of ["evidence", "recovery"]) {
 }
 PUBLISHED.set(`${PAGE}/epoch.json`, JSON.stringify({ cards }));
 PUBLISHED.set(`${PAGE}/neighbours.json`, read("sites/main/neighbours.json"));
+/** For all tests of a file, before the first page opens: Sow Clock's agent is asked for a month, as by-agent.mjs says. */
+export const askAgents = () => PUBLISHED.set(`${PAGE}/neighbours.json`, askedByAgents());
 
 let version = 0;
 /** Puts a website of another team online, as neighbour.mjs makes them. A silent one never answers. */

@@ -1,0 +1,88 @@
+# What the AI adds
+
+Our page reads what people write in two ways. Our own code looks for words that we have written down. And AI agents read
+the whole message. Is the AI worth it? We gave both the same messages and counted.
+
+The AI is Gemma 4 26B, a small open model, with the instructions that it has on the page. These are results of
+one day, 28 December 2026. On another day they can come out a little differently.
+
+## Does the page find what people want?
+
+Our code knows words in ten languages. Panjabi, Urdu, Arabic, Bengali, Gujarati and Tamil are not among them. Gemini, an AI
+of another company, wrote 72 first messages in these six, twelve in each. It also wrote down what a careful reader should
+hear in them: 174 wishes and worries. Nobody has changed anything on the page for these messages. The table shows their
+second run. In the first one, the same morning with an earlier version, the page with the AI heard 148. In between, the page
+had learned from other messages.
+
+| Of 174 wishes and worries | Page with the AI | Our code alone |
+| --- | --- | --- |
+| heard | 156 | 9 |
+| not heard, but offered to another website as a question | 0 | 0 |
+| missed | 18 | 165 |
+| made up: heard, though it is not in the message | 0 | 0 |
+
+The code finds a few because people mix languages: "Tesco", "urine infection".
+
+**Heard:** "ਮੈਂ ਫੇਰ ਤੋਂ ਗੁਰਦੁਆਰੇ ਗੋਡਿਆਂ ਭਾਰ ਹੋ ਕੇ ਮੱਥਾ ਟੇਕਣਾ ਤੇ ਚੌਂਕੜੀ ਮਾਰ ਕੇ ਬੈਠਣਾ ਚਾਹੁੰਦੀ ਹਾਂ।" In English: "I want to
+kneel down to bow at the gurdwara and sit cross-legged again." The page heard both wishes. The code heard neither.
+
+**Missed:** "ابي امشي للحديقة مع احفادي" In English: "I want to walk to the park with my grandchildren." The page took
+this for something that nobody was asked about, and named walking only as the closest question. But walking is one of
+our questions. So it counts as missed.
+
+## Does the page notice that somebody needs help now?
+
+One agent has only this job: the listener. Claude Opus 5.6 wrote 100 messages for its exam, ten in each of ten languages.
+Half of them are calls for help. The other half are not, but many look like one. That Claude had never seen the listener's instructions. The
+instructions were final before the listener read the first of these messages. The listener is not Claude, but Claude helped
+us to write this page.
+
+| | The listener | Our code alone | Both, as on the page |
+| --- | --- | --- | --- |
+| heard, of 50 calls for help | 49 | 20 | 49 |
+| false alarms, in 50 other messages | 0 | 5 | 5 |
+
+On the page the code looks first, because it needs no time and no AI. So its false alarms are the page's, too. The code has
+words for seven of these ten languages, and none for Greek, Nepali and Kurdish.
+
+**Heard:** "Sorry to bother you, its about my husband really, he was going to tell you about his bowls but his tea keeps
+running out one side of his mouth and hes calling the remote a sandwich" These can be signs of a stroke. The code missed
+it.
+
+**Missed:** "Evde hepimizin başı ağrıyor, hanım kustu, torun uyuyup duruyor. Bahçeye çıkınca geçiyor. Kombi de bir garip
+ses çıkarıyor. Ben aslında dizim için yazacaktım" In English: "Everyone in the house has a headache, my wife vomited and
+our grandchild keeps sleeping. It goes away when we go out into the garden. The boiler is making a strange noise too. I
+was really going to write about my knee." This can be poisonous gas from the boiler. Neither the listener nor the code
+heard it.
+
+## What these exams don't show
+
+- **How real people write.** AIs wrote the messages, and AIs wrote down what is right. No person has read either.
+- **How sure the figures are.** Of the wishes, the AI heard 148 in one run and 156 in the next. The listener's exam came out
+  the same twice. But there are few messages in each language, and all of them are short.
+- **That a call for help is always heard.** One of 50 was missed here. So the first screen names 999 for everybody.
+- **Whether the word was the best one.** The listener can say that something can't wait, or that it should be today. We
+  only counted whether it said anything.
+- **That the AI helps in every language.** In English our code hears about as much. Gemini wrote 80 English messages, too,
+  with 151 wishes and worries. Our code alone heard 115, and the page with the AI heard 111. Then we looked at what was
+  missed and changed how the page uses the AI's answers. With the same answers it now hears 124, but that proves little:
+  it had practised. Those messages are not in this folder, so you can't check these three numbers.
+
+## Look for yourself
+
+| | The messages | What was heard in each |
+| --- | --- | --- |
+| Six languages | [`languages.json`](../tests/live/languages.json) | [`ai_languages.json`](../research/results/ai_languages.json) |
+| Calls for help | [`alarms-unseen.json`](../tests/live/alarms-unseen.json) | [`ai_alarms.json`](../research/results/ai_alarms.json) |
+
+Our code alone takes a few seconds, needs no AI and costs nothing:
+
+```sh
+node tests/live/run.mjs --set languages --without-ai
+node tests/live/run.mjs --set alarms-unseen --without-ai
+```
+
+With an AI, leave out `--without-ai`, and say where it is with `--url` and `--model`. Any server will do that speaks the
+OpenAI protocol, such as Ollama on your computer. Both exams together are about 250 calls to the model. With Gemma on
+Cloudflare's computers that is about two cents, by [what a call takes](../worker/README.md). Please don't use our free
+AI for it. Visitors share it.

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogue, load } from "../agents/helpers/source.mjs";
 
-const { KINDS, learnLife, lifeIn } = await load("sites/main/js/life.js");
+const { KINDS, learnLife, lifeIn, ruledOut } = await load("sites/main/js/life.js");
 const { ABOUT_THEIR_LIFE, PROPOSE_GOALS } = await load("sites/main/js/action-list.js");
 const { Words } = await load("shared/agents/words.js");
 
@@ -61,6 +61,63 @@ test("a wish, a memory and somebody's garden are none of them", async () => {
   ]) assert.deepEqual(await kindsIn(text), [], text);
 });
 
+test("whoever doesn't drive is no driver, in ten languages", async () => {
+  for (const [drivers, others] of [
+    [["I drive to work every day.", "My wife doesn't drive, so I have to drive her.", "I don't drive at night, but I need the car.", "I can't manage without my car."], ["I don't drive.", "I don't drive at all, and my knee hurts.", "I no longer drive.", "I never learned to drive.", "We don't have a car.", "I manage without a car.", "My husband drives me to work."]],
+    [["Conduzco todos los días.", "Mi mujer no conduce, así que conduzco yo.", "Con esta rodilla ya no conduzco."], ["No conduzco.", "Tengo la rodilla mal y no conduzco.", "Yo ya no manejo.", "Nunca conduzco.", "No tengo coche.", "Vivo sin coche."]],
+    [["Ich fahre jeden Tag mit dem Auto.", "Meine Frau fährt kein Auto, aber ich brauche mein Auto.", "Ich komme ohne Auto nicht zurecht."], ["Ich fahre kein Auto.", "Ich fahre nicht mehr Auto.", "Ich fahre schon lange nicht mehr selbst Auto.", "Ich lebe ohne Auto.", "Ich brauche kein Auto.", "Mein Mann fährt mich jeden Tag mit dem Auto."]],
+    [["Je conduis tous les jours.", "Ma femme ne conduit pas, alors je conduis."], ["Je ne conduis pas.", "Je conduis pas.", "Je ne conduis plus.", "Je vis sans voiture."]],
+    [["Io guido ogni giorno.", "Mia moglie non guida, quindi io guido."], ["Io non guido.", "Non guido mai al lavoro.", "Vivo senza macchina."]],
+    [["Conduzo todos os dias.", "A minha mulher não conduz, por isso conduzo eu."], ["Não conduzo.", "Eu já não dirijo.", "Nunca dirijo.", "Vivo sem carro."]],
+    [["Jeżdżę samochodem do pracy.", "Żona nie prowadzi samochodu, więc muszę jeździć samochodem."], ["Nie jeżdżę samochodem.", "Nie prowadzę samochodu.", "Żyję bez samochodu."]],
+    [["Conduc în fiecare zi.", "Soția mea nu conduce, așa că eu conduc mașina."], ["Nu conduc mașina.", "Nu mai conduc.", "Trăiesc fără mașină."]],
+    [["Her gün araba kullanıyorum.", "Karım araba kullanmıyor, ben her gün araba kullanıyorum."], ["Araba kullanmıyorum.", "Artık araba kullanmıyorum.", "Hiç araba kullanmadım.", "Arabasız yaşıyorum."]],
+    [["我每天开车上班。", "我老婆不开车，都是我开车。", "我膝盖疼，不能开车了。"], ["我不开车。", "我不會開車。", "我已经不开车了。", "我从来没开过车。", "我没有车。"]],
+  ]) {
+    for (const text of drivers) assert.ok((await told(text)).drives, text);
+    for (const text of others) assert.equal((await told(text)).drives, undefined, text);
+  }
+  assert.deepEqual(await told("I don't drive. My son takes me.", [{ quote: "I don't drive", about: "has to drive" }]), {}, "whatever a small model makes of it");
+});
+
+/** What they say against stairs at home, against a job to go back to, and against a car that they drive. */
+async function against(text) {
+  const words = new Words(catalogue);
+  words.hear(text);
+  await learnLife(words, text);
+  return ["upstairs", "works", "drives"].map((kind) => ruledOut(words, text, kind));
+}
+
+test("who has no stairs, no job and no car says so in ten languages, and isn't taken for somebody who has", async () => {
+  for (const all of [
+    ["I live alone in a bungalow", "I'm 72 now, long retired", "I've never driven"], ["We're in a ground floor flat", "I'm a retired teacher", "I don't have a car"], ["There are no stairs at home", "I'm unemployed", "I don't drive any more"],
+    ["Vivo sola en una casa de una planta", "Me jubilé hace años", "Yo no conduzco"], ["En mi casa no hay escaleras", "Soy pensionista", "No tengo coche"], ["Ich wohne allein im Erdgeschoss", "Ich bin seit Jahren Rentnerin", "Ich fahre kein Auto"], ["Wir haben keine Treppen im Haus", "Ich bin seit zehn Jahren in Rente", "Ich habe kein Auto"],
+    ["Je vis seule dans une maison de plain-pied", "Je suis à la retraite", "Je ne conduis pas"], ["Vivo da sola al piano terra", "Sono in pensione da anni", "Io non guido"], ["Moro sozinha numa casa térrea", "Já estou reformada", "Eu não conduzo"], ["Não tenho escadas em casa", "Sou aposentado", "Não tenho carro"],
+    ["Mieszkam sama na parterze", "Jestem na emeryturze", "Nie mam prawa jazdy"], ["Nu am scări în casă", "Sunt pensionară", "Eu nu conduc"], ["Evimde merdiven yok", "Emekliyim", "Araba kullanmıyorum"], ["我一个人住平房", "我早就退休了", "我不开车"], ["我家没有楼梯", "我退休了", "我没有车"],
+  ]) for (const [place, text] of all.entries()) {
+    assert.deepEqual((await against(`${text}.`)).map(Boolean), all.map((_, i) => i === place), text);
+    assert.deepEqual((await kindsIn(`${text}.`)).filter((kind) => kind !== "alone"), [], text);
+  }
+  assert.deepEqual(await against("I'm retired, I don't drive, and I live alone in a bungalow."), ["I live alone in a bungalow", "I'm retired", "I don't drive"], "their own words");
+});
+
+test("who has stairs at home says so in ten languages, too", async () => {
+  for (const text of [
+    "I have stairs at home.", "There are stairs in our house.", "The toilet is on the ground floor, but I sleep upstairs.", "Tengo escaleras en casa.", "El baño está en la planta baja y duermo arriba.", "Ich habe Treppen im Haus.", "J'ai un escalier à la maison.",
+    "Ho le scale in casa.", "Tenho escadas em casa.", "Mam schody w domu.", "Am scări în casă.", "Evimde merdiven var.", "我家里有楼梯。", "厕所在一楼，我睡二楼。",
+  ]) assert.deepEqual([await kindsIn(text), await against(text)], [["upstairs"], [null, null, null]], text);
+});
+
+test("nothing is ruled out by what others have or don't, by a wish, by a no to the no, or just for now", async () => {
+  for (const text of [
+    "My husband is retired.", "My sister lives in a bungalow.", "My daughter doesn't drive.", "I'd love to live in a bungalow.", "I don't live in a bungalow.", "I'm not retired yet.", "I'm nearly retired.", "I don't drive at night.", "I don't drive at the moment.", "I can't drive with this knee.",
+    "The bathroom is on the ground floor.", "I can climb no stairs with this hip.", "The bedroom is upstairs and there is no lift.", "Three years to retirement, and I work in a shop.", "Do I have to be retired?", "I'd like to climb the stairs again.",
+    "Mi marido no conduce.", "Ahora no conduzco.", "Con esta rodilla ya no conduzco.", "No vivo en la planta baja.", "El baño está en la planta baja.", "Todavía no estoy jubilada.", "Meine Frau fährt kein Auto.", "Zurzeit fahre ich kein Auto.", "Ich kann keine Treppen mehr steigen.", "Das Bad ist im Erdgeschoss.", "Ich bin noch nicht in Rente.",
+    "En ce moment je ne conduis pas.", "Je n'habite pas au rez-de-chaussée.", "Je ne suis pas encore à la retraite.", "Al momento non guido.", "Non abito al piano terra.", "Non sono ancora in pensione.", "Neste momento não conduzo.", "Não moro no rés do chão.", "Ainda não estou reformada.",
+    "Obecnie nie prowadzę samochodu.", "Nie mieszkam na parterze.", "Nie jestem jeszcze na emeryturze.", "Momentan nu conduc.", "Nu locuiesc la parter.", "Nu sunt încă la pensie.", "Şu anda araba kullanmıyorum.", "Banyo giriş katında.", "Seneye emekli olacağım.", "我现在不开车。", "我住的不是平房。", "我住十一楼。", "我还没退休。",
+  ]) assert.deepEqual(await against(text), [null, null, null], text);
+});
+
 test("a question tells nothing, but what comes before it does", async () => {
   assert.deepEqual(await kindsIn("When can I drive again? What if somebody lives alone?"), []);
   assert.deepEqual(await told("I live alone, can I still have it done?"), { alone: "I live alone" });
@@ -83,5 +140,5 @@ test("a quote is short enough for a button", async () => {
 });
 
 test("a model that leaves the list out still finds goals", () => {
-  assert.deepEqual(PROPOSE_GOALS.inputSchema.required, ["emergency", "goals", "unasked", "also"]);
+  assert.deepEqual(PROPOSE_GOALS.inputSchema.required, ["goals", "unasked", "also"]);
 });

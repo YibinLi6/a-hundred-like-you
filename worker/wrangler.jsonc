@@ -27,8 +27,15 @@
 
   "vars": {
     // The most neurons that our free AI may use in a day, for all visitors together. 0 switches it off.
-    // On the free plan Cloudflare itself stops at 10,000. Make it 50000 once the plan is paid.
-    "DAILY_NEURONS": 10000,
+    // Used up, this costs $0.44 a day. On the free plan Cloudflare itself stops at 10,000.
+    "DAILY_NEURONS": 50000,
+    // Milliseconds without a word from the model until the relay asks it a second time. Half the calls have
+    // answered by 2.3 seconds. About one in twelve gets stuck for 14 to 25, while an equal call that begins
+    // meanwhile takes 2 or 3 (December 2026). Where our page knows a goal by its own words it waits for 5
+    // seconds, otherwise for 20. 0 switches it off.
+    "SECOND_TRY_MS": 2500,
+    // The same for a request that wants one word, at most 16 tokens: the agent that hears whether somebody needs help now.
+    "SECOND_TRY_FOR_ONE_WORD_MS": 1200,
     // Exact origins that may call the relay, separated by commas. No paths, no trailing slash.
     // tools/deploy.mjs puts in the addresses of the sites that have our free AI.
     "ALLOWED_ORIGINS": "https://REPLACE-WITH-THE-MAIN-SITE.example,https://REPLACE-WITH-THE-EVIDENCE-DESK.example,https://REPLACE-WITH-THE-RECOVERY-DESK.example",

@@ -3,12 +3,14 @@
 // visitor (shared/agents/steps.js), which the page says word for word. It never holds an
 // instruction, a count or a tap.
 
+import { joined } from "../agents/caption.js";
 import { findCards } from "../agents/cards.js";
+import { nameOf } from "../agents/studies.js";
 import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
-import { LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
+import { COMPARE, LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
 import { isOnlyLife } from "./life.js";
-import { findsGoals, latestWords, toolsWanted } from "./route.js";
+import { latestWords, questionIn, toolsWanted, wishIn } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 
@@ -19,11 +21,11 @@ function heard(goals, visit) {
   const isAsked = ({ quote, question }) => question || (!visit.joint && ["knee", "hip"].some((joint) => visit.finder.match(quote, joint).goals.some(({ strong }) => strong)));
   const asked = goals.filter(isAsked).map(({ quote, question }) => quote ?? visit.questions.get(question).name.toLowerCase());
   const never = goals.filter((goal) => !isAsked(goal));
-  const [closest] = never.flatMap((goal) => goal.closest);
+  const [closest] = never.flatMap((goal) => visit.closestFor(goal.id) ?? goal.closest);
   const next = !visit.joint ? say.whichJoint
     : visit.finder.isAboutTheChoice(latestWords(visit)) ? say.choice
       : closest ? say.closestTo(visit.questions.get(closest))
-        : asked.length ? say.keep(asked.length > 1) : "";
+        : asked.length ? say.ifRight : "";
   return `${say.whatWasHeard(asked, never.map(({ quote }) => quote))} ${next}`.trim();
 }
 
@@ -38,10 +40,10 @@ const ABOUT = [
 /**
  * The actions for the agents of the main page, bound to one visit.
  *
- * :param isCalm: tells whether the visitor has said that nothing urgent is happening
  * :param notice: gets what else the goal finder noticed, for what the guide offers to ask
+ * :param listener: tells what the listener has heard in the message, as Agents.heard does
  */
-export function visitActions(visit, { isCalm = () => false, notice = () => {} } = {}) {
+export function visitActions(visit, { notice = () => {}, listener = () => null } = {}) {
   let emptyTries = 0;
   const say = () => sentencesIn(visit.finder.language);
 
@@ -50,21 +52,19 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
     execute: ({ card = "" }) => {
       const wanted = cardMeant(visit, card);
       if (!wanted) return { about: ABOUT, on_the_page: visit.describe(), next: "Answer what they asked, in one or two short sentences. If this doesn't say, tell them you don't know." };
-      const { ref, title, says, appliesTo, limits } = wanted;
+      const { ref, title, says, appliesTo, limits } = wanted, gone = visit.withdrawnBehind([wanted]);
+      if (gone.length > 0) return { card: `[${ref}]`, title, report: gone.map((study) => say().withdrawn(nameOf(study))).join(" ") };
       return { card: `[${ref}]`, title, says, tried_on: appliesTo, keep_in_mind: limits, next: `Answer from this in one or two short sentences. Leave its numbers out, and end with [${ref}].` };
     },
   };
 
   const proposeGoals = {
     ...PROPOSE_GOALS,
-    execute: ({ emergency, also, ...proposal }) => {
-      // urgent.js knows many signs, and the goal finder reads every message anyway. If it sees one
-      // more, the page says whom to call. Small models see too many: a plain goal goes first.
-      if (emergency === "yes" && !isCalm() && !findsGoals(visit, { onlyStrong: true })) return { ok: true, report: say().helpNow };
+    execute: ({ also, ...proposal }) => {
       notice(also);
       const isTheirs = ({ quote }) => !isOnlyLife(visit.finder, String(quote ?? ""));
       const before = new Set(visit.goals.map((goal) => goal.id));
-      const { accepted, refused, fellBack } = visit.propose({ ...proposal, goals: proposal.goals?.filter(isTheirs), unasked: proposal.unasked?.filter(isTheirs) });
+      const { accepted, refused, fellBack } = visit.propose({ ...proposal, goals: proposal.goals?.filter(isTheirs), unasked: proposal.unasked?.filter(isTheirs), words: wishIn(visit) });
       const problems = refused.map(({ quote, why }) => ({ quote, why }));
       if (accepted.length) {
         emptyTries = 0;
@@ -76,7 +76,8 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
       emptyTries += 1;
       if (problems.length && emptyTries < 2) return { ok: false, refused: problems, next: "Call it once more with their exact words and ids from the list." };
       emptyTries = 0;
-      return { ok: false, refused: problems, more: true, report: say().nothingHeard };
+      // Nobody knows what such words are about. So the numbers to call come with it, unless the listener has read them. Then the page has said whom to call, if anybody has to.
+      return { ok: false, refused: problems, more: true, report: joined([say().nothingHeard, listener() ? "" : say().ifHelpIsNeeded]) };
     },
   };
 
@@ -101,6 +102,19 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
     },
   };
 
+  // What it does is in compare/, which the page loads when somebody wants it.
+  const compare = {
+    ...COMPARE,
+    execute: async ({ by, question = "" }) => {
+      const comparison = await visit.compared(), words = questionIn(visit), { asked } = visit.finder.readRequest(words, visit.joint ?? undefined);
+      // "Geht es Männern besser?" Somebody who compares doesn't ask who felt much better than before.
+      const isOnlyBetter = asked.length > 0 && asked.every((one) => one.endsWith("-better"));
+      const about = comparison.asked(words)?.about; // "" for "Does my job matter?": that means the figure on the page, whatever an AI takes it for
+      const { id } = questionMeant(visit, about === "" ? "" : question, about ?? (isOnlyBetter ? "" : words));
+      return comparison.answer({ by, words }, id, (one) => showAnswer.execute({ question: one }));
+    },
+  };
+
   const writeSheet = {
     ...WRITE_SHEET,
     execute: async (sheet) => {
@@ -111,22 +125,22 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
     },
   };
 
-  return [look, proposeGoals, showAnswer, writeSheet];
+  return [look, proposeGoals, showAnswer, compare, writeSheet];
 }
 
 /**
  * The question an agent means by an id, a goal or a few words: { id }. When nobody was asked
  * about it: { id: null, closest }. When it says nothing, the visitor's words or the question on
  * stage decide. Asked about socks, a small model showed the shopping: so when the visitor names
- * something else, their words count.
+ * something else, their words count. `latest` is what they wrote last.
  */
-export function questionMeant(visit, raw) {
+export function questionMeant(visit, raw, latest = latestWords(visit)) {
   const words = String(raw ?? "").trim().replace(/^\[|\]$/g, "");
   const goal = visit.goals.find((one) => one.id === words.toLowerCase());
   const named = goal?.question ?? readReference(words)?.question;
   // It may name the question for the other joint, and that one was not asked about every question.
   const id = visit.questions.has(named) ? visit.finder.forJoint(named, visit.joint ?? visit.questions.get(named).joint) : null;
-  const theirs = visit.finder.readRequest(latestWords(visit), visit.joint ?? undefined);
+  const theirs = visit.finder.readRequest(latest, visit.joint ?? undefined);
   if (id) {
     const { asked } = theirs, isWanted = (one) => visit.goals.some(({ question, state }) => question === one && state !== "dropped");
     return { id: !asked.length || asked.includes(id) ? id : asked.find(isWanted) ?? asked[0] };

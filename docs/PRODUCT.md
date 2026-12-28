@@ -67,12 +67,15 @@ One page, and the same hundred people on it all the time.
 *My knee* or *My hip* and then pictures. Below, the page says where the numbers come from, why it takes
 256 desks, and that it isn't the NHS.
 
+While somebody writes, a few people near the box act out what they read there: they kneel and plant tulips, or
+lift a foot for the stairs. The page finds these wishes itself, as it does without an AI, and nothing is sent for it.
+
 While the AI reads, the two halves of the crowd walk towards each other and meet.
 
 ### "I heard two things"
 
 Each thing stands there in the visitor's own words, with the question the NHS asked under it. Code checks
-that the words are really theirs. *Keep* or *Not this*.
+that the words are really theirs. Everything is in already: one tap leads on, and *Not this* takes a thing out.
 
 If nobody was ever asked about something, such as dancing at a wedding, the page says so and offers the
 closest question. The wish itself goes on the page for the appointment.
@@ -89,17 +92,25 @@ answer stays on this page."
 ### The answer
 
 > **12 of 100 people like you** could kneel down and get up again with little or no difficulty, about six
-> months after a new knee. 30 more could, but with more difficulty. 58 could not. Some people never try.
+> months after a new knee. 30 more could, but with more difficulty. 58 could not. Some never try it.
 
 Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the others stand.
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
-  before the operation." Every underlined word can be tapped and changed.
-- **How sure.** "Give or take: 10 to 15. One in four who had the operation is counted."
+  before the operation." Every word on a slip can be tapped and changed.
+- **How sure.** "Give or take a few: 10 to 15. We know the result of one operation in four."
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** Nearly everybody had it before the operation, so it stands under every answer: 88 of 100
   had less than before.
-- **Your age.** We don't ask about it. Below, the same people stand once more at each of four ages, and
+- **Why 12 and not 30?** Below the hundred, the figure is counted again: for everyone, for people who
+  could not kneel before either, for people with a disability, for women, and last for people like the
+  visitor. A tap puts one of these groups on the stage. The page calls nothing a cause. It says: "Nobody
+  can say what caused it. Compare each row with the first one." Sorted by size, the rows would look like
+  steps that add up, so they stand in the order in which the visitor was asked. On a phone they wait
+  behind one line.
+- **And for men? Over 80?** The guide counts again for whomever somebody asks about, with an AI or without,
+  and goes there with them.
+- **Your age.** We don't ask about it. The same part shows the same people at each of four ages, and
   everybody finds themselves there.
 - **If you can do it now,** the page says that first, and then how many could not afterwards, or not as
   well.
@@ -118,6 +129,10 @@ One sheet of paper for the visitor and the surgeon: the goals in the visitor's w
 questions with room to write down the answers, and where each figure comes from. Visitors who write in
 another language get each question in that language and in English. If our two desks haven't been asked about
 these goals, one part of the page offers it, and their questions come onto the sheet. That part isn't printed.
+
+Behind those questions stand studies. *Ask CiteGuard* has another team's website look up whether one of them has
+been withdrawn. Only the numbers of the studies go there. The page says what came back, and the question of a
+withdrawn study leaves the sheet.
 
 ### A page for the fridge
 
@@ -145,8 +160,21 @@ ten languages. An AI translated the page, and no person has read it yet. The pag
 ### When it can't wait
 
 If somebody writes of chest pain, a leaking wound or not wanting to live, no AI is asked first. The number
-to call fills the window, and a tap dials it. No list of words knows every way to say it, so the first screen
-names 999 for everybody.
+to call fills the window, and a tap dials it.
+
+No list of words knows every way to say it, and ours are in ten languages. So every other message that somebody
+types goes to an agent with this one job, the listener, while the guide reads it. It reads whatever language they
+write in, and answers with one word. What the visitor sees then are sentences of ours, in twenty languages and always
+in English, too:
+
+- *Does somebody need help now?* A notice with 999 and 111 comes in front of the page, while the guide goes on
+  behind it. "It is not happening now. Go on" leads to the guide's answer.
+- Whoever writes of wanting to die sees who is there to talk to. "Go on with this page" only closes that notice: the guide
+  doesn't answer, and what they wrote stands in the box again. If they meant something else, they can send it once more.
+- When a nurse or a doctor should hear of it today, one calm line above the guide's answer says whom to call.
+
+The listener can be wrong in both directions: it can miss a call for help, and it can hear one where there is
+none. So the first screen names 999 for everybody.
 
 ## The agents
 
@@ -155,23 +183,36 @@ names 999 for everybody.
 | Guide | our page | talks with the visitor, moves the page, asks the other websites |
 | Goal finder | our page | finds the questions that people were asked in what somebody wrote |
 | Sheet writer | our page | writes the questions for the appointment |
+| Listener | our page, the evidence desk and the recovery desk | hears whether somebody needs help now, in whatever language they write |
 | Evidence desk | its own website | picks research cards, and says whom each was tried on |
 | Recovery desk | its own website | picks advice from the NHS and some of its hospitals for the first weeks at home |
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
 **The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to
-the answer the guide says: *You wrote "I live alone". Shall I ask two other websites? They are ours too.* Two
+the answer the guide says: *You wrote "I live alone". Shall I ask two other websites? Both are ours.* Two
 letters show the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes
 without a yes. When both have answered, the visitor sees them hand over their cards. Whoever has read on
 meanwhile isn't taken there, and finds a button.
+
+**And one of them asks something back.** The recovery desk has a card on stairs, but it can't know whether somebody
+has any: *Do you have stairs at home?* Our guide has read the visitor's words, so it passes the question on only
+when the answer isn't there already. *Yes* sends "There are stairs at home." and brings the card. *No* sends nothing.
+
 *Who was asked* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
 and wrote.
 
 **It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in March. What
-could I sow once I may kneel again?* The page works out the months, and Sow Clock, a website of another team,
-says what can still be sown then. Nothing goes there without a yes. The answer stands under that
-website's name, and code takes out what it recognises as talk about health, as figures about people or as
-orders. In unusual words some of it can still get through.
+could I sow once I may kneel again?* One tap asks Sow Clock, a website of another team, for its list of what
+can be sown when. Then the plants for that month stand there, drawn, with the days until the first harvest and
+the months in which they would be ready. Those months are our own sum, and the page says so. Nothing about the
+visitor goes there, and nothing of that website is loaded before the tap. It needs no AI, and the guide answers
+the same question when it is typed. The list is about spring, so for an operation from April to December the page
+says that there is nothing on it for the month in question.
+
+The guide can also ask the agents of other teams' websites: Sow Clock's when a single plant can be sown, and
+Endpoint Primer's what a term from research means. Such an answer stands under that website's name, and code
+takes out what it recognises as talk about health, as figures about people or as orders. In unusual words some
+of it can still get through.
 
 **Other websites can ask ours.** Any agent can put the same question to `people_like` for its own visitor,
 without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how. We tried it
@@ -187,8 +228,9 @@ The guide still offers to ask our evidence desk and our recovery desk, in the sa
 yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page
 sends the words, and code on the desk's side finds the cards. *Who was asked* says so. The same way is
 taken when an AI fails after the yes, so the visitor gets an answer and not an error. The agents of other
-teams' websites need an AI, so the guide doesn't offer them then. The page for the fridge works in full:
-it asks Sow Clock for nothing but its list of plants, and code can do that.
+teams' websites need an AI, so the guide doesn't offer them then. But what can be sown once the visitor may
+kneel again needs none, and the page for the fridge works in full: for both the page asks Sow Clock for nothing but
+its list of plants, and code can do that.
 
 The desks still answer on their own pages, and a hospital's desk still asks the others. Visitors can also use
 a key of their own, which goes straight to the company it belongs to, or a model on their own computer.
@@ -216,13 +258,14 @@ don't know something, we say so.
 
 - These people answered both times and could be matched to their hospital record: about one in four of
   those operated on. Nobody knows how the others did. People who needed help with the form did worse than
-  others who started out alike. If the missing people had done that much worse, it would be 25 of 100 for
-  everyone who was asked about kneeling, and not 30. The page says this number for each goal
+  others who started out alike. If the missing people did worse by as much, the number for everyone who was
+  asked about kneeling would be 25 of 100, not 30. The page says this number for each goal
   ([`who_answers.json`](../research/results/who_answers.json)). In a study of 2009/10, younger people, people
   from poorer areas and people who are not white answered less often.
 - The answers are from about six months after surgery. The records say nothing about later.
-- Nobody here was left without surgery, so this can't say what waiting would do.
-- We don't ask about age. The page shows what the figure was at four ages. Where the files don't tell
+- Everybody here had the operation. So this can't say what happens if you wait.
+- We don't ask about age. The page shows what the figure was at four ages, as long as all regions are
+  counted. Where the files don't tell
   the age, it says of how many people that is so.
 - It was the first time that this joint was replaced. The records don't say whether a knee was full or
   partial.

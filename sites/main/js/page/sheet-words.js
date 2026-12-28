@@ -5,7 +5,8 @@ import { cardFor } from "../../agents/cards.js";
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
 import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
-import { asMe, fromMe, lower, SAY, short, wentWrong } from "./wording.js";
+import { onPaper, sayGone } from "./studies-words.js";
+import { asMe, fromMe, lower, onlyClosest, SAY, short, wentWrong } from "./wording.js";
 
 /** The id of the one question that is the page's own: it is about what went wrong for some. */
 export const RISKS = "risks";
@@ -35,7 +36,7 @@ export function figure(visit, question, whose) {
     did: together(t`${mine.did}.`, ...mine.others.map(({ text }) => text)),
     some: together(t`${mine.did}.`, ...mine.others.slice(0, -1).map(({ text }) => text)), // without those who could not
     change: hadPain && changeOf(question, visit.count.change(question.id, answer.about)),
-    range: together(t`Give or take: ${Math.floor(group.low * 100)} to ${Math.ceil(group.high * 100)}.`, all),
+    range: together(t`Give or take a few: ${Math.floor(group.low * 100)} to ${Math.ceil(group.high * 100)}.`, all),
     // What became of those who could do it already is said above. Here it is enough that the visitor can.
     from: asMe(together(mine.from, mine.already), whose),
     note: mine.note,
@@ -97,10 +98,15 @@ function advice({ card }) {
 }
 
 /** Where questions and advice come from, as one line, or "". */
-export function sources(lines) {
+function sources(lines) {
   const names = lines.filter(({ card }) => card).map(({ card }) => [card.source, card.year].filter(Boolean).join(", "));
   return names.length > 0 ? t`Questions and advice from: ${[...new Set(names)].join("; ")}.` : "";
 }
+
+/** The cards behind some questions. */
+export const cardsOf = (lines) => lines.map(({ card }) => card).filter(Boolean);
+/** What the paper says of where these questions come from: { sources, looked }. When one of them goes, it is something else. */
+export const fromWhere = (visit, lines) => ({ sources: sources(lines), looked: onPaper(visit, cardsOf(lines)) });
 
 /**
  * :param lines: the questions on the sheet, from linesOf()
@@ -122,7 +128,7 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     gist: fromMe(counted.length > 0 ? t`What matters to me, and how it went for others after about six months` : t`What matters to me`, whose),
     goals: goals.map(({ quote, question }) => {
       const name = question && t(visit.questions.get(question).name);
-      return { quote: quote && t`“${quote}”`, name, title: quote ? "" : name, figure: figures.get(question) ?? null, uncounted: question ? "" : t`Nobody has counted this, so I am asking you.` };
+      return { quote: quote && t`“${quote}”`, name, title: quote ? "" : name, figure: figures.get(question) ?? null, closest: (question && onlyClosest(visit.standsFor(question))?.paper) ?? "", uncounted: question ? "" : t`Nobody has counted this, so I am asking you.` };
     }),
     everyone: all && {
       title: EVERYONE[joint],
@@ -133,9 +139,11 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     toAsk: t`What I want to ask`,
     asks: lines.map((line) => ({ ...line, advice: line === advised ? advice(line) : "" })),
     forecast: fromMe(SAY.forecast, whose),
-    key: counted.length > 0 ? t`Black figures are the first number, striped ones the next, empty ones the others.` : "",
+    key: counted.length === 0 ? "" : counted.some(({ partly }) => partly > 0) ? t`In the drawings, black is the first number, striped the next, and empty the rest.`
+      : t`In the drawings, black is the first number, and empty the rest.`,
     source: counted.length > 0 ? t`Counted from answers NHS England publishes about first operations ${PERIOD}. Only people who answered both times are in it.` : "",
-    sources: sources(lines),
+    gone: visit.withdrawnBehind(visit.takenOff).map(sayGone),
+    ...fromWhere(visit, lines),
     made: t`Made with A Hundred Like You, ${location.host}.`,
   };
 }

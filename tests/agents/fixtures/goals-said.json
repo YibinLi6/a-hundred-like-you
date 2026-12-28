@@ -1,0 +1,456 @@
+{
+  "en": {
+    "stairs": [
+      "I can't get upstairs",
+      "I can't manage the stairs any more",
+      "We live on the third floor and there is no lift",
+      "I can't climb a flight of stairs",
+      "I can't get up the steps to my house",
+      "My knee hurts on the stairs"
+    ],
+    "walk": [
+      "I can't walk more than a few steps",
+      "My knee hurts after a few steps",
+      "I can't get out of the house any more",
+      "I'm housebound",
+      "I can't walk the dog",
+      "I can only walk five minutes",
+      "I want to go dancing and walking",
+      "I'd like to walk and swim"
+    ],
+    "walk, limp": [
+      "I walk with a limp"
+    ],
+    "kneel": [
+      "I can't get down on my knees",
+      "I can't garden any more",
+      "I can't squat or kneel down",
+      "I can't squat and I can't kneel"
+    ],
+    "(squat)": [
+      "I can't squat down"
+    ],
+    "night": [
+      "I can't sleep",
+      "My knee wakes me at night"
+    ],
+    "wash": [
+      "I can't get in the bath"
+    ],
+    "transport": [
+      "I can't get in the car"
+    ],
+    "stand": [
+      "I can't get up from a chair",
+      "I can't get off the toilet",
+      "I can't cook standing up"
+    ],
+    "none": [
+      "I can't get out of bed"
+    ],
+    "work": [
+      "I can't do the housework",
+      "My knee hurts when I work"
+    ],
+    "shop": [
+      "I can't do my shopping"
+    ],
+    "(carry)": [
+      "I can't carry my shopping home"
+    ],
+    "socks": [
+      "I can't put on my shoes",
+      "I can't reach my feet",
+      "I can't bend down",
+      "I can't cut my toenails",
+      "I can't tie my laces"
+    ],
+    "giveway": [
+      "My knee gives way",
+      "I'm afraid of falling"
+    ],
+    "stairs, kneel": [
+      "I can't climb stairs, squat or kneel"
+    ]
+  },
+  "es": {
+    "stairs": [
+      "no puedo subir las escaleras",
+      "ya no puedo subir escaleras",
+      "no logro subir los escalones",
+      "no consigo bajar las escaleras",
+      "me cuesta subir a casa, vivo en un tercero sin ascensor",
+      "vivo en un tercero sin ascensor",
+      "no puedo subir al piso",
+      "no puedo subir a mi piso",
+      "no puedo subir al segundo piso",
+      "subir y bajar me cuesta mucho",
+      "no subo ni un escalón",
+      "no puedo subir el bordillo",
+      "las escaleras no las puedo subir",
+      "subir y bajar escaleras es un suplicio"
+    ],
+    "walk": [
+      "no puedo andar",
+      "no puedo caminar",
+      "casi no camino",
+      "ya no ando ni cien metros",
+      "no puedo dar un paseo",
+      "no puedo pasear al perro",
+      "no puedo sacar al perro",
+      "no llego ni a la esquina",
+      "no doy dos pasos",
+      "no puedo salir de casa",
+      "ya no salgo de casa"
+    ],
+    "kneel": [
+      "no logro arrodillarme",
+      "no puedo arrodillarme",
+      "no me puedo arrodillar",
+      "no puedo ponerme de rodillas",
+      "no puedo hincarme",
+      "no puedo cuidar el jardín",
+      "no puedo rezar de rodillas",
+      "no puedo trabajar en la huerta",
+      "no puedo agacharme ni arrodillarme"
+    ],
+    "night": [
+      "no puedo dormir",
+      "no consigo dormir",
+      "no duermo",
+      "no pego ojo",
+      "me caigo de sueño"
+    ],
+    "pain, night": [
+      "me despierta el dolor por la noche"
+    ],
+    "wash": [
+      "no puedo ducharme",
+      "no me puedo duchar sola",
+      "no puedo entrar en la bañera",
+      "no me puedo bañar",
+      "no puedo lavarme",
+      "no puedo asearme sola"
+    ],
+    "transport": [
+      "no puedo subir al autobús",
+      "no puedo entrar en el coche",
+      "no puedo subirme al carro",
+      "no puedo coger el metro",
+      "no puedo salir del coche",
+      "cojo el autobús"
+    ],
+    "stand": [
+      "no puedo levantarme de la silla",
+      "no me puedo levantar del sofá",
+      "me cuesta levantarme",
+      "no puedo levantarme del váter",
+      "no puedo ponerme en pie",
+      "no puedo ponerme de pie",
+      "cuando me siento no puedo levantarme"
+    ],
+    "work": [
+      "no puedo hacer las tareas de la casa",
+      "no puedo hacer las cosas de casa",
+      "no puedo limpiar",
+      "no puedo cocinar",
+      "no puedo trabajar",
+      "no puedo hacer la cama",
+      "no puedo pasar la aspiradora",
+      "no puedo hacer la limpieza",
+      "no puedo hacer la comida",
+      "no puedo con la casa"
+    ],
+    "shop": [
+      "no puedo hacer la compra",
+      "no puedo ir a la compra",
+      "no puedo ir al súper",
+      "no puedo ir al supermercado",
+      "no puedo con las bolsas de la compra",
+      "no puedo hacer los mandados"
+    ],
+    "(cargar)": [
+      "no puedo cargar las bolsas"
+    ],
+    "socks": [
+      "no puedo ponerme los calcetines",
+      "no puedo ponerme los zapatos",
+      "no me puedo poner las medias",
+      "no puedo atarme los cordones",
+      "no me puedo vestir sola",
+      "no puedo cortarme las uñas de los pies",
+      "no alcanzo a los pies",
+      "no llego a los pies",
+      "no puedo calzarme"
+    ],
+    "(agachar)": [
+      "no me puedo agachar"
+    ],
+    "(agacharme)": [
+      "no puedo agacharme"
+    ],
+    "limp": [
+      "cojeo",
+      "cojeo mucho",
+      "ando cojeando",
+      "no puedo dejar el bastón"
+    ],
+    "walk, limp": [
+      "no puedo andar sin bastón"
+    ],
+    "giveway": [
+      "se me dobla la rodilla",
+      "me falla la pierna",
+      "tengo miedo de caerme",
+      "la rodilla no me aguanta",
+      "no me sostiene la pierna",
+      "no me fío de mi rodilla"
+    ],
+    "pain, stairs": [
+      "me duele la rodilla al subir escaleras"
+    ],
+    "pain, work": [
+      "me duele cuando trabajo"
+    ],
+    "none": [
+      "no puedo más",
+      "no puedo decidirme",
+      "no lo sé",
+      "no me puedo quejar",
+      "vivo en el segundo piso",
+      "mi hermana vive arriba",
+      "no puedo esperar tanto",
+      "cojo mucho frío",
+      "vengo del médico",
+      "no hay sitio",
+      "tengo que ir a la consulta",
+      "no llego a fin de mes",
+      "no puedo quejarme",
+      "no me aguanto las ganas",
+      "dos semanas",
+      "vivo a cien kilómetros"
+    ],
+    "walk, stairs": [
+      "no puedo andar ni subir escaleras"
+    ]
+  },
+  "zh": {
+    "stairs": [
+      "上不了楼",
+      "我上不了楼",
+      "下不了楼",
+      "上不去楼",
+      "楼上不去",
+      "上不动楼了",
+      "爬不了楼",
+      "爬不动楼",
+      "爬不了楼梯",
+      "上不了台阶",
+      "台阶上不去",
+      "迈不上台阶",
+      "下不了台阶",
+      "上个楼都费劲",
+      "上三楼都困难",
+      "我家住五楼，没电梯，上不去",
+      "上不了二楼",
+      "走不了楼梯",
+      "上不得楼",
+      "上不來樓",
+      "上不了樓",
+      "我住六楼，没有电梯",
+      "上不了楼，下不了楼"
+    ],
+    "walk": [
+      "走不了路",
+      "走不动",
+      "走不远",
+      "路走不了",
+      "路都走不了",
+      "走不了几步",
+      "迈不开腿",
+      "遛不了狗",
+      "狗都遛不了了",
+      "散不了步",
+      "出不了门",
+      "走不了多远"
+    ],
+    "pain, walk": [
+      "走几步就疼"
+    ],
+    "kneel": [
+      "跪不了",
+      "跪不下去",
+      "跪不下",
+      "膝盖跪不了地",
+      "下不了跪",
+      "种不了花",
+      "种不了菜",
+      "拜不了佛",
+      "跪在花园里干活",
+      "我想能跪在花园里干活",
+      "在菜园里干活",
+      "跪着干活"
+    ],
+    "night": [
+      "睡不着",
+      "睡不好觉",
+      "睡不了觉",
+      "睡不踏实",
+      "觉也睡不好",
+      "夜里翻不了身",
+      "晚上三个楼层都很吵",
+      "晚上睡不好"
+    ],
+    "wash": [
+      "洗不了澡",
+      "洗不成澡",
+      "澡都洗不了",
+      "洗个澡都费劲",
+      "自己洗不了澡",
+      "泡不了澡",
+      "冲不了澡"
+    ],
+    "transport": [
+      "坐不了车",
+      "上不了车",
+      "上不去公交车",
+      "挤不了公交",
+      "坐不了地铁",
+      "下不了车",
+      "坐不了公共汽车"
+    ],
+    "stand": [
+      "站不起来",
+      "起不来",
+      "坐下去就起不来",
+      "从椅子上起不来",
+      "从马桶上站不起来",
+      "起不了身",
+      "起不来身",
+      "沙发上起不来",
+      "坐下就站不起来了",
+      "上完厕所站不起来"
+    ],
+    "work": [
+      "干不了活",
+      "做不了家务",
+      "做不了饭",
+      "上不了班",
+      "家务干不了",
+      "饭也做不了",
+      "扫不了地",
+      "拖不了地",
+      "工作不了",
+      "收拾不了屋子",
+      "洗不了衣服",
+      "地也拖不动",
+      "上不上班都行",
+      "我想回去干活",
+      "我要干活"
+    ],
+    "none": [
+      "带不了孩子",
+      "楼上的邻居做过手术",
+      "我住在楼上",
+      "不了",
+      "上海的医院",
+      "我下不了决心",
+      "起不起作用",
+      "有没有用",
+      "我不知道",
+      "开不了口",
+      "忘不了",
+      "受不了了",
+      "我七十一了",
+      "要换膝盖了",
+      "生活上没有问题",
+      "我的班主任",
+      "上海的医院好吗",
+      "上个月做的检查",
+      "上一班医生说可以",
+      "下周二手术",
+      "我不起眼",
+      "起不了作用",
+      "地方不大",
+      "我住六楼",
+      "地址不对",
+      "菜很好吃",
+      "身体不好",
+      "我做不了决定",
+      "做不了主",
+      "去不了医院",
+      "车票买好了",
+      "我怕手术",
+      "我怕麻醉",
+      "我儿子上大学了",
+      "我姓楼",
+      "不起作用",
+      "上过药了",
+      "用不了多久",
+      "使不得",
+      "门诊在哪里",
+      "等不了那么久",
+      "吃不了药",
+      "看不清"
+    ],
+    "shop": [
+      "买不了菜",
+      "菜都买不了",
+      "去不了菜场",
+      "去不了超市",
+      "逛不了超市",
+      "去不了菜市场"
+    ],
+    "(提不动菜)": [
+      "提不动菜"
+    ],
+    "(拎不动菜)": [
+      "拎不动菜"
+    ],
+    "(拎不动东西)": [
+      "拎不动东西"
+    ],
+    "socks": [
+      "穿不了袜子",
+      "穿不上袜子",
+      "穿不了鞋",
+      "穿不上鞋",
+      "鞋都穿不上",
+      "系不了鞋带",
+      "剪不了脚趾甲",
+      "剪不到脚指甲",
+      "够不着脚",
+      "够不到脚",
+      "摸不到脚",
+      "弯不下腰",
+      "弯不了腰",
+      "穿不了裤子",
+      "穿不上裤子"
+    ],
+    "giveway": [
+      "站不住",
+      "站不稳",
+      "腿使不上劲",
+      "膝盖撑不住",
+      "腿没劲，怕摔",
+      "怕摔跤",
+      "老是摔倒"
+    ],
+    "walk, limp": [
+      "走路一瘸一拐"
+    ],
+    "limp": [
+      "离不开拐杖",
+      "离不了拐棍"
+    ],
+    "pain, work": [
+      "干活的时候膝盖疼"
+    ],
+    "stairs, kneel": [
+      "上不了楼，蹲不下去也跪不下去"
+    ],
+    "walk, stairs": [
+      "走不了路，上不了楼"
+    ]
+  }
+}

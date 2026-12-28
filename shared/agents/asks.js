@@ -1,13 +1,14 @@
 // What a visitor asks, as far as code can tell: which desk can answer it, or what the page knows
 // itself. asks/ has the phrases, one file per language. A phrase counts within one question.
 //
-//   evidence, onEvidence    for the desk that knows the research: ways to ask for it, such as "does
-//                           it help", and its topics, such as exercises
+//   evidence                for the desk that knows the research: ways to ask for it, such as "does it help"
 //   science                 words for research itself. Who asks for a study always gets that desk
 //   without                 what comes of it without the operation, which that desk has a card on
-//   may, howTo, onRecovery  for the desk that knows the weeks before and after: whether and when one
-//                           may do something, how to go about it, and its topics, such as stitches
+//   may, howTo              for the desk that knows the weeks before and after: whether and when one may do
+//                           something, and how to go about it
 //   hospital, went, worse   for the hospital's own desk
+//   able                    whether they will be able to do it one day, which a figure answers best
+//   leave                   whether they may do what they told: "I want to fly in June. Is that too soon?"
 //   sheet                   questions for the appointment
 //   meaning, compare        what a figure means, and whether it is a lot
 //   behind                  what a figure leaves out: "Only 12?", "And the others?"
@@ -16,11 +17,14 @@
 //   doctor                  what only a doctor can tell who knows them: whether they can have it with their
 //                           illness, and what to do about their other medicines
 //   food                    what they may eat or drink. Next to a topic of our cards it doesn't count
-//   lasts                   how long a new joint lasts, which only the evidence desk has cards on
-//   works, worseOff         whether the operation does any good, and whether it can leave one worse off
+//   works, worseOff, fails  whether the operation does any good, whether it can leave one worse off, how many fail
+//   chances                 "What are my chances?", and no word on what for
+//   died                    somebody close to them has died
 //   tooOld                  whether somebody is too old or too young for it
 //   ranking                 which hospital or surgeon is the best
 //   desks                   what our desks are
+//   stands, sound           whether the studies behind our cards still count or have been withdrawn, and whether they
+//                           are any good: "Can I trust that study?" The line "study" has the words for one
 //   lost, next, help        they don't know what to do, or what comes now, or call for help
 //   elsewhere               an operation on another part of the body
 //   coward, afraid          somebody needs a kind word first
@@ -29,37 +33,57 @@
 //   wish                    somebody tells what they want, which is no question
 //   hello, thanks           nothing but that: see Words.isOnly
 //   bare                    words that say nothing about a subject, as in "What helps most?"
+//   verdict                 the same in a question that points at what was told: "Is that normal?" "Will it go away?"
+//   pointing                words such as "it" and "that", which mean what was told: "Any truth in that?"
 //   no, noAfter             before or after one of the line "may", they make a remark of it
 //   quiet, and, n, …        parts of the others, or how to read them. What is quiet doesn't count
 //
-// A line that ends in Alone counts only when it is all they wrote: "What is this?" The words of the line
-// fillers may stand around it: "OK, so what is this then?"
+// A line that ends in Alone counts only when it is all they wrote: "What is this?" Three lines tell what makes no
+// difference to that:
+//
+//   fillers                 small words, which may stand around it: "OK, so what is this then?"
+//   openings                what may stand before it: "By the way, what is this?" "One more thing: …"
+//   smallTalk               what else people say first, up to a comma or in a sentence of its own: "Great, thanks."
+//                           "Really?" "Can I ask something?" Their parts are oneMore, mayI, canTell
+//                           ("can you tell me") and wantToAsk ("I'd like to know")
 
-import en from "./asks/en.js";
 import { isBackground, namesSomebody } from "./background.js";
 import { LanguageFiles } from "./language-files.js";
-import { HAN, patternOf, plain, readAs } from "./phrases.js";
+import { HAN, Line, patternOf, plain, readAs, shareIn, vocabularyOf } from "./phrases.js";
 import { contentWords } from "./quotes.js";
+import { remembering } from "./remember.js";
+import { desksOn, linesIn, topicsIn } from "./topics.js";
 import { Reading } from "./urgent/reading.js";
 
-const PHRASES = new LanguageFiles(en, (code) => import(`./asks/${code}.js`), (code) => `The words for what people ask in "${code}" did not load, so an AI has to tell.`);
+const PHRASES = new LanguageFiles(undefined, (code) => import(`./asks/${code}.js`), (code) => `The words for what people ask in "${code}" did not load, so an AI has to tell.`);
 
-// The most telling lines first: "When may I start the exercises?" is not about research. The
-// last three only count when nothing else does, and only in a real question. Next to another question
-// "howTo" is one too: "What helps, and what do I need at home?"
-const DESKS = [["evidence", "evidence"], ["may", "recovery"], ["onEvidence", "evidence"], ["howTo", "recovery"], ["onRecovery", "recovery"]];
-const RESEARCH = 0, WHEN = 1;
-const WAYS = 2; // of asking. The others are topics and everyday words
-const HOW_TO = 3;
-const counts = (rank) => rank === HOW_TO || (rank >= 0 && rank < WAYS);
+// The ways of asking, and the desk that each sounds like, the most telling one first. "How to" is said in many
+// remarks, too, so it only counts in a real question.
+const WAYS = [["evidence", "evidence"], ["may", "recovery"], ["howTo", "recovery"]];
 
-/** Fetches the phrases of these languages, or of all of them. It never fails. */
+/** Fetches the phrases of these languages, or all there are. Before that nobody asks anything. It never fails. */
 export const learnAsks = (codes) => PHRASES.learn(codes);
 
 /** The languages whose phrases are here. */
 export const knownAsks = () => PHRASES.codes;
 
-const reading = (question, code) => new Reading([question], PHRASES.get(code));
+const vocabularies = new Map(); // language > all words of its tables
+/**
+ * Whether more than half of the words of a text are in our tables for a language, once those are here. "Bandage on or
+ * off" and "escaleras" have none of the small words that tell a language: see language.js.
+ */
+export function isMostlyIn(code, text) {
+  const said = PHRASES.get(code);
+  if (!said) return false;
+  if (!vocabularies.has(code)) vocabularies.set(code, vocabularyOf([...Object.values(said), ...linesIn(code)]));
+  return shareIn(vocabularies.get(code), text) > 0.5;
+}
+
+const readings = new Map(); // language > what makes a question ready to look for phrases in it
+function reading(question, code) {
+  if (!readings.has(code)) readings.set(code, remembering((one) => new Reading([one], PHRASES.get(code))));
+  return readings.get(code)(question);
+}
 const here = (codes) => codes.filter((code) => PHRASES.get(code));
 
 /** Whether a question is nothing but one of the short ones of a line: "Does it work?" */
@@ -68,20 +92,100 @@ export const isJust = (line, question, codes) => here(codes).some((code) => read
 /** Whether a question has a phrase of a line in it, in one of these languages. */
 export const isAsked = (line, question, codes) => here(codes).some((code) => reading(question, code).mentions(line)) || isJust(line, question, codes);
 
-const bare = new Map(); // language > its words that say nothing about a subject
-function withoutBare(text, code) {
-  if (!bare.has(code)) {
-    const words = patternOf(PHRASES.get(code).bare);
-    bare.set(code, new RegExp(HAN.test(words) ? words : `(?<= |^)(?:${words})(?= |$)`, "gu"));
-  }
-  return plain(text).replace(bare.get(code), " ");
+const lines = new Map(); // "en bare" > the phrases of this line
+function lineFor(line, code) {
+  const key = `${code} ${line}`, words = PHRASES.get(code);
+  if (!lines.has(key)) lines.set(key, words[line] ? new Line(words[line], words) : null);
+  return lines.get(key);
 }
+/** A text without the phrases of a line, the way phrases are compared. */
+function without(line, text, code) {
+  const said = plain(text), phrases = lineFor(line, code)?.for(said);
+  return phrases ? said.replace(phrases, " ") : said;
+}
+// The same, though the words in the gaps of a phrase stay: "Can the doctor still tell?" is about the doctor.
+function withoutAsking(line, text, code) {
+  const said = plain(text), phrases = lineFor(line, code)?.for(said);
+  return phrases ? said.replace(phrases, (...all) => ` ${all.slice(1, all.findIndex((one) => typeof one === "number")).join(" ")} `) : said;
+}
+/** A text without the phrases of a line in any of these languages. */
+export const leftWithout = (line, text, codes) => here(codes).reduce((left, code) => without(line, left, code), text);
+/** The first phrase of a line in a text, as it stands there, or "". */
+export function firstOf(line, text, codes) {
+  const { text: folded, at } = readAs(text);
+  const [found] = here(codes).flatMap((code) => { const phrases = lineFor(line, code)?.for(folded); return phrases ? [...folded.matchAll(phrases)] : []; });
+  return found ? text.slice(at[found.index], at[found.index + found[0].length - 1] + 1) : "";
+}
+
+// "No entiendo." and "And then?" are made of the same small words, and yet somebody wants something.
+const wantsMore = (sentence, codes) => ["meaning", "help", ...(/[?？]\s*$/.test(sentence) ? ["next"] : [])].some((line) => isAsked(line, sentence, codes));
+/** Whether a sentence is small talk, which neither asks nor tells anything: "Great, thanks." "Can I ask something else?" */
+export const isSmallTalk = (sentence, codes) => here(codes).some((code) => reading(sentence, code).isSmallTalk) && !wantsMore(sentence, codes);
 
 /** Whether a text only asks, without a word on what it is about: "What helps most after the operation?" */
 export const onlyAsks = (text, codes) => here(codes).some((code) => {
-  const rest = withoutBare(text, code);
+  const rest = without("bare", text, code);
   return (!contentWords(rest).length || (isBackground(rest) && !namesSomebody(rest))) && !reading(text, code).mentions("without");
 });
+
+// How many words of its own a question may have that means what was told: "Is it a waste of a morning?"
+const FEW = 2, FEW_SIGNS = 4;
+
+/** Whether a question has no subject of its own: "Is that normal?" "How long will it go on?" */
+export const hasNoSubject = (question, codes) => here(codes).some((code) => onlyAsks(without("verdict", question, code), [code]));
+
+/** The same, and also for one that points at what was told before it: "Do I change it or leave it be?" */
+export const pointsBack = (question, codes) => hasNoSubject(question, codes) || here(codes).some((code) => {
+  const few = HAN.test(question) ? FEW_SIGNS : FEW;
+  return reading(question, code).mentions("pointing") && contentWords(without("bare", without("verdict", question, code), code)).length <= few;
+});
+
+const FIGURES = ["willI", "howMany", "doThey", "canI", "others", "likeMe", "andX"], ANYWHERE = 3; // of them. The others only ask in a question
+// What they can name, as in the ids of the catalogue. Said of a wish, some of these words would mean too much.
+const THINGS = ["kneel", "pain", "sudden", "night", "wash", "transport", "walk", "stand", "limp", "work", "giveway", "socks", "shop", "stairs", "better", "result", "wound", "again", "readmitted", "urine", "bleeding", "allergy"];
+// Which of them a text names, and what it names that nobody was asked about, in its own words ("golf"), or "".
+function namedIn(text, code) {
+  const read = reading(without("likeMe", text, code), code), things = THINGS.filter((line) => read.mentions(line));
+  const rest = things.length ? without("where", text, code) : text; // "Will I kneel in my garden again?" is about kneeling
+  return { things, uncounted: firstOf("uncounted", rest, [code]) || (things.length ? "" : firstOf("theirs", text, [code])) };
+}
+
+/** The same in the first of these languages in which a text names anything. */
+export const thingsIn = (text, codes) => here(codes).map((code) => namedIn(text, code)).find(({ things, uncounted }) => things.length || uncounted) ?? { things: [], uncounted: "" };
+
+/**
+ * How a question asks for a figure: "howMany", "willI" and "canI" for somebody's own chances, "doThey", "others" and "likeMe" when
+ * only the words for the people tell ("Kneeling, for somebody like me?"), or "andX" ("What about stairs?"). Null when it
+ * asks for something else, such as what helps.
+ *
+ * :param isQuestion: false for a remark, in which nobody asks with words such as "like me"
+ * :return: { how, about, things, uncounted, isBare }. about is the question without the words that only say whose figure it
+ *   is, and things holds which of THINGS it names. uncounted is what it names that nobody was asked about, in its own
+ *   words ("golf"), or "". isBare tells that it names nothing at all: "How many of them could?" The line doIt has the
+ *   words that stand for whatever is on the page.
+ */
+export function figureIn(question, codes, isQuestion) {
+  for (const code of here(codes)) {
+    const read = reading(question, code), about = without("likeMe", question, code), named = reading(about, code);
+    const hasMark = /[?？]/.test(question);
+    const isThere = (line) => {
+      if (line === "andX") return isShortFor(read, question);
+      if (line === "others" && !hasMark) return read.says(line); // "No se puede levantar" tells what somebody can't do
+      return read.mentions(line) || named.mentions(line); // "Did any like me kneel?"
+    };
+    const how = FIGURES.find((line, i) => (i < ANYWHERE || isQuestion) && isThere(line));
+    if (!how || read.mentions("notAFigure") || read.mentions("alike")) continue;
+    const { things, uncounted } = namedIn(question, code);
+    // "Can I kneel after a month?" asks for leave, and "How many can do without a stick by then?" names what nobody counted.
+    if (read.mentions("early") && (uncounted || ["willI", "canI"].includes(how))) continue;
+    const isBare = !uncounted && how !== "canI" && onlyAsks(["howMany", "willI", "doThey", "others", "doIt"].reduce((text, line) => withoutAsking(line, text, code), about), [code]);
+    return { how, about, things, uncounted, isBare, isOfAll: read.mentions("everybody") };
+  }
+  return null;
+}
+
+// "And stairs?" "Stairs?"
+const isShortFor = (read, question) => read.places("andX").some(({ from }) => from === 0) || (/[?？]\s*$/.test(question) && (HAN.test(question) ? question.length <= 5 : plain(question).split(" ").length <= 2));
 
 // "What helps, and when may I start?" is two questions. Where the parts of one stand: [{ from, to, text }].
 function partsOf(question, code) {
@@ -95,16 +199,27 @@ function partsOf(question, code) {
   }).filter(({ text }) => /[\p{L}\p{N}]/u.test(text));
 }
 
-// The line of DESKS that a part has first, or -1. "What helps against constipation?" sounds like research, but
-// what it is about only the desk for the first weeks knows.
-const isOfTheFirstWeeks = (read) => read.mentions("onRecovery") && !["onEvidence", "science", "without"].some((line) => read.mentions(line));
-function rankOf(part, code, isQuestion) {
+// The desk that a question or a part of one sounds like, or undefined when it has none of the ways to ask.
+function soundsLike(part, code, isQuestion) {
   const read = reading(part, code);
-  if (read.mentions("lasts")) return RESEARCH; // "how long" sounds like the first weeks
   // "No puedo dormir" says what somebody can't do. "¿Puedo dormir de lado?" asks.
   const has = (line) => (line === "may" && !isQuestion ? read.says(line) : read.mentions(line));
-  const rank = DESKS.findIndex(([line], i) => (i < WAYS || isQuestion) && has(line));
-  return rank === RESEARCH && isOfTheFirstWeeks(read) ? WHEN : rank;
+  return WAYS.find(([line]) => (line !== "howTo" || isQuestion) && has(line))?.[1];
+}
+
+// The desk that a part of a question is for, or null. "What helps against constipation?" sounds like research, and
+// "How long does a new knee last?" like the first weeks. But where only the other desk has a card on it, it goes
+// there. `told` are the topics that it means when it names none: see toldIn.
+function deskOf(part, code, isQuestion, told = []) {
+  const desk = soundsLike(part, code, isQuestion), named = topicsIn(part), able = desksOn(named.length ? named : told);
+  if (!desk) return null;
+  return !able.length || able.includes(desk) || reading(part, code).mentions("science") ? desk : able[0];
+}
+
+// "My scar itches, what helps?" is about the scar. But in "What helps, and when can I drive?" each part asks for itself.
+function toldIn(question, parts, code, isQuestion) {
+  const asked = parts.filter((part) => soundsLike(part, code, isQuestion)).flatMap((part) => topicsIn(part));
+  return topicsIn(question).filter((topic) => !asked.includes(topic));
 }
 
 /**
@@ -113,12 +228,11 @@ function rankOf(part, code, isQuestion) {
  * :param isQuestion: false for a remark such as "I live alone", which asks for nothing by itself
  */
 export function desksFor(question, codes, isQuestion) {
-  const ranks = here(codes).flatMap((code) => {
-    const found = partsOf(question, code).map(({ text }) => rankOf(text, code, isQuestion));
-    return (found.some((rank) => rank >= 0) ? found : [rankOf(question, code, isQuestion)]).filter((rank) => rank >= 0); // "bath or shower?"
-  });
-  const counting = ranks.some((rank) => rank < WAYS) ? ranks.filter(counts) : ranks.sort().slice(0, 1);
-  return [...new Set(counting.map((rank) => DESKS[rank][1]))];
+  return [...new Set(here(codes).flatMap((code) => {
+    const parts = partsOf(question, code).map(({ text }) => text), told = toldIn(question, parts, code, isQuestion);
+    const found = parts.map((part) => deskOf(part, code, isQuestion, told)).filter(Boolean);
+    return found.length ? found : [deskOf(question, code, isQuestion)].filter(Boolean); // "bath or shower?"
+  }))];
 }
 
 /**
@@ -129,8 +243,9 @@ export function partFor(desk, question, codes) {
   if (!desksFor(question, codes, true).some((one) => one !== desk)) return question;
   for (const code of here(codes)) {
     const groups = []; // what belongs to no desk by itself goes with the part before it: "with sleep and pain"
-    for (const { from, to, text } of partsOf(question, code)) {
-      const rank = rankOf(text, code, true), whose = counts(rank) ? DESKS[rank][1] : null, last = groups.at(-1);
+    const parts = partsOf(question, code), told = toldIn(question, parts.map(({ text }) => text), code, true);
+    for (const { from, to, text } of parts) {
+      const whose = deskOf(text, code, true, told), last = groups.at(-1);
       if (last && (!whose || !last.whose || last.whose === whose)) Object.assign(last, { to, whose: last.whose ?? whose });
       else groups.push({ from, to, whose });
     }

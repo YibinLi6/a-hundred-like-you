@@ -47,7 +47,7 @@ export async function openWorld() {
       server.on("request", ({ method, url }) => asked.push(`${method} ${addresses[name]}${url}`));
     }
     const origins = originsFrom((name) => addresses[name]);
-    const { problems } = await build({ origins, out });
+    const { problems } = await build({ origins: { ...origins, examples: { "garden-club": stranger } }, out });
     if (problems.length > 0) throw new Error(`Not everything could be built: ${problems.join(" ")}`);
     return { origins, stranger, asked, turnOff: (address) => stop(new URL(address).origin), close };
   } catch (error) {

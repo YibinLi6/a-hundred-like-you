@@ -2,23 +2,27 @@
 // website. Those are not ours, and nobody here has checked them. So they get a frame and no paper of ours.
 
 import { ASKED_WORDS } from "../../ui/asked.js";
-import { el, fill } from "../../ui/dom.js";
+import { calm, el, fill } from "../../ui/dom.js";
 import { beside, capital, SPACE, t } from "../../ui/translate.js";
-import { inTheirLanguage, keepInMind, signs, source, triedOn } from "./cards.js";
+import { adviceFrom, inTheirLanguage, keepInMind, signs, triedOn } from "./cards.js";
+import { onCard } from "./still-stands.js";
+import { source } from "./studies-words.js";
 import { ownWords } from "./usual.js";
 import { fromMe } from "./wording.js";
 
 /**
  * A card on paper: what was found or what is advised, what to ask, and whom it was tried on or who says so. With
- * `brief` the rest waits behind one tap, so that the paper of a second website is in sight as well. `nth` says
- * which of several it is.
+ * `brief` the rest waits behind one tap, so that the paper of a second website is in sight as well. `among` are all
+ * the cards of this desk: each says which of them it is, and leads to the next, which is mostly below the window.
  */
-export function leafOf(card, { whose = null, nth = null, brief = false, onUnfold = () => {}, hasAi = false } = {}) {
+export function leafOf(page, card, { among = [card], brief = false, onUnfold = () => {} } = {}) {
+  const hasAi = page.voice.agents.mode !== "none";
   if (card.when === "urgent") return inTheirLanguage(card, ({ say, first, last }) => el("article", { class: "leaf" }, first, signs(card, { large: true, say }), last), { hasAi });
-  const isStudy = card.desk === "evidence";
+  const isStudy = card.desk === "evidence", nth = among.length > 1 && among.indexOf(card) + 1, next = nth && among[nth];
   let isBrief = brief;
   return inTheirLanguage(card, ({ say, first, last }) => {
-    const limits = keepInMind(card, say);
+    const limits = keepInMind(card, say), ask = card.ask && el("p", { class: "leaf-ask" }, say(t`Ask: ${fromMe(t(card.ask), page.whose)}`));
+    const studies = isStudy && onCard(page, card, ask);
     const more = isBrief && el("button", { class: "words", type: "button", onClick: () => {
       isBrief = false;
       foot.classList.remove("brief");
@@ -29,14 +33,23 @@ export function leafOf(card, { whose = null, nth = null, brief = false, onUnfold
       onUnfold();
     } }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title))));
     const foot = el("div", { class: isBrief ? "leaf-foot brief" : "leaf-foot" },
-      el("p", {}, el("b", {}, isStudy ? say(beside(capital(t(card.strength)), t`.`)) : say(t`Official advice.`)), say(SPACE), isStudy ? triedOn(card, say) : source(card)), more,
-      el("div", {}, limits, isStudy && el("p", {}, source(card))), last);
-    return el("article", { class: "leaf" }, first,
-      el("div", { class: "leaf-head" }, (card.when || nth) && el("p", {}, card.when && el("span", {}, capital(say(t(card.when)))), nth && el("span", {}, nth)), el("h3", {}, say(t(card.title)))),
+      el("p", {}, isStudy ? [el("b", {}, say(beside(capital(t(card.strength)), t`.`))), say(SPACE), triedOn(card, say)] : adviceFrom(card, say)), more,
+      el("div", {}, limits, isStudy && [el("p", {}, source(card)), studies.last]), last);
+    return el("article", { class: "leaf" }, studies.first, first,
+      el("div", { class: "leaf-head" }, (card.when || nth) && el("p", {}, card.when && el("span", {}, capital(say(t(card.when)))), nth && el("span", {}, t`Card ${nth} of ${among.length}`),
+        next && el("button", { class: "words", type: "button", onClick: toNext }, t`Next card`, el("span", { class: "ears" }, ": ", t(next.title)))), el("h3", {}, say(t(card.title)))),
       el("p", {}, say(t(card.says))),
-      card.ask && el("p", { class: "leaf-ask" }, say(t`Ask: ${fromMe(t(card.ask), whose)}`)),
+      ask,
       foot);
   }, { hasAi });
+}
+
+/** The next paper comes up to the top of the window, and whoever listens hears its title. */
+function toNext({ target }) {
+  const next = target.closest(".leaf").nextElementSibling, title = next.querySelector("h2, h3");
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
+  next.scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "start" });
 }
 
 /** The more they wrote, the smaller it is set, so that all of it is in sight. */

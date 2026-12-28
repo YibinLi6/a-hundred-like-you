@@ -7,16 +7,20 @@ import { sentencesOf } from "../agents/caption.js";
 import { callsIn } from "../agents/help.js";
 import { plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
-import { findShares } from "./in-words.js";
+import { findAboutUs } from "./about-us.js";
+import { advises, makeRules as makeRulesOnAdvice } from "./advice.js";
+import { isAskedFor } from "./asked-or-told.js";
+import { findShares, makeRules } from "./in-words.js";
 import { findJudgements, isACall } from "./judgements.js";
 import { HOW_OLD, SAYS_WHOSE, THEIR_DATES } from "./languages.js";
-import { findNumbers, findTimes, lengthOf, valuesIn, without } from "./numerals.js";
+import { findNumbers, findTimes, lengthOf, TIMES_IN_PIECES, valuesIn, without } from "./numerals.js";
 import { plainText } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
 import { DIGITS, inDigits, START } from "./numbers.js";
 import { referencesIn, splitReferences } from "./references.js";
-import { findStatistics, merged } from "./statistics.js";
-import { saysOf } from "./their-figure.js";
+import { isYes } from "./stated.js";
+import { findStatistics, merged, STATISTICS_IN_PIECES } from "./statistics.js";
+import { isLong, saysOf } from "./their-figure.js";
 import { findStories } from "./stories.js";
 
 export { leavesAlone } from "./alone.js";
@@ -43,6 +47,7 @@ export const WHY = {
   likely: "a chance without a source",
   praise: "praise or blame without a source",
   compare: "a comparison without a source",
+  us: "something about this page that isn't true",
 };
 
 const LINK = /(?:https?:\/\/|www\.)[^\s<>()[\]]+|(?<![\p{L}\p{N}@])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
@@ -70,9 +75,27 @@ const has = (refs, ref) => {
 const valueFor = (numbers, ref) => (numbers instanceof Map ? numbers.get(ref) : numbers?.[ref]);
 
 const digitsOf = (text) => text.replace(/\D/g, "");
-/** What reads a text for the guard, one after the other. Each finds something else. */
-export const READERS = [findStatistics, findShares, findStories, findJudgements];
+// What reads a text for the guard, one after the other. Each finds something else.
+const READERS = [findStatistics, findShares, findStories, findJudgements, findAboutUs];
 const madeUp = (text) => READERS.flatMap((find) => find(text));
+
+// The second one has signs like those that many models write with. For them a browser makes every pattern once more.
+const TO_PRACTISE = ["You can drive again after about 6 weeks, and 9 out of 10 people do.", "It’s 95% after 3 months – walk 500 metres, and ask your surgeon about help."];
+let isPractised = false;
+/**
+ * Makes what it takes to read an answer in the languages that are here, one long pattern with each step. All together keep
+ * a slow phone busy for seconds, so whoever fetches the guard does this ahead, with breaks for the page.
+ */
+export function* practise() {
+  yield* makeRules();
+  yield* makeRulesOnAdvice();
+  if (isPractised) return;
+  for (const text of TO_PRACTISE) for (const read of [...STATISTICS_IN_PIECES, ...TIMES_IN_PIECES, ...READERS, advises, guard]) {
+    read(text);
+    yield;
+  }
+  isPractised = true;
+}
 
 // What the visitor may read back because they wrote it first.
 function visitorsOwn(visitorText) {
@@ -84,7 +107,11 @@ function visitorsOwn(visitorText) {
   const whole = plain(text);
   // They may have asked about their mother: "Can my mum kneel again?" tells no story, but is theirs.
   const isIn = (key) => key.startsWith("story:") && ` ${whole} `.includes(` ${key.slice("story:".length)} `);
-  return { ...sourcesOf([], { typed: text, isOurs: false }), said: (key) => keys.has(key) || isIn(key), heard: words.some(({ isHeard }) => isHeard), link: (link) => text.includes(link), phone: (phone) => digits.includes(digitsOf(phone)) };
+  // "Can I drive after 9 days?" asks about a time, and "I had it 10 days ago" tells one. Whoever does both has told it.
+  const lengthsOf = ({ unit, values }) => values.map((value) => lengthOf(value, unit)).join();
+  const isAskedAt = (time) => !IS_THEIR_DATE(text, time) && !isAge(text, time) && isAskedFor(sentenceAt(text, time), IS_ASKED.test(text.slice(time.end)));
+  const [asked, told] = [true, false].map((isAsked) => new Set(findTimes(text).filter((time) => isAskedAt(time) === isAsked).map(lengthsOf)));
+  return { ...sourcesOf([], { typed: text, isOurs: false }), said: (key) => keys.has(key) || isIn(key), heard: words.some(({ isHeard }) => isHeard), asks: (item) => Boolean(item.unit) && asked.has(lengthsOf(item)) && !told.has(lengthsOf(item)), link: (link) => text.includes(link), phone: (phone) => digits.includes(digitsOf(phone)) };
 }
 
 // The people behind all our figures were asked about six months after the operation.
@@ -164,7 +191,7 @@ function toldWhole(text, told) {
 }
 
 // What takes the rest of its sentence along when it is struck.
-const TAKES_ALONG = new Set(["calm", "odds", "likely", "praise", "compare", "story", "source", "word", "risk", "care", "personal"]);
+const TAKES_ALONG = new Set(["calm", "odds", "likely", "praise", "compare", "story", "source", "word", "risk", "care", "personal", "us"]);
 
 // A call for help is never crossed out with it: "That is normal, but call 111 to be sure." Only
 // what keeps somebody from calling is: "No need to call 111."
@@ -182,6 +209,9 @@ const [IS_THEIR_DATE, IS_AGE] = [THEIR_DATES, HOW_OLD].map(({ before, after }) =
   return (text, { start, end }) => ends.test(fold(text.slice(0, start)).text) || starts.test(fold(text.slice(end)).text);
 });
 
+// "9 days? Of course!"
+const isAnsweredYes = (text, { end }) => isYes(/^[^.!?…。！？\n]*[?？]\s*([^.!?…。！？\n]*)/u.exec(text.slice(end))[1]);
+
 // The sentence around a place in a text, and the place in it.
 function sentenceAt(text, { start, end }) {
   const before = TO_THE_START.exec(text.slice(0, start))[0];
@@ -197,13 +227,14 @@ const isGivenAsTheirs = (text, item) => isQuoted(text, item) || SAYS_WHOSE.test(
 const isAge = (text, item) => (item.unit === "year" || !(item.unit || item.isEveryday)) && (IS_AGE(text, item) || /岁|歲|yaş/.test(text.slice(item.start, item.end)));
 
 // "Driving is fine after 9 days" makes a fact of a time that only the visitor has named, with a card beside it or
-// without. In a sentence with a card, or with a claim that has to go, it may only stand as theirs.
-function isMadeAFact(text, item, sources, claims) {
+// without. In a sentence with a card, or with a claim that has to go, it may only stand as theirs. And so it is with a
+// time that they have only asked about, where a verb states something of it: "9 days is normal", whatever the word is.
+function isMadeAFact(text, item, sources, claims, isAskedFor) {
   if (isAge(text, item) || isQuoted(text, item)) return false;
   const { sentence, ...place } = sentenceAt(text, item), from = item.start - place.start;
   const card = sources.isCited && sources, says = saysOf(sentence, { ...item, ...place }, card);
   const isInAClaim = card || claims.some(({ start, end }) => start < from + sentence.length && from < end);
-  return says === "fine" || (isInAClaim && !says && !IS_THEIR_DATE(text, item));
+  return says === "fine" || (says !== "theirs" && (isInAClaim || (isAskedFor && says === "stated")) && !IS_THEIR_DATE(text, item));
 }
 
 const IS_ASKED = /^[^.!?…。！？\n]*[?？]/u; // "Can I drive after 6 weeks?" and "Is it safe?" claim nothing
@@ -224,14 +255,14 @@ function strikes(whole, names, own, sourcesAt, beside) {
   const isCounted = ({ start, end, isTopic }) => isTopic && ((beside.before && !ENDS.test(text.slice(0, start))) || (beside.after && !ENDS.test(text.slice(end))));
   // What their own surgeon said may be said again. In another language only the sentence shows whose it is.
   const isTheirs = (item) => (item.isHeard && own.said(item.key)) || ((own.said(item.key) || (item.isHeard && own.heard)) && isGivenAsTheirs(text, item));
-  const mayStand = (item) => sourcesAt(item.start).says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || isTheirs(item);
+  const mayStand = (item) => (item.isOfHospital && own.hasHospital) || sourcesAt(item.start).says(item) || isCounted(item) || (NEEDS_A_CARD.has(item.kind) && isAsked(item)) || isTheirs(item);
   const claims = found.filter((item) => !mayStand(item)), struck = [...claims];
   // "95" in "You wrote 95%" is no other number. But "The NHS says you can drive after 9 days" has a time in it.
   const rest = without(found.filter(({ kind }) => !NEEDS_A_CARD.has(kind)), text);
   const isWrong = (kind, item) => {
     const { isCited, [kind]: isGiven } = sourcesAt(item.start);
     if (isGiven(item)) return false;
-    if (own[kind](item)) return !isAsked(item) && isMadeAFact(text, item, sourcesAt(item.start), claims);
+    if (own[kind](item)) return isAsked(item) ? isLong(item) && own.asks(item) && isAnsweredYes(text, item) : isMadeAFact(text, item, sourcesAt(item.start), claims, isLong(item) && own.asks(item));
     return isCited || !(item.isEveryday || (kind === "time" && isAsked(item)));
   };
   for (const time of findTimes(rest)) if (isWrong("time", time)) struck.push({ ...time, kind: "time" });
@@ -261,7 +292,8 @@ function strikes(whole, names, own, sourcesAt, beside) {
  *          {type:"unknown",ref}, {type:"struck",text,why}].
  */
 export function guard(text, { numbers = {}, cards = [], visitorText = "", names = [], told = "" } = {}) {
-  const own = visitorsOwn(visitorText);
+  const refs = numbers instanceof Map ? [...numbers.keys()] : Object.keys(numbers ?? {});
+  const own = { ...visitorsOwn(visitorText), hasHospital: refs.some((ref) => /^[A-Z\d]{3}:/.test(ref)) }; // "RRF:knee-kneel"
   const parts = [];
   const addText = (piece) => {
     if (!piece) return;

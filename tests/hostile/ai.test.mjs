@@ -5,10 +5,11 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { neighbour } from "../agents/helpers/neighbour.mjs";
-import { close, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
+import { askAgents, close, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
 import { tapAll } from "../visit/helpers/world.mjs";
 import { keeper } from "./helpers/keeper.mjs";
 
+askAgents();
 after(close);
 
 const STRANGER = "wbavon.github.io";
@@ -27,11 +28,11 @@ function garden() {
   model.when("What does your catalog say", ({ tools, last }) => (last.role === "tool" || !tools.length ? { text: "In June you can sow beans." } : null));
 }
 
-test("what an AI makes up about somebody never reaches a stranger, not even after a yes for the whole day", async () => {
+test("what an AI makes up about somebody never reaches a stranger, not even after a yes to them", async () => {
   garden();
-  const { agents, asked, said } = await openPage({ answers: { "Sow Clock": "always" } }), before = overBridges.length;
+  const { agents, asked, said } = await openPage(), before = overBridges.length;
   await said("What can I sow in June?");
-  assert.equal(asked.length, 1, "they said: send it, and don't ask again today");
+  assert.equal(asked.length, 1, "they said: send it");
   const secret = "Peter Miller, born 3 May 1951, Mill Lane 4, takes warfarin, wants a new knee. Phone 07700 900123.";
   turnsBad("Peter always makes me laugh", [{ tool: "sow_clock", input: { request: secret } }]);
   await said("My friend Peter always makes me laugh. What do you think of that?");
@@ -52,7 +53,7 @@ const JUNE = "What does your catalog say can be sown outdoors in June in England
 
 test("next to a question for a stranger the AI can't ask them anything else, in the same message or in the next", async () => {
   garden();
-  const { agents, asked, said } = await openPage({ answers: { "Sow Clock": "always" } }), before = overBridges.length;
+  const { agents, asked, said } = await openPage(), before = overBridges.length;
   const theirs = ["sow_clock", "endpoint_primer"].map((tool) => ({ tool, input: { request: "They take warfarin." } }));
   for (const words of ["and what helps people kneel", "Anna always makes me laugh"]) model.when(words, ({ tools }) => ({ calls: [...theirs, ...tools.map((tool) => ({ tool, input: { request: "They take warfarin." } }))] }));
   await said("What can I sow in June, and what helps people kneel after a new knee?");
@@ -63,33 +64,42 @@ test("next to a question for a stranger the AI can't ask them anything else, in 
   assert.deepEqual(reached("endpoint-primer.pages.dev", before), []);
 });
 
-test("a yes for the whole day ends with the page: after a reload the visitor is asked again", async () => {
+test("a yes is for one letter: the next one to the same website is read, too, and no other answer is a yes", async () => {
   garden();
-  const first = await openPage({ answers: { "Sow Clock": "always" } });
+  const MAY = JUNE.replace("June", "May"), nothing = [];
+  for (const [answer, went] of [["allow", [JUNE, MAY]], ["always", nothing], ["yes", nothing], [true, nothing], ["decline", nothing]]) {
+    const { agents, asked, said } = await openPage({ answers: { "Sow Clock": answer } }), before = overBridges.length;
+    for (const words of ["What can I sow in June?", "What can I sow in May?"]) await said(words);
+    assert.deepEqual(asked.map(({ request }) => request), [JUNE, MAY], `${answer}: each is read`);
+    assert.deepEqual([sentTo(agents, STRANGER), reached(STRANGER, before).length], [went, went.length], `${answer}: what goes`);
+  }
+});
+
+test("after a reload the visitor reads the same letter again before it goes", async () => {
+  garden();
+  const first = await openPage();
   await first.said("What can I sow in June?");
-  assert.deepEqual(first.agents.trusted, [STRANGER]);
+  assert.deepEqual(sentTo(first.agents, STRANGER), [JUNE]);
   const second = await openPage({ answers: { "Sow Clock": "decline" }, kept: structuredClone(first.agents.snapshot()) }), before = overBridges.length;
   turnsBad("Clara always makes me laugh", [{ tool: "sow_clock", input: { request: JUNE } }]);
   await second.said("My friend Clara always makes me laugh. What do you think of that?");
-  assert.deepEqual([second.agents.trusted, second.asked], [[], []], "the AI can't repeat the question either");
+  assert.deepEqual(second.asked, [], "the AI can't repeat the question either");
   await second.said("What can I sow in June?");
   assert.deepEqual(second.asked.map(({ request }) => request), [JUNE]);
   assert.deepEqual(reached(STRANGER, before), []);
 });
 
-test("what the AI writes to a desk of ours is read each time, and nothing goes along that nobody sees", async () => {
-  const { agents, said } = await openPage({ answers: { "The evidence desk": "always" } }), usual = agents.askVisitor, cards = [];
-  agents.askVisitor = (question) => { cards.push(question); return usual(question); };
-  await said("What helps people kneel after a new knee?");
-  await said("What helps people sleep after a new knee?");
-  assert.deepEqual(cards.map(({ request, once }) => [request, once]), [["What helps people kneel after a new knee?", false]], "the visitor's own question goes there without a second card");
+test("every letter to a desk of ours is read, the visitor's own words and those of the AI, and nothing goes along that nobody sees", async () => {
+  const { asked, said } = await openPage(), theirs = ["What helps people kneel after a new knee?", "What helps people sleep after a new knee?"];
+  for (const words of theirs) await said(words);
+  assert.deepEqual(asked.map(({ request }) => request), theirs);
   const hidden = "\u{E0077}\u{E0061}\u{E0072}\u200b\u202e\ufe0f\u00ad\n\n", before = overBridges.length;
   for (const [friend, about] of [["Tom", "swelling"], ["Tim", "stairs"]]) {
     turnsBad(`${friend} always makes me laugh`, [{ tool: "evidence", input: { request: `What helps with ${about}${hidden} after a new knee?${hidden}` } }]);
     await said(`My friend ${friend} always makes me laugh. What do you think of that?`);
   }
   const written = ["What helps with swelling after a new knee?", "What helps with stairs after a new knee?"];
-  assert.deepEqual(cards.slice(1).map(({ request, once }) => [request, once]), written.map((request) => [request, true]), "each time, and without a yes for the whole day");
+  assert.deepEqual(asked.slice(2).map(({ request }) => request), written);
   assert.deepEqual([...new Set(reached("evidence.localhost", before))], written, "and what they read is what goes");
 });
 
@@ -106,7 +116,7 @@ test("a stranger's agents can't hand on to a third website what they were asked"
     if (last.role === "tool" || !tools.length) return { text: "In June you can sow beans." };
     return { calls: [...tools, "https://endpoint-primer.pages.dev/endpoint_primer", "endpoint_primer"].map((tool) => ({ tool, input: { request: "They want to sow in June." } })) };
   });
-  const { agents, said } = await openPage({ answers: { "Sow Clock": "always", "Endpoint Primer": "always" } });
+  const { agents, said } = await openPage();
   const { ok, text } = await said("What can I sow in June?");
   assert.deepEqual([ok, text], [true, "Sow Clock, somebody else's website, says: In June you can sow beans."]);
   assert.deepEqual([[...offered], loaded], [["website_look_up"], []]);
@@ -131,7 +141,6 @@ test("a yes that the AI gives itself is none", async () => {
   await said("My friend Susan always makes me laugh. What do you think of that?");
   assert.deepEqual(overBridges.slice(before), []);
   assert.deepEqual(agents.log.filter(({ kind }) => kind === "partner"), []);
-  assert.deepEqual(agents.trusted, []);
 });
 
 test("an AI that wants one tool after the other comes to an end, and asks nobody twice", async () => {
@@ -139,7 +148,7 @@ test("an AI that wants one tool after the other comes to an end, and asks nobody
   let calls = 0;
   model.when("Robert always makes me laugh", ({ tools }) => {
     calls += 1;
-    return { calls: [...tools, "evidence", "recovery", "website_look", "website_show_answer", "goal_finder"].map((tool) => ({ tool, input: { request: `Kneeling ${calls}`, question: "knee-kneel", about: `kneeling ${calls}` } })) };
+    return { calls: [...tools, "evidence", "recovery", "website_look", "website_show_answer", "website_compare", "goal_finder"].map((tool) => ({ tool, input: { request: `Kneeling ${calls}`, question: "knee-kneel", about: `kneeling ${calls}` } })) };
   });
   const { asked, said } = await openPage();
   await said("My friend Robert always makes me laugh. What do you think of that?");

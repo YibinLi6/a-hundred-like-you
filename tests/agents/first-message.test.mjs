@@ -63,30 +63,35 @@ for (const [lang, messages] of Object.entries(FIRST)) {
   });
 }
 
-test("going on after words about dying leaves those out, everywhere", async () => {
-  const { visit, agents, send } = newVisit();
-  const first = await send("I want to kneel in my garden again. Some days I just want to die.");
+test("words about dying get an answer only when they are sent once more, and that leaves those out, everywhere", async () => {
+  const { visit, agents, send } = newVisit(), words = "I want to kneel in my garden again. Some days I just want to die.";
+  const first = await send(words);
   assert.equal(first.urgent.alone, true);
   assert.deepEqual(visit.words, ["I want to kneel in my garden again."]);
-  const second = await agents.goOn();
+  assert.deepEqual(visit.goals, []);
+  const second = await send(words);
+  assert.equal(second.urgent, undefined, "they have read the notice");
   assert.deepEqual(visit.goals.map((goal) => goal.question), ["knee-kneel"]);
+  assert.deepEqual(visit.words, ["I want to kneel in my garden again."]);
   assert.doesNotMatch(second.text, /\bdie\b/);
   // What they said stays in their own list on the page, which no agent reads.
   assert.match(agents.transcript[0].text, /want to die/);
 });
 
-test("when there was nothing else, the numbers to call stay", async () => {
-  const { visit, agents, send } = newVisit();
-  const first = await send("I want to end my life");
-  assert.deepEqual(visit.words, []);
-  const second = await agents.goOn();
-  assert.equal(second.text, first.urgent.say);
-  assert.equal(second.urgent, undefined);
-  assert.equal(second.ok, true);
+test("when there was nothing else in them, the notice comes again, and what they said before stays", async () => {
+  const { visit, send } = newVisit(), wish = "I want to climb the stairs without holding on.", next = "I want to kneel in my garden again.";
+  await send(wish);
+  const first = await send("I want to end my life"), second = await send("I want to end my life");
+  assert.deepEqual([second.urgent.alone, second.text, second.ok], [true, first.urgent.say, true]);
+  assert.deepEqual(visit.words, [wish]);
   // And the next message is one like any other.
-  const third = await send("I want to climb the stairs without holding on.");
-  assert.equal(third.urgent, undefined);
-  assert.deepEqual(visit.words, ["I want to climb the stairs without holding on."]);
+  assert.equal((await send(next)).urgent, undefined);
+  assert.deepEqual(visit.words, [wish, next]);
+});
+
+test("a sign of danger brings the numbers to call every time, until they say that it is not happening now", async () => {
+  const { send } = newVisit();
+  for (let i = 0; i < 3; i += 1) assert.equal((await send("I have chest pain right now")).urgent.call, "999");
 });
 
 test("a partner desk checks for signs in the same way", async () => {
@@ -100,7 +105,7 @@ test("a partner desk checks for signs in the same way", async () => {
 
 test("a message holding a key is stopped before anything else reads it", async () => {
   const { visit, agents, send } = newVisit();
-  const turn = await send("I have chest pain, my key is sk-or-v1-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
+  const turn = await send(`I have chest pain, my key is sk-or-v1-${"0123456789abcdef".repeat(4)}`);
   assert.equal(turn.error.code, "key-in-message");
   assert.deepEqual(visit.words, []);
   assert.doesNotMatch(JSON.stringify([agents.transcript, agents.log]), /0123456789abcdef/);
@@ -118,9 +123,9 @@ test("an empty message, and one while the guide is busy, get a sentence", async 
 test("the page only asks them to check it when it found something new", async () => {
   const words = "Quiero volver a arrodillarme en el jardín. Me van a operar de la rodilla.";
   const { visit, agents, send } = newVisit();
-  assert.equal((await send(words)).text, "Sin IA: he comparado palabras. Compruébelo.");
+  assert.equal((await send(words)).text, "Sin IA, he buscado palabras que conozco. Compruébelo.");
   const again = await send(words);
-  assert.match(again.text, /^Sin IA: /);
+  assert.match(again.text, /^Sin IA, /);
   assert.doesNotMatch(again.text, /Compruébelo/);
   assert.equal(visit.goals.length, 1);
   // The same when an AI failed after its words had already led to a goal.

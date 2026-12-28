@@ -23,7 +23,17 @@ let page = null;
 countOnce(document);
 const openLanguage = ownLanguage(), first = arrive();
 const stage = new Stage(document.getElementById("stage"), { bar: document.getElementById("guide") });
-stage.stand(first.stand);
+// A hundred people who walk in need all that a slow processor has, and so does the rest of the page. There they wait until it is
+// whole. Where a few frames in a row are on time the processor has time for them, and they come in at once.
+const IN_A_ROW = 3;
+let onTime = 0, last = 0;
+requestAnimationFrame(function look(now) {
+  if (page) return;
+  onTime = now - last < 34 ? onTime + 1 : 0;
+  last = now;
+  if (onTime < IN_A_ROW) requestAnimationFrame(look);
+  else stage.stand(first.stand);
+});
 document.getElementById("name").addEventListener("click", (event) => {
   if (!page || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();

@@ -40,9 +40,11 @@ export function questionsOnPage(world) {
         assert.match(sure, /^How sure is this\? Counted in another year, the figure would most likely be between \d+ and \d+\./, id);
         assert.match(sure, /It is what happened to other people, not a forecast for you\./, id);
         if (/^People (?:under|aged) \d/.test(note)) { // the four ages say it, to whoever comes near
-          await page.locator("#ages").scrollIntoViewIfNeeded();
-          await page.locator("#ages p", { hasText: "NHS England" }).waitFor();
-          assert.match(await textOf(page, "#ages"), /^What was it at my age\? Under 60 (?:\d+ of 100|Fewer than 100 people) .+ 80 or over (?:\d+ of 100|Fewer than 100 people) /, id);
+          await page.locator("#compare .set").first().waitFor();
+          const byAge = page.locator("#compare .by").getByRole("button", { name: "age", exact: true });
+          if (await byAge.count()) await byAge.press("Enter"); // a click in the same place counts only once within a second, as in answerWith()
+          await page.locator("#compare p", { hasText: "NHS England" }).waitFor();
+          assert.match(await textOf(page, "#compare"), /^What was it at my age\? (?:People like you otherwise )?Under 60\b.* (?:\d+|Fewer than 100 people) .*80 or over\b.* (?:\d+|Fewer than 100 people) /, id);
         } else if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);
 
         await desksHaveSpoken(page);
@@ -83,13 +85,12 @@ export function questionsOnPage(world) {
     assert.match(await textOf(page, "#answer .info"), /Too few women said the same as you, so this figure counts women and men together\./);
   });
 
-  test("with more than one goal the page says that the figures don't multiply", async (t) => {
-    const LINE = "People who could do one of these things could often do the others, too.";
-    const alone = await openPage(t, world.sites, kneeling());
-    await answered(alone);
-    assert.ok(!(await alone.locator("#limits").textContent()).includes(LINE));
-    const both = await openPage(t, world.sites, { kept: visitWith(["knee-kneel", "knee-night"]), place: { scene: "answer", question: "knee-night" } });
-    await answered(both);
-    assert.ok((await both.locator("#limits").textContent()).includes(LINE));
+  test("with more than one goal the page says that many reached the others, too, and what somebody only fears is no goal", async (t) => {
+    const LINE = "Many who reached one of your goals reached the others, too. These figures don't say how many.";
+    for (const [goals, isSaid] of [[["knee-kneel"], false], [["knee-kneel", "knee-again"], false], [["knee-kneel", "knee-night"], true]]) {
+      const page = await openPage(t, world.sites, { kept: visitWith(goals), place: { scene: "answer", question: goals.at(-1) } });
+      await answered(page);
+      assert.equal((await page.locator("#limits").textContent()).includes(LINE), isSaid, goals.join());
+    }
   });
 }

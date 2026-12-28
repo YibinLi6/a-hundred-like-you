@@ -14,6 +14,7 @@ import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
 import { allLabels, asking, blocksIn, clubsLine, clubsTools, labels, noReply, note, others, page, peers, steps } from "./helpers/page.mjs";
 import { RECORD } from "./helpers/record.mjs";
+import { COPY } from "./judge.mjs";
 
 const read = async (...file) => (await readFile(inRoot(...file), "utf8")).replaceAll("\r\n", "\n");
 /** The paragraphs of the quotes: what a visitor writes, then what comes back. */
@@ -61,7 +62,7 @@ test("the rules that the page tells people to copy back are in the toolkit, and 
 test("the garden club is as small as the page says, and the toolkit's build has nothing to say but that it has no forms", async () => {
   const site = inRoot("examples", "garden-club", "site"), files = await readdir(site);
   const lines = await Promise.all(files.map(async (file) => (await read("examples", "garden-club", "site", file)).trimEnd().split("\n").length));
-  assert.ok(files.length === 7 && lines.reduce((sum, some) => sum + some) <= 150, `${lines} lines in ${files}`);
+  assert.ok(files.length === 7 && lines.reduce((sum, some) => sum + some) <= 210, `${lines} lines in ${files}`);
   const out = await mkdtemp(path.join(tmpdir(), "garden-club-"));
   try {
     const { log } = await build({ example: "garden-club", out });
@@ -79,6 +80,14 @@ test("our other desks take as many characters as the page says", async () => {
   assert.equal(longest(outcomeAction({ share: true })), Number(most));
 });
 
+test("what the page says of a question from our recovery desk is what that desk asks, and what it takes for an answer", async () => {
+  const { cardFor, QUESTIONS } = await load("shared/agents/asks-back.js");
+  const [, question, answer] = /such as "([^"]+\?)" It asks only when[^"]+"([^"]+\.)" This line/.exec(others.replace(/\s+/g, " "));
+  assert.equal(question, QUESTIONS.stairs.asks);
+  assert.equal(cardFor(answer), QUESTIONS.stairs.yes.card);
+  assert.ok(blocksIn(others).at(-1).text.endsWith(`"${answer}"`));
+});
+
 test("every file that the page names is there", () => {
   const files = [...page.matchAll(/\]\((\.\.?\/[^)#]+)/g)].map(([, file]) => file);
   assert.ok(files.length > 5);
@@ -90,6 +99,7 @@ test("the answer on the page is the one our code gives", { skip: NEEDS_DATA }, a
   assert.equal(reply.join("\n\n"), await ask(request));
   const [, short] = page.match(/it sends\s+`([^`]+)`/);
   assert.equal(await ask(short), await ask(request), "the short form gets the same answer");
+  assert.ok(page.replace(/\s+/g, " ").includes(`So the note begins with what it is for: "${COPY}"`));
   assert.match(await ask("How many women like my mother can kneel after a new knee?"), /With a disability as well, 12 of 100\./, "the example in the table");
 });
 
@@ -151,7 +161,7 @@ test("a short reply is as short as the page says, and has the same figure", { sk
 });
 
 test("every address of ours is one that we publish", () => {
-  const ours = Object.values(sitesOf(originsOf("prod")));
+  const origins = originsOf("prod"), ours = Object.values({ ...sitesOf(origins), ...origins.examples });
   const found = page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g);
   assert.ok(found.length > 10);
   for (const address of found) assert.ok(ours.includes(address), address);

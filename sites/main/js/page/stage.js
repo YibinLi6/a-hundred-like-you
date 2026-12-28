@@ -8,15 +8,21 @@ import { Crowd } from "../../crowd/crowd.js";
 import { calm } from "../../ui/dom.js";
 
 /** People do not move up any further than to a stage of this height, in pixels. */
-const LOWEST = 88;
+const LOWEST = 56;
+/** So high a head is about, in pixels. Of people who stand behind the bar at least so much shows above it, or nothing. */
+const HEAD = 44;
 /** So far a person or a tool may stick out of that place at its sides, in pixels. */
 const ELBOWS = 20;
-/** Whoever does one of these has done something on the page. */
-const DEEDS = ["pointerdown", "keydown", "wheel", "touchmove"];
-/** So long after a deed the crowd may still plan a gesture for it, in milliseconds. */
-const AT_ONCE = 250;
-/** How long the last picture takes to fade when other people stand in the same places, in milliseconds. */
-const FADE = 450;
+/** What somebody can press. Whoever does means that, and not the people behind it. */
+const CONTROL = "a, button, input, label, select, summary, textarea, [role=button]";
+/** A mouse tells its place more often than heads need to know it, and somebody who types does so with every letter. In milliseconds. */
+const OFTEN = 90, SELDOM = 700;
+/** People take notice of the page that is pushed on once in so many milliseconds. */
+const RARELY = 6000;
+/** From so far away, in pixels, those who stand below a box turn to it when somebody writes there. */
+const HEARING = 420;
+/** How long the last picture takes to fade when other people stand in the same places, and when the same people stand elsewhere in the next scene, in milliseconds. */
+const FADE = 450, FADE_AWAY = 260;
 /** The crowd lets one begin after the other. When a number changes, no more than this many wait for each other. */
 const IN_A_ROW = 6;
 
@@ -41,22 +47,52 @@ export class Stage {
   constructor(element, { bar }) {
     this.#element = element;
     this.#bar = bar;
-    // Movement beside a text is hard on some readers. So everybody stands still once they have come in or
-    // have shown what they had to show. After that, one of them makes one small gesture each time somebody
-    // has done something on the page. The crowd reads idleFor before every gesture.
-    let deed = -Infinity;
-    this.crowd = new Crowd(element, { idleFor: { valueOf: () => (performance.now() - deed < AT_ONCE ? Infinity : 0) } });
-    for (const kind of DEEDS) {
-      addEventListener(kind, () => {
-        deed = performance.now();
-        this.crowd.resume();
-      }, { capture: true, passive: true });
-    }
+    this.crowd = new Crowd(element);
+    this.#listen();
     this.#watch = new ResizeObserver(() => this.fit());
     for (const part of [document.body, bar]) this.#watch.observe(part);
     let picture = null;
     addEventListener("beforeprint", () => { picture = this.#picture(); });
     addEventListener("afterprint", () => picture?.remove());
+  }
+
+  /**
+   * Movement beside a text is hard on some readers. So everybody stands still once they have come in or have shown
+   * what they had to show. After that they only answer: they look at the mouse, at the box in which somebody writes,
+   * and up to a finger.
+   */
+  #listen() {
+    /** Calls `answer` for such events, but not again within `pause` milliseconds. */
+    const on = (kinds, pause, answer) => {
+      let last = -Infinity;
+      for (const kind of kinds) {
+        addEventListener(kind, (event) => {
+          if (this.#element.hidden || event.timeStamp - last < pause) return;
+          last = event.timeStamp;
+          answer(event);
+        }, { capture: true, passive: true });
+      }
+    };
+    on(["pointermove"], OFTEN, ({ pointerType, clientX, clientY }) => { if (pointerType !== "touch") this.crowd.attend(...this.#at(clientX, clientY)); });
+    on(["click"], 0, ({ target, detail, clientX, clientY }) => { if (detail && !target.closest?.(CONTROL)) this.crowd.greet(...this.#at(clientX, clientY)); });
+    on(["input", "focusin"], SELDOM, ({ target }) => { if (target.matches?.("input, textarea")) this.crowd.attend(...this.#below(target), { most: 5, reach: HEARING }); });
+    on(["wheel", "touchmove"], RARELY, () => this.crowd.stir());
+  }
+
+  /** Where a point of the window is on the crowd's canvas. */
+  #at(x, y) {
+    const { left, top } = this.#element.getBoundingClientRect();
+    return [x - left, y - top];
+  }
+  /** The middle of the lower edge of a `box`, on the crowd's canvas. */
+  #below(box) {
+    const { left, width, bottom } = box.getBoundingClientRect();
+    return this.#at(left + width / 2, bottom);
+  }
+
+  /** In the first scene a few people near the `box` do what these `scenes` are about. With none they stop. */
+  play(scenes, box) {
+    if (!this.#element.hidden) this.crowd.play(scenes, ...this.#below(box));
   }
 
   /** On paper people stand between the words as a picture, just as they are now. */
@@ -92,6 +128,7 @@ export class Stage {
     this.#forward = this.#shown = null;
     const root = document.documentElement.style;
     for (const [key, colour] of Object.entries(this.crowd.palette)) root.setProperty(`--${key}`, colour);
+    root.setProperty("--coming", this.crowd.palette.ground); // what the ground is about to be, see motion.css
     document.querySelector('meta[name="theme-color"]').content = this.crowd.palette.ground;
   }
 
@@ -147,23 +184,31 @@ export class Stage {
     this.crowd.show({ counted, partly });
   }
 
-  /** What there is to see now stays in front of whatever comes, and fades. */
-  #fade() {
+  /** What there is to see now stays in front of whatever comes, and fades. With `away` it stays where it is on the page while the stage takes another place, and those there come into sight meanwhile. */
+  #fade({ away = false } = {}) {
     const people = this.#element.querySelector("canvas"), last = document.createElement("canvas");
     Object.assign(last, { width: people.width, height: people.height });
     last.style.cssText = people.style.cssText;
     last.setAttribute("aria-hidden", "true");
     last.getContext("2d").drawImage(people, 0, 0);
-    this.#element.append(last);
-    const away = () => last.remove();
-    last.animate({ opacity: [1, 0] }, { duration: FADE, easing: "ease-in-out", fill: "forwards" }).finished.then(away, away);
+    if (away) {
+      const { offsetTop, offsetWidth, offsetHeight, style: { clipPath } } = this.#element;
+      Object.assign(last.style, { inset: `${offsetTop}px auto auto 0`, width: `${offsetWidth}px`, height: `${offsetHeight}px`, clipPath, zIndex: 0, pointerEvents: "none" });
+      this.#element.after(last);
+    } else this.#element.append(last);
+    const gone = () => last.remove(), how = { duration: away ? FADE_AWAY : FADE, easing: "ease-in-out", fill: "forwards" };
+    last.animate({ opacity: [1, 0] }, how).finished.then(gone, gone);
+    if (away) this.#element.animate({ opacity: [0, 1] }, { ...how, fill: "none" });
   }
 
   /** The place where people may stand from now on. Without one the crowd is away for a while. */
   stand(place) {
     // Only the scene that waits for an AI has the time and the room for a gap to close before one's eyes.
     this.#together = this.#apart && place?.parentElement.parentElement.id === "listening";
-    if (place !== this.#stand && this.#stays && !this.#together) this.crowd.finish(); // nobody walks on into the words of the next scene
+    if (place !== this.#stand && this.#stays && !this.#together) {
+      if (place && this.#stand && !calm() && !this.crowd.slow) this.#fade({ away: true });
+      this.crowd.finish(); // nobody walks on into the words of the next scene
+    }
     if (this.#stand) this.#watch.unobserve(this.#stand);
     this.#stand = place;
     this.#element.hidden = !place;
@@ -217,17 +262,22 @@ export class Stage {
     // Where the bar begins when nobody has scrolled. A place further down is the whole height for people,
     // and so it is where the bar does not stay in sight.
     const bar = this.#isOver ? innerHeight - this.#bar.offsetHeight - scrollY : end;
-    const bottom = top < bar ? Math.min(end, Math.max(bar, top + LOWEST)) : end;
+    // Where they show nothing, a scene may let them stand behind the bar in full size, once it leaves no more than a share of
+    // their place free. And it may let the crowd go on below the edge by such a share, to cut the front row off.
+    const style = getComputedStyle(this.#stand), [behind, cut] = ["--behind", "--cut"].map((name) => Number(style.getPropertyValue(name)) || 0);
+    const isBehind = bar - top <= (end - top) * behind, bottom = isBehind ? end : Math.min(end, Math.max(bar, top + LOWEST));
+    const start = isBehind && bar - top < HEAD ? Math.max(top, bar) : top;
+    // What is cut off there stands behind the bar, as far as the place goes on. So nobody ends in mid-air for whoever scrolls.
+    // Its margin below grows with the box in the middle (arrive.css), and they are seen to there.
+    const below = Math.round(cut * (bottom - start)), foot = Math.min(below, Math.max(0, Math.floor(end + parseFloat(style.marginBottom) - bottom)));
     const { offsetWidth: width, offsetHeight: height } = this.#element;
-    // A scene may let the crowd go on below the edge by a share of its place, to cut the front row off.
-    const cut = Number(getComputedStyle(this.#stand).getPropertyValue("--cut")) || 0;
-    this.#element.style.top = `${Math.round(bottom + scrollY - height)}px`;
-    this.#room = { top: height - (bottom - top), height: bottom - top, width };
+    this.#element.style.top = `${Math.round(bottom + foot + scrollY - height)}px`;
+    this.#room = { top: height - foot - (bottom - start), height: bottom - start, width };
     // Whoever walks to that place does not cross the words beside it or above it. Nobody in it stands
     // higher. When a gap closes, people come from above, and the crowd itself sees to it that they are quick.
     const words = [this.#together ? 0 : this.#room.top, width - right - ELBOWS, left - ELBOWS].map((side) => `${Math.max(0, Math.round(side))}px`);
     this.#element.style.clipPath = `inset(${words[0]} ${words[1]} 0 ${words[2]})`;
-    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: -Math.round(cut * (bottom - top)), ...this.#gap(place) }, { walk: this.#together, now: this.#news !== null });
+    this.crowd.area({ top: Math.round(this.#room.top), left: Math.round(left), right: Math.round(width - right), bottom: foot - below, ...this.#gap(place) }, { walk: this.#together, now: this.#news !== null });
     this.onFit();
   }
 }

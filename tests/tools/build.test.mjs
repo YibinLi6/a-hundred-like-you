@@ -3,13 +3,13 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { buildDesks } from "../../tools/build-desks.mjs";
-import { build } from "../../tools/build.mjs";
+import { build, buildExamples } from "../../tools/build.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
@@ -37,6 +37,7 @@ const SITES = {
   "main/check/build.mjs": "export const numbers = [1, 2, 3];",
   "evidence/site.json": '{ "name": "evidence", "origin": "evidence", "shared": ["catalogue"] }',
   "evidence/cards.json": '{ "cards": [] }',
+  "evidence/studies.json": "{}",
   "evidence/index.html": "<!doctype html><title>Evidence</title>",
   "evidence/404.html": NOT_HERE,
   "recovery/site.json": '{ "name": "recovery", "origin": "recovery", "shared": ["catalogue"] }',
@@ -88,18 +89,30 @@ test("a site's build is told what the contract promises", { skip }, async () => 
 
 test("a page names its picture for a chat by its whole address", { skip }, () => {
   const { main } = originsOf("prod");
-  assert.equal(read("main", "check", "index.html"), `<!doctype html><title>Check</title><meta property="og:url" content="${main}/check/"><meta property="og:image" content="${main}/check/card.png">`);
+  assert.equal(read("main", "check", "index.html"), `<!doctype html><title>Check</title><meta property="og:url" content="${main}/check/"><link rel="canonical" href="${main}/check/"><meta property="og:image" content="${main}/check/card.png">`);
+});
+
+test("every website has an icon, and tells search engines the pages they may list", { skip }, () => {
+  const { main, evidence, desks } = originsOf("prod");
+  for (const [folder, origin] of [["main", main], ["evidence", evidence], ["desks-london", desks.london]]) {
+    assert.equal(read(folder, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+    assert.equal(readFileSync(inOut(folder, "favicon.ico")).readUInt32BE(), 0x100, "a file of the kind that this name promises");
+  }
+  const listed = (folder) => [...read(folder, "sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(([, page]) => page);
+  assert.deepEqual([listed("main"), listed("evidence")], [[`${main}/check/`], []], "only pages that name an address as their own");
 });
 
 test("epoch.json names the files of the other sites by their hashes", { skip }, () => {
-  const { regions, cards, desks, ages } = JSON.parse(read("main", "epoch.json"));
+  const { regions, cards, studies, desks, ages } = JSON.parse(read("main", "epoch.json"));
   assert.deepEqual([desks, ages], ["desks.json", "ages.json"].map((file) => sha256(inOut("main", file))));
   for (const { id, origin, sha256: hash, bundles } of regions) {
     assert.equal(origin, originsOf("prod").desks[id]);
     assert.equal(hash, sha256(inOut(`desks-${id}`, "region.json")));
     assert.equal(bundles["hip-socks"], sha256(inOut(`desks-${id}`, "bundles", "hip-socks.bin")));
   }
-  assert.deepEqual(cards, { evidence: { url: `${originsOf("prod").evidence}/cards.json`, sha256: sha256(inOut("evidence", "cards.json")) } });
+  for (const [file, pins] of [["cards.json", cards], ["studies.json", studies]]) {
+    assert.deepEqual(pins, { evidence: { url: `${originsOf("prod").evidence}/${file}`, sha256: sha256(inOut("evidence", file)) } }, file);
+  }
 });
 
 test("the main site has the signs that need a call in a file of its own, from the recovery desk's cards", { skip }, async () => {
@@ -179,9 +192,32 @@ test("a strict build follows every link, once all sites are there", { skip }, as
   assert.deepEqual((await run({ strict: true })).problems, [`main/check/index.html asks for ${originsOf("prod").main}/check/card.png, which is not there`]);
 });
 
-test("every region has a web address of its own", () => {
+test("an example with a web address of its own is built beside our websites, not among them", async () => {
+  const folder = mkdtempSync(path.join(tmpdir(), "examples-")), out = path.join(folder, "out");
+  const files = ({ built, problems }) => [built.map((line) => line.replace(/ +\d+ files, /, ": ")), problems];
+  try {
+    mkdirSync(path.join(out, "main"), { recursive: true });
+    writeFileSync(path.join(out, "main", "index.html"), "ours");
+    const { built: [first], problems } = await buildExamples({ env: "prod", out, strict: true });
+    assert.deepEqual(problems, []);
+    assert.match(first, /^garden-club +(\d+) files, \1 of them new or changed$/);
+    assert.deepEqual(files(await buildExamples({ env: "prod", out, strict: true })), [["garden-club: 0 of them new or changed"], []]);
+    assert.deepEqual([readdirSync(folder), readdirSync(out), readdirSync(path.join(out, "main"))], [["out"], ["garden-club", "main"], ["index.html"]]);
+
+    const origins = { ...originsOf("prod"), examples: { "rose-club": "https://rose-club.example", ...originsOf("prod").examples } };
+    const [built, wrong] = files(await buildExamples({ origins, out }));
+    assert.deepEqual(wrong, ['rose-club: There is no example called "rose-club". There are: garden-club, walking-group, guarded-shop.']);
+    assert.deepEqual(built, ["garden-club: 0 of them new or changed"], "one that fails doesn't stop the next");
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test("every region has a web address of its own, and so has the garden club", () => {
   for (const env of ["local", "prod"]) {
-    const sites = sitesOf(originsOf(env));
+    const { examples } = originsOf(env), sites = sitesOf(originsOf(env));
+    assert.deepEqual(Object.keys(examples), ["garden-club"]);
+    assert.ok(!Object.values(sites).includes(examples["garden-club"]));
     assert.deepEqual(Object.keys(sites), ["main", "evidence", "recovery", ...REGIONS.map(({ id }) => `desks-${id}`)]);
     assert.equal(new Set(Object.values(sites)).size, 12);
     for (const origin of Object.values(sites)) assert.equal(new URL(origin).origin, origin);

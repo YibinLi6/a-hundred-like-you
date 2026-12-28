@@ -7,14 +7,19 @@ import { clauseAt, clauses, contentWords, findExact, findNearest, fold, withoutO
 
 /** A card has room for so many characters. */
 export const LONG_QUOTE = 80;
+/** Why a quote is refused that is nowhere in what the visitor typed. */
+export const NEVER_WRITTEN = "The visitor did not write that. Copy their own words.";
 
 // How people say what they want or miss. Small models also report the rest of a long message as
 // something nobody was asked about: "My husband passed two years ago". In English we can tell.
 const HOPE = /\b(?:want|wanna|wish|hop(?:e|ing)|dream|miss|long(?:ing)? to|(?:would|id) (?:like|love)|loves?|enjoys?|hobby|passion|my (?:whole )?life|able to|again|cant|cannot|couldnt|unable|struggl\w*|back to|g[ai]ven? up|stops me|stopped me|no longer|any ?more)\b/;
-function isTheirStory(finder, quote, text) {
+// "My knee is like a balloon after ten minutes in Biedronka" tells of no hope, and is no story either.
+const JOINT = /\b(?:knees?|hips?|legs?)\b/;
+function isTheirStory(finder, quote, text, { orTrouble = false } = {}) {
   const sentences = sentencesOf(text);
   if (finder.language !== "en" || sentences.length < 2) return false;
-  return !HOPE.test(fold(sentences.find((sentence) => sentence.includes(quote)) ?? quote).text);
+  const said = fold(sentences.find((sentence) => sentence.includes(quote)) ?? quote).text;
+  return !HOPE.test(said) && !(orTrouble && JOINT.test(said));
 }
 
 // A card holds one thought, so of several clauses it gets the one that says it: the fullest one
@@ -71,9 +76,31 @@ export function readFinding(finder, { quote, field, asked, joint, text }) {
     return { findings: ids.filter((id) => naming(id) || !isNoGoal).map((question) => ({ quote: naming(question) ? withoutOpening(naming(question)).text : typed, question })) };
   }
   if (isNoGoal) return { findings };
-  if (finder.isAboutThePerson(typed) || isTheirStory(finder, typed, text)) return { findings };
+  if (finder.isAboutThePerson(typed)) return { findings };
+  // The AI knows more words than we do: "hop on a tuk-tuk". So for what somebody wants to do again we take its
+  // word, and they say themselves whether that is right. A worry has to be in words that we know.
+  const able = asked ? ids.filter((id) => finder.byId.get(id).kind === "goal") : [];
+  if (isTheirStory(finder, typed, text, { orTrouble: able.length > 0 })) return { findings };
+  if (able.length) return { findings: able.map((question) => ({ quote: shorten(typed, () => true), question })) };
   if (ids.length || !asked) return { findings: [{ quote: typed, closest: ids }] };
   return { findings, why: "That question is not on the list." };
+}
+
+// "Of pain" and "of the steps at the front" begin in the middle of a phrase.
+const MID_PHRASE = /^(?:(?:of|than|per|from|by|with|for|about|into|onto|without)\b|to (?:the|my|a|an|our|his|her|their|some)\b|(?:de|del|du|des|d|von|vom|di|dei|della|dell|do|da|dos|das|z|ze|od|din)\b(?= ))/;
+const NEVER_FIRST = /^(?:of|than|per)\b/;
+const JOINED = /^(?:and|but|so|or|then|because|as|if|when|y|et|und|e|ma|i|si|ve|mais|aber|pero)?$/;
+/** A quote that begins where its clause does. When that has no room on a card, the first word goes at least. */
+export function fromItsStart(quote, text) {
+  if (!quote || !MID_PHRASE.test(fold(quote).text)) return quote;
+  const exact = findExact(quote, text), own = exact && clauseAt(text, exact.start);
+  // "I skip bowls because of the ache": what comes of it stands before "because", and belongs to it.
+  const isBecause = own?.start === exact?.start && /\bbecause\s+$/i.test(text.slice(0, exact?.start ?? 0));
+  const clause = (isBecause && clauses(text).findLast(({ end }) => end < own.start)) || own;
+  const isAtStart = !clause || JOINED.test(fold(text.slice(clause.start, exact.start)).text);
+  const whole = isAtStart ? "" : withoutOpening({ ...clause, text: text.slice(clause.start, isBecause ? exact.end : Math.max(clause.end, exact.end)) }).text;
+  if (whole && whole.length <= LONG_QUOTE) return whole;
+  return !isAtStart || NEVER_FIRST.test(fold(quote).text) ? quote.replace(/^\S*?[\s'’]+/u, "") : quote;
 }
 
 // Finds the visitor's own words for a quote.
@@ -89,7 +116,7 @@ function settleQuote(finder, quote, ids, text) {
   if (said) {
     const near = findNearest(quote, text, fits);
     if (near) return { quote: near.text };
-    return { each: [], why: "The visitor did not write that. Copy their own words." };
+    return { each: [], why: NEVER_WRITTEN };
   }
   // "I" or "Mum can": look for the clause that holds a word of the question.
   const each = ids.map((id) => [id, clauses(text).find((clause) => finder.fit(id, clause.text))]).filter(([, clause]) => clause);

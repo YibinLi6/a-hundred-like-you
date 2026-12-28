@@ -2,20 +2,26 @@
 
 import { Agents } from "../agents/agents.js";
 import { SEARCH } from "../agents/bridge.js";
-import { joined, speaksOfData } from "../agents/caption.js";
+import { gapAfter, joined, sentencesOf, speaksOfData } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
 import { languageNamed } from "../agents/language.js";
+import { goesFirst } from "../agents/language-files.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
+import { contentWords, hasWord } from "../agents/quotes.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
+import { AskedBack, settled } from "./asked-back.js";
 import { hospitalHint, hospitalMeant, requestForHospital } from "./hospital-desk.js";
-import { learnLife } from "./life.js";
+import { getReady, learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { deskAskedFor, findsGoals, isForADesk, knownAnswer, latestWords, toolNeeded, toolsFor, toolsWanted } from "./route.js";
-import { learn, named, overallOf, sentencesIn, withTheTaps, worriesOf } from "./sentences.js";
+import { comparisonAsked, deskAskedFor, figureSaid, findsGoals, isAWish, isForADesk, knownAnswer, latestWords, prepareFigure, questionBesides, questionIn, toolNeeded, toolsFor, toolsWanted, WHERE_IT_ASKS, wishIn } from "./route.js";
+import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
+import { listIn } from "./sow-clock.js";
+import { StudiesAsked } from "./studies-asks.js";
+import { isInTrouble } from "./told-and-asked.js";
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -24,15 +30,19 @@ const TOOL_NOTES = {
   my_hospital_desk: "The desk for the visitor's own hospital, another site. It knows how things went for people operated on there. The visitor picks the hospital on the page. Ask how one goal went.",
 };
 
-const KEEP = "Keep"; // the word on the page's button, which the guide may name in quotes
-
 // The first call of an hour can take ten seconds, until the model is there. Nobody has to wait so long
 // for goals that our own words are sure of. An AI of the visitor's own may think first, or run on a slow
 // computer. In milliseconds.
 const PATIENCE = { free: 5_000, own: 12_000 };
-const NOTHING_NEW = { emergency: "no", joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
+const NOTHING_NEW = { joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
 
-/** It has one more event than the others: "offers", when the guide offers to ask something else. */
+/**
+ * It has three more events than the others: "offers", when the guide offers to ask something else, "asks-back", when
+ * there is news about what a desk asks back, and "decided", when the visitor has said yes or no to an offer:
+ * { yes, sites: [{ kind, name }], quotes }, where quotes are what they had written that it is about. A turn has one more
+ * part when the guide has offered to have studies looked up: `studies`, as StudiesAsked.next() returns it. And it has one
+ * when the guide has offered to ask Sow Clock for its list: `sowing`, as Neighbours.offer has it.
+ */
 export class VisitAgents extends Agents {
   #visit;
   #neighbours;
@@ -43,11 +53,16 @@ export class VisitAgents extends Agents {
   #isCalm = false; // the visitor has said that nothing urgent is happening
   #guessed = null; // the code of the hospital that only their words named so far
   #notMeant = new Set(); // hospitals they said they did not mean
+  #studies; // what they ask about the studies behind the cards
   #whichAi = ""; // the answer, when the last message asks which AI this is or who pays for it
+  #hasRoom = true; // whether the page can pass on what a desk asks back
+  #isAnswer = false; // whether the last message was the visitor's answer to that
+  #isWish = false; // whether it was a wish put as a question: "Will I ever kneel again?"
   unsaid = null; // what the page says once the joint is known
+  onStage = () => []; // the references of the cards that the page shows large just now
 
   /** base is the address of the page's folder, partners an open Partners. neighbours are the other teams' websites. */
-  constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners, neighbours = new Neighbours(visit, { base }) }) {
+  constructor({ visit, base = new URL("./", document.baseURI).href, partners = visit.partners, neighbours = new Neighbours(visit, { base, cards: partners?.cards && ((desk) => partners.cards(desk)), plants: () => listIn(this.log) }) }) {
     const toolNotes = { ...TOOL_NOTES }, slots = { guide: ["my_hospital_desk"] };
     const requests = {
       my_hospital_desk: (request) => requestForHospital(visit, request),
@@ -68,23 +83,24 @@ export class VisitAgents extends Agents {
     const ours = (tools) => tools.filter((tool) => !(tool in neighbours.tools));
     super({
       base,
-      actions: visitActions(visit, { isCalm: () => this.#isCalm, notice: (also) => this.#offers.notice(latestWords(visit), also) }),
+      actions: visitActions(visit, { notice: (also) => this.#offers.notice(latestWords(visit), also), listener: () => this.heard }),
       guardData: () => ({
         numbers: visit.numbers(),
         cards: cardsOf(visit),
         visitorText: visit.text,
-        names: [KEEP, ...[...visit.catalogue.questions, ...visit.cards].map(({ name, title }) => name ?? title)],
+        names: [...visit.catalogue.questions, ...visit.cards].map(({ name, title }) => name ?? title),
         told: sentencesOnPage(visit).join("\n"),
       }),
       context: {
         guide: (message) => ({ message, state: [pageState(visit), this.#answerIn()].filter(Boolean).join("\n") }),
-        goal_finder: () => `${visit.joint ? `It is about the ${visit.joint}.\n` : ""}The visitor wrote:\n"""\n${latestWords(visit)}\n"""`,
+        goal_finder: () => `${visit.joint ? `It is about the ${visit.joint}.\n` : ""}The visitor wrote:\n"""\n${wishIn(visit)}\n"""`,
         sheet_writer: () => `${forTheSheet(visit)}\nWrite the questions in ${this.language ? `${this.language.name} (${this.language.code})` : "the visitor's language"}.`,
       },
       toolNotes,
       offer: { guide: (tools, used) => (neighbours.isOn ? [errandStep(used)?.tool].filter(Boolean) : toolsFor(visit, ours(tools), { used, named: this.#named })) },
       insist: { guide: (used, said) => (neighbours.isOn ? errandStep(used) : toolNeeded(visit, { used, said, named: this.#named })) },
       known: { guide: () => (neighbours.isOn ? neighbours.says : this.#known()) },
+      besides: { guide: (used) => (used.has("goal_finder") && !neighbours.isOn ? this.#besides() : null) },
       instead: {
         guide: (said, { isStruck }) => {
           const { finder, text: visitorText } = visit;
@@ -92,7 +108,7 @@ export class VisitAgents extends Agents {
           if (speaksOfData(said)) return whatThisIs;
           if (isStruck("calm")) return notHarmless(finder.language);
           if (isStruck("praise")) return noRanking;
-          return isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText }) ? notOurs : null;
+          return takenForTheirs(visit, said) ?? (isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText }) ? notOurs : null);
         },
       },
       requests,
@@ -124,10 +140,21 @@ export class VisitAgents extends Agents {
     this.#visit = visit;
     this.#neighbours = neighbours;
     this.#offers = new Offers(visit);
+    /** What our recovery desk asks back, and what came of it. */
+    this.askedBack = new AskedBack({ visit, offers: this.#offers, agents: this });
+    this.#studies = new StudiesAsked(visit);
+    this.on("heard", ({ word }) => { if (word === "TALK") visit.takeBack(); }); // it is for people, and no AI gets it again
     this.on("said", ({ who, parts }) => { if (who === "guide") this.#named = parts.flatMap(({ ref }) => ref ?? []); });
+    this.on("partner-reply", ({ site, request }) => {
+      const entry = this.log.findLast(({ kind, to, what }) => kind === "partner" && to === site?.host && what === request);
+      if (entry && !entry.asks) this.askedBack.notice(entry, { hasRoom: this.#hasRoom });
+    });
     this.on("change", () => this.#tellOffers());
     visit.on("change", ({ what }) => {
-      if (what === "scene") this.#named = [];
+      if (what === "scene") {
+        this.#named = [];
+        this.#studies.forget();
+      }
       this.#tellOffers();
     });
   }
@@ -165,13 +192,16 @@ export class VisitAgents extends Agents {
 
   /**
    * Asks what the visitor said yes to: offers, or questions for other teams' websites (Partners.neighbours), by
-   * their ids. Returns what send() returns.
+   * their ids. `hasRoom` says whether what a desk asks back can stand where its cards will be. Returns what send() returns.
    */
-  async ask(ids, options = {}) {
+  async ask(ids, { hasRoom = true, ...options } = {}) {
     const theirs = ids.every((id) => this.#offers.has(id)) ? [] : await this.#neighbours.agreed(ids);
     const taken = this.busy ? [] : this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({ tool: desk, host: this.#visit.partners.desk(desk).host, request }));
+    if (ours.length + theirs.length) this.#tellDecision(true, taken, theirs.map(({ host }) => this.#neighbours.siteOf(host) ?? { kind: "partner", name: host }));
+    this.#hasRoom = hasRoom;
     const { unanswered, ...turn } = await this.askSites([...ours, ...theirs], options);
+    this.#hasRoom = true;
     this.#offers.putBack(taken.filter(({ request }) => unanswered.some((one) => one.request === request)));
     this.#tellOffers();
     return turn;
@@ -179,8 +209,15 @@ export class VisitAgents extends Agents {
 
   /** The visitor would rather not ask these. */
   decline(ids) {
+    this.#tellDecision(false, ids.flatMap((id) => this.#offers.made(id) ?? []));
     this.#offers.decline(ids);
     this.#tellOffers();
+  }
+
+  #tellDecision(yes, offers, theirs = []) {
+    const sites = [...offers.map(({ desk }) => this.#visit.partners.desk(desk)), ...theirs].map(({ kind, name }) => ({ kind, name }));
+    const quotes = offers.flatMap(({ about }) => [...about].flatMap((one) => this.#offers.wordsFor(one) || []));
+    this.emit("decided", { yes, sites, quotes: [...new Set(quotes)] });
   }
 
   #tellOffers() {
@@ -194,8 +231,8 @@ export class VisitAgents extends Agents {
     return { ...super.snapshot(), offers: this.#offers.snapshot() };
   }
 
-  restore({ offers, ...rest }) {
-    super.restore(rest);
+  restore({ offers, log = [], ...rest }) {
+    super.restore({ ...rest, log: settled(log) });
     this.#offers.restore(offers);
   }
 
@@ -236,25 +273,69 @@ export class VisitAgents extends Agents {
 
   // Fetches what code needs to understand these words, and to answer them if it can.
   async #learn(words) {
-    const { finder } = this.#visit;
-    await Promise.all([prepare(this.#visit, words), learnLife(finder, words)]);
-    this.#whichAi = finder.asksAboutThePage(words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
+    const visit = this.#visit, { finder } = visit;
+    await Promise.all([learn(finder.language), finder.learn(words), learnLife(finder, words)]);
+    await goesFirst(async () => {
+      await getReady(finder);
+      visit.lookAgain(words); // before a figure is looked for: it can depend on the joint
+      await prepareFigure(visit, this.#named);
+    });
+    this.#isWish = isAWish(visit);
+    this.#whichAi = finder.asksAboutThePage(questionBesides(visit) || words) === "ai" ? await this.aboutTheAi(finder.language).catch(() => "") : "";
+    this.#isAnswer = await this.askedBack.hear(words);
   }
 
   #known() {
-    return knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+    if (this.#isAnswer) return this.#afterAnswer();
+    return this.#studies.answer(this.#named, this.onStage()) ?? knownAnswer(this.#visit, { named: this.#named, askedAt: this.#askedAt, whichAi: this.#whichAi });
+  }
+
+  // As the bubble of the desk says it now.
+  #afterAnswer() {
+    const { finder, partners } = this.#visit, say = sentencesIn(finder.language), { card, isSilent } = this.askedBack.entry.asks;
+    return isSilent ? say.noAnswer(named(partners.desk("recovery"), finder.language).short) : card ? say.takeToo : say.notNeeded;
+  }
+
+  // What comes of the question that stood next to a goal, now that the goal is on the page: our own sentence, or words
+  // for the AI. Nothing if a desk can answer, because that one is asked next anyway.
+  #besides() {
+    const visit = this.#visit, question = questionBesides(visit);
+    if (this.#isWish) return figureSaid(visit); // "Will I ever kneel again?" The goal is on the page, and here is how many do
+    const known = question ? this.#known() : null;
+    if (known || !question || toolsWanted(visit).length) return known;
+    const { needsAi, askLater } = sentencesIn(visit.finder.language);
+    return { ask: question, orElse: joined([needsAi, askLater]) };
   }
 
   /** Takes what the visitor typed, with or without AI. Returns what Agents.send returns. */
   async send(text, options = {}) {
+    return this.#withWhomToCall(await this.#answered(text, options), options);
+  }
+
+  // Whoever tells of a trouble next to what they want to do again gets no letter about it, and hears whom to call. A
+  // letter says so itself, and so does the notice for an urgent sign, and what the page says when the listener has heard one.
+  #withWhomToCall(turn, { onCaption }) {
+    const visit = this.#visit;
+    if (!turn.text || !turn.parts || turn.urgent || turn.asked || this.#isCalm || ["NOW", "TODAY"].includes(this.heard) || !WHERE_IT_ASKS.includes(visit.scene) || callsForHelp(turn.text)) return turn;
+    if (!isInTrouble(visit.finder, latestWords(visit))) return turn;
+    const { whomToCall } = sentencesIn(visit.finder.language), parts = [...turn.parts, { type: "text", text: `${gapAfter(turn.text)}${whomToCall}` }];
+    this.note(whomToCall);
+    onCaption?.(parts, { final: true });
+    return { ...turn, parts, text: joined([turn.text, whomToCall]) };
+  }
+
+  async #answered(text, options) {
     if (this.busy) return super.send(text, options);
     const visit = this.#visit;
-    if (!options.goOn) visit.say(text); // keeps it, unless it is empty or holds a key
+    const isWarned = options.goOn || this.isAskedAgain(text);
+    if (!isWarned || this.heard === "TALK") visit.say(text); // keeps it, unless it is empty or holds a key
     const things = () => visit.goals.length + visit.references().length;
     const before = things();
-    this.#isCalm = options.goOn === true;
+    this.#isCalm = isWarned;
     const turn = await super.send(text, options);
-    if (turn.urgent) visit.reword(turn.urgent.rest);
+    turn.studies = this.#studies.next(turn.text);
+    if (turn.urgent && !isWarned) visit.reword(turn.urgent.rest);
+    if (turn.ok || turn.byWords) turn.sowing = this.#neighbours.offer;
     if (this.#neighbours.finish()) return turn;
     if (visit.goals.length || things() > before || !turn.ok || turn.urgent || turn.byWords || turn.asked || callsForHelp(turn.text)) return turn;
     // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
@@ -269,12 +350,13 @@ export class VisitAgents extends Agents {
   // The guide speaks of people like the visitor. When there are too few of them, the figure is
   // everyone's, and only the page may say so: it would tell the AI something about the taps.
   finished(text) {
-    const known = withTheTaps(this.#visit, text);
-    if (known !== text) return known;
-    const everyones = referencesIn(text).find(({ ref, question }) => ref.startsWith("count:") && this.#visit.shown(question)?.step === "everyone");
-    if (!everyones) return text;
-    const say = sentencesIn(this.#visit.finder.language);
-    return `${say.figureOf(this.#visit.questions.get(everyones.question), "everyone")} ${say.tooFew}`;
+    const compared = this.#visit.comparison?.withTheTaps(text) ?? text;
+    if (compared !== text) return compared;
+    const visit = this.#visit, isEveryones = (id) => visit.shown(id)?.step === "everyone";
+    const ids = [...new Set(referencesIn(text).flatMap(({ ref, question }) => (ref.startsWith("count:") ? question : [])))];
+    if (!ids.some(isEveryones)) return withTheTaps(visit, text);
+    const say = sentencesIn(visit.finder.language);
+    return joined([...ids.map((id) => say.figureOf(visit.questions.get(id), isEveryones(id) ? "everyone" : "like_me")), ids.some((id) => visit.shown(id)?.tooFew) ? say.tooFew : ""]);
   }
 
   /**
@@ -283,8 +365,14 @@ export class VisitAgents extends Agents {
    */
   #onceInSight(words) {
     const { joint, finder } = this.#visit;
-    this.unsaid = joint ? null : sentencesIn(finder.language).keepRest;
-    return joint ? words : "";
+    this.unsaid = joint ? null : sentencesIn(finder.language).leaveOut;
+    return joint ? this.closest || words : "";
+  }
+
+  /** Which question the page goes on with in place of what nobody was asked about, or "": see Visit.closestFor. */
+  get closest() {
+    const visit = this.#visit, id = visit.goals.map((goal) => visit.closestFor(goal.id)).find(Boolean);
+    return id ? sentencesIn(visit.finder.language).closestTo(visit.questions.get(id)) : "";
   }
 
   /**
@@ -295,12 +383,27 @@ export class VisitAgents extends Agents {
     const visit = this.#visit, before = visit.goals.length;
     await this.#learn(words);
     this.#offers.notice(words);
+    if (!this.#neighbours.isOn) await this.#neighbours.read(words, { onlyByCode: true });
+    if (this.#neighbours.isOn && this.#neighbours.says) return this.#neighbours.says.text;
+    const onStudies = this.#studies.answer(this.#named, this.onStage()); // before "Can I trust it?" is taken for trust in the knee
+    if (onStudies) return onStudies;
+    if (this.#isWish) visit.matchWords(words);
+    const other = comparisonAsked(visit, this.#named); // before "Why is my number lower than everyone's?" is taken for the number
+    if (other) return other.hope ? this.#known() : (await visit.comparison.answer({ words: questionIn(visit) }, other.question.id)).report;
+    const figure = figureSaid(visit); // the goal it is about is on the page already
+    if (figure) return figure;
+    const besides = questionBesides(visit), heard = besides && visit.matchWords(wishIn(visit));
     const asksADesk = isForADesk(visit); // before the words are goals
     const desks = asksADesk && !this.#known() ? toolsWanted(visit).flatMap((tool) => (tool in SEARCH && visit.partners?.desk(tool)) || []) : [];
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
-    const { understood, why, say } = visit.matchWords(words), isSetUp = code !== "no-ai";
-    const { byWords, check, keepRest, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready } = sentencesIn(visit.finder.language);
-    if (visit.goals.length > before) return joined([asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? keepRest : check)]);
+    const { understood, why, say } = heard || visit.matchWords(words), isSetUp = code !== "no-ai";
+    const { byWords, check, leaveOut, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, choice, sorry } = sentencesIn(visit.finder.language);
+    if (besides) {
+      const goals = visit.goals.length > before ? [isSetUp ? byWords : noAi, this.#onceInSight(check)] : [];
+      return joined([...goals, this.#known() ?? joined([needsAi, isSetUp ? askLater : setOneUp])]);
+    }
+    const onTheChoice = visit.finder.isAboutTheChoice(words) ? choice : "";
+    if (visit.goals.length > before) return joined([visit.finder.tellsOfADeath(words) ? sorry : "", asksADesk ? needsAi : isSetUp ? byWords : noAi, this.#onceInSight(asksADesk ? leaveOut : check), onTheChoice]);
     const known = this.#known();
     if (known) return known;
     if (asksADesk || (why === "no-match" && visit.finder.asksSomething(words))) return joined([needsAi, isSetUp ? askLater : setOneUp]);
@@ -308,17 +411,19 @@ export class VisitAgents extends Agents {
     return isSetUp && before > 0 ? null : say;
   }
 
+  /** What CiteGuard, another team's website, has found about some studies, in the words of the guide. */
+  toldOf(studies) {
+    return this.#studies.told(studies);
+  }
+
+  /** What Sow Clock's list has for a month, in the words of the guide, or that no answer came: `sowing` is that part of a turn. */
+  toldOfSowing(sowing) {
+    return this.#neighbours.told(sowing);
+  }
+
   inEnglish() {
     return sentencesIn(this.#visit.finder.language).inEnglish;
   }
-}
-
-// Loads what code needs to answer by itself.
-async function prepare(visit, words) {
-  const { finder, joint } = visit;
-  await Promise.all([learn(finder.language), finder.learn(words)]);
-  if (finder.asks("wrong", words)) await visit.countEveryone(worriesOf(joint));
-  if (["works", "worseOff"].some((kind) => finder.asks(kind, words))) await visit.countEveryone(overallOf(joint));
 }
 
 const cardsOf = (visit) => new Map([...visit.references().map((ref) => [ref, null]), ...visit.cards.map((card) => [card.ref, card])]);
@@ -329,13 +434,13 @@ const cardsOf = (visit) => new Map([...visit.references().map((ref) => [ref, nul
 // reference where the figure stands, and it is the same for everybody.
 export function pageState(visit) {
   const { joint, goals, sheet } = visit.describe();
-  const goal = ({ id, quote, question, closest = [], state }) =>
-    `${id} "${quote ?? visit.questions.get(question).name}" ${question ?? `(nobody was asked; closest ${closest.join(", ") || "none"})`}${state === "kept" ? "" : " (not kept yet)"}`;
+  const goal = ({ id, quote, question, closest = [], only_closest_to: wish, state }) =>
+    `${id} "${quote ?? visit.questions.get(question).name}" ${question ?? `(nobody was asked; closest ${closest.join(", ") || "none"})`}${wish ? ` (only the closest question to ${wish}, which has no figure)` : ""}${state === "kept" ? "" : " (not kept yet)"}`;
   return [
     "The page right now, for you to know. The visitor sees it, so do not describe it.",
     `Joint: ${joint}. ${goals.length ? `Goals: ${goals.map(goal).join("; ")}.` : "No goals yet."}`,
     `On screen: ${onScreen(visit)}`,
-    visit.cards.length ? `Cards: ${visit.cards.map(({ ref, title }) => `[${ref}] ${title}`).join("; ")}.` : "",
+    visit.cards.length ? `Cards: ${visit.cards.map((card) => `[${card.ref}] ${card.title}${visit.isWithdrawn(card) ? " (withdrawn, so don't use it)" : ""}`).join("; ")}.` : "",
     `Sheet: ${sheet}.`,
   ].filter(Boolean).join("\n");
 }
@@ -349,7 +454,7 @@ function sentencesOnPage(visit) {
 
 function onScreen(visit) {
   const shown = visit.scene === "answer" && visit.shown(visit.question);
-  if (shown) return sentencesIn("en").figureOf(visit.questions.get(visit.question), shown.asked);
+  if (shown) return joined([sentencesIn("en").figureOf(visit.questions.get(visit.question), shown.asked), notTheirs(visit, visit.question)]);
   return {
     arrive: "the start, with a box for what they want to do again.",
     heard: "the goals, for them to keep or drop.",
@@ -359,10 +464,40 @@ function onScreen(visit) {
   }[visit.scene];
 }
 
+// The figure on stage can be that of the closest question to what they said. Nobody may take it for theirs.
+function notTheirs(visit, id) {
+  const wishes = visit.standsFor(id);
+  return wishes.length ? `That is only the closest question. ${sentencesIn("en").whatWasHeard([], wishes)} So never say this figure of that.` : "";
+}
+
+/** "hik" for "hike", "hikes" and "hiking". */
+const bare = (word) => (word.length > 4 ? word.replace(/(?:ing|ed|e?s|e)$/, "") : word);
+
+/**
+ * An AI can take the figure of the closest question for that of the wish itself: "[count:knee-walk] of 100 could go
+ * hiking", or "could do that". Returns what the page says instead, or null when the words may stand.
+ */
+export function takenForTheirs(visit, said) {
+  const { finder, joint, questions } = visit, heard = (text) => finder.readRequest(text.replace(/\[[^\]]*\]/g, ""), joint); // a reference names its question, too
+  const figures = (text) => referencesIn(text).filter(({ ref }) => /^(?:count|everyone):[\w-]+$/.test(ref));
+  for (const { ref, question: id } of figures(said)) {
+    const wishes = visit.standsFor(id);
+    if (!wishes.length) continue;
+    const say = sentencesIn(finder.language), question = questions.get(id), figure = say.figureOf(question, ref.startsWith("everyone:") ? "everyone" : "like_me");
+    const own = contentWords(figure), theirs = contentWords(wishes.join(" ")).filter((word) => !hasWord(own, word)), bareTheirs = theirs.map(bare);
+    const namesTheirs = (sentence) => heard(sentence).unasked.length > 0 || contentWords(sentence).some((word) => hasWord(theirs, word) || bareTheirs.includes(bare(word)));
+    const isOfTheirs = sentencesOf(said).some((sentence) => figures(sentence).some((one) => one.question === id) && namesTheirs(sentence));
+    const words = contentWords(said), saysWhat = heard(said).asked.includes(id) || own.filter((word) => hasWord(words, word)).length * 2 >= own.length;
+    if (isOfTheirs || !saysWhat) return joined([say.whatWasHeard([], wishes), figure]);
+  }
+  return null;
+}
+
 function forTheSheet(visit) {
+  const { goals } = visit.describe(), isClosest = (id) => goals.some((goal) => goal.id === id && goal.only_closest_to);
   return [
     `The visitor wrote: "${visit.words.join(" ").slice(0, 600)}"`,
     "The list:",
-    ...visit.material().map(({ id, about, asked, ask }) => `${id} | ${about}${asked ? "" : ", nobody was asked about this"} | ${ask}`),
+    ...visit.material().map(({ id, about, asked, ask }) => `${id} | ${about}${asked ? "" : ", nobody was asked about this"}${isClosest(id) ? ", only the closest question to what they said" : ""} | ${ask}`),
   ].join("\n");
 }

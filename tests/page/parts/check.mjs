@@ -35,7 +35,7 @@ const LEAVES = [
   [/\/chat\/completions /, "what you type to the guide and the goals on your list"],
   [/\/bundles\/[\w-]+\.bin /, "Which goals you look at"],
   [/\/(?:region|desk|own|usual)\.json /, "which hospital you choose"],
-  [/\/(?:(?:es|zh)(?:-\w+)?|traditional)\.js |\/signs\.(?:es|zh)\.json /, "which language you read"],
+  [/\/(?:(?:es|zh)(?:-\w+)?|traditional|line-ends)\.js |\/signs\.(?:es|zh)\.json /, "which language you read"],
 ];
 
 /** "12 of 100", the figure on stage. */
@@ -55,7 +55,7 @@ export function checkPart(world) {
     await page.goBack();
     await ready(page);
     await answered(page);
-    await page.getByRole("button", { name: /^Everyone/ }).click();
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
     assert.equal(await onStage(page), everyones);
     assert.ok((await goOn(page)).startsWith(`You saw ${everyones} for "${NAME}".`));
     assert.ok((await count(page)).startsWith(`${everyones}, the same again. That is ${facts["knee-kneel-can"].text} of ${facts["knee-kneel-people"].text} people who had a new knee`));
@@ -84,7 +84,7 @@ export function checkPart(world) {
     await page.goto(`${world.sites.origins.main}/`);
     await ready(page);
     await page.getByRole("button", { name: "Start again" }).click();
-    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).click()]);
+    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).press("Enter")]);
     await ready(page);
     assert.match(await goThere(page), /^One press counts NHS England's files for /);
     assert.ok(await page.locator("#count [data-known]").isHidden());
@@ -104,6 +104,7 @@ export function checkPart(world) {
   test("what differs between the requests of two visits is what they give away, and the check page names all of it", async (t) => {
     const visit = async ({ goal, hospital, language, taps, words }) => {
       const requests = new Set();
+      world.sites.model.when(words, () => ({ text: "Most people ask how it feels." })); // the same for both, so that no file differs by what an AI has said
       const page = await openPage(t, world.sites, {
         kept: visitWith([goal], { hospital, taps }), place: { scene: "answer", question: goal },
         before: async (page) => {

@@ -7,7 +7,7 @@ import { inRoot, readJson } from "../../../tools/files.mjs";
 import { openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, scene, textOf } from "../helpers/window.mjs";
-import { answered } from "./walk.mjs";
+import { answered, wholeAnswer } from "./walk.mjs";
 
 const PHONE = { width: 390, height: 844 };
 const cardsOf = async (desk) => new Map((await readJson(inRoot("sites", desk, "cards.json"))).map((card) => [card.ref, card]));
@@ -44,8 +44,9 @@ export function cards(world) {
 
     for (const [id, { says, limits }] of [[research[1], RESEARCH.get(research[1])], [advice[0], ADVICE.get(advice[0])]]) {
       const title = `#card-${id} h3`;
-      await page.locator(title).scrollIntoViewIfNeeded();
+      await page.locator(title).evaluate((one) => one.scrollIntoView({ block: "center", behavior: "instant" })); // clear of the guide's bar
       const [before] = await boxes(page, title);
+      await page.waitForTimeout(600); // sooner, a second click in the same place would count as one with the first (once.js)
       await page.mouse.click(before.right - 4, before.top + 4);
       assert.equal(await isOpen(page, id), true, id);
       const text = await textOf(page, `#card-${id}`), [after] = await boxes(page, title);
@@ -104,6 +105,7 @@ export function cards(world) {
     for (const id of ["knee-work", "knee-kneel"]) { // the longest one, and the one with the question about sowing
       const page = await openPage(t, world.sites, { ...PHONE, ...at(id) });
       await withCards(page);
+      await wholeAnswer(page);
       await page.locator("#wrong").waitFor();
       if (id === "knee-kneel") await page.locator("#weeks .sowing").waitFor();
       const screens = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);

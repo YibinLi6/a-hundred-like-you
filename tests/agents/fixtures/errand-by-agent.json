@@ -1,0 +1,71 @@
+{
+ "name": "what can be sown in a month",
+ "months": [
+  5,
+  6
+ ],
+ "afterKneeling": true,
+ "in": {
+  "en": {
+   "asks": "what/whats/which/anything/something … sow/sowing/sown/plant/planting/planted | what can/could/should/shall/do i/we … grow | anything i/we can/could … grow | your catalog say … sown",
+   "request": "What does your catalog say can be sown outdoors in {month} in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.",
+   "instead": "I can ask Sow Clock only about May and June: its list is about what is sown around the last spring frost.",
+   "later": "Sow Clock's list is about spring, so I ask about {month}."
+  },
+  "es": {
+   "asks": "qué/algo/cuáles … sembrar/siembro/sembrarse/plantar/planto/plantarse/cultivar | qué se siembra/planta",
+   "request": "¿Qué dice su catálogo que se puede sembrar al aire libre en {month} en Inglaterra, después de la última helada de primavera? En frases sencillas, por favor: las plantas y cuántos días pasan hasta la primera cosecha.",
+   "instead": "A Sow Clock solo puedo preguntarle por mayo y junio: su lista trata de lo que se siembra en torno a la última helada de primavera.",
+   "later": "La lista de Sow Clock trata de la primavera, así que pregunto por {month}."
+  },
+  "fr": {
+   "asks": "que/qu/quoi/quels/quelles/quel/quelle/chose … semer/planter/cultiver/repiquer | que je/on sème/plante",
+   "request": "D'après votre catalogue, que peut-on semer dehors en {month} en Angleterre, après la dernière gelée du printemps ? En phrases simples, s'il vous plaît : les plantes, et combien de jours jusqu'à la première récolte.",
+   "instead": "Je ne peux interroger Sow Clock que sur mai et juin : sa liste porte sur ce qui se sème autour de la dernière gelée du printemps.",
+   "later": "La liste de Sow Clock porte sur le printemps, je l'interroge donc sur le mois de {month}."
+  },
+  "de": {
+   "asks": "was/welche/welches/welchen/etwas … … säen/aussäen/pflanzen/anpflanzen/einpflanzen/anbauen/gesät/gepflanzt | was sät/pflanzt man",
+   "request": "Was kann man laut Ihrem Katalog im {month} in England draußen säen, nach dem letzten Frost im Frühjahr? Bitte in einfachen Sätzen: die Pflanzen und wie viele Tage es bis zur ersten Ernte sind.",
+   "instead": "Sow Clock kann ich nur nach Mai und Juni fragen: In der Liste dort geht es um das, was rund um den letzten Frost im Frühjahr gesät wird.",
+   "later": "In der Liste von Sow Clock geht es um das Frühjahr, deshalb frage ich nach dem {month}."
+  },
+  "it": {
+   "asks": "che/cosa/quali/quale/qualcosa … seminare/semino/piantare/coltivare | che/cosa si semina/pianta",
+   "request": "Secondo il vostro catalogo, che cosa si può seminare all'aperto in Inghilterra nel mese di {month}, dopo l'ultima gelata di primavera? In frasi semplici, per favore: le piante e quanti giorni passano fino al primo raccolto.",
+   "instead": "A Sow Clock posso chiedere solo di maggio e giugno: il suo elenco riguarda ciò che si semina intorno all'ultima gelata di primavera.",
+   "later": "L'elenco di Sow Clock riguarda la primavera, quindi chiedo del mese di {month}."
+  },
+  "pt": {
+   "asks": "que/quais/qual/algo … semear/semeio/plantar/planto/cultivar | que se semeia/planta",
+   "request": "Segundo o vosso catálogo, o que se pode semear ao ar livre em {month} em Inglaterra, depois da última geada da primavera? Em frases simples, por favor: as plantas e quantos dias passam até à primeira colheita.",
+   "instead": "Só posso perguntar ao Sow Clock sobre maio e junho: a lista dele trata do que se semeia por volta da última geada da primavera.",
+   "later": "A lista do Sow Clock trata da primavera, por isso pergunto sobre {month}."
+  },
+  "pl": {
+   "asks": "co/jakie/jaki/coś/które … siać/posiać/zasiać/wysiać/wysiewać/sadzić/posadzić/zasadzić/uprawiać | co się sieje/sadzi | co sieje/sadzi się",
+   "request": "Co według waszego katalogu można siać na dworze w Anglii po ostatnich wiosennych przymrozkach? Miesiąc: {month}. Proszę prostymi zdaniami: rośliny i ile dni mija do pierwszego zbioru.",
+   "instead": "Mogę zapytać Sow Clock tylko o maj i czerwiec: tamta lista dotyczy tego, co się sieje w okolicy ostatnich wiosennych przymrozków.",
+   "later": "Lista Sow Clock dotyczy wiosny, więc pytam o {month}."
+  },
+  "ro": {
+   "asks": "ce/care/ceva … semăna/semăn/planta/plantez/răsădi/cultiva | ce se seamănă/plantează",
+   "request": "Ce se poate semăna afară în {month} în Anglia, conform catalogului dumneavoastră, după ultimul îngheț de primăvară? În propoziții simple, vă rog: plantele și câte zile trec până la prima recoltă.",
+   "instead": "Pot întreba Sow Clock doar despre mai și iunie: lista de acolo cuprinde ce se seamănă în preajma ultimului îngheț de primăvară.",
+   "later": "Lista Sow Clock se referă la primăvară, așa că întreb despre luna {month}."
+  },
+  "tr": {
+   "quiet": "ne zaman",
+   "asks": "ne/neler/hangi … ekebilir*/ekmeli*/ekilir/ekilebilir*/ekilmeli*/ekeyim/ekiliyor/dikebilir*/dikmeli*/dikilir/dikilebilir*/dikilmeli*/dikeyim/yetiştirebilir*",
+   "request": "Kataloğunuza göre İngiltere'de {month} ayında, ilkbaharın son donundan sonra, dışarıya neler ekilebilir? Lütfen basit cümlelerle: bitkiler ve ilk hasada kadar kaç gün geçtiği.",
+   "instead": "Sow Clock'a yalnızca mayıs ve haziranı sorabilirim: oradaki liste, ilkbaharın son donu sıralarında ekilenlerle ilgili.",
+   "later": "Sow Clock'un listesi ilkbaharla ilgili, bu yüzden {month} ayını soruyorum."
+  },
+  "zh": {
+   "asks": "种/種/播种/播種/种植/種植/栽 什么/什麼/哪些/啥 | 种/種/播种/播種/种植/種植/栽 些/点/點 什么/什麼/啥 | 什么/什麼/哪些/啥 … 能/可以/适合/適合 播种/播種/种植/種植/种/種/栽",
+   "request": "根据你们的目录，在英格兰{month}、春季最后一次霜冻之后，户外可以播种什么？请用简单的句子回答：有哪些植物，多少天后第一次收获。",
+   "instead": "我只能向 Sow Clock 询问五月和六月：它的清单讲的是春季最后一次霜冻前后播种什么。",
+   "later": "Sow Clock 的清单讲的是春季，所以我问的是{month}。"
+  }
+ }
+}

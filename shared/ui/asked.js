@@ -8,13 +8,15 @@
 // `desks` is for a site that counts with hospital desks: { count(), regions(), about(regions) }. There
 // regions() resolves to [{ name, desks, state, list: [{ name, town, url }] }], and about() returns what
 // is to be said about them. Other sites leave it out.
+// `story` is for a site that tells who did what in the visit: { draw(), length, load() }. draw() resolves to what
+// stands above the lists, or null, and `length` grows with whatever happens. load() fetches what draw() needs.
 
 import { spentIn } from "../agents/spent.js";
 import { splitReferences } from "../guard/references.js";
 import { el, fill, label } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
-import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t, together } from "./translate.js";
+import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t } from "./translate.js";
 
 export const ASKED_WORDS = {
   title: t`Who was asked`,
@@ -30,14 +32,16 @@ export const ASKED_WORDS = {
       instead: t`The AI gave no answer we could use. So this page sent the words without it, and the website found the answer by itself.`,
     },
     exact: t`Its exact words`, left: t`Where you see dots, we left something out.`,
+    /** What else there is to tell about an entry, as a sentence, or null. */
+    more: () => null,
   },
   ai: {
     title: (n, number) => (n === 1 ? t`${number} call to an AI` : t`${number} calls to an AI`),
     /** All it gets to read, of what is the visitor's. */
     reads: t`The AI reads what you type.`,
-    said: ({ sent, received }) => t`${sent} characters went out and ${received} came back.`,
     tokens: ({ tokensIn, tokensOut, measured }) => (measured
-      ? t`That is ${tokensIn + tokensOut} tokens, the units AI companies charge by.` : t`That is about ${tokensIn + tokensOut} tokens, the units AI companies charge by.`),
+      ? t`All that went out and came back is ${tokensIn + tokensOut} tokens, the units AI companies charge by.`
+      : t`All that went out and came back is about ${tokensIn + tokensOut} tokens, the units AI companies charge by.`),
     unanswered: (n, all) => (n === all ? t`No answer came back.` : n === 1 ? t`One of them got no answer.` : t`${n} of them got no answer.`),
     out: t`What went out`, back: t`What came back`,
   },
@@ -48,11 +52,17 @@ const unbroken = (sentence) => sentence.changed((text) => text.replaceAll(" ", "
 const time = (at) => el("time", { datetime: at }, moment(new Date(at), { hour: "2-digit", minute: "2-digit" }));
 const name = (agent) => (agent || "agent").replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 
-export function mountAsked(button, { agents, words = {}, desks = null, card = () => null }) {
+/** Words as they went out or came back, to the letter. */
+export const exactly = (text) => el("pre", { tabindex: "0", lang: langOf(text) }, text);
+/** All that an AI has written in one reply: its words, and the tools that it wanted to use. */
+export const writtenIn = ({ text, calls = [] } = {}) => [text, ...calls.map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n");
+
+export function mountAsked(button, { agents, words = {}, desks = null, card = () => null, story = null }) {
   const say = { ...ASKED_WORDS, ...words, sites: { ...ASKED_WORDS.sites, ...words.sites }, ai: { ...ASKED_WORDS.ai, ...words.ai } };
   const sheet = panel({ name: "asked", title: say.title });
   const entriesOf = (kind) => agents.log.filter((entry) => entry.kind === kind);
-  const inLog = () => JSON.stringify(agents.log.map(({ id, reply, failed }) => [id, Boolean(reply), failed]));
+  const inLog = () => JSON.stringify([story?.length, ...agents.log.map((entry) => [entry.id, Boolean(entry.reply), entry.failed, String(say.sites.more(entry))])]);
+  const top = el("div", { hidden: true }); // for the story
   let drawn = ""; // what the list has of the log
 
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
@@ -63,6 +73,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     fill(button, tally.length ? tally.map((part, i) => el("span", {}, part, i < tally.length - 1 && COMMA)) : say.title);
     label(button, "aria-label", tally.length ? t`${say.title}: ${tally.reduce((one, other) => t`${one}, ${other}`)}` : say.title);
     button.hidden = tally.length === 0 && entriesOf("model").length === 0; // what an AI was sent stands in the list
+    if (!button.hidden) story?.load();
     if (sheet.element.open && isNew) draw();
   }
 
@@ -104,12 +115,11 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   const drawSites = (entries) => part(new Set(entries.map(({ to }) => to)).size, say.sites.title, entries.length === 0 ? el("p", {}, say.sites.none)
     : entries.map((entry) => el("div", { class: "stack" },
-      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry)) : say.sites.name(entry)), COMMA, say.sites.whose(entry), el("br"), t`${entry.to}, ${entry.size} characters`),
+      el("p", {}, time(entry.at), " ", el("b", {}, entry.url ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry)) : say.sites.name(entry)), COMMA, say.sites.whose(entry), el("br"), entry.to),
       el("blockquote", { class: "t-sub" }, el("q", { lang: langOf(entry.what) }, entry.what)),
       entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
-      entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry))));
+      entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry), say.sites.more(entry) && el("p", {}, say.sites.more(entry)))));
 
-  const exactly = (text) => el("pre", { tabindex: "0", lang: langOf(text) }, text);
   const written = ({ role, content, tool_calls: calls }) => `${role}:\n${content ?? ""}${calls ? `\n${JSON.stringify(calls.map((call) => call.function), null, 1)}` : ""}`;
 
   /** Of each AI that has answered: who pays for it, which one it is, and what this visit has taken from it. */
@@ -126,22 +136,29 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const spent = spentIn(entries);
     const unanswered = entries.filter(({ failed }) => failed).length;
     return part(entries.length, say.ai.title, el("p", { class: "t-label" }, say.ai.reads),
-      spent.answers > 0 && el("p", {}, together(say.ai.said(spent), say.ai.tokens(spent))),
+      spent.answers > 0 && el("p", {}, say.ai.tokens(spent)),
       unanswered > 0 && el("p", { class: "t-label" }, say.ai.unanswered(unanswered, entries.length)),
-      entries.map(({ at, agent, to, model, what, tools, size, ms, reply, failed }) => el("details", { class: "asked-call" },
-        el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), COMMA, ms ? t`${size} characters, ${decimal(ms / 1000, 1)} seconds` : t`${size} characters`)),
+      entries.map(({ at, agent, to, model, what, tools, ms, reply, failed }) => el("details", { class: "asked-call" },
+        el("summary", {}, el("b", { class: "t-label" }, t(name(agent))), el("span", {}, time(at), ms > 0 && [COMMA, t`answered in ${decimal(ms / 1000, 1)} seconds`])),
         el("p", {}, `${model}, ${to}`),
         el("h4", {}, say.ai.out), exactly([...what.map(written), tools.length > 0 && `tools: ${tools.join(", ")}`].filter(Boolean).join("\n\n")),
-        el("h4", {}, say.ai.back), failed ? el("pre", { tabindex: "0" }, ours(failed)) : exactly([reply?.text, ...(reply?.calls ?? []).map((call) => `${call.name}(${call.arguments})`)].filter(Boolean).join("\n")))),
+        el("h4", {}, say.ai.back), failed ? el("pre", { tabindex: "0" }, ours(failed)) : exactly(writtenIn(reply ?? {})))),
       drawUsed(entries));
+  }
+
+  async function drawStory() {
+    const told = await story?.draw();
+    fill(top, told);
+    top.hidden = !told;
   }
 
   async function draw() {
     drawn = inLog();
-    const kept = [...sheet.body.querySelectorAll("details")].map((one) => one.open);
+    drawStory(); // the lists don't wait for it
+    const inLists = () => [...sheet.body.querySelectorAll(".pair details")], kept = inLists().map((one) => one.open);
     const regions = desks?.count() ? await desks.regions() : null;
-    fill(sheet.body, regions && drawDesks(regions), drawSites(entriesOf("partner")), drawAi(entriesOf("model")));
-    sheet.body.querySelectorAll("details").forEach((one, i) => { one.open = kept[i] ?? false; });
+    fill(sheet.body, top, regions && drawDesks(regions), drawSites(entriesOf("partner")), drawAi(entriesOf("model")));
+    inLists().forEach((one, i) => { one.open = kept[i] ?? false; });
   }
 
   button.addEventListener("click", () => {

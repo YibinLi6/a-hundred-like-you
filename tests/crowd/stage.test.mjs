@@ -5,7 +5,8 @@ import { HEAD, HIP, FRAME, L, R, joints } from "../../shared/crowd/body.js";
 import { random, shuffle } from "../../shared/crowd/people.js";
 import { cast, SvgPen } from "../../shared/crowd/draw.js";
 import { SCENES, sceneOf } from "../../shared/crowd/scenes.js";
-import { arrange, costume } from "../../shared/crowd/stage.js";
+import { sight } from "../../shared/crowd/sight.js";
+import { arrange, costume, playing } from "../../shared/crowd/stage.js";
 import { paintCrowd } from "../../shared/crowd/paint.js";
 
 const people = cast(7), order = shuffle([...people.keys()], random(10));
@@ -208,5 +209,54 @@ test("whoever arrives already stands near their later place", () => {
     const arriving = arrange({ name: "arrive", mode: "arrive" }, people, order, { x: 0, y: 0, w, h }, 7), later = stand({ name: "hands", front: 0 }, [w, h]);
     const far = Math.max(...arriving.map((goal, i) => Math.abs(goal.x - later[i].x) / w));
     assert.ok(far < 0.35, `somebody crosses ${(far * 100).toFixed(0)} percent of ${w} by ${h}`);
+  }
+});
+
+test("of twelve who kneel few do it alike, a third of them faces left, and of the thirty behind them few are alike, too", () => {
+  for (const box of [[390, 520], [1024, 420], [1440, 490]]) {
+    const goals = stand({ name: "kneel", front: 12, partly: 30 }, box), first = goals.slice(0, 12), some = goals.slice(12, 42), kinds = (list) => new Set(list.map(({ name }) => name.split(",")[0])).size;
+    const left = first.filter(({ name }) => name.endsWith(", left")).length;
+    assert.ok(kinds(first) >= 4 && kinds(some) >= 3, `${kinds(first)} and ${kinds(some)} ways in ${box.join(" by ")}`);
+    assert.ok(left >= 2 && left <= 5, `${left} of twelve face left in ${box.join(" by ")}`);
+    // Of those who do it in the same way no two hold their heads alike.
+    assert.equal(new Set(first.map(({ name, pose }) => `${name} ${pose.join()}`)).size, 12);
+  }
+});
+
+test("whoever plays a wish in the crowd stays in their place, and leaves the gap for the question free", () => {
+  for (const [w, h] of [[390, 420], [1440, 490]]) {
+    const gap = w > 1000 ? { from: 470, to: 970 } : null, box = { x: 0, y: 0, w, h, gap }, goals = arrange({ name: "arrive", mode: "arrive" }, people, order, box, 7), S = new Float64Array(FRAME);
+    for (const scene of names) {
+      const plays = goals.flatMap((goal) => [0, 1, 2].map((nth) => [goal, playing(goal, scene, nth, w / 2, box)])).filter(([, play]) => play);
+      assert.ok(plays.length > 100, `${scene} in ${w} by ${h}`);
+      for (const [goal, play] of plays) {
+        assert.deepEqual([play.x, play.y, play.k, play.tone], [goal.x, goal.y, goal.k, goal.tone]);
+        joints(people[0].body, play.pose, S);
+        const xs = Array.from({ length: FRAME / 3 }, (_, i) => play.x + S[i * 3] * play.k);
+        if (gap) assert.ok(Math.max(...xs) < gap.from || Math.min(...xs) > gap.to, `${scene}, "${play.name}", stands in the gap`);
+      }
+    }
+  }
+});
+
+test("of the hundred who arrive nobody is hidden, and nobody hides behind those who play a wish either", () => {
+  // As the first page has them on a phone, a tablet and computers. The feet of the front row are out of sight.
+  for (const [w, h, floor, gap] of [[390, 125, 100], [360, 118, 94], [768, 151, 121], [1024, 294, 226, [180, 844]], [1366, 329, 253, [351, 1015]], [1440, 481, 370, [456, 984]], [1920, 508, 391, [682, 1238]], [2560, 695, 535, [908, 1652]]]) {
+    const box = { x: 0, y: 0, w, h, floor, gap: gap && { from: gap[0], to: gap[1] } }, goals = arrange({ name: "arrive", mode: "arrive" }, people, order, box, 7);
+    const shares = sight(goals, people, box).shares();
+    assert.ok(Math.min(...shares) > 1 / 3, `${w} by ${h}: of a head there is ${Math.min(...shares)} in sight`);
+    for (const scene of names) {
+      const { step } = sight(goals, people, box), after = [...goals], players = [];
+      goals.forEach((goal, i) => {
+        const play = goal.row < 2 && !goal.hold && players.length < 4 && playing(goal, scene, players.length, w / 2, box), aside = play && step(i, play);
+        if (!aside) return;
+        players.push(i);
+        after[i] = play;
+        for (const [j, there] of aside) after[j] = there;
+      });
+      assert.ok(players.length >= 2, `${scene} in ${w} by ${h}: ${players.length} play`);
+      sight(after, people, box).shares().forEach((share, i) => assert.ok(share >= Math.min(shares[i], 0.5), `${scene} in ${w} by ${h}: of ${i} there is ${share} in sight, and there was ${shares[i]}`));
+      if (gap) for (const { x } of after) assert.ok(x < gap[0] || x > gap[1], `${scene} in ${w} by ${h}: somebody steps into the gap`);
+    }
   }
 });

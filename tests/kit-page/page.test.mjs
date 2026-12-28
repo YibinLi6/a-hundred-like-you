@@ -361,13 +361,17 @@ test("a file can be dropped anywhere, and what is no table is named for what it 
     for (const { name, content } of files) dataTransfer.items.add(new File([content], name));
     for (const kind of ["dragover", "drop"]) document.querySelector("h1").dispatchEvent(new DragEvent(kind, { dataTransfer, bubbles: true, cancelable: true }));
   }, files);
+  const isSaid = () => page.locator("[data-leaves]").evaluate((one) => one.ariaLive !== "off");
+  assert.equal(await isSaid(), true);
   await drop([{ name: "a.csv", content: "A,B\n1,2\n" }, { name: "b.csv", content: "A,B\n1,2\n" }]);
   await until(page, "problem", "Please drop one file at a time, or your file together with your group's catalogue. Are before and after in two files?");
+  assert.equal(await isSaid(), false, "whoever listens hears what is wrong, and not Nothing yet before it");
   await drop([{ name: "report.csv", content: "%PDF-1.7" }]);
   await until(page, "problem", "This is a PDF.");
   assert.equal(await page.evaluate(() => document.activeElement.dataset.problem), "", "the sentence has the focus");
   await drop([{ name: "answers.csv", content: `Age,Pain after\n${"61,low\n62,high\n".repeat(40)}` }]);
   await until(page, "opened", "80 people, 2 columns");
+  assert.equal(await isSaid(), true);
   assert.equal(await page.locator('[aria-label="Afterwards"]').evaluate((select) => select.selectedOptions[0].textContent), "Pain after (2 answers)");
   await drop([{ name: "nonsense.csv", content: "just words" }]);
   await until(page, "problem", "We found only one column.");
@@ -518,6 +522,12 @@ test("all of England is asked in the visitor's own words, and they stay in the b
 
   await page.getByRole("button", { name: "One hospital" }).click();
   assert.equal(JSON.parse(await text(page, "request")).name, "how_did_it_go", "and back to the hospital");
+});
+
+test("whoever wants to add our agent can see a made-up garden club do it first, at the address where that is", { skip }, async (t) => {
+  const page = await open(t), club = page.locator("#add").getByRole("link", { name: "See a made-up garden club do it" });
+  await club.waitFor();
+  assert.equal(await club.evaluate(({ href }) => new URL(href).origin), world.stranger);
 });
 
 test("a stranger's site gets the same answers from the addresses that the page gives to copy", { skip }, async (t) => {

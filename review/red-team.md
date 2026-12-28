@@ -43,12 +43,12 @@ that button. Later they told the guide about a friend. The AI then sent this to 
 born 3 May 1951, Mill Lane 4, takes warfarin, wants a new knee. Phone 07700 900123." The page showed no question. The
 AI had not even been offered that website in that turn.
 
-**Now.** Everything an AI sends to another website passes one gate, `#askPartner` in `shared/agents/agents.js`. Only
-two kinds of words get through it: those that our own code has put together, and those that the visitor has just read. A
-tool that nobody offered is never called. Another team's website gets only what our code wrote, or what the visitor
-chose from our list. Our own two desks get the visitor's question as they typed it, or words of ours when it names
-somebody. What an AI writes to one of these desks is shown each time, even after "don't ask again today", and that card
-has no such button. Signs that nobody can see are taken out before.
+**Now.** Everything an AI sends to another website passes one gate, `#askPartner` in `shared/agents/agents.js`. The
+visitor reads each letter before it goes, whoever wrote it. At first that held only for what an AI had written, and the
+button stayed for the letters of our own code. Since 28 December the button is gone. A tool that nobody offered is never
+called. Another team's website gets only what our code wrote, or what the visitor chose from our list. Our own two desks
+get the visitor's question as they typed it, or words of ours when it names somebody. Signs that nobody can see are taken
+out before.
 
 We also tried the ways round it: another question in the same message, a page that was loaded again, hidden signs, a
 website that wants to hand on to a third one, and the guide on the page of a hospital's desk.
@@ -85,10 +85,11 @@ three real answers.
 
 The page for the fridge was new on that day, and had the same hole in a smaller place. It asks Sow Clock for its list of
 crops, and the names stood in "Who was asked" as they came, up to 400 letters. Now only plants that we know stand there,
-by our own names for them.
+by our own names for them. Since 27 December the page also shows how long they take, so weeks and days are read too, as whole
+numbers within reason and nothing else (`tests/hostile/sow-clock.test.mjs`).
 
 ```bash
-node --test tests/hostile/words.test.mjs tests/visit/neighbours.test.mjs tests/visit/fridge.test.mjs
+node --test tests/hostile/words.test.mjs tests/hostile/sow-clock.test.mjs tests/visit/neighbours.test.mjs tests/visit/fridge.test.mjs
 ```
 
 ### 3. One yes let a stranger spend the visitor's own AI account

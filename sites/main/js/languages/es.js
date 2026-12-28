@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "entre los menores de 60 años esta cifra era un poco más baja", old: "a partir de los 80 años esta cifra era un poco más baja" };
+const BY_AGE = { young: ", y entre los menores de 60 años esta cifra era un poco más baja", old: ", y a partir de los 80 años esta cifra era un poco más baja", each: ", y esta página puede contar la cifra para cada edad", none: "" };
 
 export default {
   label: { knee: "Prótesis de rodilla", hip: "Prótesis de cadera" },
@@ -66,8 +66,8 @@ export default {
   thanBefore: ["para {n} de cada 100 fue mejor que antes de la operación", "para {n} fue igual", "para {n} fue peor", "para {n} de cada 100 fue igual que antes de la operación", "para nadie fue peor"],
   worseFirst: (joint) => [`dijeron que sus problemas ${JOINT[joint].of} estaban igual que antes o peor`, "{n} dijeron que estaban mucho mejor"],
 
-  within: (usual, low, high) => `Eso entra en lo que hace el azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`,
-  outside: (usual, low, high) => `Eso queda un poco fuera de lo que suele hacer el azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}, aunque no todos.`,
+  within: (usual, low, high) => `Una cifra así puede deberse solo al azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`, // not read yet
+  outside: (usual, low, high) => `El azar no suele llegar tan lejos: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}, aunque no todos.`, // not read yet
   far: (usual, low, high) => `El azar por sí solo casi no explica la diferencia: ${usual}, y por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`,
   usual: (n, alike) => `lo habitual ${alike ? "entre quienes empezaron igual" : "en toda Inglaterra"} es ${n} de cada 100`,
   form: (usual) => `${usual}, pero la diferencia puede venir del formulario: muchos de este hospital parecen haberse recogido de otra manera.`,
@@ -76,7 +76,7 @@ export default {
   topics: { now: "cómo era antes de la operación", disability: "tener o no una discapacidad", conditions: "otras enfermedades", sex: "ser mujer u hombre", long: "desde cuándo tenían el problema", anxious: "sentir ansiedad o desánimo" },
   sameAnswers: (n, topics) => `Son ${n} personas que respondieron lo mismo que usted sobre esto: ${topics}.`,
   everybody: (n, joint) => `Son todas las personas con una prótesis ${JOINT[joint].of} que respondieron a esta pregunta: ${n}.`,
-  ages: ({ joint, fewer }) => `La mayoría de quienes recibieron una prótesis ${JOINT[joint].of} tenían entre 60 y 79 años, y ${FEWER[fewer] ?? "la edad cambiaba poco esta cifra"}.`,
+  ages: ({ joint, byAge }) => `La mayoría de quienes recibieron una prótesis ${JOINT[joint].of} tenían entre 60 y 79 años${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} de cada 100 personas dijeron haber tenido problemas con la herida, ${urine} problemas para orinar, ${allergy} una reacción a un medicamento y ${bleeding} sangrado; ${readmitted} habían vuelto al hospital y ${again} habían tenido otra operación en ${JOINT[joint].same}.`,
@@ -92,44 +92,77 @@ export default {
   missing: (regions) => `Esto es sin contar ${regions}: ahora mismo no se pueden usar las cifras de allí.`,
   notSent: (site) => `No se ha enviado nada, así que no sé qué respondería. Puede volver a preguntármelo o abrir la página por su cuenta: ${site}.`,
   noAnswer: (site) => `No ha llegado ninguna respuesta, así que no sé qué diría. Vuelva a intentarlo dentro de un momento o abra la página por su cuenta: ${site}.`,
-  tooMuch: (site) => `Esa página quería usar la IA más de lo que vale una pregunta, así que la he parado. Puede abrirla por su cuenta: ${site}.`, // not read yet
+  tooMuch: (site) => `Esa página pedía demasiado a la IA para una sola pregunta, así que la he parado. Puede abrirla por su cuenta: ${site}.`, // not read yet
   noHospital: "No ha elegido ningún hospital, así que no se ha preguntado a nadie. Vuelva a preguntármelo cuando quiera elegir uno.",
+  takeToo: "Entonces llévese también esta ficha.",
+  notNeeded: "Entonces no necesita esa ficha.",
 
   desks: { evidence: "Nuestra página sobre la investigación médica", recovery: "Nuestra página sobre la recuperación", hospital: (place) => `Nuestra página sobre ${place}` },
   says: (site) => `${site} dice:`,
   othersSay: (site) => `${site}, una página web que no es nuestra, dice:`,
   nothingThere: (site) => `${site} no tiene nada sobre esto.`,
-  noCard: (site, card) => `${site} no tiene ninguna ficha sobre esto. La más cercana es ${card}.`,
 
   whenIsIt: "¿En qué mes es la operación?",
   whichMonth: "¿A qué mes se refiere?",
   byThen: (planned, then) => `Después de una operación en ${planned}, se puede probar a arrodillarse en ${then} como muy pronto.`,
   askAgain: { knee: "¿Cuándo se puede probar a arrodillarse con una prótesis de rodilla?", hip: "¿Cuándo se puede volver a trabajar en el jardín con una prótesis de cadera?" },
+  askSowClock: "Sow Clock, la página web de otro equipo, tiene una lista de lo que se puede sembrar en cada momento, y allí solo se envía la petición de esa lista. ¿Le pregunto?", // not read yet
+  isAskingSowClock: "Estoy preguntando a Sow Clock.", // not read yet
+  sown: (month, isBefore, plants) => `Para ${month}, ${isBefore ? "antes" : "después"} de la última helada, la lista de Sow Clock tiene esto, con los días hasta la primera cosecha: ${plants.join(", ")}.`, // not read yet
+  plant: (name, from, to) => `${name} (de ${from} a ${to})`, // not read yet
+  plants: { "bush-bean": "judías", sunflower: "girasoles", basil: "albahaca", zucchini: "calabacines", cucumber: "pepinos", pumpkin: "calabazas", "sweet-corn": "maíz dulce", pea: "guisantes", carrot: "zanahorias", lettuce: "lechugas", radish: "rábanos", spinach: "espinacas", kale: "col rizada" }, // not read yet
 
-  helpNow: "Si alguien está en peligro ahora mismo, llame al 999 (fuera del Reino Unido, a su número de emergencias), o al 111 si tiene dudas. Si necesita hablar con alguien, llame a Samaritans, 116 123, gratis, de día y de noche.",
+  whomToCall: "Dolor en el pecho, falta de aire o una mala caída: llame al 999. Cualquier otra cosa que no pueda esperar: llame al 111.", // written by an AI, checked by another one, no person has read it
   whatThisIs: "Esta página muestra cómo les fue a personas de Inglaterra que recibieron una prótesis de cadera o de rodilla. Dígame qué quiere volver a poder hacer y vea cuántas de cada 100 personas como usted podían hacerlo.",
   whereFrom: "El NHS de Inglaterra hizo las mismas preguntas antes de la primera prótesis de cadera o de rodilla y unos seis meses después. NHS England publica las respuestas sin nombres, y esta página las cuenta: operaciones de abril de 2022 a marzo de 2025.",
   whoseIsIt: "Esto no es el NHS: es una página independiente, y ningún hospital la gestiona ni la ha revisado. Cuenta las respuestas que los pacientes dieron al NHS y no vende nada.",
   whoAmI: "Soy un programa de ordenador, una IA, no una persona ni un médico. Puedo mostrarle cómo les fue a otras personas y ayudarle a escribir las preguntas para su cirujano.",
   whoSees: "Cuando la IA está activada, lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página, y le pregunto antes de enviar algo a otra página web.",
   aboutDesks: "Para cada hospital hay una pequeña página nuestra que habla por las personas operadas allí. Cuando usted mira un objetivo, todas cuentan juntas.",
+  whoRuns: (all) => `Ningún hospital gestiona todavía la suya. Las hemos hecho nosotros${all ? `, las ${all},` : " todas"} a partir de una lista pública, así que sabemos lo que hay en cada tabla. Cuando los hospitales gestionen las suyas, nadie podrá leer ni una sola de esas tablas, y nosotros tampoco.`,
   slow: "La IA va lenta en este momento, así que me he guiado por las palabras que conozco.",
-  noAi: "Sin IA: he comparado palabras.",
+  noAi: "Sin IA, he buscado palabras que conozco.",
   needsAi: "Sin una IA no puedo responder a eso.",
   askLater: "Vuelva a preguntármelo más tarde, por favor.",
   setOneUp: "Puede configurar una o seguir tocando los botones.",
   inEnglish: "Esto está en inglés. Sin una IA no puedo traducirlo.",
   byWords: "He buscado palabras clave en lo que ha escrito.",
   check: "Compruébelo.",
-  keepRest: "Quédese con lo que sea correcto y quite lo demás.",
+  leaveOut: "Quite lo que no sea correcto y siga adelante.",
   nothingNew: "He buscado palabras clave en lo que ha escrito y no he encontrado nada nuevo.",
   noGoal: "No he encontrado ningún objetivo en eso. Toque lo que le importa o dígalo con otras palabras.",
+  otherFigure: "Desde aquí nadie puede decir cómo se calculó la otra cifra.",
+  onlyThen: "Tras la operación solo se preguntó una vez, a los seis meses más o menos, así que esta página no puede decir cómo es más pronto o más tarde.",
+  whateverHealth: "Estas cifras no dicen cómo va con una enfermedad u otra. Su cirujano puede decirle más sobre alguien con su salud.",
+  ownWords: "Son las respuestas de las propias personas, no lo que vio un médico, y a nadie se le preguntó por qué.",
+  abroad: "Aquí solo se cuentan operaciones que pagó el NHS de Inglaterra, así que esta página no puede decir cómo es en otro país.",
+  partial: "Los registros no dicen qué prótesis de rodilla eran parciales, así que aquí nadie puede contarlo. Su cirujano sabe de cuál se trata.",
+  both: "Esta página cuenta operaciones, así que alguien con dos prótesis puede aparecer dos veces. Los registros no dicen quién es.",
+  otherJoint: "A nadie se le preguntó si también le duele otra articulación. Las cifras son de la articulación operada.",
+  redone: "Aquí solo se cuentan las primeras operaciones, así que esta página no puede decir cómo va cuando una prótesis se cambia otra vez.",
+  paid: "Aquí solo se cuentan operaciones que pagó el NHS, se hicieran donde se hicieran.",
+  waiting: "Aquí todas las personas se operaron, así que esta página no puede decir qué pasaría si se espera.",
+  whoAnswered: "Aquí solo se cuenta a quienes respondieron las dos veces, y nadie sabe cómo les fue a las demás personas.",
+  ifTheyDidWorse: (worse, everyone) => `Si les hubiera ido peor en la misma medida que a quienes necesitaron ayuda con el formulario, serían ${worse} de cada 100 entre todas las personas, y no ${everyone}.`,
+  howSure: "El apartado \"¿Es fiable esta cifra?\" de esta página explica más.",
   nobodyCounted: "Nadie contó eso aquí. Su cirujano puede decirle cuál es el riesgo para alguien con su salud.",
+  sorry: "Lo siento mucho.",
   lasts: "A nadie se le preguntó cuánto dura una prótesis. Su cirujano puede decirle lo que se sabe.",
   notOurs: "Eso lo deciden usted y su cirujano. Esta página solo muestra cómo les fue a otras personas.",
   noRanking: "Esta página no sabe nada de cirujanos concretos y no clasifica hospitales. Dígame cuál es su hospital y puedo preguntar cómo les fue a las personas operadas allí.",
   noCoward: "Pensarse bien una operación no es de cobardes. No puedo decir quién tiene razón, pero puedo mostrarle cómo les fue a otras personas o ayudarle a anotar qué preguntar a su cirujano.",
   afraid: "No hay que avergonzarse de tener miedo a una operación. Puedo mostrarle cómo les fue a otras personas o ayudarle a anotar qué preguntar a su cirujano.",
+
+  onTheCards: "En cada ficha se dice a cuántas personas se estudió y qué hay que tener en cuenta.", // not read yet
+  askCiteGuard: "CiteGuard, la página web de otro equipo, puede consultar si un estudio ha sido retirado, y allí solo se envían los números de los estudios. ¿Le pregunto?", // not read yet
+  isLooking: "CiteGuard lo está consultando.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Este estudio no ha sido retirado: ${name}.` : `Ninguno de estos ${n} estudios ha sido retirado.`), // not read yet
+  withdrawn: (name) => `Este estudio ha sido retirado: ${name}. No se fíe de él.`, // not read yet
+  lookedOn: (day) => `CiteGuard, la página web de otro equipo, lo consultó el ${day}.`, // not read yet
+  citesWithdrawn: (name) => `${name}, cita un trabajo que ha sido retirado, pero eso por sí solo no significa que un estudio esté mal.`, // not read yet
+  halfLooked: "No siempre pudo consultar los dos registros de investigación.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Sobre otro no respondió, y eso no dice nada sobre él." : `Sobre otros ${n} no respondió, y eso no dice nada sobre ellos.`), // not read yet
+  noCiteGuard: "Ahora mismo no se puede conectar con CiteGuard, y eso no dice nada sobre los estudios.", // not read yet
 
   and: "y",
   or: "o",
@@ -143,9 +176,12 @@ export default {
   closest: (question, could) => `La pregunta más cercana: ¿cuántas personas ${could}?`,
   whichJoint: "¿Se trata de la rodilla o de la cadera?",
   choice: "Si debe operarse o no lo deciden usted y su cirujano.",
-  keep: () => "Quédese con lo que sea correcto.",
-  nothingHeard: "No he encontrado ningún objetivo en eso, así que dígame: ¿qué quiere volver a poder hacer? Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",
+  ifRight: "Si es así, siga adelante.",
+  nothingHeard: "No he encontrado ningún objetivo en eso, así que dígame: ¿qué quiere volver a poder hacer?",
+  ifHelpIsNeeded: "Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",
   thereAlready: "Eso ya está en la página.",
+  ofEveryone: "Eso vale para todas las personas.",
+  thenLikeYou: "Para personas como usted, responda a las preguntas sobre usted en la página, tocando las respuestas.",
   tapFirst: "Responda primero a las preguntas sobre usted en la página, tocando las respuestas. Esas respuestas nunca salen de esta página.",
   sheetReady: "Su hoja está en la página. Léala, cambie lo que quiera e imprímala.",
   whatAgain: "¿Qué quiere volver a poder hacer?",

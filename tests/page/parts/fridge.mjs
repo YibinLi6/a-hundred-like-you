@@ -2,22 +2,18 @@
 // operation. One of them belongs to another team. Its stand-in gives back what the real one said on 24 December.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { neighbour, openIn } from "../../agents/helpers/neighbour.mjs";
+import { openIn } from "../../agents/helpers/neighbour.mjs";
+import { sowClockWith } from "../../agents/helpers/sow-clock.mjs";
 import { hears, listen } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { boxes, caption, openPage, scene, textOf, titleOf, waitForGood, write } from "../helpers/window.mjs";
 import { LARGE, lookAround, lookCloser, WINDOWS } from "./looks.mjs";
 import { print } from "./paper.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { tapTwice } from "./twice.mjs";
 
-const RECORDED = readFileSync(new URL("../../agents/fixtures/sow-clock-catalogue.json", import.meta.url), "utf8");
-const CLOCK = neighbour({ url: "https://wbavon.github.io/sow-clock/sow_clock", change: () => ({
-  "bridge/bridge-actions.js": `const SAID = ${RECORDED};
-export const registerActions = ({ register }) => register({ name: "get_crop_catalog", description: "Its plants", effect: "read", availability: "bridge", callerOrigins: ["*"], inputSchema: { type: "object", properties: {} }, execute: async () => SAID });`,
-}) });
+const CLOCK = sowClockWith();
 const HERE = { scene: "sheet", view: "fridge" };
 const [LAPTOP, PHONE, SMALL] = [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }];
 /** The browser itself writes down every request that fails. */
@@ -58,7 +54,7 @@ const SAYS = {
   zh: {
     open: "也做一张贴在冰箱上", title: "冰箱上也贴一张。", ask: "问三个网站", again: "再问一次", print: "打印",
     filled: "由三个网站和256家医院的网页填写。Sow Clock是另一个团队的。",
-    out: "发给它们的只有这些：“换膝关节之前和之后，每个月应该做什么？这个人的情况：一个人住和要走楼梯。这个人想要：跪下和夜里睡好觉。” 发出去的是英文：“What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” 只向Sow Clock要它的植物清单。它是另一个团队的网站。",
+    out: "发给它们的只有这些：“换膝关节之前和之后，每个月应该做什么？这个人的情况：一个人住和要走楼梯。这个人希望：跪下和夜里睡好觉。” 发出去的是英文：“What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” 只向Sow Clock要它的植物清单。它是另一个团队的网站。",
     rows: [["二月 手术前"], ["三月 前2周"], ["四月 第2到6周"], ["五月 第6到12周"], ["六月 3个月后", "医生同意了吗？在软的东西上试着跪一跪。", "最后一次霜冻之后，播种豆角、向日葵和罗勒。"], ["九月 6个月后", /^每100个像我这样的人中，有\d+人/]],
   },
 };
@@ -164,7 +160,7 @@ export function fridge(world) {
       assert.deepEqual(asked, [], "nobody is asked before the yes");
       assert.match(await textOf(page, ".fridge-calls"), /^999 .+ 111 /, "but this stands there");
 
-      await doing(page, says.ask).click();
+      await doing(page, says.ask).press("Enter"); // in Spanish it stands on a phone where the last click was: see shared/ui/once.js
       await settled(page, code);
       assert.equal(await lead(page), says.filled);
       matches(await onPaper(page), says.rows);
@@ -190,7 +186,7 @@ export function fridge(world) {
     const { page } = await filled(t, { kept: hers("en", { taps: { sex: "woman" } }) });
     await page.locator("#asked").click();
     const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");
-    for (const part of ["The recovery desk", "The evidence desk", "Sow Clock", "They live alone and have to use stairs.", "No AI took part. This page sent the words, and the website found the answer by itself.", "Before the operation: Ask someone to stay the first night or longer", "get_crop_catalog", "It answered: beans, sunflowers, basil … Where you see dots, we left something out."]) assert.ok(list.includes(part), `${part} is not in: ${list}`);
+    for (const part of ["The recovery desk", "The evidence desk", "Sow Clock", "They live alone and have to use stairs.", "No AI took part. This page sent the words, and the website found the answer by itself.", "Before the operation: Ask someone to stay the first night or longer", "get_crop_catalog", "It answered: beans: sow 1 to 2 weeks after the last frost, 50 to 65 days until the first harvest. sunflowers:", "Where you see dots, we left something out."]) assert.ok(list.includes(part), `${part} is not in: ${list}`);
     assert.deepEqual(world.sites.model.askedAbout("month by month"), [], "no AI read any of it");
   });
 
@@ -243,7 +239,7 @@ export function fridge(world) {
     assert.match(await textOf(page, ".fridge-calls"), /sudden very bad hip pain/);
   });
 
-  test("the month turns the times into months. After an operation in September they sow in May", async (t) => {
+  test("the month turns the times into months. After an operation in September they sow in April", async (t) => {
     const { page } = await filled(t), month = page.getByRole("combobox", { name: "Month of the operation" });
     assert.equal(await month.locator("option:checked").innerText(), `March ${new Date().getMonth() > 2 ? new Date().getFullYear() + 1 : new Date().getFullYear()}`, "the one they told");
     await month.selectOption({ label: "I don't know yet" });
@@ -251,11 +247,28 @@ export function fridge(world) {
     assert.ok((await linesOnPaper(page)).includes("In May or June, sow beans, sunflowers and basil."));
     await month.selectOption(await month.locator("option", { hasText: "September" }).getAttribute("value"));
     const rows = await onPaper(page);
-    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "November weeks 6 to 12", "December after 3 months", "March after 6 months", "May after 8 months"]);
-    assert.deepEqual(rows.at(-1).slice(1), ["After the last frost, sow beans, sunflowers and basil."]);
+    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "November weeks 6 to 12", "December after 3 months", "March after 6 months", "April after 7 months"]);
+    assert.deepEqual(rows.at(-1).slice(1), ["Before the last frost, sow peas, carrots and lettuce."]);
     await page.reload();
     await settled(page);
     assert.deepEqual(await onPaper(page), rows, "the month is still there after a reload");
+  });
+
+  // In Spanish and Chinese the page turns after a reload, and is drawn once more. That came before the lines of our desks, and for a moment only the gardener's stood there.
+  test("after a reload nothing stands there until all of it is back, even if the page is drawn once more", async (t) => {
+    const { page } = await filled(t);
+    let free;
+    const held = new Promise((done) => { free = done; });
+    await page.context().route("**/plan.json", async (route) => {
+      await held;
+      await route.fallback();
+    });
+    await Promise.all([page.waitForRequest("**/plan.json"), page.reload()]);
+    await page.getByRole("combobox", { name: "Month of the operation" }).selectOption({ label: "I don't know yet" });
+    assert.deepEqual([await linesOnPaper(page), await doing(page, "Print").count()], [[], 0]);
+    free();
+    await settled(page);
+    assert.equal((await linesOnPaper(page)).length, 10);
   });
 
   test("with one goal less the page is empty again, because the words that go out are others", async (t) => {
@@ -315,16 +328,24 @@ export function fridge(world) {
   // Once the others filled the page. Then the last one came, and a line went away that somebody had begun to read.
   test("whoever comes late finds a place, and no line goes off the paper for it", async (t) => {
     await Promise.all([CLOCK.origin, world.sites.origins.evidence].map(async (origin) => {
-      const { page } = await open(t, { still: false, kept: FULL(), before: (page) => page.context().route((url) => url.origin === origin, async (route) => {
-        await new Promise((done) => { setTimeout(done, 600); }); // for each of its files
-        await route.fallback();
-      }) });
+      const late = Promise.withResolvers();
+      const { page } = await open(t, { still: false, kept: FULL(), before: async (page) => {
+        await page.addInitScript(waitForGood); // however long its files take then
+        await page.context().route((url) => url.origin === origin, async (route) => {
+          await late.promise;
+          await route.fallback();
+        });
+      } });
       await doing(page, "Ask three websites").waitFor();
       await page.evaluate(() => {
         globalThis.came = new Set();
         new MutationObserver(() => { for (const line of document.querySelectorAll(".fridge-door li:not(.blank) > p")) came.add(line.textContent); }).observe(document.querySelector(".fridge-door"), { childList: true, characterData: true, subtree: true });
       });
       await doing(page, "Ask three websites").click();
+      // The lines of the three others stand there, and nobody is writing.
+      await page.waitForFunction(() => document.querySelector(".fridge-lead").textContent === "One website is on it."
+        && new Set([...document.querySelectorAll(".fridge-door li:not(.blank) small")].map((one) => one.textContent)).size === 3);
+      late.resolve();
       await settled(page);
       assert.deepEqual((await page.evaluate(() => [...came])).toSorted(), (await linesOnPaper(page)).toSorted(), `${origin} is late`);
       assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 10);
@@ -393,6 +414,18 @@ export function fridge(world) {
       const [lines, foot] = await page.evaluate(() => [".fridge-row li:not(.blank) p", ".origin"].map((part) => parseFloat(getComputedStyle(document.querySelector(`.fridge-door ${part}`)).fontSize)));
       assert.ok(foot < lines && foot >= 12, `${size.width}x${size.height}: ${foot} pixels below lines of ${lines}`);
     }
+  });
+
+  test("after a larger window the fridge is as large as if it had never been there", async (t) => {
+    const { page } = await filled(t), size = { width: 1440, height: 900 };
+    const wide = () => page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done(document.querySelector(".fridge-door").offsetWidth))); }));
+    await page.setViewportSize(size);
+    await page.evaluate(() => dispatchEvent(new Event("resize")));
+    const before = await wide();
+    await page.setViewportSize({ width: 2560, height: 1300 });
+    assert.ok(await wide() > before);
+    await page.setViewportSize(size);
+    assert.equal(await wide(), before);
   });
 
   test("only the paper is printed: dark words on white, and the signs that can't wait in white on black", async (t) => {
@@ -467,7 +500,7 @@ export function fridge(world) {
   test("the words can be copied, in the order in which they are read", async (t) => {
     const { page } = await filled(t, { permissions: ["clipboard-read", "clipboard-write"] });
     await doing(page, "Copy the words").click();
-    const text = await page.evaluate(() => navigator.clipboard.readText());
+    const text = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n"); // Windows gives back its own line ends
     assert.match(text, /^For my fridge\nA new knee in March \d{4}\n\nFebruary, before it\n- Ask someone to stay the first night or longer\. \(Recovery desk\)\n/);
     assert.match(text, /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(Desks of 256 hospitals\)\n\n999: Chest pain, trouble breathing/);
   });

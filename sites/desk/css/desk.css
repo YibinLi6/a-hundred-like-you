@@ -54,7 +54,7 @@
 .question[open] summary b { font-size: 2.75rem; line-height: 1; letter-spacing: -.03em; }
 
 /* The one an answer is about gets the solid bar that marks a choice everywhere on our sites. */
-.question:target > summary .name, h3:target > span { display: block; width: fit-content; margin-left: -.3em; padding: .15em .3em .25em; background: var(--ink); color: var(--ground); }
+.question:target > summary .name, h3:target > span { display: block; width: fit-content; margin-left: -.3em; padding: .15em .3em .25em; border-radius: var(--cut-sheet); background: var(--ink); color: var(--ground); }
 .notes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 3.5rem; }
 
 /* What all desks together said about some of the people, right under this hospital's own figure. */

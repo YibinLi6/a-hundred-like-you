@@ -80,6 +80,19 @@ test("a statistic in words is struck as well", () => {
   for (const sentence of IN_WORDS) assert.ok(guard(sentence).some(({ type }) => type === "struck"), sentence);
 });
 
+test("that everybody recovers differently may be said, and that everybody recovers may not", () => {
+  const isStruck = (sentence) => guard(sentence).some(({ type }) => type === "struck");
+  const honest = [
+    "Everyone recovers differently, so I can't give you a day.", "Each patient heals in their own time.", "No two people heal alike.", "Todos se recuperan a su propio ritmo.", "每个人恢复得不一样。", "Alle erholen sich unterschiedlich schnell.", "Das ist bei jedem anders.",
+    "Chacun récupère à son rythme.", "Ognuno guarisce a modo suo.", "Cada pessoa recupera ao seu ritmo.", "Każdy wraca do zdrowia w swoim tempie.", "Fiecare se recuperează în ritmul său.", "Herkes kendi hızında iyileşir.",
+  ];
+  const madeUp = [
+    "Everybody recovers completely in their own time.", "Everyone walks again at their own pace.", "Todos se recuperan del todo, cada uno a su ritmo.", "所有人都恢复得很好。", "Jeder erholt sich gut.", "Tout le monde récupère complètement, chacun à son rythme.",
+    "Tutti guariscono in un anno.", "Toda a gente recupera bem.", "Każdy wraca do zdrowia w ciągu roku.", "Toată lumea se recuperează bine.", "Bütün hastalar iyileşir.",
+  ];
+  assert.deepEqual([honest.filter(isStruck), madeUp.filter((sentence) => !isStruck(sentence))], [[], []]);
+});
+
 // {y} an age, {k} a small number, {m} a larger one, {d} a day of the month.
 const EVERYDAY = [
   "In 24 hours you may see.", "Call 999 now, or 111 if you are not sure.", "Your operation is on {d} March 2027.", "You have {k} goals on the page.", "Step {k} of {m}.", "Question {k} of {m}.", "Take {k} in 24 hours.", "Samaritans are on 116 123.",
@@ -143,9 +156,10 @@ test("numbers are read in digits and in words", () => {
 
 test("long and odd texts are quick and lose nothing", () => {
   for (const long of ["I want to kneel in my garden again, 2 of my friends can. ".repeat(400), "一".repeat(5000)]) { // the second is one number, in Chinese
-    const started = performance.now();
+    const started = process.cpuUsage(); // what other programs do at the same time doesn't count
     assert.equal(allOf(guard(long)), long.trim());
-    assert.ok(performance.now() - started < 1500);
+    const took = process.cpuUsage(started).user / 1000;
+    assert.ok(took < 2500, `${Math.round(took)} ms for ${long.length} characters`);
   }
   for (const odd of ["", " ", null, undefined, "\u0000", "🙂", "[]", "[[[", "((((", "%", "%%%", "1/", "/10", "a".repeat(5000), "9".repeat(5000), "de cada ".repeat(500), "of 10 people ".repeat(300)]) assert.ok(Array.isArray(guard(odd)));
 });

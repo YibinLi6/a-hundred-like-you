@@ -5,6 +5,9 @@
 
 import assert from "node:assert/strict";
 
+/** The browser has to be started with this. Without it Chrome doesn't tell a test what it tells a screen reader. */
+export const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
+
 /** Has to be called before the page opens. */
 export const listen = (page) => page.addInitScript(() => {
   const REGIONS = '[role="log"], [role="status"], [role="alert"]';
@@ -31,11 +34,15 @@ const patternOf = (line) => new RegExp(`^${line.replace(/[.*+?^${}()|[\]\\]/g, "
 
 /** Waits until this was said since the last time: every line once, in this order, and nothing else. */
 export async function hears(page, ...lines) {
+  assert.ok(await page.evaluate(() => "computedName" in Element.prototype), "this browser was not started with FOR_EARS");
   await page.waitForFunction((count) => said.length >= count, lines.length).catch(() => {}); // the comparison says what is missing
   await page.waitForTimeout(900); // for a line too many
   const said = await page.evaluate(() => globalThis.said.splice(0));
   assert.deepEqual(said.map((line, i) => (lines[i] && patternOf(lines[i]).test(line) ? lines[i] : line)), lines);
 }
+
+/** What a screen reader says after the name of the control that has the focus. */
+export const saidAfterName = (page) => page.evaluate(() => (document.activeElement.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.innerText ?? "").join(" ").replace(/\s+/g, " ").trim());
 
 /** The control that has the focus: its name, and what somebody who looks for it would complain about. Null for none. */
 export async function atFocus(page) {
@@ -72,10 +79,14 @@ const lookAtFocus = (page) => page.evaluate(() => {
   };
 });
 
+// On a Mac the Tab key alone goes only to text fields in Safari, unless its owner has chosen otherwise.
+const isSafariOnMac = (page) => process.platform === "darwin" && page.context().browser()?.browserType().name() === "webkit";
+
 /** Goes with the Tab key to a control, by its whole name or a pattern. On the way every control has to be in sight. */
 export async function tabTo(page, name, { back = false } = {}) {
+  const key = [isSafariOnMac(page) && "Alt", back && "Shift", "Tab"].filter(Boolean).join("+");
   for (let i = 0; i < 90; i++) {
-    await page.keyboard.press(back ? "Shift+Tab" : "Tab");
+    await page.keyboard.press(key);
     const at = await atFocus(page);
     assert.deepEqual(at?.faults ?? [], [], at?.name);
     if (at && (typeof name === "string" ? at.name === name : name.test(at.name))) return page.evaluate(() => void globalThis.said?.splice(0));
@@ -89,6 +100,7 @@ export async function tabTo(page, name, { back = false } = {}) {
  *   titles    it has no title or several, or a heading leaves out a level
  *   name      a control or a picture has no name
  *   joined    two words of a name are read out as one, because the space between them got lost
+ *   spoken    the words on a control are not in its name, so nobody can press it by saying them
  *   pictures  the drawn people are read out one by one
  *   order     on a phone something stands above what is read out before it
  *
@@ -97,6 +109,16 @@ export async function tabTo(page, name, { back = false } = {}) {
 export const faultsByEar = (page, elsewhere) => page.evaluate((elsewhere) => {
   const faults = [], scene = document.querySelector("main > section:not([hidden])");
   const wordsOf = (text) => text.trim().split(/\s+/), start = (one) => wordsOf(one.textContent).join(" ").slice(0, 40) || one.computedName;
+  const plain = (text) => wordsOf(text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "")).join(" ");
+  const seenOn = (one) => {
+    const nodes = document.createTreeWalker(one, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), seen = [];
+    while (nodes.nextNode()) {
+      const { data, parentElement: at, localName } = nodes.currentNode;
+      if (localName === "wbr") seen.push(" "); // where an address may break, its name has a space
+      else if (data && !at.closest(".ears") && at.checkVisibility({ visibilityProperty: true })) seen.push(data);
+    }
+    return seen.join("");
+  };
   const isRead = (one) => one.checkVisibility({ visibilityProperty: true }) && !one.closest('[aria-hidden="true"], [inert], .trial');
   const all = (selector) => [...scene.querySelectorAll(selector)].filter(isRead);
   const HEADINGS = "h1, h2, h3, h4", CONTROLS = "button, a[href], input, textarea, select, summary", PICTURES = 'svg, canvas, img:not([alt=""]), [role="img"]';
@@ -110,6 +132,7 @@ export const faultsByEar = (page, elsewhere) => page.evaluate((elsewhere) => {
     const name = wordsOf(one.computedName), text = wordsOf(one.textContent);
     if (!name[0]) faults.push({ fault: "name", html: one.outerHTML.slice(0, 120) });
     if (text.some((word, i) => i > 0 && name.includes(text[i - 1] + word)) || JOINED.test(one.computedName)) faults.push({ fault: "joined", name: one.computedName });
+    if (one.matches(CONTROLS) && !plain(one.computedName).includes(plain(seenOn(one)))) faults.push({ fault: "spoken", name: one.computedName, words: seenOn(one) });
   }
   if (pictures.length > 10) faults.push({ fault: "pictures", count: pictures.length });
 

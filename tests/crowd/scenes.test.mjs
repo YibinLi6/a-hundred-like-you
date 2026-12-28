@@ -34,11 +34,14 @@ test("who does it stands out by lightness too, not only by hue", () => {
   }
 });
 
+/** In the garden most stay standing. Dark green on dark green nobody saw them, nor dark blue at night, so there they are lighter than the ground, and stand out more. */
+const isLighter = (name) => ["kneel", "windows"].includes(name);
+
 test("those in the shade can be told from the ground, and stay behind it", () => {
   for (const [name, scene] of Object.entries(SCENES)) {
-    const { ground, quiet, shade } = scene, ratio = contrast(ground, quiet);
-    assert.ok(ratio >= 1.15 && ratio < 2, `${name}: ${ratio.toFixed(2)}`);
-    for (const tone of clothes(scene)) assert.ok(luminance(tone) < luminance(ground) && contrast(ground, tone) >= 1.15 && contrast(ground, tone) < 2.75, `${name}: clothes ${contrast(ground, tone).toFixed(2)}`);
+    const { ground, quiet, shade } = scene, ratio = contrast(ground, quiet), least = isLighter(name) ? 1.4 : 1.15;
+    assert.ok(ratio >= least && ratio < 2, `${name}: ${ratio.toFixed(2)}`);
+    for (const tone of clothes(scene)) assert.ok(luminance(tone) > luminance(ground) === isLighter(name) && contrast(ground, tone) >= least && contrast(ground, tone) < 2.75, `${name}: clothes ${contrast(ground, tone).toFixed(2)}`);
     for (const hair of shade.slice(9)) assert.ok(contrast(ground, hair) >= 1.1, `${name}: hair ${contrast(ground, hair).toFixed(2)}`);
   }
 });
@@ -58,10 +61,10 @@ test("everybody for whom it did not go well has a face that stands out from thei
   }
 });
 
-test("those in the middle are lighter than the ground, the clothes of the others darker, so nobody needs to see colours", () => {
+test("those in the middle are lighter than the ground and than the clothes of the others, so nobody needs to see colours", () => {
   for (const [name, scene] of Object.entries(SCENES)) {
     const { ground, quiet, pale, wear } = scene;
-    assert.ok(luminance(quiet) < luminance(ground) && luminance(ground) < luminance(pale), name);
+    assert.ok(luminance(quiet) > luminance(ground) === isLighter(name) && [ground, quiet, ...clothes(scene)].every((tone) => luminance(tone) < luminance(pale)), name);
     if (name === "arrive") continue; // nobody is counted there
     assert.ok(contrast(pale, ground) >= 1.35, `${name}: ${contrast(pale, ground).toFixed(2)} between the light ones and the ground`);
     assert.ok(contrast(pale, quiet) >= 1.6, `${name}: ${contrast(pale, quiet).toFixed(2)} between the light ones and the plain tone`);

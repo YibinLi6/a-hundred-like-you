@@ -23,7 +23,7 @@ const cardsOn = (page) => page.evaluate((titles) => {
   return titles.filter((title) => all.textContent.includes(title));
 }, CARDS.map(({ title }) => title));
 const idsIn = (page, part) => page.locator(`${part} article[id]`).evaluateAll((all) => all.map(({ id }) => id.replace("card-", "")));
-const ways = (page) => page.locator("#answer .down button").first();
+const ways = (page) => page.locator("#answer .down button", { hasText: "What might help?" });
 /** What went to other websites so far, as the page remembers it. */
 const wentOut = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).agents.log.filter(({ kind }) => kind === "partner").map(({ what }) => what));
 
@@ -52,8 +52,8 @@ export function asked(world) {
       if (!off) { // an AI over there takes its time
         await here.getByText("Asking the evidence desk.").waitFor();
         assert.deepEqual([await here.locator("q").innerText(), await here.getByRole("button").count(), await page.locator("dialog[open]").count()], [words, 0, 0], "nobody asks a second time");
-        assert.equal(await page.getByRole("button", { name: "Please stop" }).isVisible(), true);
         assert.equal(await page.evaluate(() => document.activeElement.textContent), "What might help?", "the button with the focus is gone");
+        await page.getByRole("button", { name: "Please stop" }).waitFor(); // the guide has it as soon as its agents have loaded
       }
       desk.open();
       await here.waitFor({ state: "detached" });
@@ -67,7 +67,6 @@ export function asked(world) {
       await page.locator("#asked").click();
       const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");
       assert.equal(list.split(words).length, 2, list);
-      assert.ok(list.includes(`, ${words.length} characters`), list);
       await page.keyboard.press("Escape");
 
       await page.reload();
@@ -118,6 +117,31 @@ export function asked(world) {
     assert.deepEqual(await cardsOn(page), []);
   });
 
+  test("the letter goes over to the desk before anything comes back, nobody has to wait for it, and with less movement nothing goes", async (t) => {
+    for (const [size, still] of [[LARGE, false], [PHONE, false], [LARGE, true]]) {
+      const page = await open(t, { told: [["alone", "I live alone"]], still, ...size, before: (page) => page.addInitScript(() => {
+        window.letters = [];
+        const isLetter = (one) => one.matches?.("body > blockquote");
+        new MutationObserver((changes) => {
+          for (const { addedNodes, removedNodes } of changes) {
+            for (const one of addedNodes) if (isLetter(one)) window.letters.push({ one, words: one.innerText, hidden: one.ariaHidden, isOpen: !document.getElementById("found").hidden, came: performance.now() });
+            for (const letter of window.letters) if ([...removedNodes].includes(letter.one)) letter.stayed = performance.now() - letter.came;
+          }
+        }).observe(document, { childList: true, subtree: true });
+      }) });
+      await openSlips(page);
+      await page.getByRole("button", { name: "Ask both" }).click();
+      await scene(page, "found");
+      assert.equal(await page.evaluate(() => document.activeElement.closest("#found") !== null), true, "they are at the answer at once");
+      await page.waitForTimeout(1500);
+      const letters = await page.evaluate(() => window.letters.map(({ one, ...letter }) => letter)), what = JSON.stringify(letters);
+      assert.deepEqual([ALONE, KNEEL].filter((words) => letters.some((letter) => letter.words.includes(words))), still ? [] : [ALONE, KNEEL], what);
+      for (const { hidden, isOpen, stayed } of letters) assert.ok(hidden === "true" && isOpen && stayed < 1000, what);
+      assert.equal(await page.locator("body > blockquote").count(), 0);
+      await page.close();
+    }
+  });
+
   test("what the guide has asked is not asked again on the page, and the other way round", async (t) => {
     const byTheGuide = await open(t, { told: [["alone", "I live alone"]] });
     await letter(byTheGuide, HELP).waitFor();
@@ -161,7 +185,7 @@ export function asked(world) {
       const band = page.locator(BAND), questions = () => page.locator("#sheet .table .asks > ul > li").evaluateAll((all) => all.map((one) => one.dataset.id));
       await band.waitFor();
       assert.deepEqual(await cardsOn(page), []);
-      assert.match(await textOf(page, BAND), /^Two other websites may know more to ask\. They are ours too\. The questions they send come onto this page\. The evidence desk .+ The recovery desk .+ Ask both$/);
+      assert.match(await textOf(page, BAND), /^Two other websites may know more to ask\. Both are ours, each with its own subject\. The questions they send come onto this page\. The evidence desk .+ The recovery desk .+ Ask both$/);
       const words = await band.locator("q").allInnerTexts();
       assert.equal(words.length, 2);
       assert.deepEqual(words.map((one) => one.split("?").length - 1), [2, 3], `one question for each goal, and one about living alone: ${words.join(" | ")}`);

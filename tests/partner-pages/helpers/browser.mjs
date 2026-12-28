@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
 import { tellLoops } from "../../loops.mjs";
+import { FOR_EARS } from "../../page/helpers/ears.mjs";
 import { NEEDS_DATA, openBrowser, openSites, PATIENCE } from "./sites.mjs";
 
 export const WIDE = { width: 1440, height: 900 }, TABLET = { width: 1024, height: 768 }, PHONE = { width: 390, height: 844 };
@@ -35,7 +36,7 @@ export const MORE = {
   "another site": ["stranger", "/"],
   "our main page": ["main", "/"],
 };
-const browser = await openBrowser().catch(() => null);
+const browser = await openBrowser({ args: [FOR_EARS] }).catch(() => null);
 export const when = { skip: browser ? false : "needs Google Chrome" };
 /** The pages of the hospitals and the regions, and our main page, can only be built from the records. */
 export const FROM_RECORDS = { skip: when.skip || NEEDS_DATA };
@@ -111,6 +112,18 @@ export async function consent(page) {
   const card = page.locator("dialog[open]").filter({ has: page.locator(".handover") });
   await card.waitFor();
   return (await card.innerText()).split(/\n+/);
+}
+
+/** Says yes to the words on the card, once all of them have been in sight. On a small phone that takes a tap or two on "Read on". */
+export async function sendIt(page) {
+  const on = page.getByRole("button", { name: "Read on", exact: true });
+  for (let taps = 0; await on.isVisible(); taps += 1) {
+    assert.ok(taps < 2, "two taps were not enough");
+    await page.waitForTimeout(1600); // a tap sooner than this was meant for what stood there before
+    await on.click();
+    await page.waitForTimeout(1600);
+  }
+  await press(page, "Send it");
 }
 
 /** Runs in the page of any site, and asks one of our desks the way the official runtime does. */

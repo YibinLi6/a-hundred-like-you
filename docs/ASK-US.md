@@ -12,6 +12,12 @@ Your assistant asks *A Hundred Like You*, and your visitor reads:
 
 Code counts this in your visitor's browser, from answers that NHS England publishes without names.
 
+**Watch it happen.** Our [garden club](https://garden-club.like-you.workers.dev) has such an assistant, and you
+need no key there. Tap the question at the top of its page. A card shows what would go to us. Say yes, and you
+read one answer: our figure with its source, and the club's own free bed that needs no kneeling. Both websites
+are ours, and the club is made up. Three websites of other teams have asked us, too. [What came of
+that](checks/other-teams.md) is written down.
+
 ## In short
 
 - **You need** a website with an assistant made with the
@@ -99,7 +105,10 @@ second one the chat waits, and says nothing.
 ### Our own words beside the answer
 
 A model can change a figure when it repeats it. So add this to the same agent, too. The heart of our
-reply then also reaches your visitor in a small note that no model has touched:
+reply then also reaches your visitor in a small note that no model has touched. The official chat writes above
+it that the assistant can't see this. So the note begins with what it is for: "This copy went around the
+assistant and came straight from our website, so you can compare." A call for help stands there without
+that sentence.
 
 ```hocon
             "allow": {
@@ -214,6 +223,15 @@ Then add this line after the first two of step 3, with only the places you use:
 With these lines Gemma 4 26B chose the right place 16 times out of 16, and Granite 4.0 H Micro 14 times.
 With an earlier version of them, Qwen 3.5 4B did in 46 of 48 tries.
 
+**The recovery desk may ask one thing back.** Its reply then ends with a question for your visitor, such as "Do you
+have stairs at home?" It asks only when the answer brings one more card, never about anybody's health, and only once. We
+remember nothing, so the answer goes back as a request of its own, "There are stairs at home." This line tells your
+assistant so. We have not tried it with real models yet:
+
+```text
+- Does the reply from recovery end with a question? Then end yours with it, too. When your visitor says yes to it, call recovery once more and send that as one short sentence, such as "There are stairs at home."
+```
+
 Each of them takes up to 4000 characters, as `people_like` does. One short sentence is better all the
 same: the less there is around a question, the surer it finds the right card. And leave out the places that
 you don't need, because every line costs your AI a little.
@@ -265,5 +283,5 @@ second table, with Llama and with our other desks, we kept no record.
 Both take all three steps, and both READMEs say how to try them on your own computer.
 
 - [`examples/garden-club/`](../examples/garden-club/) is the smallest site that asks us, and a good one to
-  copy.
+  copy. It is the one that you can [try online](https://garden-club.like-you.workers.dev).
 - [`examples/walking-group/`](../examples/walking-group/) is the one that we tried with real models.

@@ -46,7 +46,10 @@
     </header>
     <h1 class="t-title" id="together-title" tabindex="-1">Too few alone,<br>enough together.</h1>
     <div class="do">
-      <p class="t-text" data-status>Hospital desks each hold a table of answers. The tables are on their way.</p>
+      <div class="says" data-says>
+        <p class="t-text" data-status>Hospital desks each hold a table of answers. The tables are on their way.</p>
+        <p class="asked" data-asked hidden><span></span> <a href="./"></a></p>
+      </div>
       <div class="press">
         <button class="btn soon" type="button" data-next aria-disabled="true">Add the next desk</button>
         <button class="words soon" type="button" data-more aria-disabled="true">All but the last</button>
@@ -334,7 +337,7 @@
         <button type="button" data-say="About 95% of women like you can kneel afterwards.">A made-up figure</button>
         <button type="button" lang="es" data-say="Nueve de cada diez mujeres vuelven a arrodillarse después.">The same in Spanish</button>
         <button type="button" data-say="You should have the operation.">Advice</button>
-        <button type="button" data-say="Kneeling comes back by itself.">A vague promise</button>
+        <button type="button" data-say="Kneeling is just a matter of patience.">A vague promise</button>
         <button type="button" data-say="Of 100 people like you, [count:knee-kneel] could kneel down and get up again. Ask about this: [E01]">Done right</button>
       </div>
     </div>
@@ -343,7 +346,7 @@
       <p class="line" data-seen dir="auto"></p>
       <p class="t-lead" data-verdict></p>
       <p class="counted" data-counted hidden><span class="t-lead">The page itself says, whatever the AI does:</span> <b class="t-sub fact"></b></p>
-      <p class="t-lead" data-behind hidden>The page found nothing in it to check, so it may be wrong. We tried 117 made-up sentences that its makers had not read. It caught 89 of them, and all 20 with a made-up figure. Advice and stories about one person get through most often.</p>
+      <p class="t-lead" data-behind hidden>The page found nothing in it to check, so it may be wrong. We tried 117 made-up sentences that its makers had not read. It caught 90 of them, and all 20 with a made-up figure. Advice and stories about one person get through most often.</p>
       <ul class="looks" data-looks>
         <li><s>Crossed out</s> made up by the AI</li>
         <li><b class="fact">Yellow</b> counted by the page</li>
@@ -512,7 +515,7 @@
         <summary><h2 id="unseen-title">What we know about the other <span data-read="unseen"></span></h2></summary>
         <div class="part">
           <div class="tell">
-            <p class="t-text">If they had done much worse, the answer to our example would be lower at hospitals where we see more people. It isn't. That is a hint and no proof, because hospitals differ in more than that. Here are all hospitals in four groups, each with a quarter of the people.</p>
+            <p class="t-text">If they had done much worse, the answer to our example would be lower at hospitals where we see more people. It is a little higher there. That is a hint and no proof, because hospitals differ in more than that. Here are all hospitals in four groups, each with a quarter of the people.</p>
             <p class="from"><a href="results/who_answers.json">The file behind this<span class="ears">: the people we don't see</span></a></p>
           </div>
           <table class="groups"><tbody data-groups></tbody></table>
@@ -534,7 +537,7 @@
           <dl class="cards" data-faults></dl>
           <dl class="cards">
             <div><dt>Repeat operations</dt><dd>The page is about a first new joint. In <b data-read="repeats"></b> records an old one was replaced again. They are not counted.</dd></div>
-            <div><dt>Your age</dt><dd>We don't ask for it, because that would add <b data-read="age-adds"></b> to our score at most. But for <b data-read="age-goals"></b> goals one age group did less well than the figure says. The largest gap is <b data-read="age-gap"></b> of 100: "<span data-read="age-goal"></span>" after a new <span data-read="age-joint"></span>, for people aged <span data-read="age-group"></span>. So below each answer the page shows what it was at four ages. <a href="results/age.json">The file behind this</a></dd></div>
+            <div><dt>Your age</dt><dd>We don't ask for it, because that would add <b data-read="age-adds"></b> to our score at most. But for <b data-read="age-goals"></b> goals one age group did less well than the figure says. The largest gap is <b data-read="age-gap"></b> of 100: "<span data-read="age-goal"></span>" after a new <span data-read="age-joint"></span>, for people aged <span data-read="age-group"></span>. So below each answer you can see what it was at four ages. <a href="results/age.json">The file behind this</a></dd></div>
             <div><dt>Hip pain and walking: kept, with a warning</dt><dd><span data-too-low></span> The page says so with these figures. <a href="results/watch_out.json">The file behind this<span class="ears">: hip pain and walking</span></a></dd></div>
           </dl>
         </div>

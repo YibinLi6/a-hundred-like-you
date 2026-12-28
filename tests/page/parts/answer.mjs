@@ -5,7 +5,8 @@ import test from "node:test";
 import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { catalogue, facts, visitWith } from "../helpers/visits.mjs";
-import { answered } from "./walk.mjs";
+import { remember, turned } from "./languages.mjs";
+import { answered, wholeAnswer } from "./walk.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
 const EXAMPLE = { kept: visitWith(["knee-kneel", "knee-night"], { taps: { sex: "woman", disability: "yes" } }), place: KNEELING };
@@ -20,14 +21,14 @@ const painTold = (page) => page.locator("#pain:not([hidden]) .whom:not(:empty)")
 export function answer(world) {
   test("the first look says what became of all hundred, how the pain went, and how sure it is", async (t) => {
     const page = await openPage(t, world.sites, EXAMPLE);
-    await answered(page);
+    await wholeAnswer(page);
     assert.equal(await titleOf(page), `${value("example")} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. `
-      + `${value("example-next")} more could, but with more difficulty. ${value("example-last")} could not. Some people never try.`);
+      + `${value("example-next")} more could, but with more difficulty. ${value("example-last")} could not. Some never try it.`);
     assert.equal(value("example") + value("example-next") + value("example-last"), 100);
     const everyonesPain = `And the pain? Of everyone, ${facts["knee-pain-less"].text} had less than before.`;
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain);
-    const info = await textOf(page, "#answer .info");
-    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. One in four who had the operation is counted. How sure is this? Check it yourself`), info);
+    const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
+    assert.ok(info.includes(`Give or take a few: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Check it yourself`), info);
     assert.ok(Math.abs(value("counted-share") - 25) < 2, "one in four is no longer true");
 
     const [first] = await boxes(page, "#answer .stand");
@@ -35,9 +36,47 @@ export function answer(world) {
     // A screen reader gets it as sentences.
     assert.match(await textOf(page, ".voice p"), new RegExp(`^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`));
 
-    await page.getByRole("button", { name: /^Everyone/ }).click();
-    assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some people never try.`]);
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
+    assert.deepEqual(await others(page), [`${value("knee-kneel-next")} more could, but with more difficulty.`, `${value("knee-kneel-last")} could not. Some never try it.`]);
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain, "it says whom it counts, on both sides of the switch");
+  });
+
+  test("in a wide window nobody overlooks how many more could and how many could not: large type, each on one line", async (t) => {
+    const page = await openPage(t, world.sites, EXAMPLE);
+    for (const [width, height, least] of [[1280, 720, 36], [1366, 768, 36], [1440, 900, 44], [1920, 1080, 44]]) {
+      await page.setViewportSize({ width, height });
+      await answered(page);
+      await page.waitForTimeout(300);
+      const lines = await page.locator("#answer .others > span").evaluateAll((all) => all.map((line) => {
+        const size = (one) => parseFloat(getComputedStyle(one).fontSize);
+        return { number: size(line.querySelector("b")), words: size(line), after: size(line.querySelector(".then, .aside")), height: line.offsetHeight };
+      }));
+      assert.equal(lines.length, 2);
+      for (const { number, words, after, height: high } of lines) assert.ok(number >= least && words >= 1.3 * after && high < 1.4 * number, `${width}x${height}: ${JSON.stringify(lines)}`);
+    }
+  });
+
+  test("on a phone the first look says who is like the visitor, above the people, and on a laptop only the sentence beside them does", async (t) => {
+    const [page, spanish, chinese] = await Promise.all(["en", "es", "zh"].map(async (code) => {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width: 390, height: 844, before: (page) => remember(page, code) });
+      await turned(page, code);
+      await answered(page);
+      return page;
+    }));
+    const who = (page) => page.locator("#answer .result .who").evaluate((one) => (one.getClientRects().length ? one.innerText.trim() : ""));
+    assert.equal(await who(page), "(women with a disability who started out the same)");
+    assert.equal(await who(spanish), "(mujeres con una discapacidad que empezaron igual)");
+    assert.equal(await who(chinese), "像您这样的人：手术前情况相同的有残疾的女性。");
+    for (const one of [page, spanish, chinese]) {
+      const [[words], [people]] = await Promise.all([boxes(one, "#answer .who"), boxes(one, "#answer .stand")]);
+      assert.ok(words.top > 0 && words.bottom <= people.top, `the words end at ${words.bottom}, and the people begin at ${people.top}`);
+    }
+    await page.locator("#answer .switch").getByRole("button", { name: /^Everyone/ }).click();
+    assert.equal(await who(page), "", "everyone is nobody in particular");
+    await page.locator("#answer .switch").getByRole("button", { name: /^People like you/ }).click();
+    await page.setViewportSize({ width: 1280, height: 720 });
+    assert.equal(await who(page), "");
+    assert.match(await textOf(page, "#answer .info"), /^Counted from [\d,]+ women with a disability who /);
   });
 
   test("one tap leads to where the visitor can count it, in the same tab, and no address says what they asked", async (t) => {
@@ -58,27 +97,29 @@ export function answer(world) {
     assert.equal(await titleOf(page), title);
   });
 
-  test("on a laptop the way to the proof is in sight beside the number, however much there is to say", async (t) => {
+  test("on a laptop the way to the proof is in sight below the number, or in a low window right below the people, however much there is to say", async (t) => {
     for (const id of ["knee-kneel", "hip-sudden", "knee-transport"]) {
       const page = await openPage(t, world.sites, { kept: visitWith([id], { taps: { sex: "woman", disability: "yes" } }), place: { scene: "answer", question: id } });
       await answered(page);
       for (const [width, height] of [[1440, 900], [1440, 760], [1536, 730], [1280, 720]]) {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(80);
-        const [[link], [bar]] = await Promise.all(["#answer .info a[href='check/#count']", "#guide"].map((part) => boxes(page, part)));
-        assert.ok(link.bottom <= bar.top, `${id} at ${width} by ${height}: the link ends at ${link.bottom}, and the guide's bar begins at ${bar.top}`);
+        const [[link], [bar], [counted]] = await Promise.all(["#answer .down a[href='check/#count']", "#guide", "#answer .info"].map((part) => boxes(page, part)));
+        // In a low window the people have the room. There it comes with who was counted, once somebody scrolls.
+        if (height <= 800) assert.ok(counted.top <= bar.top + 80 && link.top - counted.bottom < 24, `${id} at ${width} by ${height}: ${JSON.stringify({ counted, link, bar })}`);
+        else assert.ok(link.bottom <= bar.top, `${id} at ${width} by ${height}: the link ends at ${link.bottom}, and the guide's bar begins at ${bar.top}`);
       }
     }
   });
 
   test("below, the levels add up to the same numbers, and it says how many found it easier than before", async (t) => {
     const page = await openPage(t, world.sites, EXAMPLE);
-    await answered(page);
+    await wholeAnswer(page);
     const rows = (await page.locator("#levels li b").allInnerTexts()).map(Number);
     assert.deepEqual([rows[0], rows[1] + rows[2], rows[3] + rows[4]], [value("example-last"), value("example-next"), value("example")]);
     assert.match(await textOf(page, "#levels"), new RegExp(`${facts["example-easier"].text} found it easier than before the operation\\. For ${100 - value("example-easier")} it was the same\\.$`));
     const sure = await textOf(page, "#limits");
-    for (const words of [`We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`, "About one in four who had the operation are counted.", `If the missing people had done that much worse, it would be ${facts["knee-kneel-if-worse"].text} for everyone, and not ${value("knee-kneel-everyone")}.`]) assert.ok(sure.includes(words), words);
+    for (const words of [`We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`, "About one in four who had the operation are counted.", `If the missing people did worse by as much, the number for everyone would be ${facts["knee-kneel-if-worse"].text}, not ${value("knee-kneel-everyone")}.`]) assert.ok(sure.includes(words), words);
     assert.match(await textOf(page, "#help"), /^What might help\? Some people never try\. In a study of 122 people/);
   });
 
@@ -92,7 +133,7 @@ export function answer(world) {
       await answered(page);
       const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) => value(`${id}-${what}`));
       await falling.filter({ hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.` }).waitFor();
-      await page.locator("#limits li", { hasText: `it would be ${value(`${id}-if-worse`)} of 100 for everyone, and not ${value(`${id}-everyone`)}.` }).waitFor();
+      await page.locator("#limits li", { hasText: `the number for everyone would be ${value(`${id}-if-worse`)} of 100, not ${value(`${id}-everyone`)}.` }).waitFor();
     }
     await goTo(page, { scene: "answer", question: "knee-night" });
     await answered(page);
@@ -173,7 +214,7 @@ export function answer(world) {
       caption.hidden = line.hidden = !words;
       line.textContent = words;
     }, words);
-    const line = "That is on the page already.", three = `No AI here: I matched words. ${line}`;
+    const line = "That is on the page already.", three = `No AI here, so I went by words I know. ${line}`;
     for (const [view, ...parts] of [["#answer", ".next .btn", ".switch"], ["#pain", ".next .btn"]]) {
       if (view === "#pain") {
         await pain(page).click();
@@ -218,7 +259,7 @@ export function answer(world) {
     const read = async (page) => {
       const told = await page.evaluate(() => window.told.splice(0));
       const steps = told.flatMap(({ text, pause, at }) => {
-        const [, region, people, sum] = /^Adding up 256 hospital desks, region by region: (.+), ([\d,]+)\. ([\d,]+) people like you so far$/.exec(text) ?? [];
+        const [, region, people, sum] = /^Adding up 256 hospitals, region by region: (.+), ([\d,]+)\. ([\d,]+) people like you so far$/.exec(text) ?? [];
         return region ? { region, people: number(people), sum: number(sum), pause, at } : [];
       });
       return { steps, pauses: steps.reduce((sum, { pause }) => sum + pause, 0), end: told.at(-1).text, time: told.at(-1).at - steps[0]?.at };

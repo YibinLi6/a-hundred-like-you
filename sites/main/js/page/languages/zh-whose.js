@@ -1,5 +1,5 @@
 // Whose hip or knee it is, when somebody writes in Chinese: "我妈妈爬不了楼梯了".
-// The same as ../whose.js does for English, with fewer rules. No AI is asked, and in doubt it is the visitor.
+// The same as ../../openly/whose.js does for English, with fewer rules. No AI is asked, and in doubt it is the visitor.
 
 /** Whom people ask for, and the English word that the page keeps for them. */
 const PEOPLE = {
@@ -17,18 +17,22 @@ const MY = "[我咱]们?家?的?";
 const PERSON = `(${FAMILY}|(?<=${MY})(?:${OTHERS}))`;
 /** Who does something, and not somebody with whom or for whom it is done: "和妈妈", "给老伴做饭". */
 const WHO = `(?<!(?:[和跟陪帮给像同与带扶抱背替为把被比向对送接等让]|照顾|照料|伺候|看望|希望|担心)(?:${MY})?)${PERSON}`;
+const AGED = "(?:今年|已经|快)*(?:\\d+|[六七八九]十[一二三四五六七八九]?)多?岁?了?";
 /** "82岁", "一个人住": what is said of somebody before it comes to their knee. */
-const FIRST = "(?:[，（]?(?:今年|已经|快)*(?:\\d+|[六七八九]十[一二三四五六七八九]?)多?岁?了?[，）]|(?:一个人|自己|独自)?住[^，。？！我咱]{0,12}，)?";
+const FIRST = `(?:[，（]?${AGED}[，）]|(?:一个人|自己|独自)?住[^，。？！我咱]{0,12}，)?`;
 /** What is said about somebody whose joint it is. */
 const NEEDS = `(?:(?!以前|曾经|去世|过世|说|让|叫|喜欢)[^，。？！；我咱你您]){0,12}?(?:${[
   "疼|痛|酸|肿|僵|发软|变形|磨损|不好|不行|坏了|关节炎|瘸|跛|一拐|拐杖|不便|费劲|吃力|困难|辛苦",
   "不能|不了|不动|不下|不上|不起|不住|不远|不着|不好|没法|无法|没办法|很难|难以",
   "想|希望|盼|需要|打算|准备|考虑|能|可以|可不可以|应该|该不该|要(?:换|做|动|开刀|手术)|在等|等着|排队|换(?!过)",
+  // "3月做膝盖手术". One that is over may be told by somebody whose turn it is now.
+  "(?<!(?:去年|前年|上个?月|上周|刚|已经)[^，。？！；]{0,6})(?:[做动](?![过了完])[^，。？！；我咱你您]{0,8}手术|开刀)(?![过后]|以后|之后|很|成功)",
 ].join("|")})`;
 
 /** What tells of somebody else. Each has the person in its first group. */
 const ABOUT_THEM = [
   `${WHO}${FIRST}${NEEDS}`, // "我妈，82岁，爬不了楼梯"
+  `${WHO}${AGED}。[^。？！；我咱你您]{0,12}[她他]${NEEDS}`, // "我妈妈82岁。手术后她还能上下楼梯吗？"
   `${WHO}的?[左右两双]?[个边条侧]?(?:膝|髋|胯|腿|关节|手术)`, // "我爸的膝盖"
   `[帮替为代](?:${MY})?${PERSON}(?:来|先|再)?(?:问|咨询|了解|打听|查|看看|准备|写)`, // "想帮我妈问一下"
   `(?:让|希望|盼着?)(?:${MY})?${PERSON}(?:也|还)?(?:能|可以|重新|再|早日|不再|不用|睡|走)`, // "想让妈妈能再去买菜"

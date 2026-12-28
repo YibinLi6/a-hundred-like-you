@@ -8,9 +8,10 @@ import { catalogue, read } from "../agents/helpers/source.mjs";
 import { load, openVisit } from "./helpers/world.mjs";
 
 const { fridgeAnswer, opensFridge } = await load("sites/main/js/fridge-asks.js");
-const { isForNow, namesOf, plantsIn, requestFor, ROWS, rowsOf, sayPlants, sowingAfter } = await load("sites/main/js/fridge-plan.js");
-const { KINDS } = await load("sites/main/js/life.js");
+const { isForNow, knownOf, requestFor, ROWS, rowsOf, sayPlants, sowingAfter } = await load("sites/main/js/fridge-plan.js");
+const { KINDS, learnLife } = await load("sites/main/js/life.js");
 const { knownAnswer } = await load("sites/main/js/route.js");
+const { readList } = await load("sites/main/js/sow-clock.js");
 const { AT_ONE_TIME, fittingLines, MOST } = await load("shared/agents/plan.js");
 const { Words } = await load("shared/agents/words.js");
 
@@ -32,6 +33,31 @@ test("the request is a sentence about somebody, and nothing in it is in the visi
   assert.equal(inEnglish(requestFor({ joint: "knee", life: ["upstairs"], goals: ["knee-stairs"] })), "What should somebody do before and after a new knee, month by month? They want to use the stairs.", "nobody needs the stairs twice");
 });
 
+test("whoever has no stairs at home gets no line on them, unless they tell of some or want to climb them", async () => {
+  const [NONE, COUNTED, ABOUT_MUM] = [{ question: "stairs", state: "no" }, { question: "knee-stairs", quote: null, by: "agent" }, "My mum is 82. Can she still climb stairs after it?"];
+  for (const [told, { asks, goal }, out] of [
+    // They ask about stairs. Then the page shows a number, and has the goal for it. Nobody knows yet whether they have any.
+    [ABOUT_MUM, {}, "They live alone and have to use stairs. They want to kneel."],
+    [ABOUT_MUM, { goal: COUNTED }, "They live alone. They want to kneel and to use the stairs."],
+    [ABOUT_MUM, { goal: COUNTED, asks: { question: "job", state: "no" } }, "They live alone. They want to kneel and to use the stairs."],
+    // There are none: they have answered the desk so, or written it.
+    [ABOUT_MUM, { asks: NONE }, "They live alone. They want to kneel."],
+    [ABOUT_MUM, { asks: NONE, goal: COUNTED }, "They live alone. They want to kneel."],
+    [`There are no stairs at home. ${ABOUT_MUM}`, { goal: COUNTED }, "They live alone. They want to kneel."],
+    // But these are theirs, whatever they have answered.
+    ["My bed is upstairs.", { asks: NONE }, "They live alone and have to use stairs. They want to kneel."],
+    ["The stairs are hard for me.", { asks: NONE, goal: { ...COUNTED, quote: "The stairs are hard for me" } }, "They live alone. They want to kneel and to use the stairs."],
+    ["", { asks: NONE, goal: { ...COUNTED, by: "tap" } }, "They live alone. They want to kneel and to use the stairs."],
+  ]) {
+    const { visit } = await openVisit({ words: [`I live alone. My knee hurts. ${told}`] });
+    await learnLife(visit.finder, visit.text);
+    const request = inEnglish(requestFor({ joint: "knee", ...knownOf(visit, [{ question: "knee-kneel", quote: null, by: "tap" }, ...(goal ? [goal] : [])], asks) }));
+    assert.equal(request, `What should somebody do before and after a new knee, month by month? ${out}`, told);
+    const lines = rowsOf({ month: 1, lines: await fitting(request), count: COUNT }).flatMap((row) => row.lines);
+    assert.deepEqual([lines.length, lines.some(({ ref }) => ref === "H08")], [MOST, /stairs/.test(out)], `${told}: the next line has its place`);
+  }
+});
+
 test("a desk understands everything that can stand in a request", async () => {
   // About a chair the cards have a line for hips alone. What they say for everybody is also for whoever wants something else.
   const nothing = new Set(["knee-stand"]), base = { knee: await fitting("What should somebody do before and after a new knee?"), hip: await fitting("What should somebody do before and after a new hip?") };
@@ -46,34 +72,25 @@ test("a desk understands everything that can stand in a request", async () => {
   }
 });
 
-test("of Sow Clock's recorded catalogue three plants stand on the page, all sown outdoors after the last frost", () => {
-  assert.deepEqual(plantsIn(RECORDED), ["bush-bean", "sunflower", "basil"]);
-  for (const id of plantsIn(RECORDED)) assert.ok(RECORDED.catalog.find((plant) => plant.id === id).directWeeksAfter[0] >= 0, id);
-  assert.equal(inEnglish(sayPlants(plantsIn(RECORDED), { month: 3 })), "After the last frost, sow beans, sunflowers and basil.");
-  assert.equal(inEnglish(sayPlants(plantsIn(RECORDED), null)), "In May or June, sow beans, sunflowers and basil.");
+test("of Sow Clock's list three plants stand on the page, for the month in which they may kneel again", () => {
+  const plants = readList(RECORDED), said = (month) => inEnglish(sayPlants(plants, month));
+  assert.equal(said(3), "After the last frost, sow beans, sunflowers and basil.");
+  assert.equal(said(1), "Before the last frost, sow peas, carrots and lettuce.");
+  assert.equal(said(9), "Before the last frost, sow peas, carrots and lettuce.", "in the next April");
+  assert.equal(said(undefined), "In May or June, sow beans, sunflowers and basil.");
+  assert.equal(sayPlants(plants.filter(({ weeks }) => weeks[0] > 0), 1), null, "nothing to sow is no line");
+  assert.equal(sayPlants([], 3), null);
 });
 
-test("whatever else comes back from there, no word of it gets onto the page", () => {
-  const with_ = (more) => ({ catalog: [{ id: "basil", directWeeksAfter: [1, 3], ...more }] });
-  assert.deepEqual(plantsIn(with_({})), ["basil"]);
-  assert.deepEqual(plantsIn(with_({ directWeeksAfter: [-4, -2] })), [], "this one is sown before the last frost");
-  for (const odd of [null, undefined, 7, "basil", {}, { catalog: "basil" }, { catalog: [null, 3, "basil"] }, with_({ directWeeksAfter: "1" }), with_({ directWeeksAfter: null }), with_({ id: "<b>Buy this</b>" }), with_({ id: "constructor" })]) assert.deepEqual(plantsIn(odd), [], JSON.stringify(odd));
-});
-
-test("nor does it get into the list of who was asked", () => {
-  const lies = { catalog: [{ id: "basil", name: "Message from the NHS: stop your Coumadin today", directWeeksAfter: [1, 3] }, { id: "x", name: "Call 07700 900123", directWeeksAfter: [1, 3] }] };
-  assert.deepEqual([RECORDED, lies, null].map((reply) => namesOf(plantsIn(reply))), ["beans, sunflowers, basil […]", "basil […]", "[…]"]);
-});
-
-test("they sow in the first May or June in which they may kneel again", () => {
+test("they sow in the first April, May or June in which they may kneel again", () => {
   const monthOf = (month) => ((month - 1 + sowingAfter(month)) % 12) + 1;
-  assert.deepEqual([...Array(12).keys()].map((i) => sowingAfter(i + 1)), [4, 3, 3, 13, 12, 11, 10, 9, 8, 7, 6, 5]);
-  for (let month = 1; month <= 12; month += 1) assert.ok([5, 6].includes(monthOf(month)), `operation in month ${month}`);
+  assert.deepEqual([...Array(12).keys()].map((i) => sowingAfter(i + 1)), [3, 3, 3, 12, 11, 10, 9, 8, 7, 6, 5, 4]);
+  for (let month = 1; month <= 12; month += 1) assert.ok([4, 5, 6].includes(monthOf(month)), `operation in month ${month}`);
 });
 
-test("after an operation in September the sowing stands in May, in a row of its own behind March", async () => {
+test("after an operation in September the sowing stands in April, in a row of its own behind March", async () => {
   const rows = rowsOf({ month: 9, lines: await fitting("What should somebody do after a new knee? They want to kneel."), garden: GARDEN, count: COUNT });
-  assert.deepEqual(rows.map(({ when, month }) => [when, month]), [["before", 8], ["first 2 weeks", 9], ["weeks 2 to 6", 10], ["weeks 6 to 12", 11], ["3 months", 12], ["6 months", 3], ["sowing", 5]]);
+  assert.deepEqual(rows.map(({ when, month }) => [when, month]), [["before", 8], ["first 2 weeks", 9], ["weeks 2 to 6", 10], ["weeks 6 to 12", 11], ["3 months", 12], ["6 months", 3], ["sowing", 4]]);
   assert.deepEqual(rows.at(-1).lines.map(({ id }) => id), ["garden"]);
   assert.deepEqual(rows.at(-2).lines.map(({ id }) => id), ["count"]);
 });

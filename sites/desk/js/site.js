@@ -196,17 +196,16 @@ export class OutcomeDesk extends Agents {
   async #askSite(who, { request, why, run }) {
     const site = this.#siteOf(new URL(this.#sites[who]).host), about = { site, request }, name = inSentence(site.name);
     this.#asking = new AbortController();
-    const { signal } = this.#asking, remembered = this.trusted.includes(site.host), title = `Shall I ask ${name}?`;
-    this.note(`${why} ${remembered ? `So I ask ${name}.` : title}`);
-    this.emit("ask-partner", { ...about, remembered });
-    const decision = remembered ? "allow" : await this.askVisitor({ kind: "partner", ...about, title, why, signal });
+    const { signal } = this.#asking, title = `Shall I ask ${name}?`;
+    this.note(`${why} ${title}`);
+    this.emit("ask-partner", about);
+    const decision = await this.askVisitor({ kind: "partner", ...about, title, why, signal });
     signal.throwIfAborted();
-    if (decision !== "allow" && decision !== "always") {
+    if (decision !== "allow") {
       this.emit("partner-reply", { ...about, declined: true, refs: [], parts: [], shown: [] });
       this.#asked = { who, request, state: "declined", url: null };
       return { state: "declined" };
     }
-    if (decision === "always") this.trust(site.host);
     const entry = { id: 1 + Math.max(0, ...this.log.map(({ id }) => id)), at: new Date().toISOString(), kind: "partner", to: site.host, site: site.name, whose: site.kind, url: site.url, what: request, size: request.length, byCode: "alone" };
     this.log.push(entry);
     let reply = null;

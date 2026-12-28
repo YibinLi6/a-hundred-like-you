@@ -1,10 +1,36 @@
-body { max-width: 46rem; margin: 2rem auto 4rem; padding: 0 1rem; font: 1.15rem/1.55 system-ui, sans-serif; color: #23301f; background: #fbfaf3; }
-h1, h2, a { color: #2f6b34; }
-table { width: 100%; margin: 1.5rem 0; border-collapse: collapse; }
-th, td { padding: .5rem; border-bottom: 1px solid #cfd6c4; text-align: left; }
+:root {
+  --ink: #2a2c3a; --brick: #9c3a22; --wood: #a8714a; --grass: #6f9a4d; --sky: #d8eaf4; --line: #d9cfc4;
+  --fence: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='72'%3E%3Cpath fill='%23fff' stroke='%23b9c7d1' d='M-1 28h46v8H-1zM-1 52h46v8H-1zM12 73V14L22 3l10 11v59z'/%3E%3C/svg%3E");
+  --flowers: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='150' fill='none' stroke-linecap='round'%3E%3Cpath stroke='%236f9a4d' stroke-width='5' d='M44 150V34M154 150V62M264 150V18'/%3E%3Cpath stroke='%23c4476a' stroke-width='26' d='M40 98h0M48 73h0'/%3E%3Cpath stroke='%23c4476a' stroke-width='19' d='M41 50h0M45 31h0'/%3E%3Cpath stroke='%23e8a23a' stroke-width='23' d='M150 106h0M158 84h0M152 64h0'/%3E%3Cpath stroke='%23e58aa0' stroke-width='26' d='M260 92h0M269 67h0'/%3E%3Cpath stroke='%23e58aa0' stroke-width='19' d='M261 44h0M265 25h0'/%3E%3C/svg%3E");
+  --plants: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='36'%3E%3Cpath fill='%236f9a4d' d='M16 36C3 33 0 22 3 11c6 3 9 8 11 14-3-9-3-17 2-25 5 8 5 16 2 25 2-6 5-11 11-14 3 11 0 22-13 25z'/%3E%3C/svg%3E");
+}
+body { margin: 0; font: 1.1rem/1.55 Georgia, "Times New Roman", serif; color: var(--ink); background: #fff; }
+h1, h2, h3 { margin: 0; line-height: 1.15; }
+h1, a { color: var(--brick); }
+h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
+h3 { margin-top: 1rem; }
+.made-up { margin: 0; padding: .6rem 1rem; text-align: center; color: #fff; background: var(--brick); }
+header { padding: 1.6rem 1rem 11rem; text-align: center; background: var(--fence) bottom / auto 5rem repeat-x, var(--flowers) bottom / auto 9.5rem repeat-x, var(--sky); border-bottom: .6rem solid var(--grass); }
+header p { margin: .4rem 0 1.4rem; font-style: italic; }
+main { display: grid; gap: 2.5rem; max-width: 76rem; margin: 2rem auto 4rem; padding: 0 1rem; }
+.question { padding: .8rem 1.1rem 1rem; font: inherit; text-align: left; color: var(--ink); background: #fff; border: 2px solid var(--brick); border-radius: 1.2rem 1.2rem 1.2rem .2rem; cursor: pointer; }
+.question::after { content: "Ask this"; display: table; margin-top: .5rem; padding: .2rem .9rem; font-weight: bold; color: #fff; background: var(--brick); border-radius: 1rem; }
+.question:disabled { opacity: .6; cursor: default; }
+header .question { max-width: 34rem; font-size: 1.25rem; }
+.beds { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0; list-style: none; }
+.beds li { padding: 0 1rem 1rem; border: 1px solid var(--line); border-radius: .6rem; }
+.beds p { margin: .3rem 0; }
+/* A bed stands as high as it is. Something grows in it if it is taken. */
+.bed { position: relative; height: 8.4rem; margin: 0 -1rem; background: var(--sky); border-bottom: .4rem solid var(--grass); border-radius: .6rem .6rem 0 0; }
+.bed::before { content: ""; position: absolute; inset: auto 15% var(--high); height: 3.8rem; background: linear-gradient(var(--wood) 0 0) bottom / 100% 1.3rem no-repeat, linear-gradient(#5b4332 0 0) 50% calc(100% - 1.3rem) / 95% .3rem no-repeat; }
+.bed.taken::before { background: linear-gradient(var(--wood) 0 0) bottom / 100% 1.3rem no-repeat, var(--plants) 50% calc(100% - 1.3rem) / 2rem 2.3rem round no-repeat; }
+.bed::after { content: ""; position: absolute; inset: auto 19% 0; height: var(--high); border: solid var(--wood); border-width: 0 .4rem; }
+@media (min-width: 62rem) { main { grid-template-columns: 1fr 1.35fr; } main section:first-child { order: 1; } }
 /* The runtime takes its colours from these. The last rules keep its chat readable. */
-#agent-app { --ns-fg: #23301f; --ns-primary: #2f6b34; --ns-accent: #2f6b34; --ns-border: #cfd6c4; --ns-bg: #fff; --ns-panelbg: #fff; --ns-msgbg: #eef3e8; --ns-muted: #55604f; }
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 40rem; }
+#agent-app { margin-top: 1.2rem; --ns-fg: var(--ink); --ns-primary: var(--brick); --ns-accent: var(--brick); --ns-border: var(--line); --ns-bg: #fff; --ns-panelbg: #fff; --ns-msgbg: #eef3f7; --ns-muted: #5b5d6b; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(40rem, 78svh); }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-title { flex: 1 1 14rem; }
 #agent-app .ns-chat { background: #fff; }
 #agent-app .ns-msg { font-size: 1.05rem; overflow-wrap: break-word; }
 #agent-app .ns-consent { background: #fffbeb; }

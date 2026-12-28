@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { PERIOD } from "../../shared/count/say.js";
 import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
+import { COPY } from "./judge.mjs";
 
 const when = { skip: NEEDS_DATA };
 let bridge;
@@ -35,11 +36,11 @@ test("a figure that is only the closest one comes in two sentences", when, async
   assert.match(await ask("I miss my garden. How many people can count on a replacement knee?"), /Not known here: whether the question is about this\./, "a doubt is said, however short the reply is");
 });
 
-test("a short reply is one paragraph, and the note beside it has the same two sentences", when, async () => {
+test("a short reply is one paragraph, and the note beside it says what it is for and has the same two sentences", when, async () => {
   const { reply, sly_data: { a_hundred_like_you: note } } = await bridge.ask("How many people can garden again after a new knee? Please answer in one short sentence.");
   assert.doesNotMatch(reply, /\n/);
   const [said] = reply.split(" Source: ");
-  assert.equal(note, `${said} A Hundred Like You: http://main.test/#knee-kneel`);
+  assert.equal(note, `${COPY} ${said} A Hundred Like You: http://main.test/#knee-kneel`);
 });
 
 test("what somebody said about themselves and no figure uses is named in a short reply, too", when, async () => {

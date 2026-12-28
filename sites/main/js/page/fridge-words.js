@@ -60,7 +60,7 @@ export function smallType({ from, clock, desks }) {
     names.length > 0 && t`This page was filled in by ${list(names)}.`,
     from.includes("garden") && t`${clock} is another team's website. We don't run it and haven't checked it.`,
     t`Your hospital's own advice comes first.`,
-    t`Made on ${moment(new Date(), { day: "numeric", month: "long", year: "numeric" })} at ${location.host}.`,
+    t`Made on ${moment(new Date(), { day: "numeric", month: "long", year: "numeric" })} at ${{ text: location.host }}.`,
   );
 }
 

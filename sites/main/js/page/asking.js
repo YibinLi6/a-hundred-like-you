@@ -4,7 +4,7 @@
 import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { askingFor } from "../../ui/guide.js";
-import { capital, ENGLISH, list, ours, spokenNow, t, together } from "../../ui/translate.js";
+import { beside, capital, ENGLISH, list, ours, spokenNow, t, together } from "../../ui/translate.js";
 import { DESKS, SAY, short } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
@@ -14,6 +14,9 @@ export const WHOSE = {
   hospital: t`our own website, not run by the hospital`,
   partner: t`somebody else's website. We don't run it and haven't checked it.`,
 };
+
+/** What ours know about, for a low window. There the question says whose they are. */
+const SUBJECT = { evidence: t`what research has found`, recovery: t`the first weeks at home` };
 
 /** A website in the middle of a sentence. The one of a hospital has its `place`. */
 const inSentence = ({ kind, name, place }) => DESKS[kind] ?? (place ? t`the desk for ${placeName(place)}` : name);
@@ -36,7 +39,7 @@ const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, sit
 /** So many characters of what they wrote are enough to know which sentence is meant. Of two sentences the first is. */
 const ENOUGH = 48;
 function reminder(quote) {
-  if (quote.length <= ENOUGH) return quote;
+  if (quote.length <= ENOUGH) return quote.replaceAll(" … ", "\u00A0… "); // no line begins with the dots
   const [first] = quote.split(" … "), end = first.length <= ENOUGH ? first.length : first.lastIndexOf(" ", ENOUGH) + 1 || ENOUGH;
   return `${first.slice(0, end).replace(/[\s.,;:…]+$/, "")}…`;
 }
@@ -45,18 +48,20 @@ function reminder(quote) {
  * What the guide says when it offers to send these requests: { say, more, about, brief, to(site) }. `say` holds its
  * sentences, and `more` what is good to know before a yes: whose websites they are, and in which language they may
  * answer. Where there is only room for two short lines, `about` is what they are about, in the visitor's words or as the
- * name of a goal, and `brief` the question. to(site) has the name of a site and whose website it is.
+ * name of a goal, and `brief` the question. to(site) has the name of a site, whose website it is, and only what it knows
+ * about. A low window leaves out what has the class "spare": there the slips say it.
  */
 export function offerOf(offers) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
   const sites = sitesOf(offers), isOne = sites.length === 1, areOurs = sites.every(({ kind }) => kind !== "partner");
-  const whose = areOurs && (isOne ? t`It is a website of its own, and ours too.` : t`They are ours too.`);
+  const spare = (words) => el("span", { class: "spare" }, words);
+  const whose = areOurs && (isOne ? spare(t`It is another website of ours.`) : t`Both are ours${spare(t`, each with its own subject`)}.`);
   return {
     say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`].filter(Boolean),
     more: [whose, inWhichLanguage(sites)].filter(Boolean),
     about: quotes[0] ?? capital(short(offers[0].goal)),
     brief: t`Shall I ask about it?`,
-    to: (site) => [nameOf(site), WHOSE[site.kind]],
+    to: (site) => [nameOf(site), WHOSE[site.kind], SUBJECT[site.kind]],
   };
 }
 
@@ -71,8 +76,28 @@ function fullName(name) {
   return hospital ? t`The desk for answers from people operated on at ${placeName(hospital)}` : ours(name);
 }
 
+/** What our recovery desk wants to know. It asks about the one who is to have the operation, whoever sits here. */
+const WANTED = {
+  home: t`The recovery desk wanted to know whether somebody will be at home in the first days.`,
+  stairs: t`The recovery desk wanted to know whether there are stairs at home.`,
+  job: t`The recovery desk wanted to know whether there is a job to go back to.`,
+  driving: t`The recovery desk wanted to know whether there is a car to drive again.`,
+};
+
+/** What became of a question that a desk has asked back, and who decided it: our guide, or the page when no AI did. See ../asked-back.js. */
+export function sayAskedBack({ asks }) {
+  if (!asks) return null;
+  const { question, state, by, because, why } = asks, isGuide = by === "guide";
+  const became = {
+    open: () => null,
+    kept: () => (isGuide ? t`Your guide kept it back: you had written “${because}”.` : t`This page kept it back: you had written “${because}”.`),
+    dropped: () => (why === "enough" ? t`This page kept it back: one question is enough.` : why === "stopped" ? t`This page kept it back: you had stopped.` : t`This page kept it back: there was no good place for it.`),
+  }[state] ?? (() => (isGuide ? t`Your guide passed it on.` : t`This page passed it on.`));
+  return together(WANTED[question], became(), state === "no" && !asks.card && beside(t`You said no, so nothing was sent`, t`.`));
+}
+
 export const ASKED = {
-  sites: { name: ({ site }) => fullName(site), whose: ({ whose }) => WHOSE[whose] },
+  sites: { name: ({ site }) => fullName(site), whose: ({ whose }) => WHOSE[whose], more: sayAskedBack },
   ai: { reads: SAY.promise },
 };
 

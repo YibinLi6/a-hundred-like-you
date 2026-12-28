@@ -9,6 +9,9 @@ import { THEIRS, visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
+/** Whose advice a card passes on: the first words of each source that gives some. */
+const namesOn = ({ source, also }) => [...new Set([source, ...also.filter(({ basis }) => basis === "official advice").map((one) => one.source)].map((page) => page.split(", ")[0]))];
+const adviceFrom = (names) => `Advice from: ${new Intl.ListFormat("en-GB").format(names)}`;
 const CARDS = new Map((await Promise.all(["evidence", "recovery"].map((desk) => readJson(inRoot("sites", desk, "cards.json"))))).flat().map((card) => [card.ref, card]));
 const NUMBER = { scene: "answer", question: "knee-kneel" };
 const found = (...refs) => ({
@@ -41,7 +44,8 @@ export function handed(world) {
         const { title, says, ask, appliesTo, limits, source, url } = CARDS.get(ref), leaf = page.locator("#found .leaf").nth(i);
         const words = async () => (await leaf.innerText()).replace(/\s+/g, " ");
         const first = await words(), isStudy = ref.startsWith("E");
-        for (const part of [title, says, `Ask: ${ask}`, isStudy ? `Tried on: ${appliesTo}` : source]) assert.ok(first.includes(part), `${ref}: "${part}" is not in ${first}`);
+        const whose = isStudy ? `Tried on: ${appliesTo}` : adviceFrom([...namesOn(CARDS.get(ref)).slice(0, 2), "1 more"]);
+        for (const part of [title, says, `Ask: ${ask}`, whose]) assert.ok(first.includes(part), `${ref}: "${part}" is not in ${first}`);
         assert.ok(!first.includes(limits));
         await leaf.getByRole("button", { name: `Read more : ${title}` }).click();
         assert.ok((await words()).includes(`Keep in mind: ${limits}`), await words());
@@ -58,6 +62,67 @@ export function handed(world) {
       for (const words of await page.locator("#found .leaf").allInnerTexts()) assert.ok(words.includes("Keep in mind:") && !words.includes("Read more"), words);
     });
   }
+
+  test("a card names whose advice it is: two at first, and all of them after one tap", async (t) => {
+    const refs = ["H05", "H06", "H26"], page = await openPage(t, world.sites, found(...refs));
+    await scene(page, "found");
+    for (const [i, ref] of refs.entries()) {
+      const names = namesOn(CARDS.get(ref)), row = page.locator("#found .leaf").nth(i).locator(".leaf-foot > p").first();
+      const said = async () => (await row.innerText()).replace(/\s+/g, " ");
+      assert.equal(await said(), adviceFrom(names.length > 2 ? [...names.slice(0, 2), `${names.length - 2} more`] : names));
+      if (names.length <= 2) continue;
+      await row.getByRole("button", { name: `${names.length - 2} more` }).click();
+      assert.equal(await said(), adviceFrom(names));
+      assert.deepEqual(await page.evaluate(() => [document.activeElement.innerText, document.activeElement.ariaLabel]), [names[2], "Royal National Orthopaedic Hospital, guide to hip and knee replacement"]);
+      assert.deepEqual(await row.getByRole("link").evaluateAll((all) => all.map(({ ariaLabel, href }) => [ariaLabel, href])), names.map((name) => {
+        const { source, url, also } = CARDS.get(ref), page = [{ source, url }, ...also].find((one) => one.source.startsWith(name));
+        return [page.source, page.url];
+      }));
+    }
+  });
+
+  test("the way on stands beside the way back, too, however long the papers are", async (t) => {
+    const { kept, place } = found("H04", "E01");
+    for (const [width, height] of [[1440, 900], [1280, 720], [820, 1180], [390, 844], [360, 640]]) {
+      const page = await openPage(t, world.sites, { width, height, kept, place: NUMBER });
+      await answered(page);
+      await goTo(page, place);
+      await scene(page, "found");
+      const ways = page.locator("#found .found-ways button"), says = ["Go back", "Next: sleep"];
+      assert.deepEqual(await ways.allInnerTexts(), says);
+      const [bar] = await boxes(page, "#guide"), [leaf] = await boxes(page, "#found .leaf");
+      for (const { top, bottom, height: high } of await boxes(page, "#found .found-ways button")) assert.ok(top > 0 && high >= 56 && bottom < bar.top, `${width}x${height}: ${top} to ${bottom}`);
+      assert.ok(leaf.top < bar.top - 120, `${width}x${height}: the first paper begins at ${leaf.top}, and the bar at ${bar.top}`);
+      await ways.nth(1).click();
+      await answered(page);
+      assert.equal(await page.evaluate(() => history.state.place.question), "knee-night");
+      await page.close();
+    }
+    // Behind the last goal is the page for the appointment. From the page for the appointment there is only the way back.
+    const page = await openPage(t, world.sites, { ...found("H04"), place: { ...NUMBER, question: "knee-night", view: "found", refs: ["H04"] } });
+    await scene(page, "found");
+    await page.locator("#found .found-ways").getByRole("button", { name: "Make a page for my appointment" }).click();
+    await scene(page, "sheet");
+    await goTo(page, { scene: "sheet", view: "found", refs: ["H04"] });
+    await scene(page, "found");
+    assert.deepEqual(await page.locator("#found .found-ways button:visible").allInnerTexts(), ["Go back"]);
+  });
+
+  test("each card of several leads to the next one, and whoever listens hears its title", async (t) => {
+    const refs = ["E01", "E02", "E03"], titles = refs.map((ref) => CARDS.get(ref).title);
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await openPage(t, world.sites, { ...found(...refs), width, height });
+      await scene(page, "found");
+      assert.equal(await page.locator("#found").getByRole("button", { name: /^Next card/ }).count(), refs.length - 1, "none on the last");
+      for (const title of titles.slice(1)) {
+        await page.getByRole("button", { name: `Next card : ${title}` }).click();
+        assert.equal(await page.evaluate(() => document.activeElement.innerText.replace(/\s+/g, " ")), title);
+        const [{ top }] = await boxes(page, ":focus"), [bar] = await boxes(page, "#guide");
+        assert.ok(top > 0 && top < bar.top / 2, `${width}x${height}: "${title}" stands at ${top}`);
+      }
+      await page.close();
+    }
+  });
 
   test("the cards of one website lie open below each other, and say how many there are", async (t) => {
     const refs = ["E01", "E02", "E03", "E24"], page = await openPage(t, world.sites, found(...refs));
@@ -86,7 +151,8 @@ export function handed(world) {
       const [[visitor], clerks, papers, [bar], [next]] = await Promise.all(["#found .visitor img", "#found .clerk img", "#found .leaf", "#guide", "#found .onward"].map((part) => boxes(page, part)));
       const what = `${width}x${height}: ${JSON.stringify({ visitor, clerks, papers, bar, next })}`;
       if (width > 1248) assert.ok(papers.every(({ left }) => Math.abs(left - visitor.right) < 6) && visitor.top > 250 && Math.abs(visitor.bottom - bar.top) < 1, what);
-      for (const [i, { left, top }] of clerks.entries()) assert.ok(papers[i].right - left > 2 && papers[i].right - left < 14 && top >= papers[i].top, what);
+      // The hand is a little below the middle of the picture. A paper is only as high as its words, and can begin below the head.
+      for (const [i, { left, top, height }] of clerks.entries()) assert.ok(papers[i].right - left > 2 && papers[i].right - left < 14 && top + .55 * height >= papers[i].top && top + .7 * height <= papers[i].bottom, what);
       assert.ok(next.top >= bar.top - 1, what);
     }
   });
@@ -135,7 +201,7 @@ export function handed(world) {
     await scene(page, "found");
     assert.equal(await titleOf(page), "Two other websites have answered.");
     const [theirs, ours] = await page.locator("#found .from-site").evaluateAll((all) => all.map((one) => [".sign", ".leaf"].map((part) => getComputedStyle(one.querySelector(part)).backgroundColor)));
-    assert.deepEqual(theirs, ["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
+    assert.deepEqual(theirs, ["rgb(166, 205, 169)", "rgb(166, 205, 169)"]); // a paler green than the ground
     assert.deepEqual(ours, ["rgb(249, 194, 46)", "rgb(255, 255, 255)"]);
     assert.match(await textOf(page, "#found .quoted"), /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\. /);
   });

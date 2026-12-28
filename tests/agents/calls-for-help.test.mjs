@@ -43,7 +43,7 @@ test("in Spanish, too", async () => {
 
 test("goals on the page are an answer, whatever else was in the message", async () => {
   const words = "I have a rash on my leg since the operation. I want to walk the dog again with my new knee";
-  model.when(words, ({ tools }) => ({ tool: tools[0], input: { joint: "knee", emergency: "no", goals: [{ quote: "walk the dog again", question: "knee-walk" }], unasked: [] } }));
+  model.when(words, ({ tools }) => ({ tool: tools[0], input: { joint: "knee", goals: [{ quote: "walk the dog again", question: "knee-walk" }], unasked: [] } }));
   const { said, visit } = await openPage();
   const { text } = await said(words);
   assert.deepEqual(visit.goals.map(({ question }) => question), ["knee-walk"]);
@@ -53,8 +53,8 @@ test("goals on the page are an answer, whatever else was in the message", async 
 test("when an answer has to go, what it says about calling stays", async () => {
   await learn("en");
   const { notOurs } = sentencesIn("en");
-  assert.equal((await answerTo("What happens on the day itself?", "You should have the operation. If your chest hurts, call 999.")).text, `${notOurs} If your chest hurts, call 999.`);
-  assert.equal((await answerTo("What happens the day before?", "Take two paracetamol and call 111.")).text, OUR_CALL);
+  assert.equal((await answerTo("What is the new joint made of?", "You should have the operation. If your chest hurts, call 999.")).text, `${notOurs} If your chest hurts, call 999.`);
+  assert.equal((await answerTo("What happens to the old joint?", "Take two paracetamol and call 111.")).text, OUR_CALL);
 });
 
 test("whoever has read the notice and goes on is not told a second time", async () => {

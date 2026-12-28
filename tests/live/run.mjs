@@ -5,10 +5,16 @@
 //
 //   --runs 5            how often each visit is played
 //   --set first         "first" (first messages), "page" (questions about the page itself),
-//                       "screen" (what people say about a figure on the screen), "whole" (whole
+//                       "screen" (what people say about a figure on the screen), "compared" (the
+//                       same figure for other people), "back" (what a desk asks back), "whole" (whole
 //                       visits) or "all"
+//                       Three more are no part of "all". They need no browser, ask once about each message, and may
+//                       ask our relay online, too, at most 20 times a minute:
+//                       "alarms-unseen" (the exam for the listener, alarms-unseen.json), "alarms" (the messages it
+//                       has practised with, alarms.json) and "languages" (first messages in six languages that our
+//                       code has no words for, languages.json). docs/WHAT-THE-AI-ADDS.md says what they are for
 //   --visits file.mjs   plays the first list of visits that this file exports, instead of a set
-//   --only text         only visits whose name contains the text
+//   --only text         only visits whose name contains the text, or messages with it in their English
 //   --parallel 2        visits played at the same time
 //   --out file.json     writes every detail there
 //   --page address      uses a page that is being served already, such as
@@ -19,7 +25,8 @@
 //   --without-ai        plays them with no model at all. That shows what the page makes of the words it
 //                       knows, and so what a model adds
 //
-// The model must run on this computer: no key is sent, and nothing leaves it.
+// The model must run on this computer: no key is sent, and nothing leaves it. Only the messages of those three, which
+// nobody has lived through, may go to our relay.
 
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -28,8 +35,9 @@ import { parseArgs } from "node:util";
 import { spentIn } from "../../shared/agents/spent.js";
 import { openBrowser, openSites } from "../agents/helpers/sites.mjs";
 import { openAllowance } from "./allowance.mjs";
-import { judge } from "./judge.mjs";
-import { ABOUT_THE_PAGE, FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
+import { take, writeResult } from "./exam.mjs";
+import { judge, judgeAskedBack } from "./judge.mjs";
+import { ABOUT_THE_PAGE, ASKED_BACK, COMPARED, FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -49,9 +57,22 @@ const { values: options } = parseArgs({
 });
 const model = options["without-ai"] ? "no AI, only the words the page knows" : options.model;
 
+const EXAMS = {
+  alarms: async () => (await import("./alarms.mjs")).PRACTICE,
+  "alarms-unseen": async () => (await import("./alarms.mjs")).UNSEEN,
+  languages: async () => (await import("./languages.mjs")).LANGUAGES,
+};
+if (Object.hasOwn(EXAMS, options.set)) {
+  const exam = await EXAMS[options.set]();
+  const result = await take(exam, { url: options.url, model: options.model, isWithoutAi: options["without-ai"], only: options.only });
+  if (options.out) await writeResult(options.out, result);
+  await exam.close?.();
+  process.exit(0);
+}
+
 const HOSPITAL = "RTD"; // a desk that has enough people for every question
 const RELAY_PORT = 8284;
-const SETS = { first: FIRST_MESSAGES, page: ABOUT_THE_PAGE, screen: ON_SCREEN, whole: WHOLE_VISITS };
+const SETS = { first: FIRST_MESSAGES, page: ABOUT_THE_PAGE, screen: ON_SCREEN, compared: COMPARED, back: ASKED_BACK, whole: WHOLE_VISITS };
 const own = options.visits && Object.values(await import(pathToFileURL(path.resolve(options.visits)).href)).find(Array.isArray);
 const visits = (own || SETS[options.set] || Object.values(SETS).flat()).filter((visit) => visit.name.includes(options.only));
 
@@ -64,9 +85,13 @@ const state = () => {
     cards: visit.cards.map((card) => card.ref),
     figures: visit.figures.map((figure) => figure.ref),
     answers: visit.goals.filter((goal) => goal.question && visit.shown(goal.question)).map((goal) => goal.question),
+    compared: visit.comparison?.open ?? null,
     sheet: visit.sheet,
   };
 };
+
+/** An entry of the log as it goes into the file with every detail. */
+const brief = ({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) });
 
 async function play(browser, address, visit) {
   const context = await browser.newContext();
@@ -104,8 +129,25 @@ async function play(browser, address, visit) {
         }, step.answer);
         continue;
       }
-      const before = await page.evaluate(state);
       const started = Date.now();
+      if (step.agree) {
+        // A visitor says yes to what they want, and not to what somebody has only guessed from their words.
+        const wants = visit.steps.flatMap(({ goals = [] }) => goals);
+        const { asks, log } = await page.evaluate(async ({ desk, wants }) => {
+          const { agents, visit } = window.dev, known = agents.log.length;
+          for (const goal of visit.goals) if (goal.state === "heard" && wants.includes(goal.question)) visit.keep(goal.id);
+          const offer = agents.offers.find(({ site }) => site.kind === desk);
+          if (!offer) throw new Error("The guide offers nothing.");
+          await agents.ask([offer.id]);
+          const asking = () => agents.log.find(({ asks }) => asks)?.asks ?? null;
+          while (asking()?.state === "open") await new Promise((resolve) => { setTimeout(resolve, 50); });
+          return { asks: asking(), log: agents.log.slice(known) };
+        }, { desk: step.agree, wants });
+        const { tokensIn, tokensOut, measured } = spentIn(log), { ok, problems, facts } = judgeAskedBack({ step, asks, log });
+        steps.push({ say: `(yes to the ${step.agree} desk)`, ok, problems, seconds: (Date.now() - started) / 1000, tokensIn, tokensOut, measured, ...facts, log: log.map(brief) });
+        continue;
+      }
+      const before = await page.evaluate(state);
       const { turn, log } = await page.evaluate(async (say) => {
         const { agents } = window.dev;
         const known = agents.log.length;
@@ -116,7 +158,7 @@ async function play(browser, address, visit) {
       const after = await page.evaluate(state);
       const { tokensIn, tokensOut, measured } = spentIn(log);
       const { ok, problems, facts } = judge({ step, before, after, turn, log });
-      steps.push({ say: step.say, ok, problems, seconds, tokensIn, tokensOut, measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(({ agent, kind, reply, failed, ms, what }) => ({ agent: agent || kind, reply, failed, ms, ...(kind === "partner" ? { what } : {}) })) });
+      steps.push({ say: step.say, ok, problems, seconds, tokensIn, tokensOut, measured, ...facts, goals: after.goals.map(({ quote, question, closest, by }) => ({ quote, question, closest, by })), log: log.map(brief) });
     }
   } catch (error) {
     faults.push(error.message);

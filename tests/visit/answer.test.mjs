@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { read } from "../agents/helpers/source.mjs";
 import { catalogue, dice, load, openVisit, PUBLISHED, tapAll } from "./helpers/world.mjs";
 
+const { learnEnglish } = await load("sites/main/js/life.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { readyQuestions } = await load("sites/main/js/sheet-questions.js");
 const KNEE = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
@@ -95,6 +96,36 @@ test("the visitor can widen the group, and the choice stays over a new count", a
   visit.tap("sex", "man");
   assert.equal(visit.shown("knee-kneel"), null, "a new tap makes the old answer wrong");
   assert.throws(() => visit.choose("knee-kneel", 0), /Count this question first/);
+});
+
+test("a narrower group that the visitor chose stays on the page as long as the same people are in it", async () => {
+  const { visit, count } = await withGoals(KNEE, { most: 16 });
+  tapAll(visit);
+  const { steps, chosen } = await visit.answer("knee-kneel"), narrow = steps.length - 1, figure = () => visit.numbers()["count:knee-kneel"];
+  assert.ok(narrow > chosen && steps[narrow].people < 100);
+  const ours = figure();
+  visit.choose("knee-kneel", narrow);
+  const theirs = figure();
+  assert.notEqual(theirs, ours);
+  for (const group of [null, "like_me"]) { // the next question in the chat is about the same figure
+    await visit.answer("knee-kneel", { group });
+    assert.deepEqual([visit.shown("knee-kneel").step, figure()], [narrow, theirs]);
+  }
+  const { visit: later } = await openVisit({ most: 16 });
+  await later.restore(JSON.parse(JSON.stringify(visit.snapshot())));
+  await later.answer("knee-kneel");
+  assert.equal(later.shown("knee-kneel").step, narrow, "after a reload, too");
+
+  // Without one of the regions there are fewer, or it has no such group at all.
+  const { answer } = count;
+  for (const left of [(all) => all.map((step, i) => (i === narrow ? { ...step, people: step.people - 9 } : step)), (all) => all.slice(0, narrow)]) {
+    visit.choose("knee-kneel", narrow);
+    count.answer = (...asked) => { const all = answer.apply(count, asked); return { ...all, steps: left(all.steps) }; };
+    await visit.answer("knee-kneel");
+    assert.deepEqual([visit.shown("knee-kneel").step, figure()], [chosen, ours]);
+    count.answer = answer;
+    await visit.answer("knee-kneel");
+  }
 });
 
 test("the numbers behind the references read the way the page says them", async () => {
@@ -277,11 +308,26 @@ test("of the advice that is for no goal, the question about what the visitor tol
   const forMe = [["I live on my own. I want to kneel again.", alone], ["I live alone, but my daughter will help me. I want to kneel again.", alone], ["My husband will help me. I want to kneel again.", null]];
   for (const [words, first] of [...forOthers, ...forMe]) {
     const { visit } = await withGoals(words), isHelper = forOthers.some(([theirs]) => theirs === words);
+    await learnEnglish(visit.finder); // it knows whose hip or knee it is
     for (const cards of [advice, advice.toReversed()]) {
       const asked = readyQuestions({ goals: visit.goals, cards, figures: [], finder: visit.finder, told: visit.text }).filter(({ kind }) => kind === "weeks").map(({ source }) => source);
       if (first) assert.equal(asked[0], first, words);
       assert.deepEqual(asked.toSorted(), advice.map(({ ref }) => ref).filter((ref) => isHelper || ref !== helping).toSorted(), words);
     }
+  }
+});
+
+test("whoever tells of a partial new knee gets no question about a full one for the surgeon", async () => {
+  const cards = JSON.parse(read("sites/evidence/cards.json")).map((card) => ({ ...card, desk: "evidence" }));
+  const aboutKneeling = async (words) => {
+    const { visit } = await withGoals(words);
+    return readyQuestions({ goals: visit.goals, cards, figures: [], finder: visit.finder, told: visit.text }).filter(({ kind }) => kind === "evidence").map(({ source }) => source);
+  };
+  assert.ok((await aboutKneeling("I'm having a new knee. I want to kneel in my garden again.")).includes("E02"));
+  assert.ok((await aboutKneeling("Is a half knee better? I want to kneel in my garden again.")).includes("E02"), "asking about one tells nothing");
+  for (const words of ["I'm having a partial knee replacement. I want to kneel in my garden again.", "They only replaced half my knee. I want to kneel again."]) {
+    const asked = await aboutKneeling(words);
+    assert.ok(asked.includes("E01") && !asked.includes("E02"), `${words}: ${asked}`);
   }
 });
 
@@ -359,6 +405,23 @@ test("a sheet has nothing from another website that nobody has asked", async () 
   await visit.showCards(["E07"]);
   visit.draftSheet();
   assert.deepEqual(theirs(), ["E07"], "and what was asked for is on it");
+});
+
+test("the question of the card that came for an answer is on the sheet, until the visitor takes it off", async () => {
+  const { visit } = await withGoals("I live alone, and I want to kneel in my garden again."), isOn = (id) => visit.sheet.questions.some((question) => question.id === id);
+  const [alone, stairs] = ["H03", "H05"];
+  await visit.showCards([alone, stairs]);
+  visit.draftSheet();
+  assert.deepEqual([isOn(alone), isOn(stairs)], [true, false], "one piece of advice that is for no goal");
+
+  visit.bringToSheet(stairs);
+  visit.draftSheet();
+  assert.deepEqual([isOn(alone), isOn(stairs)], [true, true]);
+
+  visit.takeOffSheet(stairs);
+  visit.bringToSheet(stairs); // as whenever they come to the sheet again
+  visit.draftSheet();
+  assert.equal(isOn(stairs), false);
 });
 
 test("every question of the catalogue can be asked, tapped and counted", async () => {

@@ -1,4 +1,4 @@
-// What our two other websites have sent about a goal: research on what might help, and official advice for the
+// What our two other websites have sent about a goal: research on what might help, and advice for the
 // first weeks. Nothing of it is here before the visitor has asked for it. In the place of the research a letter waits
 // until then, for one tap (letters.js). Only the signs that need a call are open to everybody, from a file of our own.
 //
@@ -8,11 +8,13 @@
 import { callsForHelp } from "../../agents/help.js";
 import { el, fill } from "../../ui/dom.js";
 import { textOf } from "../../ui/parts.js";
-import { asItIs, capital, SPACE, spokenNow, t, whole } from "../../ui/translate.js";
+import { asItIs, capital, list, SPACE, spokenNow, t, whole } from "../../ui/translate.js";
 import { clothes } from "./desk.js";
 import { letters } from "./letters.js";
 import { NARROW } from "./narrow.js";
 import { aboutTrying } from "./notes.js";
+import { onCard } from "./still-stands.js";
+import { source } from "./studies-words.js";
 import { DESKS, fromMe } from "./wording.js";
 
 const CAN_CALL = matchMedia("(hover: none) and (pointer: coarse)"); // as in answer.css
@@ -39,8 +41,28 @@ export function cardsFor({ visit, voice }, desk, { id, joint }) {
   return visit.cards.filter((card) => card.desk === desk && card.joints.includes(joint) && (sent.includes(card.ref) || card.goals.includes(id) || card.goals.length === 0 || !card.goal));
 }
 
-export const source = ({ url, source: name, year }) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, [name, year].filter(Boolean).join(", "));
-/** On whom it was tried. Official advice was tried on nobody. It is for somebody. `say` is as in inTheirLanguage. */
+/** So many names stand on a card at first. Six of them are as long as the advice on a phone. */
+const NAMED = 2;
+/**
+ * Whose advice it is, by name: the NHS once, however many of its pages say it. Each name leads to a page that does, and
+ * one tap brings the names that are missing. A study among the sources advises nobody.
+ */
+export function adviceFrom({ source, url, also }, say) {
+  const pages = new Map(), who = el("span");
+  for (const page of [{ source, url }, ...also.filter(({ basis }) => basis === "official advice")]) {
+    const [name] = page.source.split(", ");
+    if (!pages.has(name)) pages.set(name, page);
+  }
+  const names = () => [...pages].map(([name, page]) => el("a", { href: page.url, target: "_blank", rel: "noopener noreferrer", lang: "en", "aria-label": page.source }, name)), more = pages.size - NAMED;
+  const all = () => {
+    fill(who, say(list(names())));
+    who.querySelectorAll("a")[NAMED].focus();
+  };
+  fill(who, say(list(more > 0 ? [...names().slice(0, NAMED), el("button", { class: "words", type: "button", onClick: all }, say(t`${more} more`))] : names())));
+  return [el("b", {}, say(t`Advice from:`)), say(SPACE), who];
+}
+
+/** On whom it was tried. Advice was tried on nobody. It is for somebody. `say` is as in inTheirLanguage. */
 export const triedOn = ({ people, appliesTo }, say) => [say(people === null ? t`For:` : t`Tried on:`), say(SPACE), say(t(appliesTo))];
 export const keepInMind = ({ limits }, say) => el("p", {}, el("b", {}, say(t`Keep in mind:`), say(SPACE)), say(t(limits)));
 
@@ -85,16 +107,17 @@ function shelf(page, desk, draw) {
 export const inTheirLanguage = (card, draw, options) => spokenNow().drawCard?.(card, draw, options) ?? draw({ say: asItIs });
 
 /** One piece of research: what was found, on whom, and what it does not show. `fold` puts all but its head behind a tap. */
-export const evidenceCard = (card, { fold = null, whose = null, hasAi } = {}) => inTheirLanguage(card, ({ say, first, last }) => {
+const evidenceCard = (page, card, fold) => inTheirLanguage(card, ({ say, first, last }) => {
   const title = el("h3", { class: "t-head" }, say(t(card.title)));
   const strong = capital(t(card.strength));
   const strength = el("p", { class: "t-label" }, say(card.people ? whole(t`${strong}, ${card.people} people`) : strong));
   const says = el("p", {}, say(t(card.says)));
-  const ask = card.ask && el("p", { class: "t-label" }, say(t`Ask: ${fromMe(t(card.ask), whose)}`));
-  const [tried, ...whom] = triedOn(card, say), rest = [el("p", {}, el("b", {}, tried), whom), keepInMind(card, say), el("p", {}, source(card)), last];
-  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, first, title, strength, ask, fold(card, el("summary", { class: "words" }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title)))), says, rest));
-  return el("article", { class: "card pair rule", id: `card-${card.ref}` }, el("div", {}, first, title, says, ask), el("div", {}, strength, rest));
-}, { hasAi });
+  const ask = card.ask && el("p", { class: "t-label" }, say(t`Ask: ${fromMe(t(card.ask), page.whose)}`));
+  const studies = onCard(page, card, ask);
+  const [tried, ...whom] = triedOn(card, say), rest = [el("p", {}, el("b", {}, tried), whom), keepInMind(card, say), el("p", {}, source(card)), studies.last, last];
+  if (fold) return el("article", { class: "folds rule", id: `card-${card.ref}` }, studies.first, first, title, strength, ask, fold(card, el("summary", { class: "words" }, t`Read more`, el("span", { class: "ears" }, ": ", say(t(card.title)))), says, rest));
+  return el("article", { class: "card pair rule", id: `card-${card.ref}` }, el("div", {}, studies.first, first, title, says, ask), el("div", {}, strength, rest));
+}, { hasAi: page.voice.agents.mode !== "none" });
 
 /** One piece of advice for the time around the operation. */
 export const recoveryCard = (card, { fold = null, hasAi } = {}) => inTheirLanguage(card, ({ say, first, last }) => {
@@ -117,7 +140,7 @@ export function signs(card, { large = false, say = asItIs } = {}) {
       const [number] = /999|111/.exec(call);
       // The number has a line of its own, but a single word such as "if" stays beside it.
       const heading = t(`${call.replace(number, "{1}")} if`, { text: number }).with(({ text }) => el("b", {}, CAN_CALL.matches ? el("a", { href: `tel:${number}` }, text) : text))
-        .changed((text, i) => (i > 0 && !/\S\s+\S/.test(text) ? text : el("span", {}, text)));
+        .changed((text, i) => (i > 0 && !/\S\s+\S/.test(text) ? text : el("span", { class: "whole-words" }, text)));
       return row(say(heading), el("ul", {}, those.map((sign) => el("li", {}, say(t(sign))))), el("p", {}, say(t(why))), el("a", { class: "btn dial", href: `tel:${number}` }, t`Call ${number}`));
     }),
     row(say(t`Not sure?`), el("p", {}, say(t(card.limits))), el("p", {}, source(card))));
@@ -139,7 +162,7 @@ export function help(page) {
   const title = el("h2", { class: "t-title", tabindex: "-1" }, t`What might help?`);
   const trying = el("p", { class: "t-label" }); // it may help to know that some never try
   const element = el("section", { class: "part", id: "help" }, title, trying,
-    el("p", { class: "t-lead" }, t`The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.`),
+    el("p", { class: "t-lead" }, t`The evidence desk reads the research and says whom it was tried on. It is another website of ours.`),
     list);
   const toTitle = () => title.focus({ preventScroll: true }); // the button that was tapped is gone
   const letter = letters({ agents, ask: voice.askHere, onAsk: toTitle, onAnswer: () => again() });
@@ -153,7 +176,7 @@ export function help(page) {
       return say(question.kind === "worry" ? t`We have not looked for research on this. You can ask about it at your appointment.`
         : t`The evidence desk has found no good research on this yet. That is worth asking about too.`);
     }
-    fill(list, cards.map((card) => evidenceCard(card, { fold, whose: page.whose, hasAi: agents.mode !== "none" })),
+    fill(list, cards.map((card) => evidenceCard(page, card, fold)),
       words && letter.draw([words], clothes(question.scene)));
   }
   const { draw: drawCards, again } = shelf(page, "evidence", drawList);
@@ -178,7 +201,7 @@ export function weeks(page) {
   const list = el("div", { class: "cards" });
   // Nobody has asked the recovery desk, or it had nothing: then there is nothing about it here.
   const theirs = el("div", { hidden: true }, el("h2", { class: "t-title", tabindex: "-1" }, t`The first weeks at home`),
-    el("p", { class: "t-lead" }, t`The recovery desk knows what the NHS and some of its hospitals advise. It is a website of its own, and ours too. Your hospital's own instructions come first.`),
+    el("p", { class: "t-lead" }, t`The recovery desk knows what the NHS and some of its hospitals advise. It is another website of ours. Your hospital's own instructions come first.`),
     list);
   // The signs that need a call are open to everybody, and nobody has to ask for them. But such a list frightens
   // people who only think about an operation, so it waits behind its own line. Once anybody here has spoken of
@@ -216,7 +239,9 @@ export function weeks(page) {
     const row = fill(el("div", { class: "weeks" }), steps.map((card) => recoveryCard(card, { fold, hasAi: agents.mode !== "none" })));
     fill(list, row);
     if (!garden) await openGarden();
-    if (garden) row.append(garden.beside(steps));
+    if (!garden) return;
+    row.append(garden.beside(steps));
+    list.append(garden.bed);
   });
   return {
     element,

@@ -3,11 +3,17 @@
 import assert from "node:assert/strict";
 import { openChrome } from "../../chrome.mjs";
 import { tellLoops } from "../../loops.mjs";
+import { FOR_EARS } from "./ears.mjs";
 import { watch } from "./state.mjs";
 
-// With this Chrome tells a test what it tells a screen reader (helpers/ears.mjs).
-const FOR_EARS = "--enable-blink-features=ComputedAccessibilityInfo";
 export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
+
+/** On a slow device fewer people move (#isSlow in shared/crowd/crowd.js). A busy test computer would count as one. */
+async function asOnAQuickDevice(route) {
+  const response = await route.fetch(), said = await response.text(), quick = said.replace(/(?<=const TOO_LONG = )\d+/, "Infinity");
+  assert.notEqual(quick, said, "crowd.js no longer says from when on a device is slow");
+  await route.fulfill({ response, body: quick });
+}
 
 /**
  * Opens the page in a window of its own.
@@ -20,7 +26,7 @@ export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
  * :param path: what comes after the address of the site, such as "#knee-kneel"
  * :param kept: a visit from visits.mjs that this tab remembers
  * :param place: where the visitor was in it, such as { scene: "answer", question: "knee-kneel" }
- * :param still: whether the visitor asked for less movement
+ * :param still: whether the visitor asked for less movement. Otherwise their device counts as a quick one, however slowly the test computer draws
  * :param expected: the errors in the console that belong to the test
  * :param strangers: other sites that the test answers for
  * :param before: called with the window before the page opens
@@ -54,30 +60,49 @@ export async function openPage(t, sites, {
     }, [JSON.stringify(kept), place]);
   }
   await tellLoops(page);
+  if (!still) await page.route("**/crowd/crowd.js", asOnAQuickDevice);
   await before(page);
-  page.setDefaultTimeout(12_000);
+  page.setDefaultTimeout(30_000); // how quickly the page is there belongs to tests of its own
   await page.goto(`${sites.origins.main}/${path}`, { waitUntil: whole ? "load" : "commit" });
   if (whole) await ready(page);
   const { cards = [], hospital = null } = kept?.visit ?? {};
-  if (whole && restored && (cards.length || hospital)) await page.waitForLoadState("networkidle");
+  if (whole && restored && (cards.length || hospital)) await page.waitForLoadState("networkidle", { timeout: 40_000 }); // hundreds of files, on a busy computer
   return page;
 }
 
-/** Waits until everything behind the first look is there. */
-export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0);
+/** Waits until everything behind the first look is there. A busy test computer has several windows to fill at once. */
+export const ready = (page) => page.waitForFunction(() => document.getElementById("guide").childElementCount > 0, null, { timeout: 60_000 });
 
 /** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
-export const withoutAi = (page) => page.route("**/agent-manifest.json", async (route) => {
+export const withoutAi = (page) => page.route(/^http:\/\/localhost:\d+\/agent-manifest\.json$/, async (route) => {
   const response = await route.fetch(), { llm_router: ours, ...json } = await response.json();
   assert.ok(ours, "there was none to take away");
   await route.fulfill({ response, json });
 });
+
+/**
+ * For page.addInitScript() and page.evaluate(): from now on no wait of the page for somebody who doesn't answer comes to its end. Such
+ * a wait has five seconds or more. So a page that waits where it shouldn't never goes on, and no test has to measure that by the clock.
+ */
+export function waitForGood() {
+  const LONG = 5000, { setTimeout } = window, { timeout } = AbortSignal;
+  window.setTimeout = (work, time, ...more) => (time >= LONG ? 0 : setTimeout(work, time, ...more));
+  AbortSignal.timeout = (time) => (time >= LONG ? new AbortController().signal : timeout.call(AbortSignal, time));
+}
 
 /** The heading of the scene that is open. */
 export const titleOf = (page) => page.locator("main > section:not([hidden]) h1:not(.sheet .trial h1)").first().innerText().then(words);
 
 /** Waits until a scene is open, by its section's id. */
 export const scene = (page, id) => page.locator(`main > #${id}:not([hidden])`).waitFor();
+
+/**
+ * Gives an answer to the short question that is open: the first one, or another by its place. With a key, because a click in
+ * the same place within a second counts as the second one of an unsure hand (shared/ui/once.js), and tests are quick.
+ */
+export const answerWith = (page, nth = 0) => page.locator("#about .ballot button").nth(nth).press("Enter");
+/** After a click on a button that says something else by now, until the next click on it counts. */
+export const untilNextClick = (page) => page.waitForTimeout(650);
 
 /** What a reader sees in an element: its text with single spaces. */
 export const textOf = (page, selector) => page.locator(selector).first().innerText().then(words);
@@ -101,14 +126,20 @@ export async function write(page, words) {
   await page.removeLocatorHandler(instead);
 }
 
-/** The guide's last line, once it has stopped working or waiting for its agents to load. */
+/** The guide's last line, without the visitor's words above it, once it has stopped working or waiting for its agents to load. */
 export async function caption(page) {
   await page.waitForFunction(() => {
     const guide = document.getElementById("guide");
     return !guide.classList.contains("busy") && !guide.querySelector(".doing")?.checkVisibility();
   });
-  return textOf(page, "#guide .caption");
+  return words(await page.locator("#guide .caption").evaluate((caption) => {
+    const theirs = caption.querySelector(".wrote");
+    return caption.innerText.trim().slice(theirs.checkVisibility() ? theirs.innerText.length : 0);
+  }));
 }
+
+/** The visitor's own words above the guide's, or null while they don't stand there. */
+export const above = (page) => page.locator("#guide .wrote").evaluate((theirs) => (theirs.checkVisibility() ? theirs.innerText : null));
 
 /** Where elements stand in the window: { top, bottom, left, right, width, height } of each. */
 export const boxes = (page, selector) => page.locator(selector).evaluateAll((all) => all.map((one) => {

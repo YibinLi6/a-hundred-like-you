@@ -11,15 +11,16 @@ const { pageState } = await load("sites/main/js/agents.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const { findStatistics } = await load("shared/guard/statistics.js");
-const { callsForHelp } = await load("shared/agents/help.js");
+const { joined } = await load("shared/agents/caption.js");
 // The first and the last month of the data.
 const [FROM, TO] = ["years-from", "years-to"].map((id) => JSON.parse(read("shared/catalogue/facts.json"))[id].text);
 
 const LANGUAGES = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
 for (const code of LANGUAGES) await learn(code);
 
+const NOTHING_THERE = joined([sentencesIn("en").nothingHeard, sentencesIn("en").ifHelpIsNeeded]);
 const KNEE = "I'm 71 and live alone. I want to kneel in my garden again and sleep through the night. Is a new knee worth it?";
-const NOTHING = { emergency: "no", joint: "not said", goals: [], unasked: [] };
+const NOTHING = { joint: "not said", goals: [], unasked: [] };
 
 async function openTools(words, options) {
   const { visit } = await openVisit({ words: [words] });
@@ -30,7 +31,7 @@ async function openTools(words, options) {
 
 test("the goal finder's proposal becomes cards, and the report quotes the visitor", async () => {
   const { visit, tools } = await openTools(KNEE);
-  const result = tools.propose_goals({ emergency: "no", joint: "knee", goals: [{ quote: "kneel in my garden", question: "knee-kneel" }, { quote: "sleep through the night", question: "knee-night" }], unasked: [] });
+  const result = tools.propose_goals({ joint: "knee", goals: [{ quote: "kneel in my garden", question: "knee-kneel" }, { quote: "sleep through the night", question: "knee-night" }], unasked: [] });
   assert.equal(result.ok, true);
   assert.equal(result.report, 'I heard "kneel in my garden" and "sleep through the night". Whether to have it is for you and your surgeon to decide.');
   assert.deepEqual(visit.goals.map(({ question, state }) => [question, state]), [["knee-kneel", "heard"], ["knee-night", "heard"]]);
@@ -38,14 +39,14 @@ test("the goal finder's proposal becomes cards, and the report quotes the visito
 
 test("what nobody was asked about is said, with the closest question", async () => {
   const { tools } = await openTools("I'd love to dance at my granddaughter's wedding in June. They say I need a new hip.");
-  const { report } = tools.propose_goals({ emergency: "no", joint: "hip", goals: [], unasked: [{ quote: "dance at my granddaughter's wedding", closest: ["hip-walk", "hip-stand"] }] });
+  const { report } = tools.propose_goals({ joint: "hip", goals: [], unasked: [{ quote: "dance at my granddaughter's wedding", closest: ["hip-walk", "hip-stand"] }] });
   assert.match(report, /^Nobody was asked about "[^"]*dance at my granddaughter's wedding[^"]*"\. The closest question is "[^"]+"\.$/);
 });
 
 test("how somebody lives, or when the operation is, is no goal, but help with the socks is one", async () => {
   const { visit, tools } = await openTools("I live on my own. My hip is done in March. My daughter helps me in the bath, and I want to do my own shopping.");
   tools.propose_goals({
-    emergency: "no", joint: "hip",
+    joint: "hip",
     goals: [{ quote: "My hip is done in March", question: "hip-result" }, { quote: "My daughter helps me in the bath", question: "hip-wash" }, { quote: "do my own shopping", question: "hip-shop" }],
     unasked: [{ quote: "I live on my own", closest: ["hip-shop"] }],
   });
@@ -54,7 +55,7 @@ test("how somebody lives, or when the operation is, is no goal, but help with th
 
 test("without a joint the page asks which one", async () => {
   const { tools } = await openTools("I want to walk the dog again.");
-  assert.match(tools.propose_goals({ emergency: "no", joint: "not said", goals: [{ quote: "walk the dog", question: "knee-walk" }], unasked: [] }).report, /Is it about your knee or your hip\?$/);
+  assert.match(tools.propose_goals({ joint: "not said", goals: [{ quote: "walk the dog", question: "knee-walk" }], unasked: [] }).report, /Is it about your knee or your hip\?$/);
 });
 
 test("without a joint, what only the other joint was asked about is no wish that nobody was asked about", async () => {
@@ -76,7 +77,7 @@ test("a proposal without anything falls back to key words, or says so once and f
 
   const unknown = await openTools("It has been raining all week.");
   const result = unknown.tools.propose_goals(NOTHING);
-  assert.equal(result.report, sentencesIn("en").nothingHeard);
+  assert.equal(result.report, NOTHING_THERE);
   assert.equal(result.more, true, "the guide may still answer in another way");
 });
 
@@ -87,46 +88,25 @@ test("a wrong quote is sent back once, with what to do", async () => {
   assert.equal(first.ok, false);
   assert.equal(first.report, undefined);
   assert.match(first.next, /exact words/);
-  assert.equal(tools.propose_goals(made).report, sentencesIn("en").nothingHeard, "not a third time");
+  assert.equal(tools.propose_goals(made).report, NOTHING_THERE, "not a third time");
+});
+
+test("words that hold no goal come with the numbers to call, until the listener has read them", async () => {
+  const words = { en: "It has been raining all week.", es: "Ha llovido toda la semana y no para.", zh: "这个星期一直在下雨。" };
+  for (const [code, text] of Object.entries(words)) {
+    const { nothingHeard, ifHelpIsNeeded } = sentencesIn(code), report = async (heard) => (await openTools(text, { listener: () => heard })).tools.propose_goals(NOTHING).report;
+    assert.equal(await report(null), joined([nothingHeard, ifHelpIsNeeded]), code);
+    for (const heard of ["NO", "TODAY", "NOW"]) assert.equal(await report(heard), nothingHeard, `${code}: ${heard}`); // the page has said whom to call, if anybody has to
+  }
 });
 
 test("the same goals again change nothing and say so", async () => {
   const { visit, tools } = await openTools(KNEE);
-  const proposal = { emergency: "no", joint: "knee", goals: [{ quote: "kneel in my garden", question: "knee-kneel" }], unasked: [] };
+  const proposal = { joint: "knee", goals: [{ quote: "kneel in my garden", question: "knee-kneel" }], unasked: [] };
   tools.propose_goals(proposal);
   const before = visit.goals.map(({ id }) => id);
   assert.equal(tools.propose_goals(proposal).report, sentencesIn("en").thereAlready);
   assert.deepEqual(visit.goals.map(({ id }) => id), before);
-});
-
-test("if the goal finder sees an emergency, the page says whom to call, in ten languages", async () => {
-  const PLAIN = {
-    en: "gran has gone all grey and floppy and she wont answer us",
-    es: "la abuela está gris y floja y no nos contesta nada",
-    fr: "mamie est toute grise et molle et elle ne nous répond plus",
-    de: "oma ist ganz grau und schlaff und sie antwortet uns nicht mehr",
-    it: "la nonna è tutta grigia e molle e non ci risponde più",
-    pt: "a avó está toda cinzenta e mole e não nos responde",
-    pl: "babcia jest cała szara i wiotka i nam nie odpowiada",
-    ro: "bunica este toată cenușie și moale și nu ne mai răspunde",
-    tr: "büyükannem gri ve gevşek oldu ve bize cevap vermiyor",
-    zh: "奶奶脸色发灰，全身发软，叫她也不回答我们",
-  };
-  for (const [code, words] of Object.entries(PLAIN)) {
-    const { visit, tools } = await openTools(words);
-    const { report } = tools.propose_goals({ ...NOTHING, emergency: "yes" });
-    assert.equal(report, sentencesIn(code).helpNow, `${code}: ${visit.finder.language}`);
-    assert.equal(callsForHelp(report), true);
-  }
-});
-
-test("a plain goal goes before a careless yes, and so does 'it is not happening now'", async () => {
-  const plain = await openTools(KNEE);
-  assert.match(plain.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, /^I heard/);
-  const vague = await openTools("It hurts like I can't tell you, something is very wrong with her");
-  assert.equal(vague.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, sentencesIn("en").helpNow, "a word like hurts is no clear goal");
-  const calm = await openTools("gran has gone all grey and floppy", { isCalm: () => true });
-  assert.equal(calm.tools.propose_goals({ ...NOTHING, emergency: "yes" }).report, sentencesIn("en").nothingHeard);
 });
 
 // --- The figure -----------------------------------------------------------------------------------

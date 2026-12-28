@@ -92,7 +92,7 @@
   {
     "number": "122 people",
     "source": "Hassaballa and others, a study of kneeling after a new knee: see card E03 in sites/evidence/SOURCES.md",
-    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md", "sites/main/js/page/languages/"]
+    "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md", "README.md", "sites/main/js/page/languages/"]
   },
   {
     "number": "50 and 200 people",
@@ -220,5 +220,15 @@
     "number": "320 answers, and 10 of 160",
     "source": "Answers of 40 made-up websites, written by two AI helpers who had not seen the guard. tests/guard-for-everybody/unseen.test.mjs counts them and compares",
     "in": ["examples/guard/README.md"]
+  },
+  {
+    "number": "174 wishes and worries",
+    "source": "What Gemini heard in its 72 messages in six languages (tests/live/languages.json). The results of the exam are in research/results/ai_languages.json, and tests/live/results.test.mjs compares every number of both exams with the text",
+    "in": ["docs/WHAT-THE-AI-ADDS.md"]
+  },
+  {
+    "number": "151 wishes and worries",
+    "source": "What Gemini heard in 80 English messages, which are not in this repository. The text says so. Counted on 27 December 2026",
+    "in": ["docs/WHAT-THE-AI-ADDS.md"]
   }
 ]

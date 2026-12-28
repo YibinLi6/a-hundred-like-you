@@ -5,12 +5,18 @@ import { curly } from "../../ui/parts.js";
 import { everyText } from "../../ui/translate.js";
 import { tally } from "./figures.js";
 
-function goal({ title, quote, lang, figure, uncounted }, space) {
-  const words = el("h3", {}, title, title && quote && " ", quote && el("span", { lang }, quote));
+/** The hundred of a goal, as the paper has them: in four rows, and in two where there is less room. */
+export const HUNDREDS = [[25, "deep"], [50, "flat"]].map(([perRow, name]) => ({ counted, partly }) => tally(counted, { partly, perRow, name }));
+
+const QUOTED = /([“«][^”»]*[”»])/, FROM_THE_RIGHT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+/** What they said in Arabic has its own direction inside a sentence of another one, and so have its quotation marks. */
+const inItsDirection = (text) => String(text).split(QUOTED).map((part) => (QUOTED.test(part) && FROM_THE_RIGHT.test(part) ? el("bdi", {}, part) : part));
+
+function goal({ title, quote, lang, figure, closest, uncounted }, space) {
+  const words = el("h3", { dir: quote && "auto" }, title, title && quote && " ", quote && el("span", { lang }, quote), closest && el("span", { class: "fine" }, inItsDirection(closest)));
   if (!figure) return el("section", {}, words, uncounted && el("p", {}, uncounted));
-  const { counted, partly, of, did, change, range, from, note } = figure;
-  return el("section", {}, words,
-    tally(counted, { partly, perRow: 25, name: "deep" }), tally(counted, { partly, perRow: 50, name: "flat" }),
+  const { of, did, change, range, from, note } = figure;
+  return el("section", {}, words, HUNDREDS.map((draw) => draw(figure)),
     el("div", {}, el("p", {}, el("b", {}, of), space, did), change && el("p", {}, change), el("p", {}, range), el("p", { class: "fine" }, from, space, el("span", { class: "remark" }, note))));
 }
 
@@ -32,8 +38,8 @@ export function drawPaper(paper, said, { button = () => null, below = null, titl
   const ask = (one, i) => el("li", { dataset: { id: one.id } },
     el("span", { class: i > 0 && String(says.asks[i - 1].topic) === String(one.topic) ? "topic repeated" : "topic" }, one.topic),
     el("div", {},
-      el("p", { lang: one.lang }, one.ask),
-      one.ask !== one.askEn && el("p", { class: "english", lang: "en" }, one.askEn),
+      el("p", { lang: one.lang }, inItsDirection(one.ask)),
+      one.ask !== one.askEn && el("p", { class: "english", lang: "en" }, inItsDirection(one.askEn)),
       one.advice && el("p", { class: "fine" }, one.advice),
       el("span", { class: "answer-line" })),
     button(one));
@@ -49,7 +55,8 @@ export function drawPaper(paper, said, { button = () => null, below = null, titl
     says.everyone && everyone(says.everyone),
     el("section", { class: "asks" }, el("h2", {}, says.toAsk), el("ul", {}, says.asks.map(ask)), below),
     el("footer", {},
+      says.gone.map((one) => el("p", {}, el("b", {}, one))),
       el("p", {}, el("b", {}, says.forecast), says.key && [says.space, el("span", { "aria-hidden": "true" }, says.key)]),
       says.source && el("p", {}, says.source),
-      el("p", {}, el("span", { class: "sources" }, says.sources), says.space, says.made))));
+      el("p", {}, el("span", { class: "sources" }, says.sources), says.space, el("span", { class: "looked" }, says.looked), says.space, says.made))));
 }

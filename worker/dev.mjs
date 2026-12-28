@@ -22,11 +22,12 @@ const PLENTY = 1_000_000_000; // a model on this computer costs nothing
 
 /** Stands in for the AI binding: takes what Workers AI takes and returns what it returns. */
 const localModel = (base) => ({
-  async run(model, input) {
+  async run(model, input, { signal } = {}) {
     const response = await fetch(`${base}/v1/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model, ...input }),
+      signal,
     });
     if (!response.ok) throw new Error(`${response.status}: ${(await response.text()).slice(0, 300)}`);
     return input.stream ? response.body : response.json();
@@ -51,15 +52,18 @@ export function serveRelay({ port = 8290, origin = withFreeAi(originsOf("local")
     MODEL_TIMEOUT_MS: String(timeout),
   };
   const server = createServer(async (incoming, outgoing) => {
-    const request = requestFrom(incoming, port);
+    // Cloudflare's signal says when the visitor has gone, and so does this one.
+    const visitor = new AbortController();
+    outgoing.on("close", () => visitor.abort());
+    const request = requestFrom(incoming, port, visitor.signal);
     if (!request) return outgoing.writeHead(400).end();
-    const left = new Promise((resolve) => outgoing.on("close", resolve));
     const response = await relay.fetch(request, env, { waitUntil() {} }); // nothing cuts work short here
     outgoing.writeHead(response.status, Object.fromEntries(response.headers));
     if (!response.body) return outgoing.end();
     // A visitor who leaves stops the model too, even before its first word.
     const body = Readable.fromWeb(response.body);
-    left.then(() => body.destroy());
+    if (visitor.signal.aborted) body.destroy();
+    else visitor.signal.addEventListener("abort", () => body.destroy());
     body.on("error", () => outgoing.destroy());
     return body.pipe(outgoing);
   });
@@ -70,11 +74,12 @@ export function serveRelay({ port = 8290, origin = withFreeAi(originsOf("local")
 }
 
 /** The request as Cloudflare would hand it to the relay, or null if it is one that no browser can send. */
-function requestFrom(incoming, port) {
+function requestFrom(incoming, port, signal) {
   const hasBody = incoming.method !== "GET" && incoming.method !== "HEAD";
   try {
     return new Request(new URL(incoming.url, `http://localhost:${port}`), {
       method: incoming.method,
+      signal,
       headers: Object.entries(incoming.headers).flatMap(([name, value]) => [value].flat().map((one) => [name, one])),
       ...(hasBody ? { body: Readable.toWeb(incoming), duplex: "half" } : {}),
     });

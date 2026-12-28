@@ -4,8 +4,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
+import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { answerWith, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const GOALS = ["knee-kneel", { quote: "sleep through the night", question: "knee-night" }];
@@ -66,20 +67,51 @@ export function troubleHands(world) {
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify(sessionStorage)), /sleep through the night|knee-kneel/);
   });
 
+  test("figures that come late change nothing for somebody who has gone on meanwhile", async (t) => {
+    let desksAnswer;
+    const before = async (page) => { desksAnswer = await late(page, (url) => url.pathname.endsWith("/knee-kneel.bin")); };
+    // The questions: how many said the same about kneeling is not for somebody who has just said how they sleep.
+    const kept = visitWith(GOALS);
+    kept.visit.taps = [];
+    const asked = await openPage(t, world.sites, { kept, place: { scene: "about" }, before });
+    const nth = (n) => asked.waitForFunction((n) => document.querySelector("#about .nth").textContent.startsWith(n), `${n} of`), same = () => textOf(asked, "#about .same");
+    await answerWith(asked);
+    await nth(2);
+    await answerWith(asked);
+    await nth(3);
+    await asked.locator("#about .same", { hasText: "night" }).waitFor(); // these figures are not held back
+    const said = await same();
+    desksAnswer();
+    await asked.waitForTimeout(1000);
+    assert.equal(await same(), said);
+
+    // The pain, after a reload: somebody says how bad it is, and reads the page for the appointment before the figures are there.
+    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "answer", question: "knee-kneel", view: "pain" }, before });
+    await page.locator("#pain .degrees button").first().click();
+    await goTo(page, { scene: "sheet" });
+    await scene(page, "sheet");
+    const top = () => page.evaluate(() => scrollY);
+    await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
+    assert.ok(await top() > 0, "there is nothing to scroll");
+    desksAnswer();
+    await page.waitForTimeout(1500);
+    assert.ok(await top() > 0, "it was sent back to the top");
+  });
+
   // The browser keeps every step of a visit that was cleared. Back once led to "Can you kneel down and get up again
   // now?", and that is what the person before had wanted to know.
   test("after Clear it the way back shows nothing of the visit before", async (t) => {
     const page = await openPage(t, world.sites, { path: "#knee-kneel" });
     while (await page.locator("#about").isVisible()) {
       const title = await titleOf(page);
-      await page.getByRole("button", { name: "Skip this one" }).click();
+      await page.getByRole("button", { name: "Skip this one" }).press("Enter");
       await page.waitForFunction((title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== title, title);
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
     await scene(page, "sheet");
     await page.getByRole("button", { name: "Start again" }).click();
-    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).click()]);
+    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).press("Enter")]);
     await ready(page);
     for (let i = 1; i <= 3; i += 1) {
       await page.goBack();
@@ -127,7 +159,7 @@ export function troubleHands(world) {
   // had left the page.
   test("the browser's Back closes a panel that lies over the page", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
-    await page.getByRole("button", { name: /^Next: / }).click();
+    await page.getByRole("button", { name: /^Yes, / }).click();
     await answered(page);
     for (const button of ["#asked", "#ai"]) {
       await page.locator(button).click();
@@ -143,7 +175,7 @@ export function troubleHands(world) {
   test("Back with the question open whether something may go out counts as a no", async (t) => {
     const words = "What does research say about kneeling on a cushion?";
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
-    await page.getByRole("button", { name: /^Next: / }).click();
+    await page.getByRole("button", { name: /^Yes, / }).click();
     await answered(page);
     await writeBelow(page, words);
     await page.locator("dialog.request[open]").waitFor();
@@ -230,7 +262,7 @@ export function troubleHands(world) {
     await page.getByRole("button", { name: "Go on", exact: true }).click();
     for (let i = 1; i <= 3; i += 1) {
       await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, `${i} of 3`);
-      await page.getByRole("button", { name: "Skip this one" }).click();
+      await page.getByRole("button", { name: "Skip this one" }).press("Enter");
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
@@ -248,7 +280,7 @@ export function troubleHands(world) {
     assert.equal(await page.locator("#listening").isVisible(), true);
     open();
     await scene(page, "heard");
-    await page.getByRole("button", { name: /^Next: / }).focus();
+    await page.getByRole("button", { name: /^Yes, / }).focus();
     await holdDown(page, "Enter");
     assert.equal(await textOf(page, "#about .nth"), "1 of 3");
     await page.locator("#about .ballot button").first().focus();
@@ -279,7 +311,7 @@ export function troubleHands(world) {
 
   test("Back and Forward many times, and faster than the page can draw, end where they lead", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: { scene: "heard" } });
-    await page.getByRole("button", { name: /^Next: / }).click();
+    await page.getByRole("button", { name: /^Yes, / }).click();
     await answered(page);
     await page.getByRole("button", { name: "Next: sleep" }).first().click();
     await answered(page);

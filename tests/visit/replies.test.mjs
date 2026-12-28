@@ -13,7 +13,7 @@ const RECOVERY = { kind: "recovery", name: "The recovery desk", short: "The reco
 const HOSPITAL = { kind: "hospital", code: "RVR", name: "The desk for answers from people operated on at Epsom and St Helier", short: "The desk for Epsom and St Helier" };
 
 const reply = (visit, site, text, request = "What helps with kneeling after a new knee?") =>
-  showReply(visit, { site, request, text, refs: referencesIn(text).map(({ ref }) => ref), failed: false });
+  showReply(visit, { site, request, refs: referencesIn(text).map(({ ref }) => ref), failed: false });
 
 async function atHospital(joint) {
   const { visit } = await openVisit();
@@ -32,14 +32,6 @@ test("each desk may show its own cards and no others", async () => {
   assert.deepEqual(visit.figures, []);
 });
 
-test("cards that only come closest are told as that", async () => {
-  const { visit } = await openVisit();
-  const { shown, tell } = await reply(visit, EVIDENCE, "There is no card on this. The closest: Something [E11].", "What helps with dancing after a new hip?");
-  const [{ ref, title }] = shown;
-  assert.equal(ref, "E11");
-  assert.equal(tell, `The evidence desk has no card on this. The closest is "${title}" [E11].`);
-});
-
 test("a desk is called by its name in the visitor's language, and so is what it does not have", async () => {
   const { visit } = await openVisit({ words: ["Quiero volver a arrodillarme en el jardín, es la rodilla izquierda"] });
   await visit.finder.learn("Quiero volver a arrodillarme en el jardín, es la rodilla izquierda");
@@ -51,8 +43,6 @@ test("a desk is called by its name in the visitor's language, and so is what it 
   assert.deepEqual([shown.map(({ ref }) => ref), lead, nothing], [["E07"], "Nuestra página sobre la investigación médica dice:", "Nuestra página sobre la investigación médica no tiene nada sobre esto."]);
   assert.equal(sayDesk(evidence.short, { shown, lead, nothing }).text, `${lead} ${shown[0].title} [E07].`);
   assert.equal(sayDesk(evidence.short, { shown: [], lead, nothing }).text, nothing);
-  const { tell } = await reply(visit, evidence, "There is no card on this. The closest: Something [E11].", "What helps with dancing after a new hip?");
-  assert.match(tell, /^Nuestra página sobre la investigación médica no tiene ninguna ficha sobre esto\. La más cercana es ".+" \[E11\]\.$/);
   assert.equal(named({ kind: "hospital", place: "Epsom and St Helier", short: HOSPITAL.short }, "es").short, "Nuestra página sobre Epsom and St Helier");
   assert.equal(named({ kind: "partner", short: "Sow Clock" }, "es").short, "Sow Clock", "other people's websites keep their name");
   assert.equal(named(EVIDENCE, "nl").short, "The evidence desk", "a language without a file");
@@ -83,7 +73,7 @@ test("a general question shows the two overall figures the desk names", async ()
 
 test("a desk that was not asked or did not answer shows nothing, and nobody says what it knows", async () => {
   const { visit } = await openVisit();
-  const nothing = { request: "", text: "", refs: ["E07"] };
+  const nothing = { request: "", refs: ["E07"] };
   for (const [site, state, said] of [
     [RECOVERY, { declined: true }, "Nothing was sent to the recovery desk, so I don't know what it would say. You can ask me again, or open its page yourself."],
     [HOSPITAL, { declined: true }, "Nothing was sent to the desk for Epsom and St Helier, so I don't know what it would say. You can ask me again, or open its page yourself."],

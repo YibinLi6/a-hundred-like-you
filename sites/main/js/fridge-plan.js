@@ -2,9 +2,12 @@
 // sown, and which line stands in which month. No AI has a part in any of it. page/fridge-page.js shows it.
 
 import { MOST, thatFit } from "../agents/plan.js";
+import { topicsIn } from "../agents/topics.js";
 import { NEW_JOINT } from "../count/sentences.js";
-import { inEnglish, list, t, together } from "../ui/translate.js";
+import { list, t, together } from "../ui/translate.js";
+import { lifeIn, ruledOut } from "./life.js";
 import { monthAfter } from "./months.js";
+import { isBeforeFrost, namesOf, sownIn, untilSowing } from "./sow-clock.js";
 
 /** What somebody told about their life, for whoever hasn't heard their words. life.js finds it. */
 const LIFE = {
@@ -32,41 +35,45 @@ export function requestFor({ joint, life = [], goals = [] }) {
   return together(t`What should somebody do before and after ${NEW_JOINT[joint]}, month by month?`, told.length > 0 && t`They ${list(told)}.`, wanted.length > 0 && t`They want ${list(wanted)}.`);
 }
 
-/** Of what a gardener kneels for, the best known first. By their names in Sow Clock's catalogue. */
-const PLANTS = {
-  "bush-bean": t`beans`, sunflower: t`sunflowers`, basil: t`basil`, zucchini: t`courgettes`, cucumber: t`cucumbers`, pumpkin: t`pumpkins`, "sweet-corn": t`sweetcorn`,
-};
-const SOME = 3;
-
 /**
- * What can be sown outdoors after the last frost, by the names in the catalogue, three at most.
+ * What a request may say of a visitor: { life, goals }, for requestFor().
  *
- * :param reply: what Sow Clock's bridge gives back. It is somebody else's website, so it can be anything
+ * Whoever writes of stairs may have some at home. Once they have said that there are none, in their words or with a No to
+ * the desk's question, stairs only count if they tell of some or want to climb them. A question says neither: "My mum is
+ * 82. Can she still climb stairs?" Nor does the goal that the page adds for it, so that it can show the number.
+ *
+ * :param goals: the goals they have kept
+ * :param asks: what our recovery desk has asked them back, as in asked-back.js, if it has
  */
-export function plantsIn(reply) {
-  const all = Array.isArray(reply?.catalog) ? reply.catalog : [];
-  const isAfterFrost = ({ directWeeksAfter: weeks }) => Array.isArray(weeks) && typeof weeks[0] === "number" && weeks[0] >= 0;
-  const now = new Set(all.filter((plant) => plant && isAfterFrost(plant)).map(({ id }) => id));
-  return Object.keys(PLANTS).filter((id) => now.has(id)).slice(0, SOME);
+export function knownOf({ finder, text }, goals, asks = null) {
+  const life = [...lifeIn(finder, text).keys()], hasNone = (asks?.question === "stairs" && asks.state === "no") || ruledOut(finder, text, "upstairs") !== null;
+  if (!hasNone && !life.includes("upstairs") && topicsIn(text).includes("stairs")) life.push("upstairs");
+  const isTheirs = ({ question, quote, by }) => !hasNone || suffixOf(question) !== "stairs" || Boolean(quote) || by !== "agent";
+  return { life, goals: goals.filter(isTheirs).map(({ question }) => question) };
 }
 
-/** The months in which the last frost is over nearly everywhere in England, and there is time until the harvest. */
-const SOWING = [5, 6];
+/** So many plants there is room for in a line. */
+const SOME = 3;
 /** So many months after the operation people can try to kneel at the earliest: see card H21. */
 const KNEELING = 3;
+/** What can be sown in May can be sown in June, too. */
+const AFTER_FROST = 6;
 
-/** How many months after an operation in this month somebody can sow: in the first May or June in which they may kneel again. */
-export function sowingAfter(month) {
-  let count = KNEELING;
-  while (!SOWING.includes(monthAfter(month, count))) count += 1;
-  return count;
+/** How many months after an operation in this month somebody can sow: in the first month for which there is something and in which they may kneel again. */
+export const sowingAfter = (month) => KNEELING + untilSowing(monthAfter(month, KNEELING));
+
+/**
+ * What can be sown then, or null: the best known plants, three at most.
+ *
+ * :param plants: Sow Clock's list, as readList() has read it
+ * :param month: the month of the operation. Without it the line has to say when
+ */
+export function sayPlants(plants, month) {
+  const sowing = month ? monthAfter(month, sowingAfter(month)) : AFTER_FROST, now = new Set(sownIn(plants, sowing).map(({ id }) => id));
+  const names = namesOf(plants.filter(({ id }) => now.has(id)).slice(0, SOME));
+  if (now.size === 0) return null;
+  return !month ? t`In May or June, sow ${names}.` : isBeforeFrost(sowing) ? t`Before the last frost, sow ${names}.` : t`After the last frost, sow ${names}.`;
 }
-
-/** What to do with these plants. Without the month of the operation it has to say when. */
-export const sayPlants = (plants, month) => (month ? t`After the last frost, sow ${list(plants.map((id) => PLANTS[id]))}.` : t`In May or June, sow ${list(plants.map((id) => PLANTS[id]))}.`);
-
-/** The same plants for the list of who was asked, by our names for them. Whatever else came is somebody else's words, and can be anything. */
-export const namesOf = (plants) => [plants.map((id) => inEnglish(PLANTS[id])).join(", "), "[…]"].filter(Boolean).join(" ");
 
 /** Whether the month before an operation is over. Then what there is to do before it is for now. */
 export const isForNow = ({ year, month }, today) => year * 12 + month - 2 < today.getFullYear() * 12 + today.getMonth();

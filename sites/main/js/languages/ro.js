@@ -48,7 +48,7 @@ const OTHERS = {
 };
 
 // How the age mattered, where it did.
-const FEWER = { young: "sub 60 de ani această cifră era puțin mai mică", old: "de la 80 de ani în sus această cifră era puțin mai mică" };
+const BY_AGE = { young: ", iar sub 60 de ani această cifră era puțin mai mică", old: ", iar de la 80 de ani în sus această cifră era puțin mai mică", each: ", iar această pagină poate număra această cifră pentru fiecare vârstă", none: "" };
 
 export default {
   label: { knee: "Proteză de genunchi", hip: "Proteză de șold" },
@@ -66,8 +66,8 @@ export default {
   thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],
   worseFirst: (joint) => [`au spus că problemele ${JOINT[joint].at} erau la fel ca înainte sau mai mari`, "{n} au spus că erau mult mai mici"],
 
-  within: (usual, low, high) => `Asta intră în ce face întâmplarea: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`,
-  outside: (usual, low, high) => `Asta este puțin în afara a ce face de obicei întâmplarea: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}, dar nu toate.`,
+  within: (usual, low, high) => `O cifră ca aceasta poate ieși și numai din întâmplare: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`, // not read yet
+  outside: (usual, low, high) => `Numai din întâmplare rareori se ajunge atât de departe: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}, dar nu toate.`, // not read yet
   far: (usual, low, high) => `Întâmplarea singură abia dacă explică diferența: ${usual}, iar din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`,
   usual: (n, alike) => `${alike ? "la oamenii care au pornit la fel" : "în toată Anglia"} obișnuit este ${n} din 100`,
   form: (usual) => `${usual}, dar diferența poate veni de la formular: multe formulare ale acestui spital par să fi fost adunate altfel.`,
@@ -76,7 +76,7 @@ export default {
   topics: { now: "cum era înainte de operație", disability: "dacă au sau nu un handicap", conditions: "alte boli", sex: "femeie sau bărbat", long: "de cât timp exista problema", anxious: "dacă erau neliniștiți sau abătuți" },
   sameAnswers: (n, topics) => `Sunt ${n} oameni care au dat aceleași răspunsuri ca dumneavoastră despre: ${topics}.`,
   everybody: (n, joint) => `Sunt toți oamenii cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou care au răspuns la această întrebare: ${n}.`,
-  ages: ({ joint, fewer }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani, iar ${FEWER[fewer] ?? "vârsta schimba puțin această cifră"}.`,
+  ages: ({ joint, byAge }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} din 100 de oameni au spus că au avut probleme cu rana, ${urine} probleme urinare, ${allergy} o reacție la un medicament și ${bleeding} sângerări; ${readmitted} ajunseseră din nou în spital, iar ${again} fuseseră operați din nou ${JOINT[joint].same}.`,
@@ -92,44 +92,77 @@ export default {
   missing: (regions) => `Aici nu sunt numărate ${regions}: cifrele de acolo nu pot fi folosite acum.`,
   notSent: (site) => `Nu s-a trimis nimic, așa că nu știu ce ar spune acel site. Mă puteți întreba din nou sau puteți deschide singur pagina lui: ${site}.`,
   noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
-  tooMuch: (site) => `Acel site voia să folosească AI-ul mai mult decât merită o întrebare, așa că l-am oprit. Puteți deschide singur pagina lui: ${site}.`, // not read yet
+  tooMuch: (site) => `Acel site voia să folosească AI-ul mai mult decât merită o întrebare, așa că l-am oprit. Puteți deschide chiar dumneavoastră pagina lui: ${site}.`, // not read yet
   noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",
+  takeToo: "Atunci luați și această fișă.",
+  notNeeded: "Atunci nu aveți nevoie de acea fișă.",
 
   desks: { evidence: "Punctul de informare despre studii", recovery: "Punctul de informare despre recuperare", hospital: (place) => `Punctul de informare pentru ${place}` },
   says: (site) => `${site} spune:`,
   othersSay: (site) => `${site}, un site care nu este al nostru, spune:`,
   nothingThere: (site) => `${site} nu are nimic despre asta.`,
-  noCard: (site, card) => `${site} nu are nicio fișă despre asta. Cea mai apropiată este ${card}.`,
 
   whenIsIt: "În ce lună este operația?",
   whichMonth: "La ce lună vă referiți?",
   byThen: (planned, then) => `După o operație în ${planned}, se poate încerca îngenuncherea cel mai devreme în ${then}.`,
   askAgain: { knee: "Când se poate încerca îngenuncherea cu un genunchi nou?", hip: "Când se poate lucra din nou în grădină cu un șold nou?" },
+  askSowClock: "Sow Clock, site-ul altei echipe, are o listă cu ce se poate semăna și când, iar acolo ajunge doar cererea pentru această listă. Să întreb?", // not read yet
+  isAskingSowClock: "Întreb site-ul Sow Clock.", // not read yet
+  sown: (month, isBefore, plants) => `Pentru ${month}, ${isBefore ? "înainte de" : "după"} ultimul îngheț, lista Sow Clock include următoarele, cu numărul de zile până la prima recoltă: ${plants.join(", ")}.`, // not read yet
+  plant: (name, from, to) => `${name} (de la ${from} la ${to})`, // not read yet
+  plants: { "bush-bean": "fasole", sunflower: "floarea-soarelui", basil: "busuioc", zucchini: "dovlecei", cucumber: "castraveți", pumpkin: "dovleci", "sweet-corn": "porumb dulce", pea: "mazăre", carrot: "morcovi", lettuce: "salată", radish: "ridichi", spinach: "spanac", kale: "varză kale" }, // not read yet
 
-  helpNow: "Dacă cineva este în pericol acum, sunați la 999 (în afara Regatului Unit, la numărul dumneavoastră de urgență) sau la 111 dacă nu sunteți sigur. Dacă aveți nevoie să vorbiți cu cineva, sunați la Samaritans, 116 123, gratuit, zi și noapte.",
+  whomToCall: "Durere în piept, respirație grea sau o căzătură urâtă: sunați la 999. Orice altceva care nu poate aștepta: sunați la 111.", // written by an AI, checked by another one, no person has read it
   whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni ca dumneavoastră puteau.",
   whereFrom: "În Anglia, NHS a pus aceleași întrebări înainte de prima proteză de șold sau de genunchi și la aproximativ șase luni după. NHS England publică răspunsurile fără nume, iar pagina aceasta le numără: operații din aprilie 2022 până în martie 2025.",
   whoseIsIt: "Acesta nu este NHS: este o pagină independentă, pe care niciun spital nu o administrează și nu a verificat-o. Numără răspunsurile pe care pacienții le-au dat NHS-ului și nu vinde nimic.",
   whoAmI: "Sunt un program de calculator, o inteligență artificială, nu o persoană și nici medic. Vă pot arăta cum a fost pentru alții și vă pot ajuta să scrieți întrebările pentru chirurg.",
   whoSees: "Când AI-ul este pornit, citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
   aboutDesks: "Fiecare punct de informare este un mic site al nostru care vorbește pentru oamenii operați la un spital. Când vă uitați la un obiectiv, numără toate împreună.",
+  whoRuns: (all) => `Niciun spital nu îl administrează încă pe al lui. Noi le-am făcut pe toate${all ? ` cele ${all}` : ""} dintr-o listă publică, așa că știm ce este în fiecare tabel. Când spitalele le vor administra pe ale lor, nimeni nu va putea citi niciunul dintre aceste tabele, nici noi.`,
   slow: "AI-ul este lent acum, așa că am căutat după cuvintele pe care le cunosc.",
-  noAi: "Fără AI: am comparat doar cuvinte.",
+  noAi: "Fără AI, am căutat cuvintele pe care le cunosc.",
   needsAi: "Fără un AI nu pot răspunde la asta.",
   askLater: "Întrebați-mă din nou mai târziu, vă rog.",
   setOneUp: "Puteți configura unul sau puteți continua atingând butoanele.",
   inEnglish: "Acest text este în engleză. Fără un AI nu îl pot traduce.",
   byWords: "Am căutat cuvinte-cheie în ce ați scris.",
   check: "Vă rog să verificați.",
-  keepRest: "Păstrați ce se potrivește și scoateți restul.",
+  leaveOut: "Scoateți ce nu se potrivește, apoi mergeți mai departe.",
   nothingNew: "Am căutat cuvinte-cheie în ce ați scris și nu am găsit nimic nou.",
   noGoal: "Nu am găsit niciun obiectiv în asta. Atingeți ce este important pentru dumneavoastră sau spuneți cu alte cuvinte.",
+  otherFigure: "De aici nimeni nu poate spune cum a fost calculată cealaltă cifră.",
+  onlyThen: "După operație s-a întrebat o singură dată, la aproximativ șase luni, așa că pagina aceasta nu poate spune cum este mai devreme sau mai târziu.",
+  whateverHealth: "Cifrele acestea nu spun cum este cu o boală sau alta. Chirurgul vă poate spune mai multe despre cineva cu sănătatea dumneavoastră.",
+  ownWords: "Sunt răspunsurile oamenilor înșiși, nu ce a constatat un medic, și nimeni nu a fost întrebat de ce.",
+  abroad: "Aici sunt numărate doar operații plătite de NHS în Anglia, așa că pagina aceasta nu poate spune cum este în altă țară.",
+  partial: "Datele nu spun care proteze de genunchi au fost parțiale, așa că nimeni nu le poate număra aici. Chirurgul știe despre care este vorba.",
+  both: "Pagina aceasta numără operații, așa că cineva care a avut două poate apărea de două ori. Datele nu spun cine este.",
+  otherJoint: "Nimeni nu a fost întrebat dacă îl doare și altă articulație. Cifrele sunt despre articulația operată.",
+  redone: "Aici sunt numărate doar primele operații, așa că pagina aceasta nu poate spune cum este când o proteză se schimbă din nou.",
+  paid: "Aici sunt numărate doar operații plătite de NHS, oriunde au fost făcute.",
+  waiting: "Toți cei numărați aici au fost operați, așa că pagina aceasta nu poate spune ce s-ar întâmpla dacă se așteaptă.",
+  whoAnswered: "Aici sunt numărați doar cei care au răspuns de ambele ori, și nimeni nu știe cum le merge celorlalți.",
+  ifTheyDidWorse: (worse, everyone) => `Dacă le-ar fi mers mai rău în aceeași măsură ca celor care au avut nevoie de ajutor la formular, ar fi ${worse} din 100 pentru toți, și nu ${everyone}.`,
+  howSure: "Partea \"How sure is this?\" de pe pagină spune mai multe.",
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",
+  sorry: "Îmi pare foarte rău.",
   lasts: "Nimeni nu a fost întrebat cât ține o proteză. Chirurgul vă poate spune ce se știe despre asta.",
   notOurs: "Asta decideți dumneavoastră împreună cu chirurgul. Pagina aceasta arată doar cum a fost pentru alții.",
   noRanking: "Această pagină nu știe nimic despre un anumit chirurg și nu face un clasament al spitalelor. Spuneți-mi care este spitalul dumneavoastră și pot întreba cum a fost pentru persoanele operate acolo.",
   noCoward: "Nu este lașitate să vă gândiți bine înainte de o operație. Nu pot spune cine are dreptate, dar vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
   afraid: "Nu este nicio rușine să vă fie teamă de o operație. Vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
+
+  onTheCards: "Fiecare fișă spune câte persoane au fost studiate și de ce trebuie să țineți cont.", // not read yet
+  askCiteGuard: "CiteGuard, site-ul altei echipe, poate verifica dacă un studiu a fost retras, iar acolo ajung doar numerele studiilor. Să întreb?", // not read yet
+  isLooking: "CiteGuard verifică.", // not read yet
+  notWithdrawn: (n, name) => (n === 1 ? `Acest studiu nu a fost retras: ${name}.` : `Niciunul dintre aceste ${n}${n < 20 ? "" : " de"} studii nu a fost retras.`), // not read yet
+  withdrawn: (name) => `Acest studiu a fost retras: ${name}. Nu vă bazați pe el.`, // not read yet
+  lookedOn: (day) => `CiteGuard, site-ul altei echipe, a verificat pe ${day}.`, // not read yet
+  citesWithdrawn: (name) => `Un studiu citează o lucrare care a fost retrasă, dar numai asta nu înseamnă că studiul este greșit: ${name}.`, // not read yet
+  halfLooked: "Nu a putut căuta de fiecare dată în ambele registre de cercetare.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Nu a dat niciun răspuns despre încă un studiu, iar asta nu spune nimic despre el." : `Nu a dat niciun răspuns despre alte ${n}${n % 100 >= 20 || n % 100 === 0 ? " de" : ""} studii, iar asta nu spune nimic despre ele.`), // not read yet
+  noCiteGuard: "CiteGuard nu poate fi contactat acum, iar asta nu spune nimic despre studii.", // not read yet
 
   and: "și",
   or: "sau",
@@ -143,9 +176,12 @@ export default {
   closest: (question, could) => `Cea mai apropiată întrebare: câți oameni ${could}?`,
   whichJoint: "Este vorba despre genunchi sau despre șold?",
   choice: "Dacă vă operați sau nu decideți dumneavoastră împreună cu chirurgul.",
-  keep: () => 'Atingeți "Keep" la ce este corect.',
-  nothingHeard: "Nu am găsit nimic de numărat aici: ce ați vrea să puteți face din nou? Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",
+  ifRight: "Dacă este corect, mergeți mai departe.",
+  nothingHeard: "Nu am găsit nimic de numărat aici: ce ați vrea să puteți face din nou?",
+  ifHelpIsNeeded: "Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",
   thereAlready: "Este deja pe pagină.",
+  ofEveryone: "Asta este pentru toți.",
+  thenLikeYou: "Pentru oameni ca dumneavoastră, răspundeți la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile.",
   tapFirst: "Răspundeți mai întâi la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile. Acele răspunsuri nu părăsesc niciodată pagina.",
   sheetReady: "Foaia dumneavoastră este pe pagină. Citiți-o, schimbați ce doriți și tipăriți-o.",
   whatAgain: "Ce ați vrea să puteți face din nou?",

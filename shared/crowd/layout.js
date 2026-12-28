@@ -45,7 +45,8 @@ export function loose(box, cols, seed) {
   return places;
 }
 
-const SHAPES = [[25, 4], [20, 5], [10, 10]];
+const SHAPES = [[25, 4], [20, 5], [10, 10], [50, 2]];
+const LOW = 1.25; // two long rows are for a place that is wide and low: only there are people in them so much larger than in any others
 const PITCH = 36, DEPTH = 0.74; // room for one person: units to the side, and heights to the row behind
 const TALLEST = 1.16; // somebody tall with a hat, against the average, and a little air
 const MUCH = 0.75; // people keep to their rows as long as they are no smaller than this share of what they could be
@@ -65,11 +66,11 @@ export function rows(box, { gap = 0, split = 100, need = 0, reach = [27, 27], ov
     const steps = box.w / cols / fit(0) < need, spare = steps || !need ? above : 0;
     return { cols, n, k: fit(spare), steps, spare };
   });
-  const best = fits.reduce((a, b) => (b.k > a.k ? b : a)), same = fits.find(({ cols }) => cols === files);
+  const best = fits.reduce((a, b) => (b.k > a.k * (b.n === 2 ? LOW : 1) ? b : a)), same = fits.find(({ cols }) => cols === files);
   const { cols, n, k, steps, spare } = same?.k > best.k * MUCH ? same : best, rnd = random(seed + 2), size = 100 * k;
   const deep = min((box.h - size * (TALLEST + gap)) / (n - 1 + spare), size * 0.86);
   // The first place is a quarter of the width in from the left, the last one as far from the right.
-  const [before, after] = reach.map((units) => units * k - over), wide = min(box.w / cols, size * 0.68, (box.w - before - after) / (cols - 0.46));
+  const [before, after] = reach.map((units) => units * k - over), wide = min(box.w / cols, size * 0.84, (box.w - before - after) / (cols - 0.46));
   const left = box.x + min(max((box.w - wide * cols) / 2, before - wide * 0.23), box.w - after - wide * (cols - 0.23)), base = box.y + box.h - size * 0.03;
   const places = Array.from({ length: 100 }, (_, i) => {
     const row = floor(i / cols), col = i % cols, half = row % 2 ? 0.2 : -0.2;

@@ -43,15 +43,15 @@ export function guide(world) {
     assert.match(await textOf(page, "#heard .band:nth-child(2)"), /^(?:and )?to tango Nobody was asked about this, so there is no number for it\. It goes on the page for the appointment, as a question for the surgeon\./);
     assert.match(await caption(page), /Kneeling to plant my tulips again/);
 
-    const asked = model.askedAbout(words).length;
-    assert.ok(asked >= 1);
+    const asked = [...model.askedAbout(words), ...model.heardAbout(words)];
+    assert.ok(asked.length >= 2);
     assert.equal(await textOf(page, "#asked"), "Who was asked"); // the line at the top counts desks and websites only
     await page.locator("#asked").click();
-    assert.match(await textOf(page, "dialog.asked"), new RegExp(`^Who was asked Close 0 other websites .* ${asked} calls? to an AI ${PRIVACY} `));
+    assert.match(await textOf(page, "dialog.asked"), new RegExp(` 0 other websites .* ${asked.length} calls to an AI ${PRIVACY} `));
     await page.locator("dialog.asked .asked-call").first().waitFor();
     for (const call of await page.locator("dialog.asked .asked-call").all()) await call.evaluate((one) => { one.open = true; });
     const log = await page.locator("dialog.asked").innerText();
-    for (const { messages } of model.askedAbout(words)) for (const { content } of messages) if (content) assert.ok(log.includes(content), "a message is not in the list as it was sent");
+    for (const { messages } of asked) for (const { content } of messages) if (content) assert.ok(log.includes(content), "a message is not in the list as it was sent");
   });
 
   test("when the goals stand there, nobody is still looking for them", async (t) => {
@@ -92,7 +92,7 @@ export function guide(world) {
     const see = async () => {
       const buttons = await buttonsIn(page);
       assert.ok(buttons.includes("Please stop"));
-      assert.deepEqual(buttons.filter((name) => REFUSAL.test(name) && name !== "Keep"), []);
+      assert.deepEqual(buttons.filter((name) => REFUSAL.test(name)), []);
     };
     await see();
     listening.open();
@@ -107,7 +107,8 @@ export function guide(world) {
   });
 
   test("the guide can show everyone's result before any tap, and the visitor can go on from there", async (t) => {
-    const words = "How did everyone get on with kneeling?", { model } = world.sites, SHOW = "website_show_answer";
+    // Without a question about a figure in it: the page answers those by itself, and no AI is asked.
+    const words = "Let me see everyone, please.", { model } = world.sites, SHOW = "website_show_answer";
     model.when(words, ({ tools, last }) => (last.role !== "tool" && tools.includes(SHOW) ? { tool: SHOW, input: { question: "knee-kneel", group: "everyone" } } : null));
     const kept = visitWith(["knee-kneel"]);
     kept.visit.taps = [];
@@ -127,7 +128,6 @@ export function guide(world) {
   });
 
   test("the guide can switch the answer on stage to everyone", async (t) => {
-    // Without a question about a figure in it: the page answers those by itself, and no AI is asked.
     const words = "Show me everybody instead, please.", { model } = world.sites, SHOW = "website_show_answer";
     model.when(words, ({ tools, last }) => (last.role !== "tool" && tools.includes(SHOW) ? { tool: SHOW, input: { question: "knee-kneel", group: "everyone" } } : null));
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
@@ -139,15 +139,15 @@ export function guide(world) {
     assert.equal(await textOf(page, '#answer .switch [aria-pressed="true"]'), `Everyone ${facts["knee-kneel-everyone"].value}`);
   });
 
-  test("without an AI nobody hears that they should keep what fits before there is something to keep", async (t) => {
+  test("without an AI nobody hears that they can leave something out before there is anything to see", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
     await page.locator("#say").fill("I want to garden again");
     await page.keyboard.press("Enter");
     await page.getByRole("heading", { name: "Is it a knee or a hip?" }).waitFor();
-    assert.match(await caption(page), /^No AI here: I matched words\.(?! Please)/);
+    assert.match(await caption(page), /^No AI here, so I went by words I know\.(?! Leave)/);
     await page.locator("#heard .switch button").first().click();
     await page.getByRole("heading", { name: "Here is what I heard" }).waitFor();
-    assert.match(await caption(page), /^Please keep what fits and drop the rest\./);
+    assert.match(await caption(page), /^Leave out what doesn’t fit, then go on\./);
   });
 
   test("whoever asks first of all how many were worse hears that number first", async (t) => {
@@ -159,7 +159,7 @@ export function guide(world) {
       const [much, little, worse] = ["everyone", "next", "last"].map((part) => facts[`${joint}-better-${part}`].value);
       return `${worse} of 100 people said their ${joint} problems were the same as before or worse, about six months after a new ${joint}, ${little} more said a little better, and ${much} said much better.`;
     });
-    const [cut] = (await caption(page)).split("…");
+    const [cut] = (await caption(page)).split(/…| more /); // it ends with a whole sentence, or with these three dots
     assert.ok(cut.includes("the same as before or worse") && knee.startsWith(cut), cut);
     await page.getByRole("button", { name: "more", exact: true }).click();
     await page.locator("dialog[open]", { hasText: "said much better." }).waitFor();
@@ -178,7 +178,8 @@ export function guide(world) {
     const at = new URL(world.sites.origins.evidence).host;
     assert.equal(await textOf(page, "dialog.request .to"), `The evidence desk our own website about what research has found ${at}`);
     assert.equal(await textOf(page, "dialog.request .slip > p"), "Only these words go there.");
-    assert.deepEqual(await question.getByRole("button").allInnerTexts(), ["Send it", "Don't send", "Send, and don't ask again today"]);
+    assert.equal(await page.locator("#request-why").count(), 0, "a question needs no word about what can't wait");
+    assert.deepEqual(await question.getByRole("button").allInnerTexts(), ["Send it", "Don't send"], "there is no yes for later letters");
     assert.equal(sent(), 0);
     await question.getByRole("button", { name: "Don't send" }).click();
     await caption(page);
@@ -186,7 +187,7 @@ export function guide(world) {
     assert.equal(await page.locator("#answer").isVisible(), true);
 
     await tell(page, words);
-    await question.getByRole("button", { name: "Send, and don't ask again today" }).click();
+    await question.getByRole("button", { name: "Send it" }).click();
     await scene(page, "found");
     assert.equal(await titleOf(page), "Another website has answered.");
     assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
@@ -194,13 +195,15 @@ export function guide(world) {
     assert.ok(sent() > 0);
 
     await tell(page, words);
+    await question.waitFor();
+    assert.equal(await textOf(page, "dialog.request blockquote"), request, "a yes was for one letter, so this one is read, too");
+    await question.getByRole("button", { name: "Send it" }).click();
     await caption(page);
-    assert.equal(await question.isVisible(), false);
     assert.equal(await textOf(page, "#asked"), `${facts.desks.text} desks, 1 website`);
     await page.locator("#asked").click();
     const log = await textOf(page, "dialog.asked");
     assert.match(log, /1 other website /);
-    assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at}, ${request.length} characters ${request} It answered: `));
+    assert.ok(log.includes(`The evidence desk, our own website about what research has found ${at} ${request} It answered: `));
     assert.doesNotMatch(log, /\[\w+\]/, "a short name for a card is a riddle to a visitor");
 
     // Its page and its card are one tap away, and so are the exact words that came back.
@@ -213,6 +216,30 @@ export function guide(world) {
     await scene(page, "found");
     assert.equal(await page.locator("dialog.asked[open]").count(), 0);
     assert.equal(await textOf(page, "#found .leaf h3"), title);
+  });
+
+  test("beside a letter that only tells how somebody is stands what can't wait for a desk", async (t) => {
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
+    await tell(page, "The skin beside the scar is numb");
+    await page.locator("dialog.request[open]").waitFor();
+    assert.equal(await textOf(page, "dialog.request blockquote"), "New knee: The skin beside the scar is numb");
+    assert.equal(await textOf(page, "#request-why"), "Chest pain, trouble breathing or a bad fall: call 999. Anything else that can't wait: call 111.");
+  });
+
+  test("a trouble told next to a wish brings no letter over what the page heard, and the guide says whom to call", async (t) => {
+    const words = "I want to get back to kneeling at the altar rail. The skin beside my scar is still numb, and I live on my own.";
+    world.sites.model.when(words, hears([{ quote: "kneeling at the altar rail", question: "knee-kneel" }]));
+    for (const [width, height] of [[1440, 900], [390, 844], [320, 568]]) {
+      const page = await openPage(t, world.sites, { width, height });
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      const line = page.locator("#guide .caption").getByText(/Anything else that can.t wait: call 111\./);
+      await line.waitFor();
+      assert.equal(await page.locator("dialog.request[open]").count(), 0, `${width}: no letter`);
+      assert.ok(await line.isVisible());
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/calm-${width}.png` });
+    }
   });
 
   test("an answer that comes late takes nothing away from somebody who has gone on", async (t) => {
@@ -254,6 +281,18 @@ export function guide(world) {
     assert.match(replies[1], /It answered: Nothing yet\.$/);
   });
 
+  test("an answer in Arabic begins on the right, and an English one with Arabic in it on the left", async (t) => {
+    const { model } = world.sites, side = (page) => page.locator("#guide .sub[dir]").evaluate((one) => getComputedStyle(one).direction);
+    model.when("Thank you for your help with my garden.", () => ({ text: "You are welcome. In Arabic that is “عفوا”." }));
+    model.when("شكرا جزيلا لك على كل هذا", () => ({ text: "عفوا، أنا هنا إذا احتجت إلى شيء آخر." })); // the later one counts: both are in the request
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
+    for (const [words, begins, answer] of [["Thank you for your help with my garden.", "ltr", /عفوا/], ["شكرا جزيلا لك على كل هذا", "rtl", /احتجت/]]) {
+      await tell(page, words);
+      await page.locator("#guide .sub[dir]").getByText(answer).waitFor();
+      assert.equal(await side(page), begins, words);
+    }
+  });
+
   test("where the guide itself names a number to call, its words are not cut", async (t) => {
     const words = "Thank you, that is good to know."; // no desk has anything to say to that, and the guide answers by itself
     world.sites.model.when(words, () => ({ text: "For a wound that leaks or smells, or a calf that swells and hurts, call 111 at any time of the day or night. For pain in the chest or trouble with breathing, call 999." }));
@@ -276,7 +315,7 @@ export function guide(world) {
     for (const [file, all] of files) assert.deepEqual(all.map(({ origin }) => origin).sort(), regions.toSorted(), file);
     await page.locator("#asked").click();
     const said = await textOf(page, "dialog.asked");
-    assert.match(said, /^Who was asked Close 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /);
+    assert.match(said, / 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /);
     assert.equal([String(facts.desks.value), regions.length].join(), "256,9");
     assert.deepEqual(await page.locator("dialog.asked .stack > p a").evaluateAll((all) => all.map(({ pathname }) => pathname)), ["/check/", "/kit/"]);
   });
@@ -288,7 +327,7 @@ export function guide(world) {
     kept.agents.log = ["Beans.", "[…] Beans."].map((text, i) => ({ ...entry, id: i + 1, reply: { text, shown: [] } }));
     const page = await openPage(t, world.sites, { kept, place: KNEELING });
     await page.locator("#asked").click();
-    assert.match(await textOf(page, "dialog.asked"), /1 other website \d\d:\d\d A clock for gardeners, somebody else's website\. We don't run it and haven't checked it\. clock\.example, 25 characters What can be sown in June\? It answered: Beans\. \d\d:\d\d /);
+    assert.match(await textOf(page, "dialog.asked"), /1 other website \d\d:\d\d A clock for gardeners, somebody else's website\. We don't run it and haven't checked it\. clock\.example What can be sown in June\? It answered: Beans\. \d\d:\d\d /);
     assert.equal(await page.locator("dialog.asked").getByRole("link", { name: "A clock for gardeners" }).first().getAttribute("href"), "https://clock.example/page/");
     const [whole, cut] = await page.locator("dialog.asked .stack .stack").allInnerTexts();
     assert.match(whole, /It answered: Beans\.$/);

@@ -5,9 +5,11 @@ import { test } from "node:test";
 import { load, read } from "./helpers/source.mjs";
 
 const { findCards } = await load("shared/agents/cards.js");
-const { learnTopics, topicsIn, TOPICS } = await load("shared/agents/topics.js");
+const { allTopics, HELPERS, learnTopics, topicsIn } = await load("shared/agents/topics.js");
+const { learnAsks } = await load("shared/agents/asks.js");
 const { Words } = await load("shared/agents/words.js");
-await learnTopics();
+await Promise.all([learnTopics(), learnAsks()]);
+const TOPICS = allTopics();
 
 const catalogue = JSON.parse(read("shared/catalogue/catalogue.json"));
 const cardsOf = (desk) => { const file = JSON.parse(read(`sites/${desk}/cards.json`)); return Array.isArray(file) ? file : file.cards; };
@@ -20,9 +22,10 @@ function first(text, letter) {
   return findCards(CARDS[letter], words, { joint: words.jointIn(text) ?? undefined, about: text })[0]?.ref;
 }
 
-test("every topic we have words for stands on a card", () => {
+test("every topic we have words for stands on a card, and there are words for every topic of a card", () => {
   const onCards = new Set([...CARDS.H, ...CARDS.E].flatMap(({ topics }) => topics));
   assert.deepEqual(TOPICS.filter((topic) => !onCards.has(topic)), []);
+  assert.deepEqual([...onCards].filter((topic) => !TOPICS.includes(topic)), ["risks"], "asks.js has the words for that one");
 });
 
 test("how long the operation takes is not how long the recovery takes", () => {
@@ -35,7 +38,7 @@ test("each language has words for the same topics", async () => {
   for (const code of LANGUAGES) {
     const { default: own } = await load(`shared/agents/topics/${code}.js`);
     assert.deepEqual(TOPICS.filter((topic) => !special.includes(topic) && !own[topic]), [], code);
-    assert.deepEqual(Object.keys(own).filter((topic) => !TOPICS.includes(topic)), [], code);
+    assert.deepEqual(Object.keys(own).filter((line) => !HELPERS.has(line) && !TOPICS.includes(line.replace(/ not$/, ""))), [], code);
   }
 });
 
@@ -81,6 +84,19 @@ test("the card on sex goes to nobody who did not name it", () => {
   for (const text of ["What should I avoid in weeks 6 to 12?", "When can I ride a bike again?", "Which positions are safe in bed?", "What is normal after 6 weeks?", "Is it comfortable to sit?"]) assert.ok(!found(text).includes(SEX), `${text} ${found(text)}`);
   for (const text of ["When can we have sex again?", "When can we make love?", "¿Cuándo puedo volver a tener relaciones?", "多久可以同房？", "Quand puis-je refaire l'amour ?", "Wann darf ich wieder Sex haben?", "Quando posso avere di nuovo rapporti?", "Quando posso ter relações?", "Kiedy mogę znów uprawiać seks?", "Când pot avea din nou relații sexuale?", "Cinsel ilişki ne zaman olabilir?"]) assert.equal(found(text)[0], SEX, text);
 });
+
+test("people say that their own knee is worn out, and that is not how long a new one lasts", () => {
+  for (const [code, texts] of Object.entries({
+    en: ["My knee is worn out.", "The joint is worn down, bone on bone."], de: ["Mein Knie ist abgenutzt.", "Ich habe Verschleiß im Knie."], es: ["Tengo desgaste en la rodilla."],
+    fr: ["Mon genou est usé."], it: ["Ho l'usura della cartilagine al ginocchio."], pt: ["Tenho desgaste no joelho."], ro: ["Am uzură la genunchi."], tr: ["Diz eklemim aşınmış."],
+    pl: ["Mam zużycie stawu kolanowego."], zh: ["我膝盖磨损了。", "我的膝盖磨坏了。", "我的关节老化了。"],
+  })) for (const text of texts) assert.deepEqual(topicsIn(text), [], `${code}: ${text}`);
+  for (const text of ["Do new knees wear out?", "Will it wear out?", "Nutzt sich die Prothese ab?", "¿Se desgasta la rodilla nueva?", "La prothèse s'use-t-elle ?", "L'usura della protesi dopo quanti anni?", "A prótese tem desgaste?", "Se uzează proteza?", "Protez aşınır mı?", "Czy endoproteza się zużywa?", "新膝盖会磨损吗？"]) {
+    assert.equal(topicsIn(text)[0], "how long it lasts", text);
+  }
+});
+
+test("a bungalow has no stairs", () => assert.deepEqual(topicsIn("I live alone in a bungalow. It's my knee."), ["living alone"]));
 
 test("small talk has no topic", () => {
   for (const text of ["She is my rock", "That is all right", "Is it normal to feel low?", "Am I alone in feeling this?", "Thank you, that helps", "Gracias por todo", "Das ist nett von Ihnen", "谢谢你"]) assert.deepEqual(topicsIn(text), [], text);

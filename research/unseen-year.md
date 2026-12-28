@@ -1,4 +1,4 @@
-# A year nobody had looked at
+# A year nobody here had looked at
 
 Written on 23 December 2026 at 03:01 Eastern Time, before anybody opened the answers it is about.
 
@@ -41,9 +41,10 @@ Whatever comes out is published here.
 
 Everything below was written after the plan above. Not a word of the plan has been changed.
 
-*Added before the code became public:* we took links to our own work and a few lines out of the history of this repository, and
-mended some messages. So every commit has a new name. The one that the plan names, `122c2d1`, is "Test the figures, and write
-down how good they are". The plan, the script and the result are the same to the letter, and so are their dates and their order.
+*Added before the code became public:* we took links to our own work, our working notes and a few lines out of the history of
+this repository, and mended some messages. So every commit has a new name. The one that the plan names, `122c2d1`, is
+"Test the figures, and write down how good they are". The plan, the script and the result are the same to the letter, and so
+are their dates and their order.
 
 **03:15, the script.** [unseen_year.py](unseen_year.py) was committed before it was ever run on the new year. In a
 rehearsal it learned from 2022/23, was tested on 2023/24, and gave the same 266 figures as `rule.json` and `against_model.json`.
@@ -117,6 +118,9 @@ Some answers that we leave out because of the earlier years look sound in the ne
 the plan says.
 
 **The new year can be used**, so the page can count all three years together.
+
+**What changed in the title.** On 28 December 2026 we put in the word "here". The files had been public, so somebody else may
+have looked at them before us.
 
 **What changed in the scripts afterwards.** Nothing in the test. `unseen_year.py` now also gives the test without the forms from
 RCB. Seven hospitals came into our register later, and `against_model.py` goes on without their regions. With them, four figures

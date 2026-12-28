@@ -7,6 +7,8 @@ import { Errands } from "./errands.js";
 import { kneelingFrom, monthName } from "./months.js";
 import { neighboursAt, slotOf } from "./neighbour-list.js";
 import { sentencesIn } from "./sentences.js";
+import { isBeforeFrost, NAME as SOW_CLOCK, sownIn } from "./sow-clock.js";
+import { saysYes } from "./yes.js";
 
 export class Neighbours {
   #visit;
@@ -14,10 +16,15 @@ export class Neighbours {
   #errands;
   #list = [];
   #errand = null; // what the last message asks one of them
+  #offered = null; // the errand for our code that the guide has just offered
+  #plants;
+  #cards;
 
-  /** base is the address of the page's folder. `load` and `today` are for tests. */
-  constructor(visit, { base, load = () => neighboursAt(base), today = () => new Date() }) {
+  /** base is the address of the page's folder. `cards` fetches those of one of our desks. `plants` returns Sow Clock's list, or null as long as nobody has asked for it. `load` and `today` are for tests. */
+  constructor(visit, { base, cards = async (desk) => visit.partners.cards(desk), plants = () => null, load = () => neighboursAt(base), today = () => new Date() }) {
     this.#visit = visit;
+    this.#plants = plants;
+    this.#cards = cards;
     this.#load = load;
     this.#errands = new Errands(visit, today);
   }
@@ -58,11 +65,16 @@ export class Neighbours {
    * Looks for a question for one of them in what the visitor typed. After a yes on the page there are no words.
    * "Once I may kneel again" is a goal next to the question. No agent reads the message for it, so our words
    * do. It comes on stage first, and the answer after it.
+   *
+   * :param onlyByCode: without an AI only our code can ask
    */
-  async read(words) {
+  async read(words, { onlyByCode = false } = {}) {
     const visit = this.#visit;
     this.#list = await this.#load();
-    this.#errand = words ? this.#errands.in(words, this.#list) : null;
+    const offered = this.#offered;
+    this.#offered = null;
+    this.#errand = offered && saysYes(words) ? { ...offered, isAgreed: true } : words ? this.#errands.in(words, this.#list, { onlyByCode }) : null;
+    if (this.#errand?.first && this.#errand.ask.errand.byCode) this.#errand = await this.#onceTheyKneel(this.#errand);
     const { rest = "" } = this.#errand ?? {};
     if (visit.finder.match(rest, visit.joint || "knee").goals.some(({ strong }) => strong)) visit.matchWords(rest);
   }
@@ -74,14 +86,31 @@ export class Neighbours {
 
   /** What the guide says to it without asking anybody, or null: { text, site }, with the site it names, if any. */
   get says() {
-    const { say, site } = this.#errand ?? {};
-    return say ? { text: say, site } : null;
+    const { ask, month, why, isAgreed, say, site } = this.#errand ?? {};
+    if (!month) return say ? { text: say, site } : null;
+    const { askSowClock, isAskingSowClock } = sentencesIn(this.#visit.finder.language), { offer } = this;
+    if (isAgreed) return { text: isAskingSowClock };
+    return { text: joined([why, offer ? askSowClock : this.told({ month })].filter(Boolean)), site: ask.neighbour.site };
+  }
+
+  /** What our code could ask Sow Clock for: { month, isAgreed }, or null. With the list it already has, nobody is asked again. */
+  get offer() {
+    const { month, isAgreed = false } = this.#errand ?? {};
+    return month && !this.#plants() ? { month, isAgreed } : null;
+  }
+
+  /** What Sow Clock's list has for a month, as the guide says it, or that no answer came. */
+  told({ month }) {
+    const { language } = this.#visit.finder, say = sentencesIn(language), plants = this.#plants();
+    if (!plants) return say.noAnswer(SOW_CLOCK);
+    const found = sownIn(plants, month).map(({ id, days }) => say.plant(say.plants[id], ...days));
+    return found.length > 0 ? say.sown(monthName(month, language ?? "en"), isBeforeFrost(month), found) : say.nothingThere(SOW_CLOCK);
   }
 
   /** What else they wrote, for our own desks. An errand of two steps leaves no room for a third. */
   get rest() {
-    const { first, rest = "" } = this.#errand ?? {};
-    return first ? "" : rest;
+    const { planned, rest = "" } = this.#errand ?? {};
+    return planned ? "" : rest;
   }
 
   /** The site to ask next, as a tool of the guide: { tool, input }. Null when there is nothing left to ask. */
@@ -98,9 +127,10 @@ export class Neighbours {
     return (tool === "recovery" ? first : ask && tool === slotOf(ask.neighbour) && request) || null;
   }
 
-  /** The message has its answer. Returns whether it was an errand. */
+  /** The message has its answer. Returns whether it was an errand. A yes to what the guide has offered can be the next one. */
   finish() {
-    const was = this.isOn;
+    const was = this.isOn, { offer } = this;
+    this.#offered = offer && !offer.isAgreed ? this.#errand : null;
     this.#errand = null;
     return was;
   }
@@ -128,6 +158,16 @@ export class Neighbours {
     if (!said) return { failed: true, tell: say.noAnswer(site.short) };
     const tell = joined([lead, ...said.caption]);
     return { tell, brief: tell, lead, readable: said.readable };
+  }
+
+  // The same for our code. It needs no answer of our desk: its cards are public, and one of them says when.
+  async #onceTheyKneel({ ask, planned, rest }) {
+    const { joint, finder } = this.#visit, code = finder.language ?? "en", cards = await this.#cards("recovery").catch(() => []);
+    const card = cards.find((one) => (one.joints ?? []).includes(joint ?? finder.jointIn(this.#visit.text) ?? "knee") && kneelingFrom(one, planned));
+    if (!card) return { ...this.#errands.askBack(ask, "month", "whichMonth"), rest };
+    const month = kneelingFrom(card, planned), { later, ...errand } = this.#errands.fromMonth(ask, month);
+    const why = joined([sentencesIn(finder.language).byThen(monthName(planned, code), monthName(month, code)), later].filter(Boolean));
+    return { ...errand, planned, rest, why };
   }
 
   // From when on they may kneel again, as the desk's card says it, and which month that is. Then the

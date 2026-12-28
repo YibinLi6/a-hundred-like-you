@@ -32,7 +32,12 @@ for (const [file, folder] of Object.entries(PAGES)) {
 test("addresses in the head become whole, and nothing else changes", () => {
   const page = '<meta property="og:image" content="../card.png"><meta property="og:image:alt" content="card.png"><meta property="og:url" content="./"><a href="card.png">';
   assert.equal(withWholeAddresses(page, "https://desks.example/rj1/index.html"),
-    '<meta property="og:image" content="https://desks.example/card.png"><meta property="og:image:alt" content="card.png"><meta property="og:url" content="https://desks.example/rj1/"><a href="card.png">');
+    '<meta property="og:image" content="https://desks.example/card.png"><meta property="og:image:alt" content="card.png"><meta property="og:url" content="https://desks.example/rj1/"><link rel="canonical" href="https://desks.example/rj1/"><a href="card.png">');
+});
+
+test("a page that search engines are not to list names no address of its own for them", () => {
+  const page = '<meta name="robots" content="noindex"><meta property="og:url" content="./">';
+  assert.doesNotMatch(withWholeAddresses(page, "https://desks.example/rj1/index.html"), /canonical/);
 });
 
 test("every picture that is part of the project is there, in the size that the tool gives it", async () => {

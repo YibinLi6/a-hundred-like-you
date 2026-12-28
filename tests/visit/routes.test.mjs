@@ -4,9 +4,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ScriptedModel } from "../../vendor/conformance/scripted_model.mjs";
+import { OPENINGS, opened } from "../agents/helpers/openings.mjs";
 import { catalogue, DESKS, load, openVisit, tapAll } from "./helpers/world.mjs";
 
-const { findsGoals, knownAnswer, toolNeeded, toolsFor } = await load("sites/main/js/route.js");
+const { findsGoals, knownAnswer, toolNeeded, toolsFor, toolsWanted } = await load("sites/main/js/route.js");
 const { joined } = await load("shared/agents/caption.js");
 const { hospitalHint, hospitalMeant, requestForHospital } = await load("sites/main/js/hospital-desk.js");
 const { hospitalsIn, nameWords, placeIn, shortName } = await load("shared/agents/hospital-names.js");
@@ -14,12 +15,14 @@ const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { Words } = await load("shared/agents/words.js");
 const { OTHER_LANGUAGES } = await load("shared/agents/other-languages.js");
 const { learnAsks } = await load("shared/agents/asks.js");
+const { learnTopics } = await load("shared/agents/topics.js");
 
 // What asks.js can tell apart.
-const KINDS = ["sheet", "hospital", "went", "worse", "evidence", "onEvidence", "may", "howTo", "onRecovery", "compare", "meaning", "behind", "alike", "wrong", "safe", "ill", "doctor", "without", "science", "bare", "coward", "afraid", "ai", "owner", "source", "guide", "page", "privacy"];
+const KINDS = ["sheet", "hospital", "went", "worse", "evidence", "may", "howTo", "able", "compare", "meaning", "behind", "alike", "wrong", "safe", "ill", "doctor", "food", "without", "science", "bare", "coward", "afraid", "ai", "owner", "source", "guide", "page", "privacy"];
 const TOOLS = ["goal_finder", "sheet_writer", "website_look", "website_show_answer", "evidence", "recovery", "my_hospital_desk", "website_count_people_like"];
 await learn("es");
 await learnAsks();
+await learnTopics();
 const english = sentencesIn("en");
 const spanish = sentencesIn("es");
 
@@ -54,9 +57,47 @@ test("a first message with a goal goes to the goal finder, and has to", async ()
   }
 });
 
+test("a few words that answer what the page asks are a wish, and no letter to a desk", async () => {
+  const wishes = ["walk to the lighthouse", "a whole night's sleep", "bowls", "climb the stairs", "lose this limp", "Kneel in church, bad knees", "driving"], things = ["blood clots", "a sock aid", "crutches", "swelling", "How soon can I climb the stairs?"];
+  for (const words of wishes) {
+    const { visit } = await openVisit();
+    assert.equal(route(visit, words).needed.tool, "goal_finder", words);
+    visit.matchWords();
+    assert.equal(toolNeeded(visit, { used: new Set(["goal_finder"]), named: [], said: "" }), null, `and then nobody is asked: ${words}`);
+  }
+  for (const words of ["climb the stairs", "bowls", "Driving, too"]) assert.equal(route(await hearing(), words).needed.tool, "goal_finder", `the next wish: ${words}`);
+  for (const words of things) assert.equal(route(await hearing(), words).needed.tool, "recovery", words);
+  assert.equal(route(await standing(), "the stairs").needed.tool, "recovery", "once there are figures, it asks for more on them");
+});
+
+// Somebody has said one wish, and the page shows what it heard.
+async function hearing() {
+  const { visit } = await openVisit({ words: ["I want to kneel in my garden again"] });
+  visit.matchWords();
+  return visit;
+}
+
 test("a language we know no words of goes to the goal finder too", async () => {
   const { visit } = await openVisit();
   assert.deepEqual(route(visit, "Θέλω να μπορώ να κατεβαίνω πάλι τις σκάλες χωρίς φόβο.").tools, ["goal_finder"]);
+});
+
+test("how it went for everyone is in the page's own figures, and showing how to do something is for a desk", async () => {
+  const visit = await standing();
+  for (const words of ["Show me how it went for everyone, please.", "Can you show me how it went for everyone?"]) {
+    const { known } = route(visit, words);
+    assert.match(known ?? "", /\[everyone:hip-socks\]/, words);
+  }
+  assert.deepEqual(route(visit, "Show me how to kneel again.").tools, ["evidence"]);
+});
+
+test("what people take for the pain is for the desk on the first weeks, and gets no figure", async () => {
+  const visit = await standing();
+  for (const words of ["What do people take for the pain?", "What do most people take for their pain?", "What do others use for the pain?"]) {
+    const { known, tools } = route(visit, words);
+    assert.equal(known, null, words);
+    assert.deepEqual(tools, ["recovery"], words);
+  }
 });
 
 test("what the page can answer needs no tool", async () => {
@@ -122,6 +163,22 @@ test("each desk gets the questions it can answer", async () => {
   const after = route(visit, both, { used: new Set(["recovery"]) });
   assert.ok(after.tools.includes("evidence") && !after.tools.includes("recovery"));
   assert.deepEqual(route(visit, "What helps with putting on socks?", { used: new Set(["evidence"]) }).tools, [], "one thing at a time");
+});
+
+test("small talk before a question changes nothing about where it goes, in every language", async () => {
+  for (const [code, { first, asked }] of Object.entries(OPENINGS)) {
+    const visit = await standing({ cards: [] }), all = Object.entries(asked);
+    const goes = (text, desk) => {
+      visit.say(text);
+      visit.finder.language = code;
+      assert.deepEqual(toolsWanted(visit), desk ? [desk] : [], text);
+    };
+    for (const [question, desk] of all) goes(question, desk);
+    for (const [i, one] of first.entries()) {
+      goes(opened(one, all[i % all.length][0], code), all[i % all.length][1]);
+      if (/[.!?。！？]\s*$/.test(one)) goes(one, null); // nobody has asked for anything yet
+    }
+  }
 });
 
 test("the goal finder comes back only when there may be something new to find", async () => {

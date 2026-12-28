@@ -1,6 +1,7 @@
 // The page's own short phrases. Results are never phrased here: they come from shared/count/sentences.js.
 
-import { everyText, Sentence, t } from "../../ui/translate.js";
+import { everyText, list, Sentence, t } from "../../ui/translate.js";
+import { THEM } from "./whose.js";
 
 /** "Kneel down and get up again" in the middle of a sentence. */
 export const lower = (sentence) => sentence.changed((text, i, { region }) => (i === 0 ? text.charAt(0).toLocaleLowerCase(region) + text.slice(1) : text));
@@ -62,8 +63,8 @@ export const told = ({ id, answers }) => TOLD[topic(id)] ?? (answers.length > 2 
  * The file of another language says what becomes of which of its words, under this name.
  */
 const reworded = (said, change, name, whose) => everyText(said, (text) => (text instanceof Sentence
-  ? text.changed((words, i, language) => (language[name] ? outsideQuotes(words, (rest) => exchanged(rest, language[name], whose && String(t(whose)))) : change(words)))
-  : change(text)));
+  ? text.changed((words, i, language) => (language[name] ? outsideQuotes(words, (rest) => exchanged(rest, language[name], whose && String(t(whose)))) : inTheir(change(words))))
+  : inTheir(change(text))));
 
 /** What the visitor said stands in quotation marks. It stays as it is, and only the rest is changed. */
 const outsideQuotes = (text, change) => text.split(/(“[^”]*”|"[^"]*"|«[^»]*»)/).map((part, i) => (i % 2 ? part : change(part))).join("");
@@ -85,14 +86,30 @@ function exchanged(text, others, person) {
 export const forWhom = (said, whose) => (whose ? reworded(said, (text) => aboutTheirs(text, whose), "forWhom", whose) : said);
 
 const aboutTheirs = (text, whose) => text
-  .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`).replace(/\byou\b(?! said\b)/g, `your ${whose}`);
+  .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`).replace(/(?<=\blike )you\b|\byou\b(?! said\b)/g, `your ${whose}`);
 
 /** The same sentences on the sheet, where the visitor speaks: "people like me", "people like my mum". */
 export const asMe = (said, whose = null) => reworded(said, (text) => (whose ? aboutTheirs(text, whose).replaceAll(`your ${whose}`, `my ${whose}`).replaceAll(`Your ${whose}`, `My ${whose}`) : text)
-  .replace(/\bYou (can|have)\b/g, "I $1").replace(/\byou said\b/g, "I said").replace(/\byou\b/g, "me"), whose ? "asTheirs" : "asMe", whose);
+  .replace(/\bYou (can|have)\b/g, "I $1").replace(/(?<!\blike )\byou said\b/g, "I said").replace(/\byou\b/g, "me"), whose ? "asTheirs" : "asMe", whose);
 
 /** What somebody does, in the words of our cards: "I live alone", "if I limp". */
 const DOES = { want: "wants", live: "lives", limp: "limps", get: "gets", choose: "chooses", hope: "hopes", know: "knows", go: "goes", take: "takes", need: "needs", forget: "forgets" };
+
+/** The same for more than one, and for somebody whom nobody has named: "They live alone". */
+const THEY = { is: "are", has: "have", does: "do", ...Object.fromEntries(Object.entries(DOES).map(([many, one]) => [one, many])) };
+const CAN = "can|could|did|may|might|must|should|will|would";
+const like = (one, other) => (/^[A-Z]/.test(one) ? other.charAt(0).toUpperCase() + other.slice(1) : other);
+/**
+ * The rules here put "your" or "my" before every person. Of somebody without a word (THEM in whose.js) they would
+ * say "your them wants", "should my them" and "my them's knee": that is "they want", "should they" and "their knee".
+ */
+const inTheir = (text) => text
+  .replace(new RegExp(`\\b(is|has|does|${CAN}) (?:my|your) them\\b(?!')`, "gi"), (_, verb) => `${like(verb, THEY[verb.toLowerCase()] ?? verb)} they`)
+  .replace(new RegExp(`(?<!\\b(?:about|as|for|from|like|of|on|than|to|with) )\\b(my|your) them (most )?(${Object.keys(THEY).join("|")}|${CAN})\\b`, "gi"), (_, my, most = "", verb) => `${like(my, "they")} ${most}${THEY[verb] ?? verb}`)
+  .replace(/\b(if|once|that|when) (?:my|your) them\b(?!')/gi, "$1 they")
+  .replace(/\b(my|your) them('s)?/gi, (_, my, of) => like(my, of ? "their" : "them"));
+/** The same for a sentence with a gap for them: "Answer for your {1}." */
+export const smooth = (sentence) => sentence.changed(inTheir);
 
 /**
  * What the patient says or asks, on a sheet for somebody else: "What could make this more likely for
@@ -102,7 +119,7 @@ const DOES = { want: "wants", live: "lives", limp: "limps", get: "gets", choose:
 export const fromMe = (said, whose) => (whose ? reworded(said, (text) => aboutThem(text, whose), "fromMe", whose) : said);
 
 function aboutThem(text, whose) {
-  if (new RegExp(`\\b${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text)) return text;
+  if (new RegExp(`\\b${whose === THEM ? "my " : ""}${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text)) return text;
   const them = `my ${whose}`;
   const said = (words) => words
     .replace(/\bI said\b/g, "\0")
@@ -123,6 +140,31 @@ function aboutThem(text, whose) {
     isNamed = true;
     return isAgain ? `${m === "M" ? "T" : "t"}he` : words;
   });
+}
+
+/** So much of what somebody said is told again next to a number, in characters, and so much of each when they said several things. */
+const LONGEST = 60, EACH = 30;
+/** What says nothing of the wish itself takes the room of what does. */
+const OPENING = /^(?:(?:i want |i(?:['’]d| would) like |to )?(?:to )?be(?:ing)? able to |(?:i want|i(?:['’]d| would) like) to |(?:quiero|quisiera|me gustaría|poder) (?:poder )?(?:volver a )?)/i;
+const shortened = (quote, most) => (quote.length > most ? `${quote.slice(0, most).replace(/\s+\S*$/u, "")}…` : quote);
+
+/**
+ * That a number is about the closest question and not about what they said: { whole, brief, paper }. brief is for a line
+ * that has no room for more, and paper for the sheet. In the first two their words are { text }, so that a page can
+ * give them a direction of their own. Of many things these two name only the first. Null when they were asked about just that.
+ *
+ * :param wishes: their words, from Visit.standsFor
+ */
+export function onlyClosest(wishes) {
+  if (wishes.length === 0) return null;
+  const { length } = wishes, most = length === 1 ? LONGEST : EACH, isMany = length > 3;
+  const named = wishes.slice(0, isMany ? 2 : 3).map((quote) => ({ text: t`“${shortened(quote, most)}”` }));
+  const [first, ...others] = wishes.map((quote) => t`“${quote.replace(OPENING, "")}”`);
+  return {
+    whole: t`Nobody was asked about ${list(isMany ? [...named, t`${length - 2} more things you said`] : named, "disjunction")}. This is the closest question.`,
+    brief: length > 2 ? t`Closest question to ${{ text: first }} and ${others.length} more` : t`Closest question to ${{ text: list([first, ...others]) }}`,
+    paper: t`The closest question to ${list(wishes.map((quote) => t`“${shortened(quote, LONGEST)}”`))}, which nobody was asked about.`,
+  };
 }
 
 /** What the page says in more than one place. */
