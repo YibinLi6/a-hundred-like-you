@@ -26,21 +26,25 @@ const PERSON = {
   other: ["mother", "mum", "mam", "mom", "father", "dad", "sister", "brother"].map((one) => `${one}-in-law`),
 };
 
-/** Sends a text as somebody's first message, and tells what is on the page then. */
-export async function hearing(text) {
-  const { agents, visit } = await openPage({ none: true }), questions = [];
+/**
+ * Sends a text as somebody's first message, and tells what is on the page then.
+ *
+ * :param withAi: true for a page that has the AI of our free allowance. `error` names what went wrong with it
+ */
+export async function hearing(text, { withAi = false } = {}) {
+  const { agents, visit } = await openPage({ none: !withAi }), questions = [];
   await learnEnglish(visit.finder); // as the page does when somebody begins to write
   agents.askVisitor = async ({ request }) => {
     questions.push(request);
     return "decline"; // whether a desk is asked is all we want to know
   };
   const turn = await agents.send(text);
-  if (turn.urgent) await agents.goOn(); // they have read the number to call, and it was not that
+  const { error } = turn.urgent ? await agents.goOn() : turn; // they have read the number to call, and it was not that
   await learnLife(visit.finder, text);
   return {
     goals: visit.goals.filter(({ question }) => question).map(({ question, quote }) => ({ topic: topicOf(question), quote })),
     unasked: visit.goals.filter(({ question }) => !question).map(({ quote, closest }) => ({ quote, closest: closest.map(topicOf) })),
-    joint: visit.joint, whose: whose({ visit }), mayBeFor: mayBeFor({ visit }), life: [...lifeIn(visit.finder, text).keys()], urgent: turn.urgent?.id ?? null, questions, says: turn.text,
+    joint: visit.joint, whose: whose({ visit }), mayBeFor: mayBeFor({ visit }), life: [...lifeIn(visit.finder, text).keys()], urgent: turn.urgent?.id ?? null, questions, says: turn.text, error: error?.code ?? null,
   };
 }
 
