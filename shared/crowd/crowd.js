@@ -209,6 +209,7 @@ export class Crowd {
    */
   play(scenes, x, y) {
     if (this.#name !== "arrive" || (scenes.length && !this.#answers)) return;
+    if (!scenes.length && !this.#plays.size) return; // to find out who is in sight takes a slow phone a moment
     const wanted = [...new Set(scenes)].slice(0, PLAYERS), each = Math.max(1, Math.floor(PLAYERS / Math.max(1, wanted.length)));
     const now = performance.now(), { goals, box } = this.#goals(new Map()), players = () => [...this.#plays].filter(([, play]) => play.scene), of = (scene) => players().filter(([, play]) => play.scene === scene);
     const does = (actor) => { const { scene, aside } = this.#plays.get(actor) ?? {}; return scene ?? aside?.join(); }, names = this.#actors.map(does), before = players();
