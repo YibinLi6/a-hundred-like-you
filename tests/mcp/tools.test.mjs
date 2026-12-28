@@ -39,16 +39,23 @@ const URGENT = [
 
 const ABOUT = ["What helps people kneel after a new knee?", "Do robots give better results?", URGENT[0]];
 
-let server, replies, researched, tools;
+let server, replies, researched, tools, PRIVACY, WHOSE_AI;
 const said = [];
 const WAYS = ["log", "info", "warn", "error", "debug"];
 const when = { skip: NEEDS_DATA };
+/** Lets so much time pass that the server reads our tables anew. */
+const later = () => mock.timers.tick(5 * 60_000);
 
 before(async () => {
+  const [ours, atBridges] = await Promise.all(["mcp/src/about-us.js", "shared/agents/about-us.js"].map(load));
+  assert.deepEqual(Object.keys(ours), Object.keys(atBridges));
+  assert.equal(ours.WELCOME, atBridges.WELCOME);
+  ({ PRIVACY, WHOSE_AI } = ours);
   if (!NEEDS_DATA) {
     const bridge = await openMain();
     replies = [];
-    for (const text of [...REQUESTS, ...URGENT]) replies.push((await bridge.ask(text)).reply);
+    for (const text of [...REQUESTS, ...URGENT])
+      replies.push((await bridge.ask(text)).reply.replace(atBridges.privacyOf("A Hundred Like You"), PRIVACY));
     bridge.close();
   }
   const real = globalThis.fetch,
@@ -57,6 +64,7 @@ before(async () => {
   for (const about of ABOUT)
     researched.push(JSON.parse(JSON.stringify(await desk.ask(about)).replaceAll(desk.home, "http://evidence.test/")));
   globalThis.fetch = real;
+  mock.timers.enable({ apis: ["Date"], now: Date.now() });
   server = await openServer();
   // Whatever the server writes to the log is seen here.
   for (const way of WAYS) mock.method(console, way, (...words) => said.push(words));
@@ -64,6 +72,7 @@ before(async () => {
 });
 after(() => {
   mock.restoreAll();
+  mock.timers.reset();
   return server.close();
 });
 
@@ -78,6 +87,18 @@ function textOf(name, { isError, content, structuredContent }) {
 test("people_like answers word for word as our bridge does", when, async () => {
   for (const [at, text] of [...REQUESTS, ...URGENT].entries())
     assert.equal(textOf("people_like", await server.call("people_like", { request: text })), replies[at], text);
+});
+
+test("what a question reaches is said as it is here, and not as at a bridge", async () => {
+  for (const { name, inputSchema } of tools)
+    for (const [question, answer] of [
+      ["Is this private, and do you keep what I send?", PRIVACY],
+      ["Which AI do you use?", WHOSE_AI],
+    ]) {
+      const said = textOf(name, await server.call(name, { [inputSchema.required[0]]: question }));
+      assert.ok(said.startsWith(answer), said);
+      assert.doesNotMatch(said, /browser|website you are on/);
+    }
 });
 
 test("the parts of an answer are the answer, and leave nothing out", when, async () => {
@@ -110,7 +131,7 @@ test("a call for help needs no table, no quota and no English", async () => {
     ["find_evidence", "about"],
     ["first_weeks", "about"],
   ])
-    for (const text of [...URGENT, `${"We went for a walk. ".repeat(300)}${URGENT[0]}`]) {
+    for (const text of [...URGENT, `${"We went for a walk. ".repeat(900)}${URGENT[0]}`]) {
       const answer = await server.call(name, { [field]: text, joint: "elbow" });
       assert.deepEqual(answer.structuredContent, { call_for_help: textOf(name, answer) });
       assert.match(answer.content[0].text, /999|111/, `${name}: ${text}`);
@@ -128,6 +149,7 @@ test("too many questions are refused in a sentence that an assistant can pass on
 });
 
 test("a region that doesn't answer is named, as at the bridge", when, async () => {
+  later();
   server.world.break("http://london.test/bundles/knee-kneel.bin", "no network");
   const { content } = await server.call("people_like", { request: REQUESTS[0] });
   server.world.repair();
@@ -136,6 +158,7 @@ test("a region that doesn't answer is named, as at the bridge", when, async () =
 });
 
 test("a table that somebody changed is found out here, too", when, async () => {
+  later();
   server.world.break("http://london.test/bundles/knee-kneel.bin", (bytes) => bytes.fill(7));
   const { content } = await server.call("people_like", { request: REQUESTS[0] });
   server.world.repair();
@@ -143,13 +166,36 @@ test("a table that somebody changed is found out here, too", when, async () => {
 });
 
 test("without our tables there is no figure, and the assistant is told not to make one up", when, async () => {
+  later();
   server.world.break("http://main.test/epoch.json", "no network");
   const { isError, content, structuredContent } = await server.call("people_like", { request: REQUESTS[0] });
   server.world.repair();
   assert.ok(isError && !structuredContent);
   assert.match(content[0].text, /^I have no answer from A Hundred Like You\..+Give no figure of your own\.$/);
   assert.doesNotMatch(content[0].text, /\d/);
+  assert.equal((await server.call("people_like", { request: REQUESTS[0] })).content[0].text, replies[0]);
 });
+
+test(
+  "our tables are read once for the questions of a few minutes, and what did not come is asked for again",
+  when,
+  async () => {
+    const { world } = server,
+      ask = async () => (await server.call("people_like", { request: REQUESTS[0] })).content[0].text;
+    later();
+    world.break("http://london.test/bundles/knee-kneel.bin", "no network");
+    assert.match(await ask(), /London/);
+    world.repair();
+    assert.equal(await ask(), replies[0]);
+    assert.deepEqual(world.asked, ["http://london.test/bundles/knee-kneel.bin"]);
+    world.repair();
+    assert.equal(await ask(), replies[0]);
+    assert.deepEqual(world.asked, []);
+    later();
+    await ask();
+    assert.ok(world.asked.includes("http://main.test/epoch.json"), "a new edition would be noticed");
+  },
+);
 
 test("a call that lacks something, or has too much, hears what is wrong", async () => {
   const cases = [
@@ -165,7 +211,7 @@ test("a call that lacks something, or has too much, hears what is wrong", async 
   for (const [name, input] of cases) {
     const { isError, content } = await server.call(name, input);
     assert.ok(isError, `${name} ${JSON.stringify(input).slice(0, 60)}`);
-    assert.match(content[0].text, /^I have no answer.* needs (?:request|about),.* 4000 characters\.$/);
+    assert.match(content[0].text, /^I have no answer.* 4000 characters\).* needs (?:request|about)\.$/);
   }
 });
 

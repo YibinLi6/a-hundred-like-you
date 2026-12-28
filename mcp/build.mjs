@@ -10,7 +10,7 @@
 //   kit/lib/                       the arithmetic. count/ looks for it there: see shared/count/count.js
 //   page/                          what somebody reads who opens the address in a browser
 
-import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { inRoot, isStarted } from "../tools/files.mjs";
@@ -45,6 +45,7 @@ export async function buildAsk({ env = "local", origins = originsOf(env), out = 
     `export const SITES = ${JSON.stringify({ main, evidence, recovery, ask })};\n`,
   );
   await writeFile(code("agents", "agents.js"), NO_GUIDE);
+  await rename(code("src", "about-us.js"), code("agents", "about-us.js"));
   for (const desk of ["evidence", "recovery"]) await addDesk({ desk, origins, to: code(desk) });
   await writeFile(path.join(out, "package.json"), '{ "type": "module" }\n');
   await buildPage({ origins, out: path.join(out, "page") });

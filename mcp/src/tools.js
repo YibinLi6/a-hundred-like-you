@@ -3,15 +3,14 @@
 // send, are from docs/ASK-US.md, where they were tried with several AIs. A test compares the two.
 
 import { callFor, MOST_CHARACTERS, PASS_ON } from "../agents/for-others.js";
-import { Words } from "../agents/words.js";
 import { answerRequest } from "../bridge/answer.js";
 import { ABOUT_US, inFull } from "../bridge/reply.js";
-import { Count } from "../count/count.js";
 import { registerActions as registerEvidence } from "../evidence/bridge/bridge-actions.js";
 import { registerActions as registerRecovery } from "../recovery/bridge/bridge-actions.js";
 import { tooFast } from "../relay/ratelimit.js";
 import { validateData } from "../runtime/actions.js";
 import { SITES } from "./sites.js"; // written by build.mjs
+import { openTables } from "./tables.js";
 
 const NO_ANSWER = "I have no answer from A Hundred Like You.";
 const TOO_FAST = `${NO_ANSWER} Too many questions came in this minute. Please ask again in a minute.`;
@@ -33,10 +32,6 @@ const WHERE_IT_GOES = "What you send reaches the server of A Hundred Like You, w
 export const INSTRUCTIONS = [ABOUT_US.page, NEVER_SEND, DANGER, EACH_ALONE, TRANSLATE, ONLY_THESE, WHERE_IT_GOES].join(
   " ",
 );
-
-/** Count asks for a file afresh when it doesn't fit the others. A browser calls that "reload". Cloudflare refuses the word. */
-const fetchFile = (address, { cache, ...options } = {}) =>
-  fetch(address, { ...options, ...(cache && { cache: "no-store" }) });
 
 /** They only read what is public, and the same question has the same answer. */
 const READS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -151,8 +146,7 @@ const PEOPLE_LIKE = {
     const call = await callFor(request);
     if (call) return urgent(call);
     const { main: site, evidence, recovery } = SITES,
-      count = await Count.open({ base: `${site}/`, fetch: fetchFile });
-    const words = new Words(count.catalogue);
+      { count, words } = await openTables();
     const said = await answerRequest(request, { count, words, site: `${site}/`, sites: { evidence, recovery } });
     return { says: inFull(said), data: dataOf(said) };
   },
@@ -202,8 +196,12 @@ const ALL = [
 export const TOOLS = ALL.map(({ run, ...tool }) => ({ ...tool, annotations: { title: tool.title, ...READS } }));
 
 /** What was sent stays out of it. Nobody shall make us say a sentence of their own. */
-const misfit = ({ properties, required }) =>
-  `${NO_ANSWER} The call does not fit the tool. It takes ${Object.keys(properties).join(" and ")}, it needs ${required}, and no text may have more than ${MOST_CHARACTERS} characters.`;
+function misfit({ properties, required }) {
+  const fields = Object.entries(properties).map(([name, { enum: some }]) =>
+    some ? `${name} (${some.join(", ")})` : `${name} (a text of at most ${MOST_CHARACTERS} characters)`,
+  );
+  return `${NO_ANSWER} The call does not fit the tool. It takes only ${fields.join(" and ")}, and it needs ${required}.`;
+}
 const failed = (says) => ({ content: [{ type: "text", text: says }], isError: true });
 const told = ({ says, data }) => ({ content: [{ type: "text", text: says }], structuredContent: data, isError: false });
 
@@ -216,10 +214,18 @@ function fits(schema, input) {
   }
 }
 
-const textsIn = (input) =>
-  Object.values(Object(input))
+/** A call for help from anywhere in a call that is refused. It may be far too long, so it is read piece by piece. */
+async function callIn(input) {
+  const text = Object.values(Object(input))
     .filter((value) => typeof value === "string")
     .join(" ");
+  for (let at = 0; at < text.length; at += MOST_CHARACTERS) {
+    const call = await callFor(text.slice(Math.max(0, at - OVERLAP), at + MOST_CHARACTERS));
+    if (call) return call;
+  }
+  return null;
+}
+const OVERLAP = 200; // characters
 
 /**
  * Runs a tool. What goes wrong is told to the assistant in a sentence, so that it can ask again or say so.
@@ -232,7 +238,7 @@ export async function callTool(name, input, { request, env }) {
   const refused = (await tooFast(request, env, 1)) ? TOO_FAST : fits(inputSchema, input) ? null : misfit(inputSchema);
   if (refused) {
     // Somebody may need help now, and that counts in a call that is too much or too long, too.
-    const call = await callFor(textsIn(input));
+    const call = await callIn(input);
     return call ? told(urgent(call)) : failed(refused);
   }
   try {
