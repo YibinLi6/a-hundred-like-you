@@ -150,10 +150,11 @@ the relay has nothing to pass on after `SECOND_TRY_MS` in `wrangler.jsonc`, it a
 - The limit for each visitor counts what the page asks, so a second call does not count there.
 - An answer that needed it has the header `X-Relay-Tries: 2`. Nothing else is said or kept about it.
 
-**What it costs.** Eight to ten calls more for every hundred. Cloudflare's pages say how a call can be
-ended, with a `signal` for `env.AI.run`, but not what such a call costs. So it counts at our guess, like one that a
-visitor leaves, and the day's share is used up about an eighth sooner: after some 330 whole visits
-instead of 380. The most that a day can cost stays the same.
+**What it brings and costs.** We asked for the goals in a message 60 times. Nine answers in ten were there after 3.1
+seconds, and none took 5. With the second call after 4 seconds, 4 of 70 did. It takes about 20 calls more for every
+hundred. Cloudflare's pages say how a call can be ended, with a `signal` for `env.AI.run`, but not what such a call
+costs. So it counts at our guess, like one that a visitor leaves, and the day's share is used up about a quarter
+sooner: after some 290 whole visits instead of 380. The most that a day can cost stays the same.
 
 The relay on your own computer (`dev.mjs`) never asks twice.
 
