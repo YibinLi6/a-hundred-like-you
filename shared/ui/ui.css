@@ -418,6 +418,11 @@ svg, canvas, img { display: block; }
 .handover .from p { grid-area: from; white-space: nowrap; }
 .handover .to p { grid-area: to; justify-self: end; max-width: 50%; text-align: end; text-wrap: balance; overflow-wrap: anywhere; }
 .handover .slip p { height: calc(var(--tall) * .5); padding: 1.25rem 1.75rem 0; font: 400 var(--t-lead)/1.4 var(--text); }
+/* On a laptop there is room for a reason above them, and for the buttons, when both are smaller. */
+@media (min-width: 62.01rem) and (max-height: 45rem) {
+  .request:has(#request-why) .handover { --tall: 10rem; }
+  .request:has(#request-why) .panel-body { gap: 1rem; }
+}
 
 /* A sign that needs help now is the only red screen. */
 .panel.urgent { --floor: #A8121C; --floor-accent: #FFF; --floor-paper: #F5BDB4; --floor-pen: #5C060C; }
@@ -557,6 +562,15 @@ svg, canvas, img { display: block; }
   .request .yes-no { position: sticky; bottom: -2.5rem; margin: -.75rem calc(-1 * var(--side)); padding: .75rem var(--side); background: var(--floor); }
 }
 @media (max-width: 22rem) { .request .yes-no .btn { padding-inline: 1rem; } }
+/* While a part of the words is hidden, "Read on" stands in the place of the yes (read-on.js). Both have the same room.
+   So long the buttons stay in sight in every window. */
+.request:has(.reading, .read) .panel-body { display: flex; flex-direction: column; }
+.request .yes-no:has(.reading, .read) { position: sticky; bottom: -2.5rem; margin: -.75rem calc(-1 * var(--side)); padding: .75rem var(--side); background: var(--floor); }
+.yes-place { display: contents; }
+.yes-place:is(.reading, .read) { display: inline-grid; }
+.yes-place > * { grid-area: 1 / 1; }
+.yes-place.reading > :not(.on), .yes-place.read > .on { visibility: hidden; }
+.floor .btn.on { background: var(--floor-ink); color: var(--floor); }
 /* With letters twice as large there is only room for the box. The button comes below it once there is something to send or to stop,
    whatever has the focus, or the other buttons in the bar would move as soon as somebody presses them. Beside the page's own
    way on there is no room for "Please stop". */

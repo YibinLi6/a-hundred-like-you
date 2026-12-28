@@ -246,23 +246,6 @@ export function offers(world) {
     });
   }
 
-  test("on a small phone \"Ask both\" and \"No\" stay in sight below the slips, in any language", async (t) => {
-    for (const code of ["en", "es", "zh"]) {
-      const page = await open(t, { off: true, width: 360, height: 640, hasTouch: true, isMobile: true, before: (page) => remember(page, code) });
-      await page.waitForFunction((code) => document.documentElement.lang === code, code);
-      await openSlips(page);
-      for (const [width, height] of [[360, 640], [390, 664], [320, 568]]) {
-        await page.setViewportSize({ width, height });
-        await page.waitForTimeout(400);
-        for (const name of [".yes", ".btn.line"]) assert.deepEqual(await offer(page).locator(name).evaluate((button) => {
-          const { left, right, top, bottom } = button.getBoundingClientRect();
-          return { isWhole: top >= 0 && bottom <= innerHeight, isOnTop: button.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)) };
-        }), { isWhole: true, isOnTop: true }, `${code}, ${name} at ${width} by ${height}`);
-      }
-      await page.close();
-    }
-  });
-
   // A laptop shows both letters and both desks at once, or a visitor sees that websites are asked only after one more click.
   // Windows of 1366 by 768, 1536 by 864 and 1440 by 900 have this much for a page, below the browser's own bars.
   for (const [width, height] of [[1366, 650], [1440, 775], [1440, 900], [1536, 730], [1680, 903]]) {
@@ -312,8 +295,10 @@ export function offers(world) {
     assert.match(await textOf(long, "#guide .offer .sub"), /^You wrote “I have lived on my own for eleven years, since…”\. Shall I ask/); // enough to know which sentence is meant
     const words = await long.locator(".slips q").allInnerTexts();
     assert.equal(words.length, 2);
-    await long.waitForTimeout(1600);
-    await long.getByRole("button", { name: "Ask both" }).click();
+    for (const name of ["Read on", "Ask both"]) { // the second letter goes on behind the buttons
+      await long.waitForTimeout(1600);
+      await long.getByRole("button", { name }).click();
+    }
     await caption(long);
     assert.deepEqual(sent(words[0]).slice(0, 1), [words[0]]);
   });

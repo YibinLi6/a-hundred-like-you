@@ -1223,6 +1223,7 @@ const sentences = {
   "What exactly?": "具体问什么？",
   "Ask": "去问",
   "Ask both": "两个都问",
+  "Read on": "继续往下看", // not read yet
   "{1}:": "{1}：",
   "two other websites": "另外两个网站",
   "Shall I ask about it?": "要我去问问吗？", // not read yet

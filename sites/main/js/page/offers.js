@@ -4,6 +4,7 @@
 
 import { el, fill, onResize } from "../../ui/dom.js";
 import { CLERKS, giver, taker } from "../../ui/handover.js";
+import { readOn, UNDER } from "../../ui/read-on.js";
 import { COMMA, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
 import { hold } from "./flight.js";
@@ -13,8 +14,6 @@ import { wordsOf } from "./letters.js";
 const FIRST = 3000;
 /** A tap so soon after an offer has come up was meant for what stood there before, in milliseconds. */
 const FRESH = 700;
-/** After "What exactly?" the yes stands right under the finger. So long a slow hand that taps twice does not say it. */
-const UNDER = 1500;
 /** Where an offer may stand: beside a number. The sheet for the appointment has letters of its own (sheet.js). */
 const isPlaceFor = ({ scene, view }) => scene === "answer" && (!view || view === "pain");
 /** An offer that comes by itself leaves the page this share of the window, */
@@ -46,7 +45,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
   const short = el("span", { class: "in-short" }); // the question itself, where there is only room for one row
   const what = button([el("span", { class: "in-full" }, t`What exactly?`), short, el("small", { class: "ears" }, SPACE, t`Hear the words and say yes or no.`)], "btn small what", ({ detail }) => {
     isWhole = true;
-    from = performance.now() + (detail ? UNDER : FRESH); // a key presses nothing the second time, because the focus has gone
+    from = performance.now() + (detail ? UNDER : FRESH); // now the yes stands right under the finger. A key presses nothing the second time, because the focus has gone
     fit();
     element.parentElement.focus({ preventScroll: true });
   });
@@ -59,7 +58,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     write();
   });
   const element = el("div", { class: "offer", role: "group", "aria-labelledby": title.id, hidden: true },
-    el("div", {}, title, el("div", { class: "row" }, what, yes, no, other)), el("div", { class: "slips" }, giver(), slips));
+    el("div", {}, title, el("div", { class: "row" }, what, no, other)), el("div", { class: "slips" }, giver(), slips));
+  const reading = readOn(element, slips, "blockquote", "btn small");
+  what.after(reading.place(yes));
 
   let isPlace = false, isTime = false;
   let isCounted = false; // the number is there. While it is still added up, the guide asks nothing
@@ -143,12 +144,14 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (!element.offsetHeight || isGoing) return;
     // Below the people the page goes on, and when they get less room it moves up. Whoever reads there keeps their place.
     const below = document.querySelector("main > :not([hidden]) .part"), topOf = () => below?.getBoundingClientRect().top ?? Infinity;
-    const at = scrollY, top = topOf(), had = wear(LOOKS.at(-1));
+    const at = scrollY, read = element.scrollTop, top = topOf(), had = wear(LOOKS.at(-1));
     const least = had && Math.max((PHONE.matches ? ON_PHONE : SHARE) * had.people, Math.min(CROWD, had.people));
     const isFine = (free) => !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
     (isWhole ? WHOLE : LOOKS).find((look) => isFine(wear(look))); // if none is, it wears the lowest of them
     const by = at > 0 && top < innerHeight ? topOf() - top : at - scrollY; // at its foot the page was shorter for a moment
     if (by) scrollBy({ top: by, behavior: "instant" }); // by nothing it would still stop a page that glides somewhere
+    if (element.scrollTop !== read) element.scrollTop = read; // the lowest look has nothing to scroll
+    reading.look();
   }
   addEventListener("resize", fit);
   let soon = 0; // one look for everything that changes in a frame

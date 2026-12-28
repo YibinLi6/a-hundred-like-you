@@ -12,6 +12,7 @@
 import { el, fill } from "./dom.js";
 import { CLERKS, giver, taker } from "./handover.js";
 import { panel } from "./panel.js";
+import { readOn } from "./read-on.js";
 import { langOf, t } from "./translate.js";
 
 export const REQUEST_WORDS = {
@@ -42,6 +43,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
   // put its next question first, and the late report would then answer that one, unseen.
   const sheet = panel({ name: "request", title: say.title, half: true, close: "", onClose: () => answer(decision) });
   sheet.element.setAttribute("aria-describedby", "request-why request-words request-to"); // so a screen reader says what goes to whom
+  const reading = readOn(sheet.element, sheet.body, "#request-words, #request-to");
   const decide = (chosen) => {
     decision = chosen;
     sheet.close();
@@ -62,7 +64,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
           el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
           el("div", { class: "to" }, taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") })))
         : words,
-      el("div", { class: "row yes-no" }, button(partner ? say.send : say.allow, "allow", "btn"), button(partner ? say.decline : say.refuse, "decline")));
+      el("div", { class: "row yes-no" }, reading.place(button(partner ? say.send : say.allow, "allow", "btn")), button(partner ? say.decline : say.refuse, "decline")));
   }
 
   function put(question) {
@@ -71,6 +73,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
     draw(question);
     decision = "decline"; // closing it with Escape means no
     sheet.open();
+    reading.look();
     return new Promise((resolve) => { answer = resolve; });
   }
 
