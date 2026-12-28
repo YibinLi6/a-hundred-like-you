@@ -22,9 +22,10 @@ export class FreeShare {
     this.#emptyOn = today();
   }
 
-  /** How many percent of it are left for everybody, or null when the relay at this address doesn't say. */
+  /** How many percent of it are left for everybody, or null when the relay at this address doesn't say. Without an address nobody is asked. */
   async left(relay) {
     if (this.isUsedUp) return 0;
+    if (!relay) return null; // the manifest that names it is still on its way
     try {
       const reply = await fetch(`${relay}/allowance`, { credentials: "omit", signal: AbortSignal.timeout(PATIENCE) });
       const { percent_left: left = null } = await reply.json();
