@@ -14,7 +14,7 @@ const MEANT = new Set(`shes stars stirs star stair step sand sanding stands stra
   shows showed drives deriving soda lip lips loft arent hasnt hadnt werent stan font wed wedding weddings wedded weeds wheel seed won cent canny bowing prying keeling lumping sower laced dace
   life gift clim climbs limps tights stand walked walker talks wee dot`.split(/\s+/));
 // Spelled as it sounds, or a word of three letters with a key beside the right one.
-const BY_EAR = { mi: "my", cyaan: "cant", caan: "cant", cyah: "cant", waan: "want", haffi: "have to", neel: "kneel", neeling: "kneeling", nealing: "kneeling", kneal: "kneel", nee: "knee", nees: "knees", hio: "hip", hpi: "hip", hisp: "hips", stiars: "stairs", stares: "stairs", weding: "wedding", wedings: "weddings", excersise: "exercise" };
+const BY_EAR = { mi: "my", cyaan: "cant", caan: "cant", cyah: "cant", waan: "want", haffi: "have to", neel: "kneel", neeling: "kneeling", nealing: "kneeling", kneal: "kneel", nee: "knee", nees: "knees", hio: "hip", hpi: "hip", hisp: "hips", stiars: "stairs", stares: "stairs", weding: "wedding", wedings: "weddings", nite: "night", nites: "nights", picleball: "pickleball", pickelball: "pickleball", excersise: "exercise" };
 
 const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const placeOf = (key) => ROWS.map((row, y) => [row.indexOf(key), y]).find(([x]) => x >= 0);
