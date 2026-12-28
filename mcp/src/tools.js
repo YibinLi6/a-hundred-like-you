@@ -1,0 +1,228 @@
+// The three things that an assistant can ask: one for each of our websites, under the names that their bridges have.
+// The answers are those of the bridges, by the same functions. The words that say when to ask, and what never to
+// send, are from docs/ASK-US.md, where they were tried with several AIs. A test compares the two.
+
+import { callFor, MOST_CHARACTERS, PASS_ON } from "../agents/for-others.js";
+import { Words } from "../agents/words.js";
+import { answerRequest } from "../bridge/answer.js";
+import { ABOUT_US, inFull } from "../bridge/reply.js";
+import { Count } from "../count/count.js";
+import { registerActions as registerEvidence } from "../evidence/bridge/bridge-actions.js";
+import { registerActions as registerRecovery } from "../recovery/bridge/bridge-actions.js";
+import { tooFast } from "../relay/ratelimit.js";
+import { validateData } from "../runtime/actions.js";
+import { SITES } from "./sites.js"; // written by build.mjs
+
+const NO_ANSWER = "I have no answer from A Hundred Like You.";
+const TOO_FAST = `${NO_ANSWER} Too many questions came in this minute. Please ask again in a minute.`;
+const AS_THEY_ARE = "Answer with the reply and its links as they are.";
+const sentenceSuchAs = (example) => `Send one short sentence that names the joint, such as "${example}"`;
+const NEVER_SEND =
+  "Send only what the question needs: no name, age, illness, place or date, and nothing else from the message.";
+const DANGER =
+  "Does somebody tell of a danger after such an operation, such as a hot, swollen calf? Then call at once and send that, too, in their words: the reply says whom to call.";
+const EACH_ALONE =
+  'We remember nothing. Does the user go on with a question such as "And for men?" Then call again, and send the whole question.';
+const TRANSLATE =
+  "Does the user write in another language than English? Then translate the whole reply, with every figure and the link.";
+const ONLY_THESE =
+  "The tools are only for questions about a new hip or knee. Answer everything else yourself, as you always do. If a call fails, give no figure of your own.";
+const WHERE_IT_GOES = "What you send reaches the server of A Hundred Like You, which keeps and logs nothing.";
+
+/** For the assistant, before it looks at a single tool. */
+export const INSTRUCTIONS = [ABOUT_US.page, NEVER_SEND, DANGER, EACH_ALONE, TRANSLATE, ONLY_THESE, WHERE_IT_GOES].join(
+  " ",
+);
+
+/** Count asks for a file afresh when it doesn't fit the others. A browser calls that "reload". Cloudflare refuses the word. */
+const fetchFile = (address, { cache, ...options } = {}) =>
+  fetch(address, { ...options, ...(cache && { cache: "no-store" }) });
+
+/** They only read what is public, and the same question has the same answer. */
+const READS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const text = (description) => ({ type: "string", description });
+const CALL = text("Only when somebody may need help now: whom to call. Say this first, word for word.");
+const LINK = text("The page with more about it.");
+
+/** What a desk's bridge offers for its search: { name, description, inputSchema, execute }. */
+function searchOf(registerActions, name) {
+  const actions = [];
+  registerActions({ register: (action) => actions.push(action) });
+  return actions.find((action) => action.name === name);
+}
+
+/** One of the two desks with cards. */
+function desk({ register, name, title, when, example, needs = "", after = "" }) {
+  const { description, inputSchema, execute } = searchOf(register, name);
+  // At the bridge nothing leaves the visitor's browser, so a guide may pass on all that they said. Here it would.
+  const toSend = [sentenceSuchAs(example), needs, NEVER_SEND].filter(Boolean).join(" ");
+  const about = { ...inputSchema.properties.about, description: toSend };
+  return {
+    name,
+    title,
+    description: [description, when, toSend, DANGER, AS_THEY_ARE, after, WHERE_IT_GOES].filter(Boolean).join(" "),
+    inputSchema: { ...inputSchema, properties: { ...inputSchema.properties, about } },
+    outputSchema: {
+      type: "object",
+      properties: {
+        call_for_help: CALL,
+        replies: {
+          type: "array",
+          description: "What the desk's cards say, the best one first. Use the one that fits the question.",
+          items: {
+            type: "object",
+            properties: {
+              says: text("What stands on the card, whose advice or study it is, and a link to it."),
+              link: LINK,
+            },
+            required: ["says"],
+          },
+        },
+        question: text("What the desk asks back. End your answer with it, word for word."),
+      },
+    },
+    async run(input) {
+      const { replies, question, next } = await execute(input, { callerOrigin: SITES.ask });
+      if (next === PASS_ON) return urgent(replies[0]);
+      return {
+        says: [...replies, ...(question ? [question] : [])].join("\n\n"),
+        data: { replies: replies.map((says) => ({ says, ...linkIn(says) })), ...(question && { question }) },
+      };
+    },
+  };
+}
+
+/** Each reply of a desk ends with its link. */
+function linkIn(says) {
+  const [, link] = /\]\((https?:[^)\s]+)\)\.?$/.exec(says) ?? [];
+  return link ? { link } : {};
+}
+
+const urgent = (call) => ({ says: call, data: { call_for_help: call } });
+
+const PEOPLE_LIKE = {
+  name: "people_like",
+  title: "How it went for people like someone",
+  description: [
+    "Counts how it went for people like someone after a first hip or knee replacement in England.",
+    "Does the user ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. For anything else, don't call it.",
+    NEVER_SEND,
+    DANGER,
+    EACH_ALONE,
+    "Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.",
+    WHERE_IT_GOES,
+  ].join(" "),
+  inputSchema: {
+    type: "object",
+    properties: {
+      request: {
+        type: "string",
+        description:
+          'The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use the user\'s own words, write "not said" for what they did not say, and never guess.',
+        minLength: 1,
+        maxLength: MOST_CHARACTERS,
+      },
+    },
+    required: ["request"],
+    additionalProperties: false,
+  },
+  outputSchema: {
+    type: "object",
+    properties: {
+      call_for_help: CALL,
+      figures: text("How many of 100 could, and what became of the others. Never give the first without the second."),
+      counted_from: text("How many people that is, how sure it is, and the figure for everyone."),
+      not_known: text("What the request did not say, or what the count can't use."),
+      would_change: text("What a missing fact would change, and what is no part of the count."),
+      limits: text("What this is and is not. Without figures: why there are none."),
+      source: text("Where the figures come from."),
+      link: LINK,
+      elsewhere: {
+        type: "object",
+        description: "Another page of ours that knows more.",
+        properties: { says: { type: "string" }, link: { type: "string" } },
+        required: ["says", "link"],
+      },
+    },
+  },
+  async run({ request }) {
+    // Somebody may need help now. That can't wait for our tables, or fail with them.
+    const call = await callFor(request);
+    if (call) return urgent(call);
+    const { main: site, evidence, recovery } = SITES,
+      count = await Count.open({ base: `${site}/`, fetch: fetchFile });
+    const words = new Words(count.catalogue);
+    const said = await answerRequest(request, { count, words, site: `${site}/`, sites: { evidence, recovery } });
+    return { says: inFull(said), data: dataOf(said) };
+  },
+};
+
+/** What inFull() puts into paragraphs, part by part. */
+function dataOf({ figures, details, open, changes, limits, lead, link, more }) {
+  const parts = {
+    figures,
+    counted_from: details,
+    not_known: open,
+    would_change: changes,
+    limits,
+    source: figures && ABOUT_US.source,
+    link: lead ? "" : link,
+  };
+  const other = lead ? { lead, link } : more;
+  return {
+    ...Object.fromEntries(Object.entries(parts).filter(([, value]) => value)),
+    ...(other && { elsewhere: { says: other.lead, link: other.link } }),
+  };
+}
+
+const ALL = [
+  PEOPLE_LIKE,
+  desk({
+    register: registerEvidence,
+    name: "find_evidence",
+    title: "Research on new hips and knees",
+    when: "Research on what helps, such as exercises.",
+    example: "What helps people kneel after a new knee?",
+    needs: "Name what they ask about, such as exercises.",
+  }),
+  desk({
+    register: registerRecovery,
+    name: "first_weeks",
+    title: "The first weeks after a new hip or knee",
+    when: "Getting ready, and the first weeks at home, such as driving or living alone.",
+    example: "What should somebody who lives alone get ready before a new knee?",
+    needs: "Living alone, stairs, driving and work belong in it when the question is about them.",
+    after:
+      'Does the reply end with a question? Then end yours with it, too. When the user says yes to it, call first_weeks once more and send that as one short sentence, such as "There are stairs at home."',
+  }),
+];
+
+/** What tools/list says, always in the same order. */
+export const TOOLS = ALL.map(({ run, ...tool }) => ({ ...tool, annotations: { title: tool.title, ...READS } }));
+
+const failed = (says) => ({ content: [{ type: "text", text: says }], isError: true });
+const told = ({ says, data }) => ({ content: [{ type: "text", text: says }], structuredContent: data, isError: false });
+
+/**
+ * Runs a tool. What goes wrong is told to the assistant in a sentence, so that it can ask again or say so.
+ *
+ * :param from: { request, env }, as Cloudflare hands them over
+ * :return: the fields of the result of tools/call
+ */
+export async function callTool(name, input, { request, env }) {
+  const { inputSchema, run } = ALL.find((tool) => tool.name === name);
+  try {
+    validateData(inputSchema, input);
+  } catch (error) {
+    return failed(`${error.message} ${MOST_CHARACTERS} characters are the most that one request may have.`);
+  }
+  if (await tooFast(request, env, 1)) {
+    const call = await callFor(Object.values(input).join(" "));
+    return call ? told(urgent(call)) : failed(TOO_FAST);
+  }
+  try {
+    return told(await run(input));
+  } catch {
+    return failed(`${NO_ANSWER} Our websites can't be reached right now. Give no figure of your own.`);
+  }
+}
