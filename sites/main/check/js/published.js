@@ -52,7 +52,8 @@ export class Published {
   /**
    * One question's hidden tables of one region, each as its desk published it.
    *
-   * :return: a list of { code, name, table, address }, in the region's order
+   * :return: a list of { code, name, table, address, page }, in the region's order. `address` is where the desk has the table
+   *   itself, and `page` the desk's own page
    */
   async tables(regionId, questionId) {
     const region = this.regions.find(({ id }) => id === regionId);
@@ -72,7 +73,22 @@ export class Published {
       name,
       table: fromTableFile(tables[i]),
       address: `${region.origin}/${folderOf(code)}/tables/${questionId}.bin`,
+      page: `${region.origin}/${folderOf(code)}/`,
     }));
+  }
+
+  /**
+   * Asks a desk for its table, at its own address.
+   *
+   * :param desk: one of those that `tables` returned
+   * :return: the table, or null when it is not byte for byte the one that the region's file has for this desk
+   */
+  async own({ address, table }) {
+    const { origin, pathname } = new URL(address);
+    const bytes = await this.file(pathname.slice(1), { origin });
+    if (bytes.length !== table.length * 2) return null;
+    const own = fromTableFile(bytes);
+    return own.every((number, cell) => number === table[cell]) ? own : null;
   }
 
   /** Reads a region's file. Without a fingerprint nobody could tell whether it is the right one. */
