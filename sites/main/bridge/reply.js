@@ -146,7 +146,9 @@ export function sayRead({ read, intro = "", missing = [], notHere = [], unread =
   const asked = [left || (isMixed ? NOT_ASKED : ""), isCut ? CUT : "", unread ? UNREAD : ""];
   if (isShort || counted.every(({ isClosest }) => isClosest)) {
     const unsure = notKnown([], missing.filter((one) => one !== "goal"));
-    return { figures: join([intro, ...counted.map(figureInShort)]), open: join([...leftOut, ...asked, unsure]), limits: join(regions), link, more, isShort: true };
+    // "Should she have the operation?" has only the figure for everybody. Whoever asks that has to hear that it is no advice.
+    const limits = missing.includes("goal") ? [...regions, LIMITS] : regions;
+    return { figures: join([intro, ...counted.map(figureInShort)]), open: join([...leftOut, ...asked, unsure]), limits: join(limits), link, more, isShort: true };
   }
   return {
     figures: join([intro, ...counted.flatMap((one) => [figureOf(one), others.length ? noteOf(one) : ""])]),

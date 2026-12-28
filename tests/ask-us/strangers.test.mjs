@@ -46,7 +46,7 @@ test("whoever asks about the waiting list hears where the rules for another hosp
   const reply = await ask("How long is the waiting list for a new knee in Leeds?");
   assert.match(reply, /^This is how it went for others overall\. No figure was found here for anything else in the request\. /);
   assert.match(reply, /The evidence desk has the rules for choosing another hospital in England when the wait is long: \[A Hundred Like You\]\(\S+#E22\)\.$/);
-  assert.ok(reply.length < 700, `${reply.length} characters`);
+  assert.ok(reply.length < 800, `${reply.length} characters`);
 });
 
 test("whoever asks about the first weeks hears when people were asked, and who knows about those weeks", when, async () => {
