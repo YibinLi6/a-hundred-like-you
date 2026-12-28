@@ -434,7 +434,8 @@ Only two are not made again. `late_forms.json` needs two older files, and `late_
 
 Each is made by the script of the same name. `hospital_spread.py` makes the two about hospitals. The questions, their order and
 what is left out come from `{catalogue}`. Change that file, run the last line again, and you see what follows. The two tests are
-not touched by that. They use the catalogue they were made with, which is kept in `data/`.
+not touched by that. They use the catalogue they were made with, which is kept in `data/`. The two files that begin
+with `ai_` don't come from the records. They say what AI agents heard: see [what the AI adds](../docs/WHAT-THE-AI-ADDS.md).
 
 Also in `data/` are five small files from NHS England. Participation, unchanged, for
 [2022/23]({nhs}/7C/32DD9D/PartLink%20Hip%20and%20Knee%20Replacements%202223.csv),

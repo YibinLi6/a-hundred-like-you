@@ -93,7 +93,7 @@ And others can ask us. Any agentic website can ask ours how it went for people l
 - **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name a card of theirs, and the page then shows that card.
 - **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the listener reads every other message, in whatever language, while the guide is still thinking. It can miss a call for help, and it can hear one where there is none. So its notice asks, and the first screen names 999 for everybody.
 
-Because code checks and mends what they write, small models can do it, but not every one.
+Because code checks and mends what they write, small models can do it, but not every one. [What the AI adds to our code](docs/WHAT-THE-AI-ADDS.md) is counted in two exams, and every message in them can be read.
 
 ## Are the figures any good?
 
