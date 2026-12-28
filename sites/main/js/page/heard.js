@@ -5,7 +5,7 @@
 // is one band. Next to a goal with a question of its own the page takes nothing for them: then such a wish has no
 // world, and its band has no colour.
 
-import { calm, el, fill, onResize } from "../../ui/dom.js";
+import { calm, el, fill, keepAbove, onResize } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { langOf, SPACE, t, together } from "../../ui/translate.js";
 import { broughtBy } from "./cards.js";
@@ -92,6 +92,7 @@ export function heard(page) {
     look();
   }
   onResize(section, settle);
+  keepAbove(document.getElementById("guide"), () => foot.querySelector(".switch")); // "My knee", "My hip"
 
   const isIn = (part, id) => part.dataset.goal.split(" ").includes(id); // one band can have several goals
 
