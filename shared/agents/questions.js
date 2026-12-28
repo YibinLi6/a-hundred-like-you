@@ -171,3 +171,31 @@ export const asksOpenly = (sentence) =>
 /** The same, and also for one that has its question inside: "I'd like to know what I can sow." */
 export const isQuestion = (sentence) =>
   asksOpenly(sentence) || (!TELLS_WHAT.test(fold(sentence).text) && INSIDE.test(fold(sentence).text));
+
+// --- The sentences of a text -------------------------------------------------------------------------
+
+export const SHORT = 60; // characters; so short a message is a request even without a question mark
+
+export const sentencesIn = (text) =>
+  String(text)
+    .split(/(?<=[.!?。！？؟])\s*|\n+/)
+    .filter((sentence) => /[\p{L}\p{N}]/u.test(sentence));
+
+/** What a text tells: the sentences that ask nothing, and what a question says before it asks: "I live alone, can I manage?" */
+export const toldIn = (text) =>
+  sentencesIn(text).flatMap((sentence) =>
+    asksOpenly(sentence)
+      ? clauses(sentence)
+          .slice(0, -1)
+          .map((clause) => clause.text)
+          .filter((clause) => !asksOpenly(clause))
+      : [sentence],
+  );
+
+/** The sentences of a text that ask, or all of them when it is short. */
+export const requestsIn = (text) =>
+  sentencesIn(text).filter((sentence) => asksOpenly(sentence) || text.trim().length <= SHORT);
+
+/** The sentences of a text that ask something, also inside: "I'd like to know what I can sow." */
+export const askedIn = (text) =>
+  sentencesIn(text).filter((sentence) => isQuestion(sentence) || text.trim().length <= SHORT);

@@ -1,4 +1,4 @@
-// A caption with more words than it has room for. shared/ui/guide.js measures the room, and this
+// A caption with more words than it has room for. shared/ui/guide-caption.js measures the room, and this
 // decides where the words end.
 
 import assert from "node:assert/strict";

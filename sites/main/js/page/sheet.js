@@ -4,27 +4,15 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
-import { FLOOR } from "../../ui/handover.js";
-import { inEnglish, spokenNow, t } from "../../ui/translate.js";
+import { spokenNow, t } from "../../ui/translate.js";
 import { startingAgain } from "./again.js";
-import { nameOf } from "./asking.js";
 import { facts } from "./facts.js";
-import { letters } from "./letters.js";
 import { drawPaper, HUNDREDS } from "./paper.js";
-import { cardsOf, figure, forSurgeon, fromWhere, linesOf, RISKS, saySheet, withAdvice } from "./sheet-words.js";
+import { askTheDesks } from "./sheet-desks.js";
+import { fitSheet } from "./sheet-fit.js";
+import { cardsOf, figure, forSurgeon, linesOf, saySheet } from "./sheet-words.js";
 import { stillStands } from "./still-stands.js";
 import { waysToTake } from "./take.js";
-
-/** The size of the type on paper, in points. As large as the page has room for. Below NOTES the notes are not to get. */
-const LARGE = [12, 11, 10.2, 9.6],
-  SMALL = 9,
-  SMALLEST = [8.4, 8, 7.7, 7.4],
-  NOTES = [9, 8];
-/** The room for writing an answer, as a multiple of that: at most, enough, and when nothing else helps. */
-const ROOM = { most: 7, enough: 2.1, least: 1.6 };
-
-/** What a printed page holds without the margins in sheet.css, and the property that says how much room it has for writing. */
-const PAGES = { "--room-a4": ["188mm", "274.6mm"], "--room-letter": ["193.9mm", "257mm"] };
 
 /** Closing the page clears it, but a browser can bring back what it had open. So this promises no more than is true. */
 const STAYS = t`It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.`;
@@ -79,17 +67,7 @@ export function sheet(page) {
   const taken = el("p");
   const again = el("div", { class: "again", id: "sheet-again" });
   const calm = startingAgain(again, page, () => el("p", {}, STAYS));
-  // The two desks know good questions, too. As long as nobody has asked them about these goals, that waits below the
-  // visitor's own questions, on the screen only.
-  const theirs = el("h2", { tabindex: "-1" }),
-    whose = el("p");
-  const letter = letters({
-    agents: voice.agents,
-    ask: voice.askHere,
-    onAsk: () => theirs.focus({ preventScroll: true }),
-    onAnswer: takeIn,
-  });
-  const desks = el("section", { class: "other-sites floor" }, theirs, whose, letter.element);
+  const desks = askTheDesks(page, { section, paper });
   const studies = stillStands(page);
   let lines = []; // every question there is
   let on = []; // those on the paper
@@ -150,90 +128,10 @@ export function sheet(page) {
     side.style.setProperty("--to-studies", `${studies.element.offsetTop + studies.element.offsetHeight}px`);
   }).observe(side);
 
-  /**
-   * Finds out what fits on one page. Before the type gets small, the third question of a goal goes,
-   * from the last goal up. Then the lines move closer to each other, what belongs to no goal goes, the
-   * second question of each, and the remarks about the figures. What the visitor put on the page stays,
-   * and one piece of advice. What is left of the page after that is room for writing.
-   * Returns { wait, fits }: the questions that have to wait, and whether the rest fits.
-   */
-  function fit(wanted) {
-    const wished = new Map(visit.snapshot().sheet.wishes);
-    const stays = ({ ids }) => ids.some((id) => wished.get(id) || settled.includes(id));
-    const wait = new Set(),
-      advised = withAdvice(wanted);
-    const trials = sheets(wanted).map((says) => {
-      const trial = el("article", { class: "paper" });
-      drawPaper(trial, says);
-      return trial;
-    });
-    fill(frame, trials);
-    const set = (name, value) => section.style.setProperty(name, value);
-    const show = (one, shown) => {
-      wait[shown ? "delete" : "add"](one);
-      const from = Object.entries(
-        fromWhere(
-          visit,
-          wanted.filter((other) => !wait.has(other)),
-        ),
-      );
-      trials.forEach((trial, i) => {
-        trial.querySelector(`.asks [data-id="${CSS.escape(one.id)}"]`).hidden = !shown;
-        for (const [what, left] of from) fill(trial.querySelector(`.${what}`), i ? inEnglish(left) : left);
-      });
-    };
-    const left = ([width, height]) => {
-      // of a page, in pixels
-      Object.assign(frame.style, { width, height });
-      return frame.clientHeight - Math.max(...trials.map((trial) => trial.offsetHeight));
-    };
-    const full = () => Object.values(PAGES).some((size) => left(size) < 0);
-    const nth = (n) => visit.goals.map(({ id }) => wanted.filter(({ goals }) => goals.includes(id))[n]).reverse();
-    const leave = (some) =>
-      some.filter((one) => one && one !== advised && !stays(one)).map((one) => () => show(one, false));
-    const type = (size) => () => set("--type", `${size}pt`);
-    let room;
-    const write = (some) => () => {
-      room = some;
-      for (const name in PAGES) set(name, some);
-    };
-
-    write(ROOM.enough)();
-    set("--notes", `${NOTES[0]}pt`);
-    section.classList.remove("tight", "brief");
-    const loose = wanted.filter(({ goals, id }) => goals.length === 0 && id !== RISKS);
-    const steps = [
-      ...LARGE.map(type),
-      ...leave(nth(2)),
-      type(SMALL),
-      () => section.classList.add("tight"),
-      ...leave(loose),
-      ...leave(nth(1)),
-      () => section.classList.add("brief"),
-      ...SMALLEST.map(type),
-      () => set("--notes", `${NOTES[1]}pt`),
-      write(ROOM.least),
-    ];
-    do steps.shift()();
-    while (full() && steps.length);
-    const fits = !full();
-    // Next to a tall neighbour a short part may have had room all the time.
-    for (const one of [...wait].reverse()) {
-      show(one, true);
-      if (full()) show(one, false);
-    }
-    const unit = (parseFloat(getComputedStyle(frame).getPropertyValue("--type")) * 4) / 3,
-      asks = wanted.length - wait.size; // points as pixels
-    const rooms = Object.entries(PAGES).map(([name, size]) => [name, room + (left(size) - 1) / asks / unit]);
-    if (fits) for (const [name, all] of rooms) set(name, Math.min(all, ROOM.most).toFixed(2));
-    fill(frame);
-    return { wait: [...wait], fits };
-  }
-
   function draw() {
     lines = linesOf(visit, page.whose);
     const wanted = lines.filter((one) => one.on);
-    const { wait, fits } = fit(wanted);
+    const { wait, fits } = fitSheet({ wanted, visit, sheets, settled, section, frame });
     on = wanted.filter((one) => !wait.includes(one));
     const more = lines.filter((one) => !on.includes(one));
     const change = (one, words, act) =>
@@ -287,39 +185,8 @@ export function sheet(page) {
     );
     if (english) drawPaper(copy.lastChild, english);
     studies.draw(cardsOf(on));
-    drawDesks();
+    desks.draw();
     fill(long, !fits && TOO_LONG);
-  }
-
-  function drawDesks() {
-    if (!letter.isAsking) {
-      const goals = page.goals.map(({ question }) => question);
-      const open = ["evidence", "recovery"].map((desk) => voice.agents.letterTo(desk, goals)).filter(Boolean);
-      if (open.length === 0) return;
-      const isOne = open.length === 1;
-      fill(
-        theirs,
-        isOne ? t`${nameOf(open[0].site)} may know more to ask.` : t`Two other websites may know more to ask.`,
-      );
-      fill(
-        whose,
-        isOne
-          ? t`It is another website of ours. The questions it sends come onto this page.`
-          : t`Both are ours, each with its own subject. The questions they send come onto this page.`,
-      );
-      letter.draw(open, FLOOR);
-    }
-    paper.querySelector(".asks").after(desks);
-  }
-
-  /** They have answered, or nobody will. Where their letters were stand the questions now. */
-  function takeIn() {
-    if (section.hidden) return;
-    visit.draftSheet();
-    if (desks.isConnected) return;
-    const title = paper.querySelector(".asks h2");
-    title.tabIndex = -1;
-    title.focus();
   }
 
   /** Something new has come in. Whoever is at a button in the paper stays at it. */

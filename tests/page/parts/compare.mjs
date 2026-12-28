@@ -144,8 +144,11 @@ export function comparePart(world) {
       "neither like the visitor nor everyone",
     );
     assert.deepEqual(await pressed(page), ["Women"]);
+    const link = (words) => page.locator("#answer .down").getByRole("button", { name: words, exact: true }).waitFor();
+    await link(`Why ${LIKE_HER.of100} for you?`); // "12 and not 30" beside another number would look like a mistake
     await page.getByRole("button", { name: "Back to people like you" }).click();
     assert.equal(await titleOf(page), own);
+    await link(`Why ${LIKE_HER.of100} and not ${EVERYONE.of100}?`);
     assert.deepEqual(await pressed(page), ["People like you"]);
     assert.deepEqual(await kept(), before, "what the visitor said about themselves is theirs");
 
@@ -419,6 +422,12 @@ export function comparePart(world) {
     es: ["¿Por qué mi número es más bajo que el de todos?", "¿Y los hombres?"],
     zh: ["为什么我的数字比所有人的低？", "男的呢？"],
   };
+  /** What the link to the rows says while the men are on the stage. */
+  const WHY_YOU = {
+    en: `Why ${LIKE_HER.of100} for you?`,
+    es: `¿Por qué ${LIKE_HER.of100} para usted?`,
+    zh: `为什么像您这样的人是${LIKE_HER.of100}？`,
+  };
   for (const [code, [why, men]] of Object.entries(WORDS)) {
     test(`${code}: the guide counts again by itself, with an AI and without one, and shows the rows`, async (t) => {
       const { model } = world.sites;
@@ -444,6 +453,7 @@ export function comparePart(world) {
           [LIKE_HER.of100, of100],
         );
         assert.equal(await number(), String(of100), "the men are on the stage");
+        assert.equal(await textOf(page, "#answer .down button:nth-of-type(2)"), WHY_YOU[code]);
         assert.equal(
           model.askedAbout(why).length + model.askedAbout(men).length,
           asked,
@@ -495,6 +505,37 @@ export function comparePart(world) {
       await grow(11);
       await page.waitForTimeout(200);
       assert.equal(await page.evaluate(() => scrollY), theirs);
+    });
+  }
+
+  for (const [width, height] of [
+    [1440, 900],
+    [1440, 960],
+    [1366, 768],
+    [1366, 650],
+  ]) {
+    test(`${width} by ${height}: above the guide's words the last line is whole, and the title is in sight`, async (t) => {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height });
+      await answered(page);
+      await ask(page, WORDS.en[0]);
+      await settled(page);
+      const { cut, top } = await page.evaluate(() => {
+        const edge = document.getElementById("guide").getBoundingClientRect().top,
+          range = new Range(),
+          cut = [];
+        for (const part of document.querySelectorAll("#compare .sets ~ *")) {
+          const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+          while (texts.nextNode()) {
+            range.selectNodeContents(texts.currentNode);
+            // Above its tallest letters a line is empty.
+            if ([...range.getClientRects()].some((line) => line.top + line.height / 5 < edge && line.bottom > edge))
+              cut.push(texts.currentNode.data);
+          }
+        }
+        return { cut, top: document.querySelector("#compare h2").getBoundingClientRect().top };
+      });
+      assert.deepEqual(cut, []);
+      assert.ok(top >= 0, `the title begins at ${top}`);
     });
   }
 
@@ -751,6 +792,11 @@ export function comparePart(world) {
     await answered(page);
     await counted(page);
     assert.deepEqual(await pressed(page), ["Like your mum"]);
+    await page.locator("#compare .set", { hasText: "Women" }).click();
+    await page
+      .locator("#answer .down")
+      .getByRole("button", { name: `Why ${LIKE_HER.of100} for your mum?` })
+      .waitFor();
     assert.doesNotMatch(await textOf(page, "#compare .compared"), /\byou\b(?!r)/);
 
     for (const [code, quote, name] of [

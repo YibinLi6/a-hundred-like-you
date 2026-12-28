@@ -111,7 +111,7 @@ async function weighHere({ name, joint, question }, [counted, partly], { width, 
 }
 
 /** Opens the drawings of the crowd in a browser of Playwright: { weigh(way, window, shares), close() }. */
-export async function openScales(browser) {
+async function openScales(browser) {
   const server = await serveSite(inRoot("shared"), 0),
     page = await browser.newPage();
   await page.goto(`${addressOf(server)}/crowd/scenes.js`); // any file of ours, so that the page may import the others

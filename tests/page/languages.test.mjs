@@ -269,8 +269,8 @@ for (const language of languages) {
       visit.setJoint("knee");
       visit.say(words);
       await Promise.all([learn(language.code), learnLife(visit.finder, words)]);
-      const { planned, first } = new Errands(visit, () => new Date("2026-12-23T12:00:00Z")).in(words, neighbours) ?? {};
-      assert.deepEqual({ planned, first }, { planned: 3, first: language.guide.askAgain.knee }, words);
+      const { planned } = new Errands(visit, () => new Date("2026-12-23T12:00:00Z")).in(words, neighbours) ?? {};
+      assert.equal(planned, 3, words);
     }
   });
 }

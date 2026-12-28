@@ -2,8 +2,11 @@
 // our sentence said. Small models drop a source or a figure, turn it around, count other people, or answer
 // in English after all. Then our sentence stands.
 
+import { plainText } from "../guard/plain-text.js";
 import { referencesIn, splitReferences } from "../guard/references.js";
-import { joined, sentencesOf } from "./caption.js";
+import { captionOf, joined, sentencesOf } from "./caption.js";
+import { hasTheSameNumbers } from "./checks.js";
+import { OUR_PAGE } from "./desk-calls.js";
 import { isEnglish, languageOf } from "./language.js";
 import { fold } from "./quotes.js";
 
@@ -151,4 +154,43 @@ export function isTranslationOf(translation, original) {
     keepsShares(translation, original) &&
     keepsQuotes(translation, original)
   );
+}
+
+// --- Asking an AI for it --------------------------------------------------------------------------
+
+const TRANSLATOR = `You translate single sentences of the page "${OUR_PAGE}" for its visitors.`;
+const PATIENCE = 6_000; // milliseconds, then the English stays
+// How each language speaks to somebody it doesn't know, where one word says it.
+const YOU = { es: "usted", fr: "vous", de: "Sie", it: "Lei", ro: "dumneavoastră", tr: "siz", zh: "您" };
+// Scripts that need far fewer signs for the same sentence.
+const DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
+/**
+ * Puts what toTranslate() found into another language, or comes to null when that did not work. It is a conversation of
+ * its own, because small models lose a reference or the language in a longer one.
+ *
+ * :param language: { code, name }
+ * :param ask(messages, tools, options): sends one request to an AI: see AiRequests.send()
+ */
+export async function translate(open, { name, code }, ask) {
+  const { english, marks } = open;
+  const you = YOU[code] ? `, and say "${YOU[code]}" for "you"` : "";
+  const request = `Translate this into ${name}${you}. Leave everything in square brackets as it is. Answer with the translation only.\n\n${english}`;
+  const long = sentencesOf(english).length;
+  const reply = await ask(
+    [
+      { role: "system", content: TRANSLATOR },
+      { role: "user", content: request },
+    ],
+    [],
+    { brief: long, quiet: true, job: "translation", within: AbortSignal.timeout(PATIENCE) },
+  );
+  const content = reply?.content ?? "";
+  if (!marks.every((_, i) => content.includes(`[${i + 1}]`))) return null;
+  // Some models add something of their own in brackets, such as "[link to the evidence]".
+  const [whole, original] = [captionOf(withMarks(plainText(content), open), "", long), withMarks(english, open)];
+  const isWhole = whole.length >= original.length * (DENSE.test(whole) ? 0.2 : 0.5);
+  return isWhole && isTranslationOf(whole, original) && hasTheSameNumbers(withoutQuotes(whole), withoutQuotes(original))
+    ? whole
+    : null;
 }

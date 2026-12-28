@@ -5,7 +5,9 @@
 import { sentencesOf } from "../agents/caption.js";
 import { clauses, contentWords, fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
-import { PAINS, speaksOfDying, suffixOf } from "../agents/words.js";
+import { PAINS } from "../agents/everyday-words.js";
+import { speaksOfDying } from "../agents/dying.js";
+import { suffixOf } from "../agents/match-goals.js";
 import { OTHER_JOINT, whatElse } from "./what-else.js";
 
 // What the page can answer by itself, by the names in shared/agents/asks.js. No desk knows more about the first ones.

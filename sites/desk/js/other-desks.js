@@ -27,7 +27,7 @@ export const OTHER_DESKS = {
   },
 };
 
-const LONGEST = 140; // characters, as in shared/agents/agents.js
+const LONGEST = 140; // characters, as in shared/agents/step-tools.js
 const MOST_TOPICS = 3;
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 // How their replies are made stands in shared/agents/card-replies.js.

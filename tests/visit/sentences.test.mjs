@@ -242,7 +242,6 @@ for (const code of LANGUAGES) {
         said.every((text, i) => text.includes(months[i]) && text.includes(months[(i + 3) % 12])),
         said[0],
       );
-    for (const joint of ["knee", "hip"]) assert.match(say.askAgain[joint], /[?？]$/);
   });
 
   test(`${code}: names the site that was not asked or did not answer`, () => {

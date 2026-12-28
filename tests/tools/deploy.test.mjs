@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { makeKeys } from "../../kit/lib/keys.js";
-import { answersAt, checkLive, otherEditions } from "../../tools/check-live.mjs";
+import { answersAt, checkLive, isHidden, otherEditions } from "../../tools/check-live.mjs";
 import { settingsFor, workerName } from "../../tools/cloudflare.mjs";
 import { relayOptions } from "../../tools/deploy.mjs";
 import { inRoot } from "../../tools/files.mjs";
@@ -220,6 +220,11 @@ test("what is online is compared with what was built", async () => {
       `main: ${addresses.main}/epoch.json is not the file we built. An older version may be online.`,
     ]);
     assert.deepEqual(await unlike(), ["main"], "with --only evidence, this would not fit");
+    assert.deepEqual(
+      (await checkLive(addresses, at("built"), { sample: 1, leaves: isHidden })).problems,
+      [],
+      "a stranger can't build this file again",
+    );
     put("online/main/epoch.json", '{"of":"main"}');
 
     put("online/evidence/_headers", "/*\n  X-Content-Type-Options: nosniff\n");
@@ -249,4 +254,37 @@ test("what is online is compared with what was built", async () => {
   } finally {
     for (const server of Object.values(servers)) (server.closeAllConnections(), server.close());
   }
+});
+
+test("only what belongs to the hidden tables is left out when a stranger compares", () => {
+  const left = [
+    "main/epoch.json",
+    "desks-london/index.html",
+    "desks-london/region.json",
+    "desks-london/bundles/knee-kneel.bin",
+    "desks-london/rj1/index.html",
+    "desks-london/rj1/desk.json",
+    "desks-london/rj1/own.json",
+    "desks-london/rj1/usual.json",
+    "desks-london/rj1/tables/knee-kneel.bin",
+  ];
+  const kept = [
+    "main/index.html",
+    "main/js/main.js",
+    "main/regions.json",
+    "evidence/cards.json",
+    "evidence/index.html",
+    "desks-london/js/site.js",
+    "desks-london/hospitals.json",
+    "desks-london/rj1/agent-manifest.json",
+    "desks-london/rj1/desk.network.json",
+    "desks-london/rj1/bridge/action-bridge.html",
+    "desks-london/count/count.js",
+    "desks-london/kit/index.html/more.js",
+  ];
+  const split = (name) => [name.slice(0, name.indexOf("/")), name.slice(name.indexOf("/") + 1)];
+  assert.deepEqual(
+    [...left, ...kept].filter((name) => isHidden(...split(name))),
+    left,
+  );
 });

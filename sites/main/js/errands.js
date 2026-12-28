@@ -1,25 +1,25 @@
 // Finds a question for another team's website in what the visitor typed: what can be sown in June, or what
 // "confidence interval" means. No model chooses whom to ask or what. Code words the request, and of the
 // visitor's own words only one from our list can stand in it, a month, a plant or a term from research. So
-// nothing goes out that tells of anybody. Such a question is an errand. Some take two steps: "What could I
-// still sow this year, once I may kneel again?" is first a question for our recovery desk.
+// nothing goes out that tells of anybody. Such a question is an errand. "What could I still sow this year, once
+// I may kneel again?" needs our recovery desk's card first, which says when that is.
 //
 // The phrases are in ../neighbours.json, for each language, written as ../agents/phrases.js explains:
 //   itsWords       words of its trade, such as "garden", which is a topic of our own desks as well
 //   errands        what it is asked
 //     asks         a sentence with one of these phrases in it is such a question
 //     word         what it can be about. A second list has what people ask besides and the website doesn't know
-//     months       the months it can be about, when it doesn't know them all
-//     request      what goes out, with the {word} that stands in the question, or with a {month}
-//     byCode       no sentence goes out and no AI answers: our code runs the entry's `action`, which gives the whole list,
-//                  and finds what fits the month (sow-clock.js)
+//     request      what goes out, with the {word} that stands in the question
+//     byCode       it is about a month. No sentence goes out and no AI answers: our code runs the entry's `action`, which
+//                  gives the whole list, and finds what fits the month (sow-clock.js)
+//     months       the months it can be about
 //     instead      what the guide says when it is about anything else. Then nothing goes out
 //     isAboutTime  with the operation or the joint in it, it is a question for our recovery desk instead
 //     afterKneeling  when no month is named, it is about the time after they may kneel again. The first of
 //                  `months` from then on counts, and `later` says why it is another {month} than that
 //
-// An errand is { ask, rest } with one of these: { request } for the neighbour, { month } for our code, { first, planned }
-// for the recovery desk and the month of the operation, or { say }, when nothing goes out: what has to be asked back,
+// An errand is { ask, rest } with one of these: { request } for the neighbour, { month } for our code, { planned },
+// the month of the operation, while nobody has looked up when they may kneel again, or { say }, when nothing goes out: what has to be asked back,
 // or why nobody is asked, with the `site` that is named in it. `ask` is the question it came from, and `rest`
 // what else they wrote.
 
@@ -27,7 +27,7 @@ import { sentencesOf } from "../agents/caption.js";
 import { readAs } from "../agents/phrases.js";
 import { clauses } from "../agents/quotes.js";
 import { Reading } from "../agents/urgent/reading.js";
-import { askedIn } from "../agents/words.js";
+import { askedIn } from "../agents/questions.js";
 import { lifeLines, wordsHere } from "./life.js";
 import { monthName, monthsIn } from "./months.js";
 import { sentencesIn } from "./sentences.js";
@@ -65,20 +65,14 @@ export class Errands {
 
   /** The errand for a month. After it, "And in June?" is another one. */
   inMonth(ask, month) {
-    const {
-      errand: { months = [month], byCode = false },
-      lines,
-      code,
-    } = ask;
     this.#open = { ask, wants: "anotherMonth" };
-    if (!months.includes(month)) return this.#instead(ask);
-    return byCode ? { ask, month } : { ask, request: fill(lines.request, { month: monthName(month, code) }) };
+    return ask.errand.months.includes(month) ? { ask, month } : this.#instead(ask);
   }
 
   /** The same for the time from a month on. `later` says why it is about another month, if it is. */
   fromMonth(ask, month) {
     const {
-        errand: { months = [month] },
+        errand: { months },
         lines,
         code,
       } = ask,
@@ -163,14 +157,14 @@ export class Errands {
       : this.#instead(ask);
   }
 
-  // First the recovery desk has to say after how many months somebody may kneel again.
+  // A card of the recovery desk says after how many months somebody may kneel again. That is counted from the operation.
   #afterKneeling(ask) {
     const visit = this.#visit,
       joint = visit.joint ?? visit.finder.jointIn(visit.text) ?? this.#told.joint;
     if (!joint) return this.askBack(ask, "joint", "whichJoint");
     const planned = this.#operationMonth();
     if (!planned) return this.askBack(ask, "operation", "whenIsIt");
-    return { ask, planned, first: sentencesIn(visit.finder.language).askAgain[joint] };
+    return { ask, planned };
   }
 
   // The first month that is not the one of the operation.

@@ -37,7 +37,7 @@ const TOO_SOON = 1600; // ms. Before that a tap was meant for what stood there b
 
 // What they told of their life, so that both desks know something. The page words both letters.
 const TOLD = [
-  ["alone", "I have lived on my own for eleven years, since my husband died, and I manage"],
+  ["alone", "I have lived on my own for eleven years, since my sister moved out, and I manage"],
   ["upstairs", "the only bathroom we have is up a very steep flight of fourteen stairs at the back"],
 ];
 // A letter that an AI has written, as long as one of the page's own can be.

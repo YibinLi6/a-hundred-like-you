@@ -307,6 +307,33 @@ export function listenerPart(world) {
     assert.equal(await line.isVisible(), false);
   });
 
+  test("beside whom to call today, the buttons for the knee and the hip are in sight on the smallest phones", async (t) => {
+    for (const { code, words } of [
+      { code: "en", words: "I want to walk again, my calf feels odd today" },
+      { code: "es", words: "Quiero volver a caminar, hoy noto algo raro en la pantorrilla" },
+    ])
+      for (const [width, height] of [
+        [320, 568],
+        [320, 640],
+        [360, 640],
+      ])
+        await t.test(`${code}, ${width}x${height}`, async (t) => {
+          world.sites.model.hears(words, "TODAY");
+          const page = await openPage(t, world.sites, { width, height, ...phone(width) });
+          await send(page, words);
+          await scene(page, "heard");
+          await caption(page);
+          await page.waitForFunction(() => {
+            const { top, bottom } = document.querySelector("#heard .foot .switch").getBoundingClientRect();
+            return top >= 0 && bottom <= document.getElementById("guide").getBoundingClientRect().top;
+          });
+          assert.deepEqual(
+            (await inSight(page, LINE)).slice(0, 2).map(({ dials }) => dials),
+            NUMBERS.TODAY,
+          );
+        });
+  });
+
   // A woman gives her cat away and saves up her tablets. The page once showed "where nothing hurts any more" as something
   // that she wants to do again, and asked her whether it was the knee or the hip.
   test("“Go on with this page” sends nothing after the notice about wanting to die: the words are theirs again, and only the same words once more get an answer", async (t) => {
@@ -358,6 +385,7 @@ export function listenerPart(world) {
         );
         first.open();
         last.open();
+        await caption(page); // on a slow computer the turn that was stopped takes a moment to end
         await page.keyboard.press("Enter");
         await scene(page, "heard");
         assert.match(await caption(page), /kneel in my garden once more/);

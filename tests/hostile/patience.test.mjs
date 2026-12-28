@@ -3,10 +3,9 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { askAgents, close, frames, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
+import { close, frames, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
 import { keeper } from "./helpers/keeper.mjs";
 
-askAgents();
 after(close);
 
 const NO_ANSWER = /^Sow Clock did not answer/,
@@ -26,7 +25,7 @@ const hurry = (t, isTime = () => true) =>
   }).mock;
 
 /** Its AI uses every tool that it is offered, and tells about beans when it has read something. */
-model.when("What does your catalog say", ({ tools, last }) => {
+model.when("When does your catalog say", ({ tools, last }) => {
   if (last.role === "tool")
     return { text: JSON.parse(last.content).status === "succeeded" ? "In June you can sow beans." : "" };
   return { calls: tools.map((tool) => ({ tool, input: { about: "beans" } })) };
@@ -38,11 +37,11 @@ test(
   async (t) => {
     putOnline(keeper());
     const { agents, said } = await openPage();
-    await said("What can I sow in June?"); // so that its files are here, and only its answer is missing
+    await said("When can I sow beans?"); // so that its files are here, and only its answer is missing
     const before = overBridges.length,
       clock = hurry(t, () => overBridges.length > before);
     putOnline(keeper({ execute: "() => new Promise(() => {})" }));
-    const { text } = await said("What can I sow in June?");
+    const { text } = await said("When can I sow beans?");
     assert.match(text, NO_ANSWER);
     assert.equal(overBridges.length, before + 1, "it was at work");
     assert.equal(frames.size, 0);
@@ -52,7 +51,7 @@ test(
     clock.restore(); // on a busy computer an honest answer needs its time
     putOnline(keeper());
     assert.match(
-      (await said("What can I sow in June?")).text,
+      (await said("When can I sow beans?")).text,
       /In June you can sow beans\.$/,
       "the next question can ask it again",
     );
@@ -77,7 +76,7 @@ test("files that come too late don't bring its hidden page back", async (t) => {
   }, 1);
   t.after(() => clearInterval(watch));
   const { said } = await openPage();
-  assert.match((await said("What can I sow in June?")).text, NO_ANSWER);
+  assert.match((await said("When can I sow beans?")).text, NO_ANSWER);
   assert.deepEqual(came, [], "we had given up before they came");
   await pause(1000);
   assert.deepEqual([came, most], [[0], 0]);
@@ -113,7 +112,7 @@ for (const [what, { most, ...size }] of Object.entries({
   test(`a website with ${what} is stopped, and the visitor hears why`, async () => {
     putOnline(crowded(size));
     const { agents, said } = await openPage(),
-      { ok, text, parts } = await said("What can I sow in June?"),
+      { ok, text, parts } = await said("When can I sow beans?"),
       calls = theirCalls(agents);
     assert.deepEqual([ok, text], [true, TOO_MUCH]);
     assert.equal(parts.find(({ url }) => url)?.url, "https://wbavon.github.io/sow-clock/", "its page is one tap away");
@@ -126,7 +125,7 @@ for (const [what, { most, ...size }] of Object.entries({
     putOnline(keeper());
     const { said: next } = await openPage();
     assert.match(
-      (await next("What can I sow in June?")).text,
+      (await next("When can I sow beans?")).text,
       /In June you can sow beans\.$/,
       "one that asks for little is not harmed",
     );
@@ -135,13 +134,13 @@ for (const [what, { most, ...size }] of Object.entries({
 
 test("an answer without an end is cut off, and what it says first is shown", async () => {
   putOnline(keeper());
-  model.when("sown outdoors in May", ({ last }) =>
+  model.when("peas can be sown", ({ last }) =>
     last.role === "tool"
       ? { text: `In May you can sow kale. ${"Kale likes shade in the morning. ".repeat(40_000)}` }
       : null,
   );
   const { agents, said } = await openPage(),
-    { text } = await said("What can I sow in May?");
+    { text } = await said("When can I sow peas?");
   assert.match(text, /In May you can sow kale\./);
   assert.ok(text.length < 1_200, `${text.length} characters`);
   assert.equal(theirCalls(agents).length, 2);
@@ -153,11 +152,11 @@ test("when the visitor stops the guide, a stranger's agents stop thinking, too",
   );
   const { agents, said } = await openPage(),
     before = overBridges.length,
-    turn = said("What can I sow in June?");
+    turn = said("When can I sow beans?");
   while (overBridges.length === before) await pause(5);
   agents.stop();
   assert.equal((await turn).stopped, true);
-  const calls = model.askedAbout("What does your catalog say").length;
+  const calls = model.askedAbout("When does your catalog say").length;
   await pause(600);
-  assert.equal(model.askedAbout("What does your catalog say").length, calls);
+  assert.equal(model.askedAbout("When does your catalog say").length, calls);
 });

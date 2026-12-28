@@ -413,10 +413,28 @@ export function offers(world) {
     });
   }
 
+  test("an offer that has no words of theirs to show says which goal it is about", async (t) => {
+    const phone = { width: 390, height: 844 },
+      quote = "My wife died two years ago. I want to kneel in my garden again"; // it tells the page which language to read in
+    const [grief, years] = await Promise.all(
+      [
+        ["alone", "My wife died two years ago"],
+        ["lasts", ""],
+      ].map((one) => open(t, { ...phone, told: [one], goals: [{ quote, question: "knee-kneel" }] })),
+    );
+    for (const page of [grief, years]) {
+      await offer(page).waitFor();
+      assert.equal(
+        await textOf(page, "#guide .offer .what"),
+        "Kneeling Shall I ask about it? Hear the words and say yes or no.",
+      );
+    }
+  });
+
   // The slips stand there at once only where the people keep more than half of their place, and nothing covers the switch.
   test("the hundred stay large beside an offer, however long the words are", async (t) => {
     const LONG = [
-      ["alone", "I have lived on my own for eleven years, since my husband died, and I manage"],
+      ["alone", "I have lived on my own for eleven years, since my sister moved out, and I manage"],
       ["upstairs", "the only bathroom we have is up a very steep flight of fourteen stairs at the back"],
     ];
     const [before, short, long] = await Promise.all(

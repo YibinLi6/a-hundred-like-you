@@ -106,7 +106,6 @@ export default {
   whenIsIt: "Ameliyat hangi ayda?",
   whichMonth: "Hangi ayı kastediyorsunuz?",
   byThen: (planned, then) => `Ameliyat ${planned} ayındaysa diz çökmek en erken ${then} ayında denenebilir.`,
-  askAgain: { knee: "Yeni bir dizle ne zaman diz çökmek denenebilir?", hip: "Yeni bir kalçayla ne zaman yeniden bahçe işi yapılabilir?" },
   askSowClock: "Başka bir ekibin sitesi olan Sow Clock'ta neyin ne zaman ekilebileceğini gösteren bir liste var ve oraya yalnızca bu liste için istek gider. Sorayım mı?", // not read yet
   isAskingSowClock: "Sow Clock'a soruyorum.", // not read yet
   sown: (month, isBefore, plants) => `Sow Clock'un listesinde ${month} ayı için, son dondan ${isBefore ? "önce" : "sonra"}, ilk hasada kadar geçen gün sayısıyla birlikte şunlar var: ${plants.join(", ")}.`, // not read yet

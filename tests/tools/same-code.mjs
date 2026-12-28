@@ -1,11 +1,11 @@
-// Reads every script of ours with the parser that Node itself uses, once with its comments and once without them, and
-// says where the code or one of its lines is not the same. That parser can only be had with --expose-internals, so
-// comments.test.mjs starts this in a process of its own.
+// Reads every script of ours with the parser that Node itself uses, once as we wrote it and once as the build leaves
+// it, and says where the code or one of its lines is not the same. That parser can only be had with --expose-internals,
+// so comments.test.mjs starts this in a process of its own.
 
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { withoutComments } from "../../tools/comments.mjs";
+import { atTheEdge, withoutComments } from "../../tools/comments.mjs";
 import { inRoot } from "../../tools/files.mjs";
 
 const { parse } = createRequire(import.meta.url)("internal/deps/acorn/acorn/dist/acorn");
@@ -22,6 +22,6 @@ const files = ["shared", "sites"]
   .filter((file) => file.endsWith(".js"));
 const different = files.filter((file) => {
   const code = readFileSync(inRoot(file), "utf8");
-  return tree(code) !== tree(withoutComments(code));
+  return tree(code) !== tree(atTheEdge(withoutComments(code)));
 });
 console.log(JSON.stringify({ files: files.length, different }));

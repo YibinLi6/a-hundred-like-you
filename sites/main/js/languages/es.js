@@ -105,7 +105,6 @@ export default {
   whenIsIt: "¿En qué mes es la operación?",
   whichMonth: "¿A qué mes se refiere?",
   byThen: (planned, then) => `Después de una operación en ${planned}, se puede probar a arrodillarse en ${then} como muy pronto.`,
-  askAgain: { knee: "¿Cuándo se puede probar a arrodillarse con una prótesis de rodilla?", hip: "¿Cuándo se puede volver a trabajar en el jardín con una prótesis de cadera?" },
   askSowClock: "Sow Clock, la página web de otro equipo, tiene una lista de lo que se puede sembrar en cada momento, y allí solo se envía la petición de esa lista. ¿Le pregunto?", // not read yet
   isAskingSowClock: "Estoy preguntando a Sow Clock.", // not read yet
   sown: (month, isBefore, plants) => `Para ${month}, ${isBefore ? "antes" : "después"} de la última helada, la lista de Sow Clock tiene esto, con los días hasta la primera cosecha: ${plants.join(", ")}.`, // not read yet

@@ -103,7 +103,6 @@ export default {
   whenIsIt: "手术在几月？",
   whichMonth: "您指的是哪个月？",
   byThen: (planned, then) => `在${planned}做手术的人，最早在${then}可以试着跪下。`,
-  askAgain: { knee: "换膝关节后，什么时候可以试着跪下？", hip: "换髋关节后，什么时候可以重新做园艺？" },
   askSowClock: "Sow Clock是另一个团队的网站，有一份清单，列出什么时候可以播种什么，发过去的只有索取清单的请求。要我去问吗？", // not read yet
   isAskingSowClock: "我正在问Sow Clock。", // not read yet
   sown: (month, isBefore, plants) => `${month}，最后一次霜冻${isBefore ? "之前" : "之后"}，Sow Clock的清单里有这些，括号里是到第一次收获的天数：${plants.join("、")}。`, // not read yet

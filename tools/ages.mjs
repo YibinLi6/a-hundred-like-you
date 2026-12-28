@@ -40,7 +40,7 @@ export async function agesFile(catalogue) {
  * :return: { groups, unknown }. `groups` is question id > name of the group > one entry for each age, and `unknown`
  *   says for each joint of how many of 100 people the files don't tell the age
  */
-export function countAges(catalogue, sheets) {
+function countAges(catalogue, sheets) {
   const codeOf = deskOf(catalogue);
   const byAge = AGES.map(({ from }, i) =>
     sheets.map((sheet) => {

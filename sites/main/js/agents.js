@@ -97,8 +97,7 @@ export class VisitAgents extends Agents {
     const requests = {
       my_hospital_desk: (request) => requestForHospital(visit, request),
       evidence: (request) => requestForDesk(visit, "evidence", request, neighbours.rest || undefined),
-      recovery: (request) =>
-        neighbours.requestTo("recovery") ?? requestForDesk(visit, "recovery", request, neighbours.rest || undefined),
+      recovery: (request) => requestForDesk(visit, "recovery", request, neighbours.rest || undefined),
     };
     // An errand to a neighbour goes first, and then to one of our desks, if the rest of the message asks for it.
     const errandStep = (used) => neighbours.next(used) ?? deskAskedFor(visit, neighbours.rest, used);

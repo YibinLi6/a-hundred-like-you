@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
 const { asksOpenly, isQuestion } = await load("shared/agents/questions.js");
-const { toldIn } = await load("shared/agents/words.js");
+const { toldIn } = await load("shared/agents/questions.js");
 
 const ASKS = {
   en: [

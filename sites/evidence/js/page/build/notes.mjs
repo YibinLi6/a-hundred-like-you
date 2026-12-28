@@ -101,7 +101,7 @@ export function tablePart(block, line) {
         ([first, ...others]) =>
           html`<tr role="row">
             <th role="rowheader" scope="row">${line(first)}</th>
-            ${others.map((cell, i) => html`<td role="cell" ${names.length > 1 && html` data-name="${names[i]}"`}>${line(cell)}</td>`)}
+            ${others.map((cell, i) => html`<td role="cell" ${names.length > 1 && html`data-name="${names[i]}"`}>${line(cell)}</td>`)}
           </tr>`,
       )}
     </tbody>

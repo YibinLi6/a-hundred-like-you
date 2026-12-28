@@ -7,9 +7,9 @@ import { exists, filesIn } from "./files.mjs";
 
 const OWN = /<link rel="canonical" href="([^"]+)">/;
 
-export const robotsFile = (origin) => `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`;
+const robotsFile = (origin) => `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`;
 
-export const sitemapFile = (pages) => `<?xml version="1.0" encoding="UTF-8"?>
+const sitemapFile = (pages) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((page) => `  <url><loc>${page}</loc></url>\n`).join("")}</urlset>
 `;

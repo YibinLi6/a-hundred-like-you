@@ -65,7 +65,7 @@ for (const key of ["arm", "out", "fore", "in"]) {
 }
 
 /** So long people take to glide to another place when only their room has changed, in milliseconds. */
-export const GLIDE = 300;
+const GLIDE = 300;
 /** So long the picture of somebody takes to come into sight, or to go. */
 const SHOWING = 400;
 /** A gesture that could not begin this long after its time does not begin at all, in milliseconds. */

@@ -1,5 +1,5 @@
 /* 5. The sheet, on the screen and on paper. Everything on the paper is measured in --u, so that the
-   printed page can be tried out before it is printed (js/page/sheet.js). With --close at 1 the lines
+   printed page can be tried out before it is printed (js/page/sheet-fit.js). With --close at 1 the lines
    stand closer to each other: that is the case when the page is tight, and so are its last words.
    What stands outside of a @media rule is the printed page. */
 

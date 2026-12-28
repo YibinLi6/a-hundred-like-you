@@ -109,15 +109,16 @@ export async function everySentence() {
       text.includes("{1}") ? SIGN_IN.map((name) => text.replace("{1}", name)) : text,
     ),
   );
+  for (const file of ["ai-requests", "other-sites", "log"].map((name) => `shared/agents/${name}.js`))
+    add(
+      file,
+      saidIn(file).filter((text) =>
+        /^(?:The site (?:did|took|wanted)|It (?:took|was stopped)|The page was)/.test(text),
+      ),
+    );
   add(
-    "shared/agents/agents.js",
-    saidIn("shared/agents/agents.js").filter((text) =>
-      /^(?:The site (?:did|took|wanted)|It (?:took|was stopped)|The page was)/.test(text),
-    ),
-  );
-  add(
-    "sites/main/js/visit.js",
-    saidIn("sites/main/js/visit.js").filter((text) => /^Without an AI/.test(text)),
+    "sites/main/js/visit/findings.js",
+    saidIn("sites/main/js/visit/findings.js").filter((text) => /^Without an AI/.test(text)),
   );
   add("worker/src/notices.js", Object.values(NOTICES));
   add("shared/guard/guard.js", Object.values(WHY));

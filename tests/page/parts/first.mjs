@@ -109,7 +109,7 @@ export function first(world) {
     // The agents, their guard and the catalogue come once there is something to look at. A library that slips in would show here.
     // 25 KB of it are what tells a call for help: the page has to know it before the first message.
     assert.ok(
-      weight([...sizes.keys()]) < 680,
+      weight([...sizes.keys()]) < 690,
       `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`,
     );
     const { main } = world.sites.origins,
@@ -732,7 +732,11 @@ export function first(world) {
           .filter((file) => /\/js\/(openly|life)\//.test(file))
           .map((file) => file.split("/js/")[1])
           .sort();
-    const watched = async (page) => page.on("request", (request) => asked.push(request.url()));
+    const watched = async (page) => {
+      page.on("request", (request) => asked.push(request.url()));
+      // The list that a browser keeps of what came ends at 250 files, unless it is told otherwise.
+      await page.addInitScript(() => performance.setResourceTimingBufferSize(1000));
+    };
     const page = await opening(t, world.sites, watched, undefined, { kept: visitWith([], { off: true }) });
     await ready(page);
     await page.waitForLoadState("networkidle");

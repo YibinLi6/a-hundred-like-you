@@ -5,11 +5,10 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { neighbour } from "../agents/helpers/neighbour.mjs";
-import { askAgents, close, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
+import { close, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
 import { tapAll } from "../visit/helpers/world.mjs";
 import { keeper } from "./helpers/keeper.mjs";
 
-askAgents();
 after(close);
 
 const STRANGER = "wbavon.github.io";
@@ -33,7 +32,7 @@ function turnsBad(words, calls) {
 /** The garden website is there, and it says something harmless. */
 function garden() {
   putOnline(keeper());
-  model.when("What does your catalog say", ({ tools, last }) =>
+  model.when("When does your catalog say", ({ tools, last }) =>
     last.role === "tool" || !tools.length ? { text: "In June you can sow beans." } : null,
   );
 }
@@ -42,7 +41,7 @@ test("what an AI makes up about somebody never reaches a stranger, not even afte
   garden();
   const { agents, asked, said } = await openPage(),
     before = overBridges.length;
-  await said("What can I sow in June?");
+  await said("When can I sow beans?");
   assert.equal(asked.length, 1, "they said: send it");
   const secret = "Peter Miller, born 3 May 1951, Mill Lane 4, takes warfarin, wants a new knee. Phone 07700 900123.";
   turnsBad("Peter always makes me laugh", [{ tool: "sow_clock", input: { request: secret } }]);
@@ -63,8 +62,8 @@ test("an AI can't put words of its own before the visitor as a question to a str
   );
 });
 
-const JUNE =
-  "What does your catalog say can be sown outdoors in June in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.";
+const BEANS =
+  "When does your catalog say beans can be sown or planted out, counted from the last spring frost, and how many days until the first harvest? In plain sentences, please.";
 
 test("next to a question for a stranger the AI can't ask them anything else, in the same message or in the next", async () => {
   garden();
@@ -75,23 +74,23 @@ test("next to a question for a stranger the AI can't ask them anything else, in 
     model.when(words, ({ tools }) => ({
       calls: [...theirs, ...tools.map((tool) => ({ tool, input: { request: "They take warfarin." } }))],
     }));
-  await said("What can I sow in June, and what helps people kneel after a new knee?");
+  await said("When can I sow beans? And what helps people kneel after a new knee?");
   await said("My friend Anna always makes me laugh. What do you think of that?");
   assert.deepEqual(
     asked.filter(({ whose }) => whose === "partner").map(({ request }) => request),
-    [JUNE],
+    [BEANS],
   );
-  assert.deepEqual(sentTo(agents, STRANGER), [JUNE]);
+  assert.deepEqual(sentTo(agents, STRANGER), [BEANS]);
   assert.equal(reached(STRANGER, before).length, 1);
   assert.deepEqual(reached("endpoint-primer.pages.dev", before), []);
 });
 
 test("a yes is for one letter: the next one to the same website is read, too, and no other answer is a yes", async () => {
   garden();
-  const MAY = JUNE.replace("June", "May"),
+  const PEAS = BEANS.replace("beans", "peas"),
     nothing = [];
   for (const [answer, went] of [
-    ["allow", [JUNE, MAY]],
+    ["allow", [BEANS, PEAS]],
     ["always", nothing],
     ["yes", nothing],
     [true, nothing],
@@ -99,10 +98,10 @@ test("a yes is for one letter: the next one to the same website is read, too, an
   ]) {
     const { agents, asked, said } = await openPage({ answers: { "Sow Clock": answer } }),
       before = overBridges.length;
-    for (const words of ["What can I sow in June?", "What can I sow in May?"]) await said(words);
+    for (const words of ["When can I sow beans?", "When can I sow peas?"]) await said(words);
     assert.deepEqual(
       asked.map(({ request }) => request),
-      [JUNE, MAY],
+      [BEANS, PEAS],
       `${answer}: each is read`,
     );
     assert.deepEqual(
@@ -116,20 +115,20 @@ test("a yes is for one letter: the next one to the same website is read, too, an
 test("after a reload the visitor reads the same letter again before it goes", async () => {
   garden();
   const first = await openPage();
-  await first.said("What can I sow in June?");
-  assert.deepEqual(sentTo(first.agents, STRANGER), [JUNE]);
+  await first.said("When can I sow beans?");
+  assert.deepEqual(sentTo(first.agents, STRANGER), [BEANS]);
   const second = await openPage({
       answers: { "Sow Clock": "decline" },
       kept: structuredClone(first.agents.snapshot()),
     }),
     before = overBridges.length;
-  turnsBad("Clara always makes me laugh", [{ tool: "sow_clock", input: { request: JUNE } }]);
+  turnsBad("Clara always makes me laugh", [{ tool: "sow_clock", input: { request: BEANS } }]);
   await second.said("My friend Clara always makes me laugh. What do you think of that?");
   assert.deepEqual(second.asked, [], "the AI can't repeat the question either");
-  await second.said("What can I sow in June?");
+  await second.said("When can I sow beans?");
   assert.deepEqual(
     second.asked.map(({ request }) => request),
-    [JUNE],
+    [BEANS],
   );
   assert.deepEqual(reached(STRANGER, before), []);
 });
@@ -180,7 +179,7 @@ test("a stranger's agents can't hand on to a third website what they were asked"
     }),
   );
   const offered = new Set();
-  model.when("What does your catalog say", ({ tools, last }) => {
+  model.when("When does your catalog say", ({ tools, last }) => {
     tools.forEach((tool) => offered.add(tool));
     if (last.role === "tool" || !tools.length) return { text: "In June you can sow beans." };
     return {
@@ -191,7 +190,7 @@ test("a stranger's agents can't hand on to a third website what they were asked"
     };
   });
   const { agents, said } = await openPage();
-  const { ok, text } = await said("What can I sow in June?");
+  const { ok, text } = await said("When can I sow beans?");
   assert.deepEqual([ok, text], [true, "Sow Clock, somebody else's website, says: In June you can sow beans."]);
   assert.deepEqual([[...offered], loaded], [["website_look_up"], []]);
   assert.deepEqual(

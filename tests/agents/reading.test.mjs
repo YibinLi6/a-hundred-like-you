@@ -8,7 +8,8 @@ import { catalogue, load, read as readFile } from "./helpers/source.mjs";
 const { isEnglish, languageOf, languagesOf } = await load("shared/agents/language.js");
 const { clauses, contentWords, findClose, findExact, findNearest, fold, withoutOpening } =
   await load("shared/agents/quotes.js");
-const { inShort, Words } = await load("shared/agents/words.js");
+const { inShort } = await load("shared/agents/match-goals.js");
+const { Words } = await load("shared/agents/words.js");
 const { learnAsks } = await load("shared/agents/asks.js");
 const { learnTopics } = await load("shared/agents/topics.js");
 await learnAsks();

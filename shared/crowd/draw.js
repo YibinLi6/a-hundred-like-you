@@ -1,9 +1,8 @@
 // People for any page: on your own canvas, or as SVG. The calls are the same for both.
 //
-//   import { drawPerson, drawPeople, icon, picture, SvgPen, SCENES, POSES } from "/crowd/draw.js";
+//   import { drawPerson, icon, picture, SvgPen, SCENES, POSES } from "/crowd/draw.js";
 //   const pen = canvas.getContext("2d");         or   const pen = new SvgPen(820, 120);
 //   drawPerson(pen, { who: 3, pose: "walkFrame", x: 140, y: 748, size: 270, colours: SCENES.work });
-//   drawPeople(pen, { count: 60, doing: 30, pose: ["kneel", "kneelOne"], width: 820, height: 300, rows: 3 });
 //   element.innerHTML = pen.toString();          with an SvgPen
 //   element.innerHTML = icon("kneel", { joint: "knee", size: 96 });          one figure, open ground
 //   const { svg, width, height } = row("kneel", { count: 13, pitch: 16, size: 60 });   a line beside words
@@ -19,7 +18,6 @@ import { random, shuffle } from "./people.js";
 import { POSES } from "./poses.js";
 import { SCENES, sceneOf } from "./scenes.js";
 import { HATCH, HOLE, SvgPen } from "./pen.js";
-import { rowsOf } from "./layout.js";
 import { COUNT, arrange, costume } from "./stage.js";
 import { paintCrowd } from "./paint.js";
 import { cast, drawPerson } from "./person.js";
@@ -31,49 +29,6 @@ export function posesOf(name, { joint = "knee", question, counted = true, partly
   const { can, partly: some, cannot } = sceneOf(name, question),
     list = partly ? some : counted ? can : cannot;
   return list[joint] ?? list;
-}
-
-/**
- * Draws `count` people in `rows`, the first `doing` of them in colour and in `pose`, from the left of
- * the front row on. The others stand in the shade in the pose `rest`. `pose` and `rest` are names,
- * or lists of names to choose from; without `rest` people stand about, each in their own way.
- */
-export function drawPeople(
-  pen,
-  {
-    count = COUNT,
-    doing = count,
-    pose,
-    rest,
-    rows = 2,
-    x = 0,
-    y = 0,
-    width,
-    height,
-    colours = SCENES.arrive,
-    seed = 7,
-    sex,
-  } = {},
-) {
-  const people = cast(seed, sex),
-    places = rowsOf({ x, y, w: width, h: height }, count, rows);
-  const one = (list, who, i) =>
-    Array.isArray(list) ? list[Math.floor(who.temper * 89 + i) % list.length] : (list ?? who.habit);
-  const draw = (i, quiet) => {
-    const who = people[i % COUNT],
-      name = one(quiet ? rest : pose, who, i);
-    drawPerson(pen, {
-      who,
-      pose: name,
-      facing: name === who.habit && who.left ? "left" : "right",
-      ...places[i],
-      colours,
-      quiet,
-      edge: true,
-    });
-  };
-  for (let i = count - 1; i >= doing; i--) draw(i, true);
-  for (let i = Math.min(doing, count) - 1; i >= 0; i--) draw(i, false);
 }
 
 /**

@@ -1,6 +1,5 @@
 // The guide on this page: the agents of the visit, with their bar, their panels and their questions.
 
-import { VisitAgents } from "../agents.js";
 import { sentencesIn } from "../sentences.js";
 import { placeName } from "../../count/sentences.js";
 import { mountAsked } from "../../ui/asked.js";
@@ -18,6 +17,7 @@ import { tellsHowTheyAre } from "../requests.js";
 import { isInTrouble } from "../told-and-asked.js";
 import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
 import { isReply, replyRef } from "./found.js";
+import { GuideAgents } from "./guide-agents.js";
 import { askForHospital } from "./hospital.js";
 import { URGENT } from "./language.js";
 import { offers } from "./offers.js";
@@ -39,32 +39,29 @@ const DESKS = ["evidence", "recovery"];
 /** How long a message waits for the agents to load, in milliseconds. After that it goes without them. */
 const PATIENCE = 6000;
 
-/** The agents of the visit, with a switch for those who want no AI at all, not even a free one. */
-class GuideAgents extends VisitAgents {
-  #off = false;
-
-  get mode() {
-    const mode = super.mode;
-    return this.#off && mode === "free" ? "none" : mode;
-  }
-
-  get off() {
-    return this.#off;
-  }
-
-  rest(off) {
-    this.#off = off;
-    this.emit("change", { mode: this.mode });
-  }
-
-  snapshot() {
-    return { ...super.snapshot(), off: this.#off };
-  }
-
-  restore({ off = false, ...rest }) {
-    super.restore(rest);
-    this.#off = off;
-  }
+/**
+ * Returns a function that tells whether the visitor is still where they are now, and neither writes nor answers anything.
+ * Cards that come in further up make the page longer. Most browsers scroll it then, so that whoever reads below keeps
+ * the same lines before them. That is no going on: something they had before them is still where it was.
+ *
+ * :param places: the places of the page, and box the message box of the guide
+ */
+function standing(places, box) {
+  const { now } = places,
+    at = scrollY;
+  const topOf = (one) => one.getBoundingClientRect().top,
+    isNear = (one, other) => Math.abs(one - other) < innerHeight / 2;
+  const seen = [0.2, 0.4, 0.6].flatMap(
+    (share) =>
+      document.elementsFromPoint(innerWidth / 2, share * innerHeight).find((one) => one.closest("main > *")) ?? [],
+  );
+  const tops = seen.map(topOf);
+  return () =>
+    places.now === now &&
+    (isNear(scrollY, at) || seen.some((one, i) => one.offsetHeight > 0 && isNear(topOf(one), tops[i]))) &&
+    !document.querySelector("dialog[open]") &&
+    !document.activeElement.matches("input, select, textarea") &&
+    !box.value.trim();
 }
 
 /** `saved` is what the agents knew before a reload, from agents.snapshot(). */
@@ -285,7 +282,7 @@ export function openVoice(page, { base, saved = null }) {
     return guide.send("", {
       saying: whileAsking(asked),
       with: async (words, options) => {
-        const isStanding = standing();
+        const isStanding = standing(page.places, guide.element.querySelector("textarea"));
         replies = [];
         const turn = await agents.ask(ids, options);
         // In the order they stood in the offer, whoever was the first to answer.
@@ -297,30 +294,6 @@ export function openVoice(page, { base, saved = null }) {
         return { ...turn, answers, isHere: isStanding() };
       },
     });
-  }
-
-  /**
-   * Returns a function that tells whether the visitor is still where they are now, and neither writes nor answers anything.
-   * Cards that come in further up make the page longer. Most browsers scroll it then, so that whoever reads below keeps
-   * the same lines before them. That is no going on: something they had before them is still where it was.
-   */
-  function standing() {
-    const { now } = page.places,
-      at = scrollY,
-      box = guide.element.querySelector("textarea");
-    const topOf = (one) => one.getBoundingClientRect().top,
-      isNear = (one, other) => Math.abs(one - other) < innerHeight / 2;
-    const seen = [0.2, 0.4, 0.6].flatMap(
-      (share) =>
-        document.elementsFromPoint(innerWidth / 2, share * innerHeight).find((one) => one.closest("main > *")) ?? [],
-    );
-    const tops = seen.map(topOf);
-    return () =>
-      page.places.now === now &&
-      (isNear(scrollY, at) || seen.some((one, i) => one.offsetHeight > 0 && isNear(topOf(one), tops[i]))) &&
-      !document.querySelector("dialog[open]") &&
-      !document.activeElement.matches("input, select, textarea") &&
-      !box.value.trim();
   }
 
   const asText = (...texts) => texts.map((text) => ({ type: "text", text }));

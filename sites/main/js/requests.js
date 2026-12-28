@@ -7,13 +7,12 @@ import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
 import { fold } from "../agents/quotes.js";
 import { asSaid, isElsewhere, topicsIn, TROUBLES } from "../agents/topics.js";
-import { toldIn } from "../agents/words.js";
 import { wordsForADesk } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { hasHalf } from "./sheet-questions.js";
 import { asksIt, NO_SUBJECT } from "./told-and-asked.js";
 
-const LONGEST = 140; // characters, as in shared/agents/agents.js
+const LONGEST = 140; // characters, as in shared/agents/step-tools.js
 const MOST = 2; // topics in a letter that code words
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 const ABOUT = {

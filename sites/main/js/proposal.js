@@ -6,7 +6,7 @@ import { sentencesOf } from "../agents/caption.js";
 import { clauseAt, clauses, contentWords, findExact, findNearest, fold, withoutOpening } from "../agents/quotes.js";
 
 /** A card has room for so many characters. */
-export const LONG_QUOTE = 80;
+const LONG_QUOTE = 80;
 /** Why a quote is refused that is nowhere in what the visitor typed. */
 export const NEVER_WRITTEN = "The visitor did not write that. Copy their own words.";
 

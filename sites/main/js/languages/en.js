@@ -76,7 +76,6 @@ export default {
   whenIsIt: "In which month is the operation?",
   whichMonth: "Which month do you mean?",
   byThen: (planned, then) => `After an operation in ${planned}, people can try kneeling in ${then} at the earliest.`,
-  askAgain: { knee: "When can people try kneeling on a new knee?", hip: "When can people do gardening again with a new hip?" },
   askSowClock: "Sow Clock, another team's website, has a list of what can be sown when, and only the request for it goes there. Shall I ask it?",
   isAskingSowClock: "I'm asking Sow Clock.",
   sown: (month, isBefore, plants) => `For ${month}, ${isBefore ? "before" : "after"} the last frost, Sow Clock's list has these, with the days until the first harvest: ${plants.join(", ")}.`,

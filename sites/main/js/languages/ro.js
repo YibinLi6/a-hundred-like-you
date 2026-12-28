@@ -105,7 +105,6 @@ export default {
   whenIsIt: "În ce lună este operația?",
   whichMonth: "La ce lună vă referiți?",
   byThen: (planned, then) => `După o operație în ${planned}, se poate încerca îngenuncherea cel mai devreme în ${then}.`,
-  askAgain: { knee: "Când se poate încerca îngenuncherea cu un genunchi nou?", hip: "Când se poate lucra din nou în grădină cu un șold nou?" },
   askSowClock: "Sow Clock, site-ul altei echipe, are o listă cu ce se poate semăna și când, iar acolo ajunge doar cererea pentru această listă. Să întreb?", // not read yet
   isAskingSowClock: "Întreb site-ul Sow Clock.", // not read yet
   sown: (month, isBefore, plants) => `Pentru ${month}, ${isBefore ? "înainte de" : "după"} ultimul îngheț, lista Sow Clock include următoarele, cu numărul de zile până la prima recoltă: ${plants.join(", ")}.`, // not read yet

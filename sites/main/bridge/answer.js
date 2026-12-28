@@ -5,7 +5,7 @@ import { factsIn } from "../agents/facts.js";
 import { askedAboutUs, isAboutBoth } from "../agents/for-others.js";
 import { languageOf } from "../agents/language.js";
 import { isAboutChild, notCounted, onLater, saysFirst } from "../agents/not-counted.js";
-import { speaksOfDying } from "../agents/words.js";
+import { speaksOfDying } from "../agents/dying.js";
 import { askedIn } from "./asked.js";
 import { unfold } from "./form.js";
 import { ALL_OF_ENGLAND, atHospital, atSeveral, hospitalsAsked } from "./hospital.js";

@@ -313,6 +313,10 @@ svg, canvas, img { display: block; }
   .guide:has(> .to-call:not([hidden])) > .caption { max-height: 35svh; }
   .guide:has(> .to-call:not([hidden]) button) > .caption { max-height: 24svh; }
 }
+/* On a small phone it is the visitor's own language that stands there. The English below it is there for a finger that scrolls. */
+@media (max-width: 22rem) and (min-height: 26.01rem) and (max-height: 42rem) {
+  .to-call:has(> .today):not(:has(~ .caption[hidden])) { max-height: 28svh; }
+}
 .to-call:has(~ form[hidden]):has(~ .caption[hidden]) { padding-bottom: 1.125rem; }
 
 /* Its buttons reach out of their lines, into the bar's own margins and the space above the message box. */
