@@ -16,8 +16,8 @@ import { HOW_OLD, SAYS_WHOSE, THEIR_DATES } from "./languages.js";
 import { findNumbers, findTimes, lengthOf, TIMES_IN_PIECES, valuesIn, without } from "./numerals.js";
 import { plainText } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
-import { DIGITS, inDigits, START } from "./numbers.js";
-import { referencesIn, splitReferences } from "./references.js";
+import { DIGITS, inDigits, START, valueOf } from "./numbers.js";
+import { asRead, GAP, referencesIn, splitReferences } from "./references.js";
 import { isYes } from "./stated.js";
 import { findStatistics, merged, STATISTICS_IN_PIECES } from "./statistics.js";
 import { isLong, saysOf } from "./their-figure.js";
@@ -61,8 +61,13 @@ const PART_OF = new RegExp(
   `${START}${DIGITS}\\s*(?:in|out\\s+of|of|/|de\\s+cada|sur|von|su|em\\s+cada|na|din)\\s*$`,
   "u",
 );
-// "9[count:knee-kneel]" would show another figure.
-const GLUED = { before: /\p{N}[\p{N}.,]*$/u, after: /^[.,]?\p{N}+/u };
+// "9[count:knee-kneel]" would show another figure, and "9 [count:knee-kneel]" says nothing that anybody has counted. But
+// "1. [count:knee-kneel] of 100" is the first line of a list, and all our figures are out of a hundred.
+const NEXT_TO_OURS = {
+  before: /\p{N}[\p{N}.,]*[-–—]?$|(?<![\p{N}.,])(?!100\s)\p{N}{1,3}(?=\s+$)/u,
+  after: /^[-–—]?[.,]?\p{N}+|(?<=^\s+)(?!100(?!\p{N}))\p{N}{1,3}(?![\p{N}.,]*\p{N})/u,
+};
+const IN_PIECES = new RegExp(`(\\p{N}[\\p{N}.,]*\\s*)${GAP}\\s*(?=(\\p{N}[\\p{N}.,]*))`, "gu"); // "8[x]5"
 const isPartOf = (text) => {
   const { text: read, place } = inDigits(text);
   const match = PART_OF.exec(read);
@@ -80,6 +85,7 @@ const has = (refs, ref) => {
 };
 const valueFor = (numbers, ref) => (numbers instanceof Map ? numbers.get(ref) : numbers?.[ref]);
 
+const shown = (text) => text.replaceAll(GAP, " ");
 const digitsOf = (text) => text.replace(/\D/g, "");
 // What reads a text for the guard, one after the other. Each finds something else.
 const READERS = [findStatistics, findShares, findStories, findJudgements, findAboutUs];
@@ -395,26 +401,27 @@ function strikes(whole, names, own, sourcesAt, beside) {
  *                   those of a card with its reference, and its numbers may stand in others
  *                   that name no card
  *
- * Returns [{type:"text",text}, {type:"number",ref,value}, {type:"card",ref},
- *          {type:"unknown",ref}, {type:"struck",text,why}].
+ * Returns [{type:"unknown",ref}, {type:"text",text}, {type:"number",ref,value}, {type:"card",ref},
+ *          {type:"struck",text,why}]. Those that are unknown come first, whatever place they had.
  */
 export function guard(text, { numbers = {}, cards = [], visitorText = "", names = [], told = "" } = {}) {
   const refs = numbers instanceof Map ? [...numbers.keys()] : Object.keys(numbers ?? {});
   const own = { ...visitorsOwn(visitorText), hasHospital: refs.some((ref) => /^[A-Z\d]{3}:/.test(ref)) }; // "RRF:knee-kneel"
+  const figureFor = ({ kind, ref }) => (kind === "card" ? null : (valueFor(numbers, ref) ?? null));
+  const isKnown = (one) => figureFor(one) !== null || (one.kind !== "number" && has(cards, one.ref));
   const parts = [];
-  const addText = (piece) => {
+  const addText = (words) => {
+    const piece = shown(words);
     if (!piece) return;
     const last = parts.at(-1);
     if (last?.type === "text") last.text += piece;
     else parts.push({ type: "text", text: piece });
   };
   const addReference = ({ kind, ref }) => {
-    const value = kind === "card" ? undefined : valueFor(numbers, ref);
+    const value = figureFor({ kind, ref });
     if (parts.at(-1)?.type === "number") addText(" ");
-    if (value !== undefined && value !== null)
-      parts.push({ type: "number", ref, value: startsSentence(parts) ? withCapital(value) : value });
-    else if (kind !== "number" && has(cards, ref)) parts.push({ type: "card", ref });
-    else parts.push({ type: "unknown", ref });
+    if (value === null) parts.push({ type: "card", ref });
+    else parts.push({ type: "number", ref, value: startsSentence(parts) ? withCapital(value) : value });
   };
   // Cards are sometimes named without brackets. An unknown one is left as the text it is.
   const addWords = (piece) => {
@@ -428,50 +435,65 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
     addText(piece.slice(from));
   };
 
-  const settled = settleQuotes(plainText(text), { visitorText, names });
+  const { text: settled, left } = asRead(settleQuotes(plainText(text), { visitorText, names }), isKnown);
   const sourcesAt = sourcesIn(settled, { cards, told: String(told ?? "") });
   const onCards = cardsIn(settled, cards).flatMap(textsOn).join("\n");
-  const whole = [...names, ...toldWhole(settled, told), ...toldWhole(withoutReferences(settled), onCards)];
-  const pieces = splitReferences(settled);
+  const whole = [
+    ...names,
+    ...toldWhole(settled, asRead(String(told ?? ""), isKnown).text),
+    ...toldWhole(withoutReferences(settled), onCards),
+  ];
+  const pieces = splitReferences(settled).flatMap(({ refs, ...piece }) =>
+    refs ? refs.map((one) => ({ ...piece, one, isFigure: figureFor(one) !== null })) : [piece],
+  );
+  // The figure of ours that comes next on this side of some words, whatever card stands between them.
+  const nextOn = (i, step) => {
+    let at = i + step;
+    while (pieces[at] && !pieces[at].isFigure && (pieces[at].one || !pieces[at].text.trim())) at += step;
+    return pieces[at]?.isFigure ? pieces[at].one : null;
+  };
   for (const [i, piece] of pieces.entries()) {
-    if (piece.refs) {
-      piece.refs.forEach(addReference);
-      continue;
-    }
-    if (piece.odd !== undefined) {
-      parts.push({ type: "unknown", ref: piece.odd });
+    if (piece.one) {
+      addReference(piece.one);
       continue;
     }
     let { text: rest, at } = piece;
     // The page's numbers are out of a hundred. "[count:...] in 10" would turn one into nonsense.
-    const wrongWhole =
-      parts.at(-1)?.type === "number" && !parts.at(-1).ref.startsWith("people:") && WRONG_WHOLE.exec(rest);
+    const [ours, next] = [nextOn(i, -1), nextOn(i, 1)];
+    const wrongWhole = ours && !ours.ref.startsWith("people:") && WRONG_WHOLE.exec(rest);
     if (wrongWhole) {
       parts.push({ type: "struck", text: wrongWhole[0], why: WHY.share });
       rest = rest.slice(wrongWhole[0].length);
       at += wrongWhole[0].length;
     }
-    const isFigure = (one) => ["number", "hospital", "beside"].includes(one?.refs?.[0]?.kind);
     const found = strikes(rest, whole, own, (place) => sourcesAt(at + place), {
-      before: isFigure(pieces[i - 1]),
-      after: isFigure(pieces[i + 1]),
+      before: ours !== null,
+      after: next !== null,
     });
-    const glue = (side, isNext) => {
-      const match = isNext && GLUED[side].exec(rest);
-      if (match) found.push({ start: match.index, end: match.index + match[0].length, kind: "number" });
+    const strike = (match) =>
+      match && found.push({ start: match.index, end: match.index + match[0].length, kind: "number" });
+    const isTheirAge = (match) => {
+      const item = { start: match.index, end: match.index + match[0].length, value: valueOf(match[0]) };
+      return own.number(item) && isAge(rest, item);
     };
-    glue("after", parts.at(-1)?.type === "number");
-    glue("before", isFigure(pieces[i + 1]));
+    for (const [side, one] of Object.entries({ before: next, after: ours })) {
+      const match = one && NEXT_TO_OURS[side].exec(rest);
+      if (match && !isTheirAge(match)) strike(match);
+    }
+    for (const match of rest.matchAll(IN_PIECES)) {
+      strike({ 0: match[1].trimEnd(), index: match.index });
+      strike({ 0: match[2], index: match.index + match[0].length });
+    }
     // Nor is it the group of a number the model made up: "5 in [count:...]".
-    const partOf = pieces[i + 1]?.refs?.[0]?.kind === "number" && isPartOf(rest);
+    const partOf = next?.kind === "number" && isPartOf(rest);
     if (partOf) found.push(partOf);
     let from = 0;
     for (const { start, end, kind } of merged(found)) {
       addWords(rest.slice(from, start));
-      parts.push({ type: "struck", text: rest.slice(start, end), why: WHY[kind] });
+      parts.push({ type: "struck", text: shown(rest.slice(start, end)), why: WHY[kind] });
       from = end;
     }
     addWords(rest.slice(from));
   }
-  return parts;
+  return [...left.map((ref) => ({ type: "unknown", ref })), ...parts];
 }

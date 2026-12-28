@@ -26,21 +26,33 @@ function withoutName(text, names) {
   return /["”’»]/.test(between) ? rest.replace(/["“‘«]$/, "") : rest;
 }
 
+const IS_CHARACTER = /[\p{L}\p{N}]/u;
+
 /**
  * The nodes for a list of parts.
  *
  * `card(ref)` says what a reference on the page stands for: { title, names?, href?, onClick? } or null.
  * `names` are other ways an agent may have written the title. It is shown once, as the link.
  * With `isScribbled` nobody can read what the model made up, by eye or by ear (ui.css). Otherwise it is only crossed out.
+ * What is left out between two characters doesn't join them: "8", a card that isn't here and "5" are no 85.
  */
 export function nodesOf(parts, { card = () => null, isScribbled = false } = {}) {
   const nodes = [];
   let last = null; // the words that nodes ends with, which can hold the name of a card
+  let end = ""; // what the last part ends with, and whether something was left out since then
+  let isGap = false;
   for (const part of parts) {
     const { type, text, lang } = part,
       known = type === "card" && card(part.ref);
-    if (type === "card" && !known) continue;
-    const before = last;
+    if (type === "unknown" || (type === "card" && !known)) {
+      isGap = true;
+      continue;
+    }
+    const written = String(known ? known.title : (text ?? part.value ?? ""));
+    const before = last,
+      areTwo = isGap && IS_CHARACTER.test(end) && IS_CHARACTER.test(written.charAt(0));
+    if (areTwo && !(known && before)) nodes.push(" "); // after words, a card stands in brackets
+    [end, isGap] = [written.slice(-1), false];
     last = null;
     if (type === "text") {
       const words = curly(lang ? text : said(text)),
@@ -89,7 +101,7 @@ export function whyOf(parts) {
 
 const legible = (parts, options) =>
   nodesOf(
-    parts.filter((part) => part.type !== "struck"),
+    parts.map((part) => (part.type === "struck" ? { type: "unknown" } : part)),
     options,
   );
 
