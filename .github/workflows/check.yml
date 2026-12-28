@@ -24,7 +24,7 @@ jobs:
           - { os: ubuntu-latest, node: "24", everything: true }
           - { os: windows-latest, node: "24" }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90 # the tests and the check of twelve websites together, with room for a slow computer
     steps:
       - uses: actions/checkout@v7
         with:
