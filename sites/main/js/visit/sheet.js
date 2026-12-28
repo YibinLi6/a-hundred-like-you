@@ -77,7 +77,7 @@ export class Sheet {
    */
   material() {
     this.#isStillAsked = since(() => this.#goals.joint);
-    return pickQuestions(this.#ready(), this.#goals.open, this.#paper.wishes).questions;
+    return pickQuestions(this.#ready(), this.#goals.open, this.#paper.tapped).questions;
   }
 
   /**
@@ -121,15 +121,9 @@ export class Sheet {
     if (this.now) this.layOut();
   }
 
-  /** The visitor puts one of `more` on it, by its id. */
-  add(id) {
-    this.#paper.wish(id, true);
-    this.layOut();
-  }
-
-  /** The visitor takes one of `questions` off it, by its id. It goes to `more`. */
-  takeOff(id) {
-    this.#paper.wish(id, false);
+  /** The visitor puts one of `more` on it, or takes one of `questions` off, by its id. It goes to `more` then. `byPage`: see Paper.wish(). */
+  wish(id, wanted, how) {
+    this.#paper.wish(id, wanted, how);
     this.layOut();
   }
 

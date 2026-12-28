@@ -149,3 +149,18 @@ test("a screen reader gets the same words without a link, and knows which are En
     `El mostrador de recuperación dice: Plan early (${TITLE}). Esto está en inglés.`,
   );
 });
+
+test("what is left out of a caption joins nothing, to the eye or to the ear", () => {
+  const missing = { type: "card", ref: "H99" },
+    five = { type: "number", value: 5 };
+  const heard = (...parts) => textOf(parts, { card });
+  for (const between of [missing, { type: "unknown", ref: "x" }]) {
+    assert.equal(heard(text("Around 8"), between, text("5 had")), "Around 8 5 had");
+    assert.equal(heard(text("Around 8"), between, five, text(" of 100")), "Around 8 5 of 100");
+    assert.equal(heard(five, between, five), "5 5");
+    assert.equal(heard(text("It may help"), between, text(".")), "It may help.");
+  }
+  assert.equal(heard(text("Around 8"), { type: "struck", text: "2" }, five, text(" of 100")), "Around 8 5 of 100");
+  assert.equal(heard(five, missing, { type: "card", ref: "H04" }), `5 ${TITLE}`);
+  assert.equal(heard(text("Plan early"), missing, { type: "card", ref: "H04" }), `Plan early(${TITLE})`);
+});

@@ -147,7 +147,20 @@ export const THEIR_DATES = {
   after: ["ago", "fa", "atras", "temu", "once", "前(?![不别別])", "后(?:您|你)?(?:要|会|将)?(?:做|动)?手术", `(?:[a-z]+ ){0,2}(?:until|till|before|hasta|para|avant|bis|al|prima|ate|do|pana|sonraki)(?: [a-z]+){0,2} ${EVENT}`,
     "(?:left|to go|until(?: [a-z]+){0,2} operation)", `[后後]的?\\p{Script=Han}{0,4}${EVENT_IN_HAN}`, "of pain", "(?:sin|without|sans|ohne|senza|sem|bez|fara) [a-z]+", "(?:de|di) (?:dolor|douleur|dolore|dor|durere)", "schmerzen", "bolu", "agri"],
 };
-export const HOW_OLD = { before: ["at", "aged", "you ?a?re", "con", "tienes?", "a(?: los)?", "avez", "mit", "sie sind", "ha", "aos", "com", "tem", "w wieku", "ma pani?", "la", "aveti"], after: ["old", "alt"] };
+// With these beside it, a number is an age. Before "85 años" or "85 ans" a few more say so, but "jusqu'à 85 ans" is as long as something lasts.
+const RELATIVES = "(?:he|she|(?:mum|mom|mother|dad|father|husband|wife|partner|sister|brother|friend|aunt|uncle) is|(?:mutter|mama|vater|papa|mann|frau|partner|partnerin|schwester|bruder|freundin|freund|sie|er) ist)";
+export const HOW_OLD = {
+  before: ["at", "aged?", "you ?a?re", "you were", "you (?:just |have )?turned", "turning", "being", "(?:he|she)(?: is| was|s)", RELATIVES, "(?:people|patients|women|men|somebody|someone|anybody|anyone|those) (?:of|over|under)", "con(?: sus)?", "tienes?", "a (?:l[oa]s|sus)", "avez", "mit", "sie sind(?: jetzt)?", "aos", "com", "tem"],
+  beforeYears: ["(?<!(?:jusqu|fino) )a", "ten[a-z]+", "tiene[ns]?", "av[a-z]+", "ha(?:i|nno)?", "te[mnr][a-z]*", "w wieku", "m(?:a|asz|aja|ajac|iec)(?: pani?)?", "(?<!pana )la", "a(?:i|re)"],
+  after: ["old", "alt"],
+};
+// The same for what somebody writes of themselves.
+export const I_AM = ["i ?a?m", "is", "are", "turned", "tengo", "tiene", "j ?ai", "a", "bin", "ist", "ho", "ha", "tenho", "tem", "mam", "ma", "am"];
+// A sentence with one of these speaks of an age.
+export const AGES = ["ages?", "aged", "too old", "old enough", "older", "elderly", "edad", "mayor(?:es)?", "agee?s?", "alter", "zu alt", "alter als", "eta", "anzian[oaie]", "idade", "idos[oa]s?", "wiek\\w*", "starsz\\w*", "za star\\w*", "varst\\w*", "yas(?:\\w*)", "年龄|年齡|年纪|年紀"];
+export const AVERAGES = ["average", "mean (?:score|value|age)", "median", "medi[oaue]s?", "promedio", "moyen(?:ne)?s?", "durchschnitt\\w*", "im schnitt", "mittelwert", "mittlere\\w*", "punteggio medio", "in media", "sredni\\w*", "srednio", "ortalama\\w*", "\\p{Script=Han}*(?:平均)"];
+// What is measured is no age: "85 degrees", "at 85 kilos".
+export const MEASURED = ["degrees?", "grad(?:os?|en?|i|us)?", "graus?", "degres?", "stop(?:ni\\w*|ien)", "(?:de )?grade", "derece\\w*", "度", "kilos?", "kilogram\\w*", "kg", "(?:de )?kilograme", "公斤|千克", "pounds?", "lbs?", "stitches", "points?", "punt[oi]s?", "punkt\\w*", "pontos?", "(?:de )?puncte", "puan\\w*", "分"];
 
 // Times, by unit. How long something takes is a claim too, so numerals.js looks at them. Many type without accents, above
 // all on a phone, and "9 saptamani" is their time as much as "9 săptămâni".

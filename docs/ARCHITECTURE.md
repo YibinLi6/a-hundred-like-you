@@ -317,11 +317,18 @@ const parts = guard(text, { numbers, cards, visitorText, names, told });
 ```
 
 The guard strikes figures the model wrote itself: shares and statistics ("15%", "2 in 10", "2 von 10", "870
-people"), other numbers above ten, lengths of time, odds, phone numbers and web addresses. It also strikes claims
+people"), other numbers above ten, lengths of time, odds, phone numbers and web addresses. What is everyday talk stands where no card is named: numbers up
+to ten, dates, "12 questions", hours and minutes. Right beside one of our own
+figures it strikes a small one, too: "8[count:knee-kneel]" would read as one number. It reads a sentence as the visitor
+reads it, without the references that stand for nothing here, and whatever is left out leaves a space, on the page and
+read aloud. It also strikes claims
 without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that one operation is better
 than another, what became of some patient, what "studies show", and what a hospital, the NHS or a doctor says. It
 does so in ten languages. All this stands only if the page told the model, if the text names a card for it, or if
-the visitor wrote it and the text gives it back as theirs. A number or a time in a sentence that names a card has to
+the visitor wrote it and the text gives it back as theirs. Whoever writes "I am 85" gets the 85 back as an age and as
+nothing else: not as 85 years that a knee lasts, 85 degrees or an average score of 85. Any other number of theirs needs a
+word beside it that they had beside it, too (`shared/guard/their-number.js`). Two uses with the same word stay alike to
+it: after "it bends to 70 degrees", "it will bend to 70 degrees" stands. A number or a time in a sentence that names a card has to
 be on that card. One that only the visitor has named may stand there if the sentence takes it back: with a no, as
 too early, by leaving it to their team, or by naming the card's own time beside what they said, want or asked. It
 goes where the guard sees that something is said to be fine, safe, allowed, enough or possible then, with a card or
@@ -573,7 +580,7 @@ other sites, because other teams' checkers do.
 
 Limits we keep: instructions under 5,000 characters per agent, under 16,000 for one model call
 with its tools, at most eight tools for an agent in a published file and in one call, at most 140 characters for a request that a model writes to a
-partner. The question for another team's website is written by code, from no more than a month, a plant, a
+partner. On our page the guide knows more than eight in all, and code picks those that fit the message (`toolsFor` in `sites/main/js/route.js`). The question for another team's website is written by code, from no more than a month, a plant, a
 word and a country, and stays under 240.
 
 **Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You", and every
@@ -751,7 +758,7 @@ in copied words, too, and such a visit is kept apart from the usual one. Only a 
 | it writes broken JSON or half a tool call | reads what can be read, and never makes up the rest. Otherwise it goes by its own words | `tests/agents/repair.test.mjs`, `tests/page/parts/pulled.mjs` |
 | somebody has chest pain, and there is no AI | our own code hears the words that it knows, and shows whom to call | `tests/page/parts/pulled.mjs`, `tests/agents/urgent.test.mjs` |
 | the recovery or evidence desk can't be reached | brings what the other one sent, and says which one did not answer | `tests/page/parts/pulled.mjs`, `offers.mjs`, `down.mjs` |
-| it hangs | waits up to 12 seconds for its agent, then asks it without an AI, over its bridge. If nobody is there for ten seconds, the same as above | `tests/agents/offers-without-ai.test.mjs` |
+| it hangs | waits up to 12 seconds for its agent, then asks it without an AI, over its bridge. If that doesn't open within 10 seconds, or opens and has no answer after 12, the same as above | `tests/agents/offers-without-ai.test.mjs` |
 | another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 8 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
 | it answers with something else than it should | shows only what fits its trade, under its name | `tests/hostile/words.test.mjs`, `sow-clock.test.mjs` |
 | a region can't be reached | counts without it, and names it beside the figure | `tests/page/parts/pulled.mjs`, `down.mjs` |
@@ -769,9 +776,9 @@ in copied words, too, and such a visit is kept apart from the usual one. Only a 
 2. No cookies, analytics, third-party scripts or fonts. The Content-Security-Policy lets no foreign script
    run. Requests may go to any `https` address, because visitors bring an AI of their own. Every page tells
    browsers to come back only with encryption.
-3. What somebody taps about themselves never leaves the page. A browser test (`tests/page/taps.test.mjs`)
-   makes the same visit twice with different answers, and compares all requests and all messages to the
-   model. Which goal or which hospital somebody looks at does show, in the files that the page then
+3. What somebody taps about themselves never leaves the page, and no request is missing because of it. A browser test
+   (`tests/page/taps.test.mjs`) makes the same visits with different answers, with none, and with answers that are changed,
+   and compares all requests and all messages to the model, step by step. Which goal or which hospital somebody looks at does show, in the files that the page then
    fetches from our own sites.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they

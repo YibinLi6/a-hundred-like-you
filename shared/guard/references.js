@@ -84,6 +84,43 @@ export function splitReferences(text) {
   return out;
 }
 
+/** The space that asRead() puts where something stood between two characters. No model writes this one. */
+export const GAP = "\u200a";
+const NEEDS_A_GAP = [
+  [/[\p{L}\p{N}\])]$/u, /^[\p{L}\p{N}[(]/u],
+  [/\p{N}\s*$/u, /^\s*\p{N}/u],
+  [/\s$/u, /^[.,;…)]/u], // "It may help [E99]." is left without its last space below
+];
+
+const NO_GAP = new RegExp(`(?:\\s*${GAP})+(?=[.,;:!?…)]|$)`, "gu");
+
+/**
+ * A text as the visitor reads it: without the references that the page doesn't have, and without the brackets around
+ * words. Whoever reads it for the visitor has to read it like this: "5[x]% of people" is five per cent.
+ *
+ * :param isKnown: whether the page has something for a reference, as readReference() returns it
+ * :return: { text, left }. left has what was left out
+ */
+export function asRead(text, isKnown) {
+  const left = [];
+  const read = text.replace(BRACKETS, (match, inner, card, at) => {
+    const { refs = [], odd, text: words = "" } = readBrackets(inner ?? card),
+      known = refs.filter(isKnown);
+    if (refs.length && known.length === refs.length) return match;
+    left.push(...(odd === undefined ? [] : [odd]), ...refs.filter((one) => !isKnown(one)).map(({ ref }) => ref));
+    if (words.trim()) return words;
+    const gap = NEEDS_A_GAP.some(
+      ([ends, starts]) => ends.test(text.slice(0, at)) && starts.test(text.slice(at + match.length)),
+    )
+      ? GAP
+      : "";
+    return gap + known.map(({ ref }) => `[${ref}]`).join("");
+  });
+  if (read === text) return { text: read.replace(NO_GAP, ""), left };
+  const rest = asRead(read, isKnown); // "[[x]E99]"
+  return { text: rest.text, left: [...left, ...rest.left] };
+}
+
 /** The references in a text, each once, in order. Cards without brackets count too. */
 export function referencesIn(text) {
   const refs = new Map();

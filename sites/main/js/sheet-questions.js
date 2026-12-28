@@ -235,21 +235,34 @@ function lineFor(raw, ready) {
 export class Paper {
   #language = "en";
   #texts = new Map(); // id of a question > { ask, askEn }
+  #byPage; // the ids of the wishes that nobody has tapped
 
   /** Takes a snapshot() back. */
-  constructor({ language = "en", texts = [], wishes = [] } = {}) {
+  constructor({ language = "en", texts = [], wishes = [], byPage = [] } = {}) {
     this.#language = language;
     this.#texts = new Map(texts);
     /** The id of a question > whether the visitor wants it on the sheet. */
     this.wishes = new Map(wishes);
+    this.#byPage = new Set(byPage);
   }
 
   snapshot() {
-    return { language: this.#language, texts: [...this.#texts], wishes: [...this.wishes] };
+    return { language: this.#language, texts: [...this.#texts], wishes: [...this.wishes], byPage: [...this.#byPage] };
   }
 
-  wish(id, wanted) {
+  /**
+   * :param byPage: the visitor has not tapped on this one. The page keeps it as it was when they tapped on another. What had
+   *   room on the paper depends on their figures, so no agent may read that: see `tapped`
+   */
+  wish(id, wanted, { byPage = false } = {}) {
+    if (!byPage) this.#byPage.delete(id);
+    else if (!this.wishes.has(id)) this.#byPage.add(id);
     this.wishes.set(id, wanted);
+  }
+
+  /** Those of the wishes that the visitor has tapped. */
+  get tapped() {
+    return new Map([...this.wishes].filter(([id]) => !this.#byPage.has(id)));
   }
 
   /** The goals are other ones now, and an agent wrote about those before. What the visitor put on or took off stays. */

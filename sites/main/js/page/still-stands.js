@@ -1,5 +1,5 @@
 // Whether the studies behind our cards still stand. CiteGuard can look that up after one tap (citeguard.js): beside the
-// page for the appointment for all the questions on it, on each card of the evidence desk, and where the guide offers it.
+// page for the appointment for all the questions there are for it, on each card of the evidence desk, and where the guide offers it.
 
 import { studiesBehind } from "../../agents/studies.js";
 import { el, fill } from "../../ui/dom.js";
@@ -45,7 +45,7 @@ async function ask({ citeGuard }, studies, box, says) {
 /** For the page for the appointment. For each study there is a small sheet, which gets its tick or its cross. */
 export function stillStands(page) {
   const { visit, citeGuard } = page;
-  let cards = []; // those with a question on the paper
+  let cards = []; // those with a question for the paper, those that wait below it, too
   const sheets = el("div", { class: "sheets", "aria-hidden": "true" }),
     says = el("div", { id: "still-stands", tabindex: "-1" });
   const button = el("button", {
@@ -122,7 +122,7 @@ export function stillStands(page) {
 
   return {
     element,
-    /** Draws it for the cards that have a question on the paper now. */
+    /** Draws it for the cards that have a question for the paper. */
     draw(some) {
       cards = some;
       draw();

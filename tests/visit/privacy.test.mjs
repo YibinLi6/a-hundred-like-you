@@ -116,6 +116,37 @@ for (const [name, words, questions, most] of [
   });
 }
 
+test("which questions had room on the paper, which depends on the figures, is nothing an agent can see", async () => {
+  // The visitor puts one more on it. The page keeps the others as they stood there, and how many that were is up to the figures.
+  const listed = [];
+  for (const room of [0, 1, 2]) {
+    const { visit } = await openVisit({
+      words: ["I live alone. I want to kneel and sleep through the night with my new knee."],
+    });
+    visit.matchWords();
+    for (const { id } of visit.goals) visit.keep(id);
+    await visit.showCards(["E07", "H03"]);
+    visit.go("sheet");
+    visit.draftSheet();
+    const all = [...visit.sheet.questions, ...visit.sheet.more],
+      wanted = all.at(-1),
+      others = all.slice(0, -1);
+    assert.ok(others.length > 2);
+    for (const [i, { id }] of others.entries())
+      (i < room ? visit.addToSheet : visit.takeOffSheet)(id, { byPage: true });
+    visit.addToSheet(wanted.id);
+    assert.equal(visit.sheet.questions.length, room + 1, "the visitor finds it as it was");
+    const kept = JSON.parse(JSON.stringify(visit.snapshot())),
+      { visit: later } = await openVisit();
+    await later.restore(kept);
+    assert.deepEqual(later.material(), visit.material(), "nor after a reload");
+    listed.push(visit.material().map(({ id }) => id));
+    assert.ok(listed.at(-1).includes(wanted.id), "what they have tapped counts");
+  }
+  assert.deepEqual(listed[1], listed[0]);
+  assert.deepEqual(listed[2], listed[0]);
+});
+
 test("no count is ever in what the agents see", async () => {
   const { seen, numbers } = await seenByAgents(
     "I want to kneel and walk again with my new knee.",
