@@ -27,8 +27,8 @@
 
   "vars": {
     // The most neurons that our free AI may use in a day, for all visitors together. 0 switches it off.
-    // On the free plan Cloudflare itself stops at 10,000. Make it 50000 once the plan is paid.
-    "DAILY_NEURONS": 10000,
+    // Used up, this costs $0.44 a day. On the free plan Cloudflare itself stops at 10,000.
+    "DAILY_NEURONS": 50000,
     // Exact origins that may call the relay, separated by commas. No paths, no trailing slash.
     // tools/deploy.mjs puts in the addresses of the sites that have our free AI.
     "ALLOWED_ORIGINS": "https://REPLACE-WITH-THE-MAIN-SITE.example,https://REPLACE-WITH-THE-EVIDENCE-DESK.example,https://REPLACE-WITH-THE-RECOVERY-DESK.example",
