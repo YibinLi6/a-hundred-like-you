@@ -580,7 +580,8 @@ test("the page says whose records they are, and that anyone may use them", { ski
 });
 
 test("every link of the page to our own files is answered", { skip }, async (t) => {
-  const page = await open(t);
+  const page = await open(t),
+    all = await readJson(inRoot("data", "desks.json"));
   const links = await page
     .locator("a[href]")
     .evaluateAll((all) => [...new Set(all.filter((link) => !link.closest("[hidden]")).map(({ href }) => href))]);
@@ -593,7 +594,10 @@ test("every link of the page to our own files is answered", { skip }, async (t) 
       link,
     );
   assert.ok(own.length > 10);
-  for (const link of own) {
+  // The page of a hospital's desk, once its table is in the sum. Here the desks have tables only: tests/partner-pages opens their pages.
+  const { desks } = world.site.origins,
+    hospitals = new Set(all.map(({ code, region }) => `${desks[region]}/${code.toLowerCase()}/`));
+  for (const link of own.filter((one) => !hospitals.has(one))) {
     const { status } = await fetch(link);
     assert.equal(status, 200, link);
     const { hash, pathname, origin } = new URL(link);
