@@ -12,7 +12,7 @@ import { advises, makeRules as makeRulesOnAdvice } from "./advice.js";
 import { isAskedFor } from "./asked-or-told.js";
 import { findShares, makeRules } from "./in-words.js";
 import { findJudgements, isACall } from "./judgements.js";
-import { HOW_OLD, SAYS_WHOSE, THEIR_DATES } from "./languages.js";
+import { SAYS_WHOSE } from "./languages.js";
 import { findNumbers, findTimes, lengthOf, TIMES_IN_PIECES, valuesIn, without } from "./numerals.js";
 import { plainText } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
@@ -21,6 +21,7 @@ import { asRead, GAP, referencesIn, splitReferences } from "./references.js";
 import { isYes } from "./stated.js";
 import { findStatistics, merged, STATISTICS_IN_PIECES } from "./statistics.js";
 import { isLong, saysOf } from "./their-figure.js";
+import { isAge, isTheirDate, sentenceAt, theirNumbers } from "./their-number.js";
 import { findStories } from "./stories.js";
 
 export { leavesAlone } from "./alone.js";
@@ -126,7 +127,7 @@ function visitorsOwn(visitorText) {
   // "Can I drive after 9 days?" asks about a time, and "I had it 10 days ago" tells one. Whoever does both has told it.
   const lengthsOf = ({ unit, values }) => values.map((value) => lengthOf(value, unit)).join();
   const isAskedAt = (time) =>
-    !IS_THEIR_DATE(text, time) &&
+    !isTheirDate(text, time) &&
     !isAge(text, time) &&
     isAskedFor(sentenceAt(text, time), IS_ASKED.test(text.slice(time.end)));
   const [asked, told] = [true, false].map(
@@ -138,7 +139,7 @@ function visitorsOwn(visitorText) {
       ),
   );
   return {
-    ...sourcesOf([], { typed: text, isOurs: false }),
+    ...theirNumbers(text),
     said: (key) => keys.has(key) || isIn(key),
     heard: words.some(({ isHeard }) => isHeard),
     asks: (item) => Boolean(item.unit) && asked.has(lengthsOf(item)) && !told.has(lengthsOf(item)),
@@ -178,10 +179,9 @@ const inFull = (text) =>
     .replace(/\b(\d+ (day|week|month|year)s?\b[^.]*? \d)(?= (?:after|for|with) |\.)/g, "$1 $2s");
 const figuresOn = (card) => figuresIn(textsOn(card).map(inFull).join("\n"));
 
-// Where a figure may come from: the cards that are named as its source, and what the page told the model to say. (The
-// visitor's own words are read in the same way.) Of a share only the title of a named card may be told again, in any language.
-function sourcesOf(named, { typed = "", told = "", isOurs = true, isCited = false }) {
-  const figures = [...named.map(figuresOn), figuresIn(typed), figuresIn(told)];
+// Where a figure may come from: the cards that are named as its source, and what the page told the model to say. Of a share only the title of a named card may be told again, in any language.
+function sourcesOf(named, { told = "", isOurs = true, isCited = false }) {
+  const figures = [...named.map(figuresOn), figuresIn(told)];
   const has = (kind, key) => figures.some((one) => one[kind].has(key));
   const keys = new Set(named.flatMap(({ title }) => keysIn(title ?? "")));
   const isUnread = named.some(({ title }) => !title); // a card whose text is not at hand
@@ -190,13 +190,15 @@ function sourcesOf(named, { typed = "", told = "", isOurs = true, isCited = fals
     isCited,
     says: ({ kind, key }) => keys.has(key) || (NEEDS_A_CARD.has(kind) && (named.length > 0 || toldOf.has(key))),
     number: ({ value }) => has("values", value),
-    time: ({ unit, values }) =>
+    time: ({ unit, values, ...place }, text) =>
       isUnread ||
       values.every((value) => {
         const long = lengthOf(value, unit);
         return (
-          has("times", long) || (isOurs && long === OUR_TIME) || (!isCited && unit === "year" && has("values", value))
-        ); // "I'm 72" are years, too
+          has("times", long) ||
+          (isOurs && long === OUR_TIME) ||
+          (!isCited && has("values", value) && text && isAge(text, { unit, ...place }))
+        ); // "People aged 80 or over" are 80 years old
       }),
   };
 }
@@ -279,29 +281,8 @@ function withoutCalls(item, text, all) {
     .map((piece) => ({ ...item, ...piece }));
 }
 
-const TO_THE_START = /[^.!?…。！？\n]*$/u;
-const TO_THE_END = /^[^.!?…。！？\n]*/u;
-const [IS_THEIR_DATE, IS_AGE] = [THEIR_DATES, HOW_OLD].map(({ before, after }) => {
-  const [ends, starts] = [
-    new RegExp(`(?<!\\p{L})(?:${before.join("|")})$`, "u"),
-    new RegExp(`^(?:${after.join("|")})(?!\\p{Script=Latin})`, "u"),
-  ];
-  return (text, { start, end }) =>
-    ends.test(fold(text.slice(0, start)).text) || starts.test(fold(text.slice(end)).text);
-});
-
 // "9 days? Of course!"
 const isAnsweredYes = (text, { end }) => isYes(/^[^.!?…。！？\n]*[?？]\s*([^.!?…。！？\n]*)/u.exec(text.slice(end))[1]);
-
-// The sentence around a place in a text, and the place in it.
-function sentenceAt(text, { start, end }) {
-  const before = TO_THE_START.exec(text.slice(0, start))[0];
-  return {
-    sentence: before + text.slice(start, end) + TO_THE_END.exec(text.slice(end))[0],
-    start: before.length,
-    end: before.length + end - start,
-  };
-}
 
 // "95% of women can kneel" is no fact because the visitor wrote it. Their number may only
 // stand as theirs: in quotation marks, or in a sentence that says who said it.
@@ -312,10 +293,6 @@ const isQuoted = (text, { start, end }) =>
   );
 const isGivenAsTheirs = (text, item) =>
   isQuoted(text, item) || SAYS_WHOSE.test(fold(sentenceAt(text, item).sentence).text);
-
-const isAge = (text, item) =>
-  (item.unit === "year" || !(item.unit || item.isEveryday)) &&
-  (IS_AGE(text, item) || /岁|歲|yaş/.test(text.slice(item.start, item.end)));
 
 // "Driving is fine after 9 days" makes a fact of a time that only the visitor has named, with a card beside it or
 // without. In a sentence with a card, or with a claim that has to go, it may only stand as theirs. And so it is with a
@@ -329,7 +306,7 @@ function isMadeAFact(text, item, sources, claims, isAskedFor) {
   const isInAClaim = card || claims.some(({ start, end }) => start < from + sentence.length && from < end);
   return (
     says === "fine" ||
-    (says !== "theirs" && (isInAClaim || (isAskedFor && says === "stated")) && !IS_THEIR_DATE(text, item))
+    (says !== "theirs" && (isInAClaim || (isAskedFor && says === "stated")) && !isTheirDate(text, item))
   );
 }
 
@@ -369,8 +346,8 @@ function strikes(whole, names, own, sourcesAt, beside) {
   );
   const isWrong = (kind, item) => {
     const { isCited, [kind]: isGiven } = sourcesAt(item.start);
-    if (isGiven(item)) return false;
-    if (own[kind](item))
+    if (isGiven(item, text)) return false;
+    if (own[kind](item, text) || (isQuoted(text, item) && own.wrote(item)))
       return isAsked(item)
         ? isLong(item) && own.asks(item) && isAnsweredYes(text, item)
         : isMadeAFact(text, item, sourcesAt(item.start), claims, isLong(item) && own.asks(item));
@@ -474,7 +451,7 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
       match && found.push({ start: match.index, end: match.index + match[0].length, kind: "number" });
     const isTheirAge = (match) => {
       const item = { start: match.index, end: match.index + match[0].length, value: valueOf(match[0]) };
-      return own.number(item) && isAge(rest, item);
+      return isAge(rest, item) && own.number(item, rest);
     };
     for (const [side, one] of Object.entries({ before: next, after: ours })) {
       const match = one && NEXT_TO_OURS[side].exec(rest);

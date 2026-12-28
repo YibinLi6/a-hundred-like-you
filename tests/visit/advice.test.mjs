@@ -7,6 +7,7 @@ import { catalogue, load } from "../agents/helpers/source.mjs";
 
 const { advises, learnToRead, NOT_OURS } = await load("sites/main/js/advice.js");
 const { guard } = await load("shared/guard/guard.js");
+const { referencesIn } = await load("shared/guard/references.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 await learnToRead();
 const LANGUAGES = ["en", "es", "fr", "de", "it", "pt", "pl", "ro", "tr", "zh"];
@@ -173,6 +174,9 @@ test("what the guide may say is not taken for a promise", () => {
   for (const text of FINE) assert.equal(advises(text), false, text);
 });
 
+/** The page never says such a sentence before it has its figures. */
+const figuresFor = (text) => Object.fromEntries(referencesIn(text).map(({ ref }) => [ref, "12"]));
+
 for (const code of LANGUAGES) {
   test(`none of the page's own sentences is advice or holds a made-up figure: ${code}`, async () => {
     await learn(code);
@@ -195,7 +199,7 @@ for (const code of LANGUAGES) {
     for (const { text, told } of own) {
       assert.equal(advises(text), false, text);
       assert.deepEqual(
-        guard(text, { told }).filter(({ type }) => type === "struck"),
+        guard(text, { told, numbers: figuresFor(text) }).filter(({ type }) => type === "struck"),
         [],
         text,
       );
