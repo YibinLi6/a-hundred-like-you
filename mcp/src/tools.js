@@ -30,6 +30,10 @@ export const INSTRUCTIONS = [
   `No reply? Then say: "${NO_ANSWER}" Give no figure of your own.`,
 ].join(" ");
 
+/** Count asks for a file afresh when it doesn't fit the others. A browser calls that "reload". Cloudflare refuses the word. */
+const fetchFile = (address, { cache, ...options } = {}) =>
+  fetch(address, { ...options, ...(cache && { cache: "no-store" }) });
+
 /** They only read what is public, and the same question has the same answer. */
 const READS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const text = (description) => ({ type: "string", description });
@@ -122,7 +126,7 @@ const PEOPLE_LIKE = {
       figures: text("How many of 100 could, and what became of the others. Never give the first without the second."),
       counted_from: text("How many people that is, how sure it is, and the figure for everyone."),
       not_known: text("What the request did not say, or what the count can't use."),
-      would_change: text("What a missing fact would change."),
+      would_change: text("What a missing fact would change, and what is no part of the count."),
       limits: text("What this is and is not. Without figures: why there are none."),
       source: text("Where the figures come from."),
       link: LINK,
@@ -139,7 +143,7 @@ const PEOPLE_LIKE = {
     const call = await callFor(request);
     if (call) return urgent(call);
     const { main: site, evidence, recovery } = SITES,
-      count = await Count.open({ base: `${site}/` });
+      count = await Count.open({ base: `${site}/`, fetch: fetchFile });
     const words = new Words(count.catalogue);
     const said = await answerRequest(request, { count, words, site: `${site}/`, sites: { evidence, recovery } });
     return { says: inFull(said), data: dataOf(said) };
