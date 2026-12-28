@@ -8,8 +8,8 @@ import { tally } from "./figures.js";
 /** The hundred of a goal, as the paper has them: in four rows, and in two where there is less room. */
 export const HUNDREDS = [[25, "deep"], [50, "flat"]].map(([perRow, name]) => ({ counted, partly }) => tally(counted, { partly, perRow, name }));
 
-function goal({ title, quote, lang, figure, uncounted }, space) {
-  const words = el("h3", {}, title, title && quote && " ", quote && el("span", { lang }, quote));
+function goal({ title, quote, lang, figure, closest, uncounted }, space) {
+  const words = el("h3", {}, title, title && quote && " ", quote && el("span", { lang }, quote), closest && el("span", { class: "fine" }, closest));
   if (!figure) return el("section", {}, words, uncounted && el("p", {}, uncounted));
   const { of, did, change, range, from, note } = figure;
   return el("section", {}, words, HUNDREDS.map((draw) => draw(figure)),

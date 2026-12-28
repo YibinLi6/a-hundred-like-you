@@ -71,6 +71,9 @@ const namesOf = ({ leftOut }) => leftOut.map(({ name }) => name);
 // A picture that somebody tapped for one joint says nothing about the other when nobody was asked about it there.
 const hasWords = ({ quote, question }) => Boolean(quote || question);
 
+/** Whether a goal is only the closest question to something that nobody was asked about. In the visitor's own words, or tapped as a picture, it is one of theirs. */
+const standsIn = ({ from, quote }) => Boolean(from) && !quote;
+
 export class Visit extends Emitter {
   #taps = new Map();
   #goals = [];
@@ -190,11 +193,14 @@ export class Visit extends Emitter {
       // Socks are no question for a knee. For a hip they are one, and it is the visitor's own.
       goal.question = before ? move(before) : finder.match(words, joint).goals.find(({ strong }) => strong)?.question ?? null;
       goal.closest = goal.question ? [] : goal.closest.map(move).filter(Boolean);
+      if (goal.nearest) goal.nearest = move(goal.nearest);
       delete goal.other;
       // Kneeling was asked about knees only, socks about hips only. The question comes back with its joint.
       if (before && !goal.question) Object.assign(goal, { other: before, closest: finder.neverAsked(words, joint) || [] });
     }
     this.#goals = this.#goals.filter((goal, i) => !goal.question || this.#goals.findIndex((other) => other.question === goal.question) === i);
+    this.#goals = this.#goals.filter((goal) => goal.question || !standsIn(goal));
+    for (const goal of this.#goals) if (goal.question) this.#takeOut(goal);
     this.question = move(this.question);
     this.#paper.unwrite();
     if (this.sheet) this.#layOut();
@@ -202,7 +208,10 @@ export class Visit extends Emitter {
 
   // --- Goals -----------------------------------------------------------------------
 
-  /** [{ id, quote, question|null, closest, state: "heard"|"kept"|"dropped", by }] */
+  /**
+   * [{ id, quote, question|null, closest, state: "heard"|"kept"|"dropped", by, from?, nearest? }]. from is the goal that
+   * this one is the closest question to, and nearest the one of its closest questions that the visitor chose.
+   */
   get goals() {
     return this.#goals.filter(hasWords).map((goal) => ({ ...goal, closest: [...goal.closest] }));
   }
@@ -241,7 +250,7 @@ export class Visit extends Emitter {
       if (!question) same.closest = [...new Set([...same.closest, ...closest])].slice(0, 3);
       return { goal: same };
     }
-    if (this.#open().length >= MAX_GOALS) return { why: `There are already ${MAX_GOALS} goals. That is enough for one page.` };
+    if (this.#open().filter((goal) => !standsIn(goal)).length >= MAX_GOALS) return { why: `There are already ${MAX_GOALS} goals. That is enough for one page.` };
     return { goal: this.#addGoal({ quote, question, closest: closest.slice(0, 3), by }) };
   }
 
@@ -285,7 +294,7 @@ export class Visit extends Emitter {
     for (const item of list(unasked)) read(item, false);
     // Two quotes for one question: the plain one stands for both.
     for (const goal of uncertain) {
-      if (!goal.closest.length || !goal.closest.every((id) => this.#goals.some((other) => other.question === id))) continue;
+      if (!goal.closest.length || !goal.closest.every((id) => this.#goals.some((other) => other.question === id && !standsIn(other)))) continue;
       accepted.delete(goal.id);
       this.#goals = this.#goals.filter((one) => one !== goal);
     }
@@ -302,10 +311,13 @@ export class Visit extends Emitter {
     const { goals, unasked } = this.#goalsIn(words, joint), { finder } = this;
     const isRead = (stretch) => this.#goals.some(({ quote }) => overlap(quote, stretch));
     for (const { question, quote, strong } of goals) {
-      if (this.#goals.some((goal) => goal.question === question)) continue;
+      if (this.#goals.some((goal) => goal.question === question && !standsIn(goal))) continue;
       // "Nobody was asked about that. The closest question is …" It is that question, if the whole clause says so.
       const nearly = this.#goals.find((goal) => goal.closest.includes(question) && overlap(goal.quote, quote));
-      if (nearly && !finder.neverAsked(nearly.quote, joint)) Object.assign(nearly, { quote, question, closest: [] });
+      if (nearly && !finder.neverAsked(nearly.quote, joint)) {
+        this.#takeOut(nearly);
+        Object.assign(nearly, { quote, question, closest: [] });
+      }
       else if (!nearly && (strong || !isRead(quote))) take({ quote, question, by: "words" });
     }
     for (const { quote, closest } of unasked) if (!finder.asksAboutDying(quote) && !isRead(quote)) take({ quote, closest, by: "words" });
@@ -362,22 +374,87 @@ export class Visit extends Emitter {
   }
 
   drop(goalId) {
-    this.#goal(goalId).state = "dropped";
+    const goal = this.#goal(goalId);
+    goal.state = "dropped";
+    this.#takeOut(goal);
     this.#changed("goals");
+  }
+
+  // --- What nobody was asked about ---------------------------------------------------
+
+  /** Their open goals that nobody was asked about. */
+  #wishes() {
+    return this.#open().filter(({ question }) => !question);
+  }
+
+  #nearest({ closest, nearest }) {
+    const left = closest.filter((id) => this.questions.has(id) && !this.#goals.some(({ question, state }) => question === id && state === "dropped"));
+    return left.includes(nearest) ? nearest : left[0] ?? null;
+  }
+
+  /**
+   * The question that the page goes on with in place of a goal that nobody was asked about: the closest one, or the one
+   * that they chose instead. Null as soon as one of their goals has a question of its own. Then that one leads on, and
+   * the page takes nothing for them.
+   */
+  closestFor(goalId) {
+    const wish = this.#wishes().find(({ id }) => id === goalId);
+    return wish && !this.#open().some((goal) => goal.question && !standsIn(goal)) ? this.#nearest(wish) : null;
+  }
+
+  /** They choose another of the closest questions, and that one takes the place of the one before. */
+  takeInstead(goalId, questionId) {
+    const wish = this.#goal(goalId), before = this.closestFor(goalId), isIn = before !== null && this.#goals.some(({ question }) => question === before);
+    wish.nearest = questionId;
+    this.#takeOut(wish, before);
+    if (isIn) this.#putIn(wish);
+    this.#changed("goals");
+  }
+
+  /** They say yes to all that was heard. From then on the closest questions are among their goals. */
+  agree() {
+    for (const goal of this.#open()) goal.state = "kept";
+    for (const wish of this.#wishes()) if (this.closestFor(wish.id)) this.#putIn(wish);
+    this.#changed("goals");
+  }
+
+  /** What they said that nobody was asked about, when a question among their goals is only the closest one to that. */
+  standsFor(questionId) {
+    const goal = this.#open().find(({ question }) => question === questionId);
+    return goal && standsIn(goal) ? this.#wishes().filter((wish) => wish.id === goal.from || this.#nearest(wish) === questionId).map(({ quote }) => quote) : [];
+  }
+
+  // Two wishes can have the same closest question. It is counted once.
+  #putIn(wish) {
+    const question = this.#nearest(wish);
+    if (!this.#goals.some((goal) => goal.question === question)) this.#addGoal({ quote: null, question, by: "page", state: "kept", from: wish.id });
+  }
+
+  // The closest questions leave with their wish, or only one of them does. What is the closest one to another wish, too, stays for that.
+  #takeOut(wish, only = null) {
+    for (const goal of this.#goals.filter((one) => standsIn(one) && one.from === wish.id && one.state !== "dropped" && (!only || one.question === only))) {
+      const other = this.#wishes().find((one) => one !== wish && this.#nearest(one) === goal.question);
+      if (other) goal.from = other.id;
+      else this.#goals = this.#goals.filter((one) => one !== goal);
+    }
   }
 
   /**
    * The visitor taps a question. `from` is the goal nobody was asked about that this one
-   * stands in for, `by` is "agent" when an agent did it for them. It is always the question for
-   * the visitor's joint. Returns the goal.
+   * stands in for, `by` is "agent" when an agent did it for them. What an agent adds may be the closest
+   * question to such a goal, too. It is always the question for the visitor's joint. Returns the goal.
    */
   add(questionId, { from = null, by = "tap" } = {}) {
     if (!this.questions.has(questionId)) throw new RangeError(`There is no question ${questionId}.`);
     if (!this.#joint) this.#useJoint(this.questions.get(questionId).joint);
     const question = this.finder.forJoint(questionId, this.#joint);
     if (!question) throw new RangeError(`Nobody with a new ${this.#joint} was asked about ${questionId}.`);
+    const wish = this.#wishes().find(({ id }) => (from ? id === from : by === "agent" && this.closestFor(id) === question));
+    if (from && wish) wish.nearest = question;
+    from ??= wish?.id ?? null;
     const known = this.#goals.find((goal) => goal.question === question);
     if (known) known.state = "kept";
+    if (known && !from && by === "tap") delete known.from;
     const goal = known || this.#addGoal({ quote: null, question, by, state: "kept", from });
     this.#changed("goals");
     return { ...goal };
@@ -930,7 +1007,7 @@ export class Visit extends Emitter {
       scene: this.scene,
       joint: this.#joint || "not said yet",
       question: this.question,
-      goals: this.#open().map((goal) => ({ id: goal.id, quote: goal.quote, question: goal.question, ...(goal.question ? {} : { never_asked: true, closest: goal.closest }), state: goal.state })),
+      goals: this.#open().map((goal) => ({ id: goal.id, quote: goal.quote, question: goal.question, ...(goal.question ? {} : { never_asked: true, closest: goal.closest }), ...(standsIn(goal) && { only_closest_to: goal.from }), state: goal.state })),
       cards: this.cards.map((card) => ({ ref: card.ref, title: card.title })),
       sheet: this.sheet ? "written" : "not written",
     };

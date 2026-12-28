@@ -1,6 +1,6 @@
 // The page's own short phrases. Results are never phrased here: they come from shared/count/sentences.js.
 
-import { everyText, Sentence, t } from "../../ui/translate.js";
+import { everyText, list, Sentence, t } from "../../ui/translate.js";
 import { THEM } from "./whose.js";
 
 /** "Kneel down and get up again" in the middle of a sentence. */
@@ -140,6 +140,29 @@ function aboutThem(text, whose) {
     isNamed = true;
     return isAgain ? `${m === "M" ? "T" : "t"}he` : words;
   });
+}
+
+/** So much of what somebody said is told again next to a number, in characters. */
+const LONGEST = 60;
+/** What says nothing of the wish itself takes the room of what does. */
+const OPENING = /^(?:(?:i want |i(?:['’]d| would) like |to )?(?:to )?be(?:ing)? able to |(?:i want|i(?:['’]d| would) like) to |(?:quiero|quisiera|me gustaría|poder) (?:poder )?(?:volver a )?)/i;
+const shortened = (quote) => (quote.length > LONGEST ? `${quote.slice(0, LONGEST).replace(/\s+\S*$/u, "")}…` : quote);
+
+/**
+ * That a number is about the closest question and not about what they said: { whole, brief, paper }. brief is for a line
+ * that has no room for more, and paper for the sheet. In the first two their words are { text }, so that a page can
+ * give them a direction of their own. Null when they were asked about just that.
+ *
+ * :param wishes: their words, from Visit.standsFor
+ */
+export function onlyClosest(wishes) {
+  if (wishes.length === 0) return null;
+  const quoted = (type, change = shortened) => list(wishes.map((quote) => ({ text: t`“${change(quote)}”` })), type), plain = (sentence) => sentence.with(({ text }) => text);
+  return {
+    whole: t`Nobody was asked about ${quoted("disjunction")}. This is the closest question.`,
+    brief: t`Closest question to ${{ text: plain(quoted("conjunction", (quote) => quote.replace(OPENING, ""))) }}`,
+    paper: t`The closest question to ${plain(quoted("conjunction"))}, which nobody was asked about.`,
+  };
 }
 
 /** What the page says in more than one place. */

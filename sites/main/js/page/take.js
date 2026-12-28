@@ -8,7 +8,7 @@ const joined = (parts, gap) => beside(...parts.filter(Boolean).flatMap((one, i) 
 
 /** The sheet as plain text, in the order in which it is read. `says` is what saySheet() gave. */
 function asText(says) {
-  const goal = ({ title, quote, figure, uncounted }) => [together(title, quote), ...(figure ? [together(figure.of, figure.did), figure.change, figure.range, together(figure.from, figure.note)] : [uncounted])];
+  const goal = ({ title, quote, figure, closest, uncounted }) => [together(title, quote), closest, ...(figure ? [together(figure.of, figure.did), figure.change, figure.range, together(figure.from, figure.note)] : [uncounted])];
   const ask = ({ topic, ask: words, askEn, advice }) => [beside("- ", topic ? t`${topic}: ${words}` : words), words !== askEn && `  (${askEn})`, advice && beside("  ", advice)];
   const { everyone } = says;
   return joined([

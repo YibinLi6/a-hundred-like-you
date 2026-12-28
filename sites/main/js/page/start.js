@@ -151,7 +151,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
     /** On from the goals: to the questions about the visitor that are still open, or past them. */
     goOn() {
-      for (const goal of visit.goals) if (goal.state === "heard") visit.keep(goal.id);
+      visit.agree();
       if (this.goals.length) this.places.go({ scene: "about" });
       else this.places.go({ scene: "sheet" });
     },
