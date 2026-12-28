@@ -3,7 +3,7 @@
 // how much of today's allowance is used, by everybody together: see allowance.js.
 
 import { Allowance, nextDay } from "./allowance.js";
-import { readConfig } from "./config.js";
+import { LIMITS, readConfig } from "./config.js";
 import { headersHaveKey } from "./keys.js";
 import { tooFast } from "./ratelimit.js";
 import { KEY_SENT, Refusal } from "./refusal.js";
@@ -30,7 +30,7 @@ async function* answerTo(chat, { allowance, env, config, ctx, visitor, onSecond 
   yield* askTwice({
     ask: (signal, hear) => runModel(env.AI, chat, { deadline, signal, onEnd: hear }),
     onEnd,
-    after: config.secondTryMs,
+    after: chat.input.max_tokens <= LIMITS.oneWord ? config.secondTryForOneWordMs : config.secondTryMs,
     second() {
       const hear = allowance.beginSecond(chat, share);
       if (hear) onSecond();

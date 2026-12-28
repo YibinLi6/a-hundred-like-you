@@ -33,6 +33,8 @@
     // have answered by 3.4 seconds. About one in twelve gets stuck for 14 to 25, while an equal call that
     // begins meanwhile takes 2 or 3 (December 2026). Our page gives up after 20. 0 switches it off.
     "SECOND_TRY_MS": 4000,
+    // The same for a request that wants one word, at most 16 tokens: the agent that hears whether somebody needs help now.
+    "SECOND_TRY_FOR_ONE_WORD_MS": 1200,
     // Exact origins that may call the relay, separated by commas. No paths, no trailing slash.
     // tools/deploy.mjs puts in the addresses of the sites that have our free AI.
     "ALLOWED_ORIGINS": "https://REPLACE-WITH-THE-MAIN-SITE.example,https://REPLACE-WITH-THE-EVIDENCE-DESK.example,https://REPLACE-WITH-THE-RECOVERY-DESK.example",

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { neurons } from "../../worker/src/models.js";
 import { GEMMA, ask, makeEnv, post, readSettings, settled, sse } from "./fake.js";
 
-const { SECOND_TRY_MS } = readSettings().vars;
+const { SECOND_TRY_MS, SECOND_TRY_FOR_ONE_WORD_MS } = readSettings().vars;
 const PER_CALL = 9.27282; // neurons for a call of USAGE, 900 tokens in and 40 out, with gemma
 const guessed = (body, tokensOut = 200) => neurons(GEMMA, JSON.stringify(body).length / 4, tokensOut);
 const near = (one, other) => assert.ok(Math.abs(one - other) < 0.001, `${one}, not ${other}`);
@@ -24,7 +24,7 @@ function byHand(t, vars = {}) {
   const made = makeEnv((model, input, n, signal) => new Promise((resolve, reject) => {
     calls.push({ input, signal, answers: resolve, fails: (words) => reject(new Error(words)) });
     signal.addEventListener("abort", () => reject(signal.reason)); // as the fetch behind Workers AI does
-  }), { vars: { SECOND_TRY_MS, ...vars } });
+  }), { vars: { SECOND_TRY_MS, SECOND_TRY_FOR_ONE_WORD_MS, ...vars } });
   const pass = async (ms) => {
     await quiet();
     t.mock.timers.tick(ms);
@@ -60,6 +60,21 @@ async function read(response) {
 
 test("the relay that goes online asks a second time after 4 seconds", () => {
   assert.equal(SECOND_TRY_MS, 4000);
+});
+
+test("whoever wants one word waits 1.2 seconds, and whoever wants more doesn't", async (t) => {
+  assert.equal(SECOND_TRY_FOR_ONE_WORD_MS, 1200);
+  for (const [most, after] of [[12, 1200], [16, 1200], [17, 4000], [undefined, 4000]]) {
+    const { env, calls, pass, over } = byHand(t), asked = post(env, ask("Is anybody in danger?", { max_tokens: most }));
+    await pass(after - 1);
+    assert.equal(calls.length, 1, `${most} tokens, a moment before`);
+    await pass(1);
+    assert.equal(calls.length, 2, `${most} tokens`);
+    calls[1].answers({ text: "NO" });
+    const response = await asked;
+    assert.deepEqual([await read(response), triesOf(response), calls[0].signal.aborted], ["NO", "2", true]);
+    await over();
+  }
 });
 
 test("a call that answers in time stays the only one", async (t) => {
