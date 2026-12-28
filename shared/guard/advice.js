@@ -2,7 +2,7 @@
 // the guide's and not a desk's. Small models do say it when they are pressed: "Just say yes or no."
 
 import { callsForHelp } from "../agents/help.js";
-import { languagesOf } from "../agents/language.js";
+import { languagesIn } from "../agents/language.js";
 import { HAN, matchesOf, patternOf, plain, quick, stepsOf, whenAsked } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
 import { findTimes, without } from "./numerals.js";
@@ -109,7 +109,7 @@ const areBothHere = (code) => Boolean(PROMISES.get(code) && CLAIMS.get(code));
 // The rules for the language a text is in. A few words may not say which: then it is most likely
 // the visitor's, and when nobody knows that either, it may be any.
 export function rulesFor(text, language) {
-  const known = PROMISES.among(languagesOf(text)).filter(areBothHere), isShort = text.trim().split(/\s+/).length < 5;
+  const known = PROMISES.among(languagesIn(text)).filter(areBothHere), isShort = text.trim().split(/\s+/).length < 5;
   const likely = !areBothHere(language) || (known.length && !isShort) ? known : [...new Set([...known, language, "en"])];
   return (likely.length ? likely : PROMISES.codes.filter(areBothHere)).map(rulesIn);
 }

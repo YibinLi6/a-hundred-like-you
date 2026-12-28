@@ -7,7 +7,7 @@
 // reads the visitor's words goes first: that is needed sooner.
 
 import { breathe, inSlices, isBehind, pause } from "./language-files.js";
-import { firstGuess, languagesOf } from "./language.js";
+import { firstGuess, languagesIn } from "./language.js";
 import { learnAdvice } from "./no-advice.js";
 
 export let guard = null;
@@ -18,7 +18,7 @@ let practise = null;
 
 /** Fetches them, with the words of the language of a text. Before there is one, the language of the browser is a good guess. */
 export async function fetchChecks(text = "") {
-  const codes = text ? languagesOf(text) : [firstGuess()];
+  const codes = text ? languagesIn(text) : [firstGuess()];
   const [checks, { CLAIMS }] = await Promise.all([import("../guard/guard.js"), import("../guard/claims.js"), learnAdvice(codes)]);
   await CLAIMS.learn(codes);
   ({ guard, hasTheSameNumbers, leavesAlone, practise, WHY: why } = checks);

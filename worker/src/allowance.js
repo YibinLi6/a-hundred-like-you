@@ -6,7 +6,8 @@
 // the end of the day's share, or in a rush, does a call wait for the counter's word.
 //
 // The counter hears of each call twice: when it begins, what it will take at a guess, and when it
-// is over, how far off the guess was. So a call counts even if we never see its end.
+// is over, how far off the guess was. So a call counts even if we never see its end. Where a report
+// may be lost or late, the sum becomes too high rather than too low, because it guards a bill.
 
 import { neurons } from "./models.js";
 import { beforeDeadline } from "./run.js";
@@ -56,7 +57,7 @@ async function tell(day, counter, limit, wants = 0) {
   const spent = day.unsent;
   day.unsent = 0;
   const ask = async () => {
-    const body = JSON.stringify({ spent, wants, limit });
+    const body = JSON.stringify({ spent, date: day.date, wants, limit });
     const answer = await counter.getByName("day").fetch(new Request("https://counter/", { method: "POST", body }));
     return answer.json();
   };
@@ -67,7 +68,10 @@ async function tell(day, counter, limit, wants = 0) {
     day.unconfirmed -= spent;
     return fits;
   } catch (error) {
-    day.unsent += spent; // it goes along with the next report. Better counted twice than not at all
+    // The counter may have heard it all the same. What was used goes along with the next report: better
+    // counted twice than not at all. What a guess was too high by is given up: better not at all than twice.
+    if (spent > 0) day.unsent += spent;
+    else day.unconfirmed -= spent;
     throw error;
   }
 }

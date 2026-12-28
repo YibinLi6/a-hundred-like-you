@@ -574,8 +574,9 @@ export class Visit extends Emitter {
     if (!this.count) throw new Error("The desks' tables are not open yet. Please wait a moment and try again.");
     await this.count.table(questionId, { onRegion, again });
     const answer = this.count.answer(questionId, missing.length ? {} : this.#aboutMe(question));
-    const choice = this.#choices.get(questionId);
-    const step = choice?.step <= answer.chosen ? choice.step : answer.chosen; // a narrower one has too few people, now that a region is missing
+    const choice = this.#choices.get(questionId), theirs = answer.steps[choice?.step];
+    // A narrower group than ours stays while the same people are in it. When a region is missing, there are fewer, or none.
+    const step = theirs && (choice.step <= answer.chosen || theirs.people === choice.people) ? choice.step : answer.chosen;
     const asked = group || choice?.group || "like_me";
     this.#answers.set(questionId, { answer, step, asked, group: step === "everyone" ? "everyone" : asked });
     this.#changed("answer");
@@ -589,7 +590,7 @@ export class Visit extends Emitter {
     if (step === "everyone") Object.assign(shown, { group: "everyone", asked: "everyone" });
     else if (shown.answer.steps[step]) Object.assign(shown, { step, group: "like_me", asked: "like_me" });
     else throw new RangeError(`There is no step ${step}.`);
-    this.#choices.set(questionId, { step: shown.step, group: shown.group });
+    this.#choices.set(questionId, { step: shown.step, group: shown.group, people: shown.answer.steps[shown.step]?.people });
     this.#changed("answer");
   }
 

@@ -4,7 +4,7 @@
 // patterns that stories.js and judgements.js use.
 
 import { callsForHelp } from "../agents/help.js";
-import { languagesOf } from "../agents/language.js";
+import { languagesIn } from "../agents/language.js";
 import { HAN, Line, matchesOf, patternOf, plain, quick, readAs, stepsOf, whenAsked } from "../agents/phrases.js";
 import { CLAIMS } from "./claims.js";
 import { NUMBER_WORDS } from "./number-words.js";
@@ -110,7 +110,7 @@ export function* makeRules() {
  * isn't clear, all that are here. without(read) is a text that was read, without what is quiet.
  */
 export function rulesFor(text) {
-  const known = CLAIMS.among(languagesOf(text));
+  const known = CLAIMS.among(languagesIn(text));
   if (!known.length) return CLAIMS.codes.map(rules);
   const alike = known.includes("en") ? [] : known.map((code) => rules(code).alike);
   const english = rules("en");

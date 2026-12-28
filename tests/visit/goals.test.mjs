@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { read } from "../agents/helpers/source.mjs";
 import { FIRST_MESSAGES } from "../live/visits.mjs";
 import { catalogue, dice, load, openVisit } from "./helpers/world.mjs";
 
@@ -77,6 +78,26 @@ test("in another language, the clause that names the goal is the quote", async (
   const quotes = Object.fromEntries(visit.goals.map(({ question, quote }) => [question, quote]));
   assert.match(quotes["hip-socks"], /calcetines/);
   assert.match(quotes["hip-shop"], /compra/);
+});
+
+// Many families write in two languages at once.
+const FIRST = JSON.parse(read("tests/agents/fixtures/first-messages.json")); // { language: [[the message, its goals]] }
+test("a wish in another language than the rest of the message is heard, and nothing else is", async () => {
+  for (const [words, goals] of Object.values(FIRST).flat()) {
+    const [joint] = goals[0].split("-"), { visit } = await openVisit({ words: [`I want to walk to the shops with my friends again after my new ${joint}. ${words}`] });
+    await learnEnglish(visit.finder);
+    visit.setJoint(joint);
+    visit.matchWords();
+    assert.deepEqual(heard(visit), [...new Set([...goals, `${joint}-shop`])].sort(), words);
+  }
+});
+
+test("such a wish stays when the AI finds it, with their own words", async () => {
+  for (const [words, quote] of [["Mi madre quiere arrodillarse en la iglesia.", "arrodillarse en la iglesia"], ["Annem diz çökmek istiyor.", "diz çökmek"], ["我妈妈想跪下来种花。", "跪下来种花"]]) {
+    const { visit } = await openVisit({ words: [`I want to sleep through the night after my new knee. ${words}`] });
+    visit.propose({ joint: "knee", goals: [{ quote, question: "knee-kneel" }] });
+    assert.deepEqual(visit.goals.map((goal) => [goal.question, goal.quote]), [["knee-kneel", quote], ["knee-night", "sleep through the night after my new knee"]]);
+  }
 });
 
 test("two goals in one quote get their own words each", async () => {
