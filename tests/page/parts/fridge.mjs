@@ -328,8 +328,9 @@ export function fridge(world) {
   // Once the others filled the page. Then the last one came, and a line went away that somebody had begun to read.
   test("whoever comes late finds a place, and no line goes off the paper for it", async (t) => {
     await Promise.all([CLOCK.origin, world.sites.origins.evidence].map(async (origin) => {
+      let late = null;
       const { page } = await open(t, { still: false, kept: FULL(), before: (page) => page.context().route((url) => url.origin === origin, async (route) => {
-        await new Promise((done) => { setTimeout(done, 600); }); // for each of its files
+        await (late ??= new Promise((done) => { setTimeout(done, 4000); })); // the first of its files, and with it all others
         await route.fallback();
       }) });
       await doing(page, "Ask three websites").waitFor();

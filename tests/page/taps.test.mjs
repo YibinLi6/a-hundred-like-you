@@ -89,6 +89,8 @@ async function visit(t, sites, { answer, disability, sex }, mark) {
   await answerRequest(page);
   await scene(page, "found");
   await caption(page);
+  // A slow computer still fetches the last files of that scene. Both are done when nothing more is asked for.
+  for (let before = -1; before < requests.length; await page.waitForTimeout(1500)) before = requests.length;
 
   // Nothing may differ but the mark.
   const plain = (text) => String(text ?? "").replaceAll(mark, "");
