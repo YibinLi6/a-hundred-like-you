@@ -1074,7 +1074,7 @@ const sentences = {
   "{1} may know more to ask.": "{1}也许还知道可以问什么。", // not read yet
   "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
   "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
-  "They are ours too, each with its own subject. The questions they send come onto this page.": "它们也是我们自己的，各讲一个主题。它们发来的问题会加到这张单子上。", // not read yet
+  "Both are ours, each with its own subject. The questions they send come onto this page.": "两个都是我们自己的，各讲一个主题。它们发来的问题会加到这张单子上。", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind these questions been withdrawn?": "这些问题依据的那项研究被撤回了吗？", // not read yet
