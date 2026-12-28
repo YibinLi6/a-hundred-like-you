@@ -1,7 +1,7 @@
 // Scene 1: what do you want to do again? The scene itself is in index.html, so it can be read before
 // any script is there. Until the page is whole, js/early.js keeps what is tapped.
 
-import { fill, fitToText, onResize } from "../../ui/dom.js";
+import { fill, fitToText, keepAbove, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { nothingToSend } from "../early.js";
 
@@ -69,6 +69,7 @@ export function arrive() {
     /** The page is whole, so from now on the scene does what is tapped. */
     open(page) {
       let example = "";
+      keepAbove(document.getElementById("guide"), () => send); // whom to call stands there once the notice is closed
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const words = box.value;

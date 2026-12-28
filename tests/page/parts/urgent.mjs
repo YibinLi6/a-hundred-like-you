@@ -130,6 +130,26 @@ export function urgentPart(world) {
     });
   }
 
+  test("on a phone the button that sends the words is in sight once the notice is closed", async (t) => {
+    for (const [width, height] of [
+      [390, 844],
+      [390, 664],
+      [360, 640],
+      [320, 568],
+    ])
+      for (const words of [NOTICES[0].words, "I can't go on like this and I want to die"])
+        await t.test(`${words}, ${width}x${height}`, async (t) => {
+          const page = await openPage(t, world.sites, { width, height, ...phone(width) });
+          await say(page, words);
+          await page.keyboard.press("Escape");
+          await page.locator("dialog.urgent").waitFor({ state: "hidden" });
+          await page.waitForFunction(() => {
+            const { top, bottom } = document.querySelector("#ask [type=submit]").getBoundingClientRect();
+            return top >= 0 && bottom <= document.getElementById("guide").getBoundingClientRect().top;
+          });
+        });
+  });
+
   test("with letters twice as large on a phone, the first number to call is in the first look and nothing is cut", async (t) => {
     for (const { words, large, language } of NOTICES) {
       await t.test(words, async (t) => {
