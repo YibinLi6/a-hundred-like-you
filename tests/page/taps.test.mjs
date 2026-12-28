@@ -123,8 +123,11 @@ async function visit(t, sites, { answer, disability, sex }, mark) {
 async function isQuiet(page, requests) {
   for (let before = -1; before < requests.length; await page.waitForTimeout(1500)) before = requests.length;
 }
-// Nothing may differ but the mark.
-const without = (mark, text) => String(text ?? "").replaceAll(mark, "");
+// Nothing may differ but the mark, and the number that the runtime draws by lot for each call of a tool.
+const without = (mark, text) =>
+  String(text ?? "")
+    .replaceAll(mark, "")
+    .replace(/\bcall_[\da-f-]{36}\b/g, "call");
 /** Fails with what only one of two lists has. All of it would be hundreds of lines. */
 function same(one, other, message) {
   const [more, less] = [one.filter((line) => !other.includes(line)), other.filter((line) => !one.includes(line))];
@@ -197,7 +200,7 @@ const PARTS = {
       },
       async "leaves a question out"(page) {
         await page
-          .locator('#sheet .table .asks > ul > li[data-id="g2"]')
+          .locator("#sheet .table .asks > ul > li")
           .first()
           .getByRole("button", { name: /^Leave this out/ })
           .click();
