@@ -8,7 +8,7 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { chromium } from "playwright-core";
+import { openChrome } from "../../tests/chrome.mjs";
 import { exists, inRoot } from "../files.mjs";
 import { originsOf, sitesOf } from "../origins.mjs";
 import { serveSite } from "../serve.mjs";
@@ -83,16 +83,11 @@ export async function openLiveCamera() {
   return { open: opener(browser), close: () => browser.close(), sites: sitesOf(originsOf("prod")) };
 }
 
-// The same picture every time and on every computer: no graphics card, no colours of a certain screen.
+// The same picture every time and on every computer: no graphics card, as in our tests, and no colours of a certain screen.
 const chrome = (args = []) =>
-  chromium
-    .launch({ channel: "chrome", args: [...args, "--disable-gpu", "--force-color-profile=srgb"] })
-    .catch((cause) => {
-      throw new Error(
-        "The pictures need Google Chrome, and it didn't start. Install it, or close some programs, and try again.",
-        { cause },
-      );
-    });
+  openChrome({ online: true, args: [...args, "--force-color-profile=srgb"] }).catch((cause) => {
+    throw new Error(`The pictures need Chrome, and it didn't start. ${cause.message}`, { cause });
+  });
 
 const opener = (browser, prepare = () => {}) =>
   async function open(address, { width, height, density = 1, ...options }) {

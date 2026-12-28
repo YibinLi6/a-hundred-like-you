@@ -49,8 +49,8 @@ export function checkNeighbours(neighbours, { origin, fetch = globalThis.fetch }
 async function lookUpStudies(desk) {
   let browser = null;
   try {
-    const { chromium } = await import("playwright-core");
-    browser = await chromium.launch({ channel: "chrome", args: ["--disable-gpu"] });
+    const { openChrome } = await import("../tests/chrome.mjs");
+    browser = await openChrome({ online: true });
     const page = await browser.newPage(),
       part = page.locator("#standing");
     await page.goto(desk);
