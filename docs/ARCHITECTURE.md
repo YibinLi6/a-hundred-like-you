@@ -49,6 +49,7 @@ addresses."
 | `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
 | `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
 | `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
+| `examples/` | small websites that others can copy, all made up, and our guard for other websites | the garden club has an address of its own |
 | `research/` | Python: how the matching rule was chosen and tested | no |
 | `tools/` | get-data, build, serve, checks. [Its README](../tools/README.md) lists them all | no |
 | `tests/` | unit, exactness, tamper and browser tests. `browsers/` is one visit to our pages in Safari's engine and in Firefox, here or at any address | no |
@@ -78,6 +79,10 @@ come with `npx playwright-core install webkit firefox`.
 their hashes, so they only work together. That is why all twelve are uploaded first, and then switched over
 at the same moment, or none of them (`tools/replace.mjs`). Only a new address goes online at once, because no
 visitor knows it yet.
+
+The garden club from `examples/` has a web address of its own, too: `http://localhost:8103` on your computer. It
+stands beside the twelve and is not counted among them. `npm run build` and `npm run serve` take it along, but
+`npm run deploy` leaves it as it is. `node tools/deploy.mjs --example garden-club` sends it, with the same checks.
 
 ## Source data and facts
 
@@ -186,7 +191,7 @@ own. Added up over the region, the streams cancel and the exact region total rem
 ```
 
 Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`, every bundle, every
-`region.json`, the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the two desks), and the two `plan.json` with the lines for the fridge. `region.json` pins its
+`region.json`, the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the two desks), the two `plan.json` with the lines for the fridge, and the `studies.json` of each desk with the numbers (DOIs) of the studies behind its cards. `region.json` pins its
 bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
 desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
 so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
@@ -200,7 +205,8 @@ with the new files. It keeps its own words, so it does that only if the tables s
 (`shared/count/edition.js`).
 
 `epoch.json` can have a `source`, too: the address of the public repository. *Check our work* shows its
-links to the code once it is there.
+links to the code once it is there. And it has `examples`: the addresses of the websites in `examples/`
+that are online. *How it works* and the kit page link to the garden club.
 
 **What a desk says on its own** (`own.json`): nothing, unless it asks for that with `--own-figures`,
 as our build does. Then, for each question that at least 30 people answered: the whole hospital's
@@ -290,6 +296,7 @@ Text from a model may contain references in square brackets. The page replaces e
 | `[count:knee-kneel]` `[everyone:knee-kneel]` `[people:knee-kneel]` | a number the page counted |
 | `[partly:knee-kneel]` `[rest:knee-kneel]` | what became of the others |
 | `[everyone:knee-kneel:partly]` `[everyone:knee-kneel:rest]` | the same, among everyone |
+| `[everyone:knee-kneel:woman]` `[count:knee-kneel:woman]` | all women, and those who were like the visitor otherwise. The other groups have names like `man`, `disability`, `before-0`, `illnesses-2`, `80-or-over` and `woman:80-or-over` (`sites/main/js/compare/groups.js`) |
 | `[better:knee-kneel]` `[same:knee-kneel]` `[worse:knee-kneel]` | how many do better, the same or worse than before the operation |
 | `[E07]`, `[H03]` | a card of the evidence or recovery desk |
 | `[RRF:knee-kneel]` | one hospital's own figure |
@@ -302,19 +309,26 @@ const parts = guard(text, { numbers, cards, visitorText, names, told });
 //   told:  what the page told the model to say
 ```
 
-The guard strikes figures the model wrote itself: shares and statistics ("15%", "2 in 10", "2 von 10",
-"870 people"), other numbers above ten, lengths of time, odds, phone numbers and web addresses. It also
-strikes claims without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that
-one operation is better than another, what became of some patient, what "studies show", and what a hospital,
-the NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if the
-text names a card for it, or if the visitor wrote it and the text gives it back as theirs. A number or a time in
-a sentence that names a card has to be on that card. One that only the visitor has named may stand there if the
-sentence takes it back: with a no, as too early, by leaving it to their team, or by naming the card's own time
-beside what they said, want or asked. It goes where the guard sees that something is said to be fine, safe,
-allowed, enough or possible then, with a card or without (`shared/guard/their-figure.js`). It doesn't see it in all
-words. Whether the card also says the rest, such as that something is dangerous, the guard doesn't check. Advice
-about the operation and promises are not struck: the page says a sentence of its own instead
-(`shared/guard/advice.js`).
+The guard strikes figures the model wrote itself: shares and statistics ("15%", "2 in 10", "2 von 10", "870
+people"), other numbers above ten, lengths of time, odds, phone numbers and web addresses. It also strikes claims
+without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that one operation is better
+than another, what became of some patient, what "studies show", and what a hospital, the NHS or a doctor says. It
+does so in ten languages. All this stands only if the page told the model, if the text names a card for it, or if
+the visitor wrote it and the text gives it back as theirs. A number or a time in a sentence that names a card has to
+be on that card. One that only the visitor has named may stand there if the sentence takes it back: with a no, as
+too early, by leaving it to their team, or by naming the card's own time beside what they said, want or asked. It
+goes where the guard sees that something is said to be fine, safe, allowed, enough or possible then, with a card or
+without (`shared/guard/their-figure.js`). A time of days or more that they have only asked about goes as well where
+a sentence without a card states anything else of it, such as "9 days is normal" (`shared/guard/stated.js`). Whoever
+says "It's been 9 weeks" has told it, and the guide may speak of it (`shared/guard/asked-or-told.js`). The guard
+doesn't see all this in all words. Whether the card also says the rest, such as that something is dangerous, the
+guard doesn't check. Advice about the operation and promises are not struck: the page says a sentence of its own
+instead (`shared/guard/advice.js`).
+
+What isn't true about the page itself is struck in any case, because we know it ourselves: that a hospital or the
+NHS runs it, that a doctor or an expert has checked it, that its figures are those of the visitor's own hospital,
+or that we keep or send on what somebody types (`shared/guard/about-us.js`). The guard knows many ways to say
+that, but far from all.
 
 Cards and figures are fetched from the desk's own site by reference and checked, so what a visitor reads there
 is the desk's text, not a retelling. All model text is set as text, never as HTML.
@@ -325,9 +339,18 @@ above, the guard strikes that. If it repeats it in other words, the guard lets i
 
 How much it catches: another AI helper, which had not seen the code, wrote 250 made-up sentences and 125
 honest ones in ten languages. With 133 and 73 of them we improved the guard. Nobody who works on it has read
-the others. Of the 117 made-up ones there the page strikes or replaces 89, among them all 20 with a made-up
+the others. Of the 117 made-up ones there the page strikes or replaces 90, among them all 20 with a made-up
 figure. It struck none of the 52 honest ones. It is weakest with advice (6 of 13) and with stories about one
 person (9 of 15). `tests/guard/unseen.test.mjs` counts again with every change.
+
+Times that a visitor only asks about ("Can I drive after 9 days?") have a list of their own. A helper that had not
+seen the rule wrote answers for 30 visitors in ten languages: 80 that make a fact of such a time, and 160 honest
+ones. Nobody who works on the guard has read them. The page strikes or replaces 44 of the 80 and 6 of the 160.
+Before there was a rule for this, it was 16 and 6: the rule cost three more honest ones, and three others came back
+once the guard could read times typed without accents, which this list had shown us. So nearly half of such answers
+still get through. It is worst in Chinese (2 of 8 caught) and where somebody at the hospital does the promising:
+"Your surgeon will send you to the pool at 14 weeks." `tests/guard/asked-times.test.mjs` counts again with every
+change.
 
 ## Agents and tools
 
@@ -337,21 +360,40 @@ Runtime: the official one, unmodified, used through `Engine` with our own page a
 
 | Agent | Tools |
 | --- | --- |
-| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there, and the websites of other teams with the first message (`sites/main/neighbours.json`) |
+| `guide` | `goal_finder`, `sheet_writer`, `website_look`, `website_show_answer`, `website_compare`, evidence desk, recovery desk, and `website_count_people_like` for a site that asks this network. Our page adds `my_hospital_desk` when it loads, because the visitor picks the hospital there, and the websites of other teams with the first message (`sites/main/neighbours.json`) |
 | `goal_finder` | `website_propose_goals` |
 | `sheet_writer` | `website_write_sheet` |
+| `listener` | none. Our page asks it, and no model gets it as a tool. `guide` names it under `args`, where the official check looks for it |
 
 | Page action | Effect | Input | Result (only the last one holds a count) |
 | --- | --- | --- | --- |
 | `look` | read | `card`, or nothing | one card: its title, what it says, on whom it was tried and its limits. Without one: the card that fits the visitor's last words, or else what this page is, the scene, joint, question on stage, goals and their state, cards shown, sheet state |
-| `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life, `emergency` | a sentence that says what was heard, and which were refused and why (quote not found, unknown question) |
+| `propose_goals` | write | `joint`, `goals: [{quote, question}]`, `unasked: [{quote, closest: []}]`, `also: [{quote, about}]` for what they told of their life | a sentence that says what was heard, and which were refused and why (quote not found, unknown question) |
 | `show_answer` | write | `question`, `group`: `like_me` or `everyone` | a sentence with the reference in it; or that the visitor has to tap something first, that nobody was asked about this, or that no figures can be read |
+| `compare` | write | `by`: whom the visitor wants the figure counted again for, such as `women and men`, `how it was before`, `age`, or `why theirs is different`. `question`, or nothing for the figure on the screen | finished sentences with references in them, which the visitor reads word for word; or that nobody was asked about this; or what they have to tap first |
 | `write_sheet` | write | `language`, `questions: [{ask, ask_en, source}]` | which were refused and why (an unknown source, a number, no question, too long, the second for one source) |
 | `count_people_like` | read, bridge, any site | `request`: the whole question in plain words | `reply`, in finished sentences: the figure, its group and range, what was not known, limits, source and link. Its core also goes past all models, as the private value `a_hundred_like_you` |
 
 **Network `people_like`**, for the agents of other sites. It is a single agent of the same name with one
 tool, `website_count_people_like`, and runs on the caller's model. `docs/ASK-US.md` is for the sites
 that call it. The page itself runs `hundred`.
+
+**The same figure for other people.** "Why is mine lower than everyone's?" "And for men?" "What about people over
+80?" The tables hold the answer, and code gives it (`sites/main/js/compare/`), with an AI and without one. In English,
+Spanish and Chinese it understands the question itself, before any model is asked. Otherwise the guide calls `compare`
+and gets finished sentences. The figures in them are references. It can read that two groups of everyone hardly differ,
+but not to which of them the visitor belongs. The page goes to "Why 12 and not 30?", where each group stands in a row
+of its own, and a tap puts these people on the stage. Whoever has named a group, such as men, sees it on the stage at
+once. What the visitor said about themselves stays as it is.
+
+**The page goes to the figure.** Whatever the visitor has in front of them, when the guide answers with a figure of the
+page, the hundred come back and show it (`sites/main/js/page/to-figure.js`). It makes no difference whether an agent
+answered or code. But nobody is moved who has gone on since they asked: who writes, scrolls, taps, or has opened
+something. Then a button beside the guide's words leads there.
+
+Three rules hold for all of it. Nothing is called a cause. No figure is about fewer than 100 people. And every row is
+counted over the same regions as the answer beside it. `ages.json` can't leave a region out, so there are no ages
+while one is missing or doesn't fit.
 
 Partner networks: `evidence` (front man `evidence_desk`, bridge read `find_evidence`), `recovery` (front
 man `recovery_desk`, bridge read `first_weeks`), and on every hospital desk `desk` (front man `desk`,
@@ -363,12 +405,55 @@ card means, `look` gives the guide its text. Then the guide answers in its own w
 reads them. A hospital's desk has three partners of its own, for what it can't say: `people_like`,
 `evidence` and `recovery`.
 
+**Whether somebody needs help now.** Code looks first, in every message and before any model has it
+(`shared/agents/urgent.js`). It has words for ten languages. A message in which it finds nothing goes to the
+`listener`, too, while the guide reads it (`shared/agents/listener.js`). So it costs next to no time, but one short call
+more for each message that somebody types. It is not asked about words that a button writes, about a letter to a desk,
+about a message after "It is not happening now. Go on", and about the same words once more after `TALK`.
+
+The guide always asks its AI first, and the listener 0.1 seconds later. That order matters to the organisers' check. It
+lets only the first request of a page through to a real AI, answers all others itself, and ends its visit as soon as the
+guide has said its words. With the listener first, a slow answer of it looked like an AI that doesn't answer at all.
+
+It gets the message as it was typed, and nothing else. It answers with one word, which only our page sees:
+
+| Its word | What the visitor sees |
+| --- | --- |
+| `NOW` | a notice in front of the page: "Does somebody need help now?", 999 and 111, while the guide goes on behind it |
+| `TALK` | the notice for whoever writes of wanting to die: whom to talk to. The guide's answer is not shown |
+| `TODAY` | one calm line above the guide's answer |
+| `NO`, or anything else | nothing |
+
+After `TALK` nothing goes on by itself, and neither does it when code has found such words. "Go on with this page" only
+closes the notice. The page is where it was, the numbers to call stay in the guide's bar until the next message, and what
+they wrote stands in the box again. No AI gets it again, and no goal that was heard in it stays. Whoever sends exactly the
+same words once more has read the notice and meant something else, so then they get an answer. What our own code has found
+in them still goes to no AI, and if there is nothing else in them, the notice comes again. If there is, the listener hears
+that, too: "I can't go on like this."
+
+An answer that is ready, or a letter for the visitor to read, waits for that word one second at most. A word that comes later still counts, until the next
+message goes out. All these sentences are ours. They stand ready in twenty languages (`shared/agents/listener-words.js`),
+with the English ones below them, so that no model has to word or translate a call for help while somebody waits. The
+listener can be wrong in both directions: it can miss a call for help, and it can hear one where there is none. So the
+notice asks, one tap leads on, and the first screen names 999 for everybody. The networks `evidence` and `recovery` have
+the same agent for their own pages, and it is written down once, in `sites/main/agents/hundred.hocon`. The hospitals'
+desks have no AI of ours, so there only code looks. `tests/live/alarms.json` has messages in six languages to practise
+with, and `tests/live/alarms-unseen.json` is its exam. [What the AI adds](WHAT-THE-AI-ADDS.md) says what came of that, and
+of an exam for the goal finder in six languages that our code has no words for. `node tests/live/run.mjs` takes both.
+
 **The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
 model overlooks (`sites/main/js/life.js`). Code also writes the request (`sites/main/js/offers.js`), so the
 visitor reads the exact words before they go, and no model can put more about somebody into them. A tap sends
 at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
+
+**A yes is for one letter.** What an agent wants to send to another website passes one gate, `#askPartner` in
+`shared/agents/agents.js`. The visitor reads every word before it goes, on a card (`shared/ui/request.js`) or in an
+offer, and nothing remembers a yes for the next letter. In a low window "Read on" stands in the place of the yes until
+the last line of the words has been in sight (`shared/ui/read-on.js`). What an AI has written never goes to another
+team's website. Two requests have no words to read: our code sends CiteGuard the numbers of studies and Sow Clock the
+request for its list, after a tap beside a sentence that says so.
 
 **Nothing of a desk is on the page before somebody has asked it.** The answer and the sheet show a letter
 instead. `agents.letterTo(desk, questionIds)` gives its words, or null: what they told about their life, and
@@ -377,6 +462,45 @@ runtime lets one yes go to a website once. A desk answers each question in it wi
 `agents.ask([id])` sends it like an offer. `agents.sentAbout(desk, questionId)` gives the references that came
 back, or undefined as long as nobody has asked. A question that was asked in one place is never asked again in
 the other.
+
+**Our recovery desk asks one thing back, and nobody is asked unless two agents agree.** The desk knows its cards, and
+our guide has read what the visitor wrote. Neither has both, and that stays so.
+
+1. The desk's agent reads the request and names in `ask_back` what else it would like to know. Code makes one of four
+   questions of it, such as "Do you have stairs at home?", or none (`shared/agents/asks-back.js`). It is asked only when
+   it belongs to the request and an answer brings one more card. It is never about health, and never stands beside a
+   card that can't wait. It ends the desk's answer.
+2. The page has words for the usual answers in ten languages, such as "my bed is upstairs" or "I live in a bungalow"
+   (`sites/main/js/life.js`). Then it keeps the question back at once. For everything else our guide gets the question
+   and what the visitor wrote, in one short call beside the conversation (`agents.aside()`). It copies the words that
+   answer the question, or it writes ASK. Code checks that the visitor wrote those words, and that they can be about it.
+3. When they have answered it already, the guide keeps it back. Otherwise it stands in the desk's bubble, with the words
+   that a "Yes" sends. Code sends these over the bridge, and one more card comes. A "No" that brings no card stays here.
+   After a "No" to stairs the page for the fridge has no line on them either, unless the visitor's own words or taps
+   bring them in (`knownOf` in `sites/main/js/fridge-plan.js`). A mere "yes" or "no" that somebody types while the
+   question stands there counts like the tap (`sites/main/js/yes-or-no.js`).
+
+Without an AI, or after 4 seconds, the page passes the question on. There is one question for a visit.
+`sites/main/js/asked-back.js` does all this, the entry in `agents.log` holds it in `asks`, and the list of who was asked
+says it in words. Other websites get the question at the end of the reply, and can come back with the answer. On the
+desk's own page its agent has read what the visitor wrote, so it decides alone. The question stands below its answer
+there, and a tap leads to the card, which is on that page already.
+
+**When no AI answers, code finds the goals.** `shared/agents/words.js` goes through a message clause by clause. Its lists
+say which words name a question, and in which company. That is enough for a request from another website. What visitors
+write of themselves is read more openly, because they see what was heard and can take it off. For English this is
+`sites/main/js/openly/en.js`, with more words and six files that look at how somebody says it. `telling.js` leaves out
+what is only told, such as the bus they came with. `wishes.js` hears a wish that no list has a word for, and `jobs.js` a
+job they have now. `whose.js` hears whose hip or knee it is. Wherever the words name somebody the page asks: "Is this
+about you, or somebody else?" Where they leave it open it speaks to the visitor until a tap says otherwise, and where
+it is certain that person is chosen already, so one tap puts any mistake right. `slips.js` mends typing mistakes first,
+and `english.js` keeps all of this away from other languages: "mam 68 lat" is Polish for "I am 68". The page fetches
+them when somebody begins to write (`learnEnglish` in `sites/main/js/life.js`), so the first screen stays light, and the
+desks never load them. How far it gets: ten AI helpers who did not know our questions wrote 400 first messages, and
+others wrote down what a careful reader hears in them. In the half that nobody who works on it has read, it hears two of
+three things that people want, and in one message of six also something that nobody said.
+`tests/visit/understanding.test.mjs` counts again with every change, and its bar may only rise.
+`node tests/visit/helpers/hear.mjs "I want to kneel"` shows what it hears in any sentence.
 
 **When no AI answers, code asks our two desks.** No agent takes part then, on either side. The page opens the
 bridge of the evidence or the recovery desk in a hidden frame, as an agent of any site would, and calls its
@@ -395,7 +519,7 @@ yes to several requests at once, and no agent takes part in any of them:
 | Asked | What goes out | What comes back | What the page takes from it |
 | --- | --- | --- | --- |
 | recovery and evidence desk, bridge read `plan_months` | `{ about }`: one sentence that code wrote (`sites/main/js/fridge-plan.js`) from the joint, what they told of their life and their goals | `{ report, lines: [{ when, ref, do: { en, es, zh }, link }] }`. `report` is a finished text for an agent of any other site | which lines fit. The words of a line come from the desk's `plan.json`, checked against `epoch.json` |
-| Sow Clock, bridge read `get_crop_catalog`, only for a garden and a goal to kneel | nothing but the request for its list | the list of its plants | at most three names that the page knows, of plants that are sown outdoors after the last frost. No other word of it gets onto the page |
+| Sow Clock, bridge read `get_crop_catalog`, only for a garden and a goal to kneel | nothing but the request for its list | the list of its plants | at most three plants that the page knows, by our names for them, for the month in which the visitor may kneel again. No word of the list gets onto the page |
 | the regions of the hospitals | nothing about the visitor, as for every answer | tables | the count for the first goal |
 
 One file chooses the lines on both desks, `shared/agents/plan.js`: what somebody told comes before what is
@@ -406,6 +530,29 @@ other sites can call it all the same, on `/bridge/action-bridge.html` of either 
 answer within 12 seconds is left out. `agents.log` holds each request with `byCode`: `alone`. The page keeps
 the request together with what came back. When a goal, the joint or what they told changes, the request is
 another one, and the page is empty again.
+
+**What can be sown once a new knee may kneel again.** The block beside the advice on kneeling, the guide and the page
+for the fridge share one asker (`sites/main/js/page/sow-clock.js`). It asks Sow Clock's bridge for `get_crop_catalog`
+with `{}`, once in a visit, waits five seconds at most, and keeps what it read in `agents.log`. No agent takes part.
+`sites/main/js/sow-clock.js` reads three fields of the 13 plants that it knows: the id, the weeks from the last spring
+frost in which it is sown outdoors, and the days until the first harvest. Each has to be of its kind and within reason,
+or the plant is left out. The list knows no months. We take April for what goes in before the last frost, and May and
+June for what has to wait for it: on average the last air frost in the south of England comes
+[before the end of April](https://www.metoffice.gov.uk/blog/2026/why-frost-can-still-occur-in-late-spring), and further
+north well into May. When the question is typed, `errands.js` finds the month, the guide offers to ask, and a typed yes
+is as good as the tap.
+
+**Whether a study still stands.** A visitor can have the studies behind the cards looked up at CiteGuard,
+another team's website: beside the page for the appointment, on each card of the evidence desk, by asking the
+guide, and all 61 at once on the evidence desk's own page. Code asks (`shared/agents/withdrawn.js`) over that
+website's bridge, one study after the other, and no agent takes part. Before the tap nothing of it is loaded.
+What goes out is `audit_doi` with `{ query }`, the number (DOI) of one study from the desk's `studies.json`,
+and no other word. What comes back is what OpenAlex and Crossref say of the study and of the works it cites.
+The page takes four things from it: whether the study has been withdrawn, whether both registers answered,
+how many of the works that it cites have been, and the day. The DOI has to be the one we sent, and no other
+word gets onto the page. An answer may take 6 seconds, and all together 12, or 1.5 for each study if that is
+more. What was found stays with the visit, so nobody is asked twice. The question of a withdrawn study is
+taken off the visitor's page.
 
 **What others read.** A published network file is complete: no address in braces, and no link slot that only
 our page can fill. Each has a sentence `cannot_do`. A network with one agent does not list its page actions,
@@ -420,18 +567,21 @@ word and a country, and stays under 240.
 
 **Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You", and every
 network names a model listed in `worker/wrangler.jsonc`. The relay refuses anything else. The main site, the
-evidence desk and the recovery desk may use it, but not the hospitals' desks (`tools/origins.mjs` says
-why). Online, the manifests of these three have an `llm_router` with `base_url` (the relay), `byok_router` and
-`publisher_funded: true`. What `npm run build` makes for your computer has no relay and so no free AI, unless
+evidence desk, the recovery desk and the garden club may use it, but not the hospitals' desks
+(`tools/origins.mjs` says why). Online, the manifests of these four have an `llm_router` with `base_url` (the
+relay), `byok_router` and `publisher_funded: true`. What `npm run build` makes for your computer has no relay and so no free AI, unless
 you start one and name it (`worker/README.md`). The page never switches to the runtime's other runner, and it stops a message
 that looks like it holds a key before it is sent. When the relay can't use a model it answers with status
 200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
-`slow-down`, `no-answer` or `unavailable`. The relay also keeps a daily limit for all visitors
+`slow-down`, `no-answer` or `unavailable`. The garden club says each in its own words
+(`examples/garden-club/online/free-ai.js`). The relay also keeps a daily limit for all visitors
 together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds the day and one number,
 and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
 and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What
 an answer cost stands next to its tokens, as `usage.cost` in US dollars. Prices are in
-`worker/src/models.js` and nowhere else.
+`worker/src/models.js` and nowhere else. When the model has brought nothing after 2.5 seconds, or
+after 1.2 where the listener is to say its one word, the relay asks it a second time and passes on whichever answers
+first (`worker/src/twice.js`).
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 
@@ -521,6 +671,7 @@ visit.choose(questionId, stepIndex | "everyone")
 visit.cards     // cards shown: [{ ref: "E07", goal, ... }];  await visit.showCards(["E07"])
 visit.hospital  // { code, name, town, url } | null;          visit.setHospital(code)
 await visit.showHospital("RRF:knee-kneel")
+await visit.compared()            // loads visit.comparison: the same figures for other people. .rows(question, { by }), .show({ question, by })
 visit.sheet     // { language, by: "agent"|"page", questions: [{ id, kind, goal, source, ask, askEn }], more } | null;  await visit.writeSheet({...})
 visit.scene     // "arrive" | "heard" | "about" | "answer" | "sheet";               visit.go(scene, questionId?)
 visit.on("change", fn)
@@ -544,12 +695,12 @@ await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts c
 agents.stop()                      // ends the message that is under way: nobody else is asked, and nothing more of it is said
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
 agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn)
-agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
+agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "decline" | "another"
 //   "another": they mean another hospital than this one, and are asked which
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
 ```
 
-On the main site `agents.offers`, `agents.ask(ids)` and `agents.decline(ids)` come on top, as above. And
+On the main site `agents.offers`, `agents.ask(ids)`, `agents.decline(ids)` and `agents.askedBack` come on top, as above. And
 nobody waits long for a machine there: when our free AI has not found the goals after 5 seconds and the page's
 own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
 

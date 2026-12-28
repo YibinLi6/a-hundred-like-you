@@ -3,12 +3,13 @@
 
 import { Agents } from "./agents.js";
 import { joined, sentencesOf } from "./caption.js";
-import { answersFrom, closestCards, findCards, NO_CARD } from "./cards.js";
+import { answersFrom, findCards, NO_CARD } from "./cards.js";
 import { LanguageFiles } from "./language-files.js";
 import { languageNamed } from "./language.js";
 import { isAdvice, notHarmless, notOurs } from "./no-advice.js";
 import { plain } from "./phrases.js";
 import { withReference } from "./told.js";
+import { learnCards } from "./topics.js";
 import { referencesIn } from "../guard/references.js";
 
 async function readJson(path) {
@@ -31,6 +32,7 @@ export const openShelf = once(async () => {
   const [file, catalogue] = await Promise.all([readJson("../cards.json"), readJson("../catalogue/catalogue.json")]);
   const words = once(async () => {
     const { Words } = await import("./words.js").catch(() => { throw new Error("The desk's search could not be loaded. Please try again."); });
+    await learnCards();
     return new Words(catalogue);
   });
   return { cards: Array.isArray(file) ? file : file.cards, words };
@@ -80,11 +82,10 @@ function remember(off) {
 }
 
 // What the desk says about cards: what stands on them, and nothing else. With the words of the visitor
-// it is the sentences that answer them. Without, or when no card is about it, it is their titles. `say` puts
-// a sentence into the visitor's language.
-function sayCards(cards, { fits, words, typed, most = IN_REPORT, say = (text) => text }) {
-  const lines = fits && words ? answersFrom(cards, words, typed) : cards.slice(0, most).map(({ ref, title }) => ({ ref, text: title }));
-  return joined([...(fits ? [] : [say(SAYS.noCard), say(SAYS.closest)]), ...lines.map(({ ref, text }) => withReference(say(text), ref))]);
+// it is the sentences that answer them, and without them the titles. `say` puts a sentence into the visitor's language.
+function sayCards(cards, { words, typed, most = IN_REPORT, say = (text) => text } = {}) {
+  const lines = words ? answersFrom(cards, words, typed) : cards.slice(0, most).map(({ ref, title }) => ({ ref, text: title }));
+  return joined(lines.map(({ ref, text }) => withReference(say(text), ref)));
 }
 
 // A letter from our main page can have more than one question. Each of them names the joint, so it can be read alone, and
@@ -105,13 +106,15 @@ const inTurn = (lists) => [...new Set([...Array(OF_EACH).keys()].flatMap((i) => 
  * :param description: what the search is for
  * :param about: what goes into the field "about"
  * :param facts(card): what the agent should know about a card besides its title
- * :param found(cards, fits, { words, request }): called with what was found for a request, and with a
- *     Words that has learnt it. fits is false when no card is about it and these only come closest
+ * :param back: for a desk that may ask something back, with asks-back.js: { field, QUESTIONS, cardFor, questionFor }. field
+ *     tells the agent what it can ask
+ * :param found(cards, { words, request, question }): called with the cards that were found for a request, and with
+ *     a Words that has learnt it. question is what the desk asks back, by its id, or null
  * :param typed(): what the visitor typed, on the desk's own page. Code finds more with it than with
  *     the two words an agent makes of it. A request from another page has it in the field "about"
  * :param share: true for the bridge, where any site may use it
  */
-export function searchAction({ name, description, about: field, facts, found = () => {}, typed = () => "", share = false }) {
+export function searchAction({ name, description, about: field, facts, back = null, found = () => {}, typed = () => "", share = false }) {
   return {
     name,
     description,
@@ -122,28 +125,30 @@ export function searchAction({ name, description, about: field, facts, found = (
       properties: {
         joint: { type: "string", enum: ["knee", "hip", "not said"], description: "knee or hip. If it is about both, or nobody said: not said." },
         about: { type: "string", description: field, maxLength: 200 },
+        ...(back && { ask_back: { type: "string", description: back.field } }),
       },
       required: ["about"],
       additionalProperties: false,
     },
-    execute: async ({ joint, about }) => {
+    execute: async ({ joint, about, ask_back: wish }) => {
       const { cards, words: open } = await openShelf();
       const words = await open();
       const request = `${typed()} ${about}`.trim();
       await words.learn(request);
       const wanted = { joint: words.jointIn(request) ?? (joint === "not said" ? undefined : joint), about: request };
-      const questions = questionsIn(request, words), isLetter = questions.length > 1;
-      const fitting = isLetter ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH))) : findCards(cards, words, wanted);
-      const fits = fitting.length > 0;
-      const picked = fits ? fitting : closestCards(cards, words, wanted);
-      found(picked, fits, { words, request });
+      const questions = questionsIn(request, words), isLetter = questions.length > 1, answer = back?.cardFor(request);
+      const picked = answer ? cards.filter(({ ref }) => ref === answer)
+        : isLetter ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH))) : findCards(cards, words, wanted);
+      // Whoever answers us is asked nothing more, and neither is a site that only sends key words.
+      const mayAsk = picked.length > 0 && !answer && (!share || /[?？]/.test(request)), question = (mayAsk && back?.questionFor(request, picked, wish)) || null;
+      found(picked, { words, request, question });
       const report = (text) => (share ? { report: text } : {});
       const link = ({ ref }) => (share ? { link: new URL(`../#${ref}`, import.meta.url).href } : {});
       if (!picked.length) return { ...report(NO_CARD), cards: [], next: `${NO_CARD} Say so.` };
       return {
-        ...report(sayCards(picked, { fits, ...(isLetter && { most: OF_EACH * questions.length }) })),
+        ...report(joined([sayCards(picked, isLetter ? { most: OF_EACH * questions.length } : {}), question ? back.QUESTIONS[question].asks : ""])),
         cards: picked.map((card) => ({ reference: `[${card.ref}]`, title: card.title, ...facts(card), ...link(card) })),
-        next: `${fits ? "Choose one to three." : `${NO_CARD} Say so, then name what comes closest.`} Answer with their references in square brackets, one or two short sentences${share ? ", and the links" : ""}.`,
+        next: `Choose one to three. Answer with their references in square brackets, one or two short sentences${share ? ", and the links" : ""}.`,
       };
     },
   };
@@ -151,11 +156,13 @@ export function searchAction({ name, description, about: field, facts, found = (
 
 /**
  * The agents of such a desk, for its own page. Besides everything Agents offers:
- * cards   all cards of the desk
- * shown   the cards the last answer is about, best first; event "shown" when that changes
+ * cards     all cards of the desk
+ * shown     the cards the last answer is about, best first; event "shown" when that changes
+ * question  what the desk would ask back after that answer, by its id in asks-back.js, or null
  */
 export class CardDesk extends Agents {
   #shelf;
+  #back = null;
   #about = {};
   #hasFreeAi = false;
   #off = wantsNoAi();
@@ -174,9 +181,10 @@ export class CardDesk extends Agents {
   static async open({ base, search: { agent, topicsOnly = false, ...search }, about, hasFreeAi = false, language = "en", wordsIn = async () => null }) {
     let desk = null;
     // The visitor's last words, what we have for them, and what the agent found.
-    let last = { typed: "", words: null, fitting: [], known: null, asked: false, found: [], fits: true };
-    const found = (cards, fits) => {
-      Object.assign(last, { found: cards, fits });
+    let last = { typed: "", words: null, fitting: [], known: null, asked: false, found: [] };
+    const found = (cards, { question }) => {
+      last.found = cards;
+      desk.question = question;
       desk.show(cards.map((card) => card.ref));
     };
     // The agent picks cards, and the desk says what stands on them. A small model retells a
@@ -186,12 +194,15 @@ export class CardDesk extends Agents {
       const named = new Set(referencesIn(said).map(({ ref }) => ref));
       // In the order of the search, which has the best one first.
       const cards = [...new Set([...last.found, ...desk.cards])].filter(({ ref }) => named.has(ref));
-      const say = (text) => desk.inTheirs(text), sayAbout = (some) => sayCards(some, { ...(topicsOnly ? last : { fits: last.fits }), say });
+      const say = (text) => desk.inTheirs(text), sayAbout = (some) => sayCards(some, { ...(topicsOnly && last), say });
       if (cards.length) return sayAbout(cards);
       // It has read the cards that were found, and none is about this.
-      if (last.found.length && sentencesOf(said).some((sentence) => HAS_NONE.test(plain(sentence)))) return sayCards(last.found, { fits: false, say });
+      if (last.found.length && sentencesOf(said).some((sentence) => HAS_NONE.test(plain(sentence)))) {
+        desk.question = null; // it belongs to cards that fit
+        return joined([say(SAYS.noCard), say(SAYS.closest), sayCards(last.found, { say })]);
+      }
       // An answer that names no card may be about anything. What stands on the cards it found is about this.
-      if (last.found.length && (last.fits || isStruck())) return sayAbout(last.found);
+      if (last.found.length) return sayAbout(last.found);
       if (isStruck()) return isStruck("calm") ? notHarmless(desk.language?.code) : say(SAYS.noCard);
       return isAdvice(said, { asked: last.asked, language: desk.language?.code, visitorText: desk.typed }) ? notOurs(about, desk.language) : null;
     };
@@ -201,7 +212,7 @@ export class CardDesk extends Agents {
       actions,
       prepare: async (typed) => {
         const have = await desk.#haveFor(typed).catch(() => ({ fitting: [], known: null, asked: false }));
-        last = { typed, found: [], fits: true, ...have };
+        last = { typed, found: [], ...have };
       },
       known: { [agent]: () => last.known },
       // Asked "How many people drive after 6 weeks?", small models say that they give no numbers,
@@ -212,6 +223,7 @@ export class CardDesk extends Agents {
       guardData: () => ({ cards: new Map(desk.cards.map((card) => [card.ref, card])), visitorText: desk.typed, names: desk.cards.map((card) => card.title), told: last.said }),
     });
     desk.#shelf = await openShelf();
+    desk.#back = search.back ?? null;
     desk.#about = about;
     desk.#hasFreeAi = hasFreeAi;
     desk.#ofThePage = language === "en" ? null : languageNamed(language);
@@ -220,6 +232,7 @@ export class CardDesk extends Agents {
   }
 
   shown = [];
+  question = null; // its agent decides that with its search, and code without one
 
   /** As in Agents. Our free AI counts from the start, so the first message waits for the agents. */
   get mode() {
@@ -266,6 +279,7 @@ export class CardDesk extends Agents {
 
   /** Sends the visitor's words, and shows the cards the answer names. */
   async send(text, options) {
+    this.question = null;
     const turn = await super.send(text, options);
     const named = turn.parts.filter((part) => part.type === "card").map((part) => part.ref);
     if (named.length) this.show(named);
@@ -297,6 +311,7 @@ export class CardDesk extends Agents {
     const { fitting, known } = await this.#haveFor(typed).catch(() => ({}));
     if (!fitting || known) return known ?? null;
     this.show(fitting.map((card) => card.ref));
+    this.question = (fitting.length && this.#back?.questionFor(typed, fitting)) || null;
     return this.inTheirs(!fitting.length ? SAYS.nothing : code === "no-ai" ? SAYS.byWords : SAYS.meanwhile);
   }
 }

@@ -5,7 +5,7 @@
 // beforehand which actions those are.
 //
 // Whoever checks an agentic website from outside compares the names in its manifest with this file:
-//   the main page          "look", "propose_goals", "show_answer", "write_sheet"
+//   the main page          "look", "propose_goals", "show_answer", "compare", "write_sheet"
 //   the evidence desk      "find_evidence"
 //   the recovery desk      "first_weeks"
 //   a hospital's desk      "how_did_it_go"

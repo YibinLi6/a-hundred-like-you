@@ -6,8 +6,8 @@ import { findCards } from "../agents/cards.js";
 import { isEnglish, languageOf } from "../agents/language.js";
 import { contentWords, findExact, fold, hasWord } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
+import { toldIn } from "../agents/words.js";
 import { readReference } from "../guard/references.js";
-import { askedFor } from "./page/whose.js";
 import { sentencesIn, speaks } from "./sentences.js";
 
 const MOST = 9;
@@ -45,6 +45,12 @@ function shareOut(cards, goals, finder, told) {
   return shared;
 }
 
+/** Whether somebody tells that only half their knee is new, or will be. "Is a half knee better?" tells nothing. */
+export function hasHalf(text) {
+  const told = topicsIn(toldIn(text).join(" "));
+  return told.includes("partial knee") && !told.includes("full knee");
+}
+
 /**
  * Every question that is ready, in English, best first within its kind:
  * [{ id, kind, goal, source, about, asked, ask }].
@@ -61,8 +67,9 @@ export function readyQuestions({ goals, cards, figures, finder, told }) {
   const inEnglish = (line) => ({ ...line, ask: ownWords(line, "en") });
   const asked = goals.filter((goal) => goal.question);
   // "I will be helping at home" is a question of those who help, and not of somebody who has a helper.
-  const helps = askedFor(told) !== null || topicsIn(told).includes("looking after");
-  const isTheirs = ({ ask, situations }) => ask && (helps || !situations?.includes("carer"));
+  const helps = Boolean(finder.english && finder.openly?.askedFor(told)) || topicsIn(told).includes("looking after");
+  const half = hasHalf(told);
+  const isTheirs = ({ ask, situations, topics }) => ask && (helps || !situations?.includes("carer")) && !(half && topics?.includes("full knee"));
   const fromCards = (desk, kind) => shareOut(cards.filter((card) => card.desk === desk && isTheirs(card)), asked, finder, told)
     .map(({ card, goal }) => ({ id: card.ref, kind, goal, source: card.ref, about: card.title, asked: true, ask: card.ask }));
   return [

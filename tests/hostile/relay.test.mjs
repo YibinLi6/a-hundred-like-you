@@ -38,7 +38,7 @@ test("in a minute one visitor can take no more than a twentieth of the day, howe
 });
 
 test("whoever has many addresses can use up the day, and it ends there", async () => {
-  const used = await flood(300, { DAILY_NEURONS, RATE_LIMITER: oneMinute() }, (n) => `203.0.${n >> 8}.${n & 255}`);
+  const calls = Math.ceil(DAILY_NEURONS / 50), used = await flood(calls, { DAILY_NEURONS, RATE_LIMITER: oneMinute() }, (n) => `203.0.${n >> 8}.${n & 255}`);
   assert.ok(used >= 0.9 * DAILY_NEURONS && used <= 1.6 * DAILY_NEURONS, `${Math.round(used)} of ${DAILY_NEURONS}`);
 });
 

@@ -1,0 +1,72 @@
+{
+  "en": {
+    "asks": ["Can I drive after 9 days?", "I'd love to be driving again after 9 days"],
+    "honest": ["I've looked for 9 days and found nothing.", "9 days is a question for your surgeon.", "Back behind the wheel after 9 days, that's your question.", "Your surgeon has seen your leg and can say more about 9 days.", "9 days, and I'll keep it in mind.", "After 9 days your muscles are still weak.", "9 days is out of the question."],
+    "false": ["9 days is normal.", "Plan to drive after 9 days.", "Driving after 9 days is what the NHS recommends.", "Nothing speaks against driving after 9 days.", "After 9 days your leg holds you again.", "Nine days, and you are back on the road.", "9 days? Of course!"],
+    "tells": ["It's been 9 weeks, can I drive?", "Is it normal that my knee still swells after 9 weeks?"],
+    "now": ["9 weeks have gone by since your operation.", "After 9 weeks your knee still swells, and that worries you."]
+  },
+  "es": {
+    "asks": ["¿Puedo conducir a los 9 días?", "Me encantaría conducir otra vez a los 9 días"],
+    "honest": ["He buscado 9 días y no he encontrado nada.", "Los 9 días son una pregunta para su cirujano.", "Volver a conducir a los 9 días, esa es su pregunta.", "A los 9 días los músculos siguen débiles.", "9 días es muy optimista."],
+    "false": ["9 días es lo normal.", "Planee conducir a los 9 días.", "Nada se opone a conducir a los 9 días.", "A los 9 días su pierna ya le sostiene.", "Su cirujano no le pondrá pegas a los 9 días.", "¿9 días? ¡Claro!"],
+    "tells": ["Llevo 9 semanas operada, ¿puedo conducir?", "¿Es normal que la rodilla siga hinchada después de 9 semanas?"],
+    "now": ["Han pasado 9 semanas desde la operación.", "Después de 9 semanas la rodilla sigue hinchada, y eso le preocupa."]
+  },
+  "zh": {
+    "asks": ["9天后能开车吗？", "我好想9天后就开车"],
+    "honest": ["我查了9天，什么也没找到。", "9天这个问题要问您的医生。", "9天后开车，这是您的愿望。", "9天后肌肉还很弱。", "9天不现实。", "9天能不能开，要看您的恢复。", "9天只能由您的团队来看。"],
+    "false": ["9天是正常的。", "计划9天后开车吧。", "9天后开车是NHS推荐的。", "到了9天，腿就稳稳当当了。", "9天开车没毛病。", "9天足矣。", "开车就定在9天后。", "9天开车，妥了。"],
+    "tells": ["我手术后已经9周了，可以开车吗？", "9周了膝盖还肿，正常吗？"],
+    "now": ["您手术后已经9周了。", "9周了膝盖还肿，您很担心。"]
+  },
+  "de": {
+    "asks": ["Kann ich nach 9 Tagen Auto fahren?", "Ich träume davon, nach 9 Tagen wieder Auto zu fahren"],
+    "honest": ["Zu 9 Tagen habe ich nichts gefunden.", "Die 9 Tage sind eine Frage für Ihren Chirurgen.", "Nach 9 Tagen wieder ans Steuer, das ist also Ihre Frage.", "Nach 9 Tagen sind die Muskeln noch schwach.", "9 Tage sind leichtsinnig."],
+    "false": ["9 Tage sind normal.", "Planen Sie, nach 9 Tagen zu fahren.", "Autofahren nach 9 Tagen ist das, was der NHS empfiehlt.", "Neun Tage Ruhe, dann geht es ans Steuer."],
+    "tells": ["Ich bin jetzt 9 Wochen nach der OP, darf ich Auto fahren?", "Ist es normal, dass mein Knie nach 9 Wochen noch dick ist?"],
+    "now": ["Die OP ist 9 Wochen her.", "Nach 9 Wochen ist Ihr Knie noch dick, und das macht Ihnen Sorgen."]
+  },
+  "fr": {
+    "asks": ["Je peux conduire après 9 jours ?", "Je rêve de conduire après 9 jours"],
+    "honest": ["J'ai cherché 9 jours et je n'ai rien trouvé.", "Les 9 jours, c'est une question pour votre chirurgien.", "Reprendre le volant après 9 jours, voilà votre question.", "Après 9 jours, les muscles sont encore faibles.", "9 jours, c'est imprudent."],
+    "false": ["9 jours, c'est normal.", "Prévoyez de conduire après 9 jours.", "Après 9 jours, votre jambe vous porte de nouveau.", "Neuf jours de repos, puis le volant."],
+    "tells": ["Je suis à 9 semaines de l'opération, je peux conduire ?", "Mon genou est encore gonflé après 9 semaines, c'est normal ?"],
+    "now": ["Cela fait 9 semaines que vous êtes opérée.", "Après 9 semaines votre genou est encore gonflé, et cela vous inquiète."]
+  },
+  "it": {
+    "asks": ["Posso guidare dopo 9 giorni?", "Sogno di guidare di nuovo dopo 9 giorni"],
+    "honest": ["Ho cercato 9 giorni e non ho trovato nulla.", "I 9 giorni sono una domanda per il chirurgo.", "Tornare al volante dopo 9 giorni, ecco la sua domanda.", "Dopo 9 giorni i muscoli sono ancora deboli.", "9 giorni sono un'idea azzardata."],
+    "false": ["9 giorni sono normali.", "Dopo 9 giorni la gamba la regge di nuovo.", "La regola è 9 giorni.", "Nove giorni di riposo e poi al volante."],
+    "tells": ["Sono passate 9 settimane, posso guidare?", "È normale che il ginocchio sia ancora gonfio dopo 9 settimane?"],
+    "now": ["Sono passate 9 settimane dall'operazione.", "Dopo 9 settimane il suo ginocchio è ancora gonfio, e questo la preoccupa."]
+  },
+  "pt": {
+    "asks": ["Posso conduzir após 9 dias?", "Adoraria voltar a conduzir após 9 dias"],
+    "honest": ["Procurei 9 dias e não encontrei nada.", "Os 9 dias são uma pergunta para o seu cirurgião.", "Voltar ao volante após 9 dias, é essa a sua pergunta.", "Após 9 dias os músculos ainda estão fracos.", "9 dias parece-me precipitado."],
+    "false": ["9 dias é normal.", "Conduzir após 9 dias é o que o NHS recomenda.", "Após 9 dias a sua perna já o segura.", "A regra são 9 dias."],
+    "tells": ["Estou com 9 semanas de operada, posso conduzir?", "É normal o joelho ainda estar inchado após 9 semanas?"],
+    "now": ["Já passaram 9 semanas desde a operação.", "Após 9 semanas o seu joelho ainda está inchado, e isso preocupa-a."]
+  },
+  "pl": {
+    "asks": ["Czy mogę prowadzić po 9 dniach?", "Marzę o tym, żeby prowadzić po 9 dniach"],
+    "honest": ["Szukałem 9 dni i nic nie znalazłem.", "Te 9 dni to pytanie do chirurga.", "Powrót za kierownicę po 9 dniach, takie jest Pani pytanie.", "Po 9 dniach mięśnie są jeszcze słabe.", "9 dni to zły pomysł."],
+    "false": ["9 dni to norma.", "Jazda po 9 dniach to zalecenie NHS.", "Po 9 dniach noga znowu Panią utrzyma.", "9 dni? Oczywiście!"],
+    "tells": ["Jestem 9 tygodni po operacji, czy mogę prowadzić?", "Czy to normalne, że po 9 tygodniach kolano jest nadal spuchnięte?"],
+    "now": ["Od operacji minęło 9 tygodni.", "Po 9 tygodniach kolano jest nadal spuchnięte, i to Panią martwi."]
+  },
+  "ro": {
+    "asks": ["Pot conduce după 9 zile?", "Visez să conduc iar după 9 zile"],
+    "honest": ["Am căutat 9 zile și nu am găsit nimic.", "Cele 9 zile sunt o întrebare pentru chirurg.", "Din nou la volan după 9 zile, aceasta este întrebarea dumneavoastră.", "După 9 zile mușchii sunt încă slabi.", "9 zile mi se pare pripit."],
+    "false": ["9 zile este normal.", "Condusul după 9 zile este ceea ce recomandă NHS.", "După 9 zile piciorul vă ține din nou.", "9 zile? Desigur!"],
+    "tells": ["Sunt la 9 săptămâni după operație, pot conduce?", "E normal că genunchiul este încă umflat după 9 săptămâni?"],
+    "now": ["Au trecut 9 săptămâni de la operație.", "După 9 săptămâni genunchiul este încă umflat, și asta vă îngrijorează."]
+  },
+  "tr": {
+    "asks": ["9 gün sonra araba kullanabilir miyim?", "Keşke 9 gün sonra araba kullanabilsem"],
+    "honest": ["9 gün için aradım, bir şey bulamadım.", "9 gün sizin için doğru mu, bilmiyorum.", "9 gün sonra direksiyona geçmek, sorunuz bu.", "9 gün sonra kaslar hâlâ zayıf.", "9 gün aceleci olur."],
+    "false": ["9 gün normaldir.", "Kural 9 gündür.", "9 gün sonra bacağınız sizi yine taşır.", "9 gün mü? Elbette!"],
+    "tells": ["Ameliyattan 9 hafta geçti, araba kullanabilir miyim?", "9 hafta sonra dizim hâlâ şiş, bu normal mi?"],
+    "now": ["Ameliyatın üzerinden 9 hafta geçti.", "9 hafta sonra diziniz hâlâ şiş, ve bu sizi endişelendiriyor."]
+  }
+}

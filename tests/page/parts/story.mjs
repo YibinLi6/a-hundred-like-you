@@ -1,0 +1,118 @@
+// Who did what: "Who was asked" begins with the story of the visit. What it says comes from what happened, and whoever
+// wants to can read each exchange with an AI or another website word for word.
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { tabTo } from "../helpers/ears.mjs";
+import { gate } from "../helpers/model.mjs";
+import { openSlips } from "../helpers/offers.mjs";
+import { visitWith } from "../helpers/visits.mjs";
+import { openPage, scene, textOf, write } from "../helpers/window.mjs";
+import { answered } from "./walk.mjs";
+
+const STORY = "dialog.asked[open] .story", KNEELING = { scene: "answer", question: "knee-kneel" };
+
+export function story(world) {
+  const kept = (words, options) => {
+    const one = visitWith(["knee-kneel"], options);
+    Object.assign(one.visit, { words: [words] });
+    Object.assign(one.agents, { transcript: [{ who: "visitor", at: "2026-12-28T10:00:00.000Z", text: words }] });
+    return one;
+  };
+  const openStory = async (page) => {
+    await page.locator("#asked").click();
+    await page.locator(STORY).waitFor();
+  };
+  const steps = (page) => page.locator(`${STORY} .step`).allInnerTexts().then((all) => all.map((text) => text.replace(/\s+/g, " ").trim()));
+
+  test("the story names each hand, and next to an AI's own words stands what the page made of them", async (t) => {
+    const words = "I live alone, two doors from the mill.", thanks = "Thank you, the mill is quiet today.";
+    const reading = gate({ text: "[count:knee-kneel] of 100 people like you could kneel. 87% of them were happy with it." });
+    let begins;
+    const hasBegun = new Promise((resolve) => { begins = resolve; });
+    world.sites.model.when(thanks, () => { begins(); return reading.step(); });
+    const page = await openPage(t, world.sites, { kept: kept(words, { told: [["alone", "I live alone"]] }), place: KNEELING });
+    await answered(page);
+    await openSlips(page);
+    await page.getByRole("button", { name: "Ask both" }).click();
+    await scene(page, "found");
+    await write(page, thanks);
+    await page.locator("#guide-box").press("Enter");
+    await hasBegun;
+    await openStory(page);
+
+    // Whoever has opened it while the guide is still answering sees the answer come.
+    assert.equal(await page.locator(`${STORY} .step.by-page s`).count(), 0);
+    reading.open();
+    await page.locator(`${STORY} .step.by-page s`).waitFor();
+
+    await page.keyboard.press("Escape");
+    const { origins } = world.sites, sent = [];
+    page.on("request", (request) => sent.push(new URL(request.url()).origin));
+    await openStory(page);
+    assert.deepEqual([...new Set(sent)].filter((origin) => origin !== origins.main), [], "to tell it nobody else is asked");
+    const all = await steps(page), at = (pattern) => all.findIndex((one) => pattern.test(one));
+    const order = [/^You I live alone, two doors/, /^This page .*Added up 256 hospital desks and found [\d,]+ people like you\. \d+ of 100 people like you could kneel/, /^You Said yes to both letters\./,
+      /^The recovery desk, an AI on another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./, /^The evidence desk, an AI on another website/, /^You Thank you, the mill/,
+      /^Guide, an AI(, [\d.]+ seconds)? Answered in its own words\./, /^This page .*87%.* Crossed out: a percentage without a source\./].map(at);
+    assert.ok(!order.includes(-1) && order.every((place, i) => i === 0 || place > order[i - 1]), `${order}\n${all.join("\n")}`);
+
+    const read = JSON.stringify([words, thanks].flatMap((said) => world.sites.model.askedAbout(said)));
+    assert.ok(read.includes(thanks));
+    for (const told of ["Added up", "tap.", "Said yes", "10,068"]) assert.ok(!read.includes(told), `an AI was given a line of the story: ${told}`);
+
+    const byGuide = page.locator(`${STORY} .step.by-ai`).last();
+    await byGuide.locator("summary").press("Enter");
+    assert.match((await byGuide.locator("pre").innerText()), /^\[count:knee-kneel\] of 100 people like you could kneel\. 87%/);
+    const made = byGuide.locator(".proof > p").first();
+    assert.match(await made.innerText(), /^\d+ of 100 people like you could kneel/);
+    assert.equal(await made.locator("s").innerText(), "87%");
+
+    // Each address there is one that this page has fetched, and it still has something.
+    const desk = page.locator(`${STORY} .step`).filter({ hasText: "Brought" }).first();
+    await desk.locator("summary").click();
+    assert.match(await desk.innerText(), /What went out\s+What should somebody who lives alone .*\s+What came back\s+[^]*Not sent to it: your answers to the short questions and the rest of what you wrote\./);
+    const files = await page.locator(`${STORY} .proof a`).evaluateAll((links) => links.map(({ href }) => href));
+    assert.ok(files.some((href) => href === `${origins.recovery}/recovery.network.json`), files.join());
+    assert.ok(files.some((href) => href.endsWith("/bundles/knee-kneel.bin")), files.join());
+    for (const file of files) assert.equal((await fetch(file)).status, 200, file);
+
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await answered(page).catch(() => scene(page, "found"));
+    await openStory(page);
+    assert.deepEqual(await steps(page), all, "a reload changes nothing in it");
+  });
+
+  test("each AI has its name and a line in plain words, also one that the page has no words for", async (t) => {
+    const one = kept("Thank you, that will do.", {}), entry = { at: "2026-12-28T10:00:01.000Z", kind: "model", to: "relay.example", by: null, model: "@cf/google/gemma-4-26b-a4b-it", what: [], tools: [], size: 100, ms: 420, site: world.sites.origins.main };
+    one.agents.log = [["listener", "NO"], ["some_helper", "Yes."]].map(([agent, text], i) => ({ ...entry, id: i + 1, agent, reply: { text, calls: [] } }));
+    const page = await openPage(t, world.sites, { kept: one, place: KNEELING });
+    await answered(page);
+    await openStory(page);
+    const all = (await steps(page)).join(" | ");
+    assert.match(all, /Listener, an AI, 0\.4 seconds Listened for a call for help, in any language\. It heard none\./);
+    assert.match(all, /Some helper, an AI, 0\.4 seconds Was asked, and gave an answer\./);
+  });
+
+  for (const [width, height] of [[1440, 900], [320, 640]]) {
+    test(`without an AI the story says so and is still right, at ${width}x${height}`, async (t) => {
+      const words = `I live alone, and it is ${width} steps to the shop.`;
+      const page = await openPage(t, world.sites, { width, height, kept: kept(words, { told: [["alone", "I live alone"]], off: true }), place: KNEELING });
+      await answered(page);
+      await openSlips(page);
+      await page.getByRole("button", { name: "Ask both" }).click();
+      await scene(page, "found");
+      await openStory(page);
+      assert.match(await textOf(page, STORY), /No AI took part\. The page went by the words it knows\./);
+      assert.equal(await page.locator(`${STORY} .by-ai`).count(), 0);
+      const all = await steps(page);
+      assert.match(all.at(-1), /^This page Asked the recovery desk, without an AI\. It sent \d+ of its \d+ cards\..*Asked the evidence desk, without an AI\./);
+      const wide = await page.locator(STORY).evaluate((one) => [one, ...one.querySelectorAll("*")].filter((part) => !part.closest("img, .ears-wide") && part.getBoundingClientRect().right > innerWidth + 1).map((part) => part.className || part.tagName));
+      assert.deepEqual(wide, [], "nothing stands out of the window");
+      await tabTo(page, "Word for word");
+      await page.keyboard.press("Enter");
+      assert.ok(await page.locator(`${STORY} .proof[open] a`).first().getAttribute("href").then((href) => href.endsWith("/bridge/action-bridge.html")));
+    });
+  }
+}

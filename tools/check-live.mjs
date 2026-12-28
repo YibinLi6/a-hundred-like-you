@@ -8,7 +8,7 @@ import { headersFor, parseHeaders } from "./headers.mjs";
 
 const AT_ONCE = 16;
 /** Files that others vouch for by their hash. The rest is looked at in samples. */
-const PINNED = /^(cards|desks|epoch|plan|region)\.json$|^bundles\/|^catalogue\//;
+const PINNED = /^(cards|desks|epoch|plan|region|studies)\.json$|^bundles\/|^catalogue\//;
 const SAMPLE = 10;
 /** The file that ties a website to the others. For the desks of a region it is region.json. */
 const TIES = { main: "epoch.json", evidence: "cards.json", recovery: "cards.json" };
@@ -17,10 +17,11 @@ const TIES = { main: "epoch.json", evidence: "cards.json", recovery: "cards.json
  * :param sites: { name: origin }
  * :param out: the folder with one folder for each of them
  * :param patience: how long to wait for a web address to answer, in milliseconds. A new one takes a while.
+ * :param sample: 1 looks at every file, 10 at every tenth
  * :return: { checked, problems }, the number of files looked at and a list of sentences
  */
-export async function checkLive(sites, out, { patience = 0 } = {}) {
-  const results = await Promise.all(Object.entries(sites).map(([name, origin]) => checkSite(name, origin, path.join(out, name), patience)));
+export async function checkLive(sites, out, { patience = 0, sample = SAMPLE } = {}) {
+  const results = await Promise.all(Object.entries(sites).map(([name, origin]) => checkSite(name, origin, path.join(out, name), patience, sample)));
   return { checked: results.reduce((sum, { checked }) => sum + checked, 0), problems: results.flatMap(({ problems }) => problems) };
 }
 
@@ -37,10 +38,22 @@ export async function otherEditions(sites, out) {
   return names.filter((_, i) => found[i]);
 }
 
-async function checkSite(name, origin, folder, patience) {
+/**
+ * Whether our free AI takes questions from the pages of a web address. This asks only for the names of its
+ * models, and that uses up nothing.
+ *
+ * :param relay: the address of our free AI, from tools/origins.json
+ * :param patience: as for checkLive. A relay that was just sent needs a moment, too
+ */
+export async function answersAt(relay, origin, { patience = 0 } = {}) {
+  const refuses = async () => !(await fetch(`${relay}/models`, { headers: { Origin: origin } }).catch(() => null))?.ok;
+  return !await waitFor(refuses, Math.min(patience, 30_000));
+}
+
+async function checkSite(name, origin, folder, patience, sample) {
   const rules = parseHeaders(await readFile(path.join(folder, "_headers"), "utf8"));
   const files = (await filesIn(folder)).filter((file) => file !== "_headers" && file !== "404.html");
-  const chosen = files.filter((file, i) => PINNED.test(file) || i % SAMPLE === 0);
+  const chosen = files.filter((file, i) => PINNED.test(file) || i % sample === 0);
   const first = await waitFor(() => checkFile(origin, folder, chosen[0], rules), patience);
   if (first?.gone) return { checked: 1, problems: [`${name}: ${first.problem}`] };
   const found = await inParallel(chosen, AT_ONCE, (file) => waitFor(() => checkFile(origin, folder, file, rules), Math.min(patience, 10_000)));

@@ -39,7 +39,18 @@ test("the page's first load holds the English words only, and none of the guard'
 test("an English message fetches nothing more, with a sign and without", async () => {
   assert.equal(await urgentSign("I want to kneel in my garden again and sleep through the night."), null);
   assert.equal((await urgentSign("I have chest pain and my arm hurts.")).id, "chest");
+  for (const text of [
+    "Hello! I want to go up the stairs again. Gardening, too. Thanks!", "Is my knee bad enough for an operation? No, not yet.", "Hola. I want to walk to the café with my friend José again, on Sundays: a slow walk, and no stick.",
+    "My husband (71) can't put on his socks. Any tips?", "I'm 82, retired, and I want to dance – once more, at least.",
+  ]) assert.equal(await urgentSign(text), null, text);
   assert.deepEqual(newlyFetched(), []);
+});
+
+test("a sentence in another language among English ones fetches that one", async () => {
+  assert.equal((await urgentSign("I want to kneel in my garden again. My mum says: göğsüm çok ağrıyor")).lines[0].lang, "tr");
+  assert.deepEqual(newlyFetched(), ["tr"]);
+  assert.equal((await urgentSign("I want to walk to the shops again. My dad says 胸痛")).lines[0].lang, "zh");
+  assert.deepEqual(newlyFetched(), ["zh"]);
 });
 
 test("a message in another language fetches that one", async () => {
@@ -61,6 +72,7 @@ test("a file that does not come leaves a line in the console, and the message go
     assert.equal(await urgentSign("J'ai mal à la poitrine depuis ce matin et je suis seule."), null);
     assert.equal(warn.mock.callCount(), 1);
     assert.match(warn.mock.calls[0].arguments[0], /urgent signs in "fr" did not load/);
+    assert.equal((await urgentSign("My wound is leaking. J'ai mal à la poitrine depuis ce matin.")).id, "wound"); // what English knows of it stands
 
     const { visit, agents } = newVisit();
     const turn = await agents.send("Je voudrais pouvoir m'agenouiller dans mon jardin et dormir la nuit.");
@@ -77,9 +89,9 @@ test("a file that does not come leaves a line in the console, and the message go
 test("a short message that could be several languages is read in all of them, except the broken one", async () => {
   const warn = mock.method(console, "warn", () => {});
   try {
-    assert.equal((await urgentSign("dolore al petto")).lines[0].lang, "it");
+    assert.equal((await urgentSign("fitte al petto")).lines[0].lang, "it");
   } finally {
     warn.mock.restore();
   }
-  assert.deepEqual(newlyFetched(), ["it", "pl", "pt", "ro", "tr", "zh"]);
+  assert.deepEqual(newlyFetched(), ["it", "pl", "pt", "ro"]);
 });

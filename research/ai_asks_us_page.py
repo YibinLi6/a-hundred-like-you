@@ -111,6 +111,8 @@ What it read is in [data/ai-asks-us/read-by-us.json](data/ai-asks-us/read-by-us.
 def main():
     alone, asking = result("ai_alone"), result("ai_asks_us")
     ais = [about for _, about in pairs(alone, asking)]
+    if not ais:
+        return write_result("ai-asks-us.md", "Nobody has made the visits yet.")
     parts = [how_far(alone, asking), on_the_way(ais, asking), with_a_yes(ais), how_long(ais), how_well_read(ais)]
     return write_result("ai-asks-us.md", "\n\n".join(filter(None, parts)))
 

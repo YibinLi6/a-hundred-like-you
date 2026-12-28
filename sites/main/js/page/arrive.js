@@ -5,14 +5,14 @@ import { fill, fitToText, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { nothingToSend } from "../early.js";
 
-const WITHOUT_AI = t`No AI: the page looks for words it knows. What you type stays here.`;
-
-/** Returns { section, stand, write(words), readBy(ai), open(page) }. */
+/** Returns { section, stand, write(words), putBack(words), focus(), readBy(ai), open(page) }. */
 export function arrive() {
   const section = document.getElementById("arrive");
   const form = section.querySelector("form");
   const box = form.elements.say;
-  const help = document.getElementById("say-help"), withAi = t(help.textContent);
+  // Both lines are there from the beginning, and js/early.js knows which of them is true. So nothing moves later.
+  const help = document.getElementById("say-help");
+  for (const line of help.children) fill(line, t(line.textContent));
 
   // Each line of the title fits, once its letters are there. From then on it may break, for whoever needs more space between them.
   const title = section.querySelector("h1");
@@ -24,7 +24,7 @@ export function arrive() {
   let more = 0;
   function makeRoom() {
     const before = more;
-    more = Math.max(0, box.offsetHeight - parseFloat(getComputedStyle(box).minHeight));
+    more = Math.max(0, box.getBoundingClientRect().height - parseFloat(getComputedStyle(box).minHeight));
     section.style.setProperty("--more", `${more}px`);
     const { offsetTop, height } = visualViewport, { bottom } = send.getBoundingClientRect();
     if (more > before && bottom - more + before <= offsetTop + height) send.scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -50,21 +50,26 @@ export function arrive() {
     section,
     stand: section.querySelector("[data-stand]"),
     write,
+    /** Words that were sent, and are theirs again. */
+    putBack: (words) => { if (!box.value) write(words); },
+    focus: () => box.focus(),
     /** Who reads what is typed: an AI, or only this page. */
     readBy(ai) {
-      fill(help, ai ? withAi : WITHOUT_AI);
+      document.documentElement.classList.toggle("no-ai", !ai);
     },
     /** The page is whole, so from now on the scene does what is tapped. */
     open(page) {
+      let example = "";
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const words = box.value;
-        if (words.trim()) page.say(words).then(({ stopped }) => { if (!stopped) write(""); });
+        if (words.trim()) page.say(words, { byButton: words === example }).then(({ stopped, urgent }) => { if (!stopped && !urgent?.alone && box.value === words) write(""); }); // what was typed since then stays
         else nothingToSend();
       });
       for (const button of section.querySelectorAll("[data-example]")) {
         button.addEventListener("click", () => {
           write(button.textContent);
+          example = box.value;
           form.requestSubmit();
         });
       }

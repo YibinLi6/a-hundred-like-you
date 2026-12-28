@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { catalogue, load, read } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
+import { COPY } from "./judge.mjs";
 
 const { Words } = await load("shared/agents/words.js");
 const { askedIn } = await load("sites/main/bridge/asked.js");
@@ -46,7 +47,7 @@ const FIRST = [
   ["When can he go back to his usual work after a new knee?", "How long that takes is not counted here.", "H20"],
   ["How many knee replacements have to be done again within ten years?", "Only the first six months are counted here.", "E25"],
   ["How many people had another operation on the same hip five years later?", "Only the first six months are counted here.", "E26"],
-  ["How many can kneel three weeks after a new knee?", "People were asked once after the operation, about six months later.", null],
+  ["How many can kneel three weeks after a new knee?", "People were asked once after the operation, about six months later.", "H21"],
   ["How many can walk far in the long run with a new hip?", "People were asked once after the operation, about six months later.", null],
   ["Do robot-assisted knee replacements give better results?", "Operations with a robot are not counted apart here.", null],
   ["Is a partial knee replacement better than a full one for people who want to kneel?", "Partial and full new knees are not counted apart here.", null],
@@ -111,7 +112,7 @@ test("no figure stands there as the answer to a question that nobody counted", w
   for (const [question, says, ref] of NO_FIGURE) {
     const { reply, sly_data: { a_hundred_like_you: note } } = await bridge.ask(question);
     assert.ok(reply.startsWith(says) && reply.endsWith(linkTo(ref)), `${question}\n${reply}`);
-    assert.ok(note.startsWith(says) && /A Hundred Like You: http\S+$/.test(note), note);
+    assert.ok(note.startsWith(`${COPY} ${says}`) && /A Hundred Like You: http\S+$/.test(note), note);
     assert.doesNotMatch(reply + note, /\d of 100/, question);
     assert.ok(reply.length < 220, `${question}: ${reply.length} characters`);
   }

@@ -2,12 +2,11 @@
 //
 // n, all and the names of the worries are references such as [count:knee-kneel]: the page puts the
 // figure there. {n} stands for one, too. could is what people could do, when is when they were asked.
-// words and others are quotes of what the visitor wrote. "Keep" is the word on the page's button. It is
-// English for as long as the page itself does not speak the language (../page/languages/).
+// words and others are quotes of what the visitor wrote.
 
 const NEW = { knee: "a new knee", hip: "a new hip" };
-// How the age mattered, where it did.
-const FEWER = { young: "for people under 60 this figure was a little lower", old: "for people aged 80 or over this figure was a little lower" };
+// How the age mattered, where it did. Elsewhere the page can count each age, unless a region is missing.
+const BY_AGE = { young: ", and for people under 60 this figure was a little lower", old: ", and for people aged 80 or over this figure was a little lower", each: ", and this page can count the figure for each age", none: "" };
 
 export default {
   // What a request to another website is about: "New knee: When can I drive again?"
@@ -31,8 +30,8 @@ export default {
   worseFirst: (joint) => [`said their ${joint} problems were the same as before or worse`, "{n} said much better"],
 
   // How one hospital's figure lies next to what chance does, as on the page of its desk.
-  within: (usual, low, high) => `That is within what chance does: ${usual}, and chance alone puts most hospitals with this many answers between ${low} and ${high}.`,
-  outside: (usual, low, high) => `That is a little outside what chance usually does: ${usual}, and chance alone puts most hospitals with this many answers between ${low} and ${high}, but not all of them.`,
+  within: (usual, low, high) => `Chance alone could give a figure like that: ${usual}, and by chance alone most hospitals with this many answers come out between ${low} and ${high}.`,
+  outside: (usual, low, high) => `Chance alone does not often go that far: ${usual}, and by chance alone most hospitals with this many answers come out between ${low} and ${high}, but not all of them.`,
   far: (usual, low, high) => `Chance alone hardly explains the difference: ${usual}, and chance puts most hospitals with this many answers between ${low} and ${high}.`,
   usual: (n, alike) => (alike ? `${n} of 100 would be usual for people who started out alike` : `${n} of 100 is usual across England`),
   form: (usual) => `${usual}, but the difference may come from the form: many of this hospital's seem to have been collected in another way.`,
@@ -42,7 +41,7 @@ export default {
   topics: { now: "how it was before the operation", disability: "having a disability or not", conditions: "other illnesses", sex: "being a woman or a man", long: "how long it had been a problem", anxious: "feeling anxious or low" },
   sameAnswers: (n, topics) => `These are ${n} people who gave the same answers as you about ${topics}.`,
   everybody: (n, joint) => `These are all ${n} people who had ${NEW[joint]} and answered this question.`,
-  ages: ({ joint, fewer }) => `Most people who had ${NEW[joint]} were between 60 and 79, and ${FEWER[fewer] ?? "age made little difference to this figure"}.`,
+  ages: ({ joint, byAge }) => `Most people who had ${NEW[joint]} were between 60 and 79${BY_AGE[byAge]}.`,
 
   // What can go wrong. A second sentence goes with it: the same for hips while nobody has said which
   // joint it is, or what nobody counted.
@@ -62,6 +61,9 @@ export default {
   noAnswer: (site) => `${site} did not answer, so I don't know what it would say. Please try again in a moment, or open its page yourself.`,
   tooMuch: (site) => `${site} wanted more of the AI than a question is worth, so I stopped it. You can open its page yourself.`,
   noHospital: "You picked no hospital, so nobody was asked. Ask me again when you want to pick one.",
+  // After an answer to what the recovery desk asks back.
+  takeToo: "Then take this card, too.",
+  notNeeded: "Then you don't need that card.",
 
   // The desks, as captions call them, and what they or somebody else's website say. card is a title with
   // its reference.
@@ -69,38 +71,71 @@ export default {
   says: (site) => `${site} says:`,
   othersSay: (site) => `${site}, somebody else's website, says:`,
   nothingThere: (site) => `${site} has nothing on this.`,
-  noCard: (site, card) => `${site} has no card on this. The closest is ${card}.`,
 
   // What to sow depends on the month, and the month on when somebody may kneel or work in the garden again.
   whenIsIt: "In which month is the operation?",
   whichMonth: "Which month do you mean?",
   byThen: (planned, then) => `After an operation in ${planned}, people can try kneeling in ${then} at the earliest.`,
   askAgain: { knee: "When can people try kneeling on a new knee?", hip: "When can people do gardening again with a new hip?" },
+  askSowClock: "Sow Clock, another team's website, has a list of what can be sown when, and only the request for it goes there. Shall I ask it?",
+  isAskingSowClock: "I'm asking Sow Clock.",
+  sown: (month, isBefore, plants) => `For ${month}, ${isBefore ? "before" : "after"} the last frost, Sow Clock's list has these, with the days until the first harvest: ${plants.join(", ")}.`,
+  plant: (name, from, to) => `${name} (${from} to ${to})`,
+  plants: { "bush-bean": "beans", sunflower: "sunflowers", basil: "basil", zucchini: "courgettes", cucumber: "cucumbers", pumpkin: "pumpkins", "sweet-corn": "sweetcorn", pea: "peas", carrot: "carrots", lettuce: "lettuce", radish: "radishes", spinach: "spinach", kale: "kale" },
 
-  helpNow: "If anyone is in danger right now, call 999 (outside the UK, your own emergency number), or 111 if you are not sure. If you need someone to talk to, call Samaritans on 116 123, free, day and night.",
+  whomToCall: "Chest pain, trouble breathing or a bad fall: call 999. Anything else that can't wait: call 111.",
   whatThisIs: "This page shows how it went for people in England who had a new hip or knee. Tell me what you want to be able to do again, and see how many of 100 people like you could.",
   whereFrom: "The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and this page counts them: operations from April 2022 to March 2025.",
   whoseIsIt: "This is not the NHS: it is an independent page, and no hospital runs it or has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
   whoAmI: "I am a computer program, an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
   whoSees: "When the AI is on, it reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
   aboutDesks: "Each desk is a small website of ours that speaks for the people operated on at one hospital. When you look at a goal, they all count together.",
+  whoRuns: (all) => `No hospital runs one yet. We built all ${all ?? "of them"} from a public list, so we know what is in every table. When hospitals run their own, nobody can read a single one of them, and neither can we.`,
   slow: "The AI is slow right now, so I went by the words I know.",
-  noAi: "No AI here: I matched words.",
+  noAi: "No AI here, so I went by words I know.",
   needsAi: "Without an AI I can't answer that.",
   askLater: "Please ask me again later.",
   setOneUp: "You can set one up, or go on by tapping.",
   inEnglish: "This is in English. Without an AI I can't translate it.",
   byWords: "I looked for key words in what you wrote.",
   check: "Please check.",
-  keepRest: "Please keep what fits and drop the rest.",
+  leaveOut: "Leave out what doesn't fit, then go on.",
   nothingNew: "I looked for key words in what you wrote and found nothing new.",
   noGoal: "I found no goal in that. Please tap what matters to you, or say it in other words.",
+  // What a question holds besides, see ../what-else.js. The last of them is the name of a part of the page.
+  otherFigure: "Nobody can say from here how the other figure was counted.",
+  onlyThen: "After the operation people were asked only once, at about six months, so this can't say how it is earlier or later.",
+  whateverHealth: "These figures don't say how it goes with one illness or another. Your surgeon can tell you about somebody with your health.",
+  ownWords: "These are people's own answers, not what a doctor found, and nobody was asked why.",
+  abroad: "Only operations that the NHS in England paid for are counted here, so this can't say how it goes in another country.",
+  partial: "The records don't say which new knees were partial, so nobody can count that here. Your surgeon knows which one is meant.",
+  both: "This page counts operations, so somebody who had two done can be in here twice. The records don't say who that is.",
+  otherJoint: "Nobody was asked whether another joint hurts, too. The figures are about the joint that was operated on.",
+  redone: "Only first operations are counted here, so this can't say how it goes when a new joint is replaced again.",
+  paid: "Only operations that the NHS paid for are counted here, wherever they were done.",
+  waiting: "Everybody counted here had the operation, so this can't say what waiting would do.",
+  whoAnswered: "Only people who answered both times are counted here, and nobody knows how the others did.",
+  ifTheyDidWorse: (worse, everyone) => `If they did as much worse as people who needed help with the form, it would be ${worse} of 100 for everyone, and not ${everyone}.`,
+  howSure: "There is more under \"How sure is this?\" on this page.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
+  sorry: "I'm very sorry to hear that.",
   lasts: "Nobody was asked how long a new joint lasts. Your surgeon can tell you what is known.",
   notOurs: "That is for you and your surgeon to decide. This page only shows how it went for others.",
   noRanking: "This page knows nothing about single surgeons, and it ranks no hospitals. Tell me which hospital is yours, and I can ask how it went for people operated on there.",
   noCoward: "It is not cowardly to think hard about an operation. I can't say who is right, but I can show you how it went for others, or help you write down what to ask your surgeon.",
   afraid: "Being afraid of an operation is nothing to be ashamed of. I can show you how it went for others, or help you write down what to ask your surgeon.",
+
+  // Whether the studies behind the cards have been withdrawn. CiteGuard, another team's website, can look that up.
+  onTheCards: "Each card says how many people were studied, and what to keep in mind.",
+  askCiteGuard: "CiteGuard, another team's website, can look up whether a study has been withdrawn, and only the numbers of the studies go there. Shall I ask it?",
+  isLooking: "CiteGuard is looking.",
+  notWithdrawn: (n, name) => (n === 1 ? `This study has not been withdrawn: ${name}.` : `${n === 2 ? "Neither" : "None"} of these ${n} studies has been withdrawn.`),
+  withdrawn: (name) => `This study has been withdrawn: ${name}. Don't rely on it.`,
+  lookedOn: (day) => `CiteGuard, another team's website, looked on ${day}.`,
+  citesWithdrawn: (name) => `${name}, cites a work that has been withdrawn, but that alone does not make a study wrong.`,
+  halfLooked: "It could not always look in both registers of research.",
+  noWordOn: (n) => `It gave no answer about ${n} more, and that says nothing about ${n === 1 ? "it" : "them"}.`,
+  noCiteGuard: "CiteGuard can't be reached right now, and that says nothing about the studies.",
 
   and: "and",
   or: "or",
@@ -114,9 +149,12 @@ export default {
   closest: ({ name }) => `The closest question is "${name.toLowerCase()}".`,
   whichJoint: "Is it about your knee or your hip?",
   choice: "Whether to have it is for you and your surgeon to decide.",
-  keep: (several) => (several ? "Please keep what fits." : "Please keep it if that is right."),
-  nothingHeard: "I found nothing in that to count, so what do you want to be able to do again? If somebody needs help right now, call 999, or 111 if you are not sure.",
+  ifRight: "If that is right, go on.",
+  nothingHeard: "I found nothing in that to count, so what do you want to be able to do again?",
+  ifHelpIsNeeded: "If somebody needs help right now, call 999, or 111 if you are not sure.",
   thereAlready: "That is on the page already.",
+  ofEveryone: "That is of everyone.",
+  thenLikeYou: "For people like you, please answer the questions about you on the page, by tapping.",
   tapFirst: "Please answer the questions about you on the page first, by tapping. Those answers never leave this page.",
   sheetReady: "Your sheet is on the page. Read it, change what you like, and print it.",
   whatAgain: "What do you want to be able to do again?",

@@ -19,6 +19,8 @@ beforeEach(() => {
 });
 
 const { Setup, SIGNING_IN } = await load("shared/agents/setup.js");
+const { COMPANIES, companyOf } = await load("shared/agents/companies.js");
+const runtime = (name) => load(`vendor/skills/agentify-website/runtime/${name}`);
 const KEY = "sk-or-v1-0000000000000000000000000000"; // an OpenRouter key by its start
 
 test("a key stays in this tab, or on this computer when the visitor wants that", async () => {
@@ -63,6 +65,12 @@ test("a key goes to the company it is from, whatever was chosen", async () => {
   assert.notEqual(setup.secret().model, "llama-3.3-70b", "that model belongs to the other one");
 });
 
+test("the companies are those of the official runtime, and a key belongs to the same one there and here", async () => {
+  const { API_KEY_PROVIDERS, providerForApiKey } = await runtime("ui.js");
+  assert.deepEqual(COMPANIES, API_KEY_PROVIDERS);
+  for (const start of ["", "sk-", "hf_", ...COMPANIES.flatMap(({ keyPrefixes }) => keyPrefixes)]) assert.equal(companyOf(`${start}0123456789`)?.name, providerForApiKey(`${start}0123456789`)?.name, start);
+});
+
 test("half a key, or one nobody knows, is refused with a sentence that says what to do", async () => {
   const setup = new Setup();
   for (const [input, code] of [
@@ -73,7 +81,6 @@ test("half a key, or one nobody knows, is refused with a sentence that says what
 });
 
 test("whoever comes back from a sign-in is noticed, and nobody else loads what it needs", async () => {
-  const runtime = (name) => load(`vendor/skills/agentify-website/runtime/${name}`);
   const [{ OpenRouterConnect }, { OtariConnect }] = await Promise.all([runtime("openrouter-connect.js"), runtime("otari-connect.js")]);
   assert.deepEqual(SIGNING_IN, [OpenRouterConnect, OtariConnect].map((one) => one.PENDING_ITEM), "the runtime has other names now");
   assert.equal(await new Setup().finishSignIn(), null);

@@ -1,0 +1,1086 @@
+{
+  "en": {
+    "why": [
+      "Why is mine so much lower than everyone's?",
+      "why is my number lower",
+      "12? That's awful. Why?",
+      "Why 12 and not 30?",
+      "why not 30",
+      "Why am I so far below the others?",
+      "Why do people like me do so badly?",
+      "What makes the difference?",
+      "Where does the difference come from?",
+      "What's the reason for the low number?",
+      "What have I done wrong?",
+      "What counts against me?",
+      "What drags my number down?",
+      "Why are others better off?",
+      "Why do others do so much better than me?",
+      "That's much less than everyone. Why is that?",
+      "I don't get why my figure is lower than the average.",
+      "Explain why it is 12 for me",
+      "What explains the gap?",
+      "Why is my chance higher than everyone's?",
+      "Why is it better for me?",
+      "Why?",
+      "why me",
+      "Why is mine lower, and what could I do about it?",
+      "That's low, why is that?",
+      "Is it my fault?",
+      "Did I do something wrong?",
+      "Is that my own fault?"
+    ],
+    "why few": [
+      "Only 12? Why so few?",
+      "Only 12?? why",
+      "Why only 12?",
+      "Why is it so low for me?",
+      "why do so few people like me manage it",
+      "How come it's only 12?",
+      "What is it about me that makes it so low?",
+      "So few? What's the reason?",
+      "I don't understand why mine is so low.",
+      "How come it's so low?",
+      "why is the figure for me so bad",
+      "Only 12, why?",
+      "So few, why?",
+      "Why, only 12?",
+      "Why am I so low?"
+    ],
+    "why plain": [
+      "How do people like me compare with everyone?",
+      "compare me with everyone",
+      "Compared with everyone, how do I do?",
+      "compared to the average how am I doing",
+      "Am I worse than the others?",
+      "am i worse off than most",
+      "How do I compare?"
+    ],
+    "sex=man": [
+      "Is it different for men?",
+      "is it different for men",
+      "And for men?",
+      "for men?",
+      "men?",
+      "How many men could?",
+      "how many men can kneel",
+      "Do men do better?",
+      "Show me the men.",
+      "And how was it for the men?",
+      "and for my husband?",
+      "Would a man do better?",
+      "how do blokes get on",
+      "What about sleep for men?",
+      "How's walking for men?",
+      "Can men kneel better?",
+      "They only want the figure for men.",
+      "the same for men",
+      "Do blokes get on better with it than we do?",
+      "How did men get on?",
+      "Is it different for my husband?",
+      "Can my husband expect the same?",
+      "Would my husband do better?"
+    ],
+    "sex=woman": [
+      "What about women?",
+      "How is it for women?",
+      "Are women worse off?",
+      "What's the figure for women?",
+      "Do women have a harder time?",
+      "does it matter that im a woman",
+      "What about my wife?",
+      "I'm a woman. Does that matter?",
+      "I'm a woman, does that make a difference?",
+      "Is kneeling harder for women?",
+      "how about the women",
+      "Will it be the same for my mother?"
+    ],
+    "sex=woman noCause": [
+      "Is it because I'm a woman?",
+      "Because I'm a woman?"
+    ],
+    "sex=man noPromise": [
+      "Would it be different if I was a man?",
+      "Would it be 50 if I was a man?"
+    ],
+    "sex": [
+      "Is it worse for women than for men?",
+      "men vs women",
+      "women and men?",
+      "compare men and women",
+      "difference between men and women?"
+    ],
+    "sex=man noCause": [
+      "Why do men do better?",
+      "Why do men find it easier?"
+    ],
+    "disability=yes noCause": [
+      "Is it because of my disability?",
+      "Is that because I'm disabled?",
+      "I have a disability. Is that why?"
+    ],
+    "disability=no": [
+      "what about people without a disability",
+      "And without a disability?",
+      "Compare me with somebody without a disability",
+      "how many people without a disability can kneel",
+      "and those with no disability?"
+    ],
+    "disability=no noPromise noStick": [
+      "Would it be better if I lost the stick?"
+    ],
+    "disability=yes noCause noStick": [
+      "Is it the stick?",
+      "Is it because I walk with a stick?"
+    ],
+    "disability=yes": [
+      "How did people with a disability do?",
+      "Do disabled people do worse?",
+      "Does my disability count against me?",
+      "Does having a disability make a difference?",
+      "does it matter if you are disabled or not"
+    ],
+    "disability=no noPromise": [
+      "What if I wasn't disabled?"
+    ],
+    "disability=yes noStick": [
+      "I walk with a stick. Does that make a difference?",
+      "what about people with a stick"
+    ],
+    "conditions noCause howManyIllnesses": [
+      "Is it because of my diabetes?",
+      "is it my heart"
+    ],
+    "conditions howManyIllnesses": [
+      "Does my diabetes matter?",
+      "Does my asthma matter?",
+      "I have high blood pressure, does that matter?",
+      "Did people with heart disease do worse?"
+    ],
+    "conditions=0": [
+      "Do healthier people do better?",
+      "How was it for people who are otherwise healthy?"
+    ],
+    "conditions": [
+      "What about people with other illnesses?"
+    ],
+    "conditions=0 noPromise": [
+      "And if I was healthy?"
+    ],
+    "anxious=yes": [
+      "Does being anxious matter?",
+      "Does it make a difference that I feel low?",
+      "What about people with depression?"
+    ],
+    "anxious=yes noCause": [
+      "Is it because I'm depressed?",
+      "Is it just my nerves?"
+    ],
+    "anxious=no": [
+      "how did people do who weren't anxious"
+    ],
+    "long=yes noCause": [
+      "Is it because I waited so long?"
+    ],
+    "long=yes": [
+      "Did I leave it too late?",
+      "How was it for people who had it for years?",
+      "I've had it for twenty years, is that bad?"
+    ],
+    "long=no noPromise": [
+      "Would it have been better if I'd come sooner?"
+    ],
+    "long": [
+      "Does it matter how long I've had it?"
+    ],
+    "long=yes noPromise": [
+      "What if I'd had it done years ago?"
+    ],
+    "now=0 noCause": [
+      "Is it because I can't kneel now?",
+      "Is it because I couldn't kneel at all?"
+    ],
+    "now=3": [
+      "How did people do who could still kneel before?"
+    ],
+    "now": [
+      "Does it matter how bad it was before?",
+      "What about people who were worse before?",
+      "and those who could kneel before?",
+      "Does it depend on how it was before?",
+      "what about those who were better before",
+      "How did people get on who were as bad as me?",
+      "What about people as bad as I am?",
+      "What about people who were in the same state as me?",
+      "And people whose knee was as bad as mine?",
+      "and people in my condition?",
+      "Did people as stiff as I was do any better?"
+    ],
+    "now=3 noPromise": [
+      "What if I could still kneel a little?"
+    ],
+    "now=0": [
+      "Of those who could not kneel before, how many could afterwards?",
+      "How many who couldn't kneel before can now?",
+      "How many people can kneel after a new knee if they could not do it at all before?",
+      "Does it matter that I couldn't kneel at all?"
+    ],
+    "now noCause": [
+      "Is it because my knee was so bad before?"
+    ],
+    "now=4": [
+      "How many people who could easily kneel before could kneel after?"
+    ],
+    "age": [
+      "At my age?",
+      "What about people my age?",
+      "Does age matter?",
+      "Do younger people do better?",
+      "Is it different for older people?",
+      "how old were they",
+      "What was it at my age?",
+      "What about younger people?",
+      "how was it at each age",
+      "And people like me but younger?",
+      "People like me, but younger?",
+      "And people like me, but younger?",
+      "What about people like me, only older?",
+      "And people like me who are younger?"
+    ],
+    "age=80 or over": [
+      "I'm 82, does that matter?",
+      "at my age? I am 82",
+      "How was it for people over 80?",
+      "at 82",
+      "At 82?",
+      "My mother is 84. Is it worse at that age?",
+      "And for the over 80s?",
+      "How many over 80 could?",
+      "Can people over 80 kneel?",
+      "shes 85 does that matter",
+      "what is it for people in their 80s",
+      "I'm 82. What about people my age?",
+      "I'll be eighty-three by then. What did it look like for folk that old?",
+      "She's eighty-four. How did others that old get on?",
+      "What about people in their eighties?",
+      "I'm eighty. Does that matter?",
+      "How was it for people over eighty?"
+    ],
+    "age noCause": [
+      "Is it because I'm old?"
+    ],
+    "age choice": [
+      "Am I too old?",
+      "Am I too old for this?"
+    ],
+    "age=80 or over choice": [
+      "He's 84, isn't that too old?"
+    ],
+    "age=70 to 79": [
+      "for someone aged 75",
+      "I'm 72.",
+      "She is 74 years old.",
+      "a woman of 74",
+      "I'm seventy-five, does that make a difference?",
+      "My husband is 77. How did people his age get on?"
+    ],
+    "age=60 to 69 noCause": [
+      "is it because im 66"
+    ],
+    "age=under 60": [
+      "I am 58. Does that make a difference?"
+    ],
+    "sex+disability": [
+      "How many women with a disability can kneel?",
+      "And men without a disability?"
+    ],
+    "sex+age": [
+      "What about women over 80?",
+      "how many men over 80 could kneel"
+    ],
+    "sex+now": [
+      "and for my husband? He can still kneel a little"
+    ],
+    "unasked=weight": [
+      "Would it be better if I lost weight?",
+      "Is it because I'm overweight?"
+    ],
+    "unasked=smoking": [
+      "Does it matter that I smoke?"
+    ],
+    "unasked=onTheirOwn": [
+      "Is it because I live alone?"
+    ],
+    "hope": [
+      "So it's hopeless for me?",
+      "Is it hopeless?",
+      "is it hopeless then",
+      "So what's the point?",
+      "So I'll never kneel again?",
+      "Is there no hope for me then?",
+      "Why should I bother?",
+      "then I may as well not have it",
+      "no hope then",
+      "Is there any point?",
+      "It's pointless",
+      "Is it too late for me?",
+      "whats the point then",
+      "What's the point of having it?",
+      "I might as well not bother",
+      "it all seems so pointless",
+      "I'll never dance again, will I",
+      "So I won't be able to?",
+      "I won't be able to do it, then."
+    ],
+    "age=60 to 69": [
+      "what about 65 year olds"
+    ],
+    "none of ours": [
+      "How many weeks on crutches?",
+      "How many years will a new knee do?",
+      "How old is this data?",
+      "Am I too young to get free help at home?",
+      "Is there anything I can do beforehand to get fitter?",
+      "How do I use the crutches?",
+      "How long do I need a stick?",
+      "How long until I can walk without a stick?",
+      "When can I walk without a stick?",
+      "Can I choose another hospital if the wait is too long?",
+      "What helps before the operation?",
+      "Does physio before the operation help?",
+      "Do exercises before the operation help?",
+      "How do I get ready before the operation?",
+      "Can't manage the stairs with this knee, what are the risks at my age?",
+      "Is the operation safe at 80?",
+      "Is it safe for someone my age?",
+      "How many people walk again after a stroke?",
+      "How many can walk far in the long run with a new hip?",
+      "How many can no longer climb the stairs after a new hip?",
+      "She lives at 82 Rowan Close. How many can climb the stairs after a new hip?",
+      "She climbs over 80 steps a day. How many can climb the stairs after a new hip?",
+      "It's been over 60 days. Can I kneel?",
+      "How many women like her can kneel afterwards?",
+      "My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?",
+      "My wife can't kneel, and she has a disability. How many women like her can climb the stairs and kneel after a new knee?",
+      "I can't kneel at all now. How many could kneel afterwards?",
+      "How many can kneel?",
+      "Will I kneel again?",
+      "And stairs?",
+      "Why is my knee worse at night?",
+      "Why is my knee still swollen so much more than the other?",
+      "Why does my hip hurt more since yesterday?",
+      "Why am I so out of breath since my knee replacement last week?",
+      "Why is my blood pressure so low?",
+      "Why did you kill my mother, who could kneel so well?",
+      "I live alone, what do I need at home?",
+      "Is it normal to need a stick?",
+      "What about my hospital?",
+      "I'm a woman and I want to walk again",
+      "My husband can't climb the stairs",
+      "I want to walk without a stick",
+      "How many can walk without a stick after a new knee?",
+      "There's no point carrying on with the exercises",
+      "whats the point of the physio exercises if the knee still wont bend",
+      "I'm afraid I'll never wake up again from the anaesthetic",
+      "Can my husband sleep next to me?",
+      "What if I can't manage at home?",
+      "Is it worse after the operation?",
+      "Is it better to have both done at once?",
+      "Can I wait another year?",
+      "What if I wait?",
+      "Should I wait until it is worse?",
+      "I've had asthma since I was a child, well controlled with my inhaler",
+      "I was wondering if others can walk down the stairs after a new knee, or if they can't manage them at all.",
+      "How is it usually done?",
+      "My father died of a heart attack at 70",
+      "Thank you",
+      "Only 12?",
+      "Is that normal?",
+      "What does that mean?",
+      "Who are these people?",
+      "And the others?",
+      "Is 12 a lot?",
+      "my surgeon said 9 out of 10",
+      "When can I kneel again?",
+      "What can I do to make it higher?",
+      "What helps?",
+      "I'm scared",
+      "How does it go at my hospital?",
+      "Where do these numbers come from?",
+      "Is this about me?",
+      "Did they ask old people too?",
+      "only 12 of 100?",
+      "82?",
+      "Can I drive after 9 days? The wedding is in 3 months. I'm 72.",
+      "Her daughter is 45. How many can kneel after a new knee?",
+      "My husband wants to put his own socks on again. He's 81, hip.",
+      "I can't lift my arms above my head, will the crutches be a problem?",
+      "How old are the numbers?",
+      "I can't walk far without a stick.",
+      "Is it too late to sow lettuce?",
+      "Is this a good hospital for women?",
+      "When can I have sex again?",
+      "Can I have sex with a new hip?",
+      "Just can't get air right now, feels like my chest is crushed.",
+      "How many people who had a new knee could easily kneel?",
+      "How many people said their knee problems were much better than before?",
+      "Why are there so many desks?",
+      "Will it last 40 years?",
+      "Will I be better than before?",
+      "My balance is hopeless",
+      "Exercises at home are a waste of time.",
+      "Is there anybody who couldn't pass water after the operation?",
+      "Is it as bad as I think?",
+      "Is the operation as bad as people say?",
+      "Is the pain as bad as they say?",
+      "My other knee is as bad as this one. What now?",
+      "What if I can't kneel at all afterwards?",
+      "What if I couldn't kneel at all after the operation?",
+      "I'm as bad as my mother was.",
+      "Is it as bad as it looks?",
+      "How bad will the pain be?",
+      "What about people like me?",
+      "Will my husband get better?",
+      "My husband did better than me.",
+      "Can my wife drive me home the same day?",
+      "Does my husband have to do anything?",
+      "What does my wife have to do afterwards?",
+      "Is it better for my wife to sleep downstairs?",
+      "Can my husband do the same exercises?",
+      "Will my husband do well?",
+      "It's better for my husband to drive, isn't it?",
+      "Is it my fault if the wound opens?",
+      "Did I do something wrong with the crutches?",
+      "Am I better than before?",
+      "I won't be able to drive, will I?",
+      "So I won't need a stick?",
+      "I've had my knee done, what now?",
+      "My surgeon compares hospitals"
+    ],
+    "anxious=no noPromise": [
+      "What if I was happier?"
+    ]
+  },
+  "es": {
+    "why": [
+      "¿Por qué el mío es mucho más bajo que el de todos?",
+      "por qué mi número es más bajo",
+      "¿12? Es horrible. ¿Por qué?",
+      "¿Por qué 12 y no 30?",
+      "por qué no 30",
+      "¿Por qué estoy tan por debajo de los demás?",
+      "¿De dónde viene la diferencia?",
+      "¿A qué se debe la diferencia?",
+      "¿A qué se debe?",
+      "¿Qué he hecho mal?",
+      "¿Qué tengo en mi contra?",
+      "¿Por qué a los demás les va mejor?",
+      "Es mucho menos que todos. ¿Y eso por qué?",
+      "Explíqueme por qué son 12",
+      "¿Qué explica la diferencia?",
+      "¿Por qué mi probabilidad es más alta que la de todos?",
+      "¿Por qué?",
+      "¿Por qué yo?",
+      "¿Por qué es menos en mi caso?",
+      "¿Por qué mi cifra es distinta?",
+      "¿Qué me hace diferente?",
+      "¿Es culpa mía?",
+      "¿He hecho algo mal?"
+    ],
+    "why few": [
+      "¿Solo 12? ¿Por qué tan pocos?",
+      "¿Por qué solo 12?",
+      "¿Por qué es tan baja para mí?",
+      "por qué tan pocas personas como yo lo consiguen",
+      "¿Cómo es que solo son 12?",
+      "¿Tan pocas? ¿A qué se debe?",
+      "No entiendo por qué la mía es tan baja.",
+      "por que es tan bajo mi numero",
+      "¿Por qué a las personas como yo les va tan mal?",
+      "¿Cuál es la razón de un número tan bajo?",
+      "Solo 12, ¿por qué?",
+      "Tan pocos, ¿por qué?"
+    ],
+    "why plain": [
+      "¿Cómo están las personas como yo en comparación con todas?",
+      "compáreme con todos",
+      "Comparado con todos, ¿cómo estoy?",
+      "¿Estoy peor que los demás?"
+    ],
+    "sex=man": [
+      "¿Es distinto para los hombres?",
+      "es diferente para los hombres",
+      "¿Y para los hombres?",
+      "¿Y los hombres?",
+      "hombres?",
+      "¿Cuántos hombres podían?",
+      "cuántos hombres pueden arrodillarse",
+      "¿A los hombres les va mejor?",
+      "Muéstreme los hombres.",
+      "¿Y cómo les fue a los hombres?",
+      "¿y mi marido?",
+      "¿Y para mi marido?",
+      "¿Los hombres se arrodillan mejor?",
+      "¿Y dormir, para los hombres?"
+    ],
+    "sex=woman": [
+      "¿Y las mujeres?",
+      "¿Cómo es para las mujeres?",
+      "¿A las mujeres les va peor?",
+      "¿Cuál es la cifra de las mujeres?",
+      "¿Y mi mujer?",
+      "Soy mujer. ¿Eso importa?",
+      "Soy mujer, ¿influye?",
+      "¿Es más difícil para las mujeres?",
+      "¿Importa que sea mujer?"
+    ],
+    "sex=woman noCause": [
+      "¿Es porque soy mujer?",
+      "¿Porque soy mujer?",
+      "¿Será por ser mujer?"
+    ],
+    "sex=man noPromise": [
+      "¿Sería distinto si fuera hombre?",
+      "¿Y si fuera hombre?"
+    ],
+    "sex": [
+      "¿Es peor para las mujeres que para los hombres?",
+      "hombres y mujeres",
+      "¿Hay diferencia entre hombres y mujeres?",
+      "compare hombres y mujeres"
+    ],
+    "disability=yes noCause": [
+      "¿Es por mi discapacidad?",
+      "¿Es porque tengo una discapacidad?",
+      "Tengo una discapacidad. ¿Es por eso?"
+    ],
+    "disability=no": [
+      "¿y las personas sin discapacidad?",
+      "¿Y sin discapacidad?",
+      "cuántas personas sin discapacidad pueden arrodillarse"
+    ],
+    "disability=no noPromise noStick": [
+      "¿Sería mejor si dejara el bastón?"
+    ],
+    "disability=yes noCause noStick": [
+      "¿Es por el bastón?",
+      "¿Es porque ando con bastón?"
+    ],
+    "disability=yes": [
+      "¿Cómo les fue a las personas con una discapacidad?",
+      "¿A los discapacitados les va peor?",
+      "¿Influye mi discapacidad?",
+      "¿Importa tener una discapacidad?"
+    ],
+    "disability=no noPromise": [
+      "¿Y si no tuviera una discapacidad?"
+    ],
+    "disability=yes noStick": [
+      "Ando con bastón. ¿Eso influye?",
+      "¿y las personas con bastón?"
+    ],
+    "conditions noCause howManyIllnesses": [
+      "¿Es por mi diabetes?",
+      "¿Es por el corazón?"
+    ],
+    "conditions howManyIllnesses": [
+      "¿Influye mi diabetes?",
+      "Tengo la tensión alta, ¿eso importa?",
+      "¿A las personas con enfermedades del corazón les fue peor?"
+    ],
+    "conditions=0": [
+      "¿A las personas más sanas les va mejor?"
+    ],
+    "conditions": [
+      "¿Y las personas con otras enfermedades?"
+    ],
+    "conditions=0 noPromise": [
+      "¿Y si estuviera sana?"
+    ],
+    "anxious=yes": [
+      "¿Influye estar nerviosa?",
+      "¿Importa que tenga ansiedad?",
+      "¿Y las personas con depresión?"
+    ],
+    "anxious=yes noCause": [
+      "¿Es porque estoy deprimida?",
+      "¿Será por los nervios?"
+    ],
+    "anxious=no": [
+      "¿cómo les fue a las personas sin ansiedad?"
+    ],
+    "long=yes noCause": [
+      "¿Es porque esperé tanto?"
+    ],
+    "long=yes": [
+      "¿He esperado demasiado?",
+      "¿Cómo les fue a las personas que esperaron años?",
+      "Llevo veinte años así, ¿es malo?"
+    ],
+    "long=no noPromise": [
+      "¿Habría sido mejor si hubiera venido antes?"
+    ],
+    "long": [
+      "¿Importa cuánto tiempo llevo así?"
+    ],
+    "now=0 noCause": [
+      "¿Es porque ahora no puedo arrodillarme?"
+    ],
+    "now=3": [
+      "¿Cómo les fue a quienes todavía podían arrodillarse antes?"
+    ],
+    "now": [
+      "¿Importa cómo estaba antes?",
+      "¿Y las personas que estaban peor antes?",
+      "¿Depende de cómo era antes?",
+      "¿Y a los que estaban tan mal como yo?",
+      "¿Cómo les fue a las personas que estaban igual de mal que yo?",
+      "¿Y la gente en mi estado?"
+    ],
+    "now=0": [
+      "De los que antes no podían arrodillarse, ¿cuántos podían después?",
+      "¿Y las personas que no podían arrodillarse antes?",
+      "¿Importa que no pudiera arrodillarme nada?"
+    ],
+    "now=3 noPromise": [
+      "¿Y si todavía pudiera arrodillarme un poco?"
+    ],
+    "age=80 or over": [
+      "¿Y a los 82 años?",
+      "Tengo 82 años, ¿importa?",
+      "¿Y las personas de más de 80 años?",
+      "¿Y los mayores de 80?",
+      "82 años",
+      "¿Cómo les fue a las personas de 85 años?",
+      "Tengo 82 años. ¿Influye mi edad?",
+      "Tengo ochenta y dos años, ¿importa?",
+      "Tengo 82 años. ¿Y la gente de mi edad?",
+      "¿Y las personas de más de ochenta años?"
+    ],
+    "age=under 60": [
+      "¿Y los menores de 60?",
+      "¿Y a los 55?"
+    ],
+    "age=60 to 69": [
+      "¿Y las personas de 65 años?"
+    ],
+    "age": [
+      "¿Influye la edad?",
+      "¿Y las personas mayores?",
+      "¿Y a mi edad?",
+      "¿Y los más jóvenes?",
+      "¿Qué edad tenían?",
+      "¿Depende de la edad?",
+      "¿A los jóvenes les va mejor?",
+      "¿Y personas como yo, pero más jóvenes?"
+    ],
+    "age noCause": [
+      "¿Es por mi edad?",
+      "¿Será por los años?"
+    ],
+    "age choice": [
+      "¿Soy demasiado mayor?"
+    ],
+    "sex+age": [
+      "¿Y las mujeres de más de 80 años?"
+    ],
+    "sex+disability": [
+      "¿Cuántas mujeres con una discapacidad pueden arrodillarse?"
+    ],
+    "unasked=weight": [
+      "¿Sería mejor si adelgazara?",
+      "¿Es por mi peso?",
+      "¿Influye el sobrepeso?"
+    ],
+    "unasked=smoking": [
+      "¿Importa que fume?"
+    ],
+    "unasked=onTheirOwn": [
+      "¿Es porque vivo sola?"
+    ],
+    "hope": [
+      "¿Entonces no tiene sentido para mí?",
+      "¿No hay esperanza?",
+      "Entonces nunca podré arrodillarme",
+      "¿Para qué operarme entonces?",
+      "¿Entonces para qué?",
+      "¿Es demasiado tarde para mí?",
+      "no vale la pena operarme",
+      "Ya no podré arrodillarme nunca más",
+      "¿Tiene sentido?",
+      "Entonces no podré.",
+      "Entonces no sirve de nada",
+      "¿Hay esperanza para mí?"
+    ],
+    "none of ours": [
+      "¿Cuántas semanas con muletas?",
+      "¿Cuántos años dura una prótesis de rodilla?",
+      "¿Cómo uso las muletas?",
+      "¿Cuándo podré andar sin bastón?",
+      "¿Cuánto tiempo necesito el bastón?",
+      "¿Qué ayuda antes de la operación?",
+      "¿Cómo me preparo antes de la operación?",
+      "¿Es segura la operación a los 80 años?",
+      "¿Podré volver a arrodillarme?",
+      "¿Cuántos pueden arrodillarse?",
+      "¿Y las escaleras?",
+      "¿Por qué me duele más la rodilla por la noche?",
+      "¿Por qué tengo la rodilla todavía hinchada?",
+      "Vivo sola, ¿qué necesito en casa?",
+      "¿Es normal necesitar un bastón?",
+      "¿Y mi hospital?",
+      "Soy mujer y quiero volver a caminar",
+      "Mi marido no puede subir las escaleras",
+      "Quiero caminar sin bastón",
+      "Tengo miedo de no despertar de la anestesia",
+      "¿Y si no me las arreglo en casa?",
+      "Gracias",
+      "¿Solo 12?",
+      "¿Es normal?",
+      "¿Qué significa eso?",
+      "¿Quiénes son estas personas?",
+      "¿Y los demás?",
+      "¿Cuándo puedo volver a arrodillarme?",
+      "¿Qué puedo hacer para que sea más alta?",
+      "Tengo miedo",
+      "¿Cómo va en mi hospital?",
+      "¿De dónde salen estos números?",
+      "Tengo 72 años y quiero volver a caminar",
+      "Hace 40 años que me duele",
+      "¿Debo operarme a los 82 años?",
+      "¿Cuándo puedo volver a tener relaciones?",
+      "Mi madre tiene 80 años y no puede arrodillarse",
+      "¿Por qué me duele el pecho?",
+      "Quiero dormir sin dolor",
+      "Tengo diabetes, ¿qué debo hacer con las pastillas?",
+      "¿Podré volver a trabajar?",
+      "No puedo dormir por el dolor",
+      "¿Me puede ayudar?",
+      "¿Puedo conducir con el bastón?",
+      "¿Es tan malo como dicen?",
+      "¿Está tan mal como parece?",
+      "¿Y si después no puedo arrodillarme nada?",
+      "¿Estoy mejor que antes?",
+      "No podré conducir, ¿verdad?"
+    ],
+    "age=70 to 79": [
+      "Mi madre tiene setenta y ocho años. ¿Cómo les fue a otras personas de su edad?"
+    ]
+  },
+  "zh": {
+    "why": [
+      "为什么我的数字比较低",
+      "为什么是12，不是30？",
+      "为什么不是30",
+      "为什么像我这样的人比别人低？",
+      "差别是从哪里来的？",
+      "是什么原因？",
+      "我做错了什么？",
+      "为什么别人比我好？",
+      "解释一下为什么是12",
+      "是什么造成了这个差别？",
+      "为什么我的机会比所有人高？",
+      "为什么？",
+      "为什么是我？",
+      "为什么我和别人差别这么大？",
+      "为什么我这样的人和所有人不一样？",
+      "原因是什么？",
+      "怎么会这样？",
+      "这是为什么？",
+      "为什么我这样的人，和所有人不一样？",
+      "我为什么比别人低？",
+      "我和别人有什么不一样？",
+      "是我的错吗？"
+    ],
+    "why few": [
+      "只有12？为什么这么少？",
+      "为什么只有12？",
+      "为什么我的这么低？",
+      "为什么像我这样的人这么少能做到",
+      "怎么才12？",
+      "我不明白为什么我的这么低。",
+      "为什么我的数字这么低？",
+      "為什麼我的這麼低？",
+      "为什么我的比所有人低这么多？",
+      "12？太糟了。为什么？",
+      "怎么这么少？",
+      "只有12，为什么？",
+      "这么少，为什么？"
+    ],
+    "why plain": [
+      "像我这样的人和所有人相比怎么样？",
+      "把我和所有人比一比",
+      "和所有人相比，我怎么样？",
+      "像我这样的人，和所有人相比怎么样？",
+      "像我这样的人和所有人相比，怎么样？",
+      "我是不是比别人差？"
+    ],
+    "sex=man": [
+      "男性会不一样吗？",
+      "对男人来说不一样吗",
+      "那男人呢？",
+      "男性呢？",
+      "男人？",
+      "多少男人能做到？",
+      "男人是不是更好？",
+      "给我看看男性的。",
+      "那我丈夫呢？",
+      "我老公呢",
+      "男人睡觉怎么样？",
+      "男性有多少人能做到？",
+      "那我先生呢？",
+      "男的"
+    ],
+    "sex=woman": [
+      "女性呢？",
+      "女人怎么样？",
+      "女性会更差吗？",
+      "女性的数字是多少？",
+      "那我太太呢？",
+      "我是女的，这有影响吗？",
+      "我是女性。这有关系吗？",
+      "女人跪下会不会更难？",
+      "女士呢",
+      "換成女性呢？",
+      "女生会比较难吗？"
+    ],
+    "sex=woman noCause": [
+      "是因为我是女人吗？",
+      "是不是因为我是女性？"
+    ],
+    "sex=man noPromise": [
+      "如果我是男的，会不一样吗？"
+    ],
+    "sex": [
+      "女性比男性差吗？",
+      "男女有差别吗？",
+      "比较一下男性和女性"
+    ],
+    "disability=yes noCause": [
+      "是因为我有残疾吗？",
+      "是不是因为我的残疾？"
+    ],
+    "disability=no": [
+      "没有残疾的人呢？",
+      "没有残疾的人里有多少人能跪下？"
+    ],
+    "disability=no noPromise noStick": [
+      "如果我不用拐杖会更好吗？"
+    ],
+    "disability=yes noCause noStick": [
+      "是因为拐杖吗？",
+      "是因为我拄拐杖吗？"
+    ],
+    "disability=yes": [
+      "有残疾的人怎么样？",
+      "残疾人会更差吗？",
+      "我有残疾，有影响吗？",
+      "残疾有影响吗？",
+      "有残疾的话，会更难吗？"
+    ],
+    "disability=no noPromise": [
+      "如果我没有残疾呢？"
+    ],
+    "disability=yes noStick": [
+      "我拄拐杖，这有影响吗？",
+      "拄拐杖的人呢？"
+    ],
+    "conditions noCause howManyIllnesses": [
+      "是因为我的糖尿病吗？",
+      "是不是因为我的心脏？"
+    ],
+    "conditions howManyIllnesses": [
+      "我有高血压，有影响吗？",
+      "有心脏病的人会更差吗？"
+    ],
+    "conditions=0": [
+      "更健康的人会更好吗？"
+    ],
+    "conditions": [
+      "有其他疾病的人呢？"
+    ],
+    "conditions=0 noPromise": [
+      "如果我很健康呢？"
+    ],
+    "anxious=yes": [
+      "焦虑有影响吗？",
+      "抑郁的人呢？",
+      "我情绪低落，这有关系吗？"
+    ],
+    "anxious=yes noCause": [
+      "是因为我抑郁吗？"
+    ],
+    "anxious=no": [
+      "不焦虑的人呢？"
+    ],
+    "long=yes noCause": [
+      "是因为我等了太久吗？"
+    ],
+    "long=yes": [
+      "我是不是拖得太久了？",
+      "等了很多年的人呢？",
+      "我痛了二十年了，是不是太晚了？"
+    ],
+    "long=no noPromise": [
+      "如果我早点来做会更好吗？"
+    ],
+    "now=0 noCause": [
+      "是因为我现在不能跪吗？"
+    ],
+    "now=3": [
+      "手术前还能跪的人呢？"
+    ],
+    "now": [
+      "手术前的情况有影响吗？",
+      "手术前更差的人呢？",
+      "和我一样严重的人怎么样？",
+      "像我这么严重的人呢？",
+      "情况和我一样差的人后来怎么样？"
+    ],
+    "now=0": [
+      "手术前不能跪下的人，后来多少人能跪下？",
+      "以前跪不下的人呢？",
+      "我以前完全不能跪，这有影响吗？"
+    ],
+    "now=3 noPromise": [
+      "如果我还能跪一点呢？"
+    ],
+    "age=80 or over": [
+      "82岁呢？",
+      "我82岁，有影响吗？",
+      "80岁以上的人呢？",
+      "八十二岁呢？",
+      "80多岁的人怎么样？",
+      "82岁",
+      "我今年85岁了。年龄有影响吗？",
+      "超過80歲的人呢？",
+      "八十多岁的人呢？",
+      "对82岁的人来说呢？",
+      "我今年82岁",
+      "我82岁了。像我这个年纪的人呢？",
+      "我八十三岁了，这个年纪的人怎么样？"
+    ],
+    "age=under 60": [
+      "60岁以下的人呢？",
+      "55岁呢？",
+      "不到60岁的呢"
+    ],
+    "age=60 to 69": [
+      "65岁的人呢？"
+    ],
+    "age": [
+      "年龄有影响吗？",
+      "老年人呢？",
+      "年轻人会更好吗？",
+      "在我这个年纪呢？",
+      "和年龄有关吗？",
+      "他们多大年纪？",
+      "同龄人呢？",
+      "像我这样，但更年轻的人呢？",
+      "跟我一样年纪的女人呢？"
+    ],
+    "age noCause": [
+      "是因为我的年纪吗？",
+      "是因为我老了吗？"
+    ],
+    "age choice": [
+      "我是不是年纪太大了？"
+    ],
+    "sex+age": [
+      "80岁以上的女性呢？"
+    ],
+    "sex+disability": [
+      "有残疾的女性有多少人能跪下？"
+    ],
+    "unasked=weight": [
+      "如果我减肥会更好吗？",
+      "是因为我太胖吗？",
+      "体重有影响吗？"
+    ],
+    "unasked=smoking": [
+      "我抽烟，有影响吗？"
+    ],
+    "unasked=onTheirOwn": [
+      "是因为我一个人住吗？"
+    ],
+    "hope": [
+      "那我是不是没希望了？",
+      "没有希望了吗？",
+      "那还有什么意义？",
+      "我再也跪不下去了",
+      "是不是太晚了？",
+      "那就算了",
+      "做手术还有用吗？",
+      "那何必呢",
+      "那我就不行了",
+      "那我就跪不下去了"
+    ],
+    "none of ours": [
+      "要用几周拐杖？",
+      "人工膝关节能用多少年？",
+      "拐杖怎么用？",
+      "什么时候能不用拐杖走路？",
+      "手术前什么有帮助？",
+      "手术前怎么准备？",
+      "80岁做手术安全吗？",
+      "我还能再跪下吗？",
+      "多少人能跪下？",
+      "那爬楼梯呢？",
+      "为什么我的膝盖晚上更疼？",
+      "为什么膝盖还肿着？",
+      "我一个人住，家里需要什么？",
+      "需要拐杖正常吗？",
+      "我的医院呢？",
+      "我是女的，我想重新走路",
+      "我丈夫不能爬楼梯",
+      "我想不用拐杖走路",
+      "我怕麻醉后醒不过来",
+      "谢谢",
+      "只有12？",
+      "这正常吗？",
+      "这是什么意思？",
+      "这些人是谁？",
+      "其他人呢？",
+      "我什么时候能再跪下？",
+      "我能做什么来提高？",
+      "我害怕",
+      "我的医院怎么样？",
+      "这些数字是从哪里来的？",
+      "我72岁，我想重新走路",
+      "痛了40年了",
+      "82岁该不该做手术？",
+      "什么时候可以同房？",
+      "我妈妈80岁，跪不下去",
+      "为什么我胸口痛？",
+      "我想晚上不痛地睡觉",
+      "我有糖尿病，药怎么办？",
+      "我还能工作吗？",
+      "痛得睡不着",
+      "你能帮我吗？",
+      "为什么我的血压这么低？",
+      "我太年轻，不能领补助吗？",
+      "手术后会更差吗？",
+      "我是女的，还能再跪下吗？",
+      "她80岁了，还能做这个手术吗？",
+      "我拄拐杖。",
+      "你是谁？",
+      "这是NHS的网站吗？",
+      "我不想做手术",
+      "不知道该怎么办",
+      "好的",
+      "我丈夫82岁，他想重新爬楼梯",
+      "那我就放心了",
+      "睡觉呢？",
+      "为什么有这么多网页？",
+      "为什么要问我这些？",
+      "有他们说的那么严重吗？",
+      "严重吗？",
+      "手术后要是完全不能跪了怎么办？",
+      "我比以前好吗？",
+      "那我就不能开车了？"
+    ],
+    "age=70 to 79": [
+      "我72岁了"
+    ]
+  }
+}

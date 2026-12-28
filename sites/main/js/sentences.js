@@ -52,9 +52,9 @@ const placeIn = (say, place) => (say === english ? place : place.replace(/^the /
 /** A region there: "the North East", and "London". */
 const regionIn = (say, name) => (say === english && !/^(?:London|Yorkshire)/.test(name) ? `the ${name}` : name);
 
-// How age mattered for a question. The catalogue has it as a note: "People under 60 said this a
-// little less often."
-const fewerWhen = ({ note = "" }) => (/^People under 60 /.test(note) ? "young" : /^People aged 80 or over /.test(note) ? "old" : null);
+// What there is to say of a question by age. Where it mattered, the catalogue has it as a note: "People under 60 said this
+// a little less often."
+const byAge = ({ note = "" }, hasAges) => (/^People under 60 /.test(note) ? "young" : /^People aged 80 or over /.test(note) ? "old" : hasAges ? "each" : "none");
 
 /** The sentences for somebody who writes in a language: "es", or null while it is not known. */
 export function sentencesIn(code) {
@@ -64,7 +64,9 @@ export function sentencesIn(code) {
     if (all.length < 2) return all.join("");
     return own.join?.(all, last) ?? `${all.slice(0, -1).join(", ")} ${last} ${all.at(-1)}`;
   };
-  const quotes = (words, last) => listed(words.map(inQuotes), last);
+  // "Kneel and scrub the floor" also stands in "I want to kneel and scrub the floor". Two questions can fit that, but it is one wish.
+  const apart = (words) => words.filter((one) => !words.some((other) => other !== one && other.includes(one)));
+  const quotes = (words, last) => listed(apart(words).map(inQuotes), last);
   // A figure without some regions says so. Otherwise a part of England would pass for all of it.
   const missing = (regions = []) => (regions.length ? own.missing(listed(regions.map((name) => regionIn(own, name)), own.and)) : "");
   // "30 more could, but with more difficulty, and 58 could not."
@@ -78,6 +80,14 @@ export function sentencesIn(code) {
     return compose(say, say.could(question), say.when(question));
   };
 
+  // The groups of a figure, each as its reference in a clause. people as in behind().
+  const groupsOf = ({ id }, people) => (pairs) => pairs.filter(([what]) => !people || people[what]?.people > 0).map(([what, text]) => text.replace("{n}", `[${what}:${id}]`));
+  // "30 more could, but with more difficulty", "58 could not"
+  const othersIn = (say, question, groups) => groups(say.others(question).map((text, i, { length }) => [i === length - 1 ? "rest" : "partly", text]));
+  const figureOf = (question, group = "like_me") => about(question, (say, could, when) => (group === "everyone"
+    ? say.everyone(`[everyone:${question.id}]`, could, when)
+    : say.likeYou(`[count:${question.id}]`, could, when)));
+
   return {
     ...own,
 
@@ -85,9 +95,27 @@ export function sentencesIn(code) {
     labelled: (about, text) => own.labelled?.(about, text) ?? `${about.join(", ")}: ${text}`,
 
     /** "[count:knee-kneel] of 100 people like you could kneel down and get up again, about ..." */
-    figureOf: (question, group = "like_me") => about(question, (say, could, when) => (group === "everyone"
-      ? say.everyone(`[everyone:${question.id}]`, could, when)
-      : say.likeYou(`[count:${question.id}]`, could, when))),
+    figureOf,
+
+    /**
+     * What somebody hears who asks how many could do something: one question with what became of the others, or two.
+     *
+     * :param isForecast: they ask what will become of them
+     * :param people: as in behind()
+     */
+    counted: ([question, second], isForecast = false, people = null) => {
+      const others = second || isForecast ? [] : othersIn(own.could(question) ? own : english, question, groupsOf(question, people));
+      return joined([figureOf(question), second ? figureOf(second) : "", others.length ? inOne(others) : "", isForecast ? own.notAForecast : ""]);
+    },
+
+    /**
+     * The same for everyone, while the visitor has not told enough for anybody to be like them.
+     *
+     * :param joint: the joint they mean, or null when there is a figure for each
+     * :param leftOut: the names of the regions that are not in these figures, from Visit.leftOutOf
+     */
+    ofAll: (questions, { joint, leftOut }) => joined([...questions.map((question) => figureOf(question, "everyone")), missing(leftOut),
+      ...(!joint && questions.length > 1 ? [own.ofEveryone, own.whichJoint] : questions.some(({ traits }) => traits.length) ? [own.ofEveryone, own.thenLikeYou] : [])]),
 
     /** How the figure of people like the visitor compares with everyone's. */
     comparisonOf: (question) => about(question, (say, could) => say.compared(`[count:${question.id}]`, could, `[everyone:${question.id}]`)),
@@ -101,9 +129,7 @@ export function sentencesIn(code) {
      */
     behind: (question, people = null) => {
       const say = own.could(question) ? own : english;
-      const texts = say.others(question);
-      const groups = (pairs) => pairs.filter(([what]) => !people || people[what]?.people > 0).map(([what, text]) => text.replace("{n}", `[${what}:${question.id}]`));
-      const others = groups(texts.map((text, i) => [i === texts.length - 1 ? "rest" : "partly", text]));
+      const groups = groupsOf(question, people), others = othersIn(say, question, groups);
       if (!question.traits.includes("now") || (people && !people.same)) return others.length ? inOne(others) : "";
       const [better, same, worse, onlySame, noneWorse] = say.thanBefore;
       const hasBetter = !people || people.better.people > 0;
@@ -115,10 +141,11 @@ export function sentencesIn(code) {
     /**
      * Who "people like you" are: what they have in common, and how old they were.
      *
+     * :param hasAges: whether the page can count this question for each age: see Visit.hasAges
      * :param shown: what Visit.shown returned, for the page alone
      */
-    alike: (question, shown = null) => {
-      const age = own.ages({ joint: question.joint, fewer: fewerWhen(question) });
+    alike: (question, hasAges, shown = null) => {
+      const age = own.ages({ joint: question.joint, byAge: byAge(question, hasAges) });
       if (shown?.tooFew) return joined([own.tooFew, age]);
       const n = `[people:${question.id}]`;
       const step = shown?.answer.steps[shown.step];
@@ -129,7 +156,7 @@ export function sentencesIn(code) {
     },
 
     /** How old the people behind a figure were, for somebody who asks whether they are too old. */
-    agesOf: (question) => own.ages({ joint: question.joint, fewer: fewerWhen(question) }),
+    agesOf: (question, hasAges) => own.ages({ joint: question.joint, byAge: byAge(question, hasAges) }),
 
     /**
      * Whether the operation does any good: how many said that they were much better.
@@ -203,7 +230,10 @@ export function withTheTaps(visit, text) {
   const say = sentencesIn(visit.finder.language);
   for (const question of visit.counted()) {
     if (text === say.behind(question)) return say.behind(question, visit.beyond(question.id));
-    if (text === say.alike(question)) return say.alike(question, visit.shown(question.id));
+    const hasAges = visit.hasAges(question.id);
+    if (text === say.alike(question, hasAges)) return say.alike(question, hasAges, visit.shown(question.id));
+    const counted = say.counted([question]);
+    if (text.includes(counted)) return text.replace(counted, () => say.counted([question], false, visit.beyond(question.id)));
   }
   return text;
 }

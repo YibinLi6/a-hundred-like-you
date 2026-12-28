@@ -4,7 +4,14 @@
 // "ninety-five out of a hundred" becomes "95 out of 100". With all the words for numbers in each
 // pattern, the browser would need two seconds for the first sentence.
 
+import { quick } from "../agents/patterns.js";
 import { ALSO_ARTICLES, NUMBER_WORDS, OF_PERCENT, TURKISH_PARTS, TURKISH_TEN } from "./number-words.js";
+
+/** A long pattern that is made for the first text it has to read, because all at once hold up a slow phone: (text) => the pattern. */
+export const whenNeeded = (source) => {
+  let made = null;
+  return (text) => (made ??= quick(new RegExp(source, "gu"), text));
+};
 
 /** The source of a pattern for any of these. Longest first, so that "out of every" wins over "out of". */
 export const oneOf = (list) => `(?:${[...list].sort((a, b) => b.length - a.length).map((word) => word.replace(/ /g, "\\s+")).join("|")})`;
@@ -73,11 +80,12 @@ function numberAt(words, at, text) {
 }
 
 /**
- * A text in lower case with its numbers in digits. Words that are mostly articles stay words.
+ * A text in lower case with its numbers in digits. Words that are mostly articles stay words. "’" becomes "'": for a text
+ * with one letter of that kind, a browser makes every pattern once more.
  * Returns { text, place(start, end) }: place says where a stretch of it stood in the original.
  */
 export function inDigits(written) {
-  const text = written.replace(SMALL_DIGITS, (digit) => digit.normalize("NFKC"));
+  const text = written.replace(SMALL_DIGITS, (digit) => digit.normalize("NFKC")).replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
   const words = [...text.matchAll(TOKEN)].map(({ 0: token, index }) => {
     const word = lower(token);
     let value = isDigit(token) ? valueOfDigits(token) ?? undefined : NUMBER_WORDS.get(word) ?? TURKISH_PARTS.get(word);

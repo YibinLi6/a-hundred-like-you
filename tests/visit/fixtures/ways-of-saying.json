@@ -1,0 +1,1202 @@
+{
+ "note": "Ten kinds of saying, in the voices of very different people: a knee that gives way, getting up, getting into a vehicle, getting down and up, work and chores, a limp, stairs that are not at home, how it went for people, things to go to, a bad night, and traps beside them. Written by one AI helper before the page had read any of them. See ../forum.test.mjs.",
+ "messages": [
+  {
+   "id": "w01",
+   "from": "knee gives way",
+   "text": "Me knee's been a right pain to trust. Twice now on the school run it's just gone from under me, and me with the pram.",
+   "goals": {
+    "giveway": "gone from under me"
+   },
+   "wishes": [],
+   "maybe": [
+    "walk",
+    "pain"
+   ],
+   "joint": "knee",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w02",
+   "from": "knee gives way",
+   "text": "Forty years on building sites and now the thing just gives out going round Tesco, no warning.",
+   "goals": {
+    "giveway": "gives out going round Tesco"
+   },
+   "wishes": [],
+   "maybe": [
+    "shop",
+    "work",
+    "walk"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w03",
+   "from": "getting up",
+   "text": "honestly the worst is gettin up off the loo, then up from the sofa, then off the bus seat. its all the gettin up",
+   "goals": {
+    "stand": "up from the sofa"
+   },
+   "wishes": [],
+   "maybe": [
+    "transport"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w04",
+   "from": "getting up, work",
+   "text": "I am a tailor in Lagos. I sit all day and when I rise from the bench my hip refuses.",
+   "goals": {
+    "stand": "rise from the bench"
+   },
+   "wishes": [],
+   "maybe": [
+    "work",
+    "pain"
+   ],
+   "joint": "hip",
+   "about": "self",
+   "life": [
+    "works"
+   ],
+   "life_maybe": [
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w05",
+   "from": "vehicles",
+   "text": "To swing my leg over the Harley and get in the cab of the lorry again.",
+   "goals": {
+    "transport": "get in the cab of the lorry"
+   },
+   "wishes": [
+    {
+     "words": "swing my leg over the Harley",
+     "closest": [
+      "transport"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w06",
+   "from": "vehicles, somebody else",
+   "text": "Dad can't step up into his ute anymore and it's killing him, he's a sparky.",
+   "goals": {
+    "transport": "step up into his ute"
+   },
+   "wishes": [],
+   "maybe": [
+    "work",
+    "pain"
+   ],
+   "joint": "unknown",
+   "about": "father",
+   "life": [
+    "works"
+   ],
+   "life_maybe": [
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w07",
+   "from": "down and up",
+   "text": "I'd like to get down on the ground for the baby's tummy time and get back up by myself, no one hauling me.",
+   "goals": {
+    "kneel": "get down on the ground"
+   },
+   "wishes": [],
+   "maybe": [
+    "stand"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w08",
+   "from": "down and up",
+   "text": "Somebody has to heave me up every time I bend down to the bottom oven.",
+   "goals": {
+    "kneel": "bend down to the bottom oven"
+   },
+   "wishes": [],
+   "maybe": [
+    "stand",
+    "work"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w09",
+   "from": "work",
+   "text": "I unload pallets at a supermarket depot, on nights. Lifting crates of tins is when it catches me.",
+   "goals": {
+    "work": "unload pallets at a supermarket depot"
+   },
+   "wishes": [],
+   "maybe": [
+    "pain",
+    "sudden",
+    "stand"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [
+    "works"
+   ],
+   "life_maybe": [
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w10",
+   "from": "work",
+   "text": "I braid and do weaves from home, standing nine hours some days. That's what I need this hip for.",
+   "goals": {
+    "work": "I braid and do weaves from home",
+    "stand": "standing nine hours"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "hip",
+   "about": "self",
+   "life": [
+    "works"
+   ],
+   "life_maybe": [
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w11",
+   "from": "chores, spelling",
+   "text": "Just to hooover the whole house and peg the washing out without sitting down half way.",
+   "goals": {
+    "work": "hooover the whole house"
+   },
+   "wishes": [],
+   "maybe": [
+    "stand",
+    "walk"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w12",
+   "from": "work outdoors",
+   "text": "Watering my tomatoes, feeding the chickens, mucking out the goat. Small things.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Watering my tomatoes",
+     "closest": [
+      "work",
+      "walk",
+      "kneel"
+     ]
+    },
+    {
+     "words": "feeding the chickens",
+     "closest": [
+      "work",
+      "walk"
+     ]
+    },
+    {
+     "words": "mucking out the goat",
+     "closest": [
+      "work",
+      "walk",
+      "kneel"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w13",
+   "from": "work",
+   "text": "I teach reception, so a day is up and down off tiny chairs from half eight to four. I want to manage it without wincing.",
+   "goals": {
+    "stand": "up and down off tiny chairs"
+   },
+   "wishes": [],
+   "maybe": [
+    "work",
+    "pain"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [
+    "works"
+   ],
+   "life_maybe": [
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w14",
+   "from": "limp",
+   "text": "People keep saying I walk like a duck these days. I'd like to walk straight again.",
+   "goals": {
+    "limp": "walk straight again"
+   },
+   "wishes": [],
+   "maybe": [
+    "walk"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w15",
+   "from": "limp, somebody else",
+   "text": "My grandad goes about all crooked now and drags his right leg, and he hates anyone seeing.",
+   "goals": {
+    "limp": "drags his right leg"
+   },
+   "wishes": [],
+   "maybe": [
+    "walk"
+   ],
+   "joint": "unknown",
+   "about": "grandfather",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w16",
+   "from": "limp",
+   "text": "I waddle. I lurch. My kids do impressions. Sort it please.",
+   "goals": {
+    "limp": "I waddle"
+   },
+   "wishes": [],
+   "maybe": [
+    "walk"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w17",
+   "from": "stairs out",
+   "text": "The footbridge at Crewe is my nemesis. Thirty-odd steps up and thirty down with a wheelie case.",
+   "goals": {
+    "stairs": "Thirty-odd steps up and thirty down"
+   },
+   "wishes": [],
+   "maybe": [
+    "walk",
+    "carry"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w18",
+   "from": "stairs out",
+   "text": "I want to go up the temple steps on my own for my daughter's blessing, not be carried.",
+   "goals": {
+    "stairs": "go up the temple steps on my own"
+   },
+   "wishes": [],
+   "maybe": [
+    "walk"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w19",
+   "from": "stairs out",
+   "text": "Coming down the porch steps is the bit that scares me, and the ones down to the subway.",
+   "goals": {
+    "stairs": "Coming down the porch steps"
+   },
+   "wishes": [],
+   "maybe": [
+    "transport",
+    "giveway"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w20",
+   "from": "how it went",
+   "text": "Is it actually any good, this operation? My brother says yes and my sister says don't.",
+   "goals": {
+    "result": "Is it actually any good"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w21",
+   "from": "how it went",
+   "text": "Do folk mostly come out of it pleased, or do a lot of them wish they'd left well alone?",
+   "goals": {
+    "result": "come out of it pleased"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w22",
+   "from": "how it went",
+   "text": "Before I put my name down I want to know does it do what they say on the tin.",
+   "goals": {
+    "result": "does it do what they say"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w23",
+   "from": "how it went",
+   "text": "Will it have been worth all the bother at 81?",
+   "goals": {
+    "result": "worth all the bother"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w24",
+   "from": "church",
+   "text": "I never used to miss the 10 o'clock service at St Anne's. I want to get back to it and kneel for communion.",
+   "goals": {
+    "kneel": "kneel for communion"
+   },
+   "wishes": [
+    {
+     "words": "10 o'clock service at St Anne's",
+     "closest": [
+      "walk",
+      "transport",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w25",
+   "from": "going to things",
+   "text": "Saturdays at the cricket with my brother, Thursdays dominoes at the club. That's my life, that is.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Saturdays at the cricket",
+     "closest": [
+      "walk",
+      "transport",
+      "stairs"
+     ]
+    },
+    {
+     "words": "dominoes at the club",
+     "closest": [
+      "walk",
+      "transport",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w26",
+   "from": "going to things",
+   "text": "I'd like to get to chapel on Sunday and the Wednesday whist drive again.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "get to chapel on Sunday",
+     "closest": [
+      "walk",
+      "transport"
+     ]
+    },
+    {
+     "words": "Wednesday whist drive",
+     "closest": [
+      "walk",
+      "transport",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w27",
+   "from": "night",
+   "text": "Wakes me about half three every night and I end up downstairs with the kettle.",
+   "goals": {
+    "night": "Wakes me about half three"
+   },
+   "wishes": [],
+   "maybe": [
+    "pain",
+    "stairs"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w28",
+   "from": "night",
+   "text": "Every time I turn over in my sleep it's like being stabbed. I'd like to turn over and not know about it.",
+   "goals": {
+    "night": "turn over in my sleep"
+   },
+   "wishes": [],
+   "maybe": [
+    "pain",
+    "sudden"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w29",
+   "from": "night",
+   "text": "I'm on the go all night, pillow between the knees, watching the clock go 2, 3, 4.",
+   "goals": {
+    "night": "pillow between the knees"
+   },
+   "wishes": [],
+   "maybe": [
+    "pain"
+   ],
+   "joint": "knee",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w30",
+   "from": "trap: operated and glad",
+   "text": "Grateful isn't the word. Had it done in June and I'm out in the garden again. How long before I can go on a plane?",
+   "goals": {},
+   "wishes": [],
+   "maybe": [
+    "transport",
+    "work",
+    "kneel"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w31",
+   "from": "trap: old story",
+   "text": "Back in 1998 I came off a motorbike and spent a month in traction. Anyway now it's the hip, and what I want is a night's sleep.",
+   "goals": {
+    "night": "a night's sleep"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "hip",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w32",
+   "from": "trap: a place",
+   "text": "We live up a steep wynd in St Andrews, bottom of Market Street. I want to walk the West Sands again.",
+   "goals": {
+    "walk": "walk the West Sands"
+   },
+   "wishes": [],
+   "maybe": [
+    "stairs"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w33",
+   "from": "trap: streets ahead",
+   "text": "Honestly streets ahead of where I was in spring. Still can't kneel, mind.",
+   "goals": {
+    "kneel": "can't kneel"
+   },
+   "wishes": [],
+   "maybe": [
+    "better"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w34",
+   "from": "trap: back in hospital",
+   "text": "I got a blood clot and was back in hospital for five nights. All I'd wanted was to get to my allotment.",
+   "goals": {
+    "readmitted": "back in hospital for five nights"
+   },
+   "wishes": [
+    {
+     "words": "get to my allotment",
+     "closest": [
+      "walk",
+      "work",
+      "kneel"
+     ]
+    }
+   ],
+   "maybe": [
+    "bleeding"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w35",
+   "from": "trap: ordinary life",
+   "text": "I want an ordinary life again, nothing fancy.",
+   "goals": {
+    "better": "an ordinary life again"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w36",
+   "from": "trap: the door",
+   "text": "To have a bath with the door shut and nobody waiting on the landing in case I need them.",
+   "goals": {
+    "wash": "have a bath"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w37",
+   "from": "gives way, somebody else",
+   "text": "Writing for Mum: her knee gave way getting out of the car at the crematorium and she's lost her nerve.",
+   "goals": {
+    "giveway": "her knee gave way"
+   },
+   "wishes": [],
+   "maybe": [
+    "transport",
+    "walk"
+   ],
+   "joint": "knee",
+   "about": "mother",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w38",
+   "from": "getting up",
+   "text": "I want to get on and off the barstool at my local without the whole pub watching.",
+   "goals": {
+    "stand": "get on and off the barstool"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w39",
+   "from": "vehicles",
+   "text": "Can anyone say if it'll let me climb into the tuk tuk and onto the back of my son's scooter?",
+   "goals": {
+    "transport": "climb into the tuk tuk"
+   },
+   "wishes": [
+    {
+     "words": "onto the back of my son's scooter",
+     "closest": [
+      "transport"
+     ]
+    }
+   ],
+   "maybe": [
+    "result"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "w40",
+   "from": "gives way",
+   "text": "First thing in the morning my hip won't hold my weight and I have to grab the wardrobe.",
+   "goals": {
+    "giveway": "hip won't hold my weight"
+   },
+   "wishes": [],
+   "maybe": [
+    "stand",
+    "pain"
+   ],
+   "joint": "hip",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  }
+ ]
+}

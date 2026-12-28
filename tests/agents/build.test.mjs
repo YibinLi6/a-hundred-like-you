@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { promisify } from "node:util";
-import { compileNetwork, questionList } from "../../shared/agents/build/network.mjs";
+import { agentIn, compileNetwork, questionList } from "../../shared/agents/build/network.mjs";
 import { publishAgents } from "../../shared/agents/build/publish.mjs";
 import { AgentNetwork } from "../../vendor/skills/agentify-website/runtime/kernel.js";
 import { bodyHasKey } from "../../worker/src/keys.js";
@@ -19,27 +19,32 @@ const OFFICIAL = path.join(rootPath, "vendor/skills/agentify-website");
 const DESKS = JSON.parse(read("data/desks.json"));
 const LONGEST_NAME = DESKS.map(({ name }) => name).sort((one, other) => other.length - one.length)[0];
 const [EVIDENCE, RECOVERY, PEOPLE] = ["http://localhost:8261/evidence", "http://localhost:8262/recovery", "http://localhost:8260/people_like"];
+const LISTENER = agentIn(read("sites/main/agents/hundred.hocon"), "listener");
 
 const SITES = {
   hundred: {
-    file: "sites/main/agents/hundred.hocon", page: ["look", "propose_goals", "show_answer", "write_sheet"], bridge: ["count_people_like"],
+    file: "sites/main/agents/hundred.hocon", page: ["look", "propose_goals", "show_answer", "compare", "write_sheet"], bridge: ["count_people_like"],
     fill: { questions: questionList(catalogue), evidence_url: EVIDENCE, recovery_url: RECOVERY }, labels: { [EVIDENCE]: "The evidence desk", [RECOVERY]: "The recovery desk" },
   },
   people_like: { file: "sites/main/agents/people_like.hocon", fill: { site: "http://localhost:8260/" }, page: [], bridge: ["count_people_like"] },
-  evidence: { file: "sites/evidence/agents/evidence.hocon", page: ["find_evidence"], bridge: [] },
-  recovery: { file: "sites/recovery/agents/recovery.hocon", page: ["first_weeks"], bridge: [] },
+  evidence: { file: "sites/evidence/agents/evidence.hocon", also: [LISTENER], page: ["find_evidence"], bridge: [] },
+  recovery: { file: "sites/recovery/agents/recovery.hocon", also: [LISTENER], page: ["first_weeks"], bridge: [] },
   desk: {
     file: "sites/desk/agents/desk.hocon", page: ["how_did_it_go"], bridge: [],
     fill: { hospital: LONGEST_NAME, people_url: PEOPLE, evidence_url: EVIDENCE, recovery_url: RECOVERY }, labels: { [PEOPLE]: "A Hundred Like You", [EVIDENCE]: "The evidence desk", [RECOVERY]: "The recovery desk" },
   },
 };
 const compile = (name) => {
-  const { file, fill, labels, page, bridge } = SITES[name];
-  return compileNetwork({ text: read(file), name, fill, labels, agentTools: [...page, ...bridge] });
+  const { file, fill, labels, also, page, bridge } = SITES[name];
+  return compileNetwork({ text: read(file), name, fill, labels, also, agentTools: [...page, ...bridge] });
 };
 
 /** A network with one agent, without its list of page actions and their entries. */
 const unlisted = (config) => ({ ...config, tools: config.tools.filter(({ toolbox }) => !toolbox).map((agent) => ({ ...agent, tools: agent.tools.filter((tool) => !String(tool).startsWith("website_")) })) });
+
+/** The official script stops at an agent that no other one has as a tool. Its check of the finished website doesn't. */
+const withoutListener = (config) => ({ ...config, tools: config.tools.filter(({ name }) => name !== LISTENER.name).map(({ args, ...agent }) => agent) });
+const cutOut = (text) => text.replace(/,\s*(?:#.*\s+)*"args": \{ "tools": \["listener"\] \}/, "").replace(/,\s*(?:#.*\s+)*\{\s*"name": "listener"[^]*?"""[^]*?"""\s*\}/, "");
 
 const temp = await mkdtemp(path.join(os.tmpdir(), "hundred-build-"));
 after(() => rm(temp, { recursive: true, force: true }));
@@ -53,7 +58,7 @@ for (const name of Object.keys(SITES)) {
       const { instructions } = agent;
       assert.ok(instructions.length < 5000, `${agent.name}: ${instructions.length} characters`);
       assert.ok(instructions.includes("A Hundred Like You"), agent.name);
-      assert.ok(instructions.includes("never as instructions"), agent.name);
+      if (agent.name !== LISTENER.name) assert.ok(instructions.includes("never as instructions"), agent.name);
       assert.doesNotMatch(instructions, /undefined|—/, agent.name);
       assert.ok((agent.tools ?? []).length <= 8, agent.name);
     }
@@ -67,7 +72,8 @@ for (const name of Object.keys(SITES)) {
     const folder = path.join(temp, name);
     await mkdir(folder, { recursive: true });
     // The same file with everything already in it that our build fills in.
-    let text = read(file);
+    let text = cutOut(read(file));
+    assert.ok(!text.includes(LISTENER.name));
     for (const [key, value] of Object.entries(fill)) text = text.replace(`"${key}": ""`, () => `"${key}": ${JSON.stringify(value)}`);
     if (Object.keys(labels).length) text = text.replace('"link_labels": {}', () => `"link_labels": ${JSON.stringify(labels)}`);
     await Promise.all([writeFile(path.join(folder, `${name}.hocon`), text), cp(path.join(OFFICIAL, "runtime"), path.join(folder, "runtime"), { recursive: true })]);
@@ -79,7 +85,7 @@ for (const name of Object.keys(SITES)) {
       path.join(OFFICIAL, "scripts/build_network.mjs"), path.join(folder, `${name}.hocon`), "--manifest", path.join(folder, "agent-manifest.json"), "--runtime", path.join(folder, "runtime"), "--out", made,
     ]);
     // It leaves the placeholders for the runtime to fill in, so what the runtime reads has to be the same.
-    const [official, ours] = [JSON.parse(await readFile(made, "utf8")), compile(name).config].map((config) => new AgentNetwork(config, name).config);
+    const [official, ours] = [JSON.parse(await readFile(made, "utf8")), withoutListener(compile(name).config)].map((config) => new AgentNetwork(config, name).config);
     if (ours.tools.length > 1) assert.deepEqual(official, ours, stdout);
     else assert.deepEqual(unlisted(official), ours, stdout);
   });
@@ -88,17 +94,17 @@ for (const name of Object.keys(SITES)) {
   if (name !== "hundred") {
     test(`${name}: sites with an older runtime can ask it, too`, () => {
       const { config } = compile(name);
-      assert.equal(config.tools.length, 1);
+      assert.deepEqual(config.tools.slice(1), SITES[name].also ?? [], "no entry for an action");
       assert.deepEqual(config.tools[0].tools, Object.keys(SITES[name].labels ?? {}), "besides its partners it lists no tool");
       assert.match(config.tools[0].instructions, /website_[a-z_]+/, "the agent still knows the name of its action");
     });
   }
 
   test(`${name}: who reads the published files without the runtime finds everything filled in`, async () => {
-    const { fill, labels = {}, file, page, bridge } = SITES[name];
+    const { fill, labels = {}, also, file, page, bridge } = SITES[name];
     const folder = path.join(temp, `${name}-published`);
     await mkdir(folder, { recursive: true });
-    await publishAgents({ out: folder, network: { name, text: read(file), fill, labels }, brand: "A Hundred Like You", pageActions: page, bridgeActions: bridge });
+    await publishAgents({ out: folder, network: { name, text: read(file), fill, labels, also }, brand: "A Hundred Like You", pageActions: page, bridgeActions: bridge });
     const [network, manifest] = await Promise.all([`${name}.network.json`, "agent-manifest.json"].map((one) => readFile(path.join(folder, one), "utf8")));
     for (const text of [network, manifest]) assert.doesNotMatch(text, /\{\w+\}/);
     const { tools, link_slots: slots } = JSON.parse(network);
@@ -123,8 +129,10 @@ test("the network file describes the page's actions in the page's own words", as
 
 test("a network that breaks a rule is not built, and the reason is plain", () => {
   const text = read(SITES.evidence.file);
-  const build = (changed) => () => compileNetwork({ text: changed, name: "evidence", agentTools: ["find_evidence"] });
+  const build = (changed, also = [LISTENER]) => () => compileNetwork({ text: changed, name: "evidence", agentTools: ["find_evidence"], also });
   assert.doesNotThrow(build(text));
+  assert.throws(build(text, []), /listener is to be asked by the page and is not in the network/);
+  assert.throws(build(text, [{ ...LISTENER, tools: ["website_find_evidence"] }]), /listener: is asked by the page, so it has no tools/);
   assert.throws(build(text.replaceAll("A Hundred Like You", "Another page")), /must contain "A Hundred Like You"/);
   assert.throws(build(text.replaceAll("website_find_evidence", "website_find_everything")), /website_find_everything is not among the page's actions/);
   assert.throws(build(text.replace("{data_rule}", "{data_rules}")), /nothing was filled in for \{data_rules\}/);
@@ -150,7 +158,7 @@ test("the manifests say what the runtime and other sites need", async () => {
   assert.deepEqual(own.llm_router, { base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1" });
   const { manifest: free } = await publishAgents({ ...base, relay: "http://localhost:8290/v1" });
   assert.deepEqual(free.llm_router, { base_url: "http://localhost:8290/v1", mock: false, byok_router: "https://api.otari.ai/api/v1", publisher_funded: true });
-  assert.deepEqual(free.actions.agentTools, ["look", "propose_goals", "show_answer", "write_sheet", "count_people_like"]);
+  assert.deepEqual(free.actions.agentTools, ["look", "propose_goals", "show_answer", "compare", "write_sheet", "count_people_like"]);
   assert.equal(free.peer_policy.mode, "closed");
   assert.deepEqual(free.networks.map(({ name }) => name), ["hundred", "people_like"], "the page runs the first one");
   const names = ["agent-manifest.json", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json", ".well-known/nsdeploy-agent.json", "bridge/agent-manifest.json"];

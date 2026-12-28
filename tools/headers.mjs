@@ -47,6 +47,8 @@ const RULES = {
     // A page that has opened ours could otherwise lead the visitor's tab to a copy of it later on.
     "Cross-Origin-Opener-Policy: same-origin",
   ],
+  // The letters are the same from one visit to the next, and nobody has to ask for them again for a week.
+  "/ui/fonts/*": instead("Cache-Control", "public, max-age=604800"),
   // Public files that other sites and their agents read.
   "/*.bin": ["Access-Control-Allow-Origin: *"],
   "/*.json": ["Access-Control-Allow-Origin: *"],

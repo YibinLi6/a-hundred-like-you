@@ -271,8 +271,9 @@ def show():
     """The answers for a person to read, without what the program makes of them."""
     visitors = json.loads((VISITS / "visitors.json").read_text(encoding="utf-8"))["questions"]
     says = {(visit["round"], visit["question"]): visit["says"] for visit in visitors}
-    for ai in sorted(path.stem for path in (VISITS / "visits").glob("*.jsonl")):
-        for visit in [visit for some in to_read(visits_of(ai)[1]) for visit in some]:
+    visited = {path.stem for path in (VISITS / "visits").glob("*.jsonl")}
+    for ai in sorted(visited | {path.stem for path in (DATA / "answers").glob("*.jsonl")}):
+        for visit in [visit for some in to_read(visits_of(ai)[1]) for visit in some] if ai in visited else []:
             yes = ", after a yes" if "after_a_yes" in visit else ""
             print(f"=== {ai}, round {visit['round']}, question {visit['question']}{yes}")
             print(f"{says[visit['round'], visit['question']]}\n\n{visit['answer']}\n")

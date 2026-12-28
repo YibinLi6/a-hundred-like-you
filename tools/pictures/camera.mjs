@@ -3,6 +3,8 @@
 // The pages know the web addresses they were built for, such as http://localhost:8100. Somebody may be
 // using these ports, perhaps for another build. So each address is served at a port that is free, and
 // Chrome is told where to find it. Any other address leads nowhere, so nothing leaves this computer.
+//
+// openLiveCamera() opens one that sees our websites as they are online, with their AI.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -30,13 +32,9 @@ export async function openCamera(built = inRoot("dist", "local")) {
     rules.push(`MAP ${new URL(origin).host} ${family === "IPv6" ? `[${address}]` : address}:${port}`);
   }
   const stop = () => servers.forEach((server) => { server.closeAllConnections(); server.close(); });
-  const browser = await chromium.launch({ channel: "chrome", args: [
-    `--host-resolver-rules=${[...rules, "MAP * ~NOTFOUND"].join(",")}`,
-    // The same picture every time and on every computer: no graphics card, no colours of a certain screen.
-    "--disable-gpu", "--force-color-profile=srgb",
-  ] }).catch((cause) => {
+  const browser = await chrome([`--host-resolver-rules=${[...rules, "MAP * ~NOTFOUND"].join(",")}`]).catch((error) => {
     stop();
-    throw new Error("The pictures need Google Chrome, and it didn't start. Install it, or close some programs, and try again.", { cause });
+    throw error;
   });
 
   async function poster(route) {
@@ -46,15 +44,27 @@ export async function openCamera(built = inRoot("dist", "local")) {
     return body ? route.fulfill({ body, contentType: TYPES[path.extname(file)] ?? "application/octet-stream" }) : route.fulfill({ status: 404 });
   }
 
-  async function open(address, { width, height, density = 1, ...options }) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: density, reducedMotion: "reduce", locale: "en-GB", ...options });
-    await context.route(`${POSTERS}/**`, poster);
-    const page = await context.newPage();
-    page.on("pageerror", (error) => console.error(`${address}: ${error.message}`));
-    await page.goto(address);
-    return page;
-  }
-
+  const open = opener(browser, (context) => context.route(`${POSTERS}/**`, poster));
   const close = async () => { await browser.close(); stop(); };
   return { open, close, sites, posters: POSTERS };
 }
+
+/** The same, for our websites as they are online. A visit there takes a little of the day's AI. */
+export async function openLiveCamera() {
+  const browser = await chrome();
+  return { open: opener(browser), close: () => browser.close(), sites: sitesOf(originsOf("prod")) };
+}
+
+// The same picture every time and on every computer: no graphics card, no colours of a certain screen.
+const chrome = (args = []) => chromium.launch({ channel: "chrome", args: [...args, "--disable-gpu", "--force-color-profile=srgb"] }).catch((cause) => {
+  throw new Error("The pictures need Google Chrome, and it didn't start. Install it, or close some programs, and try again.", { cause });
+});
+
+const opener = (browser, prepare = () => {}) => async function open(address, { width, height, density = 1, ...options }) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: density, reducedMotion: "reduce", locale: "en-GB", ...options });
+  await prepare(context);
+  const page = await context.newPage();
+  page.on("pageerror", (error) => console.error(`${address}: ${error.message}`));
+  await page.goto(address);
+  return page;
+};

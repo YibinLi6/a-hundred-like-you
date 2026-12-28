@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { askedByAgents } from "../agents/helpers/by-agent.mjs";
 import { catalogue, read } from "../agents/helpers/source.mjs";
 import { load, openVisit, PUBLISHED } from "./helpers/world.mjs";
 
@@ -18,6 +19,9 @@ const { isPersonal } = await load("shared/agents/personal.js");
 
 PUBLISHED.set("http://localhost/neighbours.json", read("sites/main/neighbours.json"));
 const LIST = await neighboursAt("http://localhost/");
+PUBLISHED.set("http://by-agent.test/neighbours.json", askedByAgents());
+/** Every kind of errand that the guide can go on. What our code does with Sow Clock's own is in sow-clock.test.mjs. */
+const ERRANDS = await neighboursAt("http://by-agent.test/");
 const [GARDEN, WORDS] = ["Sow Clock", "Endpoint Primer"].map((wanted) => LIST.find(({ name }) => name === wanted));
 const TABLE = JSON.parse(read("tests/visit/fixtures/errands.json")); // { language: { kind: [sentence] } }
 const REPLIES = JSON.parse(read("tests/visit/fixtures/their-replies.json"));
@@ -33,7 +37,7 @@ const NOT_LISTED = "That is not on Sow Clock's list, so I asked nobody.";
 /** Somebody types these messages, one after the other. Returns what each asks: { steps: [[tool, request]], says }. */
 async function typing(...texts) {
   const { visit } = await openVisit();
-  const neighbours = new Neighbours(visit, { load: async () => LIST, today: () => TODAY });
+  const neighbours = new Neighbours(visit, { load: async () => ERRANDS, today: () => TODAY });
   const out = [];
   for (const text of texts) {
     visit.say(text);
@@ -119,11 +123,12 @@ for (const [code, { nobody, ...kinds }] of Object.entries(TABLE)) {
 }
 
 test("each language has the same questions, and names the months that the website knows", async () => {
-  for (const { name, errands } of LIST) {
-    for (const { in: byCode, months } of errands) {
+  for (const { name, errands } of [...LIST, ...ERRANDS]) {
+    for (const { in: byCode, months, byCode: isOurs } of errands) {
       assert.deepEqual(Object.keys(byCode).sort(), Object.keys(TABLE).sort(), name);
       for (const [code, { word, request, instead, later }] of Object.entries(byCode)) {
-        assert.equal((request.match(/\{\w+\}/g) ?? []).length, 1, request);
+        if (!isOurs) assert.equal((request.match(/\{\w+\}/g) ?? []).length, 1, request);
+        else assert.equal(request, undefined, "no sentence goes out");
         assert.equal(Array.isArray(word) || Boolean(months), Boolean(instead), `${code}: ${request}`);
         const beginning = (month) => monthName(month, code).toLowerCase().slice(0, 3);
         for (const month of months ?? []) assert.ok(instead.toLowerCase().includes(beginning(month)), `${code}: ${instead}`);

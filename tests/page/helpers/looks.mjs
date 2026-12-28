@@ -13,6 +13,13 @@ export async function lettersOf(page, size) {
   await (await page.context().newCDPSession(page)).send("Page.setFontSizes", { fontSizes: { standard: size } });
 }
 
+/** The visitor has more room between letters, words and lines, as WCAG 1.4.12 has it. Some need that to read at all. */
+export const spaceOut = (page) => page.evaluate(() => {
+  const spacing = new CSSStyleSheet();
+  spacing.replaceSync("* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }");
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing];
+});
+
 /**
  * What a reader would complain about in the window as it is now: { fault, words } each.
  *
@@ -57,8 +64,8 @@ export const faultsOf = (page) => page.evaluate(() => {
     if (!node.textContent.trim() || !seen(parent)) continue;
     const size = parseFloat(getComputedStyle(parent).fontSize);
     // Lines may end at a space and behind a hyphen, a dash or a slash, and in Chinese between any two signs.
-    for (const { 0: word, index } of node.data.matchAll(/[^\s\-\u2010-\u2014/\p{Script=Han}\u3000-\u303F\uFF00-\uFFEF]+/gu)) {
-      const [first, last] = [places(node, index, index + 1)[0], places(node, index + word.length - 1, index + word.length)[0]];
+    for (const { 0: word, index } of node.data.matchAll(/[^\s\-\u00AD\u2010-\u2014/\p{Script=Han}\u3000-\u303F\uFF00-\uFFEF]+/gu)) {
+      const [first, last] = [places(node, index, index + 1).at(-1), places(node, index + word.length - 1, index + word.length)[0]];
       // The websites of a test are at "localhost:42675". A real address has dots to break at (handed.mjs looks at those).
       if (first && last && last.top - first.top > size / 2 && !/^localhost:\d+$/.test(word)) tell("broken", word);
     }
@@ -67,7 +74,7 @@ export const faultsOf = (page) => page.evaluate(() => {
       lines.push({
         left, right, top: middle - size * .36, bottom: middle + size * .36, words: short(node.textContent), parent,
         block: parent.closest("h1, h2, h3, h4, p, li, button, a, label, summary, figcaption") ?? parent,
-        layer: parent.closest("#guide, .foot, .yes-no"), // these stay in place while the rest moves under them
+        layer: [parent.closest(".offer .row")].find((row) => row && getComputedStyle(row).position === "sticky") ?? parent.closest("#guide, .foot, .yes-no"), // these stay in place while the rest moves under them
         edge: Math.min(innerWidth, ...edges(parent)),
       });
     }
@@ -117,4 +124,36 @@ export const faultsOf = (page) => page.evaluate(() => {
     }
   }
   return out;
+});
+
+/**
+ * The lines of words and the buttons that are cut in two when a scene opens, by the guide's bar or by the row of buttons that
+ * stays above it on a large screen. A picture may go on behind them, and so may "999".
+ */
+export const cutByBar = (page) => page.evaluate(() => {
+  const out = [], seen = (one) => one.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !one.closest(".ears");
+  for (const cover of document.querySelectorAll("main > section:not([hidden]) .foot, #guide")) lookAt(cover);
+  return out;
+
+  function lookAt(cover) {
+    const edge = cover.getBoundingClientRect().top;
+    if (!/sticky|fixed/.test(getComputedStyle(cover).position) || edge >= innerHeight) return; // on a phone on its side the bar stands at the end of the page
+    const isCut = (top, bottom) => top < edge - 3 && bottom > edge + 3;
+    const tell = (what, words, top, bottom) => out.push(`${what} "${words.replace(/\s+/g, " ").trim().slice(0, 40)}", ${Math.round(edge - top)} of ${Math.round(bottom - top)} pixels are in sight`);
+    const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode());) {
+      if (!node.data.trim() || !seen(node.parentElement)) continue;
+      const range = document.createRange(), size = parseFloat(getComputedStyle(node.parentElement).fontSize), half = size * .36;
+      if (size > 64) continue;
+      range.selectNodeContents(node);
+      for (const { top, bottom, width } of range.getClientRects()) {
+        const middle = (top + bottom) / 2; // the height of small letters, not of the line
+        if (width > 1 && isCut(middle - half, middle + half)) tell("the line", node.data, top, bottom);
+      }
+    }
+    for (const one of document.querySelectorAll("main .btn")) {
+      const { top, bottom } = one.getBoundingClientRect();
+      if (seen(one) && isCut(top, bottom)) tell("the button", one.textContent, top, bottom);
+    }
+  }
 });

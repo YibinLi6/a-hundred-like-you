@@ -254,9 +254,12 @@ export function mountSetup(button, { agents, words = {}, tell = () => {}, rest =
   async function tellWhich() {
     const mine = (latest += 1);
     for (const left of [false, true]) {
-      const said = await agents.aboutTheAi(spokenNow().code, { left }).catch(() => null);
+      const said = await agents.aboutTheAi(spokenNow().code, { left, now: true }).catch(() => null);
       if (!said || mine !== latest) return; // what stands there is true, too
+      // The words can take more lines than before. What has the focus below them stays in sight.
+      const at = document.activeElement, { top, bottom } = at.getBoundingClientRect(), wasInSight = parts.contains(at) && top >= 0 && bottom <= innerHeight;
       fill(which, said);
+      if (wasInSight) at.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
   }
 

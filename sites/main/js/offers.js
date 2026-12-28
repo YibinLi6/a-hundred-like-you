@@ -8,7 +8,9 @@
 import { topicsIn } from "../agents/topics.js";
 import { NEW_JOINT } from "../count/sentences.js";
 import { inEnglish, t, together } from "../ui/translate.js";
-import { KINDS, lifeIn } from "./life.js";
+import { hasBeenDone, KINDS, lifeIn } from "./life.js";
+import { troublesIn } from "./told-and-asked.js";
+import { whatElse } from "./what-else.js";
 
 /** A joint, or both while nobody knows which it is: after "before", and after "their own". */
 const JOINTS = {
@@ -31,7 +33,19 @@ const ABOUT_LIFE = {
   works: { desk: "recovery", topic: "back to work", who: t`has a job`, ask: (joint) => t`When can people go back to work after ${joint}?` },
   waits: { desk: "evidence", topic: "which hospital", ask: (joint) => t`Can people choose another hospital when the wait for ${joint} is long?` },
   planned: { desk: "recovery", topic: "getting ready", ask: (joint) => t`What should people get ready at home before ${joint}?` },
+  lasts: { desk: "evidence", topic: "how long it lasts", ask: (joint) => t`How many years does ${joint} last?` },
 };
+// A trouble that they have now, after the operation. Nobody wrote for them when they told of it, so the guide offers to, once.
+const ABOUT_TROUBLES = {
+  wound: { desk: "recovery", topic: "wound", ask: (joint) => t`How do people look after the wound after ${joint}?` },
+  swelling: { desk: "recovery", topic: "swelling", ask: (joint) => t`What helps with swelling after ${joint}?` },
+  bruising: { desk: "recovery", topic: "bruising", ask: (joint) => t`How long do people have bruising after ${joint}?` },
+  numb: { desk: "recovery", topic: "numb skin", ask: (joint) => t`How long does the skin stay numb after ${joint}?` },
+  clicks: { desk: "recovery", topic: "clicking", ask: (joint) => t`Is clicking usual after ${joint}?` },
+};
+const TROUBLES = Object.keys(ABOUT_TROUBLES), ABOUT_ALL = { ...ABOUT_LIFE, ...ABOUT_TROUBLES };
+/** "How many are still happy after ten years?" Nobody asked them then, but the evidence desk knows how long a new joint lasts. */
+const LASTS = "lasts", ABOUT = [...TROUBLES, LASTS, ...KINDS];
 
 // For each goal, the desk that can say most about it first. For every one of them the recovery desk has a card.
 // Where the evidence desk has none, nobody is told to ask it.
@@ -50,8 +64,9 @@ const ABOUT_GOALS = {
   shop: [["recovery", (joint) => t`When can people carry shopping again after ${joint}?`], ["evidence", (joint) => t`What helps people do their own shopping after ${joint}?`]],
   stairs: [["recovery", (joint) => t`How do people manage stairs in the first days after ${joint}?`], ["evidence", (joint) => t`What helps people with stairs after ${joint}?`]],
   socks: [["recovery", (joint) => t`How do people put on socks and shoes after ${joint}?`], ["evidence", (joint) => t`What helps people put on socks and tights after ${joint}?`]],
-  better: [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`What helps people feel better overall after ${joint}?`]],
-  result: [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`What helps people be pleased with ${joint}?`]],
+  better: [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`How do people get on without ${joint}?`]],
+  "knee-result": [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`What helps people be pleased with ${joint}?`]],
+  "hip-result": [["recovery", (joint) => t`How long does it take to get over ${joint}?`], ["evidence", (joint) => t`How do people get on without ${joint}?`]],
   "knee-again": [["recovery", (joint) => t`What should people do when ${joint} is slow to get better?`]],
   "hip-again": [["recovery", (joint) => t`What should people do when ${joint} is slow to get better?`], ["evidence", (joint) => t`What protects people from another operation on ${joint}?`]],
   readmitted: [["recovery", (joint) => t`What helps people stay out of hospital after ${joint}?`]],
@@ -70,7 +85,7 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 const goalKey = (id) => `${GOAL}${id}`;
 const requestsFor = (id) => ABOUT_GOALS[id] ?? ABOUT_GOALS[suffixOf(id)];
 
-/** Without a page, only as data. What can be asked about is one of KINDS, or a goal: "alone", "goal:knee-kneel". */
+/** Without a page, only as data. What can be asked about is one of KINDS, a trouble, or a goal: "alone", "goal:knee-kneel". */
 export class Offers {
   #visit;
   #told = new Map(); // what they told about their life > their words for it
@@ -84,7 +99,18 @@ export class Offers {
 
   /** Looks for something to ask in what the visitor typed. `also` is what the goal finder noticed there. */
   notice(text, also) {
-    for (const [kind, quote] of lifeIn(this.#visit.finder, text, also)) if (!this.#told.has(kind)) this.#told.set(kind, quote);
+    const { finder } = this.#visit;
+    for (const [kind, quote] of lifeIn(finder, text, also)) if (!this.#told.has(kind)) this.#told.set(kind, quote);
+    for (const { topics, quote } of hasBeenDone(finder, this.#visit.text) ? troublesIn(finder, text) : []) {
+      const kind = TROUBLES.find((one) => topics.includes(ABOUT_TROUBLES[one].topic));
+      if (kind && !this.#told.has(kind)) this.#told.set(kind, quote);
+    }
+    if (whatElse(finder, text).years) this.#told.set(LASTS, "");
+  }
+
+  /** The visitor's words for one of KINDS, or undefined. */
+  wordsFor(kind) {
+    return this.#told.get(kind);
   }
 
   /**
@@ -143,13 +169,13 @@ export class Offers {
 
   // One for each desk that knows something about what they told.
   #aboutLife() {
-    const open = KINDS.filter((kind) => this.#told.has(kind) && this.#isOpen(kind));
+    const open = ABOUT.filter((kind) => this.#told.has(kind) && this.#isOpen(kind));
     return DESKS.flatMap((desk) => {
-      const [first, ...others] = open.filter((kind) => ABOUT_LIFE[kind].desk === desk);
+      const [first, ...others] = open.filter((kind) => ABOUT_ALL[kind].desk === desk);
       if (!first) return [];
-      const who = (kind) => ABOUT_LIFE[kind].who, second = who(first) && others.find(who);
+      const who = (kind) => ABOUT_ALL[kind].who, second = who(first) && others.find(who);
       return [second ? this.#offer(desk, t`What should somebody who ${who(first)} and ${who(second)} know before ${this.#joint[0]}?`, [first, second])
-        : this.#offer(desk, ABOUT_LIFE[first].ask(...this.#joint), [first])];
+        : this.#offer(desk, ABOUT_ALL[first].ask(...this.#joint), [first])];
     });
   }
 
@@ -174,6 +200,11 @@ export class Offers {
   /** Whether these words were ever offered. */
   has(id) {
     return this.#made.has(id);
+  }
+
+  /** An offer that was made: { desk, request, about }, or undefined. */
+  made(id) {
+    return this.#made.get(id);
   }
 
   /** Takes offers off the list, because the visitor said yes. Returns those that have no answer yet: { desk, request, about }. */
@@ -213,7 +244,7 @@ export class Offers {
   // What a request is about that the visitor or an AI has put in words.
   #aboutIn(desk, request) {
     const { finder, joint } = this.#visit, topics = topicsIn(request);
-    return [...KINDS.filter((kind) => ABOUT_LIFE[kind].desk === desk && topics.includes(ABOUT_LIFE[kind].topic)), ...finder.readRequest(request, joint ?? undefined).asked.map(goalKey)];
+    return [...ABOUT.filter((kind) => ABOUT_ALL[kind].desk === desk && topics.includes(ABOUT_ALL[kind].topic)), ...finder.readRequest(request, joint ?? undefined).asked.map(goalKey)];
   }
 
   snapshot() {
@@ -221,7 +252,7 @@ export class Offers {
   }
 
   restore({ told = [], settled = [], answers = [] } = {}) {
-    this.#told = new Map(told.filter(([kind]) => KINDS.includes(kind)));
+    this.#told = new Map(told.filter(([kind]) => ABOUT.includes(kind)));
     this.#settled = new Set(settled);
     this.#answers = new Map(answers);
   }

@@ -1,47 +1,46 @@
-// What to sow once the new knee may kneel again: a question that the page offers next to the advice on
-// kneeling. Our recovery desk and another team's website answer it together. That website is a stand-in,
-// and what it says is a real reply.
+// What to sow once the new knee may kneel again: the block next to the advice on kneeling, and the same question typed to
+// the guide. Our code asks Sow Clock, another team's website, for its list. That website is a stand-in with the list
+// that the real one gave.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { neighbour, openIn } from "../../agents/helpers/neighbour.mjs";
+import { openIn } from "../../agents/helpers/neighbour.mjs";
+import { PAGE, sowClockWith } from "../../agents/helpers/sow-clock.mjs";
 import { hears, listen } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { caption, openPage, textOf, write } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 
-const CLOCK = neighbour({ url: "https://wbavon.github.io/sow-clock/sow_clock" }), PAGE = "https://wbavon.github.io/sow-clock/";
-const [{ reply: LIST }] = JSON.parse(readFileSync(new URL("../../visit/fixtures/their-replies.json", import.meta.url), "utf8")).real.good;
-const HERS = "#weeks .sowing", WIDE = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 };
-/** A phone, the same with the bars of its browser, smaller ones, and one on its side. */
-const PHONES = [PHONE, { width: 390, height: 664 }, { width: 360, height: 640 }, { width: 375, height: 553 }, { width: 844, height: 390 }];
+const HERS = "#weeks .sowing", BED = "#weeks .bed", PHONE = { width: 390, height: 844 };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** The browser itself writes down every request that fails. */
+const FAILED = /ERR_FAILED|Failed to (load|fetch)/;
 
-/** What the page itself says about that website. */
-const ABOUT = "Sow Clock says what can be sown around the last spring frost, and how many days it takes until the first harvest. It is a website of another team in this challenge. We don't run it and haven't checked it.";
+/** What the page itself says about that website, before and after. */
+const ABOUT = "It is a website of another team in this challenge. We don't run it and haven't checked it.";
+const JUNE = ["Courgettes 45 to 65 days ready in July or August", "Beans 50 to 65 days ready in August", "Basil 50 to 70 days ready in August", "Cucumbers 50 to 70 days ready in August", "Sunflowers 60 to 90 days ready in August or September", "Sweetcorn 70 to 100 days ready in August or September", "Pumpkins 90 to 110 days ready in September or October"];
+const SAID = "For June, after the last frost, Sow Clock's list has these, with the days until the first harvest: courgettes (45 to 65), beans (50 to 65), basil (50 to 70), cucumbers (50 to 70), sunflowers (60 to 90), sweetcorn (70 to 100), pumpkins (90 to 110).";
 
-/** The answer on this question, after both desks were asked about it. */
-const at = (question, goal = question, more = {}) => ({ kept: visitWith([goal], { asked: [question], ...more }), place: { scene: "answer", question } });
+/** The answer on this question, after both desks were asked about it. Nobody has an AI unless `off` is false. */
+const at = (question, goal = question, more = {}) => ({ kept: visitWith([goal], { asked: [question], off: true, ...more }), place: { scene: "answer", question } });
 const byTheirWords = (quote) => at("knee-kneel", { quote, question: "knee-kneel" });
 const month = (page) => page.locator(HERS).getByRole("combobox", { name: "Month of the operation" });
-const ask = (page) => page.locator(HERS).getByRole("button", { name: "Ask the guide" });
-
-/** Whether they see who gets the words, and can say yes and no to that, without moving anything: [name, yes, no]. */
-const inSight = (page) => page.locator("dialog.request[open]").locator("#request-to b, .yes-no .btn").evaluateAll((all) => all.map((one) => {
-  const { top, bottom, left, width } = one.getBoundingClientRect();
-  return top >= 0 && bottom <= innerHeight && one.contains(document.elementFromPoint(left + width / 2, (top + bottom) / 2));
-}));
+const ask = (page) => page.locator(HERS).getByRole("button");
+const plants = async (page) => (await page.locator(`${BED} li`).allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim());
+async function send(page, words) {
+  await write(page, words);
+  await page.keyboard.press("Enter");
+}
+const straight = (text) => text.replaceAll("\u2019", "'");
 
 export function sowing(world) {
-  /** The answer on kneeling, where that website has its list ready. `asked` fills with the addresses at which somebody asks there. */
-  async function open(t, options = {}) {
+  /** The answer on kneeling. `asked` fills with the addresses at which somebody asks that website. */
+  async function open(t, { reply, isSilent, ...options } = {}) {
     const asked = [];
-    world.sites.model.when("after the last spring frost?", ({ last, tools }) => (last.role === "tool" || !tools.length ? { text: LIST } : null));
-    const page = await openPage(t, world.sites, { ...at("knee-kneel"), strangers: [CLOCK.origin], ...options, before: async (page) => {
+    const page = await openPage(t, world.sites, { ...at("knee-kneel"), strangers: [new URL(PAGE).origin], ...options, before: async (page) => {
       await listen(page);
       page.context().on("request", (request) => { if (request.url().startsWith(PAGE)) asked.push(request.url()); });
-      await openIn(page.context(), CLOCK);
+      await openIn(page.context(), sowClockWith(reply), { isSilent });
     } });
     await withCards(page);
     await page.locator(HERS).waitFor();
@@ -49,63 +48,74 @@ export function sowing(world) {
     return { page, asked };
   }
 
-  for (const [window, size, sizes] of [["a wide window", {}, [WIDE, { width: 1024, height: 768 }]], ["a phone", PHONE, PHONES]]) {
-    test(`on ${window} the guide asks two websites, and what the other one says stands there large and whole`, async (t) => {
-      const { page, asked } = await open(t, size);
+  for (const [who, options] of [["without an AI", {}], ["with one", at("knee-kneel", "knee-kneel", { off: false })], ["on a phone", PHONE]]) {
+    test(`${who} one tap brings the plants, and nothing of that website is loaded before it`, async (t) => {
+      const { page, asked } = await open(t, options);
       assert.deepEqual(await month(page).locator("option").allTextContents(), MONTHS);
       assert.equal(await month(page).inputValue(), "3", "in June there is a lot to sow");
       assert.equal(await page.locator(HERS).getByRole("link", { name: "Sow Clock" }).getAttribute("href"), PAGE);
-      assert.match(await textOf(page, HERS), /It asks the recovery desk first, and then Sow Clock, a website of another team in this challenge\.$/);
-      await month(page).selectOption("February");
+      assert.match(straight(await textOf(page, HERS)), new RegExp(`at the earliest\\. Ask Sow Clock Sow Clock has a list of what can be sown when\\. ${ABOUT.replaceAll(".", "\\.")} Nothing about you goes there, only the request for its list\\.$`));
+      assert.deepEqual(asked, []);
+
       await ask(page).click();
+      await page.locator(`${BED} li`).first().waitFor();
+      assert.deepEqual(await plants(page), JUNE);
+      const words = straight(await textOf(page, BED));
+      assert.match(words, /^To sow in June, after the last frost This is from the list of Sow Clock, another team's website, with the days until the first harvest\. The quickest comes first\./);
+      assert.match(words, /The months of the harvest are our own sum, for seeds sown in the middle of June\. We don't run Sow Clock and haven't checked its list\. Courgettes are called \u201CZucchini\u201D there\.$/);
+      assert.equal(await page.locator(BED).getByRole("link", { name: "Sow Clock" }).getAttribute("href"), PAGE);
+      assert.equal(await ask(page).count(), 0);
+      assert.ok(await page.evaluate((bed) => document.activeElement === document.querySelector(`${bed} h3`), BED), "whoever listens is where the answer begins");
+      for (const drawing of await page.locator(`${BED} img`).evaluateAll((all) => all.map(({ complete, naturalWidth, alt }) => [complete && naturalWidth > 0, alt]))) assert.deepEqual(drawing, [true, ""]);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nothing sticks out");
 
-      const card = page.locator("dialog.request[open]");
-      for (const [words, why] of [
-        ["When can people try kneeling on a new knee?", null],
-        ["What does your catalog say can be sown outdoors in May in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.",
-          "After an operation in February, people can try kneeling in May at the earliest."],
-      ]) {
-        await card.locator("blockquote", { hasText: words }).waitFor();
-        if (why) assert.equal(await textOf(page, "#request-why"), why);
-        for (const one of sizes.toReversed()) { // the last one is the window they have
-          await page.setViewportSize(one);
-          assert.deepEqual(await inSight(page), [true, true, true], `the name, a yes and a no at ${one.width} by ${one.height}, with ${words.length} letters`);
-        }
-        assert.deepEqual(asked.filter((address) => address.includes("/bridge/")), [], "nothing of theirs runs before a yes");
-        await card.locator(".row .btn").first().click();
-      }
-
-      const answer = async () => {
-        for (const theirs of ["blockquote", "h3"]) await page.locator(`#found ${theirs}`).waitFor(); // after a reload the card comes later
-        assert.equal(await titleOf(page), "Two other websites have answered.");
-        assert.equal(await textOf(page, "#found blockquote"), LIST);
-        assert.match(await textOf(page, "#found .quoted"), /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\. .+ The guide asked: What does your catalog say can be sown outdoors in May .+ first harvest\.$/);
-        assert.equal(await textOf(page, "#found h3"), "Kneeling on a new knee for the first time", "the card that says when");
-      };
-      await answer();
-      await caption(page);
-      assert.ok(await page.locator("#guide .caption").isHidden(), "nobody needs it twice");
-      const [[list], [bar]] = [await boxes(page, "#found blockquote"), await boxes(page, "#guide")];
-      assert.ok(list.top > 0 && list.bottom < bar.top, `the list ends at ${list.bottom}, and the bar begins at ${bar.top}`);
-      assert.deepEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit")).visit.words), ["My operation is in February. What could I sow once I may kneel again?"]);
-
-      await page.reload();
-      await answer();
-      await page.getByRole("button", { name: "Go back" }).first().click();
-      await scene(page, "answer");
+      // Another month needs no other request.
+      const before = asked.length;
+      await month(page).selectOption("January");
+      assert.match(await textOf(page, `${BED} h3`), /^To sow in April, before the last frost$/);
+      assert.deepEqual((await plants(page)).map((text) => text.split(" ")[0]).toSorted(), ["Carrots", "Kale", "Lettuce", "Peas", "Radishes", "Spinach"]);
+      assert.equal(asked.length, before);
     });
   }
 
-  test("for a month that website knows nothing about, the page says when it is, and nobody is asked", async (t) => {
-    const { page } = await open(t);
+  test("who was asked shows what went out and what came back, and after a reload nobody is asked again", async (t) => {
+    const { page, asked } = await open(t);
+    await ask(page).click();
+    await page.locator(`${BED} li`).first().waitFor();
+    await page.locator("#asked").click();
+    const entry = straight(await textOf(page, "dialog.asked"));
+    assert.match(entry, /Sow Clock, somebody else's website\. We don't run it and haven't checked it\. wbavon\.github\.io get_crop_catalog No AI took part\./);
+    assert.match(entry, /It answered: beans: sow 1 to 2 weeks after the last frost, 50 to 65 days until the first harvest\./);
+    await page.keyboard.press("Escape");
+    const before = asked.length;
+    await page.reload();
+    await page.locator(`${BED} li`).first().waitFor();
+    assert.deepEqual(await plants(page), JUNE);
+    assert.equal(asked.length, before);
+  });
+
+  test("for a month that its list has nothing for, the page says so, and nobody is asked", async (t) => {
+    const { page, asked } = await open(t);
     await month(page).focus();
     await page.evaluate(() => { globalThis.said.length = 0; });
     await month(page).selectOption("August");
-    assert.equal(await textOf(page, HERS), `And then My operation is in ${MONTHS.join(" ")} . What could I sow once I may kneel again? After an operation in August, people can try kneeling in November at the earliest. ${ABOUT}`);
+    assert.ok(straight(await textOf(page, HERS)).endsWith(`After an operation in August, people can try kneeling in November at the earliest. Sow Clock has nothing on its list for November. The list is about what goes in around the last spring frost. ${ABOUT}`));
     assert.equal(await ask(page).count(), 0);
     await hears(page, "says: After an operation in August, people can try kneeling in November at the earliest.");
     await month(page).selectOption("March");
     await ask(page).waitFor();
+    assert.deepEqual(asked, []);
+  });
+
+  test("when no answer comes, the page says so after some seconds, with the link", async (t) => {
+    const { page } = await open(t, { isSilent: true, expected: FAILED });
+    await ask(page).click();
+    assert.equal(await textOf(page, `${HERS} .asking`), "Asking Sow Clock.");
+    await page.locator(`${HERS} .silent`).waitFor({ timeout: 9000 });
+    assert.equal(straight(await textOf(page, `${HERS} .silent`)), "Sow Clock didn't answer just now. Its page may open all the same.");
+    assert.equal(await page.locator(`${HERS} .silent a`).getAttribute("href"), PAGE);
+    assert.equal(await ask(page).innerText(), "Ask once more");
+    assert.ok(await page.locator(BED).isHidden());
   });
 
   test("it begins with the month they have told", async (t) => {
@@ -114,23 +124,40 @@ export function sowing(world) {
     assert.match(await textOf(page, HERS), /After an operation in May, people can try kneeling in August at the earliest\./);
   });
 
-  test("without an AI it says when they may kneel, and leads to that website", async (t) => {
-    const { page } = await open(t, at("knee-kneel", "knee-kneel", { off: true }));
-    assert.equal(await ask(page).count(), 0);
-    assert.ok((await textOf(page, HERS)).endsWith(`After an operation in March, people can try kneeling in June at the earliest. ${ABOUT}`));
-    assert.equal(await page.locator(`${HERS} a`).getAttribute("href"), PAGE);
+  test("typed to the guide, the same question is answered after a tap or a typed yes, without an AI", async (t) => {
+    const says = async (page, words) => {
+      await page.locator("#guide .caption", { hasText: words }).waitFor();
+      await caption(page); // while the guide is busy no message goes out
+      return straight(await textOf(page, "#guide .caption .sub"));
+    };
+    for (const yes of [(page) => page.locator("#guide").getByRole("button", { name: "Ask Sow Clock" }).click(), (page) => send(page, "Yes please")]) {
+      const { page, asked } = await open(t);
+      await send(page, "My operation is in March. What could I sow once I may kneel again?");
+      assert.equal(await says(page, "Shall I ask it?"), "After an operation in March, people can try kneeling in June at the earliest. Sow Clock, another team's website, has a list of what can be sown when, and only the request for it goes there. Shall I ask it?");
+      assert.deepEqual(asked, []);
+      await yes(page);
+      assert.equal(await says(page, "For June"), SAID);
+      assert.deepEqual(await plants(page), JUNE, "the block has it, too");
+      const before = asked.length;
+      await send(page, "And in April?");
+      assert.match(await says(page, "For April"), /^For April, before the last frost, Sow Clock's list has these, .*: radishes \(25 to 35\), /);
+      assert.equal(asked.length, before);
+      await page.close();
+    }
   });
 
   test("it stands next to the advice on kneeling, and nowhere else", async (t) => {
-    // It comes once the agents have loaded. Then the button for the AI says that it is on.
-    const shows = async (options) => {
+    const open = async (options) => {
       const page = await openPage(t, world.sites, { ...PHONE, ...options });
       await withCards(page);
-      await page.locator("#ai", { hasText: /: on$/ }).waitFor();
+      return page;
+    };
+    const shows = async (options) => {
+      const page = await open(options);
       await page.waitForLoadState("networkidle");
       return page.locator(HERS).isVisible();
     };
-    assert.equal(await shows(byTheirWords("I want to kneel in my garden again")), true);
+    await (await open(byTheirWords("I want to kneel in my garden again"))).locator(HERS).waitFor();
     assert.equal(await shows(byTheirWords("I want to kneel down to pray")), false, "that is not about a garden");
     assert.equal(await shows(at("knee-night")), false);
     assert.equal(await shows(at("hip-socks")), false);
@@ -142,6 +169,6 @@ export function sowing(world) {
     await page.locator(HERS).waitFor();
     assert.equal(await textOf(page, HERS), "And then What could your mum sow then?");
     await page.locator(`${HERS} summary`).click();
-    assert.match((await page.locator(`${HERS} form .t-label`).allInnerTexts()).join(" "), /^My mum.s operation is in [\s\S]+\. What could my mum sow once kneeling is allowed again\?$/);
+    assert.match(straight(await textOf(page, HERS)), /My mum's operation is in .+\. What could my mum sow once kneeling is allowed again\?/);
   });
 }

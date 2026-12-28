@@ -129,7 +129,7 @@ export function sheet(world) {
     await whole(page, 2);
     const paper = await paperOf(page), { example, "example-next": next, "example-last": last, "example-low": low, "example-high": high } = facts;
     assert.match(paper, /^For my appointment About a new knee/);
-    assert.ok(paper.includes(`${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${next.value} more could, but with more difficulty. ${last.value} could not. Give or take: ${low.value} to ${high.value}. Of everyone, it was ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`), paper);
+    assert.ok(paper.includes(`${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${next.value} more could, but with more difficulty. ${last.value} could not. Give or take a few: ${low.value} to ${high.value}. Of everyone, it was ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`), paper);
     assert.ok(paper.includes(questions.get("knee-walk").note), "what goes with a figure on the page is missing on paper");
     assert.match(paper, /dance at my granddaughter's wedding[”"]? Nobody has counted this, so I am asking you\./);
     assert.match(paper, /These are other people's results, not a forecast for me\./);
@@ -181,10 +181,11 @@ export function sheet(world) {
     assert.equal(before.length, new Set(before).size);
     for (const id of [before[0], "risks"]) {
       const words = await line(page, id).locator(".asks li p, p").first().innerText();
-      await line(page, id).getByRole("button", { name: `Leave this out: ${words}` }).click();
+      await line(page, id).getByRole("button", { name: `Leave this out: ${words}` }).press("Enter");
       assert.deepEqual(await idsOn(page), before.filter((one) => one !== id));
-      // The button moved with its question, and so did the keyboard.
-      assert.match(await page.evaluate(() => document.activeElement.textContent), /more you could ask$|^Put it on$/);
+      // The button moved with its question, and so did the keyboard. While nobody has opened the others, the line there says that it is gone.
+      const isOpen = await page.locator("#sheet .table details").evaluate(({ open }) => open);
+      assert.match(await page.evaluate(() => document.activeElement.computedName), isOpen ? /^Put it on: / : /^Left out\. \d+ more you could ask$/);
       await page.reload();
       await ready(page);
       await whole(page, 2);

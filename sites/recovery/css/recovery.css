@@ -1,6 +1,6 @@
 /* The recovery desk: blue, one line of weeks, and the signs that need a call always in view. */
 
-:root { --ground: #1A5595; --ink: #FFF6E0; --quiet: #123F72; --accent: #F9C22E; --above: 6rem; }
+:root { --ground: #1A5595; --ink: #FFF6E0; --paper: #A9C5E2; --pen: #0B2C52; --quiet: #123F72; --accent: #F9C22E; --above: 6rem; }
 /* What a link leads to stops below the strip, which needs a third line in narrower windows. */
 html { scroll-padding-top: 7rem; }
 @media (max-width: 68rem) { html { scroll-padding-top: 8.75rem; } }
@@ -61,14 +61,16 @@ svg { overflow: visible; }
 
 /* --- The signs ------------------------------------------------------------------------------------------- */
 
-.urgent-signs { scroll-margin-top: -1.75rem; --ground: #FFF6E0; --ink: #14121F; --ring: #14121F; margin-top: var(--above); padding: 2.75rem var(--side) 5rem; background: var(--ground); color: var(--ink); }
+.urgent-signs { scroll-margin-top: -1.75rem; --ground: #FFF6E0; --ink: #14121F; --paper: #FCE29B; --pen: #14121F; --ring: #14121F; margin-top: var(--above); padding: 2.75rem var(--side) 5rem; background: var(--ground); color: var(--ink); }
 .urgent-signs > header { display: flex; flex-wrap: wrap; gap: 1.5rem 3.5rem; align-items: end; justify-content: space-between; }
 .urgent-signs > header p { margin-top: 1rem; }
 .joints { display: flex; gap: 1rem; }
 .joints label { position: relative; }
 .joints input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.joints span { display: block; padding: .9rem 1.1rem .95rem; box-shadow: inset 0 0 0 var(--line) var(--ink); }
+.joints span { display: block; padding: .9rem 1.1rem .95rem; border-radius: var(--cut-out); background: var(--paper); color: var(--pen); }
 .joints :checked + span { background: var(--ink); color: var(--ground); }
+.joints label:last-of-type span { border-radius: var(--cut-other); }
+@media (forced-colors: active) { .joints span { border: var(--line) solid; } }
 .joints :focus-visible + span { outline: 4px solid var(--ink); outline-offset: 3px; }
 /* The other list goes, unless a link leads to it. */
 .urgent-signs:has(#show-knee:checked) .for-hip:not(:target), .urgent-signs:has(#show-hip:checked) .for-knee:not(:target) { display: none; }
@@ -92,7 +94,7 @@ svg { overflow: visible; }
 
 .whose-advice { padding: var(--above) var(--side); }
 .whose-advice li + li { margin-top: .9rem; }
-.ways { --ground: #F9C22E; --ink: #1D1B2E; --ring: #1D1B2E; padding: 4.5rem var(--side) 0; background: var(--ground); color: var(--ink); }
+.ways { --ground: #F9C22E; --ink: #1D1B2E; --paper: #FCE29B; --pen: #1D1B2E; --ring: #1D1B2E; padding: 4.5rem var(--side) 0; background: var(--ground); color: var(--ink); }
 .ways h2 { max-width: 12em; }
 .ways p { max-width: 38em; margin-top: 1.5rem; }
 .ways img { width: 100%; height: auto; margin-top: 3rem; }
@@ -106,6 +108,11 @@ svg { overflow: visible; }
   .call .at-once + p { padding-top: .9rem; }
   .at-once b { margin-inline-end: auto; padding-block: .35rem; font-size: 1.375rem; }
   .at-once a, .at-once .back { display: block; margin: 0; padding: 1.05rem 0; font-weight: 600; }
+}
+/* A small window at 400% is lower still. There the strip and the message box would leave less than half of it for the advice, so both scroll away, too. */
+@media (max-height: 20rem) {
+  html { --first-line: static; scroll-padding-block: 1rem; }
+  .call .at-once { position: static; }
 }
 @media (max-width: 62rem) {
   :root { --above: 4.5rem; }
@@ -133,6 +140,9 @@ svg { overflow: visible; }
 /* When a phone enlarges the page to 150%, the two links get a line of their own. */
 @media (max-width: 18rem) { .call .at-once { flex-wrap: wrap; padding-top: .35rem; } }
 @media (max-width: 14rem) { .call .at-once a { padding-block: .2rem .4rem; } .call .at-once .back { display: none; } } /* and with letters twice as large only one stays */
+/* What the desk asks back, with its two answers, in a line of its own above the other ways on. */
+.asks-back { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.asks-back p { margin-right: .75rem; font: 640 clamp(1.25rem, 1rem + 1.6vw, 1.5rem)/1.15 var(--display); }
 @media (scripting: none) { #guide, #ai { display: none; } }
 
 /* On paper: dark on white, the signs on a page of their own, and nothing to press. */

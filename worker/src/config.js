@@ -5,6 +5,7 @@ export const LIMITS = {
   messages: 60,
   tools: 12,
   outputTokens: 1200,
+  oneWord: 16, // tokens. A request that wants no more is through at once, or it is stuck
   temperature: 1,
   defaultTemperature: 0.3,
   // The page gives a whole turn 90 seconds, so one model call must give up well before.
@@ -22,6 +23,8 @@ export function readConfig(env) {
     models: list(env.MODELS),
     marker: String(env.MARKER || "").trim(),
     modelMs: Number(env.MODEL_TIMEOUT_MS) || LIMITS.modelMs,
+    secondTryMs: amount(env.SECOND_TRY_MS),
+    secondTryForOneWordMs: amount(env.SECOND_TRY_FOR_ONE_WORD_MS),
     dailyNeurons: amount(env.DAILY_NEURONS),
   };
 }

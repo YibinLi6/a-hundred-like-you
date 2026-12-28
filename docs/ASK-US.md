@@ -12,6 +12,12 @@ Your assistant asks *A Hundred Like You*, and your visitor reads:
 
 Code counts this in your visitor's browser, from answers that NHS England publishes without names.
 
+**Watch it happen.** Our [garden club](https://garden-club.like-you.workers.dev) has such an assistant, and you
+need no key there. Tap the question at the top of its page. A card shows what would go to us. Say yes, and you
+read one answer: our figure with its source, and the club's own free bed that needs no kneeling. Both websites
+are ours, and the club is made up. Three websites of other teams have asked us, too. [What came of
+that](checks/other-teams.md) is written down.
+
 ## In short
 
 - **You need** a website with an assistant made with the
@@ -99,7 +105,10 @@ second one the chat waits, and says nothing.
 ### Our own words beside the answer
 
 A model can change a figure when it repeats it. So add this to the same agent, too. The heart of our
-reply then also reaches your visitor in a small note that no model has touched:
+reply then also reaches your visitor in a small note that no model has touched. The official chat writes above
+it that the assistant can't see this. So the note begins with what it is for: "This copy went around the
+assistant and came straight from our website, so you can compare." A call for help stands there without
+that sentence.
 
 ```hocon
             "allow": {
@@ -211,8 +220,17 @@ Then add this line after the first two of step 3, with only the places you use:
 - Three other places answer other questions about such an operation. Research on what helps, such as exercises: call evidence. Getting ready, and the first weeks at home, such as driving or living alone: call recovery. How it went at the hospital in Wigan: call rrf_desk. Send one short sentence that names the joint, such as "What helps people kneel after a new knee?" Answer with the reply and its links as they are.
 ```
 
-With these lines Gemma 4 26B chose the right place 16 times out of 16, and Granite 4.0 H Micro 14 times.
-With an earlier version of them, Qwen 3.5 4B did in 46 of 48 tries.
+With these lines a model picks the wrong place in about one of three messages. [Below](#how-well-it-works) are the
+figures of three models.
+
+**The recovery desk may ask one thing back.** Its reply then ends with a question for your visitor, such as "Do you
+have stairs at home?" It asks only when the answer brings one more card, never about anybody's health, and only once. We
+remember nothing, so the answer goes back as a request of its own, "There are stairs at home." This line tells your
+assistant so. We have not tried it with real models yet:
+
+```text
+- Does the reply from recovery end with a question? Then end yours with it, too. When your visitor says yes to it, call recovery once more and send that as one short sentence, such as "There are stairs at home."
+```
 
 Each of them takes up to 4000 characters, as `people_like` does. One short sentence is better all the
 same: the less there is around a question, the surer it finds the right card. And leave out the places that
@@ -243,27 +261,31 @@ wrong answers the request was wrong already. The model had changed the question,
 that nobody had said, such as a disability. Every reply says which people it counted, so your visitor can
 notice that.
 
-**Does your model ask at the right moment?** We tried the first two lines as they are now with twelve
-questions for us, and with ten messages that are not for us, such as "Can I bring my dog?" and "Should I
-have the operation?" We only looked at whether a model asked us at once. The words were chosen on the same
-messages, so take this as a first look.
+**Does your model ask at the right moment?** An AI wrote 38 messages for this that had never seen our lines. We
+gave each of them to three models, once, with the lines of step 3 as they are now. The last column is for a site
+that asks all four of our places. We only looked at whom a model asked at once.
 
-| | For us: asked | Not for us: asked all the same |
-| --- | --- | --- |
-| Gemma 4 26B | 12 of 12 | 0 of 10 |
-| GLM 4.7 Flash | 12 of 12 | 0 of 10 |
-| Granite 4.0 H Micro, a very small one | 12 of 12 | 2 of 10 |
+| | For us: it asked us | Not for us: it left us alone | For one of four: it asked that one |
+| --- | --- | --- | --- |
+| Gemma 4 26B | 11 of 12 | 9 of 10 | 11 of 16 |
+| GLM 4.7 Flash | 12 of 12 | 8 of 10 | 10 of 16 |
+| Granite 4.0 H Micro | 11 of 12 | 3 of 10 | 10 of 16 |
+
+Granite is a very small model, and it asks us about nearly everything. Then our reply says what we can't answer.
+We had chosen the words of our lines on other messages. On those, each of the three asked us in 12 of 12, and
+left us alone in 8 to 10 of 10. So new messages are harder, and yours will be, too.
 
 With an earlier version of the lines in step 3, Llama 3.2 3B got only 1 of 20 right. It broke off
 requests in the middle, and mostly told its visitors that it didn't know, although it had our reply. So
 try your model before you offer this. [`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) puts the twenty
-questions to a model on your own computer. The first table comes from that script. Of the smaller tries, in the
-second table, with Llama and with our other desks, we kept no record.
+questions to a model on your own computer. The first table comes from that script. The second one comes from
+[`at-once.mjs`](../tests/ask-us/at-once.mjs), and [the record](../tests/ask-us/results.json) says which messages went
+wrong. Of the tries with Llama and with the messages on which we chose the words, we kept no record.
 
 ## Two complete examples
 
 Both take all three steps, and both READMEs say how to try them on your own computer.
 
 - [`examples/garden-club/`](../examples/garden-club/) is the smallest site that asks us, and a good one to
-  copy.
+  copy. It is the one that you can [try online](https://garden-club.like-you.workers.dev).
 - [`examples/walking-group/`](../examples/walking-group/) is the one that we tried with real models.

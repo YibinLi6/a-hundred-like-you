@@ -104,9 +104,9 @@ export function makeEnv(answer, { shape = "chat", vars = {} } = {}) {
     MARKER: "A Hundred Like You",
     MODELS: `${GEMMA},${GLM},${GPT_OSS}`,
     AI: {
-      async run(model, input) {
-        seen.push({ model, input });
-        const reply = await answer(model, input, seen.length);
+      async run(model, input, { signal } = {}) {
+        seen.push({ model, input, signal });
+        const reply = await answer(model, input, seen.length, signal);
         return reply?.raw !== undefined ? reply.raw : shapes[shape](reply, input.stream === true);
       },
     },
@@ -130,9 +130,9 @@ export async function settled(env) {
   while (work.length) await work.shift();
 }
 
-export function post(env, body, { headers = {}, origin = ORIGIN, path = "/v1/chat/completions", method = "POST" } = {}) {
+export function post(env, body, { headers = {}, origin = ORIGIN, path = "/v1/chat/completions", method = "POST", signal } = {}) {
   return send(env, new Request(`${RELAY}${path}`, {
-    method,
+    method, signal,
     headers: { "Content-Type": "application/json", ...(origin ? { Origin: origin } : {}), ...headers },
     body: method === "POST" ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined,
     duplex: "half",

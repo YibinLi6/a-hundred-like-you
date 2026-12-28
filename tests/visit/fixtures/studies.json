@@ -1,0 +1,370 @@
+{
+  "en": {
+    "stands": [
+      "Has this study been withdrawn?",
+      "Has this been retracted?",
+      "Are they still valid?",
+      "Have any of these been withdrawn?",
+      "Have these studies been retracted?",
+      "Was that paper ever retracted?",
+      "Are these studies still valid?",
+      "Is this research still up to date?",
+      "Do these studies still stand?",
+      "are those still valid",
+      "Are they out of date?",
+      "Has it been withdrawn?",
+      "Were any of the trials withdrawn?",
+      "Is that study out of date?"
+    ],
+    "sound": [
+      "Are these studies any good?",
+      "Can I trust that study?",
+      "Can I trust these studies?",
+      "How good is this study?",
+      "Is the study on kneeling reliable?",
+      "How reliable is the evidence?",
+      "I don't trust this research.",
+      "Is this a good study?",
+      "Can I believe that research?",
+      "Can I trust them?",
+      "Is the research any good?",
+      "How sure is this research?",
+      "Can I rely on these trials?"
+    ],
+    "others": [
+      "Is this still valid?",
+      "Is it up to date?",
+      "Is this out of date?",
+      "Does this still hold?",
+      "Is there any good research on kneeling?",
+      "Are there any good studies on sleep?",
+      "Is there reliable evidence that physio helps?",
+      "Does research say swimming is any good?",
+      "Do studies show that exercise is any good?",
+      "What does the research say?",
+      "What does the study say?",
+      "Are they any good?",
+      "Is that true?",
+      "Can I trust you?",
+      "Can I trust this?",
+      "Is this the NHS?",
+      "Has my operation been withdrawn?",
+      "Has this implant been withdrawn?",
+      "How do you know that?",
+      "Is it still good to kneel after ten years?",
+      "Are the reviews of my hospital any good?",
+      "Can I trust the evidence desk?",
+      "Is a new knee still good after 20 years?",
+      "Do my stitches still hold?",
+      "Is there proof that it works?",
+      "What studies are there?",
+      "Do I need to study the sheet?",
+      "Who paid for this study?"
+    ],
+    "they": "Are they still valid?",
+    "told": [
+      "My blood tests were in March.",
+      "I have two letters from the hospital.",
+      "They gave me exercises.",
+      "My tablets are from last year."
+    ]
+  },
+  "es": {
+    "stands": [
+      "¿Se ha retirado este estudio?",
+      "¿Han retirado este estudio?",
+      "¿Siguen siendo válidos estos estudios?",
+      "¿Ha sido retirado?",
+      "¿Alguno de estos estudios ha sido retirado?",
+      "¿Siguen siendo válidos?",
+      "¿Este estudio sigue siendo válido?",
+      "¿Todavía son válidos?"
+    ],
+    "sound": [
+      "¿Puedo fiarme de este estudio?",
+      "¿Son buenos estos estudios?",
+      "¿Puedo confiar en estos estudios?",
+      "¿Son fiables estos estudios?",
+      "¿Es fiable el estudio sobre arrodillarse?",
+      "¿Es un buen estudio?",
+      "¿Qué tan confiable es este estudio?",
+      "No me fío de esa investigación."
+    ],
+    "others": [
+      "¿Hay estudios fiables sobre arrodillarse?",
+      "¿Hay buenos estudios sobre el sueño?",
+      "¿Qué dicen los estudios?",
+      "¿Dicen los estudios que nadar es bueno?",
+      "Creo que hay un estudio sobre eso.",
+      "¿Es fiable esta página?",
+      "¿Me han retirado los puntos?",
+      "¿Cuándo me retiran las grapas?"
+    ],
+    "they": "¿Siguen siendo válidos?",
+    "told": [
+      "Me hicieron análisis en marzo.",
+      "Me hicieron unos estudios en marzo.",
+      "Tengo dos cartas del hospital."
+    ]
+  },
+  "fr": {
+    "stands": [
+      "Cette étude a-t-elle été retirée ?",
+      "Est-ce que cette étude a été retirée ?",
+      "A-t-on retiré cette étude ?",
+      "Ces études sont-elles toujours valables ?",
+      "Est-ce que ça a été retiré ?",
+      "Sont-elles encore valables ?",
+      "Ces recherches sont-elles encore d'actualité ?"
+    ],
+    "sound": [
+      "Puis-je faire confiance à cette étude ?",
+      "Ces études sont-elles fiables ?",
+      "Est-ce que ces études sont sérieuses ?",
+      "Que valent ces études ?",
+      "Est-ce une bonne étude ?",
+      "Peut-on se fier à ces études ?",
+      "Puis-je leur faire confiance ?",
+      "Quelle est la fiabilité de cette étude ?"
+    ],
+    "others": [
+      "Y a-t-il des études fiables sur l'agenouillement ?",
+      "Que disent les études ?",
+      "Je crois que l'étude dit autre chose.",
+      "Y a-t-il de bonnes études sur le sommeil ?",
+      "Quand me retire-t-on les fils ?",
+      "Puis-je vous faire confiance ?",
+      "Est-ce fiable ?"
+    ],
+    "they": "Sont-elles encore valables ?",
+    "told": [
+      "J'ai fait des analyses en mars.",
+      "J'ai deux lettres de l'hôpital."
+    ]
+  },
+  "de": {
+    "stands": [
+      "Wurde diese Studie zurückgezogen?",
+      "Ist diese Studie zurückgezogen worden?",
+      "Sind diese Studien noch gültig?",
+      "Gelten diese Studien noch?",
+      "Wurde das zurückgezogen?",
+      "Sind die noch gültig?",
+      "Wurde eine der Studien zurückgezogen?",
+      "Ist die Forschung veraltet?"
+    ],
+    "sound": [
+      "Kann ich dieser Studie trauen?",
+      "Sind diese Studien gut?",
+      "Taugen diese Studien etwas?",
+      "Kann ich mich auf diese Studie verlassen?",
+      "Wie zuverlässig sind diese Studien?",
+      "Ist das eine gute Studie?",
+      "Ist die Studie seriös?",
+      "Sind diese Studien was wert?"
+    ],
+    "others": [
+      "Gibt es zuverlässige Studien zum Knien?",
+      "Was sagen die Studien?",
+      "Gibt es gute Studien zum Schlafen?",
+      "Kann ich Ihnen trauen?",
+      "Sind Sie seriös?",
+      "Wann werden die Fäden gezogen?",
+      "Kann ich mit Karte zahlen?"
+    ],
+    "they": "Sind die noch gültig?",
+    "told": [
+      "Ich hatte im März Blutwerte.",
+      "Ich habe zwei Briefe vom Krankenhaus."
+    ]
+  },
+  "it": {
+    "stands": [
+      "Questo studio è stato ritirato?",
+      "È stato ritirato?",
+      "Questi studi sono ancora validi?",
+      "Hanno ritirato questo studio?",
+      "Sono ancora validi?",
+      "Qualcuno di questi studi è stato ritirato?"
+    ],
+    "sound": [
+      "Posso fidarmi di questo studio?",
+      "Questi studi sono affidabili?",
+      "Sono buoni questi studi?",
+      "Quanto è affidabile questa ricerca?",
+      "È un buono studio?",
+      "Mi posso fidare di questi studi?",
+      "È uno studio serio?"
+    ],
+    "others": [
+      "Ci sono studi affidabili sull'inginocchiarsi?",
+      "Che cosa dicono gli studi?",
+      "Ci sono buoni studi sul sonno?",
+      "Posso fidarmi?",
+      "Quando mi tolgono i punti?"
+    ],
+    "they": "Sono ancora validi?",
+    "told": [
+      "Ho fatto gli esami a marzo.",
+      "Ho due lettere dell'ospedale."
+    ]
+  },
+  "pt": {
+    "stands": [
+      "Este estudo foi retirado?",
+      "Foi retirado?",
+      "Estes estudos ainda são válidos?",
+      "Retiraram este estudo?",
+      "Ainda são válidos?",
+      "Algum destes estudos foi retirado?",
+      "Esses estudos continuam válidos?"
+    ],
+    "sound": [
+      "Posso confiar neste estudo?",
+      "Estes estudos são bons?",
+      "Estes estudos são fiáveis?",
+      "Essas pesquisas são confiáveis?",
+      "Quão confiável é este estudo?",
+      "Dá para confiar nesses estudos?",
+      "É um bom estudo?"
+    ],
+    "others": [
+      "Há estudos fiáveis sobre ajoelhar?",
+      "O que dizem os estudos?",
+      "Há bons estudos sobre o sono?",
+      "Posso confiar em si?",
+      "Quando me tiram os pontos?"
+    ],
+    "they": "Ainda são válidos?",
+    "told": [
+      "Fiz análises em março.",
+      "Tenho duas cartas do hospital."
+    ]
+  },
+  "pl": {
+    "stands": [
+      "Czy to badanie zostało wycofane?",
+      "Czy wycofano to badanie?",
+      "Czy te badania są nadal aktualne?",
+      "Czy zostało wycofane?",
+      "Czy są nadal ważne?",
+      "Czy któreś z tych badań zostało wycofane?"
+    ],
+    "sound": [
+      "Czy mogę ufać temu badaniu?",
+      "Czy te badania są wiarygodne?",
+      "Czy te badania są dobre?",
+      "Czy można wierzyć tym badaniom?",
+      "Jak dobre są te badania?",
+      "Czy to dobre badanie?",
+      "Na ile wiarygodne są te badania?"
+    ],
+    "others": [
+      "Czy są wiarygodne badania o klękaniu?",
+      "Co mówią badania?",
+      "Czy moje badania krwi są nadal ważne?",
+      "Czy mogę pani ufać?",
+      "Jakie badania mnie czekają?"
+    ],
+    "they": "Czy są nadal ważne?",
+    "told": [
+      "Miałam badania krwi w marcu.",
+      "Mam dwa listy ze szpitala."
+    ]
+  },
+  "ro": {
+    "stands": [
+      "A fost retras acest studiu?",
+      "Studiul acesta a fost retras?",
+      "Aceste studii mai sunt valabile?",
+      "A fost retras?",
+      "Mai sunt valabile?",
+      "A fost retras vreunul dintre aceste studii?"
+    ],
+    "sound": [
+      "Pot avea încredere în acest studiu?",
+      "Sunt bune aceste studii?",
+      "Aceste studii sunt de încredere?",
+      "Cât de credibil este acest studiu?",
+      "Pot să cred acest studiu?",
+      "Studiile sunt serioase?"
+    ],
+    "others": [
+      "Există studii de încredere despre îngenunchere?",
+      "Ce spun studiile?",
+      "Cred că studiul spune altceva.",
+      "Pot avea încredere?",
+      "Când îmi scot firele?"
+    ],
+    "they": "Mai sunt valabile?",
+    "told": [
+      "Am făcut analize în martie.",
+      "Am două scrisori de la spital."
+    ]
+  },
+  "tr": {
+    "stands": [
+      "Bu çalışma geri çekildi mi?",
+      "Bu geri çekildi mi?",
+      "Bu çalışmalar hâlâ geçerli mi?",
+      "Hâlâ geçerliler mi?",
+      "Geri çekilen çalışma var mı?",
+      "Bu araştırma geri çekilmiş mi?"
+    ],
+    "sound": [
+      "Bu çalışmaya güvenebilir miyim?",
+      "Bu çalışmalar güvenilir mi?",
+      "Bu çalışmalar iyi mi?",
+      "Bu araştırmaya inanmalı mıyım?",
+      "Bu çalışma ne kadar güvenilir?",
+      "Bunlar iyi çalışmalar mı?"
+    ],
+    "others": [
+      "Güvenilir bir çalışma var mı?",
+      "Araştırmalar ne diyor?",
+      "Çalışmaya ne zaman dönebilirim?",
+      "Size güvenebilir miyim?",
+      "Dikişler ne zaman alınır?",
+      "Ne zaman çalışmaya başlayabilirim?"
+    ],
+    "they": "Hâlâ geçerliler mi?",
+    "told": [
+      "Mart ayında kan tahlili yaptırdım.",
+      "Hastaneden iki mektubum var."
+    ]
+  },
+  "zh": {
+    "stands": [
+      "这项研究被撤回了吗？",
+      "被撤回了吗？",
+      "这些研究还有效吗？",
+      "它们还有效吗？",
+      "这些研究中有被撤回的吗？",
+      "这篇论文有没有撤稿？",
+      "这些研究现在还成立吗？"
+    ],
+    "sound": [
+      "这项研究可靠吗？",
+      "我能相信这项研究吗？",
+      "这些研究好吗？",
+      "这些研究靠谱吗？",
+      "这项研究可信吗？",
+      "它们可信吗？",
+      "这些研究的质量怎么样？",
+      "這項研究可靠嗎？"
+    ],
+    "others": [
+      "有没有可靠的研究？",
+      "研究怎么说？",
+      "有关于睡眠的好研究吗？",
+      "我能相信你吗？",
+      "什么时候拆线？",
+      "跪下还有效吗？"
+    ],
+    "they": "它们还有效吗？",
+    "told": [
+      "我三月份做了血液检查。",
+      "医院给了我两封信。"
+    ]
+  }
+}

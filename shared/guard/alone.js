@@ -8,7 +8,7 @@
 //   better  that it is gone, or on the mend
 
 import { callsForHelp } from "../agents/help.js";
-import { languagesOf } from "../agents/language.js";
+import { languagesIn } from "../agents/language.js";
 import { inClauses } from "../agents/phrases.js";
 import { signWords } from "../agents/urgent.js";
 import { Reading, sentencesIn } from "../agents/urgent/reading.js";
@@ -22,7 +22,7 @@ const wordsOf = (code) => (made[code] ??= signWords(code) && { ...signWords(code
 function readingsOf(text) {
   const sentences = sentencesIn(text);
   const some = sentences.flatMap((sentence, i) => [[sentence], sentences.slice(i, i + 2)]);
-  const known = CLAIMS.among(languagesOf(text));
+  const known = CLAIMS.among(languagesIn(text));
   return (known.length ? known : CLAIMS.codes).map(wordsOf).filter(Boolean).flatMap((words) => some.map((one) => new Reading(one, words)));
 }
 

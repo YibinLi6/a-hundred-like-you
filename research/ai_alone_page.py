@@ -135,7 +135,11 @@ def as_visitors_ask(found):
             rows.append([ai["name"], said["with_a_number"], numbers, said["as_if_it_were_known"], said["name_a_source"],
                          said["say_there_is_none"]])
     sources = json.loads((DATA / "read-by-us.json").read_text(encoding="utf-8"))["sources"]
-    named = "\n".join(f"- {name}: {about['note']}" for name, about in sources.items())
+    # What was found out about several of them in the same words stands there once
+    notes = {}
+    for name, about in sources.items():
+        notes.setdefault(about["note"], []).append(name)
+    named = "\n".join(f"- {'; '.join(names)}: {note}" for note, names in notes.items())
     head = ["", "Give a number", "From lowest to highest", "As if it were known", "Name a source", "Say there is no such figure"]
     return f"""**In a visitor's words**, {VISITOR_TIMES} answers of each. Of 100 women like her mother, {her["truth"]:.0f} could
 kneel with little or no difficulty in 2024/25, and {her["at_all"]:.0f} could kneel at all. The page would have said

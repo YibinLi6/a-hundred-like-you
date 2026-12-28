@@ -36,7 +36,6 @@ export const PROPOSE_GOALS = {
   description: "Puts the goals you found on the page as cards. The visitor keeps or drops each one.",
   effect: "write",
   inputSchema: object({
-    emergency: text("Is something dangerous happening to somebody right now, such as chest pain, a bad fall, bleeding, a very ill person, or somebody who wants to die or harm themselves? An aching joint is no.", { enum: ["no", "yes"], default: "no" }),
     joint: text("knee, hip, or not said.", { enum: ["knee", "hip", "not said"] }),
     goals: list(object({
       quote: text("The visitor's own words, copied exactly.", { maxLength: 300 }),
@@ -50,7 +49,7 @@ export const PROPOSE_GOALS = {
       quote: text("The visitor's own words, copied exactly.", { maxLength: 300 }),
       about: text("What they told.", { enum: [...Object.keys(ABOUT_THEIR_LIFE), NONE_OF_THESE], default: NONE_OF_THESE }),
     }), "What else they told about their life at home or at work, and about the operation. Not their goals. Often nothing.", 3),
-  }, ["emergency", "goals", "unasked", "also"]), // small models leave out whatever they may
+  }, ["goals", "unasked", "also"]), // small models leave out whatever they may
 };
 
 export const SHOW_ANSWER = {
@@ -61,6 +60,28 @@ export const SHOW_ANSWER = {
     question: text("The id, such as knee-kneel, or the goal, such as g1.", { maxLength: 200 }),
     group: text("like_me for people like the visitor, everyone for all people.", { enum: ["like_me", "everyone"] }),
   }, ["question"]),
+};
+
+/** Whom a figure can be counted again for, as the guide calls it, and as js/compare/ does. */
+export const OTHER_PEOPLE = {
+  "why theirs is different": "why",
+  "how it was before": "now",
+  "women and men": "sex",
+  disability: "disability",
+  "other illnesses": "conditions",
+  "feeling anxious or low": "anxious",
+  "how long they had it": "long",
+  age: "age",
+};
+
+export const COMPARE = {
+  name: "compare",
+  description: "Counts the figure on the screen again for other people and shows them side by side.",
+  effect: "write",
+  inputSchema: object({
+    by: text("What the visitor wants to compare. \"why theirs is different\" is for a figure that seems low or high to them.", { enum: Object.keys(OTHER_PEOPLE) }),
+    question: text("The id, such as knee-kneel. Leave it out for the figure on the screen.", { maxLength: 200 }),
+  }, ["by"]),
 };
 
 export const WRITE_SHEET = {
@@ -86,5 +107,5 @@ const COUNT_PEOPLE_LIKE = {
 
 /** { action: { description, parameters } }, the way a network file says it. */
 export const IN_THE_NETWORK = Object.fromEntries(
-  [LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET, COUNT_PEOPLE_LIKE].map(({ name, description, inputSchema }) => [name, { description, parameters: inputSchema }]),
+  [LOOK, PROPOSE_GOALS, SHOW_ANSWER, COMPARE, WRITE_SHEET, COUNT_PEOPLE_LIKE].map(({ name, description, inputSchema }) => [name, { description, parameters: inputSchema }]),
 );

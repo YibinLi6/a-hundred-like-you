@@ -6,7 +6,8 @@
 // the end of the day's share, or in a rush, does a call wait for the counter's word.
 //
 // The counter hears of each call twice: when it begins, what it will take at a guess, and when it
-// is over, how far off the guess was. So a call counts even if we never see its end.
+// is over, how far off the guess was. So a call counts even if we never see its end. Where a report
+// may be lost or late, the sum becomes too high rather than too low, because it guards a bill.
 
 import { neurons } from "./models.js";
 import { beforeDeadline } from "./run.js";
@@ -56,7 +57,7 @@ async function tell(day, counter, limit, wants = 0) {
   const spent = day.unsent;
   day.unsent = 0;
   const ask = async () => {
-    const body = JSON.stringify({ spent, wants, limit });
+    const body = JSON.stringify({ spent, date: day.date, wants, limit });
     const answer = await counter.getByName("day").fetch(new Request("https://counter/", { method: "POST", body }));
     return answer.json();
   };
@@ -67,9 +68,18 @@ async function tell(day, counter, limit, wants = 0) {
     day.unconfirmed -= spent;
     return fits;
   } catch (error) {
-    day.unsent += spent; // it goes along with the next report. Better counted twice than not at all
+    // The counter may have heard it all the same. What was used goes along with the next report: better
+    // counted twice than not at all. What a guess was too high by is given up: better not at all than twice.
+    if (spent > 0) day.unsent += spent;
+    else day.unconfirmed -= spent;
     throw error;
   }
+}
+
+// Whether a call may begin without the counter's word.
+function isPlenty(day, wants, limit) {
+  const ahead = day.unconfirmed + wants;
+  return ahead <= AHEAD && day.used + ahead <= limit * NEAR;
 }
 
 export class Allowance {
@@ -110,25 +120,41 @@ export class Allowance {
     if (!limit || Date.now() < day.closedUntil) throw usedUp();
 
     const wants = guess(chat);
-    const report = () => later(tell(day, counter, limit).catch(() => {}));
-    const ahead = () => day.unconfirmed + wants;
-    if (ahead() <= AHEAD && day.used + ahead() <= limit * NEAR) {
-      use(day, wants);
-      report();
-    } else {
-      const fits = await tell(day, counter, limit, wants).catch(() => null);
-      if (fits === false) {
-        day.closedUntil = Date.now() + CLOSED;
-        throw usedUp();
-      }
-      // The counter is out of order. That is no reason to send a visitor away, but it can't go
-      // on for ever, because nothing else would stop a bill.
-      if (fits === null && ahead() > ALONE) throw new Error("No word from the counter");
-      if (fits === null) use(day, wants);
+    if (isPlenty(day, wants, limit)) return this.#count(day, chat, { counter, limit, later });
+
+    const fits = await tell(day, counter, limit, wants).catch(() => null);
+    if (fits === false) {
+      day.closedUntil = Date.now() + CLOSED;
+      throw usedUp();
     }
+    // The counter is out of order. That is no reason to send a visitor away, but it can't go
+    // on for ever, because nothing else would stop a bill.
+    if (fits === null && day.unconfirmed + wants > ALONE) throw new Error("No word from the counter");
+    if (fits === null) use(day, wants);
+    return this.#atTheEnd(day, chat, { counter, limit, later });
+  }
+
+  /**
+   * The same for a second call for one request (see twice.js). It can be done without, so it begins only
+   * while much is left and the counter has said so. Returns null if it may not begin, and never waits.
+   */
+  beginSecond(chat, { counter, limit, later }) {
+    const day = this.#day;
+    if (!day.heardAt || Date.now() < day.closedUntil || !isPlenty(day, guess(chat), limit)) return null;
+    return this.#count(day, chat, { counter, limit, later });
+  }
+
+  // Counts a call at a guess and lets the counter hear of it meanwhile.
+  #count(day, chat, { counter, limit, later }) {
+    use(day, guess(chat));
+    later(tell(day, counter, limit).catch(() => {}));
+    return this.#atTheEnd(day, chat, { counter, limit, later });
+  }
+
+  #atTheEnd(day, chat, { counter, limit, later }) {
     return (end) => {
-      use(day, taken(chat, end) - wants);
-      report();
+      use(day, taken(chat, end) - guess(chat));
+      later(tell(day, counter, limit).catch(() => {}));
     };
   }
 }

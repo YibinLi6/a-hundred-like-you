@@ -3,13 +3,17 @@
 import { Count } from "../../count/count.js";
 import { t } from "../../ui/translate.js";
 import { opensFridge } from "../fridge-asks.js";
+import { learnLife, practise } from "../life.js";
 import { Partners } from "../partners.js";
 import { since } from "../since.js";
+import { Story } from "../story.js";
 import { Visit } from "../visit.js";
 import { about } from "./about.js";
 import { comingBack } from "./again.js";
 import { answer } from "./answer.js";
 import { appointment } from "./appointment.js";
+import { citeGuard } from "./citeguard.js";
+import { edge } from "./edge.js";
 import { found, isHere } from "./found.js";
 import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
@@ -19,9 +23,10 @@ import { memory } from "./memory.js";
 import { pain } from "./pain.js";
 import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
+import { sowClock } from "./sow-clock.js";
 import { openVoice } from "./voice.js";
 import { whose } from "./whose.js";
-import { short } from "./wording.js";
+import { fromMe, short } from "./wording.js";
 
 /** Without its two lists the page is nothing. So a line that is gone for a moment gets more chances, after so many milliseconds. */
 const PAUSES = [1000, 2000, 4000];
@@ -63,14 +68,21 @@ export async function start({ stage, arrive, base, hospital = null }) {
     arrive,
     places: null,
     voice: null,
+    /** Who did what in this visit, for "Who was asked". */
+    story: null,
+    /** Asks another team's website whether studies have been withdrawn: citeguard.js. */
+    citeGuard: null,
+    /** Asks another one for its list of what can be sown when: sow-clock.js. */
+    sowClock: null,
     /** What the visitor just said, while an AI reads it. */
     hearing: "",
     /** The questions about the visitor, round by round. A new goal can bring another round. */
     rounds: saved?.rounds ?? [],
     /** How many messages there were when a hospital was last chosen, or found to be the wrong one. */
     hospitalAt: saved?.hospitalAt ?? 0,
-    /** Whether the visitor has said that it is about themselves, whatever their words sound like. */
+    /** Whether the visitor has said that it is about themselves, whatever their words sound like, or for whom it is: "mum". */
     forMe: saved?.forMe ?? false,
+    forThem: saved?.forThem ?? null,
     /** The page for the fridge: the month they chose, the request and what came back. See fridge-page.js. */
     fridge: saved?.fridge ?? {},
     keepFridge(news) {
@@ -81,8 +93,10 @@ export async function start({ stage, arrive, base, hospital = null }) {
     get whose() {
       return whose(this);
     },
-    itIsForMe() {
-      this.forMe = true;
+    /** A tap says so: null for the visitor, or "mum". */
+    itIsFor(person) {
+      this.forMe = !person;
+      this.forThem = person;
       keep();
     },
 
@@ -100,9 +114,9 @@ export async function start({ stage, arrive, base, hospital = null }) {
       return visit.goals.filter((goal) => goal.state === "kept" && goal.question);
     },
 
-    /** Takes what the visitor typed on the first page. */
-    say(text) {
-      return this.voice.guide.send(text);
+    /** Takes what the visitor typed on the first page, or one of the examples there. */
+    say(text, options) {
+      return this.voice.guide.send(text, options);
     },
 
     /** An AI has begun to read what the visitor typed. */
@@ -140,7 +154,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
     /** On from the goals: to the questions about the visitor that are still open, or past them. */
     goOn() {
-      for (const goal of visit.goals) if (goal.state === "heard") visit.keep(goal.id);
+      visit.agree();
       if (this.goals.length) this.places.go({ scene: "about" });
       else this.places.go({ scene: "sheet" });
     },
@@ -154,7 +168,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     /** What comes after the answer to a question: the next goal, or the sheet. */
     after(question) {
       const next = this.goals[this.goals.findIndex((goal) => goal.question === question) + 1];
-      if (!next) return { place: { scene: "sheet" }, say: t`Make a page for my appointment` };
+      if (!next) return { place: { scene: "sheet" }, say: fromMe(t`Make a page for my appointment`, this.whose) };
       return { place: { scene: "answer", question: next.question }, say: t`Next: ${short(visit.questions.get(next.question))}` };
     },
 
@@ -247,8 +261,14 @@ export async function start({ stage, arrive, base, hospital = null }) {
 
   function keep() {
     const { agents } = page.voice;
-    memory.keep({ mark, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, fridge: page.fridge });
+    memory.keep({ mark, place: page.places?.now, visit: visit.snapshot(), agents: agents.snapshot(), rounds: page.rounds, hospitalAt: page.hospitalAt, forMe: page.forMe, forThem: page.forThem, fridge: page.fridge, story: page.story.notes });
   }
+
+  /** What a message is read with is a large part of the page. It comes while they write one, and whoever only taps never needs it. */
+  const learn = () => {
+    visit.finder.learn(visit.text);
+    return learnLife(visit.finder, visit.text).then(() => { practise(visit.finder); }); // nobody waits for that
+  };
 
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
   const isUnread = saved && history.state?.place?.view === "listening";
@@ -256,7 +276,11 @@ export async function start({ stage, arrive, base, hospital = null }) {
   try {
     if (isUnread) saved.agents.transcript.splice(Math.max(0, saved.agents.transcript.findLastIndex(({ who }) => who === "visitor")));
     if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
+    if (visit.text) await learn(); // before anything is drawn, because what they wrote says whose knee it is
     page.voice = openVoice(page, { base, saved: saved?.agents });
+    page.story = new Story({ visit, agents: page.voice.agents, notes: saved?.story });
+    page.citeGuard = citeGuard(page);
+    page.sowClock = sowClock(page);
   } catch (error) {
     // A visit that an older version of this page kept may be unreadable. Then the visitor starts again.
     if (!saved) throw error;
@@ -264,6 +288,17 @@ export async function start({ stage, arrive, base, hospital = null }) {
     openAfresh();
     return new Promise(() => {}); // this page is over
   }
+  const box = document.getElementById("say");
+  const begin = () => {
+    const learned = learn();
+    learned.then(() => page.voice.agents.getReady());
+    // Only for eyes, so the page is whole without it.
+    Promise.all([import("./play-along.js"), learned]).then(([{ playAlong }]) => playAlong(box, page), () => {});
+  };
+  // What was heard in these words is on the page, so they were said. The guide had only not finished its sentence when the page was loaded again.
+  if (saved && !isUnread && box.value.trim() === visit.words.at(-1)) box.value = "";
+  if (box.value) begin(); // they began before the page was whole
+  else document.addEventListener("input", begin, { once: true });
   const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
   const first = { section: arrive.section, title: "", show() { stage.arrive(); stage.stand(arrive.stand); comeback(visit.goals.length > 0); } };
@@ -279,10 +314,15 @@ export async function start({ stage, arrive, base, hospital = null }) {
       toGuide.hidden = isFirst;
       keep();
     },
+    opened: edge(document.getElementById("guide")),
+    isSlow: () => stage.crowd.slow,
+    mayGo: (question) => page.voice.figure.mayGo(question),
     mark,
   });
   if (isUnread) arrive.write(visit.words.at(-1) ?? "");
-  page.places.start();
+  const isSignedIn = /[?&](?:code|error)=/.test(location.search); // so ends the address that a sign-in leads back to
+  page.places.start({ last: isSignedIn && saved?.place?.view !== "listening" ? saved?.place : null });
+  page.voice.ready.then(() => page.places.markAgain());
   // The browser's Back button can bring this page back as it was, with a visit that was cleared since.
   addEventListener("pageshow", ({ persisted }) => { if (persisted && memory.isOld) location.reload(); });
   // With the other joint come other questions. The old rounds keep their numbers, because steps in the history lead to them.
@@ -291,6 +331,8 @@ export async function start({ stage, arrive, base, hospital = null }) {
   page.voice.agents.on("said", keep);
   page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
+  page.voice.agents.on("asks-back", keep);
+  page.sowClock.onChange(keep); // its list is asked for once in a visit
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital)).catch(() => {}).then(() => visit.restored).finally(() => {
     isRestored = true;

@@ -50,12 +50,13 @@ const ONLY_HOW_IT_WENT = "Only how it went for people is counted here.";
  *
  * :param question: what the request comes to, from the catalogue
  * :param isElse: true when it asks for something else, such as the waiting list there
+ * :param first: sentences to say before the others
  */
-export async function atHospital({ code, name, url }, question, count, { isElse }) {
+export async function atHospital({ code, name, url }, question, count, { isElse, first = [] }) {
   const [own, usual] = await Promise.all([count.own(code, question.id), count.usual(code, question.id)]);
   const none = own.ok && !own.figure ? (own.leftOut ? "records" : "few") : null;
   const { sentences, lead } = sayHospital({ name, questions: [question], none, isUsualKnown: Boolean(usual.figure) });
-  return { sentences: isElse ? [ONLY_HOW_IT_WENT, ...sentences] : sentences, lead, link: `${url}#${question.id}` };
+  return { sentences: [...first, ...(isElse ? [ONLY_HOW_IT_WENT] : []), ...sentences], lead, link: `${url}#${question.id}` };
 }
 
 /** For more than one of them, for a town with several, or for none that somebody named. */

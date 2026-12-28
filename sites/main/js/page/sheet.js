@@ -10,8 +10,9 @@ import { startingAgain } from "./again.js";
 import { nameOf } from "./asking.js";
 import { facts } from "./facts.js";
 import { letters } from "./letters.js";
-import { drawPaper } from "./paper.js";
-import { forSurgeon, linesOf, RISKS, saySheet, sources, withAdvice } from "./sheet-words.js";
+import { drawPaper, HUNDREDS } from "./paper.js";
+import { cardsOf, figure, forSurgeon, fromWhere, linesOf, RISKS, saySheet, withAdvice } from "./sheet-words.js";
+import { stillStands } from "./still-stands.js";
 import { waysToTake } from "./take.js";
 
 /** The size of the type on paper, in points. As large as the page has room for. Below NOTES the notes are not to get. */
@@ -28,6 +29,31 @@ const STAYS = t`It is only on this screen, and this page sends it nowhere. If ot
 const TOO_LONG = t`This may need a second page. Leave something out to get it back on one.`;
 const WAIT = t`One moment. The desks are still counting.`;
 const MISSING = t`Some numbers are missing, because the desks can't be reached right now.`;
+
+/**
+ * Draws the small people of the papers for every answer that comes, one picture whenever the browser has nothing else
+ * to do. All of them take a slow phone up to a second, and it would stand still for that after the tap that opens this
+ * page. figures.js keeps them until then.
+ */
+export function drawAhead(page) {
+  const { visit } = page, rest = globalThis.requestIdleCallback ?? ((next) => setTimeout(next, 200)); // Safari has none
+  let left = [], isAtWork = false;
+  function next() {
+    left.shift()?.();
+    isAtWork = left.length > 0;
+    if (isAtWork) rest(next);
+  }
+  function begin() {
+    left = visit.goals.flatMap(({ question }) => HUNDREDS.map((draw) => () => {
+      const one = visit.shown(question) && figure(visit, visit.questions.get(question), page.whose);
+      if (one) draw(one);
+    }));
+    if (!isAtWork) rest(next);
+    isAtWork = true;
+  }
+  visit.on("change", ({ what }) => { if (what === "answer") begin(); });
+  begin();
+}
 
 export function sheet(page) {
   const { visit, stage, voice } = page;
@@ -48,14 +74,17 @@ export function sheet(page) {
   const theirs = el("h2", { tabindex: "-1" }), whose = el("p");
   const letter = letters({ agents: voice.agents, ask: voice.askHere, onAsk: () => theirs.focus({ preventScroll: true }), onAnswer: takeIn });
   const desks = el("section", { class: "other-sites floor" }, theirs, whose, letter.element);
+  const studies = stillStands(page);
   let lines = []; // every question there is
   let on = []; // those on the paper
-  let known = null, pain = null; // what is the same for everyone: the facts, and how pain changed
+  let settled = []; // the ids of those that were on it when CiteGuard answered. They don't go because that needs a line
+  let known = null; // the facts, which are the same for everyone
+  const tables = new Set(); // the questions about pain whose tables are here
   let busy = false;
   const isAbroad = () => spokenNow().code !== "en";
   /** What the papers say: the visitor's own, and the surgeon's if there is one. */
   const sheets = (some) => {
-    const says = saySheet(visit, { lines: some, known, pain, whose: page.whose });
+    const says = saySheet(visit, { lines: some, known, pain: pain(), whose: page.whose });
     return isAbroad() ? [says, forSurgeon(says)] : [says];
   };
   // Where there is no room beside the paper, what takes it along stands above it, and the rest below.
@@ -64,12 +93,16 @@ export function sheet(page) {
       el("p", { class: "t-title" }, t`Take this with you.`),
       el("div", { class: "do" }, waysToTake({ sheets: () => sheets(on), tell: (text) => { fill(taken, text); tell(text); } })),
       taken, waiting, long),
+    studies.element,
     el("div", { class: "beneath" }, both,
       el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) }, t`Change something`),
       el("button", { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) }, t`One for the fridge, too`),
       again));
   fill(section, el("div", { class: "table" }, paper, side, copy), frame, stand);
-  new ResizeObserver(() => side.style.setProperty("--high", `${side.offsetHeight}px`)).observe(side);
+  new ResizeObserver(() => {
+    side.style.setProperty("--high", `${side.offsetHeight}px`);
+    side.style.setProperty("--to-studies", `${studies.element.offsetTop + studies.element.offsetHeight}px`);
+  }).observe(side);
 
   /**
    * Finds out what fits on one page. Before the type gets small, the third question of a goal goes,
@@ -80,7 +113,7 @@ export function sheet(page) {
    */
   function fit(wanted) {
     const wished = new Map(visit.snapshot().sheet.wishes);
-    const stays = ({ ids }) => ids.some((id) => wished.get(id));
+    const stays = ({ ids }) => ids.some((id) => wished.get(id) || settled.includes(id));
     const wait = new Set(), advised = withAdvice(wanted);
     const trials = sheets(wanted).map((says) => {
       const trial = el("article", { class: "paper" });
@@ -91,10 +124,10 @@ export function sheet(page) {
     const set = (name, value) => section.style.setProperty(name, value);
     const show = (one, shown) => {
       wait[shown ? "delete" : "add"](one);
-      const left = sources(wanted.filter((other) => !wait.has(other)));
+      const from = Object.entries(fromWhere(visit, wanted.filter((other) => !wait.has(other))));
       trials.forEach((trial, i) => {
         trial.querySelector(`.asks [data-id="${CSS.escape(one.id)}"]`).hidden = !shown;
-        fill(trial.querySelector(".sources"), i ? inEnglish(left) : left);
+        for (const [what, left] of from) fill(trial.querySelector(`.${what}`), i ? inEnglish(left) : left);
       });
     };
     const left = ([width, height]) => { // of a page, in pixels
@@ -133,7 +166,7 @@ export function sheet(page) {
     const { wait, fits } = fit(wanted);
     on = wanted.filter((one) => !wait.includes(one));
     const more = lines.filter((one) => !on.includes(one));
-    const change = (one, words, act) => el("button", { class: "words", type: "button", "aria-label": t`${words}: ${one.ask}`, onClick: () => { act(one); focus(one.id); } }, words);
+    const change = (one, words, act) => el("button", { class: "words", type: "button", "aria-label": t`${words}: ${one.ask}`, onClick: () => { act(one); focus(one.id, act === leaveOut); } }, words);
     const open = paper.querySelector("details")?.open ?? false;
     const [says, english] = sheets(on);
     paper.lang = english ? spokenNow().code : "en-GB";
@@ -148,6 +181,7 @@ export function sheet(page) {
     copy.hidden = both.hidden = !english;
     fill(copy, english && [el("h2", { class: "t-say" }, t`The same in English, for the surgeon`), el("article", { class: "paper", lang: "en-GB" })]);
     if (english) drawPaper(copy.lastChild, english);
+    studies.draw(cardsOf(on));
     drawDesks();
     fill(long, !fits && TOO_LONG);
   }
@@ -159,7 +193,7 @@ export function sheet(page) {
       if (open.length === 0) return;
       const isOne = open.length === 1;
       fill(theirs, isOne ? t`${nameOf(open[0].site)} may know more to ask.` : t`Two other websites may know more to ask.`);
-      fill(whose, isOne ? t`It is a website of its own, and ours too. The questions it sends come onto this page.` : t`They are ours too. The questions they send come onto this page.`);
+      fill(whose, isOne ? t`It is another website of ours. The questions it sends come onto this page.` : t`Both are ours, each with its own subject. The questions they send come onto this page.`);
       letter.draw(open, FLOOR);
     }
     paper.querySelector(".asks").after(desks);
@@ -199,10 +233,14 @@ export function sheet(page) {
     for (let extra = ids; extra.length; extra = visit.sheet.questions.map(({ id }) => id).filter((id) => !stay.includes(id))) extra.forEach((id) => visit.takeOffSheet(id));
   });
 
-  /** The button that was tapped has moved with its question. Without one it is the line that opens the others. */
-  function focus(id) {
-    const button = id && paper.querySelector(`[data-id="${CSS.escape(id)}"] button`);
-    (button?.closest("details:not([open])")?.firstElementChild ?? button ?? paper.querySelector("summary") ?? paper.querySelector("h1")).focus();
+  /**
+   * The button that was tapped has moved with its question. Without one it is the line that opens the others. That line only
+   * tells how many there are, so whoever listens hears first that the question `isOut`.
+   */
+  function focus(id, isOut = false) {
+    const button = id && paper.querySelector(`[data-id="${CSS.escape(id)}"] button`), line = button?.closest("details:not([open])")?.firstElementChild;
+    if (isOut) line?.prepend(el("span", { class: "ears" }, t`Left out.`, " "));
+    (line ?? button ?? paper.querySelector("summary") ?? paper.querySelector("h1")).focus();
   }
 
   /** Somebody can come here without having seen every answer, or after loading the page again. */
@@ -223,13 +261,24 @@ export function sheet(page) {
     if (isLate || !isWhole) tell(isWhole ? t`The numbers are here now.` : MISSING, () => !section.hidden);
   }
 
-  /** What is the same for everyone. Whoever has pain as a goal has their own figure for it. */
+  /** The question about pain for their joint. Null for whoever has it as a goal, with a figure of their own, or has no pain to lose. */
+  function painToTell() {
+    const id = `${visit.joint}-pain`, isGoal = visit.goals.some(({ question, state }) => question === id && state !== "dropped");
+    return !visit.joint || isGoal || visit.tapped(`now:${id}`) === "4" ? null : id;
+  }
+
+  /** How that changed for others. It is worked out whenever the sheet is drawn: the joint can be another one since its tables were asked for. */
+  function pain() {
+    const id = painToTell(), now = visit.tapped(`now:${id}`);
+    return tables.has(id) ? visit.count.change(id, now ? { now } : {}) : null;
+  }
+
+  /** What the sheet has besides the goals. */
   async function readRest() {
-    const { joint } = visit, id = `${joint}-pain`;
-    if (!joint) return;
+    if (!visit.joint) return;
     known = await facts().catch(() => null);
-    const isGoal = visit.goals.some(({ question, state }) => question === id && state !== "dropped"), now = visit.tapped(`now:${id}`);
-    pain = isGoal || now === "4" ? null : await visit.count.table(id, { again: false }).then(() => visit.count.change(id, now ? { now } : {})).catch(() => null);
+    const id = painToTell();
+    if (id) await visit.count.table(id, { again: false }).then(() => tables.add(id), () => {});
   }
 
   let isDue = false;
@@ -240,14 +289,21 @@ export function sheet(page) {
     requestAnimationFrame(() => { isDue = false; if (!section.hidden) visit.draftSheet(); });
   }
 
-  visit.on("change", ({ what }) => { if (what === "sheet" && !busy && !section.hidden) redraw(); });
+  visit.on("change", ({ what }) => {
+    if (what === "studies") settled = on.flatMap(({ ids }) => ids);
+    if ((what === "sheet" || what === "translation") && !busy && !section.hidden) redraw(); // after a reload the paper is here before what the cards say in its language
+  });
   voice.agents.on("offers", () => { if (visit.sheet && !section.hidden) redraw(); }); // a word of theirs that a desk knows about. On the way to this scene there is no sheet yet
   return {
     show() {
       stage.arrive();
       stage.stand(stand);
       calm();
+      studies.giveBack();
       fill(taken);
+      const { card } = voice.agents.askedBack.entry?.asks ?? {};
+      if (card) visit.bringToSheet(card);
+      settled = [];
       visit.draftSheet();
       for (const work of [count(), readRest(), page.partners().catch(() => {}), document.fonts.ready]) work.then(draftSoon);
     },

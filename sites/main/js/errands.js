@@ -11,13 +11,15 @@
 //     word         what it can be about. A second list has what people ask besides and the website doesn't know
 //     months       the months it can be about, when it doesn't know them all
 //     request      what goes out, with the {word} that stands in the question, or with a {month}
+//     byCode       no sentence goes out and no AI answers: our code runs the entry's `action`, which gives the whole list,
+//                  and finds what fits the month (sow-clock.js)
 //     instead      what the guide says when it is about anything else. Then nothing goes out
 //     isAboutTime  with the operation or the joint in it, it is a question for our recovery desk instead
 //     afterKneeling  when no month is named, it is about the time after they may kneel again. The first of
 //                  `months` from then on counts, and `later` says why it is another {month} than that
 //
-// An errand is { ask, rest } with one of these: { request } for the neighbour, { first, planned } for the
-// recovery desk and the month of the operation, or { say }, when nothing goes out: what has to be asked back,
+// An errand is { ask, rest } with one of these: { request } for the neighbour, { month } for our code, { first, planned }
+// for the recovery desk and the month of the operation, or { say }, when nothing goes out: what has to be asked back,
 // or why nobody is asked, with the `site` that is named in it. `ask` is the question it came from, and `rest`
 // what else they wrote.
 
@@ -50,19 +52,20 @@ export class Errands {
     this.#today = today;
   }
 
-  /** What a message asks one of these neighbours, or null. */
-  in(words, neighbours) {
+  /** What a message asks one of these neighbours, or null. `onlyByCode` leaves out what their agents would have to answer. */
+  in(words, neighbours, { onlyByCode = false } = {}) {
     const open = this.#open;
     this.#neighbours = neighbours;
     this.#open = null;
-    return this.#find(words) ?? (open && this.#goOn(open, words));
+    return this.#find(words, onlyByCode) ?? (open && (open.ask.errand.byCode || !onlyByCode) ? this.#goOn(open, words) : null);
   }
 
   /** The errand for a month. After it, "And in June?" is another one. */
   inMonth(ask, month) {
-    const { errand: { months = [month] }, lines, code } = ask;
+    const { errand: { months = [month], byCode = false }, lines, code } = ask;
     this.#open = { ask, wants: "anotherMonth" };
-    return months.includes(month) ? { ask, request: fill(lines.request, { month: monthName(month, code) }) } : this.#instead(ask);
+    if (!months.includes(month)) return this.#instead(ask);
+    return byCode ? { ask, month } : { ask, request: fill(lines.request, { month: monthName(month, code) }) };
   }
 
   /** The same for the time from a month on. `later` says why it is about another month, if it is. */
@@ -82,9 +85,9 @@ export class Errands {
     return { ask, say: sentencesIn(this.#visit.finder.language)[sentence] };
   }
 
-  #find(words) {
+  #find(words, onlyByCode) {
     const codes = wordsHere(this.#visit.finder);
-    const asks = this.#neighbours.flatMap((neighbour) => neighbour.errands.flatMap((errand) => codes.filter((code) => errand.in[code]).map((code) => ({ neighbour, errand, code, lines: errand.in[code] }))));
+    const asks = this.#neighbours.flatMap((neighbour) => neighbour.errands.filter(({ byCode }) => byCode || !onlyByCode).flatMap((errand) => codes.filter((code) => errand.in[code]).map((code) => ({ neighbour, errand, code, lines: errand.in[code] }))));
     for (const sentence of askedIn(words)) {
       for (const ask of asks) {
         const reading = new Reading([sentence], this.#linesFor(ask).asks);

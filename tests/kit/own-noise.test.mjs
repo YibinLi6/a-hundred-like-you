@@ -18,7 +18,12 @@ import { CLINICS, Clinics } from "./clinics.mjs";
 const NOISE = 5;
 let clinics, catalogue;
 before(() => {
-  clinics = new Clinics().publishAll({ noise: NOISE, "own-figures": true });
+  // The noise is drawn anew each time. Now and then it moves a figure so far that a clinic leaves it out: then we draw again.
+  for (let draw = 0; draw < 20; draw++) {
+    clinics?.remove();
+    clinics = new Clinics().publishAll({ noise: NOISE, "own-figures": true });
+    if (CLINICS.every((clinic) => Object.keys(clinics.json("site", clinic, "own.json").figures).length === 3)) break;
+  }
   catalogue = parseCatalogue(clinics.read("catalogue.json").toString());
 });
 after(() => clinics.remove());

@@ -6,7 +6,7 @@ own key never reach it.
 
 It has been tested against a stand-in for Workers AI, against a real model on our own computer
 (`dev.mjs`), and in Cloudflare's own runtime on our computer (`wrangler dev`), the limit per
-visitor and the limit per day included. At Cloudflare itself every answer shows that the day is
+visitor, the limit per day and the second call included. At Cloudflare itself every answer shows that the day is
 being counted, in its header `X-Relay-Left`.
 
 ## What it does
@@ -23,6 +23,7 @@ being counted, in its header `X-Relay-Left`.
 - Limits: 64 KB a request, 60 messages, 12 tools, 1,200 tokens of answer, 45 seconds,
   30 model calls a minute for one visitor, where a long request counts once for every 8 KB.
 - Keeps [a daily limit](#the-daily-limit) for all visitors together.
+- Asks the model [a second time](#a-second-call) when nothing has come after 2.5 seconds.
 - Keeps only the fields it knows.
 - Turns model reasoning off or down, and takes out what comes all the same. One gap is left: if a
   model streams its reasoning without a start tag, only the end tag gives it away, and the words
@@ -85,9 +86,10 @@ then reached our server. The page should stop it first, with `findsKey` from `sr
 
 `DAILY_NEURONS` in `wrangler.jsonc` is the most that our free AI may use in a day, for all visitors
 together. Neurons are Cloudflare's measure for what a model call costs. An account has 10,000 a day
-for free. On the Workers Paid plan it can use more, and 1,000 of those cost $0.011. The day begins
-at 00:00 UTC. A call like ours takes 11 neurons: eight of them had about 1,070 tokens in and 35 out
-(December 2026).
+for free. On the Workers Paid plan it can use more, and 1,000 of those cost $0.011. We have that plan
+and 50,000 a day, enough for about 320 whole visits. The day begins at 00:00 UTC. A call like ours takes 11 neurons: eight of them had about 1,070 tokens in and 35 out
+(December 2026). The listener, which reads each message that somebody types, takes 4: sixteen calls had about 440 tokens
+in and 2 out.
 
 | `DAILY_NEURONS` | A day costs, when it is used up | Calls like ours |
 | --- | --- | --- |
@@ -106,6 +108,10 @@ comes from the token counts of Workers AI and the prices in `src/models.js`. Wor
 count last. When a visitor leaves, or our page has read enough, it never comes, and the guess stays.
 For calls like ours the guess is one and a half times the truth. So the limit comes a little early
 rather than late. On the free plan that means a little before Cloudflare's own.
+
+When the counter's answer gets lost, the relay can't know whether the counter has heard it. What was used
+it then says again, but what a guess was too high by it gives up. And a call that runs over midnight (UTC)
+gives nothing back to the new day. So a fault like that makes the limit come early, too.
 
 **Nobody waits for it.** The model starts at once, while the counter is told. A call waits for the
 counter's word only in the last tenth of the day's share, or when its copy of the relay is more than
@@ -130,6 +136,30 @@ not stop it. Then everybody reads that our free AI is used up for today, and the
 on working. A share of the day for each address would help more. It is not built, because we would then
 keep more than one number, and because people behind one address, such as an office, would have to
 divide it.
+
+## A second call
+
+About one call in twelve gets stuck at Workers AI and brings nothing for 14 to 25 seconds, while an
+equal call that begins meanwhile is through in 2 or 3 (December 2026). Our page gives up after 20. So when
+the relay has nothing to pass on after `SECOND_TRY_MS` in `wrangler.jsonc`, it asks the same a second time
+(`src/twice.js`). The visitor gets whichever answers first, and the other call is ended. `0` switches it off.
+
+- For a request that wants at most 16 tokens it is `SECOND_TRY_FOR_ONE_WORD_MS`, 1.2 seconds: the page asks one agent for a
+  single word, whether somebody needs help now, and there every second counts.
+- There is never a third call, and no second one after a call that has failed or a visitor who has left.
+  If one of the two fails, the relay waits for the other. Both together have the 45 seconds of one.
+- An answer whose first word has gone out is never begun again.
+- There is no second call in the last tenth of the day's share, or when the counter has not spoken.
+- The limit for each visitor counts what the page asks, so a second call does not count there.
+- An answer that needed it has the header `X-Relay-Tries: 2`. Nothing else is said or kept about it.
+
+**What it brings and costs.** We asked for the goals in a message 60 times. Nine answers in ten were there after 3.1
+seconds, and none took 5. With the second call after 4 seconds, 4 of 70 did. It takes about 20 calls more for every
+hundred. Cloudflare's pages say how a call can be ended, with a `signal` for `env.AI.run`, but not what such a call
+costs. So it counts at our guess, like one that a visitor leaves, and the day's share is used up about a fifth
+sooner: after some 250 whole visits instead of 320. The most that a day can cost stays the same.
+
+The relay on your own computer (`dev.mjs`) never asks twice.
 
 ## Deploy in five steps
 
@@ -164,14 +194,14 @@ another. For the other two everything else is ready in `src/models.js`:
 | `@cf/openai/gpt-oss-20b` | 490 calls like ours, and answers arrive in one piece |
 
 These are the same calls as in the table of [the daily limit](#the-daily-limit), at Cloudflare's
-prices of December 2026. A whole visit in our own tests makes 12 of them. To use a model that is not
+prices of December 2026. A whole visit in our own tests makes 12 of them, and six short ones to the listener. To use a model that is not
 listed, add it to `MODELS` and, with its price, to `src/models.js`, check that it is free on the
 Workers Free plan, and try tool calls with it. `@cf/qwen/qwen3-30b-a3b-fp8` was retired on
 20 November 2026.
 
 ## Limits of the free plan
 
-- The allowance is small: about 70 whole visits a day.
+- The allowance is small: about 60 whole visits a day.
 - Somebody with a script can use up the day's allowance. On this plan it cannot cost money. The limit
   for each visitor is approximate.
 - The counter is free, too: 100,000 requests and 100,000 written rows a day. A model call needs two

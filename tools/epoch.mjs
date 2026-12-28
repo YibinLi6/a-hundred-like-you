@@ -13,7 +13,7 @@ import { REGIONS } from "./regions.mjs";
  * :param data: the folder with the nine regions, from build-desks.mjs
  * :param out: the folder with what is built so far. In a region's site, our build has named the files
  *   it added in the list of desks, so that list counts before the one in `data`. The cards of the two
- *   partner desks, what these say in other languages and their plans are there, too
+ *   partner desks, what these say in other languages, the numbers of their studies and their plans are there, too
  * :param ages: the text of ages.json, from ages.mjs
  */
 export async function epochFile({ data, origins, out, catalogue, ages }) {
@@ -26,12 +26,13 @@ export async function epochFile({ data, origins, out, catalogue, ages }) {
     const pins = Object.fromEntries(Object.entries(bundles).map(([question, { bin }]) => [question, bin]));
     return { id, name, origin: origins.desks[id], epoch, noise, desks: desks.length, sha256: sha256(file), bundles: pins };
   }));
-  const cards = {}, plans = {}, translated = {};
+  const cards = {}, plans = {}, studies = {}, translated = {};
   for (const partner of ["evidence", "recovery"]) {
     const pin = (name, file) => ({ url: `${origins[partner]}/${name}`, sha256: sha256(file) });
-    const [shelf, plan] = await Promise.all(["cards.json", "plan.json"].map((name) => built(partner, name)));
+    const [shelf, plan, numbers] = await Promise.all(["cards.json", "plan.json", "studies.json"].map((name) => built(partner, name)));
     if (shelf) cards[partner] = pin("cards.json", shelf);
     if (plan) plans[partner] = pin("plan.json", plan);
+    if (numbers) studies[partner] = pin("studies.json", numbers);
     const texts = shelf ? [JSON.parse(shelf)].flat().flatMap(textsOn) : [];
     for (const name of await readdir(path.join(out, partner)).catch(() => [])) {
       if (!/^cards\.[a-z]{2}\.json$/.test(name)) continue;
@@ -43,12 +44,14 @@ export async function epochFile({ data, origins, out, catalogue, ages }) {
   const epoch = {
     format: FORMAT,
     source: origins.source ?? null, // Check our work links to the code once this is there
+    examples: origins.examples ?? {}, // made-up websites that ask ours. "How it works" and the kit page link to the garden club
     catalogue: await catalogueHash(catalogue),
     desks: sha256(await readFile(inRoot("data", "desks.json"))),
     ages: sha256(ages),
     regions,
     cards,
     plans,
+    studies,
     ...translated, // "cards.es", "cards.zh"
   };
   return `${JSON.stringify(epoch, null, 1)}\n`;

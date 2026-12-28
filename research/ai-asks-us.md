@@ -260,6 +260,31 @@ None of the 480 messages has been given to any AI yet. This is what has changed:
   ai-alone.md says how. Gemma and Granite still get two rounds each, and what isn't done by 1 January is left out, after a whole
   round.
 
+**28 December, 10:27, the version that counts.** The visits go to version 6.2.1 of our websites, commit `6a0eedfb`. Everything that
+a visit touches is as in that commit: the pages, their agents, the counting, the toolkit, and the walking group's website. We
+have taken nothing out and added nothing. Since the rehearsal of 23 December, this has changed in it:
+
+- **The lines for other websites.** They have the new first sentence of the note of 23 December, 20:06, and one more at the
+  end: "No reply? Then say: 'I have no answer from A Hundred Like You.' Give no figure of your own." The walking group's website
+  has both.
+- **Our tool reads more of what it is asked.** It understands more ways to say how bad something is now, also in the question
+  itself, and short notes such as "Anxiety: yes" and "Disability: present". It also takes a request that comes as a table or as
+  data. What is said about whoever asks no longer counts for the patient. In the rehearsals the AIs had sent us 199 requests
+  about twelve other people. Our tool now reads 104 of them without a fault. The mistakes were mended with these requests in
+  view, so this doesn't say how it does with new ones.
+- **Our reply** says first when a figure is only half an answer, or when a question is about something that nobody counted. The
+  range beside a figure is wider, so that it holds in another year, too.
+
+The copy without 2024/25 was built from this version at once. It has 249 desks, and it counts all 96 people exactly as it
+should. The script can check that without a browser now. For Claude Haiku 5.5 and Claude Opus 5.6, ai-alone.md says what comes
+before their visits.
+
+Each AI first gets three visits of the rehearsal again, because the code is new. If they show a fault in how we make or read the
+visits, we mend that and say so here. A fault of our network stays in. Then four visitors come at a time. A browser that gets
+stuck is given up after some minutes, and a visit that this cuts short starts again.
+
+None of the 480 messages has been given to any AI yet.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->

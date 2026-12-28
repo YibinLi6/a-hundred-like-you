@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { answerWith, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 
 const NIGHT = { scene: "answer", question: "knee-night" };
@@ -38,7 +38,7 @@ export async function print(page) {
       pale: told.filter((one) => contrast(1, light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
       lost: told.filter((one) => contrast(behind(one), light(getComputedStyle(one).color)) < 7).map((one) => one.textContent.trim()),
       // Some buttons hold a figure, and pictures and answers are what the page shows.
-      press: seen.filter((one) => one.matches("button, .btn, input, textarea, select") && !one.closest(".switch, .pain, .groups, .ballot, .tile")).map((one) => one.textContent.trim() || one.id),
+      press: seen.filter((one) => one.matches("button, .btn, input, textarea, select") && !one.closest(".switch, .pain, .groups, .sets, .ballot, .tile")).map((one) => one.textContent.trim() || one.id),
     };
   });
 }
@@ -60,7 +60,7 @@ export function paper(world) {
     assert.deepEqual(await print(page), CLEAN, "a question");
     await page.emulateMedia({ media: "screen" });
     const first = await titleOf(page);
-    await page.locator("#about .ballot button").first().click();
+    await answerWith(page);
     await page.waitForFunction((first) => document.querySelector("#about h1").textContent !== first, first);
     await page.goBack();
     await page.locator('#about .ballot [aria-pressed="true"]').waitFor();
@@ -94,7 +94,7 @@ export function paper(world) {
     await page.locator("dialog.asked[open]").waitFor();
     assert.deepEqual(await print(page), CLEAN);
     assert.equal(await page.locator("main").isVisible(), false);
-    assert.match(await textOf(page, "dialog.asked"), new RegExp(`^Who was asked ${facts.desks.text} hospital desks`));
+    assert.match(await textOf(page, "dialog.asked"), new RegExp(`^Who was asked Who did what .* ${facts.desks.text} hospital desks`));
   });
 
   test("of the sheet nothing is printed but the paper", async (t) => {

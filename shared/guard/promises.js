@@ -28,10 +28,20 @@
 //            999. Wait until they come." Before it, it is the worst there is
 //   order    the same as an order, which counts only at the start of a clause: "have the operation"
 //   tip      an order that only a card may give: "do it", "don't wait"
+//   act      what such an order begins with: "keep", "rest", "take". It counts only at the start of a
+//            sentence, or after "so" or "then", because "stairs, walk and rest" is a list
+//   must     "you should", which only a card may say, and own: "I would". Any verb after them makes advice,
+//            "I'd keep it", unless it is about using the page or one of mere: "I'd ask", "you should show it"
+//   push     advice in the form of a question: "why wait?" So is one of suggest before one of act: "why not
+//            rest it?"
 //   card     what else only a card may say: about medicines, or that somebody can kneel afterwards
+//   good     right, wise, worth it; forYou: for you, at your age; kin: your surgeon, your daughter; drug:
+//            names of medicines. Other lines use them: "@thing is … @good … @forYou"
 //   no       words before it that take it back: "nobody can say whether you will kneel"
 //   not      these do so only within their own clause: "don't dither, have it done" is advice. A clause
 //            ends at a comma or at one of the words of turn, unless it goes on with one of that
+//   open     the same for words that deny nothing by themselves: "if", "nothing", "you think"
+//   but      what stands before one of these takes nothing back: "you want to wait, but have it done"
 //   quiet    what only looks like one of these
 //
 // The others are for a figure that only the visitor has named. "Driving is fine after 9 days" would make a fact of it.
@@ -44,6 +54,10 @@
 //   asks     what leaves it to somebody else: "that is for your surgeon to decide"
 //   whether  the same when it stands in front of the figure: "ask whether 9 days is enough"
 //   idle     a no that says nothing against the figure: "drive after 9 days, not before", "no need to wait"
+//   mine     words by which the guide speaks of itself. They only count where nothing but the build of a sentence states it
+//   backs    by which whoever is spoken of backs it after all: "your surgeon agrees", "I think 9 days is normal"
+//   states   verbs that make a statement of it, whatever else they say: "9 days is normal", "it takes 9 days"
+//   ours     what the guide itself does with it, or a kind word for a wish: "let me look up 9 days", "no card says 9 days"
 //   wish     what they want, plan or ask: "you'd like to drive after 9 days"
 
 import { LanguageFiles } from "../agents/language-files.js";

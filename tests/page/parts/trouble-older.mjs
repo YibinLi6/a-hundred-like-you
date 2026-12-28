@@ -56,6 +56,7 @@ export function troubleOlder(world) {
       const page = await openPage(t, world.sites, { locale, width, height, before: asInSafari15, whole: false, expected: /Invalid regular expression/ });
       const strip = page.locator("#trouble");
       await strip.waitFor();
+      await page.waitForLoadState(); // the stylesheet that puts the strip at the foot of the window can come after it
       assert.match(await textOf(page, "#trouble"), says instanceof RegExp ? says : new RegExp(`^${says}$`));
       assert.equal(await strip.getByRole("link").count(), 0, "loading it again does not help here");
       assert.equal(await strip.locator("span").evaluate((one) => one.closest("[lang]").lang), locale.slice(0, 2));
@@ -155,7 +156,7 @@ export function troubleOlder(world) {
     await openSlips(page);
     const number = await titleOf(page);
     await page.getByRole("button", { name: "Ask both" }).click();
-    await page.getByText("The recovery desk did not answer, so I don’t know what it would say.").waitFor({ timeout: 25_000 }); // a frame has ten seconds to answer
+    await page.locator("#guide .sub", { hasText: /The (recovery|evidence) desk did not answer, so I don’t know what it would say\./ }).waitFor({ timeout: 25_000 }); // a frame has ten seconds to answer, and either can be the last
     await caption(page);
     assert.equal(await titleOf(page), number);
     await page.getByRole("button", { name: "Everything said so far" }).click();
@@ -171,7 +172,7 @@ export function troubleOlder(world) {
     await page.locator("#say").press("Enter");
     await scene(page, "heard");
     assert.match(await caption(page), /^Our free AI can’t be reached just now\. .*I looked for key words in what you wrote\./);
-    await page.locator("#heard").getByRole("button", { name: /^Next/ }).click();
+    await page.locator("#heard").getByRole("button", { name: /^Yes, go on: / }).click();
     await scene(page, "about");
     for (const answer of ["No, not at all", "Yes", "A woman"]) {
       await page.getByRole("button", { name: answer, exact: true }).click();

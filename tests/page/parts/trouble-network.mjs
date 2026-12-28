@@ -48,7 +48,7 @@ export function troubleNetwork(world) {
       await page.locator("#say").fill(KNEEL);
       await page.locator("#say").press("Enter");
       await scene(page, "heard");
-      assert.match(await caption(page), /^I heard “kneel in my garden again”\. Please keep it if that is right\./);
+      assert.match(await caption(page), /^I heard “kneel in my garden again”\. If that is right, go on\./);
       assert.equal(await textOf(page, "#ai"), "AI guide: on");
     });
   }
@@ -70,14 +70,13 @@ export function troubleNetwork(world) {
 
   // Whoever only has a look at the first screen needs no page for an appointment. So it comes with their first goal.
   test("the page for the appointment comes with the first goal, and when the line was gone one tap gets it", async (t) => {
-    const PAGE = "**/js/page/sheet.js", page = await openPage(t, world.sites);
-    let asked = 0;
-    await page.route(PAGE, (route) => { asked += 1; return route.continue(); });
+    const PAGE = "**/js/page/sheet.js";
+    let asked = 0; // counted here, because the browser's own list of files ends after 250
+    const page = await openPage(t, world.sites, { before: (page) => page.route(PAGE, (route) => { asked += 1; return route.continue(); }) });
     await page.getByRole("button", { name: "My knee" }).click();
     await scene(page, "pictures");
-    assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").filter(({ name }) => name.endsWith("/js/page/sheet.js")).length), 0);
-    await page.locator("#pictures .tile").first().click();
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(({ name }) => name.endsWith("/js/page/sheet.js")));
+    assert.equal(asked, 0);
+    await Promise.all([page.waitForResponse(PAGE), page.locator("#pictures .tile").first().click()]);
     assert.equal(asked, 1);
 
     const late = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: { scene: "sheet" }, before: (page) => page.route(PAGE, (route) => route.abort()), whole: false, expected: FAILED });

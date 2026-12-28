@@ -35,16 +35,20 @@ def in_short():
     typical = result("unseen_year")["typical_goal"]
     alone, asking = result("ai_alone"), result("ai_asks_us")
     known, ais, ask = alone["compared_with"], closest_first(alone), [about for _, about in pairs(alone, asking)]
+    with_us = f"""
+  When {listed([ai["name"] for ai in ask])} could ask us, {"it was" if len(ask) == 1 else "they were"} {whole(off(ask, "asks_us"))}
+  off.""" if ask else ""
     return f"""## In short
 
 - **We tested the figures twice, the second time on a year that nobody here had looked at.** For a typical goal the page
   was {typical["off_by"]} points off. Chance alone would leave {typical["chance_would_leave"]}.
 - **The counting is right.** NHS England publishes some of the same figures for {TESTED_ON} and {LAST}. Ours are within
   {apart:.0f} point{"s" * (round(apart) != 1)} of them. An AI that had not seen the project counted the figures again with [programs
-  of its own](recount/), and they were the same. [Its review](../review/statistician.md) says what stays open.
+  of its own](recount/), and they were the same. One that had worked on this folder did so for "Why 12 and not 30?", where the
+  page counts other people, too: [every row was the same](recount/compared.py). [Their
+  review](../review/statistician.md) says what stays open.
 - **We put such questions to {spelled(len(ais))} AIs, too.** On their own, they were {whole(off(ais))} points off on average.
-  The page was {known["like_them"]["off_by"]:.0f} off. When {listed([ai["name"] for ai in ask])} could ask us,
-  {"it was" if len(ask) == 1 else "they were"} {whole(off(ask, "asks_us"))} off.
+  The page was {known["like_them"]["off_by"]:.0f} off.{with_us}
   [Why not ask a chatbot?](#why-not-ask-a-chatbot)
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one person.
 - **We see {100 - unseen} of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But
@@ -192,18 +196,21 @@ def asked_without_us():
               far(ai["thinking"])] for ai in ais if off([ai], "thinking")]
     rows += [[f"{about['name']}, when it asks us{some_of(about['asks_us'], alone)}", about["asks_us"]["off_by"],
               far(about["asks_us"])] for about in ask]
+    then_asked = f" Then we let {listed([about['name'] for about in ask])} ask us." if ask else ""
+    plans = ("Both tests, and what we would say for each result, were written down before: [on its own](ai-alone.md), and [when it "
+             "asks us](ai-asks-us.md).") if ask else (
+        "[The test](ai-alone.md), and what we would say for each result, were written down before. [A second one](ai-asks-us.md), "
+        "with an AI that may ask us, is planned in the same way, and nobody has made its visits yet.")
     return f"""## Why not ask a chatbot?
 
 You can, so we tested how good its answer is. We put {len(alone["questions"])} questions about people operated on in {UNSEEN} to
-{who}, and compared their numbers with what these people reported. Then we let
-{listed([about["name"] for about in ask])} ask us. Our own figures were counted from the two years before.
+{who}, and compared their numbers with what these people reported.{then_asked} Our own figures were counted from the two years before.
 
 {table(["", "Off by, on average", "More than 10 points off"], rows)}
 
-{verdict(alone)} {asking_helped(alone, asking)}
+{verdict(alone)}{" " + asking_helped(alone, asking) if ask else ""}
 
-[What we found, in plain words](../docs/WITHOUT-US.md), says more. Both tests, and what we would say for each result, were
-written down before: [on its own](ai-alone.md), and [when it asks us](ai-asks-us.md)."""
+[What we found, in plain words](../docs/WITHOUT-US.md), says more. {plans}"""
 
 
 def who_is_in_it():
@@ -411,7 +418,7 @@ How each thing was done:
 - **Full models**: a logistic regression with a penalty chosen by cross-validation, and gradient boosted trees.
 - **Between hospitals**: the Paule-Mandel estimate of the true variance of each hospital's gap from what its matched patients
   would be expected to report, with a Q-profile interval. One hospital has two limits around that expectation, both binomial. Inside
-  the one at 95% the page says "within what chance does". Outside the one at {100 * LIMITS:g}% it says that chance alone hardly
+  the one at 95% the page says that the figure is nothing unusual. Outside the one at {100 * LIMITS:g}% it says that chance alone hardly
   explains the difference.
 - **Swapped answers**: for each question, hospital and year we fit the share of forms with the scale turned round. What to
   expect comes from the person's answers about their health in general, or, for the other questions, from the twelve about the
@@ -473,7 +480,8 @@ what is left out come from `{catalogue}`. Change that file, run the last line ag
 touched by that. They use the catalogue they were made with, which is kept in `data/`.
 
 `data/ai-alone/` and `data/ai-asks-us/` hold what the AIs were asked, and every answer, word for word. `run_all.py` only counts
-them again. To ask another AI, see [ai-alone.md](ai-alone.md#ask-another-ai).
+them again. To ask another AI, see [ai-alone.md](ai-alone.md#ask-another-ai). `ai_languages.json` and `ai_alarms.json` don't come
+from the records either. They say what our own AI agents heard: see [what the AI adds](../docs/WHAT-THE-AI-ADDS.md).
 
 Also in `data/` are five small files from NHS England. Participation, unchanged, for
 [2022/23]({nhs}/7C/32DD9D/PartLink%20Hip%20and%20Knee%20Replacements%202223.csv),

@@ -1,5 +1,5 @@
 // Whose hip or knee it is, when somebody writes in Spanish: "Mi madre ya no puede ponerse los calcetines".
-// The same as ../whose.js does for English, with fewer rules. No AI is asked, and in doubt it is the visitor.
+// The same as ../../openly/whose.js does for English, with fewer rules. No AI is asked, and in doubt it is the visitor.
 
 /** Whom people ask for, and the English word that the page keeps for them. Accents are gone by then. */
 const PEOPLE = {
@@ -12,14 +12,19 @@ const THEM = `${MY}(${Object.keys(PEOPLE).join("|")})\\b`;
 /** What is said about somebody whose joint it is. It says "she", so it can't be about whoever writes. */
 const NEEDS = `(?:(?:ya|aun|todavia|tambien|solo|apenas|casi|siempre|nunca|tanto|a menudo|a veces|por la noche|ahora|no|se|le|lo|la|los|las) )*(?:${[
   "puede|podra|podria|pueda|quiere|querria|quisiera|necesita|necesitara|necesitaria|tiene|tendra|tenga|sufre|padece|cojea|camina|anda|duerme|sube|baja|se levanta|se agacha|logra|consigue",
-  "duelen?|molesta|cuesta|gustaria|encantaria|falla|desea|suena con|espera (?:poder|volver|una|la)|vive sol[ao]|esta (?:mal|peor|esperando|pensando|en lista|coja|cojo|con)|van? a (?:operar|tener|necesitar|recibir|poner)",
+  "duelen?|molesta|cuesta|gustaria|encantaria|falla|desea|suena con|espera (?:poder|volver|una|la)|vive sol[ao]|esta (?:mal|peor|esperando|pensando|en lista|coja|cojo|con)|van? a (?:operar(?:se)?|ser operad[ao]|tener|necesitar|recibir|poner)|opera(?:ra)?|entra en quirofano",
 ].join("|")})\\b`;
+
+/** An operation that is still to come. One that is over may be told by somebody whose turn it is now. */
+const OPERATE = "(?:operan|operaran|operen|operar)\\b";
 
 /** What tells of somebody else. Each has the person in its first group. */
 const ABOUT_THEM = [
   `(?<!\\b(?:con|a|de|para|por|que|y) )${THEM}(?:, [^,.;!?]*,| \\([^)]*\\)| de \\d+(?: anos)?| que)? ${NEEDS}`, // "Mi madre, de 82 años, no puede ..."
   `\\b(?:que|si|cuando|como|y) ${THEM} ${NEEDS}`, // "Quiero que mi madre pueda ..."
   `\\ba ${THEM}(?: [a-z]+){0,2}? les?\\b`, // "A mi madre le duele ..."
+  `\\ba ${THEM}(?: [a-z]+){0,2}? l[ao] (?:[a-z]+ ){0,3}?${OPERATE}`, // "A mi madre la operan en marzo"
+  `\\b${OPERATE} a ${THEM}`, // "Van a operar a mi madre"
   `\\b(?:puede|podra|podria|volvera a \\w+|deberia|tendra|necesita|necesitara) ${THEM}`, // "¿Podrá mi madre ...?"
   `\\ble (?:ayudar[aei]a?|ayuda|servir[ai]a?|sirve|conviene|convendr[ai]a?)\\b[^.;!?]* a ${THEM}`, // "¿Le ayudará a mi madre ...?"
   `(?:^|[.,;:!?] ?|\\b(?:es|seria|pregunto|pregunta|escribo|consulta|cita|hoja|informacion) )(?:para|por|sobre|de parte de) ${THEM}`, // "Es para mi madre."

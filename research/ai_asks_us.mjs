@@ -8,7 +8,8 @@
 //   --at-once 1     how many visitors are there at the same time
 //   --minutes 4     lets nobody in after so many minutes, and gives up ten minutes later if somebody is still there.
 //                   The same line goes on later
-//   --rehearse 12   so many of twelve other visitors instead. It shows everything and keeps nothing
+//   --rehearse 12   so many of twelve other visitors instead. It shows everything and keeps nothing. With 0 it only
+//                   looks whether the copy counts what it should, and opens no browser
 //   --port 8340     the first of twelve ports in a row for the copy of our site. Its addresses are a part of
 //                   what the AI reads. So they have to be the same if a visit is to go on where it stopped
 //
@@ -231,10 +232,12 @@ try {
   const { people, best } = await check(copy.origins.main, questions);
   console.log(`The copy has ${copy.about.desks} desks, with operations from ${copy.about.from} to ${copy.about.to}.`);
   console.log(`For all ${questions.length} people it counts exactly what it should.`);
-  example = await openExample({ ask: copy.origins.main, router: options.url, model: options.model });
-  browser = await openBrowser();
-  if (options.rehearse) await rehearse(browser, example.address, visitors.rehearsal);
-  else await run(browser, example.address, chosenFrom(visitors.questions, questions), { copy: { ...copy.about, people }, best });
+  if (options.rehearse !== "0") {
+    example = await openExample({ ask: copy.origins.main, router: options.url, model: options.model });
+    browser = await openBrowser();
+    if (options.rehearse) await rehearse(browser, example.address, visitors.rehearsal);
+    else await run(browser, example.address, chosenFrom(visitors.questions, questions), { copy: { ...copy.about, people }, best });
+  }
 } catch (error) {
   console.error(`${error.message}\nEvery visit so far is kept, and the same line goes on later.`);
   code = 1;

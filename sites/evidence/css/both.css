@@ -20,13 +20,14 @@
 
 /* --- For people with a website of their own, and the sentence at the top that leads there -------------------- */
 
-.others { --ground: #FFF6E0; --ink: #14121F; --ring: #14121F; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.25rem 3.5rem; align-items: start; padding: 4.5rem var(--side) 5rem; background: var(--ground); color: var(--ink); }
+.others { --ground: #FFF6E0; --ink: #14121F; --paper: #FCE29B; --ring: #14121F; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.25rem 3.5rem; align-items: start; padding: 4.5rem var(--side) 5rem; background: var(--ground); color: var(--ink); }
 .others p { margin-top: 1.5rem; }
 .others .address { font: 700 1.25rem/1.3 ui-monospace, Consolas, "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
 .others dt { margin-bottom: .5rem; font: 640 var(--t-label)/1.2 var(--display); letter-spacing: -.01em; }
-.others dd { padding: 1rem 1.25rem 1.1rem; border: var(--line) solid; }
+.others dd { padding: 1rem 1.25rem 1.1rem; border-radius: var(--cut-sheet); background: var(--paper); }
 .others dd + dt { margin-top: 1.25rem; }
-.others dd:last-child { --ring: var(--ground); border-color: var(--ink); background: var(--ink); color: var(--ground); }
+.others dd:last-child { --ring: var(--ground); background: var(--ink); color: var(--ground); }
+@media (forced-colors: active) { .others dd { border: var(--line) solid; } }
 /* On a phone it is short: patients read there, and have to get past it. */
 @media (max-width: 62rem) {
   .others { grid-template-columns: minmax(0, 1fr); padding-block: 3.5rem 4rem; }

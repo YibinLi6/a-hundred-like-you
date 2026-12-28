@@ -10,6 +10,7 @@ import { GEMMA, GLM, GPT_OSS, ORIGIN, OUR_CALLS, ask, makeEnv, post, readSetting
 
 const hi = () => ({ text: "Hi." });
 const PER_CALL = 9.27282; // neurons for a call of USAGE, 900 tokens in and 40 out, with gemma
+const GUESS = neurons(GEMMA, new TextEncoder().encode(JSON.stringify(ask())).length / 4, 200); // for the same call, before it begins
 const near = (one, other) => Math.abs(one - other) < 0.001;
 const statusOf = (response) => response.headers.get("X-Relay-Status");
 const usedToday = (kept) => kept.get("day")?.used ?? 0;
@@ -124,10 +125,43 @@ test("a new day begins at 00:00 UTC, for the counter and for every copy", async 
   assert.ok(near(usedToday(kept), PER_CALL));
 });
 
+test("a call over midnight takes nothing off the new day, and what it took more than its guess counts there", async (t) => {
+  const midnight = Date.parse("2027-01-01T00:00:00Z");
+  t.mock.timers.enable({ apis: ["Date"], now: midnight });
+  // What the new day has counted when a call of yesterday is over and another copy has had one of today. The report
+  // of its end leaves before midnight and arrives after it, or the call itself takes that long.
+  const sumOfToday = async (end, isToldBefore) => {
+    t.mock.timers.setTime(midnight - 2000);
+    let finish = () => {};
+    const { env, kept } = makeEnv(async (model, input, count) => {
+      if (count === 1) await new Promise((resolve) => { finish = resolve; });
+      return count === 1 ? end() : hi();
+    });
+    listen(env, async (count) => { if (count === 2) t.mock.timers.setTime(midnight); });
+    const late = call(env);
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    assert.ok(near(usedToday(kept), GUESS), "yesterday has counted the guess");
+    if (!isToldBefore) {
+      t.mock.timers.setTime(midnight);
+      await call({ ...env });
+    }
+    finish();
+    await late;
+    if (isToldBefore) await call({ ...env });
+    assert.equal(kept.get("day").day, "2027-01-01");
+    return usedToday(kept);
+  };
+  for (const isToldBefore of [true, false]) {
+    const refused = await sumOfToday(() => { throw new Error("3040: Capacity temporarily exceeded"); }, isToldBefore), dearer = await sumOfToday(hi, isToldBefore);
+    assert.ok(near(refused, PER_CALL), `${refused}`);
+    assert.ok(near(dearer, PER_CALL + PER_CALL - GUESS), `${dearer}`);
+  }
+});
+
 // --- The limit --------------------------------------------------------------------------------
 
 test("the limit is one setting, and without a number that can be read our free AI is off", async () => {
-  assert.equal(readSettings().vars.DAILY_NEURONS, 10_000);
+  assert.equal(readSettings().vars.DAILY_NEURONS, 50_000);
   for (const DAILY_NEURONS of [0, "0", "", undefined, null, "10,000", -5, Infinity]) {
     const { env, seen } = makeEnv(hi, { vars: { DAILY_NEURONS } });
     const heard = listen(env);
@@ -289,6 +323,36 @@ test("when the counter fails the answer still comes, but not for ever, and nothi
   assert.ok(near(usedToday(kept), 8 * took), "the counter hears of all that it has missed");
 });
 
+test("whatever gets lost between a copy and the counter, the sum is never less than what was used", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-24T12:00:00Z") });
+  const fates = ["arrives", "is lost on its way", "is heard, but its answer is lost"], wrong = [];
+  for (let run = 0; run < 3 ** 4; run += 1) {
+    const { env, kept } = makeEnv((model, input, count) => { if (count === 1) throw new Error("3040: Capacity temporarily exceeded"); return hi(); });
+    const { COUNTER } = env, own = [0, 1, 2, 3].map((place) => fates[Math.floor(run / 3 ** place) % 3]);
+    let sent = 0;
+    env.COUNTER = {
+      getByName: (name) => ({
+        async fetch(request) {
+          const fate = own[sent] ?? fates[0];
+          sent += 1;
+          if (fate === fates[1]) throw new Error("Network connection lost.");
+          const answer = await COUNTER.getByName(name).fetch(request);
+          if (fate === fates[2]) throw new Error("Network connection lost.");
+          return answer;
+        },
+      }),
+    };
+    kept.set("day", at(500));
+    await call(env); // Workers AI refuses this one, so its whole guess goes back
+    await call(env);
+    t.mock.timers.setTime(Date.now() + 11_000);
+    await look(env); // this sends what is still to be sent
+    const used = usedToday(kept) - 500;
+    if (used < PER_CALL - 0.001) wrong.push(`${used.toFixed(1)}: ${own.join(", ")}`);
+  }
+  assert.deepEqual(wrong, [], `one call was used, ${PER_CALL} neurons`);
+});
+
 test("a counter that never answers holds nobody up for long, not even near the limit", async () => {
   const { env } = makeEnv(hi, { vars: { DAILY_NEURONS: 6 } });
   env.COUNTER = { getByName: () => ({ fetch: () => new Promise(() => {}) }) };
@@ -306,14 +370,16 @@ test("a counter that is not there is one that fails", async () => {
 
 // --- What is kept -----------------------------------------------------------------------------
 
-test("the counter hears and keeps a number, and nothing about a visitor", async () => {
+test("the counter hears numbers and the date, keeps the sum of a day, and has nothing about a visitor", async () => {
   const { env, kept } = makeEnv(hi);
   const heard = listen(env);
   await call(env, ask("My name is Ada and my knee hurts."), { headers: { "cf-connecting-ip": "203.0.113.9" } });
   assert.equal(heard.length, 2);
   for (const message of heard) {
-    assert.deepEqual(Object.keys(message), ["spent", "wants", "limit"]);
-    for (const value of Object.values(message)) assert.equal(typeof value, "number");
+    const { date, ...numbers } = message;
+    assert.match(date, /^\d{4}-\d\d-\d\d$/);
+    assert.deepEqual(Object.keys(numbers), ["spent", "wants", "limit"]);
+    for (const value of Object.values(numbers)) assert.equal(typeof value, "number");
   }
   assert.deepEqual([...kept.keys()], ["day"]);
   assert.deepEqual(Object.keys(kept.get("day")), ["day", "used"]);

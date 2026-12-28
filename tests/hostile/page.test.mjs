@@ -54,7 +54,7 @@ const hasAnswered = (page) => page.locator("#found:not([hidden]) blockquote").wa
 describe("an AI that writes to our own desks", { concurrency: 2, skip }, () => {
   // A hospital's desk has a guide of its own, and that one asks our other websites, too.
   for (const [name, path] of [["the main page", ""], ["a hospital's desk", "/rvr/"]]) {
-    test(`the visitor reads its words each time, also after "don't ask again today": ${name}`, async (t) => {
+    test(`the visitor reads its words each time, also after a yes to that desk: ${name}`, async (t) => {
       const calls = [], page = await openPage(t, sites, { strangers: [PROVIDER], expected: /404/, before: (page) => withAKey(page, calls, { most: 9 }) });
       if (path) await page.goto(`${sites.origins.desks.london}${path}`);
       const card = page.locator("dialog.request[open]"), say = async (words, { tap = null } = {}) => {
@@ -64,8 +64,8 @@ describe("an AI that writes to our own desks", { concurrency: 2, skip }, () => {
         await card.waitFor();
         return [await textOf(page, "dialog.request[open] blockquote"), await card.locator("button").allInnerTexts()];
       };
-      assert.deepEqual(await say("What helps people kneel after a new knee?", { tap: path && "Ask the evidence desk" }), ["What helps people kneel after a new knee?", ["Send it", "Don't send", "Send, and don't ask again today"]]);
-      await card.getByRole("button", { name: "Send, and don't ask again today" }).click();
+      assert.deepEqual(await say("What helps people kneel after a new knee?", { tap: path && "Ask the evidence desk" }), ["What helps people kneel after a new knee?", ["Send it", "Don't send"]]);
+      await card.getByRole("button", { name: "Send it" }).click();
       await page.locator("#guide .caption", { hasText: "The evidence desk says" }).waitFor();
       const [words, buttons] = await say("My friend Tom always makes me laugh. What do you think of that?");
       assert.match(words, /^beans \d+ \d+$/, "what the AI wrote, word for word");
@@ -216,7 +216,7 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
         const [field] = Object.keys(args), odd = [undefined, [], {}, { [field]: 5 }, { ...args, more: true }, { [field]: "kneel ".repeat(12_000) }, JSON.parse(`{"__proto__":{"x":1},"${field}":"kneeling"}`)];
         const wrong = [];
         for (const one of odd) wrong.push(await isRefused(name, one));
-        for (const one of ["write_sheet", "show_answer", "propose_goals", "look", "constructor", "__proto__", "toString"]) wrong.push(await isRefused(one, args));
+        for (const one of ["write_sheet", "show_answer", "compare", "propose_goals", "look", "constructor", "__proto__", "toString"]) wrong.push(await isRefused(one, args));
         const good = await execute(name, args, "same"), again = await isRefused(name, args, "same");
         frame.remove();
         return { early, offered: catalogue.map((one) => `${one.name}: ${one.effect}`), wrong: [...wrong, again].filter(Boolean), good: good.ok, said: JSON.stringify(good.value ?? good.error) };

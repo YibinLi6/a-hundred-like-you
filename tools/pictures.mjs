@@ -6,22 +6,24 @@
 //
 // The posters are pages of their own in tools/pictures/, drawn with our people and fonts. Their numbers
 // and tables come from the built sites. The others show the real pages, after a visit in
-// tools/pictures/visits.mjs. The link cards are part of the sites, so build once more after a change to
-// them. It needs Chrome.
+// tools/pictures/visits.mjs. The first one in the README has the guide's AI at work, so it is taken on the
+// website that is online: after an upload, take it again. The link cards are part of the sites, so build once
+// more after a change to them. It needs Chrome.
 
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { build } from "../examples/build.mjs";
 import { inRoot, isStarted } from "./files.mjs";
-import { openCamera } from "./pictures/camera.mjs";
+import { openCamera, openLiveCamera } from "./pictures/camera.mjs";
 import { png } from "./pictures/png.mjs";
 import { VISITS } from "./pictures/visits.mjs";
 
 const CARD = { width: 1200, height: 630, most: 300 };
 /**
  * `most` is how large the file may be, in kilobytes. `density` is how many of its pixels stand for one of
- * the page, so that small text stays sharp. Whatever has no `to` isn't part of the project.
+ * the page, so that small text stays sharp. `live` is taken on the website that is online. Whatever has no
+ * `to` isn't part of the project.
  */
 export const PICTURES = [
   // What a link to one of our pages shows in a chat.
@@ -33,7 +35,7 @@ export const PICTURES = [
   { name: "card-desks", ...CARD, to: "sites/desk/card.png" },
   { name: "icon", width: 180, height: 180, most: 20, to: "shared/ui/icon-180.png" },
   // In the README.
-  { name: "answer", width: 1280, height: 800, density: 2, most: 1000, to: "docs/pictures/answer.png" },
+  { name: "answer", width: 1440, height: 900, density: 2, most: 1200, live: true, to: "docs/pictures/answer.png" },
   { name: "who-asks-whom", width: 1600, height: 1600, most: 1000, to: "docs/pictures/who-asks-whom.png" },
   { name: "without-us", width: 1600, height: 1330, most: 1000, to: "docs/pictures/without-us.png" },
   // In the README of the guard that others can take, and for our entry.
@@ -99,11 +101,12 @@ async function main() {
   const { values, positionals: words } = parseArgs({ allowPositionals: true, options: { to: { type: "string", default: inRoot("dist", "pictures") } } });
   const wanted = PICTURES.filter(({ name }) => words.length === 0 || words.some((word) => name.includes(word)));
   if (wanted.length === 0) throw new Error(`There is no such picture. There are: ${PICTURES.map(({ name }) => name).join(", ")}.`);
-  const camera = await openCamera();
+  const cameras = {};
+  const cameraFor = ({ live }) => (live ? (cameras.live ??= openLiveCamera()) : (cameras.here ??= openCamera()));
   try {
     for (const picture of wanted) {
       const { name, width, height, density = 1, most, to } = picture;
-      const bytes = await take(camera, picture), size = Math.ceil(bytes.length / 1000);
+      const bytes = await take(await cameraFor(picture), picture), size = Math.ceil(bytes.length / 1000);
       const file = to ? inRoot(to) : path.resolve(values.to, `${name}.png`);
       await mkdir(path.dirname(file), { recursive: true });
       await writeFile(file, bytes);
@@ -111,7 +114,7 @@ async function main() {
       if (size > most) throw new Error(`${name} is larger than ${most} KB.`);
     }
   } finally {
-    await camera.close();
+    for (const camera of await Promise.allSettled(Object.values(cameras))) await camera.value?.close();
   }
 }
 

@@ -1,0 +1,80 @@
+// What can be sown when, by the list of Sow Clock, a website of another team. Our code asks its bridge for the list
+// (page/sow-clock.js), so it needs no AI. The list has 19 plants, each with the weeks from the last spring frost in
+// which it is sown outdoors, and the days until the first harvest. It knows no months.
+//
+// A stranger wrote it. So we read three fields of the plants that we know, each has to be of its kind, and the names on
+// our page are our own. No word of theirs is ever shown.
+
+import { inEnglish, list, t } from "../ui/translate.js";
+import { monthAfter } from "./months.js";
+
+export const NAME = "Sow Clock";
+/** What its bridge calls the list. It takes no words. */
+export const ACTION = "get_crop_catalog";
+
+/** The plants that it sows outdoors, by their ids there. Of what a gardener kneels for, the best known come first. */
+export const PLANTS = {
+  "bush-bean": t`beans`, sunflower: t`sunflowers`, basil: t`basil`, zucchini: t`courgettes`, cucumber: t`cucumbers`, pumpkin: t`pumpkins`, "sweet-corn": t`sweetcorn`,
+  pea: t`peas`, carrot: t`carrots`, lettuce: t`lettuce`, radish: t`radishes`, spinach: t`spinach`, kale: t`kale`,
+};
+
+// How far from the last frost anything is sown, in weeks, and how long anything takes, in days.
+const NEAR = [-12, 12], TAKES = [10, 200];
+const MOST = 500; // plants of a list that are looked at
+
+/** Two whole numbers in this order, neither of them outside of these. */
+const isSpan = (span, [least, most]) => Array.isArray(span) && span.length === 2 && span.every(Number.isInteger) && least <= span[0] && span[0] <= span[1] && span[1] <= most;
+
+/**
+ * What its bridge gave back as [{ id, weeks: [from, to], days: [from, to] }], with those of PLANTS that are sown outdoors.
+ * It is somebody else's website, so it can be anything, and then the list is empty.
+ */
+export function readList(reply) {
+  const all = Array.isArray(reply?.catalog) ? reply.catalog.slice(0, MOST) : [];
+  return Object.keys(PLANTS).flatMap((id) => {
+    const { directWeeksAfter: weeks, daysToHarvest: days } = all.find((plant) => plant?.id === id) ?? {};
+    return isSpan(weeks, NEAR) && isSpan(days, TAKES) ? [{ id, weeks: [...weeks], days: [...days] }] : [];
+  });
+}
+
+// In the south of England the last air frost is on average before the end of April, and further north well into May:
+// https://www.metoffice.gov.uk/blog/2026/why-frost-can-still-occur-in-late-spring. So what goes in some weeks before it
+// goes in in April, and what has to wait for it in May or June. The list has nothing for later than two weeks after it.
+const BEFORE = [4], AFTER = [5, 6];
+/** The months for which the list has something, 1 to 12. */
+export const MONTHS = [...BEFORE, ...AFTER];
+export const isBeforeFrost = (month) => BEFORE.includes(month);
+
+/** How many months later it is one of MONTHS, 0 when it is one. */
+export function untilSowing(month) {
+  let count = 0;
+  while (!MONTHS.includes(monthAfter(month, count))) count += 1;
+  return count;
+}
+
+/** The month in which something is ready that goes in in the middle of this one. */
+const readyAfter = (days, month) => new Date(Date.UTC(2026, month - 1, 15 + days)).getUTCMonth() + 1;
+
+/**
+ * What can be sown in a month, the quickest first: [{ id, weeks, days, ready: [from, to] }]. `ready` are the months of the
+ * first harvest, which is our own sum.
+ *
+ * :param plants: what readList() has read
+ */
+export function sownIn(plants, month) {
+  const fits = isBeforeFrost(month) ? ({ weeks }) => weeks[1] < 0 : AFTER.includes(month) ? ({ weeks }) => weeks[0] >= 0 : () => false;
+  return plants.filter(fits).sort((one, other) => one.days[0] - other.days[0] || one.days[1] - other.days[1])
+    .map((plant) => ({ ...plant, ready: plant.days.map((days) => readyAfter(days, month)) }));
+}
+
+/** The list as the log of a visit keeps it, over a reload, too. Null as long as nobody has asked for it. */
+export const listIn = (log) => log.findLast(({ reply }) => reply?.plants)?.reply.plants ?? null;
+
+/** "courgettes, beans and basil" */
+export const namesOf = (plants) => list(plants.map(({ id }) => PLANTS[id]));
+
+/** What came back, for the list of who was asked: one line of our own for each plant, in English like all of them. The dots stand for what we didn't read. */
+export const linesOf = (plants) => [...plants.map(({ id, weeks, days }) => {
+  const [first, last] = weeks.map(Math.abs).sort((one, other) => one - other);
+  return `${inEnglish(PLANTS[id])}: sow ${first} to ${last} weeks ${weeks[1] < 0 ? "before" : "after"} the last frost, ${days[0]} to ${days[1]} days until the first harvest.`;
+}), "[…]"].join(" ");

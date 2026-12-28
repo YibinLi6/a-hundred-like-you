@@ -22,6 +22,7 @@ const { learnLife } = await load("sites/main/js/life.js");
 const { sowingQuestion } = await load("sites/main/js/page/sowing-words.js");
 const { learn } = await load("sites/main/js/sentences.js");
 const { combined } = await load("sites/main/js/page/translation.js");
+const { sayAgain } = await load("sites/main/js/page/original.js");
 const { asMe, forWhom, fromMe } = await load("sites/main/js/page/wording.js");
 
 /**
@@ -38,7 +39,7 @@ const KNOWN = {
   },
   zh: {
     ai: /人工智能|AI/,
-    ofHundred: /每100(?:人|个像您这样的人)中，?有\{(\d)\}人/g, amongHundred: /^每100个做过\{1\}手术的人中，有\{2\}人/,
+    ofHundred: /每100(?:人|个\{\d\}|个像您这样的人)中，?有\{(\d)\}人/g, amongHundred: /^每100个做过\{1\}手术的人中，有\{2\}人/,
     you: /您/, saidByYou: "您说的",
     me: /我(?!母亲|们)/,
   },
@@ -158,6 +159,14 @@ for (const language of languages) {
 
   test(`${code}: on a sheet for a mother her daughter asks for her`, () => {
     for (const { ref, ask } of cards) if (!/I will be helping/.test(ask) && Object.hasOwn(lines, ask)) assert.doesNotMatch(inThe(language, fromMe(t(ask), "mother"), ref), KNOWN[code].me);
+  });
+
+  test(`${code}: what the guide has said of a card in English turns into it when the translation comes, without the line that said why`, () => {
+    const [{ title, says }] = cards.filter((card) => Object.hasOwn(lines, card.title) && Object.hasOwn(lines, card.says)), why = language.guide.inEnglish;
+    const text = (words, lang) => ({ type: "text", text: words, ...(lang && { lang }) }), card = { type: "card", ref: "E01" };
+    const heard = (parts) => sayAgain([text("… "), ...parts, text(why)], why, (sentence) => lines[sentence]);
+    assert.deepEqual(heard([text(`${title} `, "en"), card, text(". ", "en")]), [text("… "), text(`${lines[title]} `), card, text(". ")]);
+    assert.equal(heard([text("Nobody has translated this. ", "en"), card]), null, "then it stays as it was, with the reason");
   });
 
   test(`${code}: a daughter who asks for her mother reads "at my mother's age"`, () => {

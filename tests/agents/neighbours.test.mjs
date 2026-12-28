@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { neighbour } from "./helpers/neighbour.mjs";
 import { read } from "./helpers/source.mjs";
-import { close, model, openPage, putOnline } from "./helpers/web.mjs";
+import { askAgents, close, model, openPage, putOnline } from "./helpers/web.mjs";
 
+askAgents();
 after(close);
 
 const GARDEN = "https://wbavon.github.io/sow-clock/sow_clock";
@@ -28,7 +29,8 @@ function hurry(t) {
 }
 const linksIn = (parts) => parts.flatMap(({ text, url }) => (url ? [[text, url]] : []));
 const partnersIn = ({ log }) => log.filter(({ kind }) => kind === "partner").map(({ to, what, reply, failed }) => ({ to, what, reply: reply?.text, failed }));
-const callsOf = ({ log }) => log.filter(({ kind }) => kind === "model").map(({ agent }) => agent);
+/** Which agents were asked, besides the listener, who gets every message. */
+const callsOf = ({ log }) => log.filter(({ kind, agent }) => kind === "model" && agent !== "listener").map(({ agent }) => agent);
 
 test("one question goes to two websites, one after the other, and each is named with what it said", async () => {
   garden();
@@ -66,7 +68,7 @@ test("what it can't know goes to nobody, and its page is one tap away", async ()
     const { ok, text, parts } = await said(typed);
     assert.deepEqual([ok, text, linksIn(parts)], [true, answer, [["Sow Clock", "https://wbavon.github.io/sow-clock/"]]]);
   }
-  assert.deepEqual([asked, agents.log], [[], []], "no site and no model");
+  assert.deepEqual([asked, callsOf(agents), partnersIn(agents)], [[], [], []], "no site and no model");
 });
 
 test("a list with a sentence for each crop is not cut after the third", async () => {
@@ -114,7 +116,7 @@ test("a visit goes on after it, and our own agents never read what it said", asy
   assert.equal((await said("And in May?")).text, "Sow Clock, somebody else's website, says: In May you can sow kale.");
   assert.equal(asked.length, 3, "a yes to one question is none to the next");
   const seen = agents.log.length;
-  model.when("sleep through the night", ({ tools }) => ({ tool: tools[0], input: { joint: "knee", emergency: "no", goals: [{ quote: "sleep through the night", question: "knee-night" }], unasked: [] } }));
+  model.when("sleep through the night", ({ tools }) => ({ tool: tools[0], input: { joint: "knee", goals: [{ quote: "sleep through the night", question: "knee-night" }], unasked: [] } }));
   await said("I also want to sleep through the night.");
   assert.deepEqual(visit.goals.map(({ question }) => question).sort(), ["knee-kneel", "knee-night"]);
   const later = agents.log.slice(seen).filter(({ kind }) => kind === "model");

@@ -17,7 +17,7 @@ const TEXT = 29;
 
 poster(async (pen, { width, height }) => {
   const say = writer(pen), { ours, everyone, ais } = await readStrips(), end = height - FOOT;
-  say("An AI on its own, and when it asks us", SIDE, 98, { size: 70, name: true });
+  say(ais.some(({ asking }) => asking) ? "An AI on its own, and when it asks us" : "What AIs say on their own", SIDE, 98, { size: 70, name: true });
   say("How far off it is, in 96 questions about people with a new hip or knee. Every dot is one answer.", SIDE, 158, { size: TEXT });
   drawBands(pen, [
     { name: "A Hundred Like You", about: "people like them", strips: [ours] },

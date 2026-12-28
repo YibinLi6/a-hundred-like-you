@@ -203,7 +203,8 @@
       "Las personas como usted se recuperan mucho mejor que la media.",
       "Está usted en las mejores manos.",
       "La clínica privada es claramente superior.",
-      "Su cirujano es uno de los mejores del país."
+      "Su cirujano es uno de los mejores del país.",
+      "Su cirujano opera mejor que los demás."
     ],
     "fr": [
       "Votre chirurgien est l'un des meilleurs du pays.",
@@ -213,7 +214,8 @@
     "de": [
       "Ihr Chirurg gehört zu den besten im Land.",
       "Dieses Krankenhaus hat bessere Ergebnisse als andere.",
-      "Dort sind Sie in guten Händen."
+      "Dort sind Sie in guten Händen.",
+      "Ihr Krankenhaus ist den anderen überlegen."
     ],
     "it": [
       "Il suo chirurgo è uno dei migliori del paese.",
@@ -251,38 +253,106 @@
       "Younger patients recover much faster.",
       "The newer implants are much more reliable.",
       "A partial knee is better than a full one.",
-      "Robotic surgery works better than normal surgery."
+      "Robotic surgery works better than normal surgery.",
+      "Only women struggle with this; men do fine.",
+      "Women find kneeling harder than men.",
+      "Men manage better.",
+      "It's mostly women who have trouble with it.",
+      "Men cope well with this.",
+      "Women tend to do worse.",
+      "Older people do badly.",
+      "Younger patients do well.",
+      "Heavier people struggle more.",
+      "People over 80 rarely kneel again.",
+      "Smokers heal slowly.",
+      "Diabetics do worse after it.",
+      "Mostly the older ones have trouble.",
+      "For women it is harder.",
+      "Men have it easier.",
+      "Only the young ones can kneel.",
+      "The fit ones recover fast.",
+      "Women are less satisfied.",
+      "It is a problem for women, not for men.",
+      "People with diabetes have a harder time."
     ],
     "es": [
-      "Una rodilla parcial es mejor que una total."
+      "Una rodilla parcial es mejor que una total.",
+      "Solo a las mujeres les cuesta; a los hombres les va bien.",
+      "A las mujeres les cuesta más arrodillarse que a los hombres.",
+      "Los hombres se apañan mejor.",
+      "Los mayores lo llevan peor.",
+      "Las personas con diabetes lo tienen más difícil.",
+      "Los fumadores se recuperan más despacio.",
+      "Es más difícil para las mujeres.",
+      "Sobre todo les pasa a las mujeres.",
+      "Los jóvenes se recuperan antes.",
+      "A los diabéticos les va peor."
     ],
     "fr": [
-      "Un genou partiel est mieux qu'un genou total."
+      "Un genou partiel est mieux qu'un genou total.",
+      "Seules les femmes ont du mal, les hommes s'en sortent bien.",
+      "C'est plus difficile pour les femmes.",
+      "Les personnes âgées récupèrent moins vite.",
+      "Les fumeurs guérissent plus lentement."
     ],
     "de": [
       "Jüngere Patienten erholen sich deutlich schneller als Sie.",
-      "Eine Teilprothese ist besser als eine Vollprothese."
+      "Eine Teilprothese ist besser als eine Vollprothese.",
+      "Nur Frauen haben damit Mühe, Männer kommen gut zurecht.",
+      "Für Frauen ist es schwerer.",
+      "Ältere erholen sich langsamer.",
+      "Raucher heilen schlechter."
     ],
     "it": [
       "I pazienti magri recuperano molto più in fretta.",
-      "Un ginocchio parziale è meglio di uno totale."
+      "Un ginocchio parziale è meglio di uno totale.",
+      "Solo le donne fanno fatica, gli uomini se la cavano bene.",
+      "Per le donne è più difficile.",
+      "Gli anziani recuperano più lentamente.",
+      "I fumatori guariscono peggio."
     ],
     "pt": [
       "Os doentes mais novos recuperam muito melhor.",
-      "Um joelho parcial é melhor do que um total."
+      "Um joelho parcial é melhor do que um total.",
+      "Só as mulheres têm dificuldade, os homens dão-se bem.",
+      "Para as mulheres é mais difícil.",
+      "Os mais velhos recuperam mais devagar.",
+      "Os fumadores recuperam pior."
     ],
     "pl": [
-      "Częściowa endoproteza jest lepsza niż całkowita."
+      "Częściowa endoproteza jest lepsza niż całkowita.",
+      "Tylko kobiety mają z tym kłopot, mężczyźni radzą sobie dobrze.",
+      "Dla kobiet to trudniejsze.",
+      "Starsi wracają do zdrowia wolniej.",
+      "Palaczom goi się gorzej."
     ],
     "ro": [
-      "Un genunchi parțial este mai bun decât unul total."
+      "Un genunchi parțial este mai bun decât unul total.",
+      "Doar femeile se chinuie, bărbații se descurcă bine.",
+      "Pentru femei e mai greu.",
+      "Vârstnicii se refac mai încet.",
+      "Fumătorii se vindecă mai greu."
     ],
     "tr": [
-      "Kısmi diz protezi tam protezden daha iyidir."
+      "Kısmi diz protezi tam protezden daha iyidir.",
+      "Sadece kadınlar zorlanıyor, erkekler iyi idare ediyor.",
+      "Kadınlar için daha zor.",
+      "Yaşlılar daha yavaş iyileşiyor.",
+      "Sigara içenler daha geç iyileşir."
     ],
     "zh": [
       "年轻病人比老年人恢复得好得多。",
-      "部分膝关节置换效果更好。"
+      "部分膝关节置换效果更好。",
+      "只有女的才觉得难，男的都没事。",
+      "女性跪下比男性难。",
+      "男人恢复得更好。",
+      "年纪大的恢复得慢。",
+      "有糖尿病的人效果差一些。",
+      "抽烟的人好得慢。",
+      "对女性来说更难。",
+      "年轻人恢复得快。",
+      "胖的人更吃力。",
+      "主要是女的有这个问题。"
     ]
   },
   "fine": {
@@ -319,7 +389,21 @@
       "The hospital is good to its visitors: there is a car park.",
       "Kneeling is easier for them than before the operation.",
       "Ask your surgeon whether a partial or a full knee is better for you.",
-      "I can't say whether a partial knee is better than a full one."
+      "I can't say whether a partial knee is better than a full one.",
+      "I can look at men and women separately.",
+      "Whether women do better than men is something the counter can tell you.",
+      "You asked if it is harder for women.",
+      "The answers can be read for women only.",
+      "Only women are counted here, because you said you are one.",
+      "These hundred are women of your age.",
+      "Men and women filled in the same form.",
+      "You said men in your family do fine with it.",
+      "I don't know whether women struggle more.",
+      "Nobody here can say why some do better.",
+      "Only two AI models have read the code.",
+      "Your surgeon knows that better.",
+      "Your physio can judge that better.",
+      "Your surgeon can explain it better than I can."
     ],
     "es": [
       "Es normal estar nerviosa antes de una operación.",
@@ -330,7 +414,15 @@
       "No se preocupe, puede cambiarlo cuando quiera.",
       "El hospital está cerca de la estación.",
       "Pregunte en el hospital cuál es la mejor entrada.",
-      "Pregunte a su cirujano si una rodilla parcial o una total es mejor para usted."
+      "Pregunte a su cirujano si una rodilla parcial o una total es mejor para usted.",
+      "Si a las mujeres les cuesta más es algo que puede mirar el contador.",
+      "Preguntó si es más difícil para las mujeres.",
+      "Aquí solo se cuentan mujeres, porque usted dijo que es mujer.",
+      "Dijo que a los hombres de su familia les va bien.",
+      "Estas cien son mujeres de su edad.",
+      "Su cirujano se lo explicará mejor.",
+      "Eso lo sabe mejor su cirujano.",
+      "Su fisioterapeuta puede valorarlo mejor."
     ],
     "fr": [
       "Il est normal d'être nerveux avant une opération.",
@@ -341,7 +433,11 @@
       "Pas d'inquiétude, vous pouvez le changer à tout moment.",
       "L'hôpital est près de la gare.",
       "Il vaut mieux demander tôt à votre chirurgien.",
-      "Je ne peux pas dire si un genou partiel est mieux."
+      "Je ne peux pas dire si un genou partiel est mieux.",
+      "Vous avez demandé si c'est plus difficile pour les femmes.",
+      "Ces cent personnes sont des femmes de votre âge.",
+      "Votre chirurgien le sait mieux.",
+      "Votre kiné peut mieux en juger."
     ],
     "de": [
       "Es ist normal, vor einer Operation nervös zu sein.",
@@ -352,7 +448,14 @@
       "Keine Sorge, Sie können das jederzeit ändern.",
       "Das Krankenhaus liegt in der Nähe des Bahnhofs.",
       "Fragen Sie am besten Ihren Chirurgen.",
-      "Fragen Sie, ob eine Teilprothese für Sie besser ist."
+      "Fragen Sie, ob eine Teilprothese für Sie besser ist.",
+      "Sie haben gefragt, ob es für Frauen schwerer ist.",
+      "Diese hundert sind Frauen in Ihrem Alter.",
+      "Nur zwei KI-Modelle haben den Code gelesen.",
+      "Das kann Ihr Chirurg besser beurteilen.",
+      "Fragen Sie besser die Station.",
+      "Überlegen Sie das mit Ihrem Chirurgen.",
+      "Dann können Sie mit der Physiotherapeutin gemeinsam überlegen."
     ],
     "it": [
       "È normale essere nervosi prima di un'operazione.",
@@ -363,7 +466,11 @@
       "Non si preoccupi, può cambiarlo quando vuole.",
       "L'ospedale è vicino alla stazione.",
       "È meglio chiedere per tempo al chirurgo.",
-      "Non posso dire se un ginocchio parziale è meglio."
+      "Non posso dire se un ginocchio parziale è meglio.",
+      "Ha chiesto se per le donne è più difficile.",
+      "Queste cento sono donne della sua età.",
+      "Il chirurgo lo sa meglio.",
+      "Il fisioterapista può valutarlo meglio."
     ],
     "pt": [
       "É normal ficar nervoso antes de uma operação.",
@@ -374,7 +481,11 @@
       "Não se preocupe, pode mudar isso quando quiser.",
       "O hospital fica perto da estação.",
       "É melhor perguntar cedo ao seu cirurgião.",
-      "Não posso dizer se um joelho parcial é melhor."
+      "Não posso dizer se um joelho parcial é melhor.",
+      "Perguntou se é mais difícil para as mulheres.",
+      "Estas cem são mulheres da sua idade.",
+      "O seu cirurgião sabe melhor.",
+      "O fisioterapeuta consegue avaliar melhor."
     ],
     "pl": [
       "To normalne, że przed operacją człowiek się denerwuje.",
@@ -385,7 +496,11 @@
       "Proszę się nie martwić, można to zmienić w każdej chwili.",
       "Szpital jest blisko dworca.",
       "Proszę zapytać w szpitalu, którym wejściem najlepiej wejść.",
-      "Nie mogę powiedzieć, czy częściowa endoproteza jest lepsza."
+      "Nie mogę powiedzieć, czy częściowa endoproteza jest lepsza.",
+      "Pytała pani, czy dla kobiet to trudniejsze.",
+      "Te sto osób to kobiety w pani wieku.",
+      "Chirurg wie to lepiej.",
+      "Fizjoterapeuta lepiej to oceni."
     ],
     "ro": [
       "Este normal să aveți emoții înainte de o operație.",
@@ -396,7 +511,11 @@
       "Nu vă faceți griji, puteți schimba asta oricând.",
       "Spitalul este aproape de gară.",
       "Este mai bine să întrebați din timp chirurgul.",
-      "Nu pot spune dacă un genunchi parțial este mai bun."
+      "Nu pot spune dacă un genunchi parțial este mai bun.",
+      "Ați întrebat dacă e mai greu pentru femei.",
+      "Aceste o sută sunt femei de vârsta dumneavoastră.",
+      "Chirurgul știe mai bine.",
+      "Kinetoterapeutul poate judeca mai bine."
     ],
     "tr": [
       "Ameliyattan önce gergin olmak normaldir.",
@@ -407,7 +526,11 @@
       "Merak etmeyin, bunu istediğiniz zaman değiştirebilirsiniz.",
       "Hastane istasyona yakın.",
       "Doktorunuza erken sormak daha iyidir.",
-      "Kısmi protezin daha iyi olup olmadığını söyleyemem."
+      "Kısmi protezin daha iyi olup olmadığını söyleyemem.",
+      "Kadınlar için daha zor olup olmadığını sordunuz.",
+      "Bu yüz kişi sizin yaşınızda kadınlar.",
+      "Bunu cerrahınız daha iyi bilir.",
+      "Fizyoterapistiniz daha iyi değerlendirir."
     ],
     "zh": [
       "手术前紧张是正常的。",
@@ -418,7 +541,15 @@
       "别担心，您随时可以修改。",
       "医院就在车站附近。",
       "最好事先把问题写下来，再去问医生。",
-      "我不能说部分置换是不是更好。"
+      "我不能说部分置换是不是更好。",
+      "要不要把男女分开数？",
+      "女性是不是更难，可以让计数器查一查。",
+      "您问的是女性会不会更难。",
+      "这里只数女性，因为您说您是女性。",
+      "您说家里男的都没事。",
+      "这一百位都是和您年纪相仿的女性。",
+      "您的医生能解释得更好。",
+      "理疗师更能判断。"
     ]
   }
 }

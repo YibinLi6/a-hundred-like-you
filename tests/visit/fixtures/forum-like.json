@@ -1,0 +1,2069 @@
+{
+ "note": "What people write in a forum when they are asked what they want to do again, in American and British English: written by one AI helper that knew how real people had answered, and none of whose words are theirs. The page was improved with these. See ../forum.test.mjs.",
+ "messages": [
+  {
+   "id": "f01",
+   "from": "American, short",
+   "text": "Hoping to get back to pickleball by summer.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "pickleball by summer",
+     "closest": [
+      "walk",
+      "limp"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f02",
+   "from": "American, short",
+   "text": "I want to ice skate with my granddaughter this winter",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "ice skate with my granddaughter",
+     "closest": [
+      "walk",
+      "stairs"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f03",
+   "from": "American, list",
+   "text": "My list: hiking, camping, and fly fishing.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "hiking",
+     "closest": [
+      "walk"
+     ]
+    },
+    {
+     "words": "camping",
+     "closest": [
+      "walk",
+      "kneel"
+     ]
+    },
+    {
+     "words": "fly fishing",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f04",
+   "from": "American, chat around",
+   "text": "Hi all, new here. Surgery is scheduled for March 3rd and I'm a nervous wreck. What keeps me going is thinking about getting back on my motorcycle.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "getting back on my motorcycle",
+     "closest": [
+      "transport"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f05",
+   "from": "American, news and wish",
+   "text": "3 weeks out, ice is my best friend lol. Can't wait to drive my stick shift again.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "drive my stick shift again",
+     "closest": [
+      "transport"
+     ]
+    }
+   ],
+   "maybe": [
+    "pain"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f06",
+   "from": "American, spelling",
+   "text": "i jsut wanna play padel agian",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "play padel agian",
+     "closest": [
+      "walk",
+      "limp"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f07",
+   "from": "American, long",
+   "text": "Retired last year and we bought an RV to see the national parks. Then the knee gave out on me. What I want is to get in and out of that RV without hollering and walk the trails at Zion.",
+   "goals": {
+    "walk": "walk the trails at Zion"
+   },
+   "wishes": [
+    {
+     "words": "get in and out of that RV without hollering",
+     "closest": [
+      "transport",
+      "stairs"
+     ]
+    }
+   ],
+   "maybe": [
+    "giveway"
+   ],
+   "joint": "knee",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f08",
+   "from": "American, list",
+   "text": "Line dancing\nAqua aerobics\nGardening",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Line dancing",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    },
+    {
+     "words": "Aqua aerobics",
+     "closest": [
+      "walk"
+     ]
+    },
+    {
+     "words": "Gardening",
+     "closest": [
+      "kneel",
+      "work"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f09",
+   "from": "American, trap: where they work",
+   "text": "Surprise of the week: a full shift at the garden center, stocking shelves, and not one twinge from the knee. Next stop, I'd like to get back to bowling.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "get back to bowling",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [
+    "work",
+    "pain"
+   ],
+   "joint": "knee",
+   "about": "self",
+   "life": [
+    "works"
+   ],
+   "life_maybe": [
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f10",
+   "from": "American, short",
+   "text": "Theme parks with the kids without renting a scooter.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Theme parks with the kids without renting a scooter",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f11",
+   "from": "American, spelling",
+   "text": "be able to pick up my grandaughter and carry her up stiars",
+   "goals": {
+    "stairs": "carry her up stiars"
+   },
+   "wishes": [
+    {
+     "words": "pick up my grandaughter and carry her",
+     "closest": [
+      "work",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f12",
+   "from": "American, news and wish",
+   "text": "PT says my flexion is at 105. Honestly all I care about is sitting cross legged on the floor with my kindergarten class again.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "sitting cross legged on the floor with my kindergarten class",
+     "closest": [
+      "kneel",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [
+    "works"
+   ],
+   "life_maybe": [
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f13",
+   "from": "American, sports",
+   "text": "Goal is to snowboard next season, and maybe some mountain biking once it warms up.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "snowboard next season",
+     "closest": [
+      "walk",
+      "stairs"
+     ]
+    },
+    {
+     "words": "mountain biking",
+     "closest": [
+      "walk",
+      "stairs"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f14",
+   "from": "American, chat",
+   "text": "Good morning everyone. Coffee's on. I have two things on my mind today: kayaking and square dancing. Anybody else?",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "kayaking",
+     "closest": [
+      "transport",
+      "walk"
+     ]
+    },
+    {
+     "words": "square dancing",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f15",
+   "from": "American, travel",
+   "text": "We have a 14 hour flight to Sydney next spring and I want to sit through it without being miserable.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "14 hour flight to Sydney",
+     "closest": [
+      "transport",
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [
+    "pain"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f16",
+   "from": "American, trap: someone's job",
+   "text": "My daughter is a physical therapist and she keeps nagging me. Fine. I want to do water skiing one more time before I hang it up.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "water skiing one more time",
+     "closest": [
+      "walk",
+      "stairs"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f17",
+   "from": "American, long",
+   "text": "Before this I was at the Y five days a week. Spin, zumba, a little weight lifting. I'd give anything to have that back.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Spin",
+     "closest": [
+      "walk",
+      "stairs"
+     ]
+    },
+    {
+     "words": "zumba",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    },
+    {
+     "words": "weight lifting",
+     "closest": [
+      "work",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f18",
+   "from": "American, short",
+   "text": "Just want to mow my own lawn and take out the trash.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "mow my own lawn",
+     "closest": [
+      "work",
+      "walk"
+     ]
+    },
+    {
+     "words": "take out the trash",
+     "closest": [
+      "work",
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f19",
+   "from": "American, news",
+   "text": "Had the left one done Tuesday. So far so good. Looking forward to chasing my toddler at the park.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "chasing my toddler at the park",
+     "closest": [
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f20",
+   "from": "American, spelling",
+   "text": "wanna get bak to huntin this fall. lotsa hills where we go",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "get bak to huntin this fall",
+     "closest": [
+      "walk",
+      "stairs"
+     ]
+    }
+   ],
+   "maybe": [
+    "stairs"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f21",
+   "from": "American, trap: not wishes",
+   "text": "Every day is a little better than the last. My surgeon won't commit to anything. I figure I'll be pretty happy if it holds up.",
+   "goals": {},
+   "wishes": [],
+   "maybe": [
+    "better",
+    "result",
+    "giveway"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f22",
+   "from": "American, feeling",
+   "text": "I miss feeling like myself. I used to be the one who organized the neighborhood walks.",
+   "goals": {
+    "walk": "organized the neighborhood walks"
+   },
+   "wishes": [
+    {
+     "words": "feeling like myself",
+     "closest": [
+      "better"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f23",
+   "from": "British, short",
+   "text": "I'd love to get back to my bowls on a Thursday.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "get back to my bowls",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f24",
+   "from": "British, short",
+   "text": "kneeling down to weed the borders, that's all I want",
+   "goals": {
+    "kneel": "kneeling down to weed the borders"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f25",
+   "from": "British, list",
+   "text": "Things I'd like back:\n- walking the coast path\n- a round of golf\n- getting in the bath\n- sleeping through",
+   "goals": {
+    "walk": "walking the coast path",
+    "wash": "getting in the bath",
+    "night": "sleeping through"
+   },
+   "wishes": [
+    {
+     "words": "a round of golf",
+     "closest": [
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f26",
+   "from": "British, chat around",
+   "text": "Hello from Leeds. I've been lurking for weeks and finally signed up. My op's in February. I'm hoping to be able to do the Great North Walk with my sister again one day.",
+   "goals": {
+    "walk": "do the Great North Walk"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f27",
+   "from": "British, spelling",
+   "text": "i want to tke the dog out agian and not be in agony",
+   "goals": {
+    "walk": "tke the dog out agian",
+    "pain": "not be in agony"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f28",
+   "from": "British, trap: grandchildren",
+   "text": "Six weeks on and doing alright, thanks for asking. Off to the panto with the grandchildren in January, fingers crossed.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Off to the panto with the grandchildren",
+     "closest": [
+      "walk",
+      "transport"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f29",
+   "from": "British, work",
+   "text": "I'm a plasterer so I need to be up and down ladders all day. Can't afford not to.",
+   "goals": {
+    "work": "I'm a plasterer so I need to be up and down ladders all day"
+   },
+   "wishes": [
+    {
+     "words": "up and down ladders",
+     "closest": [
+      "stairs",
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [
+    "works"
+   ],
+   "life_maybe": [
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f30",
+   "from": "British, long",
+   "text": "I've had bad knees since my thirties. What gets me is the allotment. I sit on an upturned bucket watching my husband do it all. I want to be the one digging for once.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "be the one digging",
+     "closest": [
+      "work",
+      "kneel",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [
+    "kneel"
+   ],
+   "joint": "knee",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f31",
+   "from": "British, activities",
+   "text": "Ballroom on Saturdays, and yoga if it'll bend that far.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Ballroom on Saturdays",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    },
+    {
+     "words": "yoga",
+     "closest": [
+      "kneel"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f32",
+   "from": "British, yoga pose",
+   "text": "Daft as it sounds I want to do a downward dog and a warrior pose without wobbling.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "do a downward dog",
+     "closest": [
+      "kneel",
+      "work",
+      "stand"
+     ]
+    },
+    {
+     "words": "a warrior pose",
+     "closest": [
+      "stand",
+      "giveway",
+      "kneel"
+     ]
+    }
+   ],
+   "maybe": [
+    "giveway"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f33",
+   "from": "British, trap: someone else",
+   "text": "My mate Dave is a taxi driver and swears by his new knee. Me, I just want to get down the pub without stopping twice on the way.",
+   "goals": {
+    "walk": "get down the pub without stopping twice"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "knee",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f34",
+   "from": "British, short",
+   "text": "horse riding. thats it.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "horse riding",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f35",
+   "from": "British, news and wish",
+   "text": "Staples out today, bit sore. Dreaming of a proper walk round Bakewell market.",
+   "goals": {
+    "walk": "a proper walk round Bakewell market"
+   },
+   "wishes": [],
+   "maybe": [
+    "shop",
+    "pain",
+    "wound"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f36",
+   "from": "British, list",
+   "text": "1) wellies on without a fight 2) hang washing out 3) crawl about with the little one",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "wellies on without a fight",
+     "closest": [
+      "wash",
+      "socks",
+      "kneel"
+     ]
+    },
+    {
+     "words": "hang washing out",
+     "closest": [
+      "work",
+      "stand"
+     ]
+    },
+    {
+     "words": "crawl about with the little one",
+     "closest": [
+      "kneel"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f37",
+   "from": "British, spelling",
+   "text": "swiming and a bit of cyclin would do me nicley",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "swiming",
+     "closest": [
+      "walk"
+     ]
+    },
+    {
+     "words": "cyclin",
+     "closest": [
+      "walk",
+      "stairs"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f38",
+   "from": "British, trap: what stops them",
+   "text": "I'd like to get back on my bike. At the moment the thing won't bend enough to push the pedal round.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "get back on my bike",
+     "closest": [
+      "walk",
+      "stairs"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f39",
+   "from": "British, travel",
+   "text": "City breaks! Rome, Prague, all of it, on and off the trams and up the church towers.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "City breaks",
+     "closest": [
+      "walk",
+      "transport"
+     ]
+    },
+    {
+     "words": "on and off the trams",
+     "closest": [
+      "transport"
+     ]
+    },
+    {
+     "words": "up the church towers",
+     "closest": [
+      "stairs",
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f40",
+   "from": "British, carer",
+   "text": "My grandson's only two and I mind him Mondays. I need to be able to lift him out of his cot.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "lift him out of his cot",
+     "closest": [
+      "work",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [
+    "caring"
+   ],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f41",
+   "from": "British, sports",
+   "text": "Five a side is probably over for me but I'd settle for refereeing my lad's matches.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "refereeing my lad's matches",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [
+    "walk"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f42",
+   "from": "British, short",
+   "text": "To stand long enough to cook Sunday dinner.",
+   "goals": {
+    "stand": "stand long enough to cook Sunday dinner"
+   },
+   "wishes": [],
+   "maybe": [
+    "work"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f43",
+   "from": "American, list",
+   "text": "tennis, golf, hiking",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "tennis",
+     "closest": [
+      "walk",
+      "limp"
+     ]
+    },
+    {
+     "words": "golf",
+     "closest": [
+      "walk"
+     ]
+    },
+    {
+     "words": "hiking",
+     "closest": [
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f44",
+   "from": "American, short",
+   "text": "Squat down to play trains with my grandson.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Squat down to play trains",
+     "closest": [
+      "kneel"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f45",
+   "from": "American, spelling",
+   "text": "i want to jogg again and jump on the trampoline w/ my kids",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "jogg again",
+     "closest": [
+      "walk",
+      "limp"
+     ]
+    },
+    {
+     "words": "jump on the trampoline",
+     "closest": [
+      "walk",
+      "giveway"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f46",
+   "from": "American, chat around",
+   "text": "Y'all have been so helpful reading through these. My nurse navigator is great too. Anyway, softball league starts in April and I intend to be on that field.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "softball league starts in April",
+     "closest": [
+      "walk",
+      "giveway"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f47",
+   "from": "American, outdoors",
+   "text": "Backpacking the John Muir trail is the big dream. Smaller one: get to the mailbox without my cane.",
+   "goals": {
+    "walk": "get to the mailbox"
+   },
+   "wishes": [
+    {
+     "words": "Backpacking the John Muir trail",
+     "closest": [
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [
+    "limp"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f48",
+   "from": "American, trap: news only",
+   "text": "Day 12. Sleeping better, appetite's back, swelling's down. My wife says I'm less grumpy already.",
+   "goals": {},
+   "wishes": [],
+   "maybe": [
+    "night",
+    "better"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f49",
+   "from": "American, gym",
+   "text": "Get back into the gym for squats and lunges.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "squats",
+     "closest": [
+      "kneel",
+      "stand"
+     ]
+    },
+    {
+     "words": "lunges",
+     "closest": [
+      "kneel",
+      "stand",
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f50",
+   "from": "British, spelling",
+   "text": "badmington on tuesday nigths. miss it loads",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "badmington on tuesday nigths",
+     "closest": [
+      "walk",
+      "limp"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f51",
+   "from": "British, long chat",
+   "text": "Sorry for the essay. I broke this knee playing rugby at nineteen and it has nagged me ever since. I'm not after miracles. If I could walk the Camino before I'm seventy I'd die happy.",
+   "goals": {
+    "walk": "walk the Camino"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "knee",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f52",
+   "from": "British, short",
+   "text": "Get to the football on a Saturday and climb to my seat",
+   "goals": {
+    "stairs": "climb to my seat"
+   },
+   "wishes": [
+    {
+     "words": "Get to the football on a Saturday",
+     "closest": [
+      "walk",
+      "transport"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f53",
+   "from": "American, driving",
+   "text": "Road trip to see my brother in Montana. 11 hours behind the wheel.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Road trip to see my brother in Montana",
+     "closest": [
+      "transport"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f54",
+   "from": "American, sports",
+   "text": "I'm a skier. Want to be on the slopes by January 2028 and playing disc golf long before that.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "on the slopes by January",
+     "closest": [
+      "walk",
+      "stairs"
+     ]
+    },
+    {
+     "words": "playing disc golf",
+     "closest": [
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f55",
+   "from": "British, activities",
+   "text": "Line dancing and aqua fit with the girls, and our caravan holidays.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Line dancing",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    },
+    {
+     "words": "aqua fit",
+     "closest": [
+      "walk"
+     ]
+    },
+    {
+     "words": "our caravan holidays",
+     "closest": [
+      "transport",
+      "walk"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f56",
+   "from": "American, religion",
+   "text": "I'd like to genuflect at Mass like I used to and stand for the whole Gospel.",
+   "goals": {
+    "kneel": "genuflect at Mass",
+    "stand": "stand for the whole Gospel"
+   },
+   "wishes": [],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f57",
+   "from": "British, spelling",
+   "text": "walk with out a limp. ware heels to my daugthers weding.",
+   "goals": {
+    "limp": "walk with out a limp"
+   },
+   "wishes": [
+    {
+     "words": "ware heels to my daugthers weding",
+     "closest": [
+      "walk",
+      "stand"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f58",
+   "from": "American, chat and wish",
+   "text": "Husband had his hip done two years ago and breezed through, so no pressure on me haha. I mainly want to garden without paying for it the next three days.",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "garden without paying for it",
+     "closest": [
+      "kneel",
+      "work"
+     ]
+    }
+   ],
+   "maybe": [
+    "pain"
+   ],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f59",
+   "from": "American, pets",
+   "text": "Washing the dog in the yard, and getting down on the floor to brush him. That would be plenty.",
+   "goals": {
+    "kneel": "getting down on the floor"
+   },
+   "wishes": [
+    {
+     "words": "Washing the dog in the yard",
+     "closest": [
+      "kneel",
+      "work"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  },
+  {
+   "id": "f60",
+   "from": "British, short",
+   "text": "Go scuba diving again on holiday",
+   "goals": {},
+   "wishes": [
+    {
+     "words": "Go scuba diving again",
+     "closest": [
+      "walk",
+      "transport"
+     ]
+    }
+   ],
+   "maybe": [],
+   "joint": "unknown",
+   "about": "self",
+   "life": [],
+   "life_maybe": [
+    "works",
+    "planned",
+    "waits",
+    "alone",
+    "upstairs",
+    "caring",
+    "helped",
+    "drives",
+    "tablets"
+   ],
+   "urgent": false,
+   "urgent_what": ""
+  }
+ ]
+}

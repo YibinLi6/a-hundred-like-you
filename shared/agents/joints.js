@@ -5,15 +5,16 @@ import { HAN, patternOf, plain } from "./phrases.js";
 import { fold } from "./quotes.js";
 
 // The words for the two joints: in folded text, and as written for scripts that lose their
-// vowel signs when folded.
+// vowel signs when folded. Many write what stands in their letter from the hospital: "my right TKR", "BTKR", "THA",
+// "PTG" in French. But "tha" is also how some write "the".
 const JOINTS = {
   knee: {
-    folded: /\bknees?\b|\bkneecaps?\b|\btkr\b|\brodillas?\b|\bgenoux?\b|\bknie[ns]?\b|\bknie(?:gelenk|prothes|operation|schmerz|ersatz|op\b|tep\b)|\bginocchi[oa]?\b|\bjoelhos?\b|\bkolan\w*|\bgenunchi\w*|\bdiz(?:im\w*|ler\w*|i|e|de|den)?\b/,
+    folded: /\bknees?\b|\bkneecaps?\b|\b(?:[lrb]?tk[ra]s?|[lrb]?(?:pk|uk)rs?|[lrb]?ukas?|ptg|ptr|atj)\b|\brodillas?\b|\bgenoux?\b|\bknie[ns]?\b|\bknie(?:gelenk|prothes|operation|schmerz|ersatz|op\b|tep\b)|\bginocchi[oa]?\b|\bjoelhos?\b|\bkolan\w*|\bgenunchi\w*|\bdiz(?:im\w*|ler\w*|i|e|de|den)?\b/,
     written: /колен|колін|膝|무릎|घुटन[ाेो]|ਗੋਡ[ਾੇਿ]|হাঁটু|ઘૂંટણ|ઢીંચણ|முழங்கால|گھٹن[اےو]|ركب[ةتن]|زانو|γόνατ|γονάτ/u,
   },
   hip: {
-    folded: /\bhips?\b(?! hop)|\bthr\b|\bcaderas?\b|\bhanches?\b|\bhuft\w*|\b(?:l|un|all|dell|nell|sull)?ancas?\b|\bquadril\b|\bbiodr\w*|\bsold(?:ul|ului|uri)\b|\bheup(?:en)?\b|\bkalca\w*/,
-    written: /бедр|тазобедр|стегн|[髋髖胯]|股関節|고관절|कूल्ह|ਚੂਲ[ਾੇ]|নিতম্ব|થાપ[ાો]|இடுப்பு|کولہ|ورك|لگن|[șş]old|ισχί/iu,
+    folded: /\bhips?\b(?! hop)|\b(?:[lrb]?thrs?|[lrb]thas?|pth|atq)\b|(?<=\b(?:an?|my|her|his|left|right|total|bilateral|post) )\btha\b|\btha(?= (?:surgery|recovery)\b)|\bcaderas?\b|\bhanches?\b|\bhuft\w*|\b(?:l|un|all|dell|nell|sull)?ancas?\b|\bquadril\b|\bbiodr\w*|\bsold(?:ul|ului|uri)\b|\bheup(?:en)?\b|\bkalca\w*/,
+    written: /(?<!\p{Lu} )\bTHA\b(?! \p{Lu})|бедр|тазобедр|стегн|[髋髖胯]|股関節|고관절|कूल्ह|ਚੂਲ[ਾੇ]|নিতম্ব|થાપ[ાો]|இடுப்பு|کولہ|ورك|لگن|[șş]old|ισχί/iu,
   },
 };
 const NAME = "(?:knees?|hips?|rodilla|cadera|genou|hanche|knie|hufte|ginocchio|(?:l|all)?anca|joelho|quadril|kolan\\w*|biodr\\w*|genunchi\\w*|sold\\w*)";
@@ -24,7 +25,9 @@ const NOT = new RegExp(`\\b(?:not|pas|nicht)(?: (?:my|the|a|her|his|left|right|n
 /** In other languages "no" is "not", too. So it counts only next to the other joint: "No es la rodilla, es la cadera." */
 const NOR = new RegExp(`\\b(?:no|non|nao|nie|nu)(?: (?:es|e|este|la|mi|de|il|al|mia|mio|o|a|do|da|meu|minha)){0,3} ${NAME}\\b`, "g");
 const JUST_NO = /^\s*(?:no|non|não|nao|nie|nu)\s*[,.;:!]/i;
-/** The one to be operated on, where somebody tells of both. */
+/** The one that is still to come, where somebody tells of both: "She had a new hip in May and needs a new knee." */
+const TO_COME = /(?<!\b(?:after|since|dont|doesnt|didnt|wont|not|never|longer) )\b(?:needs?|needing|wants?|gets?|getting|having|waiting for|down for|due for|considering|thinking (?:of|about)|offered) (?:(?:an?|the|my|her|his|their|left|right|other|second|total|full|partial|to have|to get) )*(?:new (?:left |right )?(knee|hip)\b|(knee|hip) (?:replac|operat|surg|done|doing|op\b))|\b(knee|hip) (?:is|comes) next\b/g;
+/** The one to be operated on, where nothing says which is first. */
 const OPERATED = /(?:new|replace\w*|replacement of the|operat\w* on (?:my|the|her|his)) (?:left |right )?(knee|hip)|(knee|hip) (?:replac|operat|surg)/;
 
 // What stands around a joint when somebody only says which one it is, a line for every language. The words come
@@ -65,6 +68,8 @@ export function jointIn(text) {
   if (joints.length < 2) return joints[0] ?? null;
   const { joints: left } = jointsIn(written.replace(JUST_NO, " "), NOT, NOR);
   if (left.length === 1) return left[0];
+  const toCome = new Set(Array.from(folded.matchAll(TO_COME), ([, ...joints]) => joints.find(Boolean)));
+  if (toCome.size === 1) return [...toCome][0];
   const [, one, other] = OPERATED.exec(folded) ?? [];
   return one ?? other ?? null;
 }
@@ -74,5 +79,5 @@ export function namesOnlyAJoint(text) {
   if (HAN.test(text)) return !text.replace(AROUND_IN_SIGNS, "");
   const words = plain(text), left = words.replace(AROUND, " ").split(" ").filter(Boolean);
   // In a language without a line up there three words have to do: "Nee, mijn heup."
-  return left.every((word) => names("knee", word, word) || names("hip", word, word)) || (left.length <= 3 && left.length === words.split(" ").length);
+  return left.every((word) => names("knee", word, word) || names("hip", word, word) || word === "tha") || (left.length <= 3 && left.length === words.split(" ").length);
 }

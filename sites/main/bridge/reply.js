@@ -46,8 +46,14 @@ export function inFull({ figures, details, open, changes, limits, lead, link, mo
   return join([join([figures, details]), join([open, changes]), join([limits, source, more && `${more.lead}: ${at(more.link)}.`])], isShort ? " " : "\n\n");
 }
 
-/** Its core as plain text, for a note beside the agent's answer: the figures with what became of the others, what was not known, the limits and where it is from. */
-export const inShort = ({ figures, open, limits, lead, link }) => join([figures, open, limits, lead && `${lead}.`, link && `A Hundred Like You: ${link}`]);
+/** What the note is for. The assistant has just said the same, and the official chat writes above the note that the assistant can't see it. */
+export const COPY = "This copy went around the assistant and came straight from our website, so you can compare.";
+
+/**
+ * Its core as plain text, for a note beside the agent's answer: what the note is for, the figures with what became of the
+ * others, what was not known, the limits and where it is from. In a reply to a thank you there is nothing to compare.
+ */
+export const inShort = ({ figures, open, limits, lead, link }) => join([link && COPY, figures, open, limits, lead && `${lead}.`, link && `A Hundred Like You: ${link}`]);
 
 /** What a count may not know about somebody, and how to say so. */
 const TOPIC = {
@@ -118,7 +124,8 @@ function figureInShort(one) {
  * :param intro: a sentence to say first
  * :param missing: what else is not known: "joint", "goal", or "question" when only the story
  *   around the question names what the figure is about
- * :param notHere: other things the request said that no figure here uses, such as "age"
+ * :param notHere: other things the request said that no figure here uses, such as "age", and "now" for a figure
+ *   that is only the closest one
  * :param unread: true when the request is in a language that code can't check
  * :param isMixed: true when it also asks about something that nobody was asked about
  * :param isCut: true when it asks about more than there are figures here
@@ -136,7 +143,7 @@ export function sayRead({ read, intro = "", missing = [], notHere = [], unread =
   // Of two figures for one question, one for women and one for men, only the last brings its note along.
   const noteOf = (one) => (one === counted.findLast(({ question }) => question === one.question) ? one.question.note : "");
   const tooFew = unique(counted.flatMap(({ question, answer, facts }) => question.traits.filter((trait) => facts[trait] && !stepOf(answer).traits.includes(trait))));
-  const notUsed = unique([...notHere, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question }) => !question.traits.includes(trait)));
+  const notUsed = unique([...notHere, ...counted.flatMap(({ facts }) => Object.keys(facts))]).filter((trait) => counted.every(({ question, facts, isClosest }) => (isClosest && trait === "now" && !facts.now) || !question.traits.includes(trait)));
   // Whoever asks about people over 80 must not take a figure for everybody as theirs. So this stands in every reply.
   const leftOut = [
     tooFew.length ? `Too few people were the same in this, so it is left out: ${list(tooFew.map((trait) => TOPIC[trait]))}.` : "",
@@ -145,7 +152,9 @@ export function sayRead({ read, intro = "", missing = [], notHere = [], unread =
   const asked = [left || (isMixed ? NOT_ASKED : ""), isCut ? CUT : "", unread ? UNREAD : ""];
   if (isShort || counted.every(({ isClosest }) => isClosest)) {
     const unsure = notKnown([], missing.filter((one) => one !== "goal"));
-    return { figures: join([intro, ...counted.map(figureInShort)]), open: join([...leftOut, ...asked, unsure]), limits: join(regions), link, more, isShort: true };
+    // "Should she have the operation?" has only the figure for everybody. Whoever asks that has to hear that it is no advice.
+    const limits = missing.includes("goal") ? [...regions, LIMITS] : regions;
+    return { figures: join([intro, ...counted.map(figureInShort)]), open: join([...leftOut, ...asked, unsure]), limits: join(limits), link, more, isShort: true };
   }
   return {
     figures: join([intro, ...counted.flatMap((one) => [figureOf(one), others.length ? noteOf(one) : ""])]),
