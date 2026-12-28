@@ -6,7 +6,8 @@
 //
 // Some lines have a job of their own: honest ("to be honest" goes before anything is read, for "getting up to be
 // honest" is no getting up to do something), idioms (it means something else altogether), quiet (it only sounds like a sign), no, noAfter, turn (a new thought starts), goesOn (those of them that explain
-// what stands before), past, lately, asks, asksAfter, howTo and maybe (it is a question or a fear).
+// what stands before), past, lately, asks, asksAfter, howTo and maybe (it is a question or a fear), others (a question
+// about how others got on, or how it will be: "how many can", "will I ever") and mine (an operation that somebody has had).
 //
 // A strict reading leaves nearly all of that out. "How do I stop this chest pain?" is a question, and
 // "my chest hurts when I breathe, I had surgery last month" names a month, and both need help now. So
@@ -19,6 +20,7 @@ const SENTENCE = /(?<=[.!?…])\s+|(?<=[。！？])|\n+/u;
 const DENIED_WITHIN = 3; // words between "no" and what it is about. In Chinese it stands right before
 const DOUBTED_WITHIN = 4;
 const DATED_WITHIN = 4; // words between an operation and its date
+const OPENING = 4; // words, at most, before an operation that a question begins with: "Six months after a new hip, how many …"
 const DATE = 4; // words, at most, in a clause that says only when: "about three years ago, …"
 
 /** The sentences of a text, as they were typed. */
@@ -62,6 +64,7 @@ export class Reading {
   #isStrict;
   #said; // the text, taken apart for the lines that it is compared with
   #commas; // where the clauses end
+  #asked; // where it asks about others
   #found = new Map(); // line > where it stands in the whole text. Many signs ask for the same lines
 
   /**
@@ -116,6 +119,42 @@ export class Reading {
   /** Whether a line is there at all, also when it is denied. */
   mentions(line) {
     return this.#find(line).length > 0;
+  }
+
+  /**
+   * Whether a line with an operation is there, and not only in a question about how others got on. sign: the line of what
+   * is wrong. Where it follows in the same sentence, the operation is somebody's own: "How many get this, she can't stand
+   * after a new hip", "Hello people, after the operation I can't walk".
+   */
+  hasHappened(line, sign) {
+    return this.#find(line).some((place) => this.#isMine(place) || !this.#isAskedAbout(place, sign));
+  }
+
+  // "my operation", "ten days ago"
+  #isMine({ from, to }) {
+    return this.#find("mine").some((own) => own.from < to && own.to > from);
+  }
+
+  // "how many can do it after a new hip", and "after a new hip, how many can do it"
+  #isAskedAbout({ from, to }, sign) {
+    const [start, end] = this.#sentence(from, to), [near, far] = this.#clause(from, to, start, end), [, next] = this.#clause(from, Math.min(far + 1, end), start, end);
+    const others = this.#questions, isWrongIn = (first, last) => this.#find(sign).some((place) => place.from >= first && place.to <= last);
+    return others.some((asked) => asked.from >= near && asked.from < from && !isWrongIn(asked.to, end))
+      || (wordsIn(this.text.slice(near, from)) <= OPENING && others.some((asked) => asked.from >= to && asked.from < next) && !isWrongIn(start, end));
+  }
+
+  // Where it asks about others. "It doesn't get better after the operation" asks nothing.
+  get #questions() {
+    if (!this.#asked) {
+      const no = new Set(this.#find("no").map(({ to }) => to));
+      this.#asked = this.#find("others").filter(({ from }) => !no.has(from) && !no.has(from - 1)); // with a space, or in Chinese without one
+    }
+    return this.#asked;
+  }
+
+  #sentence(from, to) {
+    const start = this.text.lastIndexOf(" . ", from), end = this.text.indexOf(" . ", to);
+    return [start < 0 ? 0 : start + 3, end < 0 ? this.text.length : end];
   }
 
   /**

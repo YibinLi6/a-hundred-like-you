@@ -34,12 +34,13 @@ export const signWords = (code) => PHRASES.get(code)?.words;
 const NEEDS = new Map(SIGNS.map((sign) => [sign, sign.when.map((when) => {
   const all = when.split(/[ ,]/).map((line) => (/^\w/.test(line) ? { mark: "", line } : { mark: line[0], line: line.slice(1) }));
   const itself = all.find(({ mark }) => mark === ""), besides = all.filter(({ mark }) => mark === "-").map(({ line }) => line);
-  return { isInTwo: when.includes(" "), lines: all.filter(({ mark }) => mark !== "-").map((one) => (one === itself ? { ...one, besides } : one)) };
+  return { isInTwo: when.includes(" "), lines: all.filter(({ mark }) => mark !== "-").map((one) => (one === itself ? { ...one, besides } : { ...one, sign: itself?.line })) };
 })]));
 
 const IS_THERE = {
   "": ({ line, besides }, reading, { doubt }) => reading.says(line, { doubt, besides }),
   "+": ({ line }, reading) => reading.mentions(line),
+  "^": ({ line, sign }, reading) => reading.hasHappened(line, sign),
   "!": ({ line }, reading) => !reading.mentions(line),
   "=": ({ line }, reading, { isAll }) => isAll && reading.isAll(line),
 };
