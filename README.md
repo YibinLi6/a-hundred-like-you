@@ -29,7 +29,7 @@ No key needed.
 2. Tap **Yes, go on** and answer four questions. A hundred people show how it went.
 3. After a moment the guide says that it has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**. One of them asks something back.
 4. Now ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for women.
-5. Open **256 desks, 2 websites** at the top. It lists every website that was asked, every word that left the page, and what the AI read and wrote.
+5. Open **256 desks, 2 websites** at the top. It tells the story of your visit: what you wrote, what each AI made of it and how long that took, and what the page checked, counted and crossed out. Every word that left the page stands there, too.
 6. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Let a hospital lie, and see its region go out. Then play the AI and try to make it lie.
 
 There is a small amount of AI for every day, for all visitors together. When that is used up, the page says so, and the six steps still work. Then code does the agents' part: it matches your words in step 1, and in step 3 it asks our two desks, where code finds the answer. Without an AI you can't talk freely with the guide, or ask other teams' agents. A key of your own or a model on your computer brings the agents back.
