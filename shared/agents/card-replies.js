@@ -24,7 +24,7 @@ const ONE_CARD = `${ONE} If it does not answer the question, say that this desk 
 const SOME = `Answer with the reply that fits the question, ${COPY}. Add a second or third one only if the question needs it. If none of them answers it, say that this desk has no card on it.`;
 /** For a desk that asks something back. Its visitor answers the other agent, which can come back with that. */
 const THEN_ASK = "Then end with the question, word for word.";
-const NOBODY = "No person and no doctor sits at this desk. An AI looks for the cards that fit a question.";
+const NOBODY = "No person, no doctor and no AI answers here. Code looks for the cards that fit a question.";
 
 /** The desk's search with as much room for a request as at our main site. */
 export function withRoom(action) {

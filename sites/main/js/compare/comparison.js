@@ -214,9 +214,10 @@ export class Comparison {
    * :param by: as the guide calls it (OTHER_PEOPLE in ../action-list.js). The visitor's own words count more
    * :param id: the question that is meant, or null
    * :param show: shows how it went for people like the visitor with a question, as the tool show_answer does
+   * :param stopping: a signal: the visitor wants no answer any more
    * :return: as shared/agents/steps.js wants it
    */
-  async answer({ by, words }, id, show) {
+  async answer({ by, words, stopping = null }, id, show) {
     const visit = this.#visit,
       question = visit.questions.get(id);
     if (!question)
@@ -236,6 +237,7 @@ export class Comparison {
       say = sentencesIn(visit.finder.language);
     if (!visit.shown(id) && !(await visit.countEveryone([id]))) return { shown: false, report: say.noneReadable };
     const report = await this.tell(question, asked);
+    stopping?.throwIfAborted();
     if (!isStill()) return { shown: false, report: say.whatNext }; // they have said that it is the other joint
     if (!report) return { shown: false, report: say.noneReadable };
     if (visit.shown(id)) {

@@ -172,7 +172,7 @@ export function visitActions(visit, { notice = () => {}, listener = () => null, 
       const isOnlyBetter = asked.length > 0 && asked.every((one) => one.endsWith("-better"));
       const about = comparison.asked(words)?.about; // "" for "Does my job matter?": that means the figure on the page, whatever an AI takes it for
       const { id } = questionMeant(visit, about === "" ? "" : question, about ?? (isOnlyBetter ? "" : words));
-      return comparison.answer({ by, words }, id, (one) => showAnswer.execute({ question: one }));
+      return comparison.answer({ by, words, stopping: signal }, id, (one) => showAnswer.execute({ question: one }));
     },
   };
 

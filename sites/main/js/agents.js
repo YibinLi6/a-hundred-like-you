@@ -557,7 +557,8 @@ export class VisitAgents extends Agents {
     if (other)
       return other.hope
         ? this.#known()
-        : (await visit.comparison.answer({ words: questionIn(visit) }, other.question.id)).report;
+        : (await visit.comparison.answer({ words: questionIn(visit), stopping: this.stopping }, other.question.id))
+            .report;
     const figure = figureSaid(visit); // the goal it is about is on the page already
     if (figure) return figure;
     const besides = questionBesides(visit),

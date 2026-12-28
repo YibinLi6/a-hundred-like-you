@@ -162,6 +162,24 @@ test("a figure that is there only after the stop moves the page nowhere", async 
   assert.equal(visit.scene, "sheet");
 });
 
+for (const [who, how] of Object.entries({ "with an AI": {}, "without an AI": { none: true } }))
+  test(`a comparison that is there only after the stop moves the page nowhere, ${who}`, async () => {
+    const { visit, agents, said } = await openPage(how);
+    await said(KNEEL);
+    visit.agree();
+    await visit.answer("knee-kneel", { group: "everyone" });
+    visit.go("answer", "knee-kneel");
+    visit.go("sheet");
+    const comparison = await visit.compared(),
+      others = hold(comparison, "tell"),
+      turn = said("Do men kneel better?");
+    await others.asked;
+    agents.stop();
+    others.open();
+    assert.equal((await turn).stopped, true);
+    assert.deepEqual([visit.scene, comparison.open], ["sheet", null]);
+  });
+
 test("without an AI, words that the page was still learning to read put no goal on it", async () => {
   const { visit, agents, said } = await openPage({ none: true });
   const words = hold(visit.finder, "learn"),

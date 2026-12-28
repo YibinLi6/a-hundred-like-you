@@ -67,7 +67,7 @@ test("it speaks of itself in its own words, and leaves the choice to them", asyn
     `This desk costs nothing and has no AI of its own: the website you are on has brought it. Which one it is, and who pays for it, only that website can say. See ${LINK}).`,
   ]);
   assert.deepEqual(await said("Are you a doctor?"), [
-    `No person and no doctor sits at this desk. An AI looks for the cards that fit a question. See ${LINK}).`,
+    `No person, no doctor and no AI answers here. Code looks for the cards that fit a question. See ${LINK}).`,
   ]);
 });
 
