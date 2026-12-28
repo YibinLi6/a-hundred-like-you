@@ -3,8 +3,8 @@
 // loads this file (js/early.js).
 //
 // It stands between the page and the network, in this tab only. Whatever goes to that one place fails at once, as with
-// a dead line. For "nonsense" it plays the AI itself, and nothing goes to a real one. No other file of the page knows of
-// it: what the page does then, it would do in earnest, too.
+// a dead line. For "nonsense" it plays the AI itself, and nothing goes to a real one. Only the
+// address is known elsewhere, to start again with it: what the page does then, it would do in earnest, too.
 
 /** What the played AI says, one after the other. Somebody could send such a link to a patient, so nothing in it may do harm. */
 export const NONSENSE = [

@@ -708,12 +708,12 @@ own words are sure of one, the page goes on with those and says so. The visitor'
 
 "Check our work" has four plugs to pull (`sites/main/check/#plug`). They lead to `/?pulled=ai`, `/?pulled=recovery`,
 `/?pulled=north-east` and `/?pulled=nonsense`: the real page, where `sites/main/js/pulled.js` makes every request from this
-tab to that one place fail. The page's own code doesn't know that it is a test. A line at the top says so, on paper and
+tab to that one place fail. Nothing that answers the visitor knows that it is a test. A line at the top says so, on paper and
 in copied words, too, and such a visit is kept apart from the usual one. Only a call for help stands without the line.
 
 | What fails | What the page does then | The test that plays it |
 | --- | --- | --- |
-| our free AI can't be reached | looks for the words it knows, says so, and asks the visitor to check. The figure, both desks and the sheet are there without an AI | `tests/page/parts/pulled.mjs`, `without-ai.mjs` |
+| our free AI can't be reached | looks for the words it knows, says so, and asks the visitor to check. The figure, both desks and the sheet are there without an AI. The button at the top says "AI guide: off" until an AI has answered again | `tests/page/parts/pulled.mjs`, `without-ai.mjs`, `guide.mjs` |
 | its share for the day is used up | the same, and says when the next share begins | `tests/page/parts/guide.mjs`, `setup.mjs` |
 | it is slow | goes on after 5 seconds with its own words, if they are sure of a goal. An AI of the visitor's own has 12 | `tests/agents/browser.test.mjs` |
 | it falls silent | gives up after 20 seconds, or longer while it thinks aloud, and answers without it | `tests/agents/silent.test.mjs` |
