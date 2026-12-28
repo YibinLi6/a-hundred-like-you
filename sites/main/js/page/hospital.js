@@ -252,6 +252,7 @@ export function hospital(page) {
  * words that may be it, or "". Resolves to "allow" or "decline".
  */
 export function askForHospital(page, { heard, signal }) {
+  if (signal?.aborted) return Promise.resolve("decline");
   return new Promise((resolve) => {
     let answer = "decline";
     const search = hospitalSearch(page, {

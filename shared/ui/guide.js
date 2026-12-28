@@ -72,7 +72,7 @@ const NARROW = 510;
  * asks     another one, for a question of the guide's. As long as it is not hidden it stands in place of
  *          the message box, unless the guide is saying something or somebody is writing. When the bar has
  *          the class "handing" it stays while the guide works, and the site says where everything stands
- * ready    a promise that settles when the agents have loaded. What is sent before that waits for it
+ * ready    a promise that settles when the agents have loaded. What is sent before that waits for it, and can be stopped
  * quiet    () => whether the page itself tells a screen reader just now that the guide is at work
  */
 export function mountGuide(
@@ -165,11 +165,15 @@ export function mountGuide(
   agents.on("change", ({ busy }) => {
     if (busy === undefined) return;
     atWork.clear();
+    toStop(busy);
+  });
+  /** The button stops what is under way, or sends the words. */
+  function toStop(busy) {
     element.classList.toggle("busy", busy);
     fill(button, busy ? say.stop : say.send);
     button.toggleAttribute("data-careful", busy); // once.js
     if (!button.offsetHeight) caption.keepFocus(button); // with large letters it is there only when it is of use (ui.css)
-  });
+  }
   agents.on("said", ({ who, parts }) => {
     // Whole, and only once it is complete. A notice in front of the page (urgent.js) says the same itself.
     if (who === "visitor") call();
@@ -180,10 +184,41 @@ export function mountGuide(
   // --- The message box ----------------------------------------------------------------------------
 
   let loading = ready,
-    held = null; // the message that waits for the agents
+    held = null; // ends the wait of a message for the agents, and then it isn't sent
   ready?.finally(() => {
-    loading = held = null;
+    loading = null;
   });
+  const isBusy = () => agents.busy || held !== null;
+
+  let isShown = !form.hidden; // whether the page wants the message box
+  /** While a message waits, the button that stops it is there in any case. */
+  const showForm = () => {
+    form.hidden = !isShown && !held;
+  };
+
+  /** A message waits for the agents. Comes to false when it is stopped meanwhile, or when the next one takes its place. */
+  function agentsAreHere() {
+    working(say.loading);
+    tell(say.loading, () => held !== null);
+    return new Promise((go) => {
+      const end = (isHere) => {
+        if (held === stop) {
+          held = null;
+          toStop(false);
+          showForm();
+        }
+        go(isHere);
+      };
+      const stop = () => end(false);
+      held = stop;
+      toStop(true);
+      showForm();
+      loading.then(
+        () => end(true),
+        () => end(true),
+      );
+    });
+  }
 
   let allowed = false; // true while something is on its way that the visitor has read before
 
@@ -191,13 +226,12 @@ export function mountGuide(
    * Sends the words to the guide. Returns what agents.send returned. `with` sends something else than
    * the words, and then `saying` tells who is at work on it. `byButton` says that a button has written them.
    */
-  function send(text, options) {
+  async function send(text, options) {
     answering(options?.saying || quiet() ? "" : text);
-    if (!loading) return sendNow(text, options);
-    working(say.loading);
-    tell(say.loading, () => Boolean(held));
-    held ??= loading.then(() => sendNow(text, options));
-    return held;
+    held?.();
+    if (!loading || (await agentsAreHere())) return sendNow(text, options);
+    if (!isBusy()) hush();
+    return { ok: false, stopped: true, parts: [], text: "" };
   }
 
   async function sendNow(
@@ -256,18 +290,18 @@ export function mountGuide(
     if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
     event.preventDefault();
     // Whoever presses Enter once more wants an answer. Only the button stops the guide.
-    if (!agents.busy) form.requestSubmit(button);
+    if (!isBusy()) form.requestSubmit(button);
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (held) return held();
     if (agents.busy) return agents.stop();
     const text = box.value.trim();
     if (!text) return box.focus();
-    if (held) return;
     box.value = "";
     fitToText(box);
     send(text).then(({ stopped }) => {
-      if (stopped && !agents.busy) putBack(text);
+      if (stopped && !isBusy()) putBack(text);
     });
   });
 
@@ -290,7 +324,8 @@ export function mountGuide(
       show([{ type: "text", text }], options);
     },
     box(visible) {
-      form.hidden = !visible;
+      isShown = visible;
+      showForm();
     },
     /** On a phone it stands between the words and the message box, and leaves the words two lines, so that the bar stays low. */
     step(button) {
