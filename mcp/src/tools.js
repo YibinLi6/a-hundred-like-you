@@ -56,12 +56,13 @@ function desk({ register, name, title, when, example, needs = "", after = "" }) 
   const { description, inputSchema, execute } = searchOf(register, name);
   // At the bridge nothing leaves the visitor's browser, so a guide may pass on all that they said. Here it would.
   const toSend = [sentenceSuchAs(example), needs, NEVER_SEND].filter(Boolean).join(" ");
-  const about = { ...inputSchema.properties.about, description: toSend };
+  // Our own pages can choose what the desk asks back. Nobody else sees that field, or can send it.
+  const { joint, about, ask_back: asksBack } = inputSchema.properties;
   return {
     name,
     title,
     description: [description, when, toSend, DANGER, AS_THEY_ARE, after, WHERE_IT_GOES].filter(Boolean).join(" "),
-    inputSchema: { ...inputSchema, properties: { ...inputSchema.properties, about } },
+    inputSchema: { ...inputSchema, properties: { joint, about: { ...about, description: toSend } } },
     outputSchema: {
       type: "object",
       properties: {
@@ -78,7 +79,7 @@ function desk({ register, name, title, when, example, needs = "", after = "" }) 
             required: ["says"],
           },
         },
-        question: text("What the desk asks back. End your answer with it, word for word."),
+        ...(asksBack && { question: text("What the desk asks back. End your answer with it, word for word.") }),
       },
     },
     async run(input) {
@@ -200,8 +201,25 @@ const ALL = [
 /** What tools/list says, always in the same order. */
 export const TOOLS = ALL.map(({ run, ...tool }) => ({ ...tool, annotations: { title: tool.title, ...READS } }));
 
+/** What was sent stays out of it. Nobody shall make us say a sentence of their own. */
+const misfit = ({ properties, required }) =>
+  `${NO_ANSWER} The call does not fit the tool. It takes ${Object.keys(properties).join(" and ")}, it needs ${required}, and no text may have more than ${MOST_CHARACTERS} characters.`;
 const failed = (says) => ({ content: [{ type: "text", text: says }], isError: true });
 const told = ({ says, data }) => ({ content: [{ type: "text", text: says }], structuredContent: data, isError: false });
+
+function fits(schema, input) {
+  try {
+    validateData(schema, input);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const textsIn = (input) =>
+  Object.values(Object(input))
+    .filter((value) => typeof value === "string")
+    .join(" ");
 
 /**
  * Runs a tool. What goes wrong is told to the assistant in a sentence, so that it can ask again or say so.
@@ -211,14 +229,11 @@ const told = ({ says, data }) => ({ content: [{ type: "text", text: says }], str
  */
 export async function callTool(name, input, { request, env }) {
   const { inputSchema, run } = ALL.find((tool) => tool.name === name);
-  try {
-    validateData(inputSchema, input);
-  } catch (error) {
-    return failed(`${error.message} ${MOST_CHARACTERS} characters are the most that one request may have.`);
-  }
-  if (await tooFast(request, env, 1)) {
-    const call = await callFor(Object.values(input).join(" "));
-    return call ? told(urgent(call)) : failed(TOO_FAST);
+  const refused = (await tooFast(request, env, 1)) ? TOO_FAST : fits(inputSchema, input) ? null : misfit(inputSchema);
+  if (refused) {
+    // Somebody may need help now, and that counts in a call that is too much or too long, too.
+    const call = await callFor(textsIn(input));
+    return call ? told(urgent(call)) : failed(refused);
   }
   try {
     return told(await run(input));
