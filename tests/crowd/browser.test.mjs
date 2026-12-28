@@ -156,19 +156,56 @@ test("pointing finds the person under the pointer", { skip }, async (t) => {
   assert.ok(found.asked.length >= 25 && found.asked.every((group) => group === null), "nobody belongs to a group while nothing is shown");
 });
 
+/** From now on the crowd's clock goes by hand: turn(ms, step) lets so much time pass in frames of `step` ms, and tells how many shapes were painted in each. */
+const clockByHand = (page) => page.evaluate(async () => {
+  const works = new Map(), { prototype } = CanvasRenderingContext2D;
+  let clock = performance.now(), id = 1e9, painted = 0;
+  performance.now = () => clock;
+  window.requestAnimationFrame = (work) => (works.set(++id, work), id);
+  window.cancelAnimationFrame = (which) => works.delete(which);
+  await new Promise((resolve) => setTimeout(resolve, 200)); // the last frame that the browser gives
+  for (const name of ["fill", "stroke", "drawImage"]) {
+    const own = prototype[name];
+    prototype[name] = function (...given) { painted++; return own.apply(this, given); };
+  }
+  window.turn = async (ms, step) => {
+    const frames = [];
+    for (const end = clock + ms; clock < end;) {
+      clock += step; painted = 0;
+      const due = [...works.values()]; works.clear();
+      for (const work of due) work(clock);
+      frames.push(painted);
+      await new Promise((resolve) => setTimeout(resolve)); // for whoever waits for the crowd
+    }
+    return frames;
+  };
+  /** Lets time pass until something is done, and tells how long that took. `before` is called ahead of each frame with the time so far. */
+  window.turnUntil = async (done, { step = 16, before = () => {} } = {}) => {
+    let isOver = false, time = 0;
+    done.then(() => { isOver = true; });
+    for (; !isOver && time < 9000; time += step) { before(time); await turn(step, step); }
+    return time;
+  };
+  const canvas = stage.querySelector("canvas"), copy = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  /** Read from a copy: Chrome paints a canvas in another way as soon as it has been read a few times. */
+  const dots = () => { const { width, height } = canvas; Object.assign(copy.canvas, { width, height }); copy.drawImage(canvas, 0, 0); return copy.getImageData(0, 0, width, height).data; };
+  /** What the canvas shows now, and how many of its dots are clearly not as in an older picture. */
+  window.look = dots;
+  window.unlike = (old) => { const now = dots(); let n = 0; for (let i = 0; i < now.length; i++) if (i % 4 < 3 && Math.abs(now[i] - old[i]) > 60) n++; return n; };
+});
+
 test("people who stand about leave a gap at once when they are asked to, and hurry to close it when they may walk", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t);
+  const page = await open(t, { options: ", slow: false" });
+  await clockByHand(page);
   const { apart, half, time, together, cut } = await page.evaluate(async () => {
     /** So many of the places between 500 and 940 have somebody at the height of the front row's knees. */
     const inside = () => { let n = 0; for (let x = 510; x < 940; x += 10) if (crowd.at(x, 850)) n++; return n; };
-    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     crowd.area({ top: 420 }); crowd.finish();
-    crowd.area({ top: 420, from: 500, to: 940 }, { now: true }); await frame(); await frame();
-    const apart = inside(), begun = performance.now();
-    crowd.area({ top: 420 }, { walk: true }); const done = crowd.scene("arrive");
-    await new Promise((resolve) => setTimeout(resolve, 500)); const half = inside();
-    await done; const time = performance.now() - begun, together = inside();
-    crowd.area({ top: 420, from: 500, to: 940 }); crowd.finish(); crowd.area({ top: 420 }, { now: true }); await frame(); await frame();
+    crowd.area({ top: 420, from: 500, to: 940 }, { now: true }); await turn(32, 16);
+    const apart = inside(); let half;
+    crowd.area({ top: 420 }, { walk: true });
+    const time = await turnUntil(crowd.scene("arrive"), { before: (now) => { if (now === 480) half = inside(); } }), together = inside();
+    crowd.area({ top: 420, from: 500, to: 940 }); crowd.finish(); crowd.area({ top: 420 }, { now: true }); await turn(32, 16);
     return { apart, half, time, together, cut: inside() };
   });
   assert.equal(apart, 0);
@@ -178,14 +215,18 @@ test("people who stand about leave a gap at once when they are asked to, and hur
 });
 
 test("a number is there as soon when the place changes meanwhile, and whoever waits for it is told in the end", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t);
+  const page = await open(t, { options: ", slow: false" });
+  await clockByHand(page);
   const [first, again, plain] = await page.evaluate(async () => {
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), times = [];
+    const times = [];
     crowd.area({ top: 420 }); crowd.scene("kneel"); crowd.known(1); crowd.finish();
-    for (const [counted, partly, after] of [[12, 30, 1500], [30, 41, 100], [12, 30]]) { // the guide begins to speak, the headline gets one more line, nothing happens
-      const begun = performance.now(), done = crowd.show({ counted, partly });
-      if (after) { await wait(after); crowd.area({ top: 420 + after / 20 }); }
-      await done; times.push(Math.round(performance.now() - begun));
+    for (const [counted, partly, after] of [[12, 30, 1500], [30, 41, 100], [12, 30, Infinity]]) { // the guide begins to speak, the headline gets one more line, nothing happens
+      let hasChanged = false;
+      times.push(await turnUntil(crowd.show({ counted, partly }), { before: (now) => {
+        if (hasChanged || now < after) return;
+        hasChanged = true;
+        crowd.area({ top: 420 + after / 20 });
+      } }));
     }
     return times;
   });
@@ -195,17 +236,18 @@ test("a number is there as soon when the place changes meanwhile, and whoever wa
 
 test("when a scroll bar goes while people close a gap, they go on walking", { skip, timeout: 60_000 }, async (t) => {
   for (const late of [0, 300]) { // the crowd gets wider just when they are to set off, or when they are on their way
-    const page = await open(t, { width: 900, height: 600 });
+    const page = await open(t, { width: 900, height: 600, options: ", slow: false" });
+    await clockByHand(page);
     const { before, way, rest } = await page.evaluate(async (late) => {
-      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve)), wide = (w) => { stage.style.width = `${w}px`; };
+      const wide = (w) => { stage.style.width = `${w}px`; };
       /** The widest stretch without anybody at the height of the front row's knees, in pixels. */
       const gap = () => { let widest = 0, free = 0; for (let x = 10; x < 880; x += 6) widest = Math.max(widest, free = crowd.at(x, 560) ? 0 : free + 6); return widest; };
-      wide(885); crowd.area({ top: 300, from: 300, to: 620 }); crowd.finish(); await frame(); await frame();
-      const before = gap(), way = [[0, before]], begun = performance.now();
+      wide(885); crowd.area({ top: 300, from: 300, to: 620 }); crowd.finish(); await turn(32, 16);
+      const before = gap(), way = [[0, before]];
       crowd.area({ top: 300 }, { walk: true });
       for (let now = 0, wider = false; now < 2400;) {
         if (!wider && now >= late) { wide(900); wider = true; }
-        await frame(); now = performance.now() - begun; way.push([now, gap()]);
+        await turn(16, 16); now += 16; way.push([now, gap()]);
       }
       crowd.finish();
       return { before, way, rest: gap() };
@@ -234,9 +276,9 @@ const send = (page, top, told = false) => page.evaluate(async ([top, told]) => {
   };
   document.body.style.height = "2400px"; stage.style.cssText = "position:absolute;left:0;right:0;top:-60px";
   crowd.area({ top: 300, from: 300, to: 620 }); crowd.finish(); scrollTo(0, 40); await frame(); await frame();
-  const before = head(), heads = [], begun = performance.now(); let double = 0;
+  const before = head(), heads = [], begun = performance.now(); let double = 0, at;
   crowd.scene("arrive"); stage.style.top = "-20px"; crowd.area({ top }, { walk: true }); scrollTo(0, 0); if (told) dispatchEvent(new Event("scroll"));
-  do { await frame(); heads.push([performance.now() - begun, head()]); double += stage.childElementCount - 1; } while (performance.now() - begun < 1800);
+  do { at = await frame(); heads.push([at - begun, head()]); double += stage.childElementCount - 1; } while (performance.now() - begun < 1800);
   crowd.finish();
   return { before, heads, double, rest: head(), limit: top - 20 };
 }, [top, told]);
@@ -434,80 +476,47 @@ test("for a new scene, and with reduced motion for whatever changes, people are 
 });
 
 test("when only their room changes people glide there from where they are seen, and nobody gets up", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t, { width: 900, height: 600 });
+  const page = await open(t, { width: 900, height: 600, options: ", slow: false, lively: false" });
   await watchHeads(page);
+  await clockByHand(page);
   const seen = await page.evaluate(async () => {
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), out = {}, canvas = stage.querySelector("canvas"), dots = () => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
-    /** How many dots of two pictures are not alike. Somebody who is painted anew has slightly other edges. */
-    const others = (one, two) => { let n = 0; for (let i = 1; i < one.length; i += 4) if (Math.abs(one[i] - two[i]) > 60) n++; return n; };
+    const out = {};
     stage.style.position = "relative"; document.body.style.height = "2000px";
-    /** What becomes of the first head: where it was, where it is in the next frame that is painted, and all the way until it rests. And how much of the picture is not yet as it stays. */
+    /** What becomes of the first head: where it was, where it is at once, and in every frame until it rests. And how much of the picture is not yet as it stays. */
     const follow = async (change) => {
-      const before = head(), first = await change(), heads = [first], drawn = [], begun = performance.now();
-      while (performance.now() - begun < 420) { drawn.push(await frame()); heads.push(head()); }
-      const then = dots(); crowd.finish();
-      return { before, heads, drawn: drawn.map((at) => at - drawn[0]), left: others(then, dots()) };
+      const before = head(), first = await change(), heads = [];
+      for (let ms = 0; ms < 420; ms += 16) { await turn(16, 16); heads.push(head()); }
+      const then = look(); crowd.finish();
+      return { before, first, heads, left: unlike(then) };
     };
-    crowd.area({ top: 250 }); await crowd.scene("kneel"); await crowd.show({ counted: 12, partly: 30 }); await wait(100);
+    crowd.area({ top: 250 }); await turnUntil(crowd.scene("kneel")); await turnUntil(crowd.show({ counted: 12, partly: 30 })); await turn(100, 16);
     out["the words above them became more"] = await follow(() => { crowd.area({ top: 330 }); return head(); });
     out["the window became lower"] = await follow(() => whenHigh(500));
     out["the page moved the stage up"] = await follow(() => { stage.style.top = "-60px"; crowd.area({ top: 330 }); return head() - 60; });
     return out;
   });
-  for (const [what, { before, heads: [first, ...heads], drawn, left }] of Object.entries(seen)) {
+  for (const [what, { before, first, heads, left }] of Object.entries(seen)) {
     assert.ok(Math.abs(first - before) <= 1, `${what}: the first head was at ${before}, then at ${first}`);
-    assert.ok(left < 100, `${what}: after 420 ms somebody still moves, in ${left} dots of the picture`);
-    // On the shortest way somebody is clearly in the middle from 45 to 80 ms after the first picture. A slow computer may draw nothing then.
-    const isOnTheWay = (at) => Math.abs(at - before) > 3 && Math.abs(at - heads.at(-1)) > 3, isDrawn = drawn.some((ms) => ms > 45 && ms < 80);
-    if (!what.startsWith("the page") && isDrawn) assert.ok(heads.some(isOnTheWay), `${what}: nobody is seen on the way from ${before} to ${heads.at(-1)}`);
+    assert.ok(left < 300, `${what}: after 420 ms somebody still moves, in ${left} values of the picture`);
+    const isOnTheWay = (at) => Math.abs(at - before) > 3 && Math.abs(at - heads.at(-1)) > 3;
+    if (!what.startsWith("the page")) assert.ok(heads.some(isOnTheWay), `${what}: nobody is seen on the way from ${before} to ${heads.at(-1)}`);
   }
 });
 
 test("whoever is kneeling down when their room changes goes on with it, and it takes no longer", { skip, timeout: 60_000 }, async (t) => {
-  const page = await open(t);
+  const page = await open(t, { options: ", slow: false" });
+  await clockByHand(page);
   const [plain, less, largest] = await page.evaluate(async () => {
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), times = [];
+    const times = [];
     for (const change of [false, true]) {
       crowd.area({ top: 420 }); crowd.scene("kneel"); crowd.known(1); crowd.finish();
-      const begun = performance.now(), done = crowd.show({ counted: 12, partly: 30 });
-      if (change) for (const top of [470, 520, 440]) { await wait(900); crowd.area({ top }); } // the guide speaks, line by line, and stops
-      await done; times.push(performance.now() - begun);
+      const rooms = change ? [[900, 470], [1800, 520], [2700, 440]] : []; // the guide speaks, line by line, and stops
+      times.push(await turnUntil(crowd.show({ counted: 12, partly: 30 }), { before: (now) => { if (now >= rooms[0]?.[0]) crowd.area({ top: rooms.shift()[1] }); } }));
     }
     return [...times, [...Array(90).keys()].some((i) => crowd.at(i * 16, 500))];
   });
-  assert.ok(less < plain + 250, `${Math.round(less)} ms instead of ${Math.round(plain)} ms`);
+  assert.ok(plain > 2700 && less < plain + 250, `${less} ms instead of ${plain} ms`);
   assert.ok(largest, "in the end they are as large as their room allows");
-});
-
-/** From now on the crowd's clock goes by hand: turn(ms, step) lets so much time pass in frames of `step` ms, and tells how many shapes were painted in each. */
-const clockByHand = (page) => page.evaluate(async () => {
-  const works = new Map(), { prototype } = CanvasRenderingContext2D;
-  let clock = performance.now(), id = 1e9, painted = 0;
-  performance.now = () => clock;
-  window.requestAnimationFrame = (work) => (works.set(++id, work), id);
-  window.cancelAnimationFrame = (which) => works.delete(which);
-  await new Promise((resolve) => setTimeout(resolve, 200)); // the last frame that the browser gives
-  for (const name of ["fill", "stroke", "drawImage"]) {
-    const own = prototype[name];
-    prototype[name] = function (...given) { painted++; return own.apply(this, given); };
-  }
-  window.turn = async (ms, step) => {
-    const frames = [];
-    for (const end = clock + ms; clock < end;) {
-      clock += step; painted = 0;
-      const due = [...works.values()]; works.clear();
-      for (const work of due) work(clock);
-      frames.push(painted);
-      await new Promise((resolve) => setTimeout(resolve)); // for whoever waits for the crowd
-    }
-    return frames;
-  };
-  const canvas = stage.querySelector("canvas"), copy = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  /** Read from a copy: Chrome paints a canvas in another way as soon as it has been read a few times. */
-  const dots = () => { const { width, height } = canvas; Object.assign(copy.canvas, { width, height }); copy.drawImage(canvas, 0, 0); return copy.getImageData(0, 0, width, height).data; };
-  /** What the canvas shows now, and how many of its dots are clearly not as in an older picture. */
-  window.look = dots;
-  window.unlike = (old) => { const now = dots(); let n = 0; for (let i = 0; i < now.length; i++) if (i % 4 < 3 && Math.abs(now[i] - old[i]) > 60) n++; return n; };
 });
 
 test("where frames come slowly a new question is there at once, only those walk whom a number is about, and it ends with the same picture", { skip, timeout: 60_000 }, async (t) => {
@@ -564,7 +573,8 @@ test("there the old picture fades over the new one, also when the words get thei
 
 test("the page keeps moving with a hundred people on their feet", { skip, timeout: 60_000 }, async (t) => {
   const page = await open(t);
-  // How fast a frame is painted depends on the computer. How much there is to paint doesn't.
+  // How fast a frame is painted depends on the computer, and on what else it does. So the ten quickest frames in a row count.
+  // How much there is to paint is the same everywhere.
   const moves = await page.evaluate(async () => {
     const { prototype } = CanvasRenderingContext2D;
     let painted = 0;
@@ -574,9 +584,13 @@ test("the page keeps moving with a hundred people on their feet", { skip, timeou
     }
     const move = async (numbers) => {
       crowd.known(1); crowd.finish();
-      frames = painted = 0; const begun = performance.now();
+      const drawn = []; let isOver = false;
+      const note = (at) => { drawn.push(at); if (!isOver) requestAnimationFrame(note); };
+      frames = painted = 0; requestAnimationFrame(note);
       await crowd.show(numbers);
-      return { rate: (frames * 1000) / (performance.now() - begun), work: painted / frames };
+      isOver = true;
+      const tens = drawn.slice(10).map((at, i) => at - drawn[i]);
+      return { rate: 10_000 / Math.min(...tens), work: painted / (frames - drawn.length) };
     };
     crowd.finish(); await crowd.scene("kneel");
     return [await move({ counted: 100 }), await move({ counted: 30, partly: 70 })];
