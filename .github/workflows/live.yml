@@ -1,0 +1,114 @@
+# Looks twice a day at what is online, from computers that have nothing of ours but this repository, and after each upload,
+# when we push a tag such as live-6.3. The newest of these tags names the version that is online, so all of this uses the
+# files of that version. What goes wrong here goes wrong for visitors, too, so GitHub writes to us then.
+#
+# The check and the visits ask our free AI a few real questions. They come out of the same share for the day as those of
+# the visitors, and are a small part of it.
+
+name: Live
+
+on:
+  schedule:
+    - cron: "23 8,20 * * *" # UTC
+  push:
+    tags: ["live-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE: https://a-hundred.like-you.workers.dev
+
+jobs:
+  online:
+    name: which version is online
+    if: ${{ github.repository == 'YibinLi6/a-hundred-like-you' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.newest.outputs.tag }}
+    steps:
+      - id: newest
+        run: |
+          tag=$(git ls-remote --tags --refs --sort=-v:refname "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'live-*' | head -n 1 | sed 's|.*refs/tags/||')
+          echo "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  # Builds all our websites from the public files of NHS England, and compares every file with the one online.
+  same-files:
+    name: the files online are those of this repository
+    needs: online
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.online.outputs.tag }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/cache@v6
+        with:
+          path: data/raw
+          key: nhs-files-${{ hashFiles('tools/sources.json') }}
+      - run: npm run data
+      - run: npm run compare
+
+  # The hidden tables, which nobody can build a second time: do they add up to what the page shows?
+  hidden-tables:
+    name: every hidden table fits the others
+    needs: online
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.online.outputs.tag }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: node kit/desk.mjs verify $SITE
+
+  # One agentic website at each of our twelve web addresses, as the organisers check them. A website that fails gets a
+  # second try, because the fault may lie between here and there. One of ours fails twice.
+  official-check:
+    name: the challenge's own check
+    needs: online
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.online.outputs.tag }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm run check -- --live || (sleep 60 && npm run check -- --live)
+
+  visit:
+    name: a whole visit in ${{ matrix.browser }}
+    needs: online
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, browser: chrome }
+          - { os: ubuntu-latest, browser: firefox }
+          - { os: macos-latest, browser: webkit }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      VISIT: node tests/browsers/visit.test.mjs --in ${{ matrix.browser }} --url
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.online.outputs.tag }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - if: matrix.browser != 'chrome' # that one is there already
+        run: npx playwright-core install --with-deps ${{ matrix.browser }}
+      - run: $VISIT $SITE || $VISIT $SITE

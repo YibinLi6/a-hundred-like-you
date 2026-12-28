@@ -1,10 +1,18 @@
-// Compares what is online with what we built: the same files, and the headers we asked for.
+// Compares what is online with what was built: the same files, and the headers we asked for.
+//
+//   npm run compare
+//
+// builds all our websites afresh in a temporary folder and compares them with those online. It needs the files from NHS
+// England ("npm run data") and nothing of ours, so anybody can see whether the code that runs is the code in here.
 
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { inParallel } from "../kit/lib/parallel.js";
-import { filesIn, sha256 } from "./files.mjs";
+import { build } from "./build.mjs";
+import { filesIn, isStarted, sha256 } from "./files.mjs";
 import { headersFor, parseHeaders } from "./headers.mjs";
+import { originsOf, sitesOf } from "./origins.mjs";
 
 const AT_ONCE = 16;
 /** Files that others vouch for by their hash. The rest is looked at in samples. */
@@ -14,14 +22,25 @@ const SAMPLE = 10;
 const TIES = { main: "epoch.json", evidence: "cards.json", recovery: "cards.json" };
 
 /**
+ * The files that hold hidden tables, show one or name its hash. The tables get new random numbers in every edition, and
+ * only the desks' keys could make the same ones again.
+ */
+const HIDDEN = {
+  main: /^epoch\.json$/,
+  desks: /^(?:bundles\/.+|region\.json|index\.html|[^/]+\/(?:tables\/.+|index\.html|(?:desk|own|usual)\.json))$/,
+};
+export const isHidden = (site, file) => HIDDEN[site.startsWith("desks-") ? "desks" : site]?.test(file) ?? false;
+
+/**
  * :param sites: { name: origin }
  * :param out: the folder with one folder for each of them
  * :param patience: how long to wait for a web address to answer, in milliseconds. A new one takes a while.
  * :param sample: 1 looks at every file, 10 at every tenth
+ * :param leaves: says of the name of a website and of a file whether nobody looks at it
  * :return: { checked, problems }, the number of files looked at and a list of sentences
  */
-export async function checkLive(sites, out, { patience = 0, sample = SAMPLE } = {}) {
-  const results = await Promise.all(Object.entries(sites).map(([name, origin]) => checkSite(name, origin, path.join(out, name), patience, sample)));
+export async function checkLive(sites, out, { patience = 0, sample = SAMPLE, leaves = () => false } = {}) {
+  const results = await Promise.all(Object.entries(sites).map(([name, origin]) => checkSite(name, origin, path.join(out, name), { patience, sample, leaves })));
   return { checked: results.reduce((sum, { checked }) => sum + checked, 0), problems: results.flatMap(({ problems }) => problems) };
 }
 
@@ -50,9 +69,9 @@ export async function answersAt(relay, origin, { patience = 0 } = {}) {
   return !await waitFor(refuses, Math.min(patience, 30_000));
 }
 
-async function checkSite(name, origin, folder, patience, sample) {
+async function checkSite(name, origin, folder, { patience, sample, leaves }) {
   const rules = parseHeaders(await readFile(path.join(folder, "_headers"), "utf8"));
-  const files = (await filesIn(folder)).filter((file) => file !== "_headers" && file !== "404.html");
+  const files = (await filesIn(folder)).filter((file) => file !== "_headers" && file !== "404.html" && !leaves(name, file));
   const chosen = files.filter((file, i) => PINNED.test(file) || i % sample === 0);
   const first = await waitFor(() => checkFile(origin, folder, chosen[0], rules), patience);
   if (first?.gone) return { checked: 1, problems: [`${name}: ${first.problem}`] };
@@ -104,3 +123,27 @@ async function checkNotFound(origin, folder) {
 
 /** The host leaves index.html and .html out of addresses. */
 const addressOf = (file) => `/${file}`.replace(/\/index\.html$/, "/").replace(/\.html$/, "").split("/").map(encodeURIComponent).join("/");
+
+/** As anybody can do it: every file but the hidden tables, which the kit looks at. */
+async function main() {
+  const origins = originsOf("prod"), sites = sitesOf(origins), out = await mkdtemp(path.join(tmpdir(), "compare-"));
+  try {
+    console.log("Building everything afresh.");
+    const built = await build({ env: "prod", out });
+    if (built.problems.length > 0) throw new Error(`The build is not complete:\n  ${built.problems.join("\n  ")}`);
+    const { checked, problems } = await checkLive(sites, out, { patience: 10_000, sample: 1, leaves: isHidden });
+    if (problems.length > 0) throw new Error(`What is online is not what this repository builds:\n  ${problems.join("\n  ")}`);
+    const all = (await Promise.all(Object.keys(sites).map((name) => filesIn(path.join(out, name))))).flat().length;
+    console.log(`${checked} files online are those that this repository builds, and come with the headers that it asks for.`);
+    console.log(`About ${all - checked} more hold hidden tables or belong to them. They get new random numbers in every edition, so nobody can build them a second time. This checks them: node kit/desk.mjs verify ${origins.main}`);
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+}
+
+if (isStarted(import.meta)) {
+  await main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

@@ -136,6 +136,7 @@ To check our work, once the data and the build are there:
 ```sh
 python3 tests/second-look/second_look.py  # opens the tables of two hospitals and counts again, with none of our code: seconds
 npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome and the internet, 15 minutes
+npm run compare                           # is this the code that runs online? builds it afresh and compares every file: a minute or two
 npm ci                                    # one package, with which the tests open Chrome
 npm test                                  # everything: 45 to 75 minutes on GitHub's computers
 ```
