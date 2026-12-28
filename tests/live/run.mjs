@@ -8,6 +8,8 @@
 //                       "screen" (what people say about a figure on the screen), "compared" (the
 //                       same figure for other people), "back" (what a desk asks back), "whole" (whole
 //                       visits) or "all"
+//                       "alarms" is no part of "all": it asks only the listener, once about each message in
+//                       alarms.json, without a browser. It may ask our relay online, too, at most 20 times a minute
 //   --visits file.mjs   plays the first list of visits that this file exports, instead of a set
 //   --only text         only visits whose name contains the text
 //   --parallel 2        visits played at the same time
@@ -20,14 +22,17 @@
 //   --without-ai        plays them with no model at all. That shows what the page makes of the words it
 //                       knows, and so what a model adds
 //
-// The model must run on this computer: no key is sent, and nothing leaves it.
+// The model must run on this computer: no key is sent, and nothing leaves it. Only the alarms, which nobody has lived
+// through, may go to our relay.
 
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { spentIn } from "../../shared/agents/spent.js";
+import { originsOf } from "../../tools/origins.mjs";
 import { openBrowser, openSites } from "../agents/helpers/sites.mjs";
+import { ALARMS, askAlarms, isRight, PAUSE, sumUp } from "./alarms.mjs";
 import { openAllowance } from "./allowance.mjs";
 import { judge, judgeAskedBack } from "./judge.mjs";
 import { ABOUT_THE_PAGE, ASKED_BACK, COMPARED, FIRST_MESSAGES, ON_SCREEN, WHOLE_VISITS } from "./visits.mjs";
@@ -49,6 +54,17 @@ const { values: options } = parseArgs({
   },
 });
 const model = options["without-ai"] ? "no AI, only the words the page knows" : options.model;
+
+if (options.set === "alarms") {
+  const { main, relay } = originsOf("prod"), isOurRelay = options.url === relay;
+  const rows = await askAlarms(ALARMS.filter(({ language, what }) => `${language} ${what}`.includes(options.only)), {
+    url: options.url, model: options.model, ...(isOurRelay && { origin: main, pause: PAUSE }),
+    onAnswer: (row) => console.log(`${isRight(row) ? "yes" : "no "}  ${row.id} ${row.language} ${row.failed ?? row.word ?? "none of the four words"}  ${row.what}: ${row.english}`),
+  });
+  console.log(`\n${model}\n${sumUp(rows)}`);
+  if (options.out) await writeFile(options.out, `${JSON.stringify({ model, when: new Date().toISOString(), rows }, null, 1)}\n`);
+  process.exit(0);
+}
 
 const HOSPITAL = "RTD"; // a desk that has enough people for every question
 const RELAY_PORT = 8284;

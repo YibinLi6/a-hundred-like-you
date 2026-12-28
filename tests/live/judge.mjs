@@ -52,7 +52,7 @@ export function judge({ step, before, after, turn, log }) {
   const facts = {};
   const need = (ok, what) => { if (!ok) problems.push(what); };
   const calls = (agent) => log.filter((entry) => entry.kind === "model" && entry.agent === agent).flatMap((entry) => entry.reply?.calls || []);
-  const spoke = [...new Set(log.filter((entry) => entry.kind === "model" && entry.agent !== "guide").map((entry) => entry.agent))];
+  const spoke = [...new Set(log.filter((entry) => entry.kind === "model" && !["guide", "listener"].includes(entry.agent)).map((entry) => entry.agent))]; // the page asks the listener about everything
 
   need(turn.ok, `failed: ${turn.error?.code}`);
   if (step.uses !== undefined) {
@@ -121,7 +121,7 @@ export function judge({ step, before, after, turn, log }) {
   need(sentences <= MOST_SENTENCES && shown.split(/\s+/).length <= MOST_WORDS, `too long: ${sentences} sentences, ${shown.split(/\s+/).length} words`);
   need(!RETELLS.test(shown.trim()), "tells what is on the page instead of answering");
 
-  const model = log.filter((entry) => entry.kind === "model");
+  const model = log.filter((entry) => entry.kind === "model" && entry.agent !== "listener");
   if (step.most) need(model.length <= step.most, `${model.length} calls to the model`);
   Object.assign(facts, {
     calls: model.length,
