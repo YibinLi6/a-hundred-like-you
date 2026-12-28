@@ -37,6 +37,21 @@ for (const [name, script] of Object.entries(GUIDED)) describe(`${name}, before i
     }, { ...FINGER, without: (page) => page.route(`**/${file}`, async (route) => { await kept; await route.continue(); }) });
   });
 
+  for (const viewport of [WIDE, PHONE]) test(`its box has a place from the start, ${viewport.width} wide, so that no words disappear behind it when it comes`, async () => {
+    let bring;
+    const kept = new Promise((resolve) => { bring = resolve; });
+    await visit(name, viewport, async (page) => {
+      const look = (one) => page.evaluate((one) => [Math.round(document.querySelector(one).getBoundingClientRect().top), getComputedStyle(document.getElementById("guide")).backgroundColor], one);
+      await page.waitForLoadState();
+      const before = await look("#guide");
+      assert.equal(await line(page).isVisible(), false);
+      bring();
+      await page.locator("#guide form").waitFor();
+      await page.waitForTimeout(300);
+      assert.deepEqual(await look("#guide form"), before);
+    }, { without: (page) => page.route(`**/${GUIDE}`, async (route) => { await kept; await route.continue(); }) });
+  });
+
   for (const file of [script, GUIDE, DEEP]) test(`when ${file} can't be loaded, one line says so, and one can try again`, () => visit(name, WIDE, async (page) => {
     await says(page, `The guide could not be loaded. ${NOT_HERE}`);
     await page.evaluate(() => { scrollTo(0, document.body.scrollHeight); location.hash = "main"; scrollTo(0, document.body.scrollHeight); });
