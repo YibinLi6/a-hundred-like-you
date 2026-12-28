@@ -272,12 +272,12 @@
 .visitor img { width: auto; height: min(30rem, var(--high) - 17rem); margin-inline-start: auto; }
 .over { display: flex; flex-direction: column; gap: .75rem; }
 .from-site { display: grid; grid-template-columns: minmax(0, 1fr) 17.25rem; }
-.leaves { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .75rem; overflow: clip; }
+.leaves { grid-area: 1 / 1; position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .75rem; overflow: clip; }
 /* The last one reaches down to the bar. Its paper is as high as its words, and hangs where the hand is. */
 .from-site:last-child { flex: 1 0 auto; }
 .from-site:last-child .leaves { align-content: safe center; }
 .clerk { grid-area: 1 / 2; align-self: end; position: sticky; bottom: var(--bar, 0px); margin-inline-end: calc(-1 * var(--side)); }
-.clerk img { position: relative; width: auto; height: 13rem; margin-inline-start: -.5rem; }
+.clerk img { position: relative; width: auto; height: 13rem; margin-inline-start: -.625rem; } /* the paper covers their fingers */
 .sign { padding: .75rem 1.25rem 1rem; margin-inline-start: 1.25rem; border-end-start-radius: .25rem; background: var(--desk); color: var(--words); }
 .sign::before { content: ""; display: block; height: 1rem; margin: -.75rem -1.25rem .75rem -2rem; border-bottom: .25rem solid var(--ground); border-start-start-radius: .3125rem .25rem; background: var(--desk); }
 .sign p { margin-top: .25rem; font-size: 1.25rem; line-height: 1.2; }
@@ -377,8 +377,8 @@
   .asker > div:first-child { row-gap: .5rem; }
   .from-site { display: block; }
   .clerk { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0 0 .25rem; overflow-x: clip; }
-  .clerk img { order: 1; height: 4.5rem; margin-inline-start: -.5rem; }
-  .sign { margin: 0; padding: .5rem 1rem; border-radius: var(--cut-sheet); }
+  .clerk img { order: 1; height: 4.5rem; margin-inline-start: -.1875rem; }
+  .sign { position: relative; z-index: 1; margin: 0; padding: .5rem 1rem; border-radius: var(--cut-sheet); }
   .sign::before { content: none; }
   .bubble { margin: 1rem 0 .75rem; padding: .875rem 1rem 1rem; }
   .bubble::after { top: auto; bottom: calc(100% - 1px); left: auto; right: 1.25rem; width: 1.5rem; height: 1.25rem; clip-path: polygon(0 100%, 70% 0, 100% 100%); }
