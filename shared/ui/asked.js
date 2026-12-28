@@ -8,8 +8,8 @@
 // `desks` is for a site that counts with hospital desks: { count(), regions(), about(regions) }. There
 // regions() resolves to [{ name, desks, state, list: [{ name, town, url }] }], and about() returns what
 // is to be said about them. Other sites leave it out.
-// `story` is for a site that tells who did what in the visit: { draw(), length }. draw() resolves to what stands
-// above the lists, or null, and `length` grows with whatever happens.
+// `story` is for a site that tells who did what in the visit: { draw(), length, load() }. draw() resolves to what
+// stands above the lists, or null, and `length` grows with whatever happens. load() fetches what draw() needs.
 
 import { spentIn } from "../agents/spent.js";
 import { splitReferences } from "../guard/references.js";
@@ -62,6 +62,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   const sheet = panel({ name: "asked", title: say.title });
   const entriesOf = (kind) => agents.log.filter((entry) => entry.kind === kind);
   const inLog = () => JSON.stringify([story?.length, ...agents.log.map((entry) => [entry.id, Boolean(entry.reply), entry.failed, String(say.sites.more(entry))])]);
+  const top = el("div", { hidden: true }); // for the story
   let drawn = ""; // what the list has of the log
 
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
@@ -72,6 +73,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     fill(button, tally.length ? tally.map((part, i) => el("span", {}, part, i < tally.length - 1 && COMMA)) : say.title);
     label(button, "aria-label", tally.length ? t`${say.title}: ${tally.reduce((one, other) => t`${one}, ${other}`)}` : say.title);
     button.hidden = tally.length === 0 && entriesOf("model").length === 0; // what an AI was sent stands in the list
+    if (!button.hidden) story?.load();
     if (sheet.element.open && isNew) draw();
   }
 
@@ -144,11 +146,18 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       drawUsed(entries));
   }
 
+  async function drawStory() {
+    const told = await story?.draw();
+    fill(top, told);
+    top.hidden = !told;
+  }
+
   async function draw() {
     drawn = inLog();
+    drawStory(); // the lists don't wait for it
     const inLists = () => [...sheet.body.querySelectorAll(".pair details")], kept = inLists().map((one) => one.open);
-    const [told, regions] = await Promise.all([story?.draw(), desks?.count() ? desks.regions() : null]);
-    fill(sheet.body, told, regions && drawDesks(regions), drawSites(entriesOf("partner")), drawAi(entriesOf("model")));
+    const regions = desks?.count() ? await desks.regions() : null;
+    fill(sheet.body, top, regions && drawDesks(regions), drawSites(entriesOf("partner")), drawAi(entriesOf("model")));
     inLists().forEach((one, i) => { one.open = kept[i] ?? false; });
   }
 

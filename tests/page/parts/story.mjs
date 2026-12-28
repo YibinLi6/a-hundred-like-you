@@ -40,7 +40,7 @@ export function story(world) {
     await openStory(page);
     assert.deepEqual([...new Set(sent)].filter((origin) => origin !== origins.main), [], "to tell it nobody else is asked");
 
-    await page.locator(`${STORY} .step s`).waitFor(); // it was opened while the guide still spoke
+    await page.locator(`${STORY} .step s`).waitFor(); // also when it was opened while the guide still spoke
     const all = await steps(page), at = (pattern) => all.findIndex((one) => pattern.test(one));
     const order = [/^You I live alone, two doors/, /^This page .*Added up 256 hospital desks and found [\d,]+ people like you\. \d+ of 100 people like you could kneel/, /^You Said yes to both letters\./,
       /^The recovery desk, an AI on another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./, /^The evidence desk, an AI on another website/, /^You Thank you, the mill/,
@@ -71,6 +71,17 @@ export function story(world) {
     await answered(page).catch(() => scene(page, "found"));
     await openStory(page);
     assert.deepEqual(await steps(page), all, "a reload changes nothing in it");
+  });
+
+  test("each AI has its name and a line in plain words, also one that the page has no words for", async (t) => {
+    const one = kept("Thank you, that will do.", {}), entry = { at: "2026-12-28T10:00:01.000Z", kind: "model", to: "relay.example", by: null, model: "@cf/google/gemma-4-26b-a4b-it", what: [], tools: [], size: 100, ms: 420, site: world.sites.origins.main };
+    one.agents.log = [["listener", "NO"], ["some_helper", "Yes."]].map(([agent, text], i) => ({ ...entry, id: i + 1, agent, reply: { text, calls: [] } }));
+    const page = await openPage(t, world.sites, { kept: one, place: KNEELING });
+    await answered(page);
+    await openStory(page);
+    const all = (await steps(page)).join(" | ");
+    assert.match(all, /Listener, an AI, 0\.4 seconds Listened for a call for help, in any language\. It heard none\./);
+    assert.match(all, /Some helper, an AI, 0\.4 seconds Was asked, and gave an answer\./);
   });
 
   for (const [width, height] of [[1440, 900], [320, 640]]) {

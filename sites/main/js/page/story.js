@@ -18,7 +18,7 @@ const WHO = { you: t`You`, ai: t`An AI`, page: t`This page` };
 /** What each of the three does here, whatever happens in a visit. */
 const DOES = { you: t`write, tap and allow`, ai: t`reads and answers`, page: t`checks, counts and crosses out` };
 const NO_AI = { wrote: t`No AI took part. The page went by the words it knows.`, tapped: t`No AI took part.` };
-const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide` };
+const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide`, listener: t`Listener` };
 /** Whom our guide can ask, by the names of its tools. */
 const ASKS = { ...DESKS, my_hospital_desk: t`the desk for your hospital`, goal_finder: t`the goal finder`, sheet_writer: t`the sheet writer` };
 
@@ -62,6 +62,8 @@ function doneByAi(act) {
   switch (act.did) {
     case "heard": return line(quotes.length ? t`Heard ${quoted(quotes)}.` : act.isAlarm ? t`Heard a sign that may need help now.` : t`Heard no wish in it.`);
     case "failed": return line(ours(act.why));
+    case "listened": return inTurn(t`Listened for a call for help, in any language.`, act.heard === true ? t`It heard one.` : act.heard === false && t`It heard none.`);
+    case "took part": return line(t`Was asked, and gave an answer.`);
     case "translated": return line(t`Put that into your language.`);
     case "kept back": return line(t`Kept that question back, because you had written “${act.because}”.`);
     case "wrote questions": return line(t`Wrote questions for your appointment.`);
@@ -162,11 +164,14 @@ function proofOf(act, next, page, card) {
   return ["looked", "asked"].includes(act.did) ? exchangeWith(act, page) : wordForWord(act, page, card);
 }
 
+/** The name of an agent that has none here, such as "Some helper" for some_helper. */
+const plain = (agent) => String(agent || "agent").replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
+
 /** Who it was. Whoever listens hears that first, in every step. */
 function nameOf({ who, agent, site, ms }) {
   if (who !== "ai") return el("p", { class: "hand ears-wide" }, el("b", {}, WHO[who]));
   const whose = !site ? t`an AI` : site.whose === "partner" ? t`an AI on somebody else's website` : t`an AI on another website`;
-  return el("p", { class: "hand" }, el("b", {}, site ? ASKED.sites.name(site) : OURS[agent] ?? agent), COMMA, whose, ms >= 50 && [COMMA, el("span", { class: "took" }, t`${decimal(ms / 1000, 1)} seconds`)]);
+  return el("p", { class: "hand" }, el("b", {}, site ? ASKED.sites.name(site) : OURS[agent] ?? plain(agent)), COMMA, whose, ms >= 50 && [COMMA, el("span", { class: "took" }, t`${decimal(ms / 1000, 1)} seconds`)]);
 }
 
 function stepOf(page, step, card) {
@@ -230,4 +235,5 @@ export async function drawStory(page, { card }) {
 }
 
 let coming = null;
-const styles = () => (coming ??= addStyles("css/story.css").catch(() => { coming = null; }));
+/** Fetches how it looks, once. */
+export const styles = () => (coming ??= addStyles("css/story.css").catch(() => { coming = null; }));

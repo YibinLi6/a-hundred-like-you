@@ -1303,6 +1303,11 @@ const sentences = {
   "Heard {1}.": "Entendió {1}.", // not read yet
   "Heard a sign that may need help now.": "Notó una señal que quizá necesite ayuda ahora.", // not read yet
   "Heard no wish in it.": "No encontró ningún deseo.", // not read yet
+  "Listener": "Oyente", // not read yet
+  "Listened for a call for help, in any language.": "Estuvo atenta a si alguien pedía ayuda, en cualquier idioma.", // not read yet
+  "It heard one.": "Oyó una petición de ayuda.", // not read yet
+  "It heard none.": "No oyó ninguna petición de ayuda.", // not read yet
+  "Was asked, and gave an answer.": "Se le preguntó y respondió.", // not read yet
   "Put that into your language.": "Lo puso en su idioma.", // not read yet
   "Kept that question back, because you had written “{1}”.": "Se guardó esa pregunta, porque usted había escrito «{1}».", // not read yet
   "Wrote questions for your appointment.": "Escribió preguntas para su cita.", // not read yet

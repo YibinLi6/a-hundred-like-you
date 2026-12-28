@@ -119,6 +119,27 @@ test("a call that failed is a step, and so is a site that code had to ask after 
   assert.deepEqual(acts(told).filter(({ did }) => did === "failed").map(({ why }) => why), ["The AI did not answer.", "It took too long, so nobody waited for it."]);
 });
 
+test("whoever listens for a call for help has a line of their own, and an agent that nobody knows breaks nothing", async () => {
+  for (const [said, heard] of [["NO", false], ["NOW", true], ["today.", true], ["TALK", true], ["Maybe?", null], ["", null]]) {
+    const { agents, story } = await open("Thank you.");
+    agents.call("listener", { text: said });
+    agents.call("some_helper", { text: "12 of 100." });
+    agents.call("guide", { text: "[count:knee-kneel] of 100." });
+    agents.say("guide", "", [{ type: "number", value: "12" }, ...text(" of 100.")]);
+    const told = story.tell();
+    assert.deepEqual(inShort(told), ["you wrote", "listener listened", "some_helper took part", "guide answered", "page filled in"], said);
+    assert.equal(acts(told)[1].heard, heard, said);
+    assert.equal(acts(told)[1].entry.reply.text, said, "its answer can be read word for word");
+  }
+});
+
+test("a listener who only listens does not answer: what the page says by itself is still its own", async () => {
+  const { agents, story } = await open("Who made this?");
+  agents.call("listener", { text: "NO" });
+  agents.say("page", "We did.");
+  assert.deepEqual(inShort(story.tell()), ["you wrote", "listener listened", "page replied"]);
+});
+
 test("a no is a step, and nothing was sent", async () => {
   const { agents, story } = await open("What helps?");
   agents.emit("ask-partner", { remembered: false });

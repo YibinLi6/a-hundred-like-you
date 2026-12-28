@@ -8,8 +8,10 @@ import { NEVER_WRITTEN } from "./proposal.js";
 
 /** So many steps are in sight. The others are one tap away. */
 const IN_SIGHT = 10;
-/** A question, an answer, and what the page made of it. */
-const SHORT = 3;
+/** A question, somebody who listens for a call for help, an answer, and what the page made of it. */
+const SHORT = 4;
+/** Those of our agents whose words the visitor reads, or who can choose what comes next. */
+const SPEAKS = ["guide", "goal_finder", "sheet_writer"];
 
 /** The host in the address of a site. The log can have the host alone, such as "localhost:8100". */
 const hostOf = (site = "") => (/^https?:/.test(site) ? new URL(site).host : site);
@@ -144,6 +146,8 @@ export function storyOf({ notes, transcript, log }) {
       const { asks } = partners.findLast(({ id, asks }) => id < entry.id && asks) ?? {};
       return asks?.state === "kept" && asks.by === "guide" ? step("ai", { did: "kept back", ...act, because: asks.because }, by) : undefined; // otherwise the visitor was asked, and that is told
     }
+    if (agent === "listener") return step("ai", { did: "listened", ...act, ...listenedIn(reply) }, by);
+    if (!SPEAKS.includes(agent)) return step("ai", { did: "took part", ...act }, by);
     const proposed = reply.calls.find(({ name }) => name === "website_propose_goals"), wrote = reply.calls.find(({ name }) => name === "website_write_sheet");
     if (proposed) return step("ai", turn.heard = { did: "heard", ...act, ...heardIn(proposed) }, by);
     if (wrote) return step("ai", { did: "wrote questions", ...act }, by);
@@ -209,6 +213,12 @@ function heardIn({ arguments: json }) {
   try { said = JSON.parse(json); } catch { /* then it has said nothing that anybody could read */ }
   const quotes = ["goals", "unasked"].flatMap((name) => (Array.isArray(said[name]) ? said[name] : [])).map((one) => String(one?.quote ?? "").trim()).filter(Boolean);
   return { quotes: [...new Set(quotes)], isAlarm: said.emergency === "yes" };
+}
+
+/** What the listener has made of a message: { heard }. It answers with one word. Null is for any that we don't know. */
+function listenedIn({ text }) {
+  const [word = ""] = /[a-z]+/i.exec(text) ?? [], says = word.toUpperCase();
+  return { heard: says === "NO" ? false : ["TALK", "NOW", "TODAY"].includes(says) || null };
 }
 
 /** Whether the page has taken something back in it that an AI had made up. Nobody should have to look for that. */

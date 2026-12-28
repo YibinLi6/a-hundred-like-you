@@ -1255,6 +1255,11 @@ const sentences = {
   "Heard {1}.": "听出了{1}。", // not read yet
   "Heard a sign that may need help now.": "听出了可能需要马上求助的迹象。", // not read yet
   "Heard no wish in it.": "没有从中听出愿望。", // not read yet
+  "Listener": "留意求助的助手", // not read yet
+  "Listened for a call for help, in any language.": "留意有没有人求助，不管用什么语言。", // not read yet
+  "It heard one.": "听到了求助。", // not read yet
+  "It heard none.": "没有听到求助。", // not read yet
+  "Was asked, and gave an answer.": "被问到，并作了回答。", // not read yet
   "Put that into your language.": "把它译成了您的语言。", // not read yet
   "Kept that question back, because you had written “{1}”.": "没有转达那个问题，因为您写过“{1}”。", // not read yet
   "Wrote questions for your appointment.": "为您的预约写了问题。", // not read yet
