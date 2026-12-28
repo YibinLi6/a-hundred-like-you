@@ -38,7 +38,7 @@ const LETTERS_COUNT = 2; // a letter that only one of them has says as much as t
 // What people want to do again and what they need for it. Many write nothing else: "subir escaleras", "einkaufen".
 // None of these words is in two of the languages, nor in English, so each says as much as such a letter.
 const DOINGS = Object.fromEntries(Object.entries({
-  es: "bajar escaleras escalera caminar caminando levantarme sentarme agacharme acostarme comprar tiendas mandados cocinar limpiar ponerme calcetines zapatos bailar nietos nietas arrodillarme ducharme banarme vestirme trabajar iglesia misa jardineria conducir manejar dolor jugar pescar perro coser",
+  es: "bajar escaleras escalera caminar caminando levantarme sentarme agacharme acostarme comprar tiendas mandados cocinar limpiar ponerme calcetines zapatos bailar nietos nietas arrodillarme ducharme banarme vestirme trabajar iglesia misa jardineria conducir manejar dolor jugar pescar perro coser duermo duerme despierto despierta desvela duele duelen cuesta ojo suelo",
   pt: "descer escadas caminhar sentar bengala cozinhar calcar meias sapatos dancar netos netas ajoelhar trabalhar igreja missa feira jardinagem dores brincar cachorro",
   fr: "monter descendre escalier escaliers marcher asseoir magasin canne bequilles jardiner jardinage cuisiner chaussettes chaussures danser agenouiller habiller travailler eglise douleur douleurs jouer nager voyager velo promener pecher conduire petits nuit",
   it: "prendere salire scendere camminare alzarmi sedermi compere bastone stampelle giardino giardinaggio cucinare calzini scarpe ballare nipoti nipotini inginocchiarmi vestirmi lavorare chiesa dolore dolori nuotare viaggiare giocare spesa bicicletta",
