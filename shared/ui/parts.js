@@ -1,6 +1,6 @@
 // The guarded words of an agent as pieces of a page. shared/guard has already put checked facts
 // where the model wrote a reference and marked what the model made up. Here each part becomes text,
-// a number, a link or a crossed-out piece, and never HTML.
+// a number, a link or a piece that is crossed out or scribbled over, and never HTML.
 
 import { piecesOf } from "./cut.js";
 import { el } from "./dom.js";
@@ -31,8 +31,9 @@ function withoutName(text, names) {
  *
  * `card(ref)` says what a reference on the page stands for: { title, names?, href?, onClick? } or null.
  * `names` are other ways an agent may have written the title. It is shown once, as the link.
+ * With `isScribbled` nobody can read what the model made up, by eye or by ear (ui.css). Otherwise it is only crossed out.
  */
-export function nodesOf(parts, { card = () => null } = {}) {
+export function nodesOf(parts, { card = () => null, isScribbled = false } = {}) {
   const nodes = [];
   let last = null; // the words that nodes ends with, which can hold the name of a card
   for (const part of parts) {
@@ -48,7 +49,7 @@ export function nodesOf(parts, { card = () => null } = {}) {
       if (typeof words === "string" && !part.url) last = { words, say };
     }
     if (type === "number") nodes.push(el("b", { class: "fact" }, part.value));
-    if (type === "struck") nodes.push(el("s", {}, text));
+    if (type === "struck") nodes.push(el("s", isScribbled ? { class: "scribbled", "aria-hidden": "true" } : {}, text));
     if (!known) continue;
     const title = curly(known.title);
     const link =

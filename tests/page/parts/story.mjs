@@ -106,6 +106,7 @@ export function story(world) {
     const made = byGuide.locator(".proof > p").first();
     assert.match(await made.innerText(), /^\d+ of 100 people like you could kneel/);
     assert.equal(await made.locator("s").innerText(), "87%");
+    assert.equal(await made.locator(".scribbled").count(), 0, "whoever looks behind the page can read it");
 
     // Each address there is one that this page has fetched, and it still has something.
     const desk = page.locator(`${STORY} .step`).filter({ hasText: "Brought" }).first();

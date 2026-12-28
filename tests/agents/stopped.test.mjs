@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { gate } from "../page/helpers/model.mjs";
 import { close, openPage } from "./helpers/web.mjs";
 
 after(close);
@@ -56,4 +57,73 @@ test("a message ends wherever the visitor stops it", async () => {
     );
   }
   assert.ok(stops > 15, `${stops} stops`);
+});
+
+// --- The next message ------------------------------------------------------------------------------------
+
+const [FIRST, NEXT, LAST] = ["I want to kneel in my garden again.", "I want to sleep again.", "And put my socks on."];
+
+/** A page without an AI, on which the first message is stopped, and doesn't end before slow.open(). */
+async function stopSlowly() {
+  const { agents, visit, partners } = await openPage({ none: true }),
+    slow = gate(),
+    busy = [],
+    quick = agents.withoutAi;
+  let isReached;
+  const reached = new Promise((go) => {
+    isReached = go;
+  });
+  agents.withoutAi = async (...given) => {
+    agents.withoutAi = quick;
+    isReached();
+    await slow.step();
+    return agents.withoutAi(...given);
+  };
+  agents.on("change", ({ busy: now }) => now !== undefined && busy.push(now));
+  const first = agents.send(FIRST);
+  await reached;
+  return { agents, visit, partners, slow, busy, first };
+}
+const spoken = ({ transcript }) => transcript.filter(({ who }) => who === "visitor").map(({ text }) => text);
+
+test("what somebody sends after a stop waits for the end of the stopped message, and then is answered", async () => {
+  const { agents, visit, slow, busy, first } = await stopSlowly();
+  assert.equal((await agents.send(NEXT)).error.code, "busy", "nobody has stopped it yet");
+  agents.stop();
+  assert.equal(agents.busy, false, "to whoever has stopped it, it is over");
+  const next = agents.send(NEXT);
+  assert.equal(agents.busy, true);
+  assert.equal((await agents.send(LAST)).error.code, "busy", "one waits, and no more");
+  assert.deepEqual([spoken(agents), visit.words], [[FIRST], [FIRST]], "nothing of it is mixed with the one before");
+  slow.open();
+  assert.deepEqual([(await first).stopped, (await first).text], [true, ""]);
+  const { stopped, byWords, error, text } = await next;
+  assert.deepEqual([stopped, byWords, error.code, text.length > 10], [undefined, true, "no-ai", true]);
+  assert.deepEqual([spoken(agents), visit.words, agents.busy], [[FIRST, NEXT], [FIRST, NEXT], false]);
+  assert.deepEqual(busy, [true, false, true, false, true, false], "the button always says what it does");
+});
+
+test("a message that waits can be stopped, too, and leaves nothing behind", async () => {
+  const { agents, slow, first } = await stopSlowly();
+  agents.stop();
+  const next = agents.send(NEXT);
+  agents.stop();
+  assert.equal(agents.busy, false);
+  const last = agents.send(LAST);
+  slow.open();
+  assert.deepEqual([(await first).stopped, (await next).stopped, (await last).byWords], [true, true, true]);
+  assert.deepEqual(spoken(agents), [FIRST, LAST]);
+});
+
+test("a question to another site waits in the same way", async () => {
+  const { agents, partners, slow } = await stopSlowly(),
+    request = "What helps people to kneel?",
+    ask = () => agents.askSites([{ tool: "evidence", host: partners.desk("evidence").host, request }]);
+  const refused = await ask();
+  assert.deepEqual([refused.error.code, refused.unanswered.length], ["busy", 1]);
+  agents.stop();
+  const asked = ask();
+  slow.open();
+  const { ok, unanswered } = await asked;
+  assert.deepEqual([ok, unanswered], [true, []]);
 });

@@ -332,6 +332,10 @@ doesn't see all this in all words. Whether the card also says the rest, such as 
 guard doesn't check. Advice about the operation and promises are not struck: the page says a sentence of its own
 instead (`shared/guard/advice.js`).
 
+In the guide's words nobody can read what is struck: it is scribbled over, can't be copied, and a screen reader
+leaves it out. With forced colours it has a plain line through it, and so it has in "Who was asked" and "Check our
+work", for whoever looks behind the page.
+
 What isn't true about the page itself is struck in any case, because we know it ourselves: that a hospital or the
 NHS runs it, that a doctor or an expert has checked it, that its figures are those of the visitor's own hospital,
 or that we keep or send on what somebody types (`shared/guard/about-us.js`). The guard knows many ways to say

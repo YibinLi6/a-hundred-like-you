@@ -151,6 +151,8 @@ const sentences = {
   "{1} more below": "下面还有{1}项",
   "Nobody was asked about this, so there is no number for it.": "当时没有问过人们这件事，所以没有数字。",
   "It goes on the page for the appointment, as a question for the surgeon.": "它会作为要问外科医生的问题，写进您的问题单。",
+  "People were asked about going down, not up.": "当时问人们的是下楼，不是上楼。", // not read yet
+  "People were asked about going up, not down.": "当时问人们的是上楼，不是下楼。", // not read yet
   "Nobody was asked about this.": "当时没有问过人们这件事。", // not read yet
   "Nobody was asked about these.": "当时没有问过人们这些事。", // not read yet
   "{1} more things you said": "您说的另外{1}件事", // not read yet

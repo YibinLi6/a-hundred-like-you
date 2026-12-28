@@ -223,6 +223,8 @@ export function mountGuide(
         ours = caption.shown;
       },
     });
+    // This one was stopped, and the next one is on its way already. What stands there is about that.
+    if (agents.busy) return (await onTurn(turn, text)) ?? turn;
     allowed = false;
     // A stopped one takes that away again, and not what the page has said meanwhile, such as "The AI is off."
     if (turn.stopped && (caption.shown === ours || caption.isWorking)) hush();
@@ -265,7 +267,7 @@ export function mountGuide(
     box.value = "";
     fitToText(box);
     send(text).then(({ stopped }) => {
-      if (stopped) putBack(text);
+      if (stopped && !agents.busy) putBack(text);
     });
   });
 

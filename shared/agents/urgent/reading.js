@@ -206,15 +206,16 @@ export class Reading {
    *
    * besides: lines that take the meaning away, but only in the same clause. "My knee has been bad for years, and now I'm
    * out of breath" is not about being out of breath for years. "Out of breath when I climb the stairs" is one clause.
+   * ahead: the same, but only for what comes after them. In "diabetes, no asthma, cancer" the diabetes stays.
    */
-  says(line, { doubt = false, besides = [] } = {}) {
-    return this.#find(line).some((place) => (this.#isStrict ? this.#isMeantStrictly(place) : this.#isMeant(place, doubt)) && !this.#hasBeside(besides, place));
+  says(line, { doubt = false, besides = [], ahead = [] } = {}) {
+    return this.#find(line).some((place) => (this.#isStrict ? this.#isMeantStrictly(place) : this.#isMeant(place, doubt)) && !this.#hasBeside(besides, place) && !this.#hasBeside(ahead, place, { isAhead: true }));
   }
 
-  #hasBeside(lines, { from, to }) {
+  #hasBeside(lines, { from, to }, { isAhead = false } = {}) {
     if (!lines.length) return false;
     const [first, last] = this.#clause(from, to, ...this.#thought(from, to, { goesOn: true }));
-    return lines.some((line) => this.#find(line).some((place) => place.from < last && place.to > first));
+    return lines.some((line) => this.#find(line).some((place) => place.from < last && place.to > first && !(isAhead && place.from > from)));
   }
 
   // The clause of a thought that a phrase stands in: from comma to comma. A comma before "dass" is none.

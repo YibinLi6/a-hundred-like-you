@@ -157,8 +157,62 @@ const GROUPS = {
   ],
 };
 
+// An illness or a disability counts only when it is their own. tests/ask-us/facts.test.mjs has the same for English.
+const WHOSE = {
+  es: [
+    ["Mi madre tenía diabetes y asma. ¿Cuántos pueden arrodillarse?", "-"],
+    ["Mis padres tenían diabetes, asma. ¿Cuántos pueden arrodillarse?", "-"],
+    ["Mi madre tenía diabetes y yo tengo asma. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["Mi madre tenía diabetes y necesita una rodilla nueva. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["Mi madre tiene diabetes y asma. ¿Cuántos pueden arrodillarse?", "conditions:2+"],
+    ["Mi padre murió de un ictus. ¿Cuántos pueden arrodillarse?", "-"],
+    ["Mi padre murió de un ictus y tengo diabetes. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["En mi familia hay diabetes y asma. ¿Cuántos pueden arrodillarse?", "-"],
+    ["Antecedentes familiares: diabetes, ictus. ¿Cuántos pueden arrodillarse?", "-"],
+    ["Trabajo con personas con discapacidad. ¿Cuántos pueden arrodillarse?", "-"],
+    ["Trabajo con personas con discapacidad y tengo diabetes. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["Trabajo con una mujer con discapacidad. ¿Cuántos pueden arrodillarse?", "disability:yes sex:woman"],
+    ["Trabajo en una tienda y tengo una discapacidad. ¿Cuántos pueden arrodillarse?", "disability:yes"],
+    ["Cuido a personas con diabetes y asma. ¿Cuántos pueden arrodillarse?", "-"],
+    ["Sin diabetes, asma. ¿Cuántos pueden arrodillarse?", "-"],
+    ["No tengo diabetes, pero tengo asma. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["No tengo diabetes, tengo asma. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["Tengo diabetes, asma. ¿Cuántos pueden arrodillarse?", "conditions:2+"],
+    ["Tengo diabetes sin asma. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["No tengo diabetes ni asma. ¿Cuántos pueden arrodillarse?", "-"],
+    ["Tengo diabetes y cuido a niños. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["Tengo asma y en mi familia hay diabetes. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["Tengo asma y mi madre tenía diabetes. ¿Cuántos pueden arrodillarse?", "conditions:1"],
+    ["Tengo una discapacidad y diabetes. ¿Cuántos pueden arrodillarse?", "conditions:1 disability:yes"],
+    ["No tengo ninguna discapacidad, diabetes sí. ¿Cuántos pueden arrodillarse?", "conditions:1 disability:no"],
+    ["¿Cuántas personas que tenían diabetes podían arrodillarse?", "conditions:1"],
+    ["¿Cuántas personas con discapacidad y asma podían arrodillarse?", "conditions:1 disability:yes"],
+  ],
+  zh: [
+    ["我妈妈以前有糖尿病和哮喘。有多少人能跪下？", "-"],
+    ["我妈妈以前有糖尿病，我有哮喘。有多少人能跪下？", "conditions:1"],
+    ["我妈妈以前有糖尿病，现在要换膝关节。有多少人能跪下？", "conditions:1"],
+    ["我妈妈有糖尿病和哮喘。有多少人能跪下？", "conditions:2+"],
+    ["我爸爸中风去世了，我有糖尿病。有多少人能跪下？", "conditions:1"],
+    ["我家族有糖尿病和中风。有多少人能跪下？", "-"],
+    ["我有家族史：糖尿病、中风。有多少人能跪下？", "-"],
+    ["我的工作是照顾残疾人。有多少人能跪下？", "-"],
+    ["我和殘疾人一起工作。有多少人能跪下？", "-"],
+    ["我照顾有糖尿病和哮喘的病人。有多少人能跪下？", "-"],
+    ["没有糖尿病、哮喘。有多少人能跪下？", "-"],
+    ["没有糖尿病，但有哮喘。有多少人能跪下？", "conditions:1"],
+    ["我有糖尿病、哮喘。有多少人能跪下？", "conditions:2+"],
+    ["我有残疾，还有糖尿病。有多少人能跪下？", "conditions:1 disability:yes"],
+    ["我有糖尿病，没人照顾我。有多少人能跪下？", "conditions:1"],
+    ["我有哮喘没有糖尿病。有多少人能跪下？", "conditions:1"],
+    ["我有糖尿病而且照顾残疾人。有多少人能跪下？", "conditions:1"],
+    ["我有哮喘，我妈妈以前有糖尿病。有多少人能跪下？", "conditions:1"],
+    ["有糖尿病和残疾的人有多少能跪下？", "conditions:1 disability:yes"],
+  ],
+};
+
 for (const [code, table] of Object.entries(GROUPS)) {
-  for (const [text, wanted] of table) {
+  for (const [text, wanted] of [...table, ...(WHOSE[code] ?? [])]) {
     test(`${code}: ${text}`, async () => assert.equal(await groupOf(text), wanted.split(" ").toSorted().join(" ")));
   }
 }

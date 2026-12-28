@@ -36,10 +36,11 @@ import { theEndOf, withoutStrangers } from "./network.js";
 import { Setup } from "./setup.js";
 import { siteOptions } from "./site-options.js";
 import { asParts, Transcript } from "./transcript.js";
-import { isStopped, newTurn } from "./turn.js";
+import { isCalledOff, isStopped, newTurn } from "./turn.js";
 import { urgentSign } from "./urgent.js";
 
 const asError = ({ code, message }) => ({ code, message });
+const stopped = () => ({ ok: false, stopped: true, parts: [], text: "" });
 
 export class Agents extends Emitter {
   #options;
@@ -54,6 +55,7 @@ export class Agents extends Emitter {
   #said = new Transcript((line) => this.emit("said", line));
   #isStarted = false;
   #turn = null; // the message under way: see turn.js
+  #next = null; // the one that waits until the one before it, which is stopped, has ended
   #language = null;
 
   /** `options` is what the site brings along: see site-options.js. Only `base` has to be there. */
@@ -114,8 +116,14 @@ export class Agents extends Emitter {
     return false;
   }
 
+  /** Whether a message is under way. One that is stopped is not, although it can need another moment to end. */
   get busy() {
-    return this.#turn !== null;
+    return this.#next !== null || (this.#turn !== null && !isCalledOff(this.#turn));
+  }
+
+  /** Whether the last message is stopped and has not ended yet. */
+  get isEnding() {
+    return this.#turn !== null && !this.busy;
   }
 
   /** The language the visitor wrote in last: { code, name }, or null while it is not clear. A site can know better. */
@@ -172,6 +180,8 @@ export class Agents extends Emitter {
    */
   async send(text, { onCaption = () => {}, signal, goOn = false, byButton = false } = {}) {
     const typed = String(text ?? "").trim();
+    const over = this.isEnding && (await this.untilFree());
+    if (over) return over;
     if (!typed) return this.#failed(new PlainFailure("nothing"), { onCaption });
     if (this.busy) return this.#failed(new PlainFailure("busy"), { onCaption });
     if (findsKey(typed)) return this.#failed(new PlainFailure("key-in-message"), { onCaption, tell: true });
@@ -215,6 +225,8 @@ export class Agents extends Emitter {
    * send() returns, and `unanswered`: those of the requests that got no answer. It never throws.
    */
   async askSites(requests, { onCaption = () => {}, signal } = {}) {
+    const over = this.isEnding && (await this.untilFree());
+    if (over) return { ...over, unanswered: requests };
     if (this.busy || !requests.length)
       return { ...this.#failed(new PlainFailure(this.busy ? "busy" : "nothing"), { onCaption }), unanswered: requests };
     const answered = new Set(),
@@ -226,13 +238,38 @@ export class Agents extends Emitter {
     return { ...turn, unanswered: requests.filter(({ request }) => !answered.has(request)) };
   }
 
+  /**
+   * Whoever has stopped a message doesn't wait for its end. The next one does that here, and then comes to null. When the
+   * visitor stops that one, too, it comes to what send() returns. A site whose own send() keeps something for each
+   * message calls this before it does. Only for when isEnding is true: otherwise a message begins at once.
+   */
+  async untilFree() {
+    const next = (this.#next = {});
+    this.emit("change", { busy: true });
+    await this.#turn.end;
+    // Whoever has sent the one before hears of its end first.
+    await new Promise((go) => {
+      setTimeout(go);
+    });
+    if (this.#next !== next) return stopped();
+    this.#noNext();
+    return null;
+  }
+
+  #noNext() {
+    if (!this.#next) return;
+    this.#next = null;
+    this.emit("change", { busy: false });
+  }
+
   // One turn, from its start to its end. `work` does it. Without an AI, or when that fails, code has the last word.
   async #inTurn({ signal, ...given }, work) {
     const turn = newTurn(given);
     this.#turn = turn;
+    this.emit("change", { busy: true });
+    turn.byVisitor.signal.addEventListener("abort", () => this.emit("change", { busy: false }), { once: true });
     signal?.addEventListener("abort", turn.stop, { once: true });
     if (signal?.aborted) turn.stop();
-    this.emit("change", { busy: true });
     try {
       return await work(turn)
         .catch((error) => {
@@ -245,12 +282,13 @@ export class Agents extends Emitter {
         });
     } catch (error) {
       if (!isStopped(turn)) throw error;
-      return { ok: false, stopped: true, parts: [], text: "" };
+      return stopped();
     } finally {
       signal?.removeEventListener("abort", turn.stop);
       this.#turn = null;
       this.#requests.forgetRoutes();
-      this.emit("change", { busy: false });
+      if (!isCalledOff(turn)) this.emit("change", { busy: false });
+      turn.ended();
     }
   }
 
@@ -285,6 +323,7 @@ export class Agents extends Emitter {
   stop() {
     this.#help.stop();
     this.#turn?.stop();
+    this.#noNext();
   }
 
   /** The visitor has read the urgent notice and wants an answer to what they wrote. */
@@ -328,6 +367,7 @@ export class Agents extends Emitter {
     const open = stillToAsk(turn, this.#sites);
     if (open.length || turn.answered.size || turn.declined) return this.#byCode(open, failure, turn);
     const said = !turn.agreed && !turn.tried.size && (await this.withoutAi(turn.words, failure.code));
+    turn.abort.signal.throwIfAborted(); // that can take a moment, too
     if (!said) return this.#failed(failure, { ...turn, tell: true });
     if (Array.isArray(said)) return this.#byCode(said, failure, turn);
     // The visitor should know why it was not the AI. That none is set up is no fault.
