@@ -83,7 +83,7 @@ const sentences = {
   "Run a desk of your own": "自己管理一个这样的网页（英文）",
   "An AI finds the words.": "AI只管文字。",
   "It never counts.": "它从不计数。",
-  "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you can read every word that went out.": "它读您写的内容，从当时问过人们的问题里找出相关的。只有您同意，它才会去问别的网站；发出去的每个字，您都可以看到。", // not read yet
+  "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you read every word before it goes there.": "它读您写的内容，从当时问过人们的问题里找出相关的。只有您同意，它才会去问别的网站；每个字您都先看到，然后才会发出去。", // not read yet
   "The page looks for figures that it makes up, and crosses them out.": "本页会查找它编造的数字，并把找到的划掉。", // not read yet
   "Play the AI and try to make it lie": "您来当AI，试试能不能骗过本页（英文）",
   "Your website can ask, too.": "您的网站也可以来问。",
@@ -1236,7 +1236,6 @@ const sentences = {
   "Only these words go there.": "只有这些字会发到那里。",
   "Send it": "发送",
   "Don't send": "不发送",
-  "Send, and don't ask again today": "发送，今天不用再问我",
   "May the guide do this?": "助手可以做这件事吗？",
   "Do it": "可以",
   "Don't do it": "不要",

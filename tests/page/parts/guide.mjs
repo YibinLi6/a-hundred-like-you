@@ -179,7 +179,7 @@ export function guide(world) {
     assert.equal(await textOf(page, "dialog.request .to"), `The evidence desk our own website about what research has found ${at}`);
     assert.equal(await textOf(page, "dialog.request .slip > p"), "Only these words go there.");
     assert.equal(await page.locator("#request-why").count(), 0, "a question needs no word about what can't wait");
-    assert.deepEqual(await question.getByRole("button").allInnerTexts(), ["Send it", "Don't send", "Send, and don't ask again today"]);
+    assert.deepEqual(await question.getByRole("button").allInnerTexts(), ["Send it", "Don't send"], "there is no yes for later letters");
     assert.equal(sent(), 0);
     await question.getByRole("button", { name: "Don't send" }).click();
     await caption(page);
@@ -187,7 +187,7 @@ export function guide(world) {
     assert.equal(await page.locator("#answer").isVisible(), true);
 
     await tell(page, words);
-    await question.getByRole("button", { name: "Send, and don't ask again today" }).click();
+    await question.getByRole("button", { name: "Send it" }).click();
     await scene(page, "found");
     assert.equal(await titleOf(page), "Another website has answered.");
     assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
@@ -195,8 +195,10 @@ export function guide(world) {
     assert.ok(sent() > 0);
 
     await tell(page, words);
+    await question.waitFor();
+    assert.equal(await textOf(page, "dialog.request blockquote"), request, "a yes was for one letter, so this one is read, too");
+    await question.getByRole("button", { name: "Send it" }).click();
     await caption(page);
-    assert.equal(await question.isVisible(), false);
     assert.equal(await textOf(page, "#asked"), `${facts.desks.text} desks, 1 website`);
     await page.locator("#asked").click();
     const log = await textOf(page, "dialog.asked");

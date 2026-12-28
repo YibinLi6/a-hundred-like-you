@@ -2,7 +2,7 @@
 // nothing about the page: the site passes in what is its own, and draws from the events.
 //
 //   const agents = new Agents({ base, actions, guardData });
-//   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "always" | "decline" | "another";
+//   agents.askVisitor = async ({ kind, site, request, signal }) => "allow" | "decline" | "another";
 //   agents.on("step" | "ask-partner" | "sent" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn);
 //   await agents.start();
 //   const turn = await agents.send(text, { onCaption(parts, { final }) {} });
@@ -56,7 +56,6 @@ const WORTH = { calls: 8, size: 100_000, reply: 4_000 };
 const TIME_TO_LOAD = 8_000; // for our own agents, when somebody writes before they are here
 const TIME_FOR_THE_SHARE = 3_000; // to hear how much of our free AI is left today
 const today = () => new Date().toISOString().slice(0, 10);
-const theirDay = () => new Date().toDateString(); // where the visitor is
 // Every request says which page it is for: our relay takes no other.
 const OUR_PAGE = "A Hundred Like You";
 const TRANSLATOR = `You translate single sentences of the page "${OUR_PAGE}" for its visitors.`;
@@ -116,7 +115,6 @@ export class Agents extends Emitter {
   #opening = null;
   #isStarted = false;
   #emptyOn = ""; // the day on which our free AI was used up. The next one begins at 00:00 UTC, as the relay counts them
-  #trusted = new Map(); // site > the day on which the visitor said yes to it for that day
   #history = [];
   #turn = null;
   #routes = new Map();
@@ -1001,24 +999,23 @@ export class Agents extends Emitter {
   }
 
   /**
-   * The one gate for everything that agents send to another site. Only two kinds of words get through: those the
-   * visitor has read here, and those that our own code has written. So a yes for the whole day holds for the second
-   * kind alone. What an AI has written is read each time, and it never goes to somebody else's website at all.
+   * The one gate for everything that agents send to another site. The visitor reads each letter before it goes, here or
+   * in an offer of the page (askSites), and a yes is for exactly these words. What an AI has written never goes to
+   * somebody else's website at all.
    */
   async #askPartner({ kind, peerOrigin, requestText, peerLabel }) {
     const turn = this.#turn;
     if (kind !== "network" || !turn || isStopped(turn)) return "decline"; // an agent may still be at it when its message is over
     const allowed = (this.#manifest?.allowed_peers || []).some((origin) => hostOf(origin) === peerOrigin);
     if (!allowed) return "decline";
-    const site = this.#siteAt(peerOrigin, peerLabel), isOurs = turn.ours.has(requestText);
+    const site = this.#siteAt(peerOrigin, peerLabel);
     const isAgreed = Boolean(turn.agreed?.some(({ host, request }) => host === peerOrigin && request === requestText));
-    if (isSomebodyElses(site) && !isOurs && !isAgreed) return "decline";
-    const remembered = isAgreed || (isOurs && this.trusted.includes(peerOrigin));
+    if (isSomebodyElses(site) && !turn.ours.has(requestText) && !isAgreed) return "decline";
     turn.asked = true;
-    this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered });
+    this.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request: requestText, remembered: isAgreed });
     const why = turn.told.at(-1)?.why;
-    const decision = remembered ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, once: !isOurs, ...(why && { why }), signal: turn.abort.signal });
-    if (decision !== "allow" && decision !== "always") {
+    const decision = isAgreed ? "allow" : await this.askVisitor({ kind: "partner", site, request: requestText, ...(why && { why }), signal: turn.abort.signal });
+    if (decision !== "allow") {
       const another = decision === "another" && turn.slot !== null;
       turn.declined = !another;
       this.emit("partner-reply", { site, request: requestText, declined: true, another, refs: [], parts: [], shown: [] });
@@ -1027,11 +1024,9 @@ export class Agents extends Emitter {
       else this.#tellNoReply(site, tell || `Nothing was sent to ${lower(shortOf(site))}.`);
       return "decline";
     }
-    if (decision === "always" && isOurs) this.trust(peerOrigin);
     const entry = this.#write({ kind: "partner", to: peerOrigin, site: site.name, whose: site.kind, url: site.url, what: requestText, size: requestText.length });
     turn.sent.push(entry);
-    // Never "always": the runtime would then stop asking here, and the log would have gaps.
-    return "allow";
+    return "allow"; // never "always": the runtime would then stop asking here
   }
 
   // What there is to say of a site without a reply. Nobody knows what it would have said, so no model may
@@ -1041,28 +1036,13 @@ export class Agents extends Emitter {
     if (site?.url) this.#turn?.links.set(shortOf(site), site.url);
   }
 
-  /** Sites the visitor allowed for today, by host. A page can stay open for days. */
-  get trusted() {
-    return [...this.#trusted].filter(([, day]) => day === theirDay()).map(([host]) => host);
-  }
-
-  /** The visitor doesn't want to be asked again today before something goes to that site. */
-  trust(host) {
-    this.#trusted.set(host, theirDay());
-  }
-
-  /** From now on the visitor is asked again before anything goes to that site. */
-  askAgain(host) {
-    this.#trusted.delete(host);
-  }
-
   async #linkFor(slot, ask) {
     const { linkFor, linkHint } = this.#options;
     if (this.#turn) this.#turn.slot = slot;
     const known = await linkFor(slot, { asked: false });
     if (known) return known;
     const decision = await ask(() => this.askVisitor({ kind: "hospital", site: null, request: linkHint(slot), signal: this.#turn?.abort.signal }));
-    const picked = decision === "allow" || decision === "always" ? await linkFor(slot, { asked: true }) : null;
+    const picked = decision === "allow" ? await linkFor(slot, { asked: true }) : null;
     if (picked) return picked;
     if (this.#turn) this.#turn.asked = true;
     const { tell } = await this.#show({ site: null, request: "", refs: [], text: "", failed: false, declined: true });

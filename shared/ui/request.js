@@ -4,10 +4,10 @@
 //   mountRequest({ agents, words, other });
 //
 // From then on it answers agents.askVisitor. A question to another site may bring a `title` of its own,
-// and a sentence that says `why` it is asked. The answer is "allow", "always", "decline" or "another":
-// the visitor means another site than this one. With `once` there is no "always", because an AI wrote these
-// words, and nobody can say yes to its next ones before they have read them. `other` can take over a kind of
-// question the site wants to ask in its own way: { hospital: ({ request, signal }) => "allow" | "decline" }.
+// and a sentence that says `why` it is asked. The answer is "allow", "decline" or "another": the visitor
+// means another site than this one. A yes is for these words alone, because nobody can say yes to the next
+// ones before they have read them. `other` can take over a kind of question the site wants to ask in its
+// own way: { hospital: ({ request, signal }) => "allow" | "decline" }.
 
 import { el, fill } from "./dom.js";
 import { CLERKS, giver, taker } from "./handover.js";
@@ -24,7 +24,6 @@ export const REQUEST_WORDS = {
   only: t`Only these words go there.`,
   send: t`Send it`,
   decline: t`Don't send`,
-  always: t`Send, and don't ask again today`,
   action: t`May the guide do this?`,
   allow: t`Do it`,
   refuse: t`Don't do it`,
@@ -51,7 +50,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
   const party = ([name, whose, address], { id = null, more = null } = {}) => el("p", {},
     el("span", { id }, el("b", { class: "t-label" }, name), el("br"), whose, address && [el("br"), el("span", { class: "address" }, address)]), more && [el("br"), more]);
 
-  function draw({ kind, site, request, title, why, once = false }) {
+  function draw({ kind, site, request, title, why }) {
     const partner = kind === "partner";
     const words = el("blockquote", { class: sizeOf(request), id: "request-words", dir: "auto", lang: langOf(request) }, request);
     fill(sheet.title, partner ? title ?? say.title : say.action);
@@ -63,9 +62,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
           el("div", { class: "slip" }, words, el("p", { class: "t-lead" }, say.only)),
           el("div", { class: "to" }, taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }), party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") })))
         : words,
-      el("div", { class: "row" },
-        el("div", { class: "row yes-no" }, button(partner ? say.send : say.allow, "allow", "btn"), button(partner ? say.decline : say.refuse, "decline")),
-        partner && !once && button(say.always, "always")));
+      el("div", { class: "row yes-no" }, button(partner ? say.send : say.allow, "allow", "btn"), button(partner ? say.decline : say.refuse, "decline")));
   }
 
   function put(question) {

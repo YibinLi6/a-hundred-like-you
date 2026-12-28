@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { answerWith, caption, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { answerWith, openPage, ready, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { answered } from "./walk.mjs";
 
@@ -147,27 +147,6 @@ export function troubleKeeping(world) {
       assert.equal(await page.locator("#again").isVisible(), false, `the tab holds ${what}`);
       assert.doesNotMatch(await page.evaluate(() => JSON.stringify(sessionStorage) + JSON.stringify(history.state) + document.body.innerText), /daughter|knee-stairs/, `the tab holds ${what}`);
     }
-  });
-
-  // They let the guide ask the evidence desk, and tap "Send, and don't ask again today". The tab stays open, and the next day
-  // they ask that desk again. Their words go there without a question, although their yes was for one day.
-  test("a yes for today ends at midnight: on the next day the page asks again before words go to a desk", async (t) => {
-    const page = await openPage(t, world.sites, { kept, place: KNEELING, before: (page) => page.clock.install({ time: new Date("2027-01-05T20:00:00") }) });
-    const card = page.locator("dialog.request");
-    const ask = async () => {
-      await write(page, "What does research say about kneeling lessons?");
-      await page.keyboard.press("Enter");
-    };
-    await answered(page);
-    await ask();
-    await card.getByRole("button", { name: "Send, and don't ask again today" }).click();
-    await scene(page, "found");
-    await ask();
-    await caption(page);
-    assert.equal(await card.isVisible(), false, "it asks again on the same day");
-    await page.clock.fastForward("24:00:00");
-    await ask();
-    await card.waitFor({ timeout: 6000 });
   });
 
   // The visit works from start to end without any storage, but a reload ends it. The page once showed a sheet with nothing on

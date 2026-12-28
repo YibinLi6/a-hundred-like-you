@@ -411,6 +411,12 @@ visitor reads the exact words before they go, and no model can put more about so
 at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
 
+**A yes is for one letter.** What an agent wants to send to another website passes one gate, `#askPartner` in
+`shared/agents/agents.js`. The visitor reads every word before it goes, on a card (`shared/ui/request.js`) or in an
+offer, and nothing remembers a yes for the next letter. What an AI has written never goes to another team's website.
+Two requests have no words to read: our code sends CiteGuard the numbers of studies and Sow Clock the request for its
+list, after a tap beside a sentence that says so.
+
 **Nothing of a desk is on the page before somebody has asked it.** The answer and the sheet show a letter
 instead. `agents.letterTo(desk, questionIds)` gives its words, or null: what they told about their life, and
 then each goal that this desk hasn't answered yet. It is one request of at most 200 characters, because the
@@ -650,7 +656,7 @@ await agents.send(text, { onCaption(parts) {}, signal });   // one turn; parts c
 agents.stop()                      // ends the message that is under way: nobody else is asked, and nothing more of it is said
 agents.keys                        // providers(), save({provider, key, model}), forget(), connectOtari(), connectOpenRouter()
 agents.on("step" | "ask-partner" | "partner-reply" | "said" | "answered" | "error" | "relay" | "change", fn)
-agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "always" | "decline" | "another"
+agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, request }) => "allow" | "decline" | "another"
 //   "another": they mean another hospital than this one, and are asked which
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
 ```

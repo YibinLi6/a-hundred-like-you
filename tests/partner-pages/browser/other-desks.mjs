@@ -45,7 +45,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
       "Shall I ask the recovery desk?", `${ONLY_HERE} The recovery desk has advice from the NHS and some of its hospitals.`,
       "This desk", "on this page", GETTING_READY, "Only these words go there.",
       "The recovery desk", "our own website, for the first weeks", new URL(recovery).host,
-      "Send it", "Don't send", "Send, and don't ask again today",
+      "Send it", "Don't send",
     ], "the card names who gets which words");
     assert.deepEqual(urls, [], "nothing has gone out yet");
     await press(page, "Send it");
@@ -66,19 +66,18 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
     assert.ok(list.includes("No AI took part."), list);
   }));
 
-  test("who says yes for today is not asked again, but only for that desk", () => visit(LARGE, WIDE, async (page) => {
+  test("a yes is for one question, so the next one to the same desk is read, too", () => visit(LARGE, WIDE, async (page) => {
     await ask(page, "When can I drive again?");
     await press(page, "Ask the recovery desk");
     await consent(page);
-    await press(page, "Send, and don't ask again today");
+    await press(page, "Send it");
     await hear(page, "The recovery desk says:");
     await ask(page, "How long do I need a stick?");
-    await press(page, "Ask the recovery desk");
-    await hear(page, "The recovery desk says:");
-    await ask(page, "Do exercises before the operation help?");
     // With a key: so soon after the last one, a click in the same place would count as one with it (once.js).
-    await page.getByRole("button", { name: "Ask the evidence desk", exact: true }).press("Enter");
-    assert.equal((await consent(page))[0], "Shall I ask the evidence desk?");
+    await page.getByRole("button", { name: "Ask the recovery desk", exact: true }).press("Enter");
+    const card = await consent(page);
+    assert.equal(card[0], "Shall I ask the recovery desk?");
+    assert.ok(card.includes("How long do I need a stick?"), card.join(" | "));
   }));
 
   test("a no sends nothing, and the way there stays open", () => visit(LARGE, WIDE, async (page) => {
