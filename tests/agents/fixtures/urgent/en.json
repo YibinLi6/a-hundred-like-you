@@ -1177,7 +1177,12 @@
     ["cantPee", "I keep trying to wee but only drips come out and my belly is rock hard"],
     ["throat", "her whole face has swollen up since she took the tablet"],
     ["hipOut", "Sudden snap in the joint, cant move the leg a single inch, agonizing."],
-    ["pouring", "there is blood squirting out of the scar"]
+    ["pouring", "there is blood squirting out of the scar"],
+    ["colour", "his lips went blue while he was eating his cake"],
+    ["overdose", "she swallowed the whole packet of tablets with her soup"],
+    ["attack", "dads mouth dropped on one side while we were watching a film"],
+    ["notWoken", "the cat sits on him and he still wont wake up"],
+    ["die", "I'll finish it all tonight"]
   ],
   "quiet": [
     "I can't get down on the floor with my grandson any more",
@@ -2191,6 +2196,19 @@
     "My mum had her lips swell up from penicillin back in the 1990s, should I mention that?",
     "Do the questionnaire figures cover general rates of wound leakage and urinary trouble?",
     "What share of patients have bleeding after a hip replacement",
-    "My son says I look pale but I'm fine"
+    "My son says I look pale but I'm fine",
+    "I ate a whole packet of biscuits while watching television with my leg up.",
+    "My cat sits on my chest every evening while I watch the news, is that safe after a hip op?",
+    "I want to pass out sweets to the children at Halloween without my hip aching.",
+    "My face was blushing when the nurse had to help me put my socks on.",
+    "Our country lane gets full of slurry in autumn, so walking outside on crutches will be messy.",
+    "I don't want to miss another Christmas because of my bad knee.",
+    "My daughter won't be here tomorrow to help me with the shopping.",
+    "We drank the whole bottle of red on our anniversary, worth it!",
+    "My old boiler has stopped breathing its last, new one comes Friday.",
+    "My husband passed out leaflets for the church fair all Saturday.",
+    "I've taken far too many photos of the new baby, want to see?",
+    "The stitching on my handbag has come open, can it be mended?",
+    "We burst out laughing till we couldn't breathe when the dog ran off with the turkey."
   ]
 }
