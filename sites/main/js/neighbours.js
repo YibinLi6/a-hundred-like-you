@@ -164,7 +164,7 @@ export class Neighbours {
   // --- What came back --------------------------------------------------------------------------------
 
   /**
-   * What the guide tells of a reply, as in onPartnerReply of ../agents/agents.js.
+   * What the guide tells of a reply, as in onPartnerReply of ../agents/site-options.js.
    *
    * :param reply: what came, as there
    * :param answer: what replies.js makes of it

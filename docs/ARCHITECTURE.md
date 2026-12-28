@@ -448,8 +448,8 @@ visitor reads the exact words before they go, and no model can put more about so
 at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
 
-**A yes is for one letter.** What an agent wants to send to another website passes one gate, `#askPartner` in
-`shared/agents/agents.js`. The visitor reads every word before it goes, on a card (`shared/ui/request.js`) or in an
+**A yes is for one letter.** What an agent wants to send to another website passes one gate, `allows()` in
+`shared/agents/other-sites.js`. The visitor reads every word before it goes, on a card (`shared/ui/request.js`) or in an
 offer, and nothing remembers a yes for the next letter. In a low window "Read on" stands in the place of the yes until
 the last line of the words has been in sight (`shared/ui/read-on.js`). What an AI has written never goes to another
 team's website. Two requests have no words to read: our code sends CiteGuard the numbers of studies and Sow Clock the
@@ -685,6 +685,23 @@ page or a visit: a site passes in its own page actions and what the guard needs.
 `sites/main/js/agents.js` binds it to `Visit`. The interface parts in `shared/ui/` (message bar,
 captions, AI set-up panel, the sheet that shows a request before it goes, the list of who was
 asked) are drawn from this class alone, so every desk uses the same ones.
+
+The first lines of `agents.js` tell how a message goes from the box to the page. Each part of that has a file of its own in
+`shared/agents/`, and `connect.js` hands each part what it needs from the others:
+
+| File | What it does |
+|---|---|
+| `site-options.js` | what a site brings along, and what it has a say in |
+| `turn.js` | one message while it is answered: plain data that all parts read and write |
+| `network.js`, `engine.js` | the site's agents in the official runtime, for the AI that is on |
+| `model-calls.js` | what becomes of each model call of the runtime. Often no model is needed |
+| `step-tools.js`, `desk-calls.js` | the tools of one step, and the steps of a desk's agent |
+| `ai-requests.js` | one request to an AI: the log, how long we wait, how much another website may use |
+| `other-sites.js` | the one gate to other websites, and their replies |
+| `wording.js` | what the visitor gets to read of an AI's words |
+| `help-now.js`, `listener.js` | whether somebody needs help now |
+| `by-code.js` | our own desks answer without an AI |
+| `log.js`, `transcript.js` | what left the page, and what was said on it |
 
 ```js
 const agents = new Agents({ base, actions, guardData });

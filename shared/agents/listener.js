@@ -11,8 +11,10 @@
 //   NO     nothing
 // It can be wrong in both directions. So the notice asks, one tap leads on, and the first screen names 999 for everybody.
 
+import { isStopped } from "./turn.js";
+
 /** Its name in the network. */
-export const LISTENER = "listener";
+const LISTENER = "listener";
 /** So long after the guide's own question it asks, in milliseconds. Then the two leave in this order on any line. */
 export const AFTER_THE_GUIDE = 100;
 /** And so long it waits for that at most. */
@@ -101,6 +103,54 @@ export class Listening {
   end() {
     this.#over.abort(new DOMException("Nobody waits for the listener any more", "AbortError"));
   }
+}
+
+/**
+ * Asks it about the words of a turn, while the guide thinks. Returns the Listening, which is turn.listening from now on.
+ *
+ * :param code: the visitor's language, or undefined
+ * :param patience: so long an AI may give no sign of life, in milliseconds
+ * :param network: see network.js
+ * :param aside(question): one call to the AI beside the conversation: see aside.js
+ * :param hears(notice): called when it has heard something, with what noticeFor() has made
+ */
+export function listenTo(turn, { code, patience, network, aside, hears }) {
+  const { words } = turn,
+    lines = linesIn(code);
+  const ask = async (signal) => {
+    const { instructions } = (await network.opened()).top.network.getAgentSpec(LISTENER) ?? {};
+    if (!instructions) return null; // the desks of the hospitals have none
+    return aside({
+      agent: LISTENER,
+      task: instructions.trim(),
+      words: asMessage(words),
+      within: patience,
+      signal,
+      through: forOneWord,
+      job: null,
+    });
+  };
+  const tell = async (word, signal) => {
+    const notice = word === "NO" ? null : await noticeFor(word, code, lines);
+    if (notice && !signal.aborted) hears(notice);
+  };
+  turn.listening = new Listening(ask, tell);
+  holdCaptions(turn);
+  return turn.listening;
+}
+
+// Nothing of an answer is shown before the listener has had its moment. Then comes the last of what was held.
+function holdCaptions(turn) {
+  const { onCaption, listening } = turn;
+  let held = null;
+  turn.onCaption = (...caption) => {
+    if (!listening.isOpen) return onCaption(...caption);
+    if (!held)
+      listening.wait({ goesOn: true }).then(() => {
+        if (!isStopped(turn)) onCaption(...held);
+      });
+    held = caption;
+  };
 }
 
 // --- One word is enough --------------------------------------------------------------------------

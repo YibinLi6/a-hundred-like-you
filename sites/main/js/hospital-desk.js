@@ -3,7 +3,7 @@
 
 import { inShort } from "../agents/words.js";
 
-const LONGEST_REQUEST = 140; // characters, as in shared/agents/agents.js
+const LONGEST_REQUEST = 140; // characters, as in shared/agents/step-tools.js
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
 const ABOUT_ALL = "How did it go overall for people operated on here, about six months after the operation?";
 

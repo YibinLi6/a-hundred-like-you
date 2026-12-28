@@ -43,7 +43,7 @@ that button. Later they told the guide about a friend. The AI then sent this to 
 born 3 May 1951, Mill Lane 4, takes warfarin, wants a new knee. Phone 07700 900123." The page showed no question. The
 AI had not even been offered that website in that turn.
 
-**Now.** Everything an AI sends to another website passes one gate, `#askPartner` in `shared/agents/agents.js`. The
+**Now.** Everything an AI sends to another website passes one gate, `allows()` in `shared/agents/other-sites.js`. The
 visitor reads each letter before it goes, whoever wrote it. At first that held only for what an AI had written, and the
 button stayed for the letters of our own code. Since 28 December the button is gone. A tool that nobody offered is never
 called. Another team's website gets only what our code wrote, or what the visitor chose from our list. Our own two desks
