@@ -312,6 +312,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
     },
     opened: edge(document.getElementById("guide")),
     isSlow: () => stage.crowd.slow,
+    mayGo: (question) => page.voice.figure.mayGo(question),
     mark,
   });
   if (isUnread) arrive.write(visit.words.at(-1) ?? "");

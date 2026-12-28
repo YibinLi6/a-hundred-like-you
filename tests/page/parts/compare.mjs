@@ -272,14 +272,15 @@ export function comparePart(world) {
       for (const hasAi of [true, false]) {
         const page = await openIn(t, world.sites, code, { before: async (page) => { if (!hasAi) await withoutAi(page); } });
         await counted(page);
-        const asked = model.askedAbout(why).length + model.askedAbout(men).length, title = await titleOf(page);
+        const asked = model.askedAbout(why).length + model.askedAbout(men).length, title = await titleOf(page), number = () => page.locator("#answer h1 .t-number").innerText();
         const said = await ask(page, why);
         assert.match(said, new RegExp(`(?<!\\d)${AS_BEFORE.of100}(?!\\d)`), said);
         assert.equal(await page.evaluate(() => document.activeElement.id), "guide-box");
+        assert.equal(await titleOf(page), title, "these are several groups, so the stage stays with the visitor");
         const forMen = await ask(page, men), { of100 } = kneeling("0 yes man");
         assert.match(forMen, new RegExp(`(?<!\\d)${of100}(?!\\d)`), forMen);
         assert.deepEqual((await rows(page)).map(([, number]) => number), [LIKE_HER.of100, of100]);
-        assert.equal(await titleOf(page), title, "the stage stays with the visitor");
+        assert.equal(await number(), String(of100), "the men are on the stage");
         assert.equal(model.askedAbout(why).length + model.askedAbout(men).length, asked, "the page can do that without an AI");
       }
     });

@@ -22,6 +22,7 @@ import { URGENT } from "./language.js";
 import { offers } from "./offers.js";
 import { askGarden } from "./sowing-asked.js";
 import { byGuide } from "./still-stands.js";
+import { toFigure } from "./to-figure.js";
 
 const DOING = {
   guide: t`The guide is reading what you wrote`,
@@ -106,6 +107,7 @@ export function openVoice(page, { base, saved = null }) {
 
   const offer = offers({ agents, stage: page.stage, ask: askOffered, write: () => guide.focus(), read: (words) => tell(words), keepRoom: () => guide.keepRoom() });
   const guide = mountGuide(document.getElementById("guide"), { agents, words: { doing: DOING, asking }, card, waysOn, onTurn, ready, asks: offer.element, quiet: () => page.isTheirPoster });
+  const figure = toFigure(page, { agents, guide });
   let isLeft = false; // the visitor switched the AI off while it was at work
   const setup = mountSetup(document.getElementById("ai"), {
     agents, tell: (text) => guide.say(text),
@@ -161,6 +163,10 @@ export function openVoice(page, { base, saved = null }) {
       else if (turn.sowing) askGarden(page, turn, turn.error && waysOn(turn));
       else if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
       else if (isOnStage() && sent.some(isReply)) guide.hush(); // it stands there large, and whole
+      else if (sent.length === 0) {
+        const way = figure.after(turn);
+        if (way) guide.show(parts, { ways: [way] });
+      }
       if (note) late = { parts, say: () => translated(parts, note) };
       return;
     }
@@ -289,13 +295,17 @@ export function openVoice(page, { base, saved = null }) {
     /** Settles when they have loaded, so that everybody knows whether there is an AI, or when that takes too long. */
     ready,
     guide,
+    figure,
     asked,
     askHere,
     /** A number stands on the stage, so the guide may offer something soon. */
     stands: () => offer.stands(),
     /** The page went to another place. The first one has a message box of its own. */
     moved(place, before, byGuide) {
-      if (byGuide) here = place;
+      if (byGuide) {
+        here = place;
+        figure.led();
+      }
       if (before?.view === "listening" && place.scene === "arrive" && !place.view) agents.stop(); // they went back to change their words
       guide.box(place.scene !== "arrive" || Boolean(place.view));
       offer.moved(place, { isKnown: Boolean(visit.shown(place.question)) });

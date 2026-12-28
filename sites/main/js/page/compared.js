@@ -46,6 +46,8 @@ function outlines(count, sex) {
 
 const sameGroup = (one, other) => JSON.stringify(Object.entries(one).sort()) === JSON.stringify(Object.entries(other).sort());
 
+const asGroup = (question, answer, { step }) => ({ step, said: sayGroup(question, answer, step) });
+
 /** `title` and `body` are what is filled in here, both in `part`. `stage` puts a group of other people on the stage. */
 export async function compared(page, { part, title, body, stage }) {
   await addStyles("css/compare.css");
@@ -105,7 +107,7 @@ export async function compared(page, { part, title, body, stage }) {
     const isOn = (row) => (staged ? sameGroup(staged.step.match, row.match ?? {}) : group === "everyone" ? Boolean(row.isEveryone) : Boolean(row.isTheirs));
     const tap = (row) => () => {
       if (row.isEveryone || row.isTheirs) visit.choose(question.id, row.isEveryone ? "everyone" : step);
-      stage(row.isEveryone || row.isTheirs ? null : { step: row.step, said: sayGroup(question, answer, row.step) });
+      stage(row.isEveryone || row.isTheirs ? null : asGroup(question, answer, row));
     };
     const isAges = by === AGE && !match, hasFew = all.some((row) => row.step && row.step.people < FEW);
     body.classList.toggle("to-come", isWaiting);
@@ -129,6 +131,11 @@ export async function compared(page, { part, title, body, stage }) {
   }
 
   return {
+    /** The group that the guide has counted for somebody, as the stage has it, or null when there is none that a hundred people can stand for. */
+    named(question) {
+      const row = visit.comparison.named;
+      return row?.step?.hundred && !row.isTheirs ? asGroup(question, visit.shown(question.id).answer, row) : null;
+    },
     /** `staged` is the group of other people who stand on the stage, or null. */
     async draw(question, staged) {
       const mine = ++run, shown = visit.shown(question.id), view = wanted(question, shown);
