@@ -232,8 +232,8 @@ const say = {
   111: "sunați la 111, ziua sau noaptea. Dacă vă simțiți foarte rău, sunați la 999.", "111 or GP": "cereți o programare urgentă la medicul dumneavoastră (GP) sau sunați la 111. Dacă vă simțiți foarte rău, sunați la 999.",
   overdose: "sunați la 999 sau mergeți la urgențe (A&E). Nu vă urcați la volan. Dacă vă simțiți bine și vreți doar un sfat, sunați la 111.",
   suddenPain: "sunați la 999 sau mergeți la urgențe (A&E) dacă este un șold nou. Dacă nu, cereți o programare urgentă la medicul dumneavoastră (GP) sau sunați la 111.",
-  end: "Această pagină poate aștepta. În afara Regatului Unit, sunați la numărul dumneavoastră de urgență.",
-  alone: "Ați scris despre {sign}. Vă rugăm să nu rămâneți fără ajutor. Dacă s-ar putea întâmpla ceva acum, sunați imediat la 999. Puteți suna și la Samaritans, 116 123, gratuit, ziua și noaptea, sau la 111 și să alegeți opțiunea pentru sănătate mintală (mental health).",
+  end: "Puteți reveni la această pagină mai târziu. În afara Regatului Unit, sunați la numărul local de urgență.", // written by an AI, checked by another one, no person has read it
+  alone: "Ați scris despre {sign}. Vă rugăm să nu rămâneți fără ajutor. Dacă s-ar putea întâmpla ceva rău acum, sunați imediat la 999. Puteți suna și la Samaritans, la 116 123, gratuit, zi și noapte, sau puteți suna la 111 și alege opțiunea pentru sănătate mintală (mental health).", // written by an AI, checked by another one, no person has read it
   legCantStand: "sunați la 999 sau mergeți la urgențe (A&E) dacă este un șold nou. Dacă este un genunchi, sunați la 111.", // not read yet
 };
 // What people write as they speak.

@@ -533,7 +533,7 @@ function beforeTheDesks(visit, { words, named, say, asks }) {
   const { finder, joint, questions } = visit;
   const hasGoals = visit.goals.some(({ state }) => state !== "dropped"), isOnly = (kind) => finder.isOnly(kind, words);
   if (isOnly("hello") || isOnly("next")) return hasGoals ? say.whatNext : say.whatThisIs;
-  if (isOnly("help")) return say.nothingHeard;
+  if (isOnly("help")) return joined([say.nothingHeard, say.ifHelpIsNeeded]);
   if (isOnly("lost")) return joined(hasGoals ? [say.choice, say.whatNext] : [say.notOurs, say.whatAgain]);
   if (finder.isOnlyTheJoint(words)) {
     const lost = visit.onlyElsewhere; // kneeling, for somebody who gets a new hip after all

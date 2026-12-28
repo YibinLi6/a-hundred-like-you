@@ -39,11 +39,12 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
   const guide = mountGuide(byId("guide"), { agents, words, card, onTurn: follow, waysOn: waysAfter, head: toBegin });
   const setup = mountSetup(byId("ai"), { agents, words: setupWords, tell: (text) => guide.say(text), rest: agents.rest ? (off) => agents.rest(off) : null });
   mountAsked(byId("asked"), { agents, words: askedWords });
-  const urgent = urgentNotice({ goOn: () => guide.send(asked, { with: (text, options) => agents.send(text, { ...options, goOn: true }) }) });
+  const urgent = urgentNotice({ agents, guide, goOn: () => guide.send(asked, { with: (text, options) => agents.goOn(options) }) });
+  agents.on("said", ({ who, text }) => { if (who === "visitor") asked = text; });
 
   function begin() {
     guide.element.focus({ preventScroll: true }); // the button is about to go
-    guide.send(first);
+    guide.send(first, { byButton: true });
   }
   if (first) {
     agents.on("said", () => toBegin.remove());
@@ -62,8 +63,7 @@ export function speak({ agents, words, asked: askedWords, setup: setupWords, off
   for (const news of ["change", "relay"]) agents.on(news, tellReader);
   tellReader();
 
-  function follow(turn, text) {
-    asked = text;
+  function follow(turn) {
     if (turn.urgent) {
       guide.show(turn.parts, urgent.bar(turn.urgent));
       urgent.open(turn.urgent);

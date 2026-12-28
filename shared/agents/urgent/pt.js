@@ -225,8 +225,8 @@ const say = {
   111: "ligue para o 111, de dia ou de noite. Se se sentir muito mal, ligue para o 999.", "111 or GP": "peça uma consulta urgente ao seu médico (GP) ou ligue para o 111. Se se sentir muito mal, ligue para o 999.",
   overdose: "ligue para o 999 ou vá às urgências (A&E). Não vá a conduzir. Se se sentir bem e só quiser um conselho, ligue para o 111.",
   suddenPain: "ligue para o 999 ou vá às urgências (A&E) se for uma anca nova. Se não, peça uma consulta urgente ao seu médico (GP) ou ligue para o 111.",
-  end: "Esta página pode esperar. Fora do Reino Unido, ligue para o seu número de emergência.",
-  alone: "Escreveu sobre {sign}. Por favor, não fique sem ajuda. Se pode acontecer alguma coisa agora, ligue já para o 999. Também pode ligar para os Samaritans, 116 123, grátis, de dia e de noite, ou para o 111 e escolher a opção de saúde mental (mental health).",
+  end: "Pode voltar a esta página mais tarde. Fora do Reino Unido, ligue para o número de emergência local.", // written by an AI, checked by another one, no person has read it
+  alone: "Escreveu sobre {sign}. Por favor, não fique sem ajuda. Se puder acontecer algo grave agora, ligue já para o 999. Também pode ligar para os Samaritans pelo 116 123, grátis, de dia e de noite, ou ligar para o 111 e escolher a opção de saúde mental (mental health).", // written by an AI, checked by another one, no person has read it
   legCantStand: "ligue para o 999 ou vá às urgências (A&E) se for uma anca nova. Se for um joelho, ligue para o 111.", // not read yet
 };
 // What people write as they speak, in Portugal and in Brazil.

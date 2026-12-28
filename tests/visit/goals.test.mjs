@@ -73,7 +73,7 @@ test("somebody's story is nothing that nobody was asked about", async () => {
 test("in another language, the clause that names the goal is the quote", async () => {
   // Llama 3.2 3B
   const { visit } = await openVisit({ words: ["Mi madre tiene 74 años. Quiere volver a ponerse los calcetines sola y hacer la compra. Le van a operar de la cadera."] });
-  visit.propose({ emergency: "no", joint: "hip", goals: [{ quote: "Mi madre tiene 74", question: "hip-socks" }, { quote: "sola y hacer la compra", question: "hip-shop" }], unasked: [] });
+  visit.propose({ joint: "hip", goals: [{ quote: "Mi madre tiene 74", question: "hip-socks" }, { quote: "sola y hacer la compra", question: "hip-shop" }], unasked: [] });
   const quotes = Object.fromEntries(visit.goals.map(({ question, quote }) => [question, quote]));
   assert.match(quotes["hip-socks"], /calcetines/);
   assert.match(quotes["hip-shop"], /compra/);
@@ -102,7 +102,7 @@ test("the operation is never a goal, and neither are somebody's age and home", a
   }
   // Llama 3.2 3B
   const { visit } = await openVisit({ words: ["Mi madre tiene 74 años. Quiere volver a ponerse los calcetines sola y hacer la compra. Le van a operar de la cadera."] });
-  visit.propose({ emergency: "yes", goals: [{ quote: "Mi madre tiene 74                    ", question: "knee-wash" }], unasked: [{ quote: "Quiere volver a ponerse los calcetines sola y hacer la compra.", closest: ["knee-wash", "knee-stand"] }] });
+  visit.propose({ goals: [{ quote: "Mi madre tiene 74                    ", question: "knee-wash" }], unasked: [{ quote: "Quiere volver a ponerse los calcetines sola y hacer la compra.", closest: ["knee-wash", "knee-stand"] }] });
   assert.deepEqual(heard(visit), ["hip-shop", "hip-socks"]);
 });
 
@@ -257,6 +257,19 @@ test("what stood last can be reworded or taken out", async () => {
   assert.deepEqual(visit.words, ["one", "two"]);
   visit.reword("");
   assert.deepEqual(visit.words, ["one"]);
+});
+
+test("a message that is for people goes with everything that was heard in it, and nothing else does", async () => {
+  const { visit } = await openVisit({ words: ["I want to climb the stairs again. It's my knee."] });
+  visit.matchWords();
+  visit.add("knee-pain");
+  visit.say("I give my cat away on Friday. I want to sleep through the night once more, and then nothing hurts any more.");
+  visit.propose({ goals: [{ quote: "nothing hurts any more", question: "knee-pain" }, { quote: "sleep through the night once more", question: "knee-night" }] });
+  const goals = () => visit.goals.map(({ question, quote }) => [question, quote]);
+  assert.deepEqual(goals().slice(1), [["knee-pain", "nothing hurts any more"], ["knee-night", "sleep through the night once more"]]);
+  visit.takeBack();
+  assert.deepEqual(goals(), [["knee-stairs", "climb the stairs again"], ["knee-pain", null]], "a tapped one stays, without their words");
+  assert.deepEqual(visit.words, ["I want to climb the stairs again. It's my knee."]);
 });
 
 test("what the AI passed over is found by our words, and what it has read is left to it", async () => {

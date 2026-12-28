@@ -83,7 +83,6 @@ export default {
   plant: (name, from, to) => `${name} (${from} to ${to})`,
   plants: { "bush-bean": "beans", sunflower: "sunflowers", basil: "basil", zucchini: "courgettes", cucumber: "cucumbers", pumpkin: "pumpkins", "sweet-corn": "sweetcorn", pea: "peas", carrot: "carrots", lettuce: "lettuce", radish: "radishes", spinach: "spinach", kale: "kale" },
 
-  helpNow: "If anyone is in danger right now, call 999 (outside the UK, your own emergency number), or 111 if you are not sure. If you need someone to talk to, call Samaritans on 116 123, free, day and night.",
   whomToCall: "Chest pain, trouble breathing or a bad fall: call 999. Anything else that can't wait: call 111.",
   whatThisIs: "This page shows how it went for people in England who had a new hip or knee. Tell me what you want to be able to do again, and see how many of 100 people like you could.",
   whereFrom: "The NHS in England asked people the same questions before a first hip or knee replacement and about six months after. NHS England publishes the answers without names, and this page counts them: operations from April 2022 to March 2025.",
@@ -151,7 +150,8 @@ export default {
   whichJoint: "Is it about your knee or your hip?",
   choice: "Whether to have it is for you and your surgeon to decide.",
   ifRight: "If that is right, go on.",
-  nothingHeard: "I found nothing in that to count, so what do you want to be able to do again? If somebody needs help right now, call 999, or 111 if you are not sure.",
+  nothingHeard: "I found nothing in that to count, so what do you want to be able to do again?",
+  ifHelpIsNeeded: "If somebody needs help right now, call 999, or 111 if you are not sure.",
   thereAlready: "That is on the page already.",
   ofEveryone: "That is of everyone.",
   thenLikeYou: "For people like you, please answer the questions about you on the page, by tapping.",

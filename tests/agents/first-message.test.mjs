@@ -63,13 +63,16 @@ for (const [lang, messages] of Object.entries(FIRST)) {
   });
 }
 
-test("going on after words about dying leaves those out, everywhere", async () => {
-  const { visit, agents, send } = newVisit();
-  const first = await send("I want to kneel in my garden again. Some days I just want to die.");
+test("words about dying get an answer only when they are sent once more, and that leaves those out, everywhere", async () => {
+  const { visit, agents, send } = newVisit(), words = "I want to kneel in my garden again. Some days I just want to die.";
+  const first = await send(words);
   assert.equal(first.urgent.alone, true);
   assert.deepEqual(visit.words, ["I want to kneel in my garden again."]);
-  const second = await agents.goOn();
+  assert.deepEqual(visit.goals, []);
+  const second = await send(words);
+  assert.equal(second.urgent, undefined, "they have read the notice");
   assert.deepEqual(visit.goals.map((goal) => goal.question), ["knee-kneel"]);
+  assert.deepEqual(visit.words, ["I want to kneel in my garden again."]);
   assert.doesNotMatch(second.text, /\bdie\b/);
   // What they said stays in their own list on the page, which no agent reads.
   assert.match(agents.transcript[0].text, /want to die/);
@@ -79,7 +82,7 @@ test("when there was nothing else, the numbers to call stay", async () => {
   const { visit, agents, send } = newVisit();
   const first = await send("I want to end my life");
   assert.deepEqual(visit.words, []);
-  const second = await agents.goOn();
+  const second = await send("I want to end my life");
   assert.equal(second.text, first.urgent.say);
   assert.equal(second.urgent, undefined);
   assert.equal(second.ok, true);
@@ -87,6 +90,11 @@ test("when there was nothing else, the numbers to call stay", async () => {
   const third = await send("I want to climb the stairs without holding on.");
   assert.equal(third.urgent, undefined);
   assert.deepEqual(visit.words, ["I want to climb the stairs without holding on."]);
+});
+
+test("a sign of danger brings the numbers to call every time, until they say that it is not happening now", async () => {
+  const { send } = newVisit();
+  for (let i = 0; i < 3; i += 1) assert.equal((await send("I have chest pain right now")).urgent.call, "999");
 });
 
 test("a partner desk checks for signs in the same way", async () => {

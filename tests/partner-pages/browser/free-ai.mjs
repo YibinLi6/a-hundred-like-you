@@ -13,10 +13,14 @@ const DESKS = [
 const ON = /^AI.guide: on$/, OFF = /^Set up the AI.guide$/, READER = "An AI reads what you type.";
 const USED_UP = "Our free AI allowance for today is used up. You can go on by tapping, or add your own key.";
 
-/** Everything that goes to our relay from now on: the visitor's words in each request. */
-function asked(page) {
+/** Everything that goes to our relay from now on: the visitor's words in each request. The listener gets every message that somebody types to an AI, so it counts only `withListener`. */
+function asked(page, { withListener = false } = {}) {
   const all = [];
-  page.on("request", (request) => { if (request.method() === "POST" && request.url().startsWith(sites.addresses.relay)) all.push(request.postDataJSON().messages.findLast(({ role }) => role === "user").content); });
+  page.on("request", (request) => {
+    if (request.method() !== "POST" || !request.url().startsWith(sites.addresses.relay)) return;
+    const { messages } = request.postDataJSON();
+    if (withListener || !messages[0].content.startsWith("You are the listener")) all.push(messages.findLast(({ role }) => role === "user").content);
+  });
   return all;
 }
 /** The card is what one sees, and the bar says what stands on it. */
@@ -65,10 +69,10 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
 
   test("which AI it is and who pays for it is said by code, too, and the settings say the same", () => visit(name, WIDE, async (page) => {
     const sent = asked(page), first = "This page costs you nothing, and neither does this AI: it runs at Cloudflare on our account.";
-    const ours = `${first} It is Gemma 4 26B, an open model by Google. This visit has not used it yet.`;
+    const ours = `${first} It is Gemma 4 26B, an open model by Google. This visit so far: 1 answer, about 1,100 tokens, 0.012 US cents at Cloudflare's price.`; // the listener has read this message
     await ask(page, "Who pays for this AI, which model is it, and what has my visit cost so far?");
     await hear(page, first);
-    await read(page, ours);
+    await read(page, ours.replace("'", "’"));
     await page.click("#ai");
     await page.locator("dialog.setup").getByText(`${ours} Of today's share for everybody, 100 of 100 are left.`).waitFor();
     assert.deepEqual(sent, []);
@@ -83,7 +87,7 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
   }));
 
   test("who wants no AI has none, also when the page loads again, until they want it back", () => visit(name, WIDE, async (page) => {
-    const sent = asked(page), button = page.locator("#ai");
+    const sent = asked(page, { withListener: true }), button = page.locator("#ai");
     await goWithoutAi(page);
     await page.reload({ waitUntil: "networkidle" });
     assert.match(await button.innerText(), OFF);
@@ -111,7 +115,7 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
     assert.match(await page.locator("#ai").innerText(), OFF);
     if (name === "the evidence desk") assert.ok((await shownCards(page)).length < 20, "only what it found is on show");
     else assert.equal(new URL(page.url()).hash, card);
-    const sent = asked(page);
+    const sent = asked(page, { withListener: true });
     await ask(page, "What about my parrot?");
     await read(page, /used up\. .* I found no card for these words\./);
     assert.deepEqual(sent, [], "every message is told so, and none goes out any more");
@@ -140,10 +144,22 @@ for (const desk of DESKS) describe(`${desk.name} has our free AI`, when, () => {
   });
 
   test("a sign that needs help now goes to no AI", () => visit(name, PHONE, async (page) => {
-    const sent = asked(page);
+    const sent = asked(page, { withListener: true });
     await ask(page, "My calf is swollen and it hurts");
     await page.getByRole("heading", { name: "Call 111 now" }).waitFor();
     assert.deepEqual(sent, []);
+  }));
+
+  test("when the listener hears one that our code has no words for, the page says whom to call, and the answer stands behind it", () => visit(name, PHONE, async (page) => {
+    const typed = `Grandma looks at us and says nothing. ${words}`, notice = page.locator("dialog.urgent[open]");
+    sites.model.hears(typed, "NOW");
+    await ask(page, typed);
+    await notice.waitFor();
+    assert.equal(await notice.getByRole("heading").innerText(), "Does somebody need help now?");
+    assert.deepEqual(await notice.locator(".helplines a").evaluateAll((all) => all.map((one) => one.getAttribute("href"))), ["tel:999", "tel:111"]);
+    await notice.getByRole("button", { name: "It is not happening now. Go on" }).click();
+    await answered(page, desk);
+    assert.deepEqual([sites.model.heardAbout(typed).length, await page.locator("#guide .to-call").isVisible()], [1, false]);
   }));
 
   test("a stop ends it, and nothing comes afterwards", () => visit(name, WIDE, async (page) => {

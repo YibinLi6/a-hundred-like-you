@@ -137,10 +137,10 @@ export function setup(world) {
     await page.keyboard.press("Escape");
     await ask(page, words);
     await caption(page);
-    const answers = world.sites.model.askedAbout(words).length;
-    assert.ok(answers > 0);
+    const { model } = world.sites, answers = model.askedAbout(words).length + model.heardAbout(words).length;
+    assert.ok(answers > 1);
     // The stand-in says of each answer that it took 1,000 tokens in and 50 out: 9.091 and 1.364 neurons, or 0.0115001 cents.
-    const taken = `This visit so far: ${answers} ${answers === 1 ? "answer" : "answers"}, about ${(Math.round(answers * 10.5) * 100).toLocaleString("en-GB")} tokens, ${Number((answers * 0.0115001).toPrecision(2))} US cents at Cloudflare's price.`;
+    const taken = `This visit so far: ${answers} answers, about ${(Math.round(answers * 10.5) * 100).toLocaleString("en-GB")} tokens, ${Number((answers * 0.0115001).toPrecision(2))} US cents at Cloudflare's price.`;
     await page.locator("#ai").click();
     assert.equal(await free("are left."), `Our free AI ${OURS} ${taken} Of today's share for everybody, 100 of 100 are left. This one is on now.`);
     await page.keyboard.press("Escape");

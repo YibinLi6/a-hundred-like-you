@@ -77,8 +77,9 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   const why = el("p", { class: "why", hidden: true });
   const more = el("div", { class: "more-ways" });
   const all = el("button", { class: "words", type: "button", onClick: openAll }, say.all);
-  const hide = el("button", { class: "words", type: "button", onClick: hush }, say.hide);
+  const hide = el("button", { class: "words", type: "button", onClick: () => { hush(); call(); } }, say.hide);
   const spoken = el("div", {}, before, doing, line, why, more);
+  const calls = el("div", { class: "to-call", hidden: true });
   const caption = el("div", { class: "caption", hidden: true }, spoken, el("div", { class: "caption-ways" }, all, hide));
   const step = el("div", { class: "guide-step", hidden: true });
   const box = el("textarea", { id: `${id}-box`, rows: 1, maxlength: 2000, dir: "auto", autocomplete: "off", enterkeyhint: "send", placeholder: say.box, dataset: { agentCheck: "input" } });
@@ -87,7 +88,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   element.classList.add("guide", "floor");
   element.tabIndex = -1; // see keepFocus
   asks?.classList.add("guide-asks");
-  fill(element, head, caption, step, form, asks);
+  fill(element, head, calls, caption, step, form, asks);
   countOnce(element);
 
   // --- What stands there --------------------------------------------------------------------------
@@ -181,7 +182,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   /** The page's own way on. Beside words that tell somebody to call for help nothing else calls, and nothing takes their room. */
   function putStep() {
-    const isLeftOut = !step.firstChild || (!caption.hidden && caption.classList.contains("in-full"));
+    const isLeftOut = !step.firstChild || !calls.hidden || (!caption.hidden && caption.classList.contains("in-full"));
     if (isLeftOut) keepFocus(step);
     step.hidden = isLeftOut;
   }
@@ -221,6 +222,14 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     keepFocus(caption);
     along.remove();
     caption.hidden = true;
+    putStep();
+  }
+
+  /** Whom to call stands above the caption, always in full, and stays when that goes. The visitor's next message takes it away, and so does call() without anything. */
+  function call(...lines) {
+    keepFocus(calls);
+    fill(calls, lines);
+    calls.hidden = !calls.firstChild;
     putStep();
   }
 
@@ -275,7 +284,8 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
   });
   agents.on("said", ({ who, parts }) => {
     // Whole, and only once it is complete. A notice in front of the page (urgent.js) says the same itself.
-    if (who !== "visitor") tell(spokenOf(inTheirLanguage(parts), { card }), () => !document.querySelector(".urgent[open]"));
+    if (who === "visitor") call();
+    else tell(spokenOf(inTheirLanguage(parts), { card }), () => !document.querySelector(".urgent[open]"));
     if (everything.element.open) drawAll();
   });
 
@@ -288,7 +298,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
 
   /**
    * Sends the words to the guide. Returns what agents.send returned. `with` sends something else than
-   * the words, and then `saying` tells who is at work on it.
+   * the words, and then `saying` tells who is at work on it. `byButton` says that a button has written them.
    */
   function send(text, options) {
     if (!loading) return sendNow(text, options);
@@ -298,7 +308,7 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     return held;
   }
 
-  async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options), saying = "" } = {}) {
+  async function sendNow(text, { with: sendWith = (words, options) => agents.send(words, options), saying = "", byButton = false } = {}) {
     const news = saying || say.doing.guide;
     const begin = () => {
       working(news);
@@ -311,12 +321,12 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     else if (!agents.busy) slow = setTimeout(begin, SOON);
     allowed = Boolean(saying);
     let ours = shown; // what this message has put there, or has found there
-    const turn = await sendWith(text, { onCaption: (parts) => { show(parts); ours = shown; } });
+    const turn = await sendWith(text, { byButton, onCaption: (parts) => { show(parts); ours = shown; } });
     allowed = false;
     // A stopped one takes that away again, and not what the page has said meanwhile, such as "The AI is off."
     if (turn.stopped && (shown === ours || !doing.hidden)) hush();
     else if (turn.error) {
-      const again = PASSING.has(turn.error.code) && el("button", { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith, saying }) }, say.again);
+      const again = PASSING.has(turn.error.code) && el("button", { class: "btn small", type: "button", onClick: () => send(text, { with: sendWith, saying, byButton }) }, say.again);
       show(turn.parts, { ways: [again, waysOn(turn)] });
       if (!again && !turn.ok && !turn.byWords) putBack(text);
     }
@@ -378,6 +388,12 @@ export function mountGuide(element, { agents, words = {}, card = () => null, way
     reword,
     working,
     hush,
+    call,
+    putBack,
+    /** Says once more what stands there. For whoever listens, a notice was in front of it. */
+    repeat() {
+      if (!caption.hidden && !line.hidden) tell(spokenOf(inTheirLanguage(said), { card }));
+    },
     /** A line from the page itself. It goes into the list too. */
     say(text, options) {
       agents.note(String(text));

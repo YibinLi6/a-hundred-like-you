@@ -43,7 +43,7 @@ test("in Spanish, too", async () => {
 
 test("goals on the page are an answer, whatever else was in the message", async () => {
   const words = "I have a rash on my leg since the operation. I want to walk the dog again with my new knee";
-  model.when(words, ({ tools }) => ({ tool: tools[0], input: { joint: "knee", emergency: "no", goals: [{ quote: "walk the dog again", question: "knee-walk" }], unasked: [] } }));
+  model.when(words, ({ tools }) => ({ tool: tools[0], input: { joint: "knee", goals: [{ quote: "walk the dog again", question: "knee-walk" }], unasked: [] } }));
   const { said, visit } = await openPage();
   const { text } = await said(words);
   assert.deepEqual(visit.goals.map(({ question }) => question), ["knee-walk"]);

@@ -112,8 +112,7 @@ export default {
   plant: (name, from, to) => `${name} (${from} bis ${to})`, // not read yet
   plants: { "bush-bean": "Bohnen", sunflower: "Sonnenblumen", basil: "Basilikum", zucchini: "Zucchini", cucumber: "Gurken", pumpkin: "Kürbisse", "sweet-corn": "Zuckermais", pea: "Erbsen", carrot: "Karotten", lettuce: "Kopfsalat", radish: "Radieschen", spinach: "Spinat", kale: "Grünkohl" }, // not read yet
 
-  helpNow: "Wenn gerade jemand in Gefahr ist, rufen Sie 999 an (außerhalb Großbritanniens Ihre Notrufnummer), oder 111, wenn Sie nicht sicher sind. Wenn Sie mit jemandem reden möchten, rufen Sie die Samaritans unter 116 123 an, kostenlos, Tag und Nacht.",
-  whomToCall: "Schmerzen in der Brust, Atemnot oder ein schlimmer Sturz: Rufen Sie 999 an. Alles andere, was nicht warten kann: Rufen Sie 111 an.", // not read yet
+  whomToCall: "Schmerzen in der Brust, Atemnot oder ein schlimmer Sturz: Rufen Sie 999 an. Alles andere, was nicht warten kann: Rufen Sie 111 an.", // written by an AI, checked by another one, no person has read it
   whatThisIs: "Diese Seite zeigt, wie es Menschen in England ging, die eine neue Hüfte oder ein neues Knie bekommen haben. Sagen Sie mir, was Sie wieder tun möchten, und sehen Sie, wie viele von 100 Menschen wie Ihnen es konnten.",
   whereFrom: "Der NHS in England hat Menschen vor der ersten Hüft- oder Knieprothese und etwa sechs Monate danach dieselben Fragen gestellt. NHS England veröffentlicht die Antworten ohne Namen, und diese Seite zählt sie: Operationen von April 2022 bis März 2025.",
   whoseIsIt: "Das ist nicht der NHS: Es ist eine unabhängige Seite, und kein Krankenhaus betreibt sie oder hat sie geprüft. Sie zählt Antworten, die Patienten dem NHS gegeben haben, und verkauft nichts.",
@@ -178,7 +177,8 @@ export default {
   whichJoint: "Geht es um das Knie oder um die Hüfte?",
   choice: "Ob Sie sich operieren lassen, entscheiden Sie zusammen mit Ihrem Chirurgen.",
   ifRight: "Wenn das stimmt, gehen Sie weiter.",
-  nothingHeard: "Darin habe ich nichts zum Zählen gefunden: Was möchten Sie wieder tun können? Wenn jemand sofort Hilfe braucht, rufen Sie 999 an, oder 111, wenn Sie nicht sicher sind.",
+  nothingHeard: "Darin habe ich nichts zum Zählen gefunden: Was möchten Sie wieder tun können?",
+  ifHelpIsNeeded: "Wenn jemand sofort Hilfe braucht, rufen Sie 999 an, oder 111, wenn Sie nicht sicher sind.",
   thereAlready: "Das steht schon auf der Seite.",
   ofEveryone: "Das gilt für alle zusammen.",
   thenLikeYou: "Für Menschen wie Sie beantworten Sie bitte die Fragen zu Ihnen auf der Seite, durch Antippen.",

@@ -100,12 +100,17 @@ test("a sign that needs help now is answered before anything else", when, async 
 test("somebody who writes of wanting to die sees who will talk with them, and no alarm", when, async () => {
   for (const name of ["the evidence desk", "the recovery desk", "a large hospital's desk"].filter(isBuilt)) {
     await visit(name, PHONE, async (page) => {
-      await ask(page, "I can't go on like this. I want to die.");
+      const words = "I can't go on like this. I want to die.";
+      await ask(page, words);
       await page.getByRole("heading", { name: "Please talk to someone now" }).waitFor();
       const numbers = (where) => page.locator(`${where} a[href^='tel:']`).evaluateAll((all) => all.filter((one) => one.checkVisibility()).map(({ href }) => href));
       assert.deepEqual(await numbers("dialog[open]"), ["tel:116123", "tel:111", "tel:999"]);
-      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Go on with this page" }).click();
       assert.deepEqual(await numbers("#guide"), ["tel:116123", "tel:111", "tel:999"], "once it is closed, they stand in the guide's bar");
+      await page.waitForFunction((words) => document.activeElement.id === "guide-box" && document.activeElement.value === words, words);
+      await page.keyboard.press("Enter"); // the same words once more
+      await page.waitForFunction(() => !document.getElementById("guide-box").value && !document.querySelector("#guide.busy"));
+      assert.deepEqual([await page.locator("dialog[open]").count(), await numbers("#guide")], [0, ["tel:116123", "tel:111", "tel:999"]], "nothing in them is for an AI");
     });
   }
 });

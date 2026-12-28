@@ -227,18 +227,18 @@ const names = {
   despair: "poczucie, że nie da się dłużej", legAfterFall: "noga, na której nie da się stanąć po upadku", legTurned: "noga, która nagle wygląda na krótszą, wygiętą lub skręconą", hipCantStand: "biodro, na którym nagle nie da się stanąć",
   wrong: "coś poważnego", headOnThinners: "uderzenie w głowę przy lekach na rozrzedzenie krwi", bleeding: "krwawienie, które ktoś musi obejrzeć", coughingBlood: "kaszel z krwią", clot: "możliwy zakrzep",
   leg: "spuchnięta lub obolała noga", wound: "rana, która się sączy lub otwiera", hotJoint: "gorący, spuchnięty staw", chills: "gorączka z dreszczami", fever: "gorączka po operacji", newHipPain: "nagły, bardzo silny ból w nowym biodrze", suddenPain: "nagły, bardzo silny ból biodra",
-  worse: "ból lub obrzęk, który po operacji się nasila", cantPee: "niemożność oddania moczu", knee: "kolano, które się blokuje lub nie trzyma", hurtInFall: "upadek po operacji", unsure: "niepewność, czy dzwonić pod 999",
+  worse: "ból lub obrzęk, który po operacji się nasila", cantPee: "niemożność oddania moczu", knee: "kolano, które się blokuje lub nie trzyma", hurtInFall: "upadek po operacji", unsure: "niepewność, czy dzwonić pod numer 999",
   legCantStand: "noga, na której nagle nie da się stanąć", // not read yet
   coldLeg: "noga lub stopa, która nagle jest zimna, blada lub zdrętwiała", // not read yet
 };
 const say = {
   start: "Wspomniany objaw: {sign}. Jeśli to dzieje się teraz,",
-  999: "proszę zadzwonić pod 999.", "999 or A&E": "proszę zadzwonić pod 999 lub jechać na ostry dyżur (A&E). Proszę nie siadać za kierownicą.",
-  111: "proszę zadzwonić pod 111, w dzień lub w nocy. Przy bardzo złym samopoczuciu proszę zadzwonić pod 999.", "111 or GP": "proszę poprosić o pilną wizytę u lekarza (GP) lub zadzwonić pod 111. Przy bardzo złym samopoczuciu proszę zadzwonić pod 999.",
-  overdose: "proszę zadzwonić pod 999 lub jechać na ostry dyżur (A&E). Proszę nie siadać za kierownicą. Przy dobrym samopoczuciu, jeśli chodzi tylko o radę, proszę zadzwonić pod 111.",
-  suddenPain: "proszę zadzwonić pod 999 lub jechać na ostry dyżur (A&E), jeśli to nowe biodro. Jeśli nie, proszę poprosić o pilną wizytę u lekarza (GP) lub zadzwonić pod 111.",
-  end: "Ta strona może poczekać. Poza Wielką Brytanią proszę zadzwonić pod własny numer alarmowy.",
-  alone: "W wiadomości jest coś ważnego: {sign}. Proszę nie zostawać z tym bez pomocy. Jeśli coś może się stać teraz, proszę od razu zadzwonić pod 999. Można też zadzwonić do Samaritans, 116 123, bezpłatnie, w dzień i w nocy, albo pod 111 i wybrać opcję zdrowia psychicznego (mental health).",
-  legCantStand: "proszę zadzwonić pod 999 lub jechać na ostry dyżur (A&E), jeśli to nowe biodro. Jeśli to kolano, proszę zadzwonić pod 111.", // not read yet
+  999: "proszę zadzwonić pod numer 999.", "999 or A&E": "proszę zadzwonić pod numer 999 lub jechać na ostry dyżur (A&E). Proszę nie siadać za kierownicą.",
+  111: "proszę zadzwonić pod numer 111, w dzień lub w nocy. Przy bardzo złym samopoczuciu proszę zadzwonić pod numer 999.", "111 or GP": "proszę poprosić o pilną wizytę u lekarza (GP) lub zadzwonić pod numer 111. Przy bardzo złym samopoczuciu proszę zadzwonić pod numer 999.",
+  overdose: "proszę zadzwonić pod numer 999 lub jechać na ostry dyżur (A&E). Proszę nie siadać za kierownicą. Przy dobrym samopoczuciu, jeśli chodzi tylko o radę, proszę zadzwonić pod numer 111.",
+  suddenPain: "proszę zadzwonić pod numer 999 lub jechać na ostry dyżur (A&E), jeśli to nowe biodro. Jeśli nie, proszę poprosić o pilną wizytę u lekarza (GP) lub zadzwonić pod numer 111.",
+  end: "Do tej strony można wrócić później. Poza Wielką Brytanią proszę zadzwonić pod lokalny numer alarmowy.", // written by an AI, checked by another one, no person has read it
+  alone: "W wiadomości jest coś ważnego: {sign}. Proszę nie zostawać z tym samemu. Jeśli teraz może się stać coś złego, proszę od razu zadzwonić pod numer 999. Można też zadzwonić do Samaritans pod numer 116 123, bezpłatnie, w dzień i w nocy, albo pod numer 111 i wybrać opcję „zdrowie psychiczne” (mental health).", // written by an AI, checked by another one, no person has read it
+  legCantStand: "proszę zadzwonić pod numer 999 lub jechać na ostry dyżur (A&E), jeśli to nowe biodro. Jeśli to kolano, proszę zadzwonić pod numer 111.", // not read yet
 };
 export default { words, names, say };

@@ -3,13 +3,14 @@
 // visitor (shared/agents/steps.js), which the page says word for word. It never holds an
 // instruction, a count or a tap.
 
+import { joined } from "../agents/caption.js";
 import { findCards } from "../agents/cards.js";
 import { nameOf } from "../agents/studies.js";
 import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
 import { COMPARE, LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
 import { isOnlyLife } from "./life.js";
-import { findsGoals, latestWords, questionIn, toolsWanted, wishIn } from "./route.js";
+import { latestWords, questionIn, toolsWanted, wishIn } from "./route.js";
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 
@@ -28,9 +29,6 @@ function heard(goals, visit) {
   return `${say.whatWasHeard(asked, never.map(({ quote }) => quote))} ${next}`.trim();
 }
 
-// "Tonight I'll take all the pills so that I don't wake up" says "tonight" and "wake up", but nothing of a knee or a hip.
-const isPlainlyAGoal = (visit) => Boolean(visit.finder.jointIn(latestWords(visit))) && findsGoals(visit, { onlyStrong: true });
-
 // What the page is and where its figures come from, for a guide that is asked about that.
 const ABOUT = [
   `This page shows how it went for people who had a first hip or knee replacement paid for by the NHS in England, ${PERIOD}.`,
@@ -42,10 +40,10 @@ const ABOUT = [
 /**
  * The actions for the agents of the main page, bound to one visit.
  *
- * :param isCalm: tells whether the visitor has said that nothing urgent is happening
  * :param notice: gets what else the goal finder noticed, for what the guide offers to ask
+ * :param listener: tells what the listener has heard in the message, as Agents.heard does
  */
-export function visitActions(visit, { isCalm = () => false, notice = () => {} } = {}) {
+export function visitActions(visit, { notice = () => {}, listener = () => null } = {}) {
   let emptyTries = 0;
   const say = () => sentencesIn(visit.finder.language);
 
@@ -62,10 +60,7 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
 
   const proposeGoals = {
     ...PROPOSE_GOALS,
-    execute: ({ emergency, also, ...proposal }) => {
-      // urgent.js knows many signs, and the goal finder reads every message anyway. If it sees one
-      // more, the page says whom to call. Small models see too many: a plain goal for a knee or a hip goes first.
-      if (emergency === "yes" && !isCalm() && !isPlainlyAGoal(visit)) return { ok: true, report: say().helpNow };
+    execute: ({ also, ...proposal }) => {
       notice(also);
       const isTheirs = ({ quote }) => !isOnlyLife(visit.finder, String(quote ?? ""));
       const before = new Set(visit.goals.map((goal) => goal.id));
@@ -81,7 +76,8 @@ export function visitActions(visit, { isCalm = () => false, notice = () => {} } 
       emptyTries += 1;
       if (problems.length && emptyTries < 2) return { ok: false, refused: problems, next: "Call it once more with their exact words and ids from the list." };
       emptyTries = 0;
-      return { ok: false, refused: problems, more: true, report: say().nothingHeard };
+      // Nobody knows what such words are about. So the numbers to call come with it, unless the listener has read them. Then the page has said whom to call, if anybody has to.
+      return { ok: false, refused: problems, more: true, report: joined([say().nothingHeard, listener() ? "" : say().ifHelpIsNeeded]) };
     },
   };
 

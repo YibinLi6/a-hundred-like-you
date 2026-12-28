@@ -5,7 +5,7 @@ import { fill, fitToText, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { nothingToSend } from "../early.js";
 
-/** Returns { section, stand, write(words), readBy(ai), open(page) }. */
+/** Returns { section, stand, write(words), putBack(words), focus(), readBy(ai), open(page) }. */
 export function arrive() {
   const section = document.getElementById("arrive");
   const form = section.querySelector("form");
@@ -50,21 +50,26 @@ export function arrive() {
     section,
     stand: section.querySelector("[data-stand]"),
     write,
+    /** Words that were sent, and are theirs again. */
+    putBack: (words) => { if (!box.value) write(words); },
+    focus: () => box.focus(),
     /** Who reads what is typed: an AI, or only this page. */
     readBy(ai) {
       document.documentElement.classList.toggle("no-ai", !ai);
     },
     /** The page is whole, so from now on the scene does what is tapped. */
     open(page) {
+      let example = "";
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const words = box.value;
-        if (words.trim()) page.say(words).then(({ stopped }) => { if (!stopped && box.value === words) write(""); }); // what was typed since then stays
+        if (words.trim()) page.say(words, { byButton: words === example }).then(({ stopped, urgent }) => { if (!stopped && !urgent?.alone && box.value === words) write(""); }); // what was typed since then stays
         else nothingToSend();
       });
       for (const button of section.querySelectorAll("[data-example]")) {
         button.addEventListener("click", () => {
           write(button.textContent);
+          example = box.value;
           form.requestSubmit();
         });
       }

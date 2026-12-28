@@ -36,7 +36,6 @@ export const PROPOSE_GOALS = {
   description: "Puts the goals you found on the page as cards. The visitor keeps or drops each one.",
   effect: "write",
   inputSchema: object({
-    emergency: text("Is something dangerous happening to somebody right now, such as chest pain, a bad fall, bleeding, a very ill person, or somebody who wants to die or harm themselves? An aching joint is no.", { enum: ["no", "yes"], default: "no" }),
     joint: text("knee, hip, or not said.", { enum: ["knee", "hip", "not said"] }),
     goals: list(object({
       quote: text("The visitor's own words, copied exactly.", { maxLength: 300 }),
@@ -50,7 +49,7 @@ export const PROPOSE_GOALS = {
       quote: text("The visitor's own words, copied exactly.", { maxLength: 300 }),
       about: text("What they told.", { enum: [...Object.keys(ABOUT_THEIR_LIFE), NONE_OF_THESE], default: NONE_OF_THESE }),
     }), "What else they told about their life at home or at work, and about the operation. Not their goals. Often nothing.", 3),
-  }, ["emergency", "goals", "unasked", "also"]), // small models leave out whatever they may
+  }, ["goals", "unasked", "also"]), // small models leave out whatever they may
 };
 
 export const SHOW_ANSWER = {

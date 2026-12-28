@@ -230,8 +230,8 @@ const say = {
   111: "appelez le 111, de jour comme de nuit. Si vous vous sentez très mal, appelez le 999.", "111 or GP": "demandez un rendez-vous urgent chez votre médecin (GP) ou appelez le 111. Si vous vous sentez très mal, appelez le 999.",
   overdose: "appelez le 999 ou allez aux urgences (A&E). Ne conduisez pas vous-même. Si vous vous sentez bien et voulez seulement un conseil, appelez le 111.",
   suddenPain: "appelez le 999 ou allez aux urgences (A&E) si c'est une nouvelle hanche. Sinon, demandez un rendez-vous urgent chez votre médecin (GP) ou appelez le 111.",
-  end: "Cette page peut attendre. Hors du Royaume-Uni, appelez votre numéro d'urgence.",
-  alone: "Vous avez parlé de quelque chose de grave : {sign}. Ne restez pas sans aide. Si quelque chose peut arriver maintenant, appelez tout de suite le 999. Vous pouvez aussi appeler les Samaritans au 116 123, gratuitement, jour et nuit, ou le 111 et choisir l'option santé mentale (mental health).",
+  end: "Vous pourrez revenir à cette page plus tard. Hors du Royaume-Uni, appelez le numéro d'urgence local.", // written by an AI, checked by another one, no person has read it
+  alone: "Vous avez parlé de quelque chose de grave : {sign}. S'il vous plaît, ne restez pas seul(e) avec cela. Si quelque chose de grave risque d'arriver maintenant, appelez tout de suite le 999. Vous pouvez aussi appeler les Samaritans au 116 123, gratuitement, jour et nuit, ou appeler le 111 et choisir l'option santé mentale (mental health).", // written by an AI, checked by another one, no person has read it
   legCantStand: "appelez le 999 ou allez aux urgences (A&E) si c'est une nouvelle hanche. Si c'est un genou, appelez le 111.", // not read yet
 };
 // What people write as they speak, or without apostrophes. chu and pu are from Quebec.

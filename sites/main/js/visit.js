@@ -169,6 +169,15 @@ export class Visit extends Emitter {
     this.#changed("words");
   }
 
+  /** The last message is for people, and not for an AI. Its words go, and what was heard in them, unless the visitor has said yes to it. */
+  takeBack() {
+    const words = this.words.at(-1) ?? "", isFromThem = ({ quote }) => Boolean(quote) && words.includes(quote);
+    this.reword("");
+    this.#goals = this.#goals.filter((goal) => goal.by === "tap" || goal.state !== "heard" || !isFromThem(goal));
+    for (const goal of this.#goals) if (goal.by === "tap" && isFromThem(goal)) goal.quote = null; // they tapped it before, in no words of theirs
+    this.#changed("goals");
+  }
+
   // --- The joint -------------------------------------------------------------------
 
   /** "knee", "hip", or null while nobody has said. */
