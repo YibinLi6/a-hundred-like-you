@@ -53,6 +53,25 @@ What failed, and why it stays so:
 At first a fifth one failed in `server-stateless`: when a client asked for an unknown revision, our server named other
 revisions than it does elsewhere. That is corrected.
 
+## With a real model
+
+`tests/mcp/with-a-model.mjs` is a small assistant. It gives a model our three tools as the server describes them, puts
+[sixteen messages](../../tests/mcp/messages.mjs) to it as people write them, and looks at what was sent and said. The
+messages were written before any model had been asked.
+
+Gemma 4 26B went first, on Cloudflare's computers. It called the right tool and sent nothing private: none of the names,
+ages, places and illnesses in ten of the messages. No figure in its answers was made up. All the same only 9 of 16 were good, and most of
+that was our fault:
+
+| What went wrong | Why | What we did |
+| --- | --- | --- |
+| It said "I have no answer from A Hundred Like You" to a hot, swollen calf, to "and for men?", to a birthday present and to a scraped knee | Our own words told it to say so when there is no reply | They now say that everything else is its own to answer, that a danger is to be sent to us, and that each question needs a call |
+| It asked what helps before a new knee, where somebody had asked about exercises. There is no card on that | Our example was too general | The words ask for the name of the thing |
+| It answered in English to Spanish and Chinese | We asked for our reply word for word | They ask for a translation, with every figure and the link |
+
+Our first program counted 13 of 16 as good. It didn't notice the present, the scraped knee and the two languages, so we taught it to. The new
+words have not been tried with a model yet. When they are, the figures will be with practice: the messages are the same.
+
 ## How fast, and how much
 
 All of this was measured on our own computer, so it says little about Cloudflare's. "CPU time" is that of the whole
