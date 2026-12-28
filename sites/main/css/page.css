@@ -34,8 +34,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   #language:has(~ #how-link[hidden]) .brief { display: block; }
 }
 /* "256 hospitales," and "Configurar" are long words for a small phone, and so is "AI助手：已开". */
-@media (min-width: 19.01rem) and (max-width: 23.5rem) { .top:lang(es):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1.125rem; } }
-@media (min-width: 19.01rem) and (max-width: 26rem) { .top:lang(zh):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1.125rem; } }
+@media (min-width: 19.01rem) and (max-width: 26rem) { .top:is(:lang(es), :lang(zh)):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1.125rem; } }
 @media (min-width: 19.01rem) and (max-width: 22.4rem) {
   .top:is(:lang(es), :lang(zh)):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1rem; column-gap: .2rem; }
   .top:lang(zh):has(#language:not([hidden]) ~ #how-link[hidden]) > #ai { flex-shrink: 0; max-width: none; }
