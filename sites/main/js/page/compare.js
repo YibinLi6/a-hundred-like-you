@@ -54,6 +54,29 @@ export function keepingPlace(part, write) {
   if (topOf() !== top) scrollBy({ top: topOf() - top, behavior: "instant" });
 }
 
+/** The lines of text in an element, as { top, bottom } in the window. The top fifth of a line is empty, above its tallest letters. */
+function linesIn(element) {
+  const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT),
+    range = new Range(),
+    lines = [];
+  while (texts.nextNode()) {
+    range.selectNodeContents(texts.currentNode);
+    for (const { top, bottom, height } of range.getClientRects()) lines.push({ top: top + height / 5, bottom });
+  }
+  return lines;
+}
+
+/** The shortest way for the page, forward or back, on which `edge` cuts none of these lines in two. 0 when there is none. */
+function toWholeLine(lines, edge, { forward, back }) {
+  const AIR = 8,
+    isCut = (by) => lines.some(({ top, bottom }) => top - by < edge && bottom - by + AIR > edge);
+  return (
+    [0, ...lines.flatMap(({ top, bottom }) => [bottom + AIR - edge, top - edge])]
+      .toSorted((one, other) => Math.abs(one) - Math.abs(other))
+      .find((by) => by <= forward && by >= -back && !isCut(by)) ?? 0
+  );
+}
+
 /** After so long at a title without its rows somebody who listens is told that they are on their way, in milliseconds. With the wait in tell() it is a second. */
 const SILENT = 700;
 const FAILED = t`These figures can't be loaded right now. Check your connection.`;
@@ -183,7 +206,8 @@ export function compare(page, { draw, toPart }) {
   /**
    * The guide has counted again, and what it says about that stands over the foot of the window and grows. So the page goes
    * to where the title and all rows can be seen above its words. In a low window the last rows count more than the title: the
-   * people like the visitor are the last ones. Then it goes on as the words grow, and never back.
+   * people like the visitor are the last ones. The words behind the rows end with a whole line above the bar, as long as
+   * the title stays in sight. Then it goes on as the words grow, and back only from a line that is cut.
    */
   function follow({ isFirst = false } = {}) {
     if (!led || led.signal.aborted) return;
@@ -193,8 +217,12 @@ export function compare(page, { draw, toPart }) {
     const start = element.getBoundingClientRect().top - parseFloat(getComputedStyle(element).scrollMarginTop);
     const end = (body.querySelector(".sets") ?? title).getBoundingClientRect().bottom - foot,
       own = body.querySelector('.set[aria-pressed="true"]');
-    const by = Math.max(start, Math.min(end, own ? own.getBoundingClientRect().top : end));
-    if (isFirst || by > 1) scrollBy({ top: by, behavior: calm() ? "instant" : "smooth" });
+    const goal = Math.max(start, Math.min(end, own ? own.getBoundingClientRect().top : end)),
+      least = isFirst ? goal : Math.max(0, goal);
+    const behind = [...body.querySelectorAll(":scope > .sets ~ *")].filter((one) => one.checkVisibility()),
+      room = { forward: title.getBoundingClientRect().top - least - 1, back: least - end };
+    const by = least + toWholeLine(behind.flatMap(linesIn), least + foot + air, room);
+    if (isFirst || Math.abs(by) > 1) scrollBy({ top: by, behavior: calm() ? "instant" : "smooth" });
   }
   const guide = document.getElementById("guide");
   onResize(guide, follow);

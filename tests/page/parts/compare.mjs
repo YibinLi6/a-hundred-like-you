@@ -508,6 +508,37 @@ export function comparePart(world) {
     });
   }
 
+  for (const [width, height] of [
+    [1440, 900],
+    [1440, 960],
+    [1366, 768],
+    [1366, 650],
+  ]) {
+    test(`${width} by ${height}: above the guide's words the last line is whole, and the title is in sight`, async (t) => {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height });
+      await answered(page);
+      await ask(page, WORDS.en[0]);
+      await settled(page);
+      const { cut, top } = await page.evaluate(() => {
+        const edge = document.getElementById("guide").getBoundingClientRect().top,
+          range = new Range(),
+          cut = [];
+        for (const part of document.querySelectorAll("#compare .sets ~ *")) {
+          const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+          while (texts.nextNode()) {
+            range.selectNodeContents(texts.currentNode);
+            // Above its tallest letters a line is empty.
+            if ([...range.getClientRects()].some((line) => line.top + line.height / 5 < edge && line.bottom > edge))
+              cut.push(texts.currentNode.data);
+          }
+        }
+        return { cut, top: document.querySelector("#compare h2").getBoundingClientRect().top };
+      });
+      assert.deepEqual(cut, []);
+      assert.ok(top >= 0, `the title begins at ${top}`);
+    });
+  }
+
   // Somebody at one of the controls below would find it under the guide's bar.
   const ROWS = { what: "the rows", file: "**/js/page/compared.js", at: EXAMPLE },
     AGES = { what: "the ages", file: "**/ages.json", at: at(visitWith(["knee-kneel"], NOTHING)) };
