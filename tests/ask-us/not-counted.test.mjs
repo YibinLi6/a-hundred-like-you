@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { catalogue, load, read } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
+import { COPY } from "./judge.mjs";
 
 const { Words } = await load("shared/agents/words.js");
 const { askedIn } = await load("sites/main/bridge/asked.js");
@@ -111,7 +112,7 @@ test("no figure stands there as the answer to a question that nobody counted", w
   for (const [question, says, ref] of NO_FIGURE) {
     const { reply, sly_data: { a_hundred_like_you: note } } = await bridge.ask(question);
     assert.ok(reply.startsWith(says) && reply.endsWith(linkTo(ref)), `${question}\n${reply}`);
-    assert.ok(note.startsWith(says) && /A Hundred Like You: http\S+$/.test(note), note);
+    assert.ok(note.startsWith(`${COPY} ${says}`) && /A Hundred Like You: http\S+$/.test(note), note);
     assert.doesNotMatch(reply + note, /\d of 100/, question);
     assert.ok(reply.length < 220, `${question}: ${reply.length} characters`);
   }

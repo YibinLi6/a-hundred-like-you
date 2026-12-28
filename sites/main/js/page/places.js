@@ -17,6 +17,9 @@ const same = (a, b) => sectionOf(a) === sectionOf(b) && a.part === b.part && a.q
 // With the slash it is no element's id. Otherwise the browser would scroll to that element on the way back.
 const addressOf = ({ scene, view, part }) => (part ? `#${part}` : scene === "arrive" && !view ? location.pathname + location.search : `#/${view || scene}`);
 
+/** Where the guide goes for a figure: to the answer, or to what the visitor has to tap before there is one. */
+const FIGURES = ["answer", "about"];
+
 const groundNow = () => document.documentElement.style.getPropertyValue("--coming");
 
 export class Places {
@@ -28,6 +31,7 @@ export class Places {
   #opened;
   #mark;
   #isSlow;
+  #mayGo;
   #now = null;
   #going = false;
 
@@ -40,9 +44,10 @@ export class Places {
    *          where people can stand. byGuide is true when the guide took the visitor there, and not a tap
    * opened   (section) hears of every scene that has opened, once the window shows where it begins
    * isSlow   () => whether this device has enough to do without words that go and come
+   * mayGo    (question) => whether the guide may take the visitor to its figure now
    * mark     tells this visit from every other one in the same tab
    */
-  constructor({ visit, scenes, fit, named, onGo, opened, isSlow = () => false, mark }) {
+  constructor({ visit, scenes, fit, named, onGo, opened, isSlow = () => false, mayGo = () => true, mark }) {
     this.#visit = visit;
     this.#scenes = scenes;
     // A tab can remember a place from an earlier version of this page that is gone.
@@ -52,6 +57,7 @@ export class Places {
     this.#opened = opened;
     this.#mark = mark;
     this.#isSlow = isSlow;
+    this.#mayGo = mayGo;
     addEventListener("popstate", ({ state }) => {
       for (const over of document.querySelectorAll("dialog[open]")) over.close(); // or it would lie over another scene
       if (state?.place) this.#show(this.#fit(this.#placeOf(state)));
@@ -59,7 +65,9 @@ export class Places {
     });
     // The guide can move the visit too. Then the page goes after it.
     visit.on("change", ({ what }) => {
-      if (what === "scene" && !this.#going && this.#now) this.go({ scene: visit.scene, question: visit.question ?? undefined }, { byGuide: true });
+      if (what !== "scene" || this.#going || !this.#now) return;
+      if (FIGURES.includes(visit.scene) && !this.#mayGo(visit.question)) this.#tell(this.#now);
+      else this.go({ scene: visit.scene, question: visit.question ?? undefined }, { byGuide: true });
     });
   }
 
@@ -130,6 +138,13 @@ export class Places {
     document.title = scene.title ? `${scene.title} | A Hundred Like You` : "A Hundred Like You";
   }
 
+  /** Tells the visit where the visitor is. */
+  #tell({ scene, question = null }) {
+    this.#going = true;
+    this.#visit.go(scene, question);
+    this.#going = false;
+  }
+
   #show(place, { byGuide = false, stays = false } = {}) {
     const before = this.#now;
     const scene = this.#scenes[sectionOf(place)];
@@ -139,9 +154,7 @@ export class Places {
     const ground = groundNow();
     if (before) leave(old === scene ? null : old.section, { isSlow: this.#isSlow() });
     for (const { section } of Object.values(this.#scenes)) section.hidden = section !== scene.section;
-    this.#going = true;
-    this.#visit.go(place.scene, place.question ?? null);
-    this.#going = false;
+    this.#tell(place);
     this.#onGo(place, before, byGuide);
     this.#draw(scene, place);
     if (place.part) this.#look(place, { from: before });

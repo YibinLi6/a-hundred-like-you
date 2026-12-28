@@ -382,7 +382,13 @@ that call it. The page itself runs `hundred`.
 Spanish and Chinese it understands the question itself, before any model is asked. Otherwise the guide calls `compare`
 and gets finished sentences. The figures in them are references. It can read that two groups of everyone hardly differ,
 but not to which of them the visitor belongs. The page goes to "Why 12 and not 30?", where each group stands in a row
-of its own, and a tap puts these people on the stage. What the visitor said about themselves stays as it is.
+of its own, and a tap puts these people on the stage. Whoever has named a group, such as men, sees it on the stage at
+once. What the visitor said about themselves stays as it is.
+
+**The page goes to the figure.** Whatever the visitor has in front of them, when the guide answers with a figure of the
+page, the hundred come back and show it (`sites/main/js/page/to-figure.js`). It makes no difference whether an agent
+answered or code. But nobody is moved who has gone on since they asked: who writes, scrolls, taps, or has opened
+something. Then a button beside the guide's words leads there.
 
 Three rules hold for all of it. Nothing is called a cause. No figure is about fewer than 100 people. And every row is
 counted over the same regions as the answer beside it. `ages.json` can't leave a region out, so there are no ages

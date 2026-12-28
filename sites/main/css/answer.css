@@ -147,7 +147,10 @@
 #compare { scroll-margin-top: -2rem; } /* so that a laptop shows all of it at once */
 /* The room that the rows will take, so that nothing below moves when they come. */
 .compared:empty { min-height: calc(var(--rows, 0) * 5.85rem + 11.75rem); }
-@media (min-width: 48.01rem) and (max-height: 50rem) { .compared:empty { min-height: calc(var(--rows, 0) * 5.05rem + 11rem); } }
+@media (min-width: 48.01rem) and (max-height: 50rem) {
+  #compare { scroll-margin-top: -1rem; } /* the guide's words make the stage above it lower, and it moves up with that */
+  .compared:empty { min-height: calc(var(--rows, 0) * 4.75rem + 11rem); }
+}
 @media (max-width: 48rem) {
   .compared:empty { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 22.5rem - 26vw); }
   .compared:empty:lang(es) { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 25.5rem - 26vw); } /* its names are longer */

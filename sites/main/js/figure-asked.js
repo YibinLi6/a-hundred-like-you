@@ -19,6 +19,8 @@ const ADDING = ["arrive", "heard"];
 const SHORT = 30; // characters. "How likely is that?" and "¿Es normal?" are about what stands before them
 // "Would I have to go to Leeds for it?" "Can I have the operation in May?"
 const NO_OUTCOME = /\b(?:would|will) (?:i|we|he|she) (?:have|need) to (?:go|travel|wait|pay)\b|\b(?:can|could) (?:i|we|he|she) (?:do|have|get) (?:the |my |an? )?(?:operation|op|surgery)\b/;
+/** Where the page turns to the question they ask about. */
+const TURNING = ["answer", "sheet"];
 /** Whether somebody asks what will become of them: "Will I kneel again?" And not how many can. */
 export const isAForecast = (asked) => ["willI", "canI"].includes(asked?.how);
 // Ways to ask that also stand in a question for one of our desks: "Has anybody tested whether lessons help?" "How do
@@ -81,8 +83,8 @@ function needsAFigure(finder, words) {
 const isAboutThem = (visit, id) => visit.joint === visit.questions.get(id).joint && visit.questions.get(id).traits.length > 0 && !visit.toAsk(id).length;
 
 /**
- * Counts what somebody asks for, before the page says it. The goal they name is on the page then, and next to an
- * answer the page turns to this one, as when an agent shows it.
+ * Counts what somebody asks for, before the page says it. The goal they name is on the page then, and once they have
+ * had an answer the page turns to this one, as when an agent shows it.
  *
  * :param besides: what else they wrote, with goals of its own: "I want to sleep through. And how many can walk a mile?"
  * :param isHeardLater: whether an agent hears the goal first, and puts it on the page
@@ -93,7 +95,7 @@ export async function countWhatIsAsked(visit, words, { besides = "", isHeardLate
   if (ADDING.includes(visit.scene) && !isHeardLater) visit.matchWords(`${besides}\n${words}`.trim());
   const ids = asked.never?.instead ?? asked.ids, [id] = ids, question = visit.questions.get(id);
   try {
-    if (visit.scene === "answer" && asked.ids.length === 1 && visit.question !== id && question.kind !== "worry" && visit.joint === question.joint) {
+    if (TURNING.includes(visit.scene) && asked.ids.length === 1 && visit.question !== id && question.kind !== "worry" && visit.joint === question.joint) {
       visit.add(id, { by: "agent" });
       await visit.answer(id, { group: isAboutThem(visit, id) ? "like_me" : "everyone" });
       visit.go("answer", id);

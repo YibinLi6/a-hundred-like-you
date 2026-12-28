@@ -7,6 +7,7 @@ import { ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, onResize } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
+import { OWN_WAYS } from "./to-figure.js";
 import { forWhom, fromMe } from "./wording.js";
 
 /** Whether the figure of people like the visitor is another one than everyone's. If their range has everyone's in it, nobody can tell. */
@@ -36,9 +37,6 @@ export function keepingPlace(part, write) {
 /** After so long at a title without its rows somebody who listens is told that they are on their way, in milliseconds. With the wait in tell() it is a second. */
 const SILENT = 700;
 const FAILED = t`These figures can't be loaded right now. Check your connection.`;
-
-/** What a visitor does who wants to look at something by themselves. */
-const OWN_WAYS = ["wheel", "touchmove", "pointerdown", "keydown"];
 
 /** `draw` draws the whole answer anew, and `toPart` goes to one of its parts. */
 export function compare(page, { draw, toPart }) {
@@ -77,16 +75,37 @@ export function compare(page, { draw, toPart }) {
     toPart("compare");
   }
 
-  /** Puts a group of other people on the stage, or takes them off again. What the visitor said about themselves stays as it is. */
-  function stage(group) {
+  /**
+   * Puts a group of other people on the stage, or takes them off again. What the visitor said about themselves stays as it is.
+   * When the guide does that, whoever is about to write to it again keeps the cursor. And if the scene comes just now, they come with it.
+   */
+  function stage(group, { byGuide = false } = {}) {
+    const heading = document.getElementById("answer-title"), isAtHeading = document.activeElement === heading;
     staged = group;
-    draw();
+    draw({ isBack: byGuide && document.documentElement.classList.contains("turning") });
     scrollTo({ top: 0, behavior: calm() ? "instant" : "smooth" });
-    document.getElementById("answer-title").focus({ preventScroll: true });
+    if (byGuide && !isAtHeading) return;
+    heading.blur(); // or nobody hears that it says something else now
+    heading.focus({ preventScroll: true });
   }
 
   /** Fetches what draws the rows. After a failure the next call tries again. */
   const load = () => (coming ??= Promise.all([import("./compared.js"), visit.compared()]).then(([{ compared }]) => compared(page, { part: element, title, body, stage })));
+
+  /** The guide has counted again. If it was for somebody it can name, they stand on the stage, and otherwise the page goes to the rows. */
+  async function bring() {
+    const { figure } = page.voice, { id } = question;
+    if (!rows) await show();
+    if (!element.offsetParent || question.id !== id || !figure.isStill()) return;
+    const group = rows?.named(question);
+    if (group) stage(group, { byGuide: true });
+    else {
+      if (staged) stage(null, { byGuide: true });
+      await show();
+      if (figure.isStill()) lead();
+    }
+    figure.led();
+  }
 
   async function show() {
     body.setAttribute("aria-busy", "true");
@@ -151,8 +170,8 @@ export function compare(page, { draw, toPart }) {
     element.hidden = !hasRows(question);
     fold();
     if (!element.offsetParent) return;
-    const drawn = show();
-    if (byGuide) drawn.then(lead);
+    if (byGuide && page.voice.figure.isStill()) bring();
+    else show();
   });
 
   return {

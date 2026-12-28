@@ -12,6 +12,7 @@ import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
+import { COPY } from "./judge.mjs";
 
 const read = async (...file) => (await readFile(inRoot(...file), "utf8")).replaceAll("\r\n", "\n");
 const page = await read("docs", "ASK-US.md");
@@ -101,6 +102,7 @@ test("the answer on the page is the one our code gives", { skip: NEEDS_DATA }, a
   assert.equal(reply.join("\n\n"), await ask(request));
   const [, short] = page.match(/it sends\s+`([^`]+)`/);
   assert.equal(await ask(short), await ask(request), "the short form gets the same answer");
+  assert.ok(page.replace(/\s+/g, " ").includes(`So the note begins with what it is for: "${COPY}"`));
   assert.match(await ask("How many women like my mother can kneel after a new knee?"), /With a disability as well, 12 of 100\./, "the example in the table");
 });
 

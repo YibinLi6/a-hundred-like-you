@@ -72,6 +72,10 @@ export function answer(page) {
     if (what === "cards") drawBrought();
     // The guide can change whom the page shows, as the visitor can.
     if (what === "answer") others.leave();
+    if (what === "figure" && others.onStage) { // the guide speaks of the visitor's own again
+      others.leave();
+      draw();
+    }
     if (what === "answer" && !section.classList.contains("asking") && visit.shown(page.places.now.question)) draw();
   });
   page.voice.agents.on("partner-reply", () => { if (!section.hidden) drawBrought(); });

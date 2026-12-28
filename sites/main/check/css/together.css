@@ -40,10 +40,17 @@
 
 .together .do b { display: block; margin-top: .45rem; font-size: min(var(--t-sub), 1.8rem); opacity: var(--clear); } /* so large that "Of everyone in the North East," fits into a line */
 
+.together .says { flex: 1; }
+.together .asked { margin-top: .5rem; font: 400 1.0625rem/1.35 var(--text); }
+.together .asked a { display: inline-block; }
+.together:is([data-counts="coming"], [data-counts="clear"]) .asked { display: none; } /* the last words need the room */
+
 .note { grid-area: note; padding: .35rem var(--side) .9rem; font: 400 1.0625rem/1.35 var(--text); opacity: var(--clear); visibility: hidden; }
 .together:is([data-counts="coming"], [data-counts="clear"]) .note { visibility: visible; }
 
 @media (max-width: 44rem) {
+  .together .do .t-text { font-size: 1.1875rem; line-height: 1.35; }
+  .together .asked { margin-top: .25rem; font-size: 1rem; }
   /* About as high as the picture will be. With no height the buttons below it would stand further up until the
      tables come, and then jump away from under a finger. */
   .scene { min-height: 0; height: 39.5rem; --strip: 2.5rem; }
