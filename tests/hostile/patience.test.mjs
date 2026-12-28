@@ -3,9 +3,10 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { close, frames, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
+import { askAgents, close, frames, model, openPage, overBridges, putOnline } from "../agents/helpers/web.mjs";
 import { keeper } from "./helpers/keeper.mjs";
 
+askAgents();
 after(close);
 
 const NO_ANSWER = /^Sow Clock did not answer/, usual = globalThis.setTimeout;

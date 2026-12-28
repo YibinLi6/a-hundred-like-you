@@ -67,7 +67,7 @@ There are 259 agentic websites at 12 web addresses. They run on the official bro
 
 The hospital desks are not in the guide's network when the page loads. The visitor names a hospital, and the guide links to its desk while they talk.
 
-It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. Nothing goes there without the visitor's yes, and the answer stands under that website's name.
+It asks other teams, too. "What could I sow once I may kneel again?" is a question for [Sow Clock](https://wbavon.github.io/sow-clock/), a website that isn't ours. After one tap our code asks for its list of plants, and shows those for the month in which the visitor may kneel again. Only the request for the list goes there, and no AI takes part.
 
 "Has this study been withdrawn?" is a question for [CiteGuard](https://citeguard-desk.netlify.app/), which isn't ours either. After one tap it looks up the studies behind our cards. Only their numbers go there, and no AI takes part.
 

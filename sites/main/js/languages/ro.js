@@ -106,6 +106,11 @@ export default {
   whichMonth: "La ce lună vă referiți?",
   byThen: (planned, then) => `După o operație în ${planned}, se poate încerca îngenuncherea cel mai devreme în ${then}.`,
   askAgain: { knee: "Când se poate încerca îngenuncherea cu un genunchi nou?", hip: "Când se poate lucra din nou în grădină cu un șold nou?" },
+  askSowClock: "Sow Clock, site-ul altei echipe, are o listă cu ce se poate semăna și când, iar acolo ajunge doar cererea acestei liste. Să întreb?", // not read yet
+  isAskingSowClock: "Întreb Sow Clock.", // not read yet
+  sown: (month, isBefore, plants) => `Pentru ${month}, ${isBefore ? "înainte de" : "după"} ultimul îngheț, lista Sow Clock are acestea, cu zilele până la prima recoltă: ${plants.join(", ")}.`, // not read yet
+  plant: (name, from, to) => `${name} (${from} până la ${to})`, // not read yet
+  plants: { "bush-bean": "fasole", sunflower: "floarea-soarelui", basil: "busuioc", zucchini: "dovlecei", cucumber: "castraveți", pumpkin: "dovleci", "sweet-corn": "porumb dulce", pea: "mazăre", carrot: "morcovi", lettuce: "salată", radish: "ridichi", spinach: "spanac", kale: "varză kale" }, // not read yet
 
   helpNow: "Dacă cineva este în pericol acum, sunați la 999 (în afara Regatului Unit, la numărul dumneavoastră de urgență) sau la 111 dacă nu sunteți sigur. Dacă aveți nevoie să vorbiți cu cineva, sunați la Samaritans, 116 123, gratuit, zi și noapte.",
   whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni ca dumneavoastră puteau.",

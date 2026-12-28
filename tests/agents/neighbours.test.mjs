@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { neighbour } from "./helpers/neighbour.mjs";
 import { read } from "./helpers/source.mjs";
-import { close, model, openPage, putOnline } from "./helpers/web.mjs";
+import { askAgents, close, model, openPage, putOnline } from "./helpers/web.mjs";
 
+askAgents();
 after(close);
 
 const GARDEN = "https://wbavon.github.io/sow-clock/sow_clock";

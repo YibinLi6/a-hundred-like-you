@@ -2,9 +2,9 @@
 // operation. One of them belongs to another team. Its stand-in gives back what the real one said on 24 December.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { neighbour, openIn } from "../../agents/helpers/neighbour.mjs";
+import { openIn } from "../../agents/helpers/neighbour.mjs";
+import { sowClockWith } from "../../agents/helpers/sow-clock.mjs";
 import { hears, listen } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf, write } from "../helpers/window.mjs";
@@ -13,11 +13,7 @@ import { print } from "./paper.mjs";
 import { pagesOf } from "./sheet.mjs";
 import { tapTwice } from "./twice.mjs";
 
-const RECORDED = readFileSync(new URL("../../agents/fixtures/sow-clock-catalogue.json", import.meta.url), "utf8");
-const CLOCK = neighbour({ url: "https://wbavon.github.io/sow-clock/sow_clock", change: () => ({
-  "bridge/bridge-actions.js": `const SAID = ${RECORDED};
-export const registerActions = ({ register }) => register({ name: "get_crop_catalog", description: "Its plants", effect: "read", availability: "bridge", callerOrigins: ["*"], inputSchema: { type: "object", properties: {} }, execute: async () => SAID });`,
-}) });
+const CLOCK = sowClockWith();
 const HERE = { scene: "sheet", view: "fridge" };
 const [LAPTOP, PHONE, SMALL] = [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }];
 /** The browser itself writes down every request that fails. */
@@ -190,7 +186,7 @@ export function fridge(world) {
     const { page } = await filled(t, { kept: hers("en", { taps: { sex: "woman" } }) });
     await page.locator("#asked").click();
     const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");
-    for (const part of ["The recovery desk", "The evidence desk", "Sow Clock", "They live alone and have to use stairs.", "No AI took part. This page sent the words, and the website found the answer by itself.", "Before the operation: Ask someone to stay the first night or longer", "get_crop_catalog", "It answered: beans, sunflowers, basil … Where you see dots, we left something out."]) assert.ok(list.includes(part), `${part} is not in: ${list}`);
+    for (const part of ["The recovery desk", "The evidence desk", "Sow Clock", "They live alone and have to use stairs.", "No AI took part. This page sent the words, and the website found the answer by itself.", "Before the operation: Ask someone to stay the first night or longer", "get_crop_catalog", "It answered: beans: sow 1 to 2 weeks after the last frost, 50 to 65 days until the first harvest. sunflowers:", "Where you see dots, we left something out."]) assert.ok(list.includes(part), `${part} is not in: ${list}`);
     assert.deepEqual(world.sites.model.askedAbout("month by month"), [], "no AI read any of it");
   });
 
@@ -243,7 +239,7 @@ export function fridge(world) {
     assert.match(await textOf(page, ".fridge-calls"), /sudden very bad hip pain/);
   });
 
-  test("the month turns the times into months. After an operation in September they sow in May", async (t) => {
+  test("the month turns the times into months. After an operation in September they sow in April", async (t) => {
     const { page } = await filled(t), month = page.getByRole("combobox", { name: "Month of the operation" });
     assert.equal(await month.locator("option:checked").innerText(), `March ${new Date().getMonth() > 2 ? new Date().getFullYear() + 1 : new Date().getFullYear()}`, "the one they told");
     await month.selectOption({ label: "I don't know yet" });
@@ -251,8 +247,8 @@ export function fridge(world) {
     assert.ok((await linesOnPaper(page)).includes("In May or June, sow beans, sunflowers and basil."));
     await month.selectOption(await month.locator("option", { hasText: "September" }).getAttribute("value"));
     const rows = await onPaper(page);
-    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "November weeks 6 to 12", "December after 3 months", "March after 6 months", "May after 8 months"]);
-    assert.deepEqual(rows.at(-1).slice(1), ["After the last frost, sow beans, sunflowers and basil."]);
+    assert.deepEqual(rows.map(([time]) => time), ["August before it", "September first 2 weeks", "October weeks 2 to 6", "November weeks 6 to 12", "December after 3 months", "March after 6 months", "April after 7 months"]);
+    assert.deepEqual(rows.at(-1).slice(1), ["Before the last frost, sow peas, carrots and lettuce."]);
     await page.reload();
     await settled(page);
     assert.deepEqual(await onPaper(page), rows, "the month is still there after a reload");
@@ -484,7 +480,7 @@ export function fridge(world) {
   test("the words can be copied, in the order in which they are read", async (t) => {
     const { page } = await filled(t, { permissions: ["clipboard-read", "clipboard-write"] });
     await doing(page, "Copy the words").click();
-    const text = await page.evaluate(() => navigator.clipboard.readText());
+    const text = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n"); // Windows gives back its own line ends
     assert.match(text, /^For my fridge\nA new knee in March \d{4}\n\nFebruary, before it\n- Ask someone to stay the first night or longer\. \(Recovery desk\)\n/);
     assert.match(text, /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(Desks of 256 hospitals\)\n\n999: Chest pain, trouble breathing/);
   });

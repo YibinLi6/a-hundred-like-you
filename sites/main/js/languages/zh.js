@@ -104,6 +104,11 @@ export default {
   whichMonth: "您指的是哪个月？",
   byThen: (planned, then) => `在${planned}做手术的人，最早在${then}可以试着跪下。`,
   askAgain: { knee: "换膝关节后，什么时候可以试着跪下？", hip: "换髋关节后，什么时候可以重新做园艺？" },
+  askSowClock: "Sow Clock是另一个团队的网站，有一份清单，列出什么时候可以播种什么，发过去的只有索取清单的请求。要我去问吗？", // not read yet
+  isAskingSowClock: "我正在问Sow Clock。", // not read yet
+  sown: (month, isBefore, plants) => `${month}，最后一次霜冻${isBefore ? "之前" : "之后"}，Sow Clock的清单里有这些，括号里是到第一次收获的天数：${plants.join("、")}。`, // not read yet
+  plant: (name, from, to) => `${name}（${from}到${to}）`, // not read yet
+  plants: { "bush-bean": "豆角", sunflower: "向日葵", basil: "罗勒", zucchini: "西葫芦", cucumber: "黄瓜", pumpkin: "南瓜", "sweet-corn": "甜玉米", pea: "豌豆", carrot: "胡萝卜", lettuce: "生菜", radish: "樱桃萝卜", spinach: "菠菜", kale: "羽衣甘蓝" }, // not read yet
 
   helpNow: "如果现在有人有危险，请拨打999（在英国以外，请拨打当地的急救电话）；如果不确定，请拨打111。如果您想找人说说话，可以拨打Samaritans的116 123，免费，日夜都有人接听。",
   whatThisIs: "本页显示英格兰换过髋关节或膝关节的人后来怎么样。请告诉我您想重新做什么，看看每100个像您这样的人中有多少人能做到。",

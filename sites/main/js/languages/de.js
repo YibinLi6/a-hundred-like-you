@@ -106,6 +106,11 @@ export default {
   whichMonth: "Welchen Monat meinen Sie?",
   byThen: (planned, then) => `Nach einer Operation im ${planned} kann man das Knien frühestens im ${then} ausprobieren.`,
   askAgain: { knee: "Wann darf man mit einem neuen Knie wieder knien?", hip: "Wann kann man mit einer neuen Hüfte wieder im Garten arbeiten?" },
+  askSowClock: "Sow Clock, die Website eines anderen Teams, hat eine Liste, was man wann säen kann, und dorthin geht nur die Bitte um diese Liste. Soll ich dort fragen?", // not read yet
+  isAskingSowClock: "Ich frage bei Sow Clock.", // not read yet
+  sown: (month, isBefore, plants) => `Für ${month}, ${isBefore ? "vor" : "nach"} dem letzten Frost, steht das in der Liste von Sow Clock, mit den Tagen bis zur ersten Ernte: ${plants.join(", ")}.`, // not read yet
+  plant: (name, from, to) => `${name} (${from} bis ${to})`, // not read yet
+  plants: { "bush-bean": "Bohnen", sunflower: "Sonnenblumen", basil: "Basilikum", zucchini: "Zucchini", cucumber: "Gurken", pumpkin: "Kürbisse", "sweet-corn": "Zuckermais", pea: "Erbsen", carrot: "Karotten", lettuce: "Kopfsalat", radish: "Radieschen", spinach: "Spinat", kale: "Grünkohl" }, // not read yet
 
   helpNow: "Wenn gerade jemand in Gefahr ist, rufen Sie 999 an (außerhalb Großbritanniens Ihre Notrufnummer), oder 111, wenn Sie nicht sicher sind. Wenn Sie mit jemandem reden möchten, rufen Sie die Samaritans unter 116 123 an, kostenlos, Tag und Nacht.",
   whatThisIs: "Diese Seite zeigt, wie es Menschen in England ging, die eine neue Hüfte oder ein neues Knie bekommen haben. Sagen Sie mir, was Sie wieder tun möchten, und sehen Sie, wie viele von 100 Menschen wie Ihnen es konnten.",

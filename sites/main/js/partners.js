@@ -5,6 +5,7 @@
 import { readReference } from "../guard/references.js";
 import { countPlaces, hospitalsIn, nameWords, placeIn, shortName } from "../agents/hospital-names.js";
 import { byCodeAt, neighboursAt } from "./neighbour-list.js";
+import { NAME as SOW_CLOCK } from "./sow-clock.js";
 
 const DESKS = {
   evidence: { letter: "E", name: "The evidence desk" },
@@ -177,6 +178,11 @@ export class Partners {
   /** CiteGuard, which can tell whether a study has been withdrawn: { site, … }. No AI has a part in it. Null while neighbours.json can't be read. */
   citeGuard() {
     return byCodeAt(this.#base, "CiteGuard");
+  }
+
+  /** Sow Clock, which has a list of what can be sown when: { site, … }. No AI has a part in it, either. */
+  async sowClock() {
+    return (await this.neighbours()).find(({ name }) => name === SOW_CLOCK) ?? null;
   }
 
   // --- For the agents -------------------------------------------------------------------------

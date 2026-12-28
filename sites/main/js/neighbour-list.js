@@ -16,7 +16,8 @@
 //   itsWords, errands  for errands.js
 //
 // Those in the list "byCode" are never asked by an AI, and no sentence goes to them: our code runs an `action` on
-// their bridge. The other fields are the same.
+// their bridge. The other fields are the same. An entry in the list "neighbours" can have an `action`, too, for those of
+// its errands that are `byCode`.
 
 const PATIENCE = 3000; // ms
 const lists = new Map(); // the address of the page's folder > the promise of its list

@@ -7,6 +7,7 @@ import { after, before, describe, test } from "node:test";
 import { NEEDS_DATA } from "../needs.mjs";
 import { openSites } from "../page/helpers/sites.mjs";
 import { browser, caption, openPage, scene, textOf, titleOf } from "../page/helpers/window.mjs";
+import { askedByAgents } from "./helpers/by-agent.mjs";
 import { neighbour, openIn } from "./helpers/neighbour.mjs";
 import { read } from "./helpers/source.mjs";
 
@@ -30,7 +31,10 @@ after(async () => {
 /** Opens the page where the garden website answers with these words, or never when there are none. */
 function open(t, { says = ANSWER, about = JUNE, ...options } = {}) {
   sites.model.when(about, ({ tools, last }) => (last.role === "tool" || !tools.length ? { text: says } : null));
-  return openPage(t, sites, { strangers: [GARDEN.origin], before: (page) => openIn(page.context(), GARDEN, { isSilent: says === null }), ...options });
+  return openPage(t, sites, { strangers: [GARDEN.origin], before: async (page) => {
+    await page.context().route("**/neighbours.json", (route) => route.fulfill({ contentType: "application/json", body: askedByAgents() }));
+    await openIn(page.context(), GARDEN, { isSilent: says === null });
+  }, ...options });
 }
 
 /** What the page asks before anything goes out: { to, request, why }. Then the visitor says yes. */
@@ -39,7 +43,7 @@ async function sendsIt(page) {
   await panel.waitFor();
   const [to, request] = [await textOf(page, "dialog.request[open] .to"), await textOf(page, "dialog.request[open] blockquote")];
   const why = await panel.locator("#request-why").count() ? await textOf(page, "#request-why") : null;
-  await panel.locator(".row .btn").first().click();
+  await panel.locator(".row .btn").first().press("Enter"); // a second click in the same place within a second counts as a slip (shared/ui/once.js)
   await page.waitForFunction((request) => !document.querySelector("dialog.request[open]")?.textContent.includes(request), request);
   return { to: straight(to), request, why };
 }
