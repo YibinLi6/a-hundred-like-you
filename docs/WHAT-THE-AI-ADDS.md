@@ -55,9 +55,19 @@ our grandchild keeps sleeping. It goes away when we go out into the garden. The 
 was really going to write about my knee." This can be poisonous gas from the boiler. Neither the listener nor the code
 heard it.
 
+## And people?
+
+AIs wrote those messages. So we asked people as well, in a forum for new knees: What do you want to do again? 38 told us:
+to walk without pain, to hike, to ski, to dance. We read their messages and wrote down 87 wishes. Then our code read them,
+without an AI, and before we had changed a word of the page for them. It heard 73 of the 87, and 12 things that nobody had
+said. Since that day, 27 December 2026, the page has learned from them, so a second try would prove nothing.
+
+Most of these people live in the United States, and our figures are from England. None of them had used the page, as far as we
+know. They wrote for the forum and not for us, so their words are not in this folder, and you can't check these numbers.
+
 ## What these exams don't show
 
-- **How real people write.** AIs wrote the messages, and AIs wrote down what is right. No person has read either.
+- **How real people write.** AIs wrote the messages of both exams, and AIs wrote down what is right. No person has read either.
 - **How sure the figures are.** Of the wishes, the AI heard 148 in one run and 156 in the next. The listener's exam came out
   the same twice. But there are few messages in each language, and all of them are short.
 - **That a call for help is always heard.** One of 50 was missed here. So the first screen names 999 for everybody.

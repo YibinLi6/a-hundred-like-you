@@ -15,10 +15,10 @@ import buildForHospitals from "./kit/for-hospitals/build.mjs";
 const { neighbours, byCode } = JSON.parse(await readFile(new URL("neighbours.json", import.meta.url), "utf8")),
   NEIGHBOURS = [...neighbours, ...byCode];
 
-/** What search engines and AI agents read first. {main} in them stands for the address of the main site. */
+/** What search engines and AI agents read first. {main} in them stands for the address of the main site, and so on. */
 export const READ_FIRST = ["robots.txt", "sitemap.xml", "llms.txt"];
 export const withAddresses = (text, origins) =>
-  text.replace(/\{(main|evidence|recovery)\}/g, (_, site) => origins[site]);
+  text.replace(/\{(main|evidence|recovery|ask)\}/g, (_, site) => origins[site]);
 
 /** The files of the page's agents alone. */
 export async function publishMain({ origins, out, catalogue }) {

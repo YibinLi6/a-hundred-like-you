@@ -72,7 +72,7 @@ function toWholeLine(lines, edge, { forward, back }) {
     isCut = (by) => lines.some(({ top, bottom }) => top - by < edge && bottom - by + AIR > edge);
   return (
     [0, ...lines.flatMap(({ top, bottom }) => [bottom + AIR - edge, top - edge])]
-      .toSorted((one, other) => Math.abs(one) - Math.abs(other))
+      .sort((one, other) => Math.abs(one) - Math.abs(other))
       .find((by) => by <= forward && by >= -back && !isCut(by)) ?? 0
   );
 }

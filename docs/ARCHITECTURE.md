@@ -49,6 +49,7 @@ addresses."
 | `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
 | `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
 | `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
+| `mcp/` | the server that AI assistants ask over MCP (Cloudflare Worker), put together from the files of the main site's bridge and the two desks'. [Its README](../mcp/README.md) says what it sees | separate |
 | `examples/` | small websites that others can copy, all made up, and our guard for other websites | the garden club has an address of its own |
 | `research/` | Python: how the matching rule was chosen and tested | no |
 | `tools/` | get-data, build, serve, checks. [Its README](../tools/README.md) lists them all | no |
@@ -79,6 +80,12 @@ come with `npx playwright-core install webkit firefox`.
 their hashes, so they only work together. That is why all twelve are uploaded first, and then switched over
 at the same moment, or none of them (`tools/replace.mjs`). Only a new address goes online at once, because no
 visitor knows it yet.
+
+**Is the code that runs the code in this repository?** `npm run compare` builds everything afresh, and every file must
+be the one online. It needs no key of ours, so anybody can do it. Only the hidden tables can't be built a second time:
+they get new random numbers in every edition, and `node kit/desk.mjs verify` checks them instead. GitHub's computers do
+both twice a day, with the challenge's own check and a whole visit in three browsers (`.github/workflows/live.yml`).
+The newest tag `live-…` names the version that is online.
 
 The garden club from `examples/` has a web address of its own, too: `http://localhost:8103` on your computer. It
 stands beside the twelve and is not counted among them. `npm run build` and `npm run serve` take it along, but

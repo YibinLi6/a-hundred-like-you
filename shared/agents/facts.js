@@ -244,7 +244,7 @@ function shareAmongIllnesses(parts) {
       (before.mayBeDenied || illnessIn(before.text, (ahead, behind) => !behind && DENIED.test(ahead)));
   });
   let runs = false; // whether what comes next is "stroke run in the family"
-  for (const part of parts.toReversed()) {
+  for (const part of [...parts].reverse()) {
     runs = IN_THE_FAMILY.test(part.text) || (runs && isIllness(part.text));
     part.isOfOthers ||= runs;
     runs &&= isNext(part);

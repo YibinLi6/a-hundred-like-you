@@ -263,7 +263,7 @@ test("a short reply is as short as the page says, and has the same figure", { sk
 
 test("every address of ours is one that we publish", () => {
   const origins = originsOf("prod"),
-    ours = Object.values({ ...sitesOf(origins), ...origins.examples });
+    ours = [...Object.values({ ...sitesOf(origins), ...origins.examples }), origins.ask];
   const found = page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g);
   assert.ok(found.length > 10);
   for (const address of found) assert.ok(ours.includes(address), address);
