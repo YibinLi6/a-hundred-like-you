@@ -5,7 +5,8 @@
 //   node tools/deploy.mjs                   builds, checks, sends, and compares what is online
 //   node tools/deploy.mjs --only evidence   one web address only. Repeat it for more.
 //   node tools/deploy.mjs --relay           also the relay for our free AI allowance, from worker/
-//   node tools/deploy.mjs --check           only compares what is online with a fresh build
+//   node tools/deploy.mjs --ask             also the server for AI assistants, from mcp/
+//   node tools/deploy.mjs --check           only compares what is online with a fresh build, that server as well
 //   node tools/deploy.mjs --example garden-club   an example from examples/ instead, at its own web address.
 //                                           Everything else stays as it is. The first time it needs --relay as
 //                                           well, because the relay answers only the web addresses it knows.
@@ -17,6 +18,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { inParallel } from "../kit/lib/parallel.js";
 import { sayWebsites } from "./agentic.mjs";
+import { ASK_FOLDER, askOptions, buildAskCleanly, checkAsk } from "./ask.mjs";
 import { build, buildExamples } from "./build.mjs";
 import { buildDesks } from "./build-desks.mjs";
 import { answersAt, checkLive, otherEditions } from "./check-live.mjs";
@@ -37,6 +39,7 @@ async function main() {
       check: { type: "boolean", default: false },
       only: { type: "string", multiple: true, default: [] },
       relay: { type: "boolean", default: false },
+      ask: { type: "boolean", default: false },
       example: { type: "string" },
     },
   });
@@ -52,10 +55,14 @@ async function main() {
     rest = some((name) => !chosen[name]);
   const sites = Object.entries(chosen).map(([name, origin]) => ({ name, origin }));
 
-  await buildCleanly(chosen, origins, example);
+  const withAsk = values.ask || (values.check && !example && values.only.length === 0);
+  await buildCleanly(chosen, origins, { example, withAsk });
   const compare = async (patience) =>
     report(
-      example ? await checkExample(example, origins, patience) : await checkLive(chosen, OUT, { patience }),
+      [
+        example ? await checkExample(example, origins, patience) : await checkLive(chosen, OUT, { patience }),
+        ...(withAsk ? [await checkAsk(origins, OUT, { patience })] : []),
+      ],
       origins,
       example,
     );
@@ -67,15 +74,19 @@ async function main() {
   if (values["dry-run"]) {
     await inParallel(sites, 4, (site) => host.tryOut(site));
     if (values.relay) await host.send([...forRelay, "--dry-run"], relay, inRoot("worker"));
-    return console.log(
-      `Cloudflare's tool would take ${sites.map(({ name }) => name).join(", ")}${values.relay ? " and the relay" : ""}. This was a dry run, and nothing was sent.`,
-    );
+    if (withAsk) await host.send([...askOptions(origins), "--dry-run"], origins.ask, ASK_FOLDER);
+    const names = [...sites.map(({ name }) => name), ...(values.relay ? ["relay"] : []), ...(withAsk ? ["ask"] : [])];
+    return console.log(`Cloudflare's tool would take ${names.join(", ")}. This was a dry run, and nothing was sent.`);
   }
   await makeSureTheRestFits(rest);
   await replaceTogether(sites, host);
   if (values.relay) {
     await host.send(forRelay, relay, inRoot("worker"));
     console.log(`The relay is at ${relay}. It also needs a secret, once: see step 4 in worker/README.md.`);
+  }
+  if (withAsk) {
+    await host.send(askOptions(origins), origins.ask, ASK_FOLDER);
+    console.log(`AI assistants can ask at ${origins.ask}/mcp.`);
   }
   console.log("\nComparing what is online with what was built.");
   return compare(NEW_ADDRESS);
@@ -118,16 +129,21 @@ async function makeSureTheRestFits(rest) {
  * Builds everything, because our websites name each other's files, and looks through what is to be sent. An
  * example names only their addresses, so it is built alone.
  */
-async function buildCleanly(sites, origins, example) {
+async function buildCleanly(sites, origins, { example, withAsk }) {
   if (!example) await buildDesks({ strict: true });
   const { problems } = await (example ? buildExamples : build)({ env: "prod" });
   if (problems.length > 0) throw new Error(`The build is not complete:\n${indented(problems)}`);
   const secret = await readPrivate(),
-    addresses = [...Object.values({ ...sitesOf(origins), ...origins.examples }), origins.relay];
+    addresses = [...Object.values({ ...sitesOf(origins), ...origins.examples }), origins.relay, origins.ask];
   const leftovers = [];
   for (const name of Object.keys(sites))
     leftovers.push(...(await leftoversIn(path.join(OUT, name), secret, addresses)));
   const missing = await missingIn(sites, OUT);
+  if (withAsk) {
+    const found = await buildAskCleanly(origins, OUT, secret, addresses);
+    leftovers.push(...found.leftovers);
+    missing.push(...found.missing);
+  }
   const wrong = [
     ...(leftovers.length > 0 ? [`These files must not go online as they are:\n${indented(leftovers)}`] : []),
     ...(missing.length > 0 ? [`Something is still missing:\n${indented(missing)}`] : []),
@@ -143,7 +159,9 @@ const indented = (lines) =>
     .map((line) => `  ${line}`)
     .join("\n");
 
-function report({ checked, problems }, { main, examples }, example) {
+function report(results, { main, examples }, example) {
+  const problems = results.flatMap((result) => result.problems),
+    checked = results.reduce((sum, result) => sum + result.checked, 0);
   if (problems.length > 0) throw new Error(`What is online is not what was built:\n${indented(problems)}`);
   const next = example
     ? `Now try it as a visitor: open ${examples[example]} and tap the question at the top.`

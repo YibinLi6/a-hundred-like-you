@@ -70,8 +70,8 @@ async function checkSite(name, origin, folder, patience, sample) {
   return { checked: chosen.length, problems: found.filter(Boolean).map(({ problem }) => `${name}: ${problem}`) };
 }
 
-/** Tries again until there is no problem or the time is over. */
-async function waitFor(check, patience) {
+/** Tries again until check() finds no problem, or the time is over. */
+export async function waitFor(check, patience) {
   const end = Date.now() + patience;
   for (;;) {
     const result = await check();
