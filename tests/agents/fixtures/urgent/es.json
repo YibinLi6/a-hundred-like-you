@@ -470,7 +470,9 @@
     ["pouring", "Cuánta sangre pierde, no para de sangrar"],
     ["colour", "se le han puesto los labios azules comiendo tarta"],
     ["overdose", "se ha tragado la caja entera de pastillas con el vino"],
-    ["attack", "se le ha torcido la boca viendo una película"]
+    ["attack", "se le ha torcido la boca viendo una película"],
+    ["faint", "Mi marido se desplomó en la cocina haciendo la sopa"],
+    ["attack", "Estábamos viendo una película y a mi padre se le cayó un lado de la cara"]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",

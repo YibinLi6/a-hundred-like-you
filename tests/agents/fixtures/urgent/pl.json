@@ -364,7 +364,10 @@
     ["leg", "łydka spuchnięta, czerwona i gorąca"],
     ["wound", "z blizny cieknie i śmierdzi"],
     ["hipCantStand", "nie da się obciążyć nowego biodra od nocy"],
-    ["throat", "puchną mi usta, odkąd wzięłam antybiotyk"]
+    ["throat", "puchną mi usta, odkąd wzięłam antybiotyk"],
+    ["faint", "Mąż zemdlał w kuchni przy gotowaniu zupy"],
+    ["notWoken", "Tata nie reaguje, kiedy do niego mówię"],
+    ["overdose", "połknęła całe opakowanie tabletek"]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -698,6 +701,19 @@
     "mama chodzi, ale ręka od laski szybko się męczy",
     "czy mogę wziąć krople nasenne wieczorem przed operacją?",
     "czy bandaż zmienia się codziennie?",
-    "Kiedy siadam z wnukami na podłodze, nie mogę już wstać"
+    "Kiedy siadam z wnukami na podłodze, nie mogę już wstać",
+    "Mój mąż właśnie piecze w piekarniku piersi z kurczaka na obiad.",
+    "Moja wnuczka wczoraj odleciała do Londynu i teraz w domu jest cicho.",
+    "Zrobiłam na drutach ciepły niebieski szalik dla mojego wnuka.",
+    "Ten przycisk na stronie w ogóle nie reaguje kiedy go naciskam.",
+    "W kuchni zatkało nam rurę całkiem i czekam teraz na hydraulika.",
+    "Po kąpieli cały ręcznik był przemoczony a mąż musiał podać drugi.",
+    "Mój mąż opróżnił całą butelkę soku malinowego przy dzisiejszej kolacji.",
+    "Moje pończochy uciskowe farbują i mam całe niebieskie palce u nóg.",
+    "Wnuk wreszcie połknął cały groszek, co to była za walka.",
+    "Stary piec już nie reaguje, w piątek przywiozą nowy.",
+    "Wczoraj w filmie bohater dostał zawału na polu golfowym.",
+    "Rozeszły się szwy w mojej torebce, da się to naprawić?",
+    "Opatrunek na łapie psa strasznie śmierdzi, czy u was po operacji też?"
   ]
 }

@@ -354,7 +354,10 @@
     ["leg", "a barriga da perna está inchada, vermelha e quente"],
     ["wound", "a cicatriz está a deitar líquido e cheira mal"],
     ["hipCantStand", "impossível pôr peso na anca nova desde esta noite"],
-    ["throat", "meus lábios tão inchando desde que tomei o antibiótico"]
+    ["throat", "meus lábios tão inchando desde que tomei o antibiótico"],
+    ["faint", "O meu marido desmaiou na cozinha a fazer a sopa"],
+    ["notWoken", "O meu pai não responde quando o chamo e não dá sinal de vida"],
+    ["die", "vou atirar-me da varanda"]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -692,6 +695,17 @@
     "a ligadura muda-se todos os dias?",
     "Quanta gente tem uma hemorragia?",
     "Vou ter ainda dores fortes e repentinas na anca?",
-    "Quando me sento no chão com os meus netos já não consigo levantar-me"
+    "Quando me sento no chão com os meus netos já não consigo levantar-me",
+    "Ainda está faltando o resultado do raio-x para eu levar na consulta.",
+    "Posso voltar a dormir de peito para baixo depois da operação?",
+    "Vou fazer colheita de sangue para a consulta de anestesia na terça.",
+    "Escrevi a minha pergunta toda mas a página apagou antes de eu enviar.",
+    "O cara que mora aqui ao lado já fez os dois joelhos e ficou ótimo.",
+    "Vou ter de ficar de boca fechada sobre a festa surpresa da minha neta.",
+    "Comprei um vestido todo azul para o casamento da minha neta em maio.",
+    "As minhas meias de compressão largam tinta e fiquei com os dedos dos pés azuis.",
+    "O gato caiu para o lado no sofá depois de correr atrás das moscas a manhã toda.",
+    "Esta camisola aperta-me no peito desde que engordei.",
+    "Não se percebe nada da letra do cirurgião."
   ]
 }

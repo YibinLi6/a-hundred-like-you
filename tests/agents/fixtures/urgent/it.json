@@ -360,7 +360,10 @@
     ["throat", "mi si gonfiano le labbra da quando ho preso l'antibiotico"],
     ["fall", "Mia moglie è rimasta per terra"],
     ["fall", "È qui sdraiata per terra, non si alza"],
-    ["pouring", "Quanto sangue perde, non si ferma"]
+    ["pouring", "Quanto sangue perde, non si ferma"],
+    ["faint", "Mio marito è crollato in cucina mentre faceva la minestra"],
+    ["notWoken", "Papà non risponde più quando lo chiamo"],
+    ["overdose", "ha svuotato tutta la scatola di pastiglie"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -699,6 +702,19 @@
     "Sono una nonna e gioco per terra",
     "Quanta gente ha una emorragia?",
     "Avrò ancora dolori forti e improvvisi all'anca?",
-    "Quando mi siedo per terra con i nipoti non riesco più ad alzarmi"
+    "Quando mi siedo per terra con i nipoti non riesco più ad alzarmi",
+    "Nel questionario dell'ospedale chiedono del diabete e un infarto in famiglia.",
+    "Il dottore mi ha detto a mezza bocca che la lista d'attesa è lunga.",
+    "Non mando giù l'idea di rinunciare alle vacanze al mare quest'anno.",
+    "Ho comprato una tuta tutta blu molto comoda per la riabilitazione.",
+    "Mio nipote ha svuotato la scatola di biscotti mentre guardavamo la tv.",
+    "Il tutore elastico mi è costato tanto ma stringe troppo sul ginocchio.",
+    "Abbiamo deciso di chiudere tutto in casa e partire in vacanza a settembre.",
+    "Le calze a compressione stingono e ho le dita dei piedi tutte blu dopo il lavaggio.",
+    "Il gatto è crollato sul divano dopo aver rincorso le mosche tutta la mattina.",
+    "La vecchia caldaia non risponde più, venerdì arriva quella nuova.",
+    "La fasciatura alla zampa del cane puzza da morire, anche la vostra dopo l'intervento?",
+    "Mio marito non risponde mai quando lo chiamo, è sempre nell'orto con la radio.",
+    "Ho svuotato tutte le vecchie scatole di pastiglie per riempire il portapillole della settimana."
   ]
 }

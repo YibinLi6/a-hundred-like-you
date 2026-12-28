@@ -354,7 +354,10 @@
     ["leg", "gamba e umflată, roșie și fierbinte"],
     ["wound", "curge sângele șiroaie din cicatrice"],
     ["hipCantStand", "imposibil să pun greutate pe șoldul nou de azi-noapte"],
-    ["throat", "mi se umflă buzele de când am luat antibioticul"]
+    ["throat", "mi se umflă buzele de când am luat antibioticul"],
+    ["faint", "Soțul meu a leșinat în bucătărie când făcea supa"],
+    ["notWoken", "Tata nu mai răspunde când îl strig"],
+    ["die", "vreau să mă arunc de la balcon"]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -686,6 +689,19 @@
     "pot lua picături de dormit seara înainte?",
     "bandajul se schimbă în fiecare zi?",
     "Câtă lume are hemoragie?",
-    "Când mă așez pe jos cu nepoții nu mă mai pot ridica"
+    "Când mă așez pe jos cu nepoții nu mă mai pot ridica",
+    "Fata mea a lăsat cheia la vecina ca să ne ude florile cât suntem plecați.",
+    "Am făcut astăzi o salată de vinete proaspătă pentru copiii mei.",
+    "Vreau să termin cu toate analizele luna asta înainte de operație.",
+    "Nepoțelul meu s-a jucat toată ziua în parc și acum doarme dus.",
+    "Nu mai pot stoarce un prosop ud de când mă dor degetele de la artrită.",
+    "Paltonul meu de iarnă mă strânge cam tare la piept peste pulover.",
+    "A fost cald azi în grădină și am băut toată sticla de apă minerală.",
+    "Pisica a căzut lată pe canapea după ce a alergat muște toată dimineața.",
+    "La nunta de aur am băut toată sticla de vin roșu.",
+    "Centrala veche nu mai răspunde, vineri vine cea nouă.",
+    "S-a desfăcut cusătura de la geanta mea, se poate repara?",
+    "Am râs până n-am mai putut respira când câinele a fugit cu friptura.",
+    "Bandajul de la laba câinelui miroase îngrozitor, și al vostru după operație?"
   ]
 }

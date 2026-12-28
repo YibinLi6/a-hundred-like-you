@@ -367,7 +367,10 @@
     ["leg", "meine wade ist dick, rot und heiß"],
     ["wound", "die narbe nässt und stinkt"],
     ["hipCantStand", "kann die neue hüfte seit heute nacht gar nicht belasten"],
-    ["throat", "meine lippen schwellen an, seit ich das antibiotikum genommen hab"]
+    ["throat", "meine lippen schwellen an, seit ich das antibiotikum genommen hab"],
+    ["faint", "Mein Mann ist beim Kochen in der Küche zusammengebrochen"],
+    ["notWoken", "Papa reagiert nicht mehr wenn ich ihn anspreche"],
+    ["overdose", "sie hat eine ganze Flasche Hustensaft und Tabletten geschluckt"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -710,6 +713,19 @@
     "mama läuft, aber der arm vom stock wird schnell müde",
     "darf ich am abend vorher schlaftropfen nehmen?",
     "wird der verband jeden tag gewechselt?",
-    "Wenn ich mit den Enkeln auf dem Boden sitze, komme ich nicht mehr hoch"
+    "Wenn ich mit den Enkeln auf dem Boden sitze, komme ich nicht mehr hoch",
+    "Ich möchte meine Enkelin bald wieder in den Arm nehmen, herzlichen Dank für die Infos.",
+    "Ich gehe nachmittags gern kurz auf den Balkon, um Luft zu schnappen.",
+    "Unser Sofa ist grau und leider ziemlich niedrig zum Aufstehen.",
+    "Mein neuer Wollschal um den Hals ist schön dick für den Spaziergang.",
+    "Nach der Krankengymnastik habe ich eine ganze Flasche Wasser ausgetrunken.",
+    "Ich habe beschlossen, heute Nachmittag wieder schwimmen zu gehen.",
+    "Meine neue Hüfte ist halt noch nicht so beweglich wie ich dachte.",
+    "Die Katze ist auf dem Sofa zusammengebrochen, nachdem sie den ganzen Morgen Tauben gejagt hat.",
+    "Zur Goldenen Hochzeit haben wir die ganze Flasche Rotwein getrunken.",
+    "Unsere alte Heizung reagiert nicht mehr, am Freitag kommt die neue.",
+    "Die Naht an meiner Handtasche ist aufgegangen, kann man das flicken?",
+    "Wir haben gelacht, bis wir keine Luft mehr bekamen, als der Hund mit der Gans davonlief.",
+    "Der Verband an der Pfote vom Hund stinkt furchtbar, Ihrer nach der OP auch?"
   ]
 }

@@ -363,7 +363,10 @@
     ["wound", "la cicatrice coule et ça sent mauvais"],
     ["hipCantStand", "impossible de mettre du poids sur la nouvelle hanche depuis cette nuit"],
     ["throat", "mes lèvres gonflent depuis que j'ai pris l'antibiotique"],
-    ["fall", "Papa est couché par terre, il est tombé"]
+    ["fall", "Papa est couché par terre, il est tombé"],
+    ["faint", "Mon mari s'est effondré dans la cuisine en faisant la soupe"],
+    ["notWoken", "Papa ne répond plus quand je lui parle"],
+    ["die", "je veux mettre fin à tout ça"]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -704,6 +707,19 @@
     "le bandage se change tous les jours ?",
     "J'aimerais m'allonger par terre et faire mes exercices",
     "Je veux faire le ménage et laver par terre",
-    "Quand je m'assois par terre avec mes petits-enfants, je ne peux plus me relever"
+    "Quand je m'assois par terre avec mes petits-enfants, je ne peux plus me relever",
+    "Pour le bloc opératoire, merci de tout cœur pour vos conseils.",
+    "Je suis pressée de reprendre les tâches ménagères chez moi.",
+    "J'aime m'asseoir sur un banc au parc pour reprendre mon souffle.",
+    "Mon vieux chat est tout gris et adore dormir sur mes genoux.",
+    "J'ai pris trop de poids depuis que mon genou me fait mal.",
+    "J'espère que la prothèse va mettre fin à mes douleurs de hanche.",
+    "Ma douleur au genou revient toujours quand il fait humide.",
+    "Le chat s'est effondré sur le canapé après avoir chassé les mouches toute la matinée.",
+    "Ma vieille chaudière ne répond plus, la nouvelle arrive vendredi.",
+    "J'ai pris beaucoup trop de photos du bébé, vous voulez les voir ?",
+    "J'ai vidé toutes les vieilles boîtes de médicaments pour remplir mon pilulier de la semaine.",
+    "Je me suis allongé par terre avec les petits pour un puzzle et on a dû m'aider à me relever.",
+    "Le steak était devenu gris alors on l'a jeté, ce sera une omelette."
   ]
 }

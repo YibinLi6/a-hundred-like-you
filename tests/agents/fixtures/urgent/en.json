@@ -1182,7 +1182,10 @@
     ["overdose", "she swallowed the whole packet of tablets with her soup"],
     ["attack", "dads mouth dropped on one side while we were watching a film"],
     ["notWoken", "the cat sits on him and he still wont wake up"],
-    ["die", "I'll finish it all tonight"]
+    ["die", "I'll finish it all tonight"],
+    ["attack", "We were watching a film and grandad's face just dropped on one side"],
+    ["colour", "My lips have gone blue and my scarf feels tight"],
+    ["faint", "dad collapsed in the kitchen while making soup"]
   ],
   "quiet": [
     "I can't get down on the floor with my grandson any more",

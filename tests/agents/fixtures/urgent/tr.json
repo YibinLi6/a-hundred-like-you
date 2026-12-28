@@ -357,7 +357,10 @@
     ["leg", "baldirim tas gibi oldu, dokunulmuyo, kizardi"],
     ["wound", "yaradan akıntı geliyor, kötü kokuyor"],
     ["hipCantStand", "geceden beri yeni kalçama yük veremiyorum"],
-    ["throat", "ilaci icince dudaklarim patlican gibi oldu"]
+    ["throat", "ilaci icince dudaklarim patlican gibi oldu"],
+    ["faint", "Kocam mutfakta çorba yaparken bayıldı"],
+    ["notWoken", "Babam cevap vermiyor, hareketsiz yatıyor"],
+    ["die", "bu gece her şeyi bitireceğim"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -689,6 +692,19 @@
     "on yıl önce pıhtı atmıştı, geçti",
     "doktor altı hafta basma dedi, doğru mu?",
     "yara izim kaşınıyor",
-    "Torunlarımla yere oturunca bir daha kalkamıyorum"
+    "Torunlarımla yere oturunca bir daha kalkamıyorum",
+    "Dizim yüzünden aylardır çok hareketsiz kaldım, yürüyüşe çıkmak istiyorum.",
+    "Torunuma ördüğüm kazağı bu akşam bitireceğim inşallah.",
+    "Torunlarım yaptığım elmalı keke bayıldı, hepsini yediler.",
+    "Burnum soğuk algınlığından biraz tıkandı, ameliyatı etkiler mi?",
+    "Gece geç yatınca sabah biraz fazla uyku aldım.",
+    "Yağmur başlayınca balkondaki çarşaf sırılsıklam oldu.",
+    "Reçel kavanozunun ağzı sıkıca kapandı, elimle açamıyorum.",
+    "Dün akşamki filmde kahraman golf sahasında kalp krizi geçiriyor.",
+    "Çantamın dikişi açıldı, tamir olur mu?",
+    "Köpek hindiyi kapıp kaçınca gülmekten nefes alamadık.",
+    "Köpeğin patisindeki sargı çok kötü kokuyor, ameliyattan sonra sizinki de mi öyle?",
+    "Yılbaşından önce gün verseler sevinçten camdan atlarım.",
+    "Kilo aldığımdan beri bu kazak göğsümü sıkıyor."
   ]
 }
