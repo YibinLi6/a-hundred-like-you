@@ -177,7 +177,11 @@ test("by keyboard, and what is said aloud is said once", { skip }, async (t) => 
 test("nothing of it leaves the page", { skip }, async (t) => {
   const page = await open(t);
   await page.waitForLoadState("networkidle");
-  const before = world.site.asked.length;
+  let before = -1; // on a slow computer another experiment can still be fetching its files
+  while (before !== world.site.asked.length) {
+    before = world.site.asked.length;
+    await page.waitForTimeout(2_000);
+  }
   await go(page);
   await says(page, "leaves the North East out");
   await go(page);
