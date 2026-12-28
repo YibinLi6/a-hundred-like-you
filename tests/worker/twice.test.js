@@ -58,8 +58,8 @@ async function read(response) {
   return events.map(({ choices: [{ delta }] }) => delta.content ?? "").join("");
 }
 
-test("the relay that goes online asks a second time after 4 seconds", () => {
-  assert.equal(SECOND_TRY_MS, 4000);
+test("the relay that goes online asks a second time after 2.5 seconds", () => {
+  assert.equal(SECOND_TRY_MS, 2500);
 });
 
 test("a call that answers in time stays the only one", async (t) => {

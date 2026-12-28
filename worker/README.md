@@ -23,7 +23,7 @@ being counted, in its header `X-Relay-Left`.
 - Limits: 64 KB a request, 60 messages, 12 tools, 1,200 tokens of answer, 45 seconds,
   30 model calls a minute for one visitor, where a long request counts once for every 8 KB.
 - Keeps [a daily limit](#the-daily-limit) for all visitors together.
-- Asks the model [a second time](#a-second-call) when nothing has come after 4 seconds.
+- Asks the model [a second time](#a-second-call) when nothing has come after 2.5 seconds.
 - Keeps only the fields it knows.
 - Turns model reasoning off or down, and takes out what comes all the same. One gap is left: if a
   model streams its reasoning without a start tag, only the end tag gives it away, and the words
