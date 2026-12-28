@@ -5,7 +5,7 @@
 import { questionsOf } from "../agents/for-others.js";
 import { joinLittleOrNo } from "../agents/question-start.js";
 import { clauses, fold } from "../agents/quotes.js";
-import { DOWN, UP } from "../js/up-or-down.js";
+import { DOWN, UP } from "../agents/up-or-down.js";
 
 /** Other forms of a word, and two things that are one: "kneel down and get up again". */
 const SAME = [

@@ -9,7 +9,7 @@ import { fold } from "../../agents/quotes.js";
 import { calm, el, fill, keepAbove, onResize } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { langOf, SPACE, t, together } from "../../ui/translate.js";
-import { isOtherWay } from "../up-or-down.js";
+import { isOtherWay } from "../../agents/up-or-down.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
 import { askForWhom } from "./for-whom.js";

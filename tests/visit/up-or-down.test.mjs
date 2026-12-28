@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogue, load } from "../agents/helpers/source.mjs";
 
-const { isOtherWay } = await load("sites/main/js/up-or-down.js");
+const { isOtherWay } = await load("shared/agents/up-or-down.js");
 const { fold } = await load("shared/agents/quotes.js");
 const { Visit } = await load("sites/main/js/visit.js");
 
