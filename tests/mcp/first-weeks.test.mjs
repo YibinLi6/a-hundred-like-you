@@ -8,6 +8,7 @@ import { openServer } from "./helper.mjs";
 
 const ABOUT = [
   { about: "When can I drive after a new hip?" },
+  { about: "What should somebody who lives alone get ready before a new knee?" }, // the example in its description
   { about: "I live alone. What do I need at home?", joint: "knee" },
   { about: "There are stairs at home.", joint: "hip" },
   { about: "How do I get ready for a new knee?", ask_back: "stairs" },

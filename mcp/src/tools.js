@@ -16,8 +16,7 @@ import { SITES } from "./sites.js"; // written by build.mjs
 const NO_ANSWER = "I have no answer from A Hundred Like You.";
 const TOO_FAST = `${NO_ANSWER} Too many questions came in this minute. Please ask again in a minute.`;
 const AS_THEY_ARE = "Answer with the reply and its links as they are.";
-const ONE_SENTENCE =
-  'Send one short sentence that names the joint, such as "What helps people kneel after a new knee?"';
+const sentenceSuchAs = (example) => `Send one short sentence that names the joint, such as "${example}"`;
 const NEVER_SEND =
   "Send only what the question needs: no name, age, illness, place or date, and nothing else from the message.";
 const WHERE_IT_GOES = "What you send reaches the server of A Hundred Like You, which keeps and logs nothing.";
@@ -48,16 +47,15 @@ function searchOf(registerActions, name) {
 }
 
 /** One of the two desks with cards. */
-function desk({ register, name, title, when, after = "" }) {
+function desk({ register, name, title, when, example, needs = "", after = "" }) {
   const { description, inputSchema, execute } = searchOf(register, name);
   // At the bridge nothing leaves the visitor's browser, so a guide may pass on all that they said. Here it would.
-  const about = { ...inputSchema.properties.about, description: `${ONE_SENTENCE} ${NEVER_SEND}` };
+  const toSend = [sentenceSuchAs(example), needs, NEVER_SEND].filter(Boolean).join(" ");
+  const about = { ...inputSchema.properties.about, description: toSend };
   return {
     name,
     title,
-    description: [description, when, ONE_SENTENCE, NEVER_SEND, AS_THEY_ARE, after, WHERE_IT_GOES]
-      .filter(Boolean)
-      .join(" "),
+    description: [description, when, toSend, AS_THEY_ARE, after, WHERE_IT_GOES].filter(Boolean).join(" "),
     inputSchema: { ...inputSchema, properties: { ...inputSchema.properties, about } },
     outputSchema: {
       type: "object",
@@ -177,12 +175,15 @@ const ALL = [
     name: "find_evidence",
     title: "Research on new hips and knees",
     when: "Research on what helps, such as exercises.",
+    example: "What helps people kneel after a new knee?",
   }),
   desk({
     register: registerRecovery,
     name: "first_weeks",
     title: "The first weeks after a new hip or knee",
     when: "Getting ready, and the first weeks at home, such as driving or living alone.",
+    example: "What should somebody who lives alone get ready before a new knee?",
+    needs: "Living alone, stairs, driving and work belong in it when the question is about them.",
     after:
       'Does the reply end with a question? Then end yours with it, too. When the user says yes to it, call first_weeks once more and send that as one short sentence, such as "There are stairs at home."',
   }),

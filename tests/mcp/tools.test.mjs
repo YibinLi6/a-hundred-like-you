@@ -176,6 +176,12 @@ test("the newest revision gets the same answer", when, async () => {
   assert.equal(body.result.resultType, "complete");
 });
 
+/** What stands in no other text of ours, because only an assistant needs it: what may be sent to the desk for the first weeks. */
+const ONLY_HERE = [
+  'Send one short sentence that names the joint, such as "What should somebody who lives alone get ready before a new knee?"',
+  "Living alone, stairs, driving and work belong in it when the question is about them.",
+];
+
 test("the tools only read, and say when to call them and what never to send, in the words of docs/ASK-US.md", () => {
   const words = (text) =>
     text.replace(/\s+/g, " ").replaceAll("your visitor", "the user").replaceAll("Your visitor", "The user");
@@ -198,7 +204,7 @@ test("the tools only read, and say when to call them and what never to send, in 
     assert.match(description, /reaches the server of A Hundred Like You, which keeps and logs nothing\.$/);
     const all = [description, inputSchema.properties.request?.description ?? ""].join(" ");
     for (const sentence of words(all).split(/(?<=[.?!]"?) (?=[A-Z])/)) {
-      if (/reaches the server/.test(sentence)) continue;
+      if (/reaches the server/.test(sentence) || (name === "first_weeks" && ONLY_HERE.includes(sentence))) continue;
       assert.ok(docs.includes(sentence) || ours.includes(sentence), `${name} says something new: ${sentence}`);
     }
   }
