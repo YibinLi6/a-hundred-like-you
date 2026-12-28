@@ -92,7 +92,7 @@ export default {
   aboutDesks: "Each desk is a small website of ours that speaks for the people operated on at one hospital. When you look at a goal, they all count together.",
   whoRuns: (all) => `No hospital runs one yet. We built all ${all ?? "of them"} from a public list, so we know what is in every table. When hospitals run their own, nobody can read a single one of them, and neither can we.`,
   slow: "The AI is slow right now, so I went by the words I know.",
-  noAi: "No AI here: I matched words.",
+  noAi: "There's no AI here, so I went by the words I know.",
   needsAi: "Without an AI I can't answer that.",
   askLater: "Please ask me again later.",
   setOneUp: "You can set one up, or go on by tapping.",

@@ -67,7 +67,7 @@ export default {
   worseFirst: (joint) => [`dijeron que sus problemas ${JOINT[joint].of} estaban igual que antes o peor`, "{n} dijeron que estaban mucho mejor"],
 
   within: (usual, low, high) => `Una cifra así puede deberse solo al azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`, // not read yet
-  outside: (usual, low, high) => `La diferencia es algo mayor de la que suele haber por azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}, aunque no todos.`, // not read yet
+  outside: (usual, low, high) => `El azar no suele llegar tan lejos: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}, aunque no todos.`, // not read yet
   far: (usual, low, high) => `El azar por sí solo casi no explica la diferencia: ${usual}, y por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`,
   usual: (n, alike) => `lo habitual ${alike ? "entre quienes empezaron igual" : "en toda Inglaterra"} es ${n} de cada 100`,
   form: (usual) => `${usual}, pero la diferencia puede venir del formulario: muchos de este hospital parecen haberse recogido de otra manera.`,
@@ -92,7 +92,7 @@ export default {
   missing: (regions) => `Esto es sin contar ${regions}: ahora mismo no se pueden usar las cifras de allí.`,
   notSent: (site) => `No se ha enviado nada, así que no sé qué respondería. Puede volver a preguntármelo o abrir la página por su cuenta: ${site}.`,
   noAnswer: (site) => `No ha llegado ninguna respuesta, así que no sé qué diría. Vuelva a intentarlo dentro de un momento o abra la página por su cuenta: ${site}.`,
-  tooMuch: (site) => `Esa página quería usar la IA más de lo que vale una pregunta, así que la he parado. Puede abrirla por su cuenta: ${site}.`, // not read yet
+  tooMuch: (site) => `Esa página pedía demasiado a la IA para una sola pregunta, así que la he parado. Puede abrirla por su cuenta: ${site}.`, // not read yet
   noHospital: "No ha elegido ningún hospital, así que no se ha preguntado a nadie. Vuelva a preguntármelo cuando quiera elegir uno.",
   takeToo: "Entonces llévese también esta ficha.",
   notNeeded: "Entonces no necesita esa ficha.",
@@ -110,7 +110,7 @@ export default {
   isAskingSowClock: "Estoy preguntando a Sow Clock.", // not read yet
   sown: (month, isBefore, plants) => `Para ${month}, ${isBefore ? "antes" : "después"} de la última helada, la lista de Sow Clock tiene esto, con los días hasta la primera cosecha: ${plants.join(", ")}.`, // not read yet
   plant: (name, from, to) => `${name} (de ${from} a ${to})`, // not read yet
-  plants: { "bush-bean": "judías", sunflower: "girasoles", basil: "albahaca", zucchini: "calabacines", cucumber: "pepinos", pumpkin: "calabazas", "sweet-corn": "maíz dulce", pea: "guisantes", carrot: "zanahorias", lettuce: "lechugas", radish: "rábanos", spinach: "espinacas", kale: "kale" }, // not read yet
+  plants: { "bush-bean": "judías", sunflower: "girasoles", basil: "albahaca", zucchini: "calabacines", cucumber: "pepinos", pumpkin: "calabazas", "sweet-corn": "maíz dulce", pea: "guisantes", carrot: "zanahorias", lettuce: "lechugas", radish: "rábanos", spinach: "espinacas", kale: "col rizada" }, // not read yet
 
   helpNow: "Si alguien está en peligro ahora mismo, llame al 999 (fuera del Reino Unido, a su número de emergencias), o al 111 si tiene dudas. Si necesita hablar con alguien, llame a Samaritans, 116 123, gratis, de día y de noche.",
   whatThisIs: "Esta página muestra cómo les fue a personas de Inglaterra que recibieron una prótesis de cadera o de rodilla. Dígame qué quiere volver a poder hacer y vea cuántas de cada 100 personas como usted podían hacerlo.",
@@ -121,7 +121,7 @@ export default {
   aboutDesks: "Para cada hospital hay una pequeña página nuestra que habla por las personas operadas allí. Cuando usted mira un objetivo, todas cuentan juntas.",
   whoRuns: (all) => `Ningún hospital gestiona todavía la suya. Las hemos hecho nosotros${all ? `, las ${all},` : " todas"} a partir de una lista pública, así que sabemos lo que hay en cada tabla. Cuando los hospitales gestionen las suyas, nadie podrá leer ni una sola de esas tablas, y nosotros tampoco.`,
   slow: "La IA va lenta en este momento, así que me he guiado por las palabras que conozco.",
-  noAi: "Sin IA: he comparado palabras.",
+  noAi: "Aquí no hay IA, así que me he guiado por las palabras que conozco.",
   needsAi: "Sin una IA no puedo responder a eso.",
   askLater: "Vuelva a preguntármelo más tarde, por favor.",
   setOneUp: "Puede configurar una o seguir tocando los botones.",

@@ -41,9 +41,9 @@ const sentences = {
   "In an emergency, call 999.": "紧急情况请拨打999。", // not read yet
   "What do you want to do again?": "您希望能重新做什么？",
   "Write in any language. An AI reads what you type.": "用哪种语言写都行。您写的内容由人工智能（AI）来读。",
-  "No AI: the page looks for words it knows. What you type stays here.": "没有AI：本页只能找它认识的词。您写的内容留在这里。",
+  "There is no AI here, so the page goes by the words it knows. What you type stays here.": "这里没有AI，所以本页只按它认识的词来找。您写的内容留在这里。", // not read yet
   "Write it here, or tap My knee or My hip.": "请写在这里，或直接点“我的膝关节”或“我的髋关节”。", // not read yet
-  "Your text is too long for this box, so its end is missing. Please begin with what you want to do again.": "您写的文字太长，结尾没有放进来。请先写您想重新做到的事。", // not read yet
+  "Your text is too long for this box, so its end is missing. Please begin with what you want to do again.": "您写的文字太长，输入框放不下，后面的内容没有放进来。请先写您想重新做到的事。", // not read yet
   "Find people like me": "找像我这样的人",
   "Or tap": "或直接点",
   "My knee": "我的膝关节",
@@ -61,7 +61,7 @@ const sentences = {
   // --- How it works, below the first screen -------------------------------------------------------
 
   "Where the numbers come from": "这些数字从哪里来",
-  "Before a new hip or knee, the NHS asks: can you kneel? Does pain bother you in bed at night? About six months later it asks again.": "换髋关节或膝关节之前，NHS会问：您能跪下吗？晚上躺在床上，会被疼痛困扰吗？大约六个月后，再问一次。", // not read yet
+  "Before a new hip or knee, the NHS asks: can you kneel? Does pain bother you in bed at night? About six months later it asks again.": "换髋关节或膝关节之前，NHS会问：您能跪下吗？晚上躺在床上，疼痛会影响您吗？大约六个月后，再问一次。", // not read yet
   "NHS England publishes the answers without names. We count them: {1} operations from {2} to {3}. Of all who had the operation, {4} answered both times and are counted here.": "NHS England公布这些回答，不带姓名。我们来统计：{1}例手术，从{2}到{3}。所有做过手术的人里，{4}两次都回答了，这里统计的就是他们。",
   "About six months later": "大约六个月后",
   "One hospital knows too few people like you": "一家医院里，像您这样的人太少",
@@ -79,7 +79,7 @@ const sentences = {
   "It hides its table under random numbers, and only the sum of a whole region can be read. Real hospitals would also blur that sum a little. Then nobody has to be left out.": "每个网页都用随机数把自己的表格藏起来，只有整个地区的总和能读出来。真正的医院还会让这个总和稍微不那么精确。这样就不用漏掉任何人。",
   "Check our work": "核对我们的计算（英文）",
   "This is a rehearsal": "这是一次演练",
-  "We made all {1} desks ourselves, from the public list, blanks and all. So anyone can check the sums. No hospital runs its own desk yet. Any hospital can try it.": "这{1}个网页都是我们自己做的，用的是那份公开的总表，留空的地方也一样。所以谁都可以核对总和。现在还没有医院自己管理这样的网页。任何医院都可以试一试。", // not read yet
+  "We made all {1} desks ourselves, from the public list, blanks and all. So anyone can check the sums. No hospital runs its own desk yet. Any hospital can try it.": "这{1}个网页都是我们自己做的，用的是那份公开的总表，留空的地方也照原样留空。所以谁都可以核对总和。现在还没有医院自己管理这样的网页。任何医院都可以试一试。", // not read yet
   "Run a desk of your own": "自己管理一个这样的网页（英文）",
   "An AI finds the words.": "AI只管文字。",
   "It never counts.": "它从不计数。",
@@ -107,7 +107,7 @@ const sentences = {
   "Source code": "源代码",
   "Licences and sources": "许可和来源",
   "The answers: {1}, final data for operations from {2} to {3}, published by NHS England under the {4}.": "回答：{1}，{2}至{3}手术的最终数据，由NHS England按{4}公布。",
-  "The questions: the NHS asks about hips and knees with the Oxford Hip Score and the Oxford Knee Score, and about health with the EQ-5D. The scores belong to Oxford University Innovation, the EQ-5D to EuroQol. This page asks in its own words. Some are close to the original ones, but this is not the official questionnaire.": "问题：NHS用Oxford Hip Score询问髋关节，用Oxford Knee Score询问膝关节，用EQ-5D询问健康状况。前两份问卷归Oxford University Innovation所有，EQ-5D归EuroQol所有。本页用自己的话提问，有些说法和原问卷相近，但这不是官方问卷。", // not read yet
+  "The questions: the NHS asks about hips and knees with the Oxford Hip Score and the Oxford Knee Score, and about health with the EQ-5D. The scores belong to Oxford University Innovation, the EQ-5D to EuroQol. This page asks in its own words. Some are close to the original ones, but this is not the official questionnaire.": "问题：NHS用Oxford Hip Score询问髋关节的情况，用Oxford Knee Score询问膝关节的情况，用EQ-5D询问健康状况。前两份问卷归Oxford University Innovation所有，EQ-5D归EuroQol所有。本页用自己的话提问，有些说法和原问卷相近，但这不是官方问卷。", // not read yet
   "The cards: every card of the evidence desk and the recovery desk names its own sources.": "卡片：医学研究网页和康复网页的每张卡片都写明了自己的来源。",
   "The agents run on the software of the {1} by Cognizant AI Labs, unchanged, under the Apache License 2.0.": "这些AI助手用的是Cognizant AI Labs的{1}软件，没有改动，许可为Apache License 2.0。",
   "The typefaces are Jost and Atkinson Hyperlegible, under the SIL Open Font License 1.1.": "字体是Jost和Atkinson Hyperlegible，许可为SIL Open Font License 1.1。",
@@ -142,8 +142,8 @@ const sentences = {
   "Here is what you chose": "您选的是这个",
   "I heard {1} things": "我听到了{1}件事",
   "You chose {1} things": "您选了{1}件事",
-  "Below it: what others were asked.": "下面是当时问别人的问题。", // not read yet
-  "Below each: what others were asked.": "每一项下面是当时问别人的问题。", // not read yet
+  "Below it is the question that others were asked.": "下面就是当时问别人的问题。", // not read yet
+  "Below each is the question that others were asked.": "每一项下面就是当时问别人的问题。", // not read yet
   "Is that right?": "对吗？", // not read yet
   "Not this": "不是这个",
   "Left out: {1}": "已去掉：{1}",
@@ -385,7 +385,7 @@ const sentences = {
   "how long it had been a problem": "问题持续了多久", // not read yet
   "Anxious or low before the operation": "手术前是否焦虑或情绪低落", // not read yet
   "age": "年龄", // not read yet
-  "{1} of 100 {2}": "每100名{2}中，有{1}人", // not read yet
+  "{1} of 100 {2}": "每100个{2}中，有{1}人", // not read yet
   "could afterwards, with little or no difficulty": "手术后能做到，没有困难或只有一点困难", // not read yet
   "had little or no trouble with it afterwards": "手术后做这件事没有困难或只有一点困难", // not read yet
   "had none or only very mild pain afterwards": "手术后不痛，或只有很轻微的疼痛", // not read yet
@@ -474,7 +474,7 @@ const sentences = {
   "We know the result of one operation in four.": "每四台手术里，我们只知道一台的结果。", // not read yet
   "How sure is this?": "这个数字有多可靠？",
   "Check it yourself": "自己核对（英文）", // not read yet
-  "Give or take: {1} to {2}.": "大致在{1}到{2}之间。",
+  "Give or take a few: {1} to {2}.": "大致在{1}到{2}之间。",
   "Read this aloud": "读给我听",
   "Stop reading": "停止朗读",
 
@@ -806,8 +806,8 @@ const sentences = {
   "usual across England": "整个英格兰通常有这么多",
   "{1} would be usual": "通常是{1}",
   "{1} is usual across England": "整个英格兰通常是{1}",
-  "{1}. By chance alone, most hospitals with this many answers would get {2} to {3}, so {4} is nothing unusual.": "{1}。有这么多人回答的医院，仅仅因为偶然，大多数就会在{2}到{3}之间，所以{4}并不少见。", // not read yet
-  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答的医院，仅仅因为偶然，大多数会在{3}到{4}之间。在这{5}家医院里，落在外面的比偶然因素能解释的更多。", // not read yet
+  "{1}. By chance alone, most hospitals with this many answers would get {2} to {3}, so {4} is nothing unusual.": "{1}。有这么多人回答的医院，单凭偶然，大多数的数字就会在{2}到{3}之间，所以{4}并不少见。", // not read yet
+  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答的医院，单凭偶然，大多数的数字会在{3}到{4}之间。在这{5}家医院里，超出这个范围的比单凭偶然能解释的还要多。", // not read yet
   "These figures can't say why.": "为什么会这样，这些数字说不出来。", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "仅靠偶然很难解释这个差别：{1}，而有这么多人回答的医院，因为偶然，大多数会在{2}到{3}之间。",
   "These figures can't say what does.": "真正的原因是什么，这些数字说不出来。",
@@ -875,17 +875,17 @@ const sentences = {
   "How many years does {1} last?": "{1}能用多少年？",
   "How long does it take to get over {1}?": "{1}后，要多久才能恢复？",
   "How do people get on without {1}?": "不{1}的话，人们过得怎么样？", // not read yet
-  "What helps people be pleased with {1}?": "{1}后，什么有助于对结果满意？", // not read yet
+  "What helps people be pleased with {1}?": "{1}后，怎样才能对结果更满意？", // not read yet
   "What should people do when {1} is slow to get better?": "{1}后，恢复得慢该怎么办？", // not read yet
   "What protects people from another operation on {1}?": "{1}后，什么有助于避免再做一次手术？", // not read yet
-  "What helps people stay out of hospital after {1}?": "{1}后，什么有助于不用再住院？", // not read yet
+  "What helps people stay out of hospital after {1}?": "{1}后，怎样才能不用再住院？", // not read yet
   "How do people look after the wound after {1}?": "{1}后，怎么护理伤口？",
   "What helps with trouble passing water after {1}?": "{1}后，小便困难时什么有帮助？",
   "What should people know about bleeding after {1}?": "{1}后，关于出血应该知道什么？",
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 
-  "The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.": "我们的医学研究网页看各种研究，并说明这些研究是在哪些人身上做的。它是一个独立的网站，也是我们自己的。", // not read yet
+  "The evidence desk reads the research and says whom it was tried on. It is another website of ours.": "我们的医学研究网页看各种研究，并说明这些研究是在哪些人身上做的。它是我们自己的另一个网站。", // not read yet
   "Ask the evidence desk": "去问我们的医学研究网页", // not read yet
   "Ask the recovery desk": "去问我们的康复网页", // not read yet
   "Our other websites can't be reached right now.": "现在连接不上我们的其他网站。", // not read yet
@@ -907,7 +907,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "我们的医学研究网页还没有找到这方面的好研究。这一点也值得问一问。",
   "The evidence desk can't be reached right now.": "现在连接不上我们的医学研究网页。",
   "The first weeks at home": "回家后的头几周",
-  "The recovery desk knows what the NHS and some of its hospitals advise. It is a website of its own, and ours too. Your hospital's own instructions come first.": "我们的康复网页知道NHS和它的一些医院有什么建议。它是一个独立的网站，也是我们自己的。请以您自己医院的说明为准。", // not read yet
+  "The recovery desk knows what the NHS and some of its hospitals advise. It is another website of ours. Your hospital's own instructions come first.": "我们的康复网页知道NHS和它的一些医院有什么建议。它是我们自己的另一个网站。请以您自己医院的说明为准。", // not read yet
   "before": "手术前",
   "first days": "头几天",
   "weeks 1 to 2": "第1到2周",
@@ -932,9 +932,9 @@ const sentences = {
   "Ask Sow Clock": "问Sow Clock", // not read yet
   "{1} has a list of what can be sown when.": "{1}有一份清单，列出什么时候可以播种什么。", // not read yet
   "Nothing about you goes there, only the request for its list.": "关于您的情况什么都不会发过去，发过去的只有索取清单的请求。", // not read yet
-  "To sow in {1}, before the last frost": "{1}可以播种的，在最后一次霜冻之前", // not read yet
-  "To sow in {1}, after the last frost": "{1}可以播种的，在最后一次霜冻之后", // not read yet
-  "This is from the list of {1}, another team's website, with the days until the first harvest. The quickest comes first.": "这来自{1}的清单，它是另一个团队的网站。天数是到第一次收获为止，长得最快的排在最前面。", // not read yet
+  "To sow in {1}, before the last frost": "最后一次霜冻之前，{1}可以播种的", // not read yet
+  "To sow in {1}, after the last frost": "最后一次霜冻之后，{1}可以播种的", // not read yet
+  "This is from the list of {1}, another team's website, with the days until the first harvest. The quickest comes first.": "这些来自{1}的清单，那是另一个团队的网站。天数算到第一次收获为止，长得最快的排在最前面。", // not read yet
   "{1} days": "{1}天", // not read yet
   "{1} to {2} days": "{1}到{2}天", // not read yet
   "ready in {1}": "{1}收获", // not read yet
@@ -1090,7 +1090,7 @@ const sentences = {
   "Some numbers are missing, because the desks can't be reached right now.": "缺少一些数字，因为现在连接不上我们的网页。",
   "{1} may know more to ask.": "{1}也许还知道可以问什么。", // not read yet
   "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
-  "It is a website of its own, and ours too. The questions it sends come onto this page.": "它是一个独立的网站，也是我们自己的。它发来的问题会加到这张单子上。", // not read yet
+  "It is another website of ours. The questions it sends come onto this page.": "它是我们自己的另一个网站。它发来的问题会加到这张单子上。", // not read yet
   "Both are ours, each with its own subject. The questions they send come onto this page.": "两个都是我们自己的，各讲一个主题。它们发来的问题会加到这张单子上。", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
@@ -1111,8 +1111,8 @@ const sentences = {
   "{1}: one of the {2} works that it cites has been withdrawn.": "{1}：它引用的{2}篇论文中，有一篇已被撤回。", // not read yet
   "{1}: {2} of the {3} works that it cites have been withdrawn.": "{1}：它引用的{3}篇论文中，有{2}篇已被撤回。", // not read yet
   "That alone does not make a study wrong.": "仅凭这一点，不能说明一项研究是错的。", // not read yet
-  "It could only look in one of two registers of research.": "它要查两个研究数据库，这次只查到了一个。", // not read yet
-  "For {1} of them it could only look in one of two registers of research.": "它要查两个研究数据库，其中{1}项只查到了一个。", // not read yet
+  "It could only look in one of two registers of research.": "它要查两个研究数据库，这次只查成了一个。", // not read yet
+  "For {1} of them it could only look in one of two registers of research.": "它要查两个研究数据库，其中{1}项只查成了一个。", // not read yet
   "It gave no answer about the other one. That says nothing about it.": "另外一项它没有回答。这不说明那项研究有没有被撤回。", // not read yet
   "It gave no answer about the other {1}. That says nothing about them.": "另外{1}项它没有回答。这不说明那些研究有没有被撤回。", // not read yet
   "Ask about the other one": "再问另外一项", // not read yet
@@ -1156,7 +1156,7 @@ const sentences = {
   "The goal finder is looking for what you want to do again": "找目标的助手正在看您想重新做什么",
   "The sheet writer is writing your questions": "写问题单的助手正在写您的问题",
   "Asking the desks how it went for others": "正在问各个网页，别人后来怎么样",
-  "Counting it again for other people": "正在为其他人重新数一遍", // not read yet
+  "Counting it again for other people": "正在换一群人，重新数一遍", // not read yet
   "The evidence desk is looking through its research": "我们的医学研究网页正在查它的研究资料",
   "The recovery desk is looking through its advice": "我们的康复网页正在查它的建议",
   "Your hospital's desk is looking up its figure": "我们为您医院做的网页正在查它的数字",
@@ -1185,7 +1185,7 @@ const sentences = {
   "a study or an expert without a source": "没有来源的研究或专家",
   "the word of a hospital or a doctor without a source": "没有来源的医院或医生的说法",
   "a claim about risk without a source": "没有来源的关于风险的说法",
-  "advice on a medicine, a wound or the first days without a source": "没有来源的关于药物、伤口或头几天的建议", // not read yet
+  "advice on a medicine, a wound or the first days without a source": "没有注明来源的建议（关于药物、伤口或头几天）", // not read yet
   "something about your data that no AI can know": "关于您的数据、AI不可能知道的说法", // not read yet
   "something about this page that isn't true": "关于本页的不实说法", // not read yet
   "a sign called harmless without a source": "没有来源就把某个信号说成没事",
@@ -1197,7 +1197,7 @@ const sentences = {
   // --- Before something goes to another website ---------------------------------------------------
 
   "Shall I ask {1}?": "要我去问{1}吗？",
-  "It is a website of its own, and ours too.": "它是一个独立的网站，也是我们自己的。", // not read yet
+  "It is another website of ours.": "它是我们自己的另一个网站。", // not read yet
   "Both are ours{1}.": "两个都是我们自己的{1}。", // not read yet
   "the first weeks at home": "回家后的头几周", // not read yet
   "what research has found": "医学研究发现了什么", // not read yet
@@ -1257,15 +1257,15 @@ const sentences = {
   "{1} call to an AI": "向AI发送了{1}次",
   "{1} calls to an AI": "向AI发送了{1}次",
   "The AI reads what you type.": "AI会读您写的内容。",
-  "All that went out and came back is {1} tokens, the units AI companies charge by.": "发出和收回的全部内容是{1}个词元（token），AI公司按它计费。", // not read yet
-  "All that went out and came back is about {1} tokens, the units AI companies charge by.": "发出和收回的全部内容大约是{1}个词元（token），AI公司按它计费。", // not read yet
+  "All that went out and came back is {1} tokens, the units AI companies charge by.": "发出和收到的全部内容是{1}个词元（token），AI公司按这个计费。", // not read yet
+  "All that went out and came back is about {1} tokens, the units AI companies charge by.": "发出和收到的全部内容大约是{1}个词元（token），AI公司按这个计费。", // not read yet
   "No answer came back.": "没有收到回答。",
   "One of them got no answer.": "其中一次没有收到回答。",
   "{1} of them got no answer.": "其中{1}次没有收到回答。",
   "Guide": "助手",
   "Goal finder": "找目标的助手",
   "Sheet writer": "写问题单的助手",
-  "answered in {1} seconds": "{1}秒后回答", // not read yet
+  "answered in {1} seconds": "用了{1}秒回答", // not read yet
   "What went out": "发出了什么",
 
   // --- Which AI answers ---------------------------------------------------------------------------
@@ -1301,7 +1301,7 @@ const sentences = {
   "Get a key from {1}": "从{1}获取密钥",
   "Unless you write another model, the guide uses {1}, an open one by {2}.": "如果您不填别的模型，助手就用{2}的开放模型{1}。", // not read yet
   "Unless you write another model, the guide uses {1} by {2}.": "如果您不填别的模型，助手就用{2}的{1}。", // not read yet
-  "In our tests a visit took about {1} calls: the AI read {2} tokens and wrote {3}.": "在我们的测试中，一次访问大约向AI发送{1}次：AI读了{2}个词元（token），写了{3}个。", // not read yet
+  "In our tests a visit took about {1} calls: the AI read {2} tokens and wrote {3}.": "在我们的测试中，一次访问大约向AI发出{1}次请求：AI读了{2}个词元（token），写了{3}个。", // not read yet
   "free tier": "有免费额度",
   "billing may be required": "可能需要付费",
   "Keep it on this computer after I close the page": "关闭本页后，仍保存在这台电脑上",
@@ -1363,7 +1363,7 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "我们的免费AI这次没有给出回答。请再试一次，或用点选的方式继续。",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
-  "The site wanted more of the AI than a question is worth.": "那个网站想用的AI超出了一个问题应有的分量。", // not read yet
+  "The site wanted more of the AI than a question is worth.": "那个网站想用的AI太多了，超过一个问题该用的量。", // not read yet
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
   "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。", // not read yet
 
@@ -1421,13 +1421,13 @@ const sentences = {
   "to stand up from a chair": "从椅子上站起来", // not read yet
   "to walk without a limp": "走路不跛", // not read yet
   "to do their usual work": "做平常的活儿", // not read yet
-  "to trust the knee": "信得过膝关节", // not read yet
+  "to trust the knee": "膝关节靠得住，不会突然发软", // not read yet
   "to do the shopping": "出门买东西", // not read yet
   "to use the stairs": "上下楼梯", // not read yet
   "to put on socks": "穿袜子", // not read yet
   "What should somebody do before and after {1}, month by month?": "{1}之前和之后，每个月应该做什么？", // not read yet
   "They {1}.": "这个人的情况：{1}。", // not read yet
-  "They want {1}.": "这个人想要：{1}。", // not read yet
+  "They want {1}.": "这个人希望：{1}。", // not read yet
   "beans": "豆角", // not read yet
   "sunflowers": "向日葵", // not read yet
   "basil": "罗勒", // not read yet
@@ -1486,10 +1486,10 @@ const sentences = {
   "A new knee in {1}": "{1}换膝关节", // not read yet
   "A new hip in {1}": "{1}换髋关节", // not read yet
   "Chest pain, trouble breathing, a bad fall, can't stop shivering, or something feels seriously wrong": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来，或觉得出了严重的问题", // not read yet
-  "Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧、膝关节突然发软，或其他不能等的情况", // not read yet
+  "Leg throbs or swells more, more pain, wound leaks, fever, the knee gives way, or anything else that can't wait": "腿一跳一跳地痛、肿得更厉害、更痛了、伤口渗液、发烧、膝关节突然发软，或其他不能等的情况", // not read yet
   "Chest pain, trouble breathing, a bad fall, can't stop shivering, sudden very bad hip pain, can't stand on that leg, or it looks shorter or turned": "胸口痛、呼吸困难、摔得很重、一直发抖停不下来、髋关节突然剧痛、那条腿撑不住身体，或腿看起来变短或歪了", // not read yet
-  "Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "髋部或腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
-  "Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "腿一跳一跳地痛或更肿、更痛、伤口渗液、发烧，或其他不能等的情况", // not read yet
+  "Hip or leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "髋部或腿一跳一跳地痛、肿得更厉害、更痛了、伤口渗液、发烧，或其他不能等的情况", // not read yet
+  "Leg throbs or swells more, more pain, wound leaks, fever, or anything else that can't wait": "腿一跳一跳地痛、肿得更厉害、更痛了、伤口渗液、发烧，或其他不能等的情况", // not read yet
   "Recovery desk": "康复网页", // not read yet
   "Evidence desk": "医学研究网页", // not read yet
   "another team's website": "另一个团队的网站", // not read yet

@@ -98,7 +98,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every word on a slip can be tapped and changed.
-- **How sure.** "Give or take: 10 to 15. We know the result of one operation in four."
+- **How sure.** "Give or take a few: 10 to 15. We know the result of one operation in four."
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** Nearly everybody had it before the operation, so it stands under every answer: 88 of 100
   had less than before.

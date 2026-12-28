@@ -67,8 +67,8 @@ export default {
   thanBefore: ["pour {n} sur 100, c'était mieux qu'avant l'opération", "pour {n} c'était pareil", "pour {n} c'était moins bien", "pour {n} sur 100, c'était comme avant l'opération", "pour personne ce n'était moins bien"],
   worseFirst: (joint) => [`ont dit que leurs problèmes ${JOINT[joint].of} étaient les mêmes qu'avant ou pires`, "{n} ont dit que cela allait beaucoup mieux"],
 
-  within: (usual, low, high) => `Un chiffre comme celui-là peut être dû au seul hasard : ${usual}, et par le seul hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`, // not read yet
-  outside: (usual, low, high) => `L'écart est un peu plus grand que celui que donne d'habitude le hasard : ${usual}, et par le seul hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}, mais pas tous.`, // not read yet
+  within: (usual, low, high) => `Un chiffre comme celui-là peut être dû au seul hasard : ${usual}, et par le seul effet du hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`, // not read yet
+  outside: (usual, low, high) => `Le hasard seul va rarement aussi loin : ${usual}, et par le seul effet du hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}, mais pas tous.`, // not read yet
   far: (usual, low, high) => `Le hasard seul n'explique guère la différence : ${usual}, et par hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`,
   usual: (n, alike) => `${alike ? "chez des personnes parties du même point" : "dans toute l'Angleterre"}, l'habituel est ${n} sur 100`,
   form: (usual) => `${usual}, mais la différence peut venir du formulaire : beaucoup de ceux de cet hôpital semblent avoir été recueillis autrement.`,
@@ -93,7 +93,7 @@ export default {
   missing: (regions) => `C'est sans compter ${regions} : les chiffres de là-bas ne peuvent pas être utilisés pour l'instant.`,
   notSent: (site) => `Rien n'a été envoyé, je ne sais donc pas ce que ce site dirait. Vous pouvez me le redemander ou ouvrir vous-même sa page : ${site}.`,
   noAnswer: (site) => `Ce site n'a pas répondu, je ne sais donc pas ce qu'il dirait. Réessayez dans un moment ou ouvrez vous-même sa page : ${site}.`,
-  tooMuch: (site) => `Ce site voulait utiliser l'IA plus que ne le vaut une question, je l'ai donc arrêté. Vous pouvez ouvrir vous-même sa page : ${site}.`, // not read yet
+  tooMuch: (site) => `Cet autre site demandait trop à l'IA pour une seule question, j'ai donc arrêté. Vous pouvez ouvrir sa page vous-même : ${site}.`, // not read yet
   noHospital: "Vous n'avez choisi aucun hôpital, personne n'a donc été interrogé. Redemandez-moi si vous souhaitez en choisir un.",
   takeToo: "Alors prenez aussi cette fiche.",
   notNeeded: "Alors vous n'avez pas besoin de cette fiche.",
@@ -107,9 +107,9 @@ export default {
   whichMonth: "De quel mois s'agit-il ?",
   byThen: (planned, then) => `Après une opération en ${planned}, on peut essayer de s'agenouiller en ${then} au plus tôt.`,
   askAgain: { knee: "Quand peut-on essayer de s'agenouiller avec un nouveau genou ?", hip: "Quand peut-on jardiner à nouveau avec une nouvelle hanche ?" },
-  askSowClock: "Sow Clock, le site d'une autre équipe, a une liste de ce qu'on peut semer selon le moment, et seule la demande de cette liste y est envoyée. Dois-je lui demander ?", // not read yet
-  isAskingSowClock: "Je demande à Sow Clock.", // not read yet
-  sown: (month, isBefore, plants) => `Pour ${month}, ${isBefore ? "avant" : "après"} la dernière gelée, la liste de Sow Clock contient ceci, avec les jours jusqu'à la première récolte : ${plants.join(", ")}.`, // not read yet
+  askSowClock: "Sow Clock, le site d'une autre équipe, a une liste de ce qu'on peut semer selon le moment, et seule la demande de cette liste y est envoyée. Voulez-vous que je pose la question ?", // not read yet
+  isAskingSowClock: "Je demande la liste à Sow Clock.", // not read yet
+  sown: (month, isBefore, plants) => `Pour ${month}, ${isBefore ? "avant" : "après"} la dernière gelée, la liste de Sow Clock contient ceci, avec le nombre de jours jusqu'à la première récolte : ${plants.join(", ")}.`, // not read yet
   plant: (name, from, to) => `${name} (${from} à ${to})`, // not read yet
   plants: { "bush-bean": "haricots", sunflower: "tournesols", basil: "basilic", zucchini: "courgettes", cucumber: "concombres", pumpkin: "potirons", "sweet-corn": "maïs doux", pea: "petits pois", carrot: "carottes", lettuce: "laitues", radish: "radis", spinach: "épinards", kale: "chou kale" }, // not read yet
 
@@ -122,7 +122,7 @@ export default {
   aboutDesks: "Chaque guichet est un petit site à nous qui parle pour les personnes opérées dans un hôpital. Quand vous regardez un objectif, ils comptent tous ensemble.",
   whoRuns: (all) => `Aucun hôpital ne tient encore le sien. Nous avons fait ${all ? `les ${all} guichets` : "tous ces guichets"} à partir d'une liste publique, donc nous savons ce que contient chaque tableau. Quand les hôpitaux tiendront le leur, personne ne pourra lire un seul de ces tableaux, et nous non plus.`,
   slow: "L'IA est lente en ce moment, alors j'ai cherché les mots que je connais.",
-  noAi: "Sans IA : j'ai seulement comparé des mots.",
+  noAi: "Il n'y a pas d'IA ici, alors j'ai cherché les mots que je connais.",
   needsAi: "Sans IA, je ne peux pas répondre à cela.",
   askLater: "Reposez-moi la question plus tard, s'il vous plaît.",
   setOneUp: "Vous pouvez en configurer une ou continuer en touchant les boutons.",
@@ -155,14 +155,14 @@ export default {
   afraid: "Il n'y a aucune honte à avoir peur d'une opération. Je peux vous montrer comment cela s'est passé pour d'autres ou vous aider à noter quoi demander à votre chirurgien.",
 
   onTheCards: "Chaque fiche dit combien de personnes ont été étudiées et ce qu'il faut garder à l'esprit.", // not read yet
-  askCiteGuard: "CiteGuard, le site d'une autre équipe, peut vérifier si une étude a été retirée, et seuls les numéros des études y sont envoyés. Dois-je lui demander ?", // not read yet
+  askCiteGuard: "CiteGuard, le site d'une autre équipe, peut vérifier si une étude a été retirée, et seuls les numéros des études y sont envoyés. Voulez-vous que je pose la question ?", // not read yet
   isLooking: "CiteGuard est en train de vérifier.", // not read yet
   notWithdrawn: (n, name) => (n === 1 ? `Cette étude n'a pas été retirée : ${name}.` : `Aucune de ces ${n} études n'a été retirée.`), // not read yet
   withdrawn: (name) => `Cette étude a été retirée : ${name}. Ne vous y fiez pas.`, // not read yet
   lookedOn: (day) => `CiteGuard, le site d'une autre équipe, a vérifié le ${day}.`, // not read yet
-  citesWithdrawn: (name) => `${name}, cite un travail qui a été retiré, mais cela seul ne rend pas une étude fausse.`, // not read yet
+  citesWithdrawn: (name) => `Une étude cite une publication qui a été retirée, mais cela ne suffit pas à la rendre fausse : ${name}.`, // not read yet
   halfLooked: "Il n'a pas toujours pu consulter les deux registres de la recherche.", // not read yet
-  noWordOn: (n) => (n === 1 ? "Il n'a pas répondu pour une autre, et cela ne dit rien sur elle." : `Il n'a pas répondu pour ${n} autres, et cela ne dit rien sur elles.`), // not read yet
+  noWordOn: (n) => (n === 1 ? "Il n'a pas répondu pour une autre étude, et cela ne dit rien à son sujet." : `Il n'a pas répondu pour ${n} autres études, et cela ne dit rien à leur sujet.`), // not read yet
   noCiteGuard: "CiteGuard n'est pas joignable pour le moment, et cela ne dit rien sur les études.", // not read yet
 
   and: "et",

@@ -162,7 +162,7 @@ export function help(page) {
   const title = el("h2", { class: "t-title", tabindex: "-1" }, t`What might help?`);
   const trying = el("p", { class: "t-label" }); // it may help to know that some never try
   const element = el("section", { class: "part", id: "help" }, title, trying,
-    el("p", { class: "t-lead" }, t`The evidence desk reads the research and says whom it was tried on. It is a website of its own, and ours too.`),
+    el("p", { class: "t-lead" }, t`The evidence desk reads the research and says whom it was tried on. It is another website of ours.`),
     list);
   const toTitle = () => title.focus({ preventScroll: true }); // the button that was tapped is gone
   const letter = letters({ agents, ask: voice.askHere, onAsk: toTitle, onAnswer: () => again() });
@@ -201,7 +201,7 @@ export function weeks(page) {
   const list = el("div", { class: "cards" });
   // Nobody has asked the recovery desk, or it had nothing: then there is nothing about it here.
   const theirs = el("div", { hidden: true }, el("h2", { class: "t-title", tabindex: "-1" }, t`The first weeks at home`),
-    el("p", { class: "t-lead" }, t`The recovery desk knows what the NHS and some of its hospitals advise. It is a website of its own, and ours too. Your hospital's own instructions come first.`),
+    el("p", { class: "t-lead" }, t`The recovery desk knows what the NHS and some of its hospitals advise. It is another website of ours. Your hospital's own instructions come first.`),
     list);
   // The signs that need a call are open to everybody, and nobody has to ask for them. But such a list frightens
   // people who only think about an operation, so it waits behind its own line. Once anybody here has spoken of

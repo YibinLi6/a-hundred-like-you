@@ -55,7 +55,7 @@ export function offerOf(offers) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
   const sites = sitesOf(offers), isOne = sites.length === 1, areOurs = sites.every(({ kind }) => kind !== "partner");
   const spare = (words) => el("span", { class: "spare" }, words);
-  const whose = areOurs && (isOne ? spare(t`It is a website of its own, and ours too.`) : t`Both are ours${spare(t`, each with its own subject`)}.`);
+  const whose = areOurs && (isOne ? spare(t`It is another website of ours.`) : t`Both are ours${spare(t`, each with its own subject`)}.`);
   return {
     say: [quotes.length && t`You wrote ${list(quotes)}.`, t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`].filter(Boolean),
     more: [whose, inWhichLanguage(sites)].filter(Boolean),

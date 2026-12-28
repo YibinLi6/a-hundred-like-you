@@ -197,7 +197,7 @@ export function offers(world) {
     await page.locator("#answer .pain button").click();
     await scene(page, "pain");
     await offer(page).waitFor();
-    assert.match(await textOf(page, "#guide .offer"), /^Shall I ask the evidence desk\? It is a website of its own, and ours too\./); // she wrote nothing that it could quote
+    assert.match(await textOf(page, "#guide .offer"), /^Shall I ask the evidence desk\? It is another website of ours\./); // she wrote nothing that it could quote
     await page.waitForTimeout(800);
     await page.getByRole("button", { name: "Something else" }).click();
     assert.equal(await page.evaluate(() => document.activeElement.id), "guide-box");

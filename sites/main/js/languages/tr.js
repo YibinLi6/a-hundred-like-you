@@ -67,8 +67,8 @@ export default {
   thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi", "kimsede daha kötü değildi"],
   worseFirst: (joint) => [`${JOINT[joint].word} sorunlarının eskisiyle aynı ya da daha kötü olduğunu söyledi`, "{n} kişi çok daha iyi dedi"],
 
-  within: (usual, low, high) => `Böyle bir sayı yalnızca rastlantıyla da çıkabilir: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır.`, // not read yet
-  outside: (usual, low, high) => `Fark, rastlantının genellikle yarattığından biraz daha büyük: ${usual} ve bu kadar yanıtı olan hastaneler yalnızca rastlantıyla genellikle ${low} ile ${high} arasında kalır, ama hepsi değil.`, // not read yet
+  within: (usual, low, high) => `Böyle bir sayı yalnızca rastlantıyla da çıkabilir: ${usual} ve bu kadar yanıtı olan çoğu hastane yalnızca rastlantıyla ${low} ile ${high} arasında kalır.`, // not read yet
+  outside: (usual, low, high) => `Yalnızca rastlantı pek sık bu kadar ileri gitmez: ${usual} ve bu kadar yanıtı olan çoğu hastane yalnızca rastlantıyla ${low} ile ${high} arasında kalır ama hepsi değil.`, // not read yet
   far: (usual, low, high) => `Rastlantı tek başına farkı pek açıklamıyor: ${usual} ve bu kadar yanıtı olan hastaneler rastlantıyla genellikle ${low} ile ${high} arasında kalır.`,
   usual: (n, alike) => `${alike ? "aynı durumda başlayanlarda" : "tüm İngiltere'de"} olağan olan 100 kişiden ${n} kişi`,
   form: (usual) => `${usual}, ama fark formdan kaynaklanabilir: bu hastanenin birçok formu herhalde başka bir yolla toplanmış.`,
@@ -93,7 +93,7 @@ export default {
   missing: (regions) => `Burada ${regions} sayılmadı: oradaki sayılar şu anda kullanılamıyor.`,
   notSent: (site) => `Hiçbir şey gönderilmedi, bu yüzden o sitenin ne diyeceğini bilmiyorum. Bana yeniden sorabilir ya da sayfasını kendiniz açabilirsiniz: ${site}.`,
   noAnswer: (site) => `O site yanıt vermedi, bu yüzden ne diyeceğini bilmiyorum. Biraz sonra yeniden deneyin ya da sayfasını kendiniz açın: ${site}.`,
-  tooMuch: (site) => `O site yapay zekâyı bir sorunun değdiğinden fazla kullanmak istedi, bu yüzden onu durdurdum. Sayfasını kendiniz açabilirsiniz: ${site}.`, // not read yet
+  tooMuch: (site) => `O site yapay zekâyı bir soru için değmeyecek kadar çok kullanmak istedi, bu yüzden onu durdurdum. Sayfasını kendiniz açabilirsiniz: ${site}.`, // not read yet
   noHospital: "Hastane seçmediniz, bu yüzden kimseye sorulmadı. Bir hastane seçmek istediğinizde bana yeniden sorun.",
   takeToo: "O zaman bu kartı da alın.",
   notNeeded: "O zaman o karta ihtiyacınız yok.",
@@ -107,11 +107,11 @@ export default {
   whichMonth: "Hangi ayı kastediyorsunuz?",
   byThen: (planned, then) => `Ameliyat ${planned} ayındaysa diz çökmek en erken ${then} ayında denenebilir.`,
   askAgain: { knee: "Yeni bir dizle ne zaman diz çökmek denenebilir?", hip: "Yeni bir kalçayla ne zaman yeniden bahçe işi yapılabilir?" },
-  askSowClock: "Başka bir ekibin sitesi olan Sow Clock'ta neyin ne zaman ekilebileceğini gösteren bir liste var ve oraya yalnızca bu listenin isteği gider. Sorayım mı?", // not read yet
+  askSowClock: "Başka bir ekibin sitesi olan Sow Clock'ta neyin ne zaman ekilebileceğini gösteren bir liste var ve oraya yalnızca bu liste için istek gider. Sorayım mı?", // not read yet
   isAskingSowClock: "Sow Clock'a soruyorum.", // not read yet
   sown: (month, isBefore, plants) => `Sow Clock'un listesinde ${month} ayı için, son dondan ${isBefore ? "önce" : "sonra"}, ilk hasada kadar geçen gün sayısıyla birlikte şunlar var: ${plants.join(", ")}.`, // not read yet
   plant: (name, from, to) => `${name} (${from} ila ${to})`, // not read yet
-  plants: { "bush-bean": "fasulye", sunflower: "ayçiçeği", basil: "fesleğen", zucchini: "kabak", cucumber: "salatalık", pumpkin: "balkabağı", "sweet-corn": "tatlı mısır", pea: "bezelye", carrot: "havuç", lettuce: "marul", radish: "turp", spinach: "ıspanak", kale: "kara lahana" }, // not read yet
+  plants: { "bush-bean": "fasulye", sunflower: "ayçiçeği", basil: "fesleğen", zucchini: "kabak", cucumber: "salatalık", pumpkin: "bal kabağı", "sweet-corn": "tatlı mısır", pea: "bezelye", carrot: "havuç", lettuce: "marul", radish: "turp", spinach: "ıspanak", kale: "karalahana" }, // not read yet
 
   helpNow: "Şu anda biri tehlikedeyse 999'u arayın (Birleşik Krallık dışında kendi acil numaranızı), emin değilseniz 111'i. Biriyle konuşmaya ihtiyacınız varsa Samaritans'ı 116 123'ten arayın, ücretsiz, gece gündüz.",
   whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve size benzeyen 100 kişiden kaçının bunu yapabildiğini görün.",
@@ -122,7 +122,7 @@ export default {
   aboutDesks: "Her danışma, bir hastanede ameliyat olan kişiler adına konuşan küçük bir sitemizdir. Bir hedefe baktığınızda hepsi birlikte sayar.",
   whoRuns: (all) => `Henüz hiçbir hastane kendi danışmasını yürütmüyor. ${all ? `${all} danışmanın hepsini` : "Hepsini"} herkese açık bir listeden biz yaptık, bu yüzden her tabloda ne olduğunu biliyoruz. Hastaneler kendi danışmalarını yürüttüğünde bu tabloların tek birini bile kimse okuyamaz, biz de okuyamayız.`,
   slow: "Yapay zekâ şu anda yavaş, bu yüzden bildiğim sözcüklere göre baktım.",
-  noAi: "Yapay zekâ yok: sözcüklere göre baktım.",
+  noAi: "Burada yapay zekâ yok, bu yüzden bildiğim sözcüklere göre baktım.",
   needsAi: "Yapay zekâ olmadan bunu yanıtlayamam.",
   askLater: "Lütfen bana daha sonra yeniden sorun.",
   setOneUp: "Bir yapay zekâ ayarlayabilir ya da dokunarak devam edebilirsiniz.",
@@ -160,10 +160,10 @@ export default {
   notWithdrawn: (n, name) => (n === 1 ? `Bu çalışma geri çekilmemiş: ${name}.` : `Bu ${n} çalışmanın hiçbiri geri çekilmemiş.`), // not read yet
   withdrawn: (name) => `Bu çalışma geri çekilmiş: ${name}. Ona güvenmeyin.`, // not read yet
   lookedOn: (day) => `Başka bir ekibin sitesi olan CiteGuard ${day} tarihinde baktı.`, // not read yet
-  citesWithdrawn: (name) => `${name}: bu çalışma geri çekilmiş bir çalışmaya atıf yapıyor, ama bu tek başına bir çalışmayı yanlış yapmaz.`, // not read yet
+  citesWithdrawn: (name) => `Bir çalışma, geri çekilmiş bir araştırmayı kaynak gösteriyor ama bu tek başına çalışmanın yanlış olduğu anlamına gelmez: ${name}.`, // not read yet
   halfLooked: "Her zaman iki araştırma kaydına da bakamadı.", // not read yet
-  noWordOn: (n) => (n === 1 ? "Diğer çalışma için yanıt vermedi, ve bu onun hakkında bir şey söylemez." : `Diğer ${n} çalışma için yanıt vermedi, ve bu onlar hakkında bir şey söylemez.`), // not read yet
-  noCiteGuard: "CiteGuard'a şu anda ulaşılamıyor, ve bu çalışmalar hakkında bir şey söylemez.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Bir çalışma için daha yanıt vermedi ve bu onun hakkında bir şey söylemez." : `${n} çalışma için daha yanıt vermedi ve bu onlar hakkında bir şey söylemez.`), // not read yet
+  noCiteGuard: "CiteGuard'a şu anda ulaşılamıyor ve bu durum çalışmalar hakkında bir şey söylemez.", // not read yet
 
   and: "ve",
   or: "veya",

@@ -247,5 +247,5 @@ test("without an AI the page says so, and what to do", async () => {
   const page = await openPage({ none: true });
   const { text } = await page.said("I want to climb my stairs again, it's my knee. Can I bring my goldfish to the hospital?");
   assert.deepEqual(goalsOf(page.visit), ["knee-stairs"]);
-  assert.equal(text, "No AI here: I matched words. Please check. Without an AI I can't answer that. You can set one up, or go on by tapping.");
+  assert.equal(text, "There's no AI here, so I went by the words I know. Please check. Without an AI I can't answer that. You can set one up, or go on by tapping.");
 });

@@ -99,7 +99,7 @@ export function movement(world) {
   });
 
   test("who reads what is typed is said with the first picture, and the line does not change", async (t) => {
-    for (const [kept, words] of [[undefined, "Write in any language. An AI reads what you type."], [visitWith([], { off: true }), "No AI: the page looks for words it knows. What you type stays here."]]) {
+    for (const [kept, words] of [[undefined, "Write in any language. An AI reads what you type."], [visitWith([], { off: true }), "There is no AI here, so the page goes by the words it knows. What you type stays here."]]) {
       const page = await openPage(t, world.sites, { kept, before: (page) => page.addInitScript(() => {
         window.lines = new Set();
         requestAnimationFrame(function look() {

@@ -72,8 +72,8 @@ export default {
   thanBefore: ["u {n} na 100 było lepiej niż przed operacją", "u {n} było tak samo", "u {n} było gorzej", "u {n} na 100 było tak samo jak przed operacją", "u nikogo nie było gorzej"],
   worseFirst: (joint) => [`mówiło, że problemy ${JOINT[joint].withIt} są takie same jak wcześniej lub większe`, "{n} mówiło, że są dużo mniejsze"],
 
-  within: (usual, low, high) => `Taka liczba może wyjść przez sam przypadek: ${usual}, a samym przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}.`, // not read yet
-  outside: (usual, low, high) => `Ta różnica jest trochę większa, niż zwykle daje sam przypadek: ${usual}, a samym przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}, ale nie wszystkie.`, // not read yet
+  within: (usual, low, high) => `Taka liczba może wyjść przez sam przypadek: ${usual}, a przez sam przypadek większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}.`, // not read yet
+  outside: (usual, low, high) => `Sam przypadek rzadko daje aż taki wynik: ${usual}, a przez sam przypadek większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}, ale nie wszystkie.`, // not read yet
   far: (usual, low, high) => `Sam przypadek prawie nie tłumaczy tej różnicy: ${usual}, a przypadkiem większość szpitali z tyloma odpowiedziami wypada między ${low} a ${high}.`,
   usual: (n, alike) => `${alike ? "u osób, które zaczynały tak samo," : "w całej Anglii"} zwykle jest to ${n} na 100`,
   form: (usual) => `${usual}, ale różnica może wynikać z formularza: wiele z tego szpitala zebrano chyba w inny sposób.`,
@@ -98,7 +98,7 @@ export default {
   missing: (regions) => `Nie liczono tu: ${regions}, bo nie można teraz użyć danych stamtąd.`,
   notSent: (site) => `Nic nie zostało wysłane, więc nie wiem, co powiedziałaby ta strona. Można zapytać mnie jeszcze raz albo samodzielnie ją otworzyć: ${site}.`,
   noAnswer: (site) => `Ta strona nie odpowiedziała, więc nie wiem, co by powiedziała. Proszę spróbować za chwilę albo samodzielnie ją otworzyć: ${site}.`,
-  tooMuch: (site) => `Ta strona chciała użyć AI więcej, niż warte jest jedno pytanie, więc została zatrzymana. Można ją otworzyć samodzielnie: ${site}.`, // not read yet
+  tooMuch: (site) => `Ta strona chciała od AI więcej, niż warte jest jedno pytanie, więc trzeba było to przerwać. Można ją otworzyć samodzielnie: ${site}.`, // not read yet
   noHospital: "Nie wybrano szpitala, więc nikogo nie zapytano. Proszę zapytać mnie jeszcze raz, gdy będzie wiadomo, który wybrać.",
   takeToo: "W takim razie proszę wziąć też tę kartę.",
   notNeeded: "W takim razie ta karta nie jest potrzebna.",
@@ -114,7 +114,7 @@ export default {
   askAgain: { knee: "Kiedy można spróbować klękać na nowym kolanie?", hip: "Kiedy z nowym biodrem można znów pracować w ogrodzie?" },
   askSowClock: "Sow Clock, strona innego zespołu, ma listę tego, co i kiedy można siać, a trafia tam tylko prośba o tę listę. Czy mam zapytać?", // not read yet
   isAskingSowClock: "Pytam Sow Clock.", // not read yet
-  sown: (month, isBefore, plants) => `Na ${month}, ${isBefore ? "przed ostatnimi przymrozkami" : "po ostatnich przymrozkach"}, na liście Sow Clock jest to, z liczbą dni do pierwszego zbioru: ${plants.join(", ")}.`, // not read yet
+  sown: (month, isBefore, plants) => `Na ${month}, ${isBefore ? "przed ostatnimi przymrozkami" : "po ostatnich przymrozkach"}, lista Sow Clock podaje te rośliny, z liczbą dni do pierwszego zbioru: ${plants.join(", ")}.`, // not read yet
   plant: (name, from, to) => `${name} (od ${from} do ${to})`, // not read yet
   plants: { "bush-bean": "fasola", sunflower: "słoneczniki", basil: "bazylia", zucchini: "cukinia", cucumber: "ogórki", pumpkin: "dynia", "sweet-corn": "kukurydza cukrowa", pea: "groszek", carrot: "marchew", lettuce: "sałata", radish: "rzodkiewka", spinach: "szpinak", kale: "jarmuż" }, // not read yet
 
@@ -127,7 +127,7 @@ export default {
   aboutDesks: "Każdy punkt informacji to nasza mała strona, która mówi w imieniu osób operowanych w jednym szpitalu. Gdy otwiera się cel, wszystkie liczą razem.",
   whoRuns: (all) => `Żaden szpital nie prowadzi jeszcze swojego punktu. Wszystkie${all ? ` ${all}` : ""} zrobiliśmy sami z publicznej listy, więc wiemy, co jest w każdej tabeli. Gdy szpitale będą prowadzić własne, nikt nie odczyta ani jednej z tych tabel, my też nie.`,
   slow: "AI działa teraz wolno, więc kieruję się słowami, które rozpoznaję.",
-  noAi: "Bez AI: porównuję tylko słowa.",
+  noAi: "Tutaj nie ma AI, więc kieruję się słowami, które rozpoznaję.",
   needsAi: "Bez AI nie odpowiem na to pytanie.",
   askLater: "Proszę zapytać mnie później jeszcze raz.",
   setOneUp: "Można ją ustawić albo dalej korzystać ze strony, dotykając przycisków.",
@@ -165,10 +165,10 @@ export default {
   notWithdrawn: (n, name) => (n === 1 ? `To badanie nie zostało wycofane: ${name}.` : `Żadne z tych ${n} badań nie zostało wycofane.`), // not read yet
   withdrawn: (name) => `To badanie zostało wycofane: ${name}. Nie należy na nim polegać.`, // not read yet
   lookedOn: (day) => `CiteGuard, strona innego zespołu, sprawdził to ${day}.`, // not read yet
-  citesWithdrawn: (name) => `${name}, cytuje pracę, która została wycofana, ale samo to nie znaczy, że badanie jest błędne.`, // not read yet
+  citesWithdrawn: (name) => `Jedno badanie cytuje pracę, która została wycofana, ale samo to nie znaczy, że jest błędne: ${name}.`, // not read yet
   halfLooked: "Nie zawsze udało się zajrzeć do obu rejestrów badań.", // not read yet
-  noWordOn: (n) => (n === 1 ? "O jednym innym nie było odpowiedzi, i to nic o nim nie mówi." : `O ${n} innych nie było odpowiedzi, i to nic o nich nie mówi.`), // not read yet
-  noCiteGuard: "Strona CiteGuard jest teraz nieosiągalna, i to nic nie mówi o badaniach.", // not read yet
+  noWordOn: (n) => (n === 1 ? "O jeszcze jednym badaniu nie było odpowiedzi, a to nic o nim nie mówi." : `Liczba badań, o których nie było odpowiedzi: ${n}. To nic o nich nie mówi.`), // not read yet
+  noCiteGuard: "Strona CiteGuard jest teraz nieosiągalna, a to nic nie mówi o badaniach.", // not read yet
 
   and: "i",
   or: "ani o",

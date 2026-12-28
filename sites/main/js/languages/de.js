@@ -67,7 +67,7 @@ export default {
   worseFirst: (joint) => [`sagten, ihre ${JOINT[joint].trouble} seien gleich geblieben oder schlechter geworden`, "{n} nannten sie viel besser"],
 
   within: (usual, low, high) => `So eine Zahl kann allein durch Zufall entstehen: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`, // not read yet
-  outside: (usual, low, high) => `Der Unterschied ist etwas größer, als ihn der Zufall meist macht: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}, aber nicht alle.`, // not read yet
+  outside: (usual, low, high) => `So weit geht der Zufall allein nicht oft: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}, aber nicht alle.`, // not read yet
   far: (usual, low, high) => `Zufall allein erklärt den Unterschied kaum: ${usual}, und durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`,
   usual: (n, alike) => `${alike ? "bei Menschen, die genauso angefangen haben," : "in ganz England"} sind ${n} von 100 üblich`,
   form: (usual) => `${usual}, aber der Unterschied kann vom Formular kommen: Viele Bögen dieses Krankenhauses wurden offenbar auf andere Weise eingesammelt.`,
@@ -92,7 +92,7 @@ export default {
   missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht verwenden.`,
   notSent: (site) => `Es wurde nichts gesendet, deshalb weiß ich nicht, was diese Seite sagen würde. Fragen Sie mich gern noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   noAnswer: (site) => `Diese Seite hat nicht geantwortet, deshalb weiß ich nicht, was sie sagen würde. Versuchen Sie es gleich noch einmal, oder öffnen Sie sie selbst: ${site}.`,
-  tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich sie angehalten. Sie können sie selbst öffnen: ${site}.`, // not read yet
+  tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich das beendet. Sie können sie selbst öffnen: ${site}.`, // not read yet
   noHospital: "Sie haben kein Krankenhaus ausgewählt, deshalb wurde niemand gefragt. Fragen Sie mich noch einmal, wenn Sie eins auswählen möchten.",
   takeToo: "Dann nehmen Sie auch diese Karte mit.",
   notNeeded: "Dann brauchen Sie diese Karte nicht.",
@@ -107,8 +107,8 @@ export default {
   byThen: (planned, then) => `Nach einer Operation im ${planned} kann man das Knien frühestens im ${then} ausprobieren.`,
   askAgain: { knee: "Wann darf man mit einem neuen Knie wieder knien?", hip: "Wann kann man mit einer neuen Hüfte wieder im Garten arbeiten?" },
   askSowClock: "Sow Clock, die Website eines anderen Teams, hat eine Liste, was man wann säen kann, und dorthin geht nur die Bitte um diese Liste. Soll ich dort fragen?", // not read yet
-  isAskingSowClock: "Ich frage bei Sow Clock.", // not read yet
-  sown: (month, isBefore, plants) => `Für ${month}, ${isBefore ? "vor" : "nach"} dem letzten Frost, steht das in der Liste von Sow Clock, mit den Tagen bis zur ersten Ernte: ${plants.join(", ")}.`, // not read yet
+  isAskingSowClock: "Ich frage bei Sow Clock nach.", // not read yet
+  sown: (month, isBefore, plants) => `Für ${month}, ${isBefore ? "vor" : "nach"} dem letzten Frost, steht in der Liste von Sow Clock Folgendes, mit den Tagen bis zur ersten Ernte: ${plants.join(", ")}.`, // not read yet
   plant: (name, from, to) => `${name} (${from} bis ${to})`, // not read yet
   plants: { "bush-bean": "Bohnen", sunflower: "Sonnenblumen", basil: "Basilikum", zucchini: "Zucchini", cucumber: "Gurken", pumpkin: "Kürbisse", "sweet-corn": "Zuckermais", pea: "Erbsen", carrot: "Karotten", lettuce: "Kopfsalat", radish: "Radieschen", spinach: "Spinat", kale: "Grünkohl" }, // not read yet
 
@@ -121,7 +121,7 @@ export default {
   aboutDesks: "Jede Auskunft ist eine kleine Website von uns, die für die Menschen spricht, die in einem Krankenhaus operiert wurden. Wenn Sie sich ein Ziel ansehen, zählen alle zusammen.",
   whoRuns: (all) => `Noch betreibt kein Krankenhaus selbst eine. Wir haben alle${all ? ` ${all}` : ""} aus einer öffentlichen Liste gemacht und wissen deshalb, was in jeder Tabelle steht. Wenn Krankenhäuser ihre eigene betreiben, kann niemand eine einzelne dieser Tabellen lesen, auch wir nicht.`,
   slow: "Die KI ist gerade langsam, deshalb bin ich nach den Wörtern gegangen, die ich kenne.",
-  noAi: "Ohne KI: Ich habe nur Wörter verglichen.",
+  noAi: "Hier gibt es keine KI, deshalb habe ich nach den Wörtern gesucht, die ich kenne.",
   needsAi: "Ohne KI kann ich das nicht beantworten.",
   askLater: "Bitte fragen Sie mich später noch einmal.",
   setOneUp: "Sie können eine einrichten oder durch Antippen weitermachen.",
@@ -159,10 +159,10 @@ export default {
   notWithdrawn: (n, name) => (n === 1 ? `Diese Studie wurde nicht zurückgezogen: ${name}.` : `Keine dieser ${n} Studien wurde zurückgezogen.`), // not read yet
   withdrawn: (name) => `Diese Studie wurde zurückgezogen: ${name}. Verlassen Sie sich nicht darauf.`, // not read yet
   lookedOn: (day) => `CiteGuard, die Website eines anderen Teams, hat am ${day} nachgesehen.`, // not read yet
-  citesWithdrawn: (name) => `${name}, zitiert eine Arbeit, die zurückgezogen wurde, aber das allein macht eine Studie nicht falsch.`, // not read yet
-  halfLooked: "Es konnte nicht immer in beiden Verzeichnissen der Forschung nachsehen.", // not read yet
-  noWordOn: (n) => `Zu ${n === 1 ? "einer" : n} weiteren kam keine Antwort, und das sagt nichts über sie.`, // not read yet
-  noCiteGuard: "CiteGuard ist gerade nicht erreichbar, und das sagt nichts über die Studien.", // not read yet
+  citesWithdrawn: (name) => `Eine Studie zitiert eine Arbeit, die zurückgezogen wurde, aber das allein macht sie nicht falsch: ${name}.`, // not read yet
+  halfLooked: "CiteGuard konnte nicht immer in beiden Forschungsverzeichnissen nachsehen.", // not read yet
+  noWordOn: (n) => `Zu ${n === 1 ? "einer" : n} weiteren kam keine Antwort, und das sagt nichts über sie aus.`, // not read yet
+  noCiteGuard: "CiteGuard ist gerade nicht erreichbar, und das sagt nichts über die Studien aus.", // not read yet
 
   and: "und",
   or: "oder",

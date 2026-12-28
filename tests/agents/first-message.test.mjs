@@ -118,9 +118,9 @@ test("an empty message, and one while the guide is busy, get a sentence", async 
 test("the page only asks them to check it when it found something new", async () => {
   const words = "Quiero volver a arrodillarme en el jardín. Me van a operar de la rodilla.";
   const { visit, agents, send } = newVisit();
-  assert.equal((await send(words)).text, "Sin IA: he comparado palabras. Compruébelo.");
+  assert.equal((await send(words)).text, "Aquí no hay IA, así que me he guiado por las palabras que conozco. Compruébelo.");
   const again = await send(words);
-  assert.match(again.text, /^Sin IA: /);
+  assert.match(again.text, /^Aquí no hay IA, /);
   assert.doesNotMatch(again.text, /Compruébelo/);
   assert.equal(visit.goals.length, 1);
   // The same when an AI failed after its words had already led to a goal.

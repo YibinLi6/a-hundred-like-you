@@ -129,7 +129,7 @@ export function sheet(world) {
     await whole(page, 2);
     const paper = await paperOf(page), { example, "example-next": next, "example-last": last, "example-low": low, "example-high": high } = facts;
     assert.match(paper, /^For my appointment About a new knee/);
-    assert.ok(paper.includes(`${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${next.value} more could, but with more difficulty. ${last.value} could not. Give or take: ${low.value} to ${high.value}. Of everyone, it was ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`), paper);
+    assert.ok(paper.includes(`${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${next.value} more could, but with more difficulty. ${last.value} could not. Give or take a few: ${low.value} to ${high.value}. Of everyone, it was ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`), paper);
     assert.ok(paper.includes(questions.get("knee-walk").note), "what goes with a figure on the page is missing on paper");
     assert.match(paper, /dance at my granddaughter's wedding[”"]? Nobody has counted this, so I am asking you\./);
     assert.match(paper, /These are other people's results, not a forecast for me\./);

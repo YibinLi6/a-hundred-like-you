@@ -28,7 +28,7 @@ export function answer(world) {
     const everyonesPain = `And the pain? Of everyone, ${facts["knee-pain-less"].text} had less than before.`;
     assert.equal(await textOf(page, "#answer .pain"), everyonesPain);
     const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
-    assert.ok(info.includes(`Give or take: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Check it yourself`), info);
+    assert.ok(info.includes(`Give or take a few: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Check it yourself`), info);
     assert.ok(Math.abs(value("counted-share") - 25) < 2, "one in four is no longer true");
 
     const [first] = await boxes(page, "#answer .stand");
@@ -214,7 +214,7 @@ export function answer(world) {
       caption.hidden = line.hidden = !words;
       line.textContent = words;
     }, words);
-    const line = "That is on the page already.", three = `No AI here: I matched words. ${line}`;
+    const line = "That is on the page already.", three = `There's no AI here, so I went by the words I know. ${line}`;
     for (const [view, ...parts] of [["#answer", ".next .btn", ".switch"], ["#pain", ".next .btn"]]) {
       if (view === "#pain") {
         await pain(page).click();

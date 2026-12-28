@@ -226,7 +226,7 @@ export function answer(page) {
     memory.shown = { question: question.id, about: answer.about, match, people, can, leftOut: answer.regions.leftOut.map(({ id }) => id) };
     below.hidden = false;
     for (const part of parts) part.draw(all);
-    if (isNew) result.come({ after: [beside, pain.element, next, info] });
+    if (isNew) result.come({ after: [beside, pain.element, next, info, down] });
     else if (was && was.textContent !== result.number) result.come({ was });
     stage.show({ counted: ofHundred(all.counted.share), partly: all.said.partly, sex: all.counted.match?.sex });
     page.voice.stands();
@@ -301,4 +301,4 @@ export function answer(page) {
 }
 
 /** The range of `said.range`, in few words. */
-const giveOrTake = ({ low, high }) => t`Give or take: ${Math.floor(low * 100)} to ${Math.ceil(high * 100)}.`;
+const giveOrTake = ({ low, high }) => t`Give or take a few: ${Math.floor(low * 100)} to ${Math.ceil(high * 100)}.`;

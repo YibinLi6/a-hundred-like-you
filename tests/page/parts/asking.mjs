@@ -88,6 +88,7 @@ export function asking(world) {
       const page = await openPage(t, world.sites, { width: 390, height: 844, ...PHONE, kept: fresh(GOALS.slice(0, n)), ...LIST });
       const [bar] = await boxes(page, "#guide"), bands = await boxes(page, "#heard .band");
       assert.ok(bands.slice(0, 2).every((box) => inWindow(box, bar.top)), `${n} goals`);
+      if (n === 1) assert.equal(await page.locator("#heard .foot .words").isVisible(), false, "one goal, and it says that more are below");
       assert.ok((await boxes(page, "#heard .band h2")).every((box) => inWindow(box, bar.top)), `${n} goals: the last one is there, or its first words show that the list goes on`);
       assert.equal(await wayOn(page).innerText(), `Yes, go on: ${[3, 4, 6, 8][n - 1]} short questions`);
       await page.locator("#heard .foot").scrollIntoViewIfNeeded();

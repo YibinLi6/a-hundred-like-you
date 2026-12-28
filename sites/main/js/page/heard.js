@@ -37,10 +37,13 @@ export function heard(page) {
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(section, el("div", { class: "head" }, title, under), forWhom.element, bands, foot, stand);
 
-  /** The goals that the foot covers, because the list is too long for the window. Of a goal whose words are in sight only the picture is. */
+  /**
+   * The goals that the foot covers, because the list is too long for the window. Of a goal whose words are in sight only
+   * the picture is. The button in a goal can be tapped a little beyond the goal's own edge, and that covers nothing.
+   */
   const covered = () => {
-    const { top } = foot.getBoundingClientRect(), isUnder = (part) => !part.matches("img") && part.getBoundingClientRect().bottom > top + 1;
-    return [...bands.children].filter((band) => [...band.children].some(isUnder));
+    const { top } = foot.getBoundingClientRect(), isUnder = (part) => part.getBoundingClientRect().bottom > top + 1;
+    return [...bands.children].filter((band) => isUnder(band) && [...band.children].some((part) => !part.matches("img") && isUnder(part)));
   };
   function look() {
     const { length } = covered();
@@ -172,7 +175,7 @@ export function heard(page) {
     fill(title, titleFor(visit.goals));
     putForWhomBefore(bands);
     forWhom.draw();
-    const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Below it: what others were asked.` : t`Below each: what others were asked.`);
+    const asked = questions.length > 0 && (visit.goals.length === 1 ? t`Below it is the question that others were asked.` : t`Below each is the question that others were asked.`);
     fill(under, kept.length > 0 && [t`Is that right?`, asked && [SPACE, el("span", {}, asked)]]);
     const loose = broughtBy(page, (card) => !card.goal && card.joints.includes(visit.joint));
     fill(bands, visit.goals.map(band), loose && el("li", { class: "band more" }, loose));
