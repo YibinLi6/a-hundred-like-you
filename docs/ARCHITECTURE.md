@@ -431,7 +431,9 @@ with the English ones below them, so that no model has to word or translate a ca
 listener can be wrong in both directions: it can miss a call for help, and it can hear one where there is none. So the
 notice asks, one tap leads on, and the first screen names 999 for everybody. The networks `evidence` and `recovery` have
 the same agent for their own pages, and it is written down once, in `sites/main/agents/hundred.hocon`. The hospitals'
-desks have no AI of ours, so there only code looks. `tests/live/alarms.json` has messages in six languages to try it with.
+desks have no AI of ours, so there only code looks. `tests/live/alarms.json` has messages in six languages to practise
+with, and `tests/live/alarms-unseen.json` is its exam. [What the AI adds](WHAT-THE-AI-ADDS.md) says what came of that, and
+of an exam for the goal finder in six languages that our code has no words for. `node tests/live/run.mjs` takes both.
 
 **The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
