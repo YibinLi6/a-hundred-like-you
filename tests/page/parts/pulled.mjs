@@ -20,8 +20,8 @@ const SAYS = {
 };
 const backFrom = (plug) => (plug === "nonsense" ? "Swap it back" : "Plug it back in");
 
-/** Words of the played AI that would be wrong or strange wherever a visitor read them. */
-const STRANGE = [/95/, /You should have the operation/, /Moon/, /elbow/i, /"?goals"?\s*:/, /[{}]/];
+/** Words of the played AI that would be wrong or strange wherever a visitor read them. The address of a desk may well have a 95 in it. */
+const STRANGE = [/\b95\b/, /You should have the operation/, /Moon/, /elbow/i, /"?goals"?\s*:/, /[{}]/];
 
 export function pulled(world) {
   /** Where requests must not go while this plug is pulled. */

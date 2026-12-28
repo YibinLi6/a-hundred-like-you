@@ -117,6 +117,7 @@ export function closest(world) {
         ? { tool: PROPOSE, input: { joint: "knee", goals: [], unasked: [] } }
         : { text: "[count:knee-walk] of 100 people like you could go hiking." },
     );
+    await page.locator("#guide:not(.busy)").waitFor(); // while it is still at work, Enter leaves the words where they are
     await write(page, asked);
     await page.keyboard.press("Enter");
     // The caption before it says that nobody was asked, too, but it has no figure.
