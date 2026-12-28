@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # so that "| tee" doesn't hide a failure
+
 env:
   SITE: https://a-hundred.like-you.workers.dev
 
@@ -53,7 +57,9 @@ jobs:
           path: data/raw
           key: nhs-files-${{ hashFiles('tools/sources.json') }}
       - run: npm run data
-      - run: npm run compare
+      - run: npm run compare 2>&1 | tee said.txt
+      - if: failure()
+        uses: ./.github/actions/say-why
 
   # The hidden tables, which nobody can build a second time: do they add up to what the page shows?
   hidden-tables:
@@ -68,7 +74,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-      - run: node kit/desk.mjs verify $SITE
+      - run: node kit/desk.mjs verify $SITE 2>&1 | tee said.txt
+      - if: failure()
+        uses: ./.github/actions/say-why
 
   # One agentic website at each of our twelve web addresses, as the organisers check them. A website that fails gets a
   # second try, because the fault may lie between here and there. One of ours fails twice.
@@ -85,7 +93,9 @@ jobs:
         with:
           node-version: "24"
       - run: npm ci
-      - run: npm run check -- --live || (sleep 60 && npm run check -- --live)
+      - run: (npm run check -- --live || (sleep 60 && npm run check -- --live)) 2>&1 | tee said.txt
+      - if: failure()
+        uses: ./.github/actions/say-why
 
   visit:
     name: a whole visit in ${{ matrix.browser }}
@@ -111,4 +121,6 @@ jobs:
       - run: npm ci
       - if: matrix.browser != 'chrome' # that one is there already
         run: npx playwright-core install --with-deps ${{ matrix.browser }}
-      - run: $VISIT $SITE || $VISIT $SITE
+      - run: ($VISIT $SITE || $VISIT $SITE) 2>&1 | tee said.txt
+      - if: failure()
+        uses: ./.github/actions/say-why

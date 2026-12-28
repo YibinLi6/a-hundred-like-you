@@ -1,0 +1,9 @@
+name: Say why
+description: Puts the end of said.txt on the page of the run, where anybody can read it without signing in
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        if grep -q "failing tests:" said.txt; then sed '1,/failing tests:/d' said.txt | head -n 100; else tail -n 15 said.txt; fi |
+          cut -c 1-300 | awk 'BEGIN { printf "::error::" } { gsub(/%/, "%25"); printf "%s%%0A", $0 } END { print "" }'

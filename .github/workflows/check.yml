@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # so that "| tee" doesn't hide a failure
+
 jobs:
   check:
     if: ${{ !github.event.repository.private }}
@@ -49,7 +53,9 @@ jobs:
 
       - run: npm run build -- --strict
       - run: npm run pretest # says what is missing here, because the tests that need it are skipped
-      - run: node --test --test-shard=${{ matrix.half }}/2 "tests/**/*.test.{js,mjs}"
+      - run: node --test --test-shard=${{ matrix.half }}/2 "tests/**/*.test.{js,mjs}" 2>&1 | tee said.txt
+      - if: failure()
+        uses: ./.github/actions/say-why
 
       # The last two look at what was built. That is the same on every computer, so once is enough.
       # This one opens tables of our desks with code that shares nothing with the kit, and counts again.
@@ -86,7 +92,9 @@ jobs:
         continue-on-error: true
       - run: npx playwright-core install --with-deps ${{ matrix.browser }}
         continue-on-error: true
-      - run: $VISIT || $VISIT
+      - run: ($VISIT || $VISIT) 2>&1 | tee said.txt
+      - if: failure()
+        uses: ./.github/actions/say-why
 
   # Somebody who clones this and starts the tests at once doesn't have the files from NHS England yet.
   without-the-files:
