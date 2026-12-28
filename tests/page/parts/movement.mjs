@@ -44,10 +44,10 @@ const lightIn = (page) => page.evaluate(() => {
 /** Waits until nobody has moved for a second. */
 const untilStill = (page) => page.waitForFunction(() => window.paints.length > 0 && performance.now() - window.paints.at(-1) > 1000);
 
-/** Waits until the words of a scene have come. They take less than half a second, by the clock of their own movement: a slow computer may show that late. */
-async function wordsAreThere(page, scene) {
-  const left = await page.locator(`#${scene}`).evaluate((section) => section.getAnimations({ subtree: true }).filter(({ playState }) => playState === "running").map(({ effect, currentTime }) => effect.getComputedTiming().endTime - currentTime));
-  assert.ok(left.every((time) => time <= 500), `they still take ${left} ms`);
+/** Waits until the words of a scene have come. They take so many milliseconds at most, by the clock of their own movement: a slow computer may show it late. */
+async function wordsAreThere(page, scene, most) {
+  const ends = await page.locator(`#${scene}`).evaluate((section) => section.getAnimations({ subtree: true }).map(({ effect }) => effect.getComputedTiming().endTime));
+  assert.ok(ends.every((time) => time <= most), `they take ${ends} ms`);
   await page.waitForFunction((id) => document.getElementById(id).getAnimations({ subtree: true }).every(({ playState }) => playState !== "running"), scene);
 }
 
@@ -128,15 +128,18 @@ export function movement(world) {
   test("the number is there first, and what became of the others within a second", async (t) => {
     const page = await openPage(t, world.sites, { ...EXAMPLE, still: false });
     await answered(page);
-    await page.locator("#answer .switch button").last().click();
-    const parts = await page.evaluate(() => document.getElementById("answer").getAnimations({ subtree: true })
-      .filter(({ effect }) => effect.target.closest(".result") && effect.getKeyframes().some(({ opacity }) => opacity === "0"))
-      .map(({ effect }) => ({ words: effect.target.textContent.trim(), ends: effect.getComputedTiming().endTime })).sort((a, b) => a.ends - b.ends));
+    // Read in the moment of the click: on a busy computer the number could be there already, and its movement gone.
+    const parts = await page.evaluate(() => {
+      [...document.querySelectorAll("#answer .switch button")].at(-1).click();
+      return document.getElementById("answer").getAnimations({ subtree: true })
+        .filter(({ effect }) => effect.target.closest(".result") && effect.getKeyframes().some(({ opacity }) => opacity === "0"))
+        .map(({ effect }) => ({ words: effect.target.textContent.trim(), ends: effect.getComputedTiming().endTime })).sort((a, b) => a.ends - b.ends);
+    });
     assert.match(parts[0].words, /^\d+$/);
     assert.match(parts[1].words, /more could/);
     assert.match(parts.at(-1).words, /could not/);
     assert.ok(parts.at(-1).ends <= 1000);
-    await wordsAreThere(page, "answer");
+    await wordsAreThere(page, "answer", 1000);
     assert.equal(await page.locator("#answer .figure").count(), 1);
   });
 
@@ -282,7 +285,7 @@ export function movement(world) {
       await untilStill(page);
       await answers.locator("button").first().click();
       await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === nth, nth);
-      await wordsAreThere(page, "about");
+      await wordsAreThere(page, "about", 500);
       const looks = [];
       for (let i = 0; i < 4; i += 1) {
         looks.push(await answers.screenshot());

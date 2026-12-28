@@ -7,7 +7,7 @@ import { openIn } from "../../agents/helpers/neighbour.mjs";
 import { sowClockWith } from "../../agents/helpers/sow-clock.mjs";
 import { hears, listen } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, scene, textOf, titleOf, write } from "../helpers/window.mjs";
+import { boxes, caption, openPage, scene, textOf, titleOf, waitForGood, write } from "../helpers/window.mjs";
 import { LARGE, lookAround, lookCloser, WINDOWS } from "./looks.mjs";
 import { print } from "./paper.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -328,17 +328,24 @@ export function fridge(world) {
   // Once the others filled the page. Then the last one came, and a line went away that somebody had begun to read.
   test("whoever comes late finds a place, and no line goes off the paper for it", async (t) => {
     await Promise.all([CLOCK.origin, world.sites.origins.evidence].map(async (origin) => {
-      let late = null;
-      const { page } = await open(t, { still: false, kept: FULL(), before: (page) => page.context().route((url) => url.origin === origin, async (route) => {
-        await (late ??= new Promise((done) => { setTimeout(done, 4000); })); // the first of its files, and with it all others
-        await route.fallback();
-      }) });
+      const late = Promise.withResolvers();
+      const { page } = await open(t, { still: false, kept: FULL(), before: async (page) => {
+        await page.addInitScript(waitForGood); // however long its files take then
+        await page.context().route((url) => url.origin === origin, async (route) => {
+          await late.promise;
+          await route.fallback();
+        });
+      } });
       await doing(page, "Ask three websites").waitFor();
       await page.evaluate(() => {
         globalThis.came = new Set();
         new MutationObserver(() => { for (const line of document.querySelectorAll(".fridge-door li:not(.blank) > p")) came.add(line.textContent); }).observe(document.querySelector(".fridge-door"), { childList: true, characterData: true, subtree: true });
       });
       await doing(page, "Ask three websites").click();
+      // The lines of the three others stand there, and nobody is writing.
+      await page.waitForFunction(() => document.querySelector(".fridge-lead").textContent === "One website is on it."
+        && new Set([...document.querySelectorAll(".fridge-door li:not(.blank) small")].map((one) => one.textContent)).size === 3);
+      late.resolve();
       await settled(page);
       assert.deepEqual((await page.evaluate(() => [...came])).toSorted(), (await linesOnPaper(page)).toSorted(), `${origin} is late`);
       assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 10);
