@@ -1,7 +1,7 @@
 /* The world of the hospital desks: paper, ink and drawn people. The desks of a region and the page
    of the region share it. */
 
-:root { --ground: #F4EBD8; --ink: #1D1B2E; --quiet: #DCCFB4; --accent: #D7301F; }
+:root { --ground: #F4EBD8; --ink: #1D1B2E; --paper: #E3D6BA; --pen: #1D1B2E; --quiet: #DCCFB4; --accent: #D7301F; }
 /* The clear space above every part of a page. */
 :root { --above: 6rem; }
 
@@ -47,7 +47,7 @@ main { display: flow-root; padding-bottom: var(--bar, 0px); overflow-x: clip; }
 
 /* --- The end of every page: as many people as one hospital has -------------------------------------- */
 
-.ways { margin-top: var(--above); padding: 4.5rem var(--side) 0; background: #F9C22E; --ground: #F9C22E; }
+.ways { margin-top: var(--above); padding: 4.5rem var(--side) 0; background: #F9C22E; --ground: #F9C22E; --paper: #FCE29B; }
 .ways h2 { max-width: 12em; }
 .ways p { max-width: 38em; margin-top: 1.5rem; }
 .ways .hundred { --tall: 2.5; aspect-ratio: 19 / 2.8; margin: 3rem 0 0; }

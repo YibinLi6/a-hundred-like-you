@@ -1,7 +1,7 @@
 /* Experiment 2: a desk's table on the left, the answer before and after on the right, and the nine
    regions below. Whoever is left out becomes a shadow. */
 
-.change, .change + .folds { --ground: #8F1D22; --ink: #FFF6E0; --quiet: #6B1217; --accent: #F9C22E; }
+.change, .change + .folds { --ground: #8F1D22; --ink: #FFF6E0; --paper: #E8B0A6; --pen: #4A0B0E; --quiet: #6B1217; --accent: #F9C22E; }
 
 .bench { grid-area: scene; display: grid; grid-template: "table answers" auto "nine nine" 1fr / minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem 4rem; margin: 1rem var(--side) .9rem; }
 .one-desk { grid-area: table; display: grid; gap: .8rem; }

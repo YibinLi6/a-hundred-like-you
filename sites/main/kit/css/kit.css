@@ -1,10 +1,10 @@
 /* The page has two grounds, and they mean something. Dark is inside: what stands there stays with you.
    Pink is outside: what stands there may be seen by anyone. */
 
-:root { --inside: #4A1638; --outside: #F4A9BC; --ground: var(--inside); --ink: #FFEAF0; --quiet: #3A0F2B; --accent: #F9C22E; }
+:root { --inside: #4A1638; --outside: #F4A9BC; --ground: var(--inside); --ink: #FFEAF0; --paper: #D9A3BE; --pen: #3A0F2B; --quiet: #3A0F2B; --accent: #F9C22E; }
 
-.inside, .foot { --ground: var(--inside); --ink: #FFEAF0; --quiet: #3A0F2B; }
-.outside { --ground: var(--outside); --ink: #1D1B2E; --quiet: #E78FA8; }
+.inside, .foot { --ground: var(--inside); --ink: #FFEAF0; --paper: #D9A3BE; --pen: #3A0F2B; --quiet: #3A0F2B; }
+.outside { --ground: var(--outside); --ink: #1D1B2E; --paper: #FAD6DF; --pen: #1D1B2E; --quiet: #E78FA8; }
 .inside, .outside, .foot { padding-inline: var(--side); background: var(--ground); color: var(--ink); --ring: var(--ink); }
 
 .t-body { font: 400 var(--t-body)/1.4 var(--text); }

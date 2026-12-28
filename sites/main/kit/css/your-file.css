@@ -32,14 +32,15 @@
 
 .select { position: relative; display: block; }
 .select::after { content: ""; position: absolute; inset-inline-end: 1.25rem; top: 50%; width: .75rem; height: .75rem; border: solid var(--ground); border-width: 0 3px 3px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-.select select, .clinic input { width: 100%; height: var(--touch); padding: 0 3rem 0 1rem; border: 0; background: var(--ink); color: var(--ground); font: 400 1.25rem/1 var(--text); appearance: none; text-overflow: ellipsis; }
+.select select, .clinic input { width: 100%; height: var(--touch); padding: 0 3rem 0 1rem; border: 0; border-radius: var(--cut-out); background: var(--ink); color: var(--ground); font: 400 1.25rem/1 var(--text); appearance: none; text-overflow: ellipsis; }
 .two { display: grid; gap: .5rem; }
 
 .answers { display: flex; flex-wrap: wrap; gap: .5rem; }
-.answers button { min-height: var(--touch); padding: .75rem 1rem; box-shadow: inset 0 0 0 var(--line) var(--ink); font: 640 1.3125rem/1.1 var(--display); }
+.answers button { min-height: var(--touch); padding: .75rem 1rem; border-radius: var(--cut-out); background: var(--paper); color: var(--pen); font: 640 1.3125rem/1.1 var(--display); }
 .answers button span { font: 400 1.125rem/1 var(--text); }
 .answers button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
-@media (hover: hover) { .answers button:hover { box-shadow: inset 0 0 0 6px var(--ink); } }
+@media (hover: hover) { .answers button:hover { box-shadow: 0 0 0 4px var(--paper); } }
+@media (forced-colors: active) { .answers button { border: var(--line) solid; } }
 
 .mine { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; margin-top: 2rem; }
 .clinic { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); align-items: center; gap: .5rem 1.5rem; margin-top: 1.75rem; }
