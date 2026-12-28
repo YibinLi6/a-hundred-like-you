@@ -370,6 +370,7 @@ const sentences = {
 
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "¿Por qué {1} y no {2}?", // not read yet
+  "Why {1} for you?": "¿Por qué {1} para usted?", // not read yet
   "How was it for others?": "¿Cómo les fue a otras personas?", // not read yet
   "See people who have one thing in common with you": "Vea a personas que tienen una cosa en común con usted", // not read yet
   "See it at four ages": "Vea cómo fue a cuatro edades", // not read yet

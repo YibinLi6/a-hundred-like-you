@@ -171,6 +171,42 @@ test("after a no none of it comes back, but something new may", async () => {
   );
 });
 
+test("a death that says that they live alone is not read back to them as the reason for a letter", async () => {
+  for (const [language, words] of [
+    ["en", "My wife died two years ago in November"],
+    ["es", "Mi marido falleció en mayo"],
+    ["zh", "我老伴三月份去世了"],
+  ]) {
+    const { visit, agents } = await visiting(KNEEL, { told: [["alone", words]] });
+    visit.finder.language = language;
+    await visit.finder.learn(words);
+    assert.deepEqual(
+      agents.offers.map(({ quote, site }) => [site.kind, quote]),
+      [
+        ["recovery", null],
+        ["evidence", null],
+      ],
+      words,
+    );
+  }
+});
+
+test("help for a carer before their own operation is offered to the one who has the operation", async () => {
+  const mother = "My mother is 81 and her hip is very bad";
+  for (const [words, told, may] of [
+    [`${mother}. She would love to put on her own stockings again.`, mother, false],
+    ["I look after my husband and I want to kneel again, it's my knee.", "I look after my husband", true],
+  ]) {
+    const { visit, agents } = await visiting(words, { told: [["caring", told]] });
+    await learnLife(visit.finder, words);
+    assert.equal(
+      agents.offers.some(({ quote }) => quote === told),
+      may,
+      words,
+    );
+  }
+});
+
 test("a yes sends exactly these words, once, and a desk that didn't answer can be asked again", async () => {
   const { agents, events, requests } = await visiting(KNEEL, { told: [["alone", "I live alone"]] });
   const both = requests();

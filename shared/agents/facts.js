@@ -52,6 +52,21 @@ const ASKED_FOR = new RegExp(
 /** "Is depression common?", "a diabetes clinic". */
 const NOBODYS =
   /^ (?:(?:common|normal|usual|likely|rare|frequent)\b|(?:is|are) (?:\w+ )?(?:common|normal|usual|likely|rare|frequent|a (?:known )?risk)\b|(?:clinic|charity|ward|nurse|unit|research)\b)/;
+/** "She works with people who have a disability": those are others. But "I work with a woman with a disability" may ask for her. */
+const HAVE =
+  "(?: (?:who|that|with|have|has|had|are|is|living|suffering|from|an?|the|any|some|type|severe|mild|learning|physical|mental))*";
+const DOES_FOR =
+  "(?:(?:works?|worked|working|volunteers?|volunteered|volunteering|cares?|cared|caring) (?:with|for|among)|look(?:s|ed|ing)? after)";
+const DOES_TO = "(?:helps?|helped|teach(?:es)?|taught|supports?|supported|nurses?|nursed|assists?)";
+const OTHER_PEOPLE =
+  "(?:\\w+ ){0,2}?(?:people|persons|adults|children|kids|women|men|patients|clients|residents|students|pupils|others|those|youngsters|veterans)";
+const OF_OTHERS = new RegExp(
+  [
+    `\\b(?:${DOES_FOR}|(?:nurse|carer|teacher|therapist|volunteer|doctor) (?:for|with)) ${OTHER_PEOPLE}${HAVE} $`,
+    `(?:^|\\b(?:i|he|she) )(?:(?:also|still|often) )?${DOES_TO} ${OTHER_PEOPLE}${HAVE} $`,
+    `(?:^|\\b(?:he|she) )(?:(?:also|still|often) )?(?:${DOES_FOR}|${DOES_TO}) (?:an?|another) (?:\\w+ )?(?:person|man|woman|child|boy|girl|patient|client)${HAVE} $`,
+  ].join("|"),
+);
 const TELLS_WHO =
   /\b(?:who|that|with|if|when|as|because|since|being|having|like|whose|although|though)\b(?!(?<=\b(?:left|up) with)\b)/;
 
@@ -90,12 +105,18 @@ const CONDITIONS = [
   /\bdepress(?:ion|ed)\b/,
 ];
 const DEPRESSED = CONDITIONS.at(-1);
+/** Nothing but such a name, as a list has it. */
+const isIllness = (text) => {
+  const name = text.replace(/^(?:any|type \w+) /, "");
+  return CONDITIONS.some((condition) => condition.exec(name)?.[0] === name);
+};
 const ILLNESS =
   "(?:(?:health|medical|long term|chronic) )*(?:conditions?|illness(?:es)?|diseases?|ailments?|complaints?|problems?|issues?|(?:co ?)?morbidit(?:y|ies))";
 const OTHERS = new RegExp(
   `\\b(?:other|further) ${ILLNESS}\\b|\\b(?:health|medical) (?:conditions?|problems?|issues?)\\b|\\b(?:long term|chronic) (?:conditions?|illness(?:es)?|diseases?)\\b|\\b(?:illness(?:es)?|diseases|ailments?|(?:co ?)?morbidit(?:y|ies))\\b`,
 );
-const FAMILY = /\b(?:in|of) (?:the|my|our|his|her) family\b|\bfamily history\b/;
+const FAMILY_HISTORY = /\bfamily history\b/,
+  IN_THE_FAMILY = /\b(?:in|of) (?:the|my|our|his|her) family\b/;
 const HEALTHY = /\b(?:otherwise|generally|perfectly) (?:healthy|well|fit)\b|\bin good health\b|\bnothing else wrong\b/;
 const ONE = new RegExp(`\\b(?:one|another|a single) (?:other )?${ILLNESS}\\b`);
 const SEVERAL = "(?:two|three|four|five|[2-9]|several|many|multiple|various|a couple(?: of)?|more than one)";
@@ -145,6 +166,7 @@ export function factsIn(text, question, words) {
   const parts = itemsOf(text),
     kind = kindOf(question);
   const names = (one) => namesIt(one, question, words);
+  shareAmongIllnesses(parts);
   const whole = parts.map((part, i) => part.text + endingOf(parts, i));
   parts.forEach((part, i) => {
     part.fits = !EITHER.test(part.text) && names(whole[i]);
@@ -201,6 +223,40 @@ export function factsIn(text, question, words) {
   };
 }
 
+/**
+ * What is said of one illness goes for those beside it. In "a family history of diabetes and stroke", in "diabetes and stroke
+ * run in the family" and in "she nurses people with diabetes and asthma" neither is theirs. In "no diabetes, asthma" the
+ * second may be denied, too, or it is what they have: nobody can tell.
+ */
+function shareAmongIllnesses(parts) {
+  const isNext = (part) => [",", "and", "or"].includes(part?.joined);
+  parts.forEach((part, i) => {
+    const before = isNext(part) ? parts[i - 1] : null,
+      isBare = isIllness(part.text);
+    part.isOfOthers =
+      [part.text, part.label].some((text) => FAMILY_HISTORY.test(text)) ||
+      illnessIn(part.text, (ahead) => OF_OTHERS.test(ahead)) ||
+      (isBare && Boolean(before?.isOfOthers));
+    part.mayBeDenied =
+      (isBare || /^disabilit(?:y|ies)$/.test(part.text)) &&
+      !part.listed &&
+      Boolean(before) &&
+      (before.mayBeDenied || illnessIn(before.text, (ahead, behind) => !behind && DENIED.test(ahead)));
+  });
+  let runs = false; // whether what comes next is "stroke run in the family"
+  for (const part of parts.toReversed()) {
+    runs = IN_THE_FAMILY.test(part.text) || (runs && isIllness(part.text));
+    part.isOfOthers ||= runs;
+    runs &&= isNext(part);
+  }
+}
+/** Whether a text names an illness between such words. */
+const illnessIn = (text, isBetween) =>
+  CONDITIONS.some((condition) => {
+    const at = condition.exec(text);
+    return at !== null && isBetween(text.slice(0, at.index), text.slice(at.index + at[0].length));
+  });
+
 /** Whether the first question is about the activity: "Now: only with great difficulty. How many can kneel?" */
 function asksFirst(parts) {
   const from = parts.findIndex(({ asks }) => asks),
@@ -248,7 +304,10 @@ const BEHIND = new Map([
 ]);
 
 const isOnlyAskedFor = (before, after) =>
-  FEARED.test(before) || (ASKED_FOR.test(before) && !TELLS_WHO.test(before)) || NOBODYS.test(after);
+  FEARED.test(before) ||
+  OF_OTHERS.test(before) ||
+  (ASKED_FOR.test(before) && !TELLS_WHO.test(before)) ||
+  NOBODYS.test(after);
 
 /** What a part says about a word: "yes", "no", "?" when it can't be told, or null without the word. */
 function said(part, cast, cue) {
@@ -266,6 +325,7 @@ function said(part, cast, cue) {
   if (cue !== WOMAN && cue !== MAN && !isOwn && isOnlyAskedFor(before.slice(-200), after)) return null;
   if (DENIED.test(before) || DENIED_AFTER.test(after)) return "no";
   if (listed) return "no";
+  if (part.mayBeDenied) return "?";
   const no = DENIES.exec(before);
   return no && !ANEW.test(before.slice(no.index + no[0].length)) ? "?" : "yes";
 }
@@ -315,7 +375,7 @@ function sexIn(parts, cast, isDescribed = false) {
 }
 
 function conditionsIn(all, cast) {
-  const parts = all.filter(({ text }) => !FAMILY.test(text) && !(PAST.test(text) && DEPRESSED.test(text)));
+  const parts = all.filter(({ text, isOfOthers }) => !isOfOthers && !(PAST.test(text) && DEPRESSED.test(text)));
   const says = (cue, answer = "yes") => parts.some((part) => said(part, cast, cue) === answer);
   const named = CONDITIONS.filter((condition) => says(condition)).length;
   const numbered = parts

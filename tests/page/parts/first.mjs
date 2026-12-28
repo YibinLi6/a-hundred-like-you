@@ -109,7 +109,7 @@ export function first(world) {
     // The agents, their guard and the catalogue come once there is something to look at. A library that slips in would show here.
     // 25 KB of it are what tells a call for help: the page has to know it before the first message.
     assert.ok(
-      weight([...sizes.keys()]) < 680,
+      weight([...sizes.keys()]) < 690,
       `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`,
     );
     const { main } = world.sites.origins,

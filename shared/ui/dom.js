@@ -59,6 +59,25 @@ export function onResize(elements, act) {
   for (const element of [elements].flat()) sizes.observe(element);
 }
 
+/**
+ * When the bar at the foot of the window rises over what the visitor needs next, the page moves up with it. Where they have
+ * scrolled away from that, it stays.
+ *
+ * :param find: () => the element that has to be in sight now, or nothing
+ */
+export function keepAbove(bar, find) {
+  let was = 0;
+  onResize(bar, () => {
+    const { top, height } = bar.getBoundingClientRect(),
+      hasGrown = height > was,
+      one = find();
+    was = height;
+    if (!hasGrown || !one?.checkVisibility()) return;
+    const at = one.getBoundingClientRect();
+    if (at.bottom > top && at.top < innerHeight) one.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
+}
+
 /** Sets an attribute that can be a sentence, such as aria-label. */
 export function label(node, name, value) {
   if (value instanceof Sentence) return remember(node, name, () => node.setAttribute(name, value));

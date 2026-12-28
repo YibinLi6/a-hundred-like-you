@@ -276,7 +276,10 @@ export class Offers {
 
   // One for each desk that knows something about what they told.
   #aboutLife() {
-    const open = ABOUT.filter((kind) => this.#told.has(kind) && this.#isOpen(kind));
+    const { finder, text } = this.#visit;
+    // Help for a carer before their own operation is nothing for whoever writes about their mother's.
+    const isTheirs = (kind) => kind !== "caring" || !(finder.english && finder.openly?.askedFor(text));
+    const open = ABOUT.filter((kind) => this.#told.has(kind) && this.#isOpen(kind) && isTheirs(kind));
     return DESKS.flatMap((desk) => {
       const [first, ...others] = open.filter((kind) => ABOUT_ALL[kind].desk === desk);
       if (!first) return [];
@@ -308,7 +311,9 @@ export class Offers {
   }
 
   #offer(desk, says, about) {
-    const quotes = [...new Set(about.map((one) => this.#told.get(one)).filter(Boolean))],
+    // "My wife died in May" says that they live alone. Nobody wants to read it there as the reason for a letter.
+    const isToShow = (words) => words && !this.#visit.finder.tellsOfADeath(words);
+    const quotes = [...new Set(about.map((one) => this.#told.get(one)).filter(isToShow))],
       request = inEnglish(says);
     return { id: request, desk, request, says, quote: quotes.join(" … ") || null, about };
   }
