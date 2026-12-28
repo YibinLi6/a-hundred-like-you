@@ -23,6 +23,14 @@ export const SCENES = ["arrive", "heard", "about", "answer", "sheet"];
 /** Everything after these is about one question, and so about one joint. */
 const BEFORE_THE_QUESTIONS = ["arrive", "heard"];
 export const MAX_GOALS = 6;
+// "I have stairs at home" tells how somebody lives, and nothing that they want. But then "I want to climb them again".
+const POINTS_TO_THEM = /\b(?:them|those|these|they)\b|\w+[aei]rlas\b/;
+const ONLY_HAS_STAIRS = new RegExp(`^(?:${[
+  "(?:(?:and|but|so|also) )?(?:(?:i|we) (?:have|ve got|got)|there (?:are|is)) (?:(?:some|a|a flight of|steep) )?(?:stairs|steps) (?:at home|in (?:my|our|the) (?:house|home|flat))",
+  "(?:tengo|tenemos|hay) (?:unas )?escaleras en (?:mi |nuestra )?casa", "(?:jai|nous avons|il y a) (?:un |des )?escaliers? (?:a la maison|chez (?:moi|nous))",
+  "(?:ich habe|wir haben) (?:eine )?treppen? (?:im haus|zu hause)", "(?:ho|abbiamo|ci sono) (?:le |delle )?scale (?:in|a) casa", "(?:tenho|temos|ha) (?:umas )?escadas (?:em|na) casa",
+  "(?:mam|mamy) schody w domu", "(?:am|avem) scari in casa", "(?:evimde|evimizde) merdiven(?:ler)? var", "我?家[里裡]有[楼樓]梯",
+].join("|")})$`);
 
 // The order of asking. Matching follows the catalogue instead.
 const ASKING_ORDER = ["disability", "conditions", "sex", "long", "anxious"];
@@ -313,7 +321,9 @@ export class Visit extends Emitter {
   // Once a goal is kept, no story about the other joint brings one: "My husband had his hip done and he is dancing again."
   #goalsIn(text, joint) {
     const isKept = this.#goals.some(({ state }) => state === "kept");
-    return this.finder.match(isKept ? this.finder.withoutTheOther(text, joint) : text, joint);
+    const { goals, unasked } = this.finder.match(isKept ? this.finder.withoutTheOther(text, joint) : text, joint);
+    const isAbout = POINTS_TO_THEM.test(fold(text).text) || /它/.test(text);
+    return { goals: goals.filter(({ quote }) => isAbout || !ONLY_HAS_STAIRS.test(fold(quote).text)), unasked };
   }
 
   /**
