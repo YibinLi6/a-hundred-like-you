@@ -45,6 +45,14 @@ const CAREFULLY = {
   } },
 };
 
+/**
+ * The same with each of these hands, one after the other. The model knows a request by its words, and here they are
+ * the same: side by side, one hand would get the answer that waits for another.
+ */
+const inTurn = (hands, name, run) => test(name, async (t) => {
+  for (const [hand, how] of Object.entries(hands)) await t.test(hand, (t) => run(t, how));
+});
+
 /** A hand that presses one thing and then another in the same place: `again` is when it does so, in milliseconds after the first time. */
 const AGAIN = {
   "a finger": { options: PHONE, isFinger: true, again: 750 },
@@ -158,7 +166,7 @@ export function twice(world) {
     assert.deepEqual(await picked(), [KNEEL]);
   });
 
-  for (const [name, { options, twice }] of Object.entries(CAREFULLY)) test(`${name} on what the guide offers sends nothing that nobody has read, and stops nothing`, async (t) => {
+  inTurn(CAREFULLY, "a second press on what the guide offers sends nothing that nobody has read, and stops nothing", async (t, { options, twice }) => {
     const desk = gate(), asked = "What should somebody who lives alone get ready before a new hip?";
     world.sites.model.when(asked, desk.step);
     t.after(desk.open);
@@ -212,7 +220,7 @@ export function twice(world) {
     assert.equal(await page.evaluate(() => scrollY), 0);
   });
 
-  for (const [name, { options, twice }] of Object.entries(CAREFULLY)) test(`${name} on Send doesn't stop what the first one has sent`, async (t) => {
+  inTurn(CAREFULLY, "a second press on Send doesn't stop what the first one has sent", async (t, { options, twice }) => {
     const words = "Say that once more, please", said = "Kneeling is hard for many people."; // no question that the page answers by itself
     const { open, step } = gate({ text: said });
     world.sites.model.when(words, step);
