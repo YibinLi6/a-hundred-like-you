@@ -407,9 +407,13 @@ reads them. A hospital's desk has three partners of its own, for what it can't s
 
 **Whether somebody needs help now.** Code looks first, in every message and before any model has it
 (`shared/agents/urgent.js`). It has words for ten languages. A message in which it finds nothing goes to the
-`listener`, too, at the moment when the guide begins to read it (`shared/agents/listener.js`). So it costs no time, but
-one short call more for each message that somebody types. It is not asked about words that a button writes, about a
-letter to a desk, about a message after "It is not happening now. Go on", and about the same words once more after `TALK`.
+`listener`, too, while the guide reads it (`shared/agents/listener.js`). So it costs next to no time, but one short call
+more for each message that somebody types. It is not asked about words that a button writes, about a letter to a desk,
+about a message after "It is not happening now. Go on", and about the same words once more after `TALK`.
+
+The guide always asks its AI first, and the listener 0.1 seconds later. That order matters to the organisers' check. It
+lets only the first request of a page through to a real AI, answers all others itself, and ends its visit as soon as the
+guide has said its words. With the listener first, a slow answer of it looked like an AI that doesn't answer at all.
 
 It gets the message as it was typed, and nothing else. It answers with one word, which only our page sees:
 
@@ -427,7 +431,7 @@ same words once more has read the notice and meant something else, so then they 
 in them still goes to no AI, and if there is nothing else in them, the notice comes again. If there is, the listener hears
 that, too: "I can't go on like this."
 
-An answer that is ready waits for that word one second at most. A word that comes later still counts, until the next
+An answer that is ready, or a letter for the visitor to read, waits for that word one second at most. A word that comes later still counts, until the next
 message goes out. All these sentences are ours. They stand ready in twenty languages (`shared/agents/listener-words.js`),
 with the English ones below them, so that no model has to word or translate a call for help while somebody waits. The
 listener can be wrong in both directions: it can miss a call for help, and it can hear one where there is none. So the

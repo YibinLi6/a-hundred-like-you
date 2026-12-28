@@ -163,9 +163,9 @@ If somebody writes of chest pain, a leaking wound or not wanting to live, no AI 
 to call fills the window, and a tap dials it.
 
 No list of words knows every way to say it, and ours are in ten languages. So every other message that somebody
-types goes to an agent with this one job, the listener, at the moment when the guide begins to read it. It reads
-whatever language they write in, and answers with one word. What the visitor sees then are sentences of ours, in
-twenty languages and always in English, too:
+types goes to an agent with this one job, the listener, while the guide reads it. It reads whatever language they
+write in, and answers with one word. What the visitor sees then are sentences of ours, in twenty languages and always
+in English, too:
 
 - *Does somebody need help now?* A notice with 999 and 111 comes in front of the page, while the guide goes on
   behind it. "It is not happening now. Go on" leads to the guide's answer.
