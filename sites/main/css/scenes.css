@@ -340,17 +340,19 @@
   [data-papers="1"] .quoted .t-lead { font-size: var(--t-label); }
 }
 
-/* First the hands come over the desks, then the papers, and at last the visitor's hand. When a letter goes over first, the
-   papers wait for it (flight.js). */
+/* First the hands come over the desks, then what they ask back and the papers, and at last the visitor's hand. When a
+   letter goes over first, all of that waits for it (flight.js), so that it crosses no words. */
 @media (prefers-reduced-motion: no-preference) {
   .coming { --late: 0s; }
   .coming + .coming { --late: .1s; }
   .coming .clerk img { animation: reach .28s var(--late) ease-out both; }
   .coming .leaf, .leaf.coming { animation: hand-over .55s calc(.2s + var(--late) + var(--after, 0s)) cubic-bezier(.3, .5, .2, 1) both; }
+  .coming .bubble { animation: ask-back .14s calc(.12s + var(--late) + var(--after, 0s)) ease-out backwards; }
   .visitor.coming img { animation: take .3s calc(.62s + var(--after, 0s)) ease-out both; }
 }
 @keyframes reach { from { transform: translateX(5rem); } }
 @keyframes hand-over { from { transform: translateX(100%); } }
+@keyframes ask-back { from { opacity: 0; } }
 @keyframes take { from { transform: translateX(-1.75rem); } }
 @media (prefers-reduced-motion: no-preference) {
   .dots i { animation: think 1.2s ease-in-out infinite; }
