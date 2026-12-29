@@ -99,6 +99,7 @@
 .tries .ballot button { min-height: var(--touch); padding: .75rem 1.1rem .85rem; font-size: 1.4375rem; }
 /* The ways to more stand together at the end, and quieter than what can be changed. */
 .down { grid-area: down; display: flex; flex-wrap: wrap; gap: 0 2.25rem; margin-top: .375rem; }
+@media (max-width: 40rem) { .down { column-gap: 1.25rem; letter-spacing: -.02em; } } /* two beside each other */
 .down .words { margin-block: -.375rem; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 @media (hover: hover) { .down .words:hover { text-decoration-thickness: 3px; } }
 :is(.info, .down) .words { padding: .95rem 0; font: inherit; }
@@ -159,7 +160,7 @@
 .unfold { display: none; }
 @media screen and (max-width: 40rem) {
   .folded .unfold { display: block; }
-  .folded .compared { display: none; }
+  .folded .compared, .why-many.folded { display: none; }
 }
 .part .t-lead { max-width: 34em; margin-top: 1rem; }
 
@@ -169,7 +170,8 @@
 .why-many h3 + p { margin-top: .25rem; }
 .part.why-many h2 + .t-label { max-width: none; }
 .why-many .beside p { max-width: none; white-space: nowrap; }
-.why-many canvas { display: block; width: 100%; height: clamp(7rem, 24svh - 2rem, 14rem); margin-top: .5rem; }
+/* The drawing is as wide as its column, but has no say in how wide that is: it still has the size of the window before. */
+.why-many canvas { display: block; width: 0; min-width: 100%; height: clamp(7rem, 24svh - 2rem, 14rem); margin-top: .5rem; }
 .why-many .range { display: flex; align-items: center; gap: .5rem; max-width: 29rem; margin-block: .25rem; font: 400 1rem/1.5 var(--text); }
 .why-many .range span { position: relative; flex: 1; height: 1.25rem; border-radius: .25rem; background: var(--quiet); }
 .why-many .range i { position: absolute; inset-block: 0; left: calc(var(--low) * 1%); width: calc((var(--high) - var(--low)) * 1%); border-radius: inherit; background: var(--accent); }
@@ -474,12 +476,15 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .tries { inset: auto 0 0; width: 100%; max-width: none; }
   .tries > div { padding: 1.5rem var(--side) 1.75rem; }
   /* Below the people a thumb has eight screens to go, not sixteen. */
-  .part { padding-top: 2.75rem; }
+  .part { padding-top: 2rem; }
   .part .t-lead { margin-top: .75rem; }
-  .cards { margin-top: 1.25rem; }
-  .ruled li { padding-block: .8rem .9rem; }
-  .calls { margin-top: 1.25rem; }
-  .onward { margin-top: 2.75rem; }
+  .cards, .levels { margin-top: 1rem; }
+  .levels li { padding-top: .5rem; }
+  .levels + .t-head, .in-studies { margin-top: 1rem; }
+  .in-studies > * + * { margin-top: .5rem; }
+  .ruled li { padding-block: .7rem .8rem; }
+  .calls { margin-top: .75rem; }
+  .onward { margin-top: 1.5rem; }
   .onward.paper-next > :first-child { min-height: 0; padding-bottom: 1.5rem; }
   .onward > .btn { margin-bottom: 2.25rem; }
 }

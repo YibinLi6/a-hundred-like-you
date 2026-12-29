@@ -118,13 +118,18 @@ export function limits(page) {
   }
 
   /** It is one thing more, so it comes after the answer. Where it can't be loaded, nothing else is missing. */
-  let naming = null;
-  const nameIt = () =>
-    (naming ??= import("./in-studies.js")
-      .then((late) => late.inStudies(page, inStudies))
+  let naming = null,
+    nameAgain = null;
+  function nameIt() {
+    nameAgain?.();
+    naming ??= import("./in-studies.js")
+      .then(async (late) => {
+        nameAgain = await late.inStudies(page, inStudies);
+      })
       .catch(() => {
         naming = null;
-      }));
+      });
+  }
 
   let drawn = null;
   /** Shows what needs a number of its own as soon as the numbers are there, unless another question is on stage by then. */

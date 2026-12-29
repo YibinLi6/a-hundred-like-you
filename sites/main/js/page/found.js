@@ -8,20 +8,12 @@ import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
 import { nameOf, pageOf, WHOSE } from "./asking.js";
 import { bubble } from "./asks-back.js";
+import { hereOf, replyRef } from "./brought.js";
 import { clothes, deskOf } from "./desk.js";
 import { AFTER, canFly, fly } from "./flight.js";
 import { figureLeaf, leafOf, theirWords } from "./leaves.js";
 import { loneFigure } from "./lone.js";
 import { onward } from "./onward.js";
-
-/** Another team's website has no cards. What stands for its words is their number in the log of who was asked. */
-export const replyRef = ({ id }) => `reply:${id}`;
-export const isReply = (ref) => ref.startsWith("reply:");
-
-/** Those of these that are here. After a reload a desk can be slow or out of reach, and its cards with it. */
-const hereOf = ({ visit, voice }, refs) =>
-  [...visit.references(), ...voice.agents.log.map(replyRef)].filter((ref) => refs.includes(ref));
-export const isHere = (page, refs) => hereOf(page, refs).length > 0;
 
 /** How many have answered, in one sentence. Whose they are stands on each desk. */
 const sayWho = (n) =>

@@ -9,19 +9,16 @@ import { Partners } from "../partners.js";
 import { since } from "../since.js";
 import { Story } from "../story.js";
 import { Visit } from "../visit.js";
-import { about } from "./about.js";
 import { comingBack } from "./again.js";
-import { answer } from "./answer.js";
 import { appointment } from "./appointment.js";
 import { citeGuard } from "./citeguard.js";
+import { isHere } from "./brought.js";
 import { edge } from "./edge.js";
-import { found, isHere } from "./found.js";
 import { fridge } from "./fridge.js";
 import { hospitalIn } from "./from-hospital.js";
-import { heard } from "./heard.js";
 import { listening } from "./listening.js";
 import { memory } from "./memory.js";
-import { pain } from "./pain.js";
+import { nextScenes } from "./next-scenes.js";
 import { pictures } from "./pictures.js";
 import { Places } from "./places.js";
 import { sowClock } from "./sow-clock.js";
@@ -56,7 +53,11 @@ function openAfresh() {
 export async function start({ stage, arrive, base, hospital = null, kept = null }) {
   const saved = kept ?? memory.read();
   if (saved) import("./sheet.js").catch(() => {}); // they may have been there when they loaded the page again
-  const count = await patiently(() => Count.open({ base }));
+  const isAhead = Boolean(saved || location.hash); // the first place may be one of the next scenes
+  const [count] = await Promise.all([
+    patiently(() => Count.open({ base })),
+    isAhead && import("./scenes.js").catch(() => {}), // next.come() tries again
+  ]);
   const visit = new Visit({ catalogue: count.catalogue, count });
   const regions = new Map(); // region id > what it last said, once it was asked
   const mark = saved?.mark ?? String(Math.random());
@@ -352,6 +353,11 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
       comeback(visit.goals.length > 0);
     },
   };
+  const next = nextScenes(page);
+  if (isAhead) await next.come().catch(() => {});
+  else
+    for (const sign of ["input", "pointerdown", "click"])
+      addEventListener(sign, () => next.come().catch(() => {}), { once: true });
   page.places = new Places({
     visit,
     fit,
@@ -360,11 +366,7 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
       arrive: first,
       listening: listening(page),
       pictures: pictures(page),
-      heard: heard(page),
-      about: about(page),
-      answer: answer(page),
-      pain: pain(page),
-      found: found(page),
+      ...next.scenes,
       sheet: appointment(page),
       fridge: fridge(page),
     },

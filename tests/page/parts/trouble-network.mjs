@@ -121,6 +121,32 @@ export function troubleNetwork(world) {
     assert.equal(await failed.count(), 0);
   });
 
+  test("what stands behind the first screen comes with the first tap, and when the line was gone one tap gets it", async (t) => {
+    const REST = "**/js/page/scenes.js";
+    let asked = 0;
+    const page = await openPage(t, world.sites, {
+      expected: FAILED,
+      before: (page) =>
+        page.route(REST, (route) => {
+          asked += 1;
+          return route.abort();
+        }),
+    });
+    assert.equal(asked, 0);
+    await page.getByRole("button", { name: "My knee" }).click();
+    await scene(page, "pictures");
+    await page.locator("#pictures .tile").first().click();
+    await page.evaluate(() => {
+      location.hash = "knee-kneel";
+    });
+    await page.locator("#about").getByText("This page did not load.").waitFor();
+    assert.ok(asked > 0);
+    await page.unrouteAll();
+    await page.locator("#about").getByRole("button", { name: "Try again" }).press("Enter"); // a second click right after the first counts once
+    await page.locator("#about").getByRole("button", { name: "Yes, easily" }).waitFor();
+    await page.waitForFunction(() => document.activeElement.matches("#about h1"));
+  });
+
   // The page has come, they write, and the line is gone in the moment when their words go. Whoever were told to load the
   // page again would have to write it all again.
   test("words that are sent while the line is gone can go again with one tap", async (t) => {
