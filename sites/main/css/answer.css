@@ -199,7 +199,9 @@
    stands below the words when it would leave them no room beside it, as "12 de cada 100" can. */
 .groups { margin-block: .75rem 2rem; }
 #limits h3 { margin-top: 2rem; }
-#limits .t-head + p { margin-top: .75rem; font-size: 1.3125rem; }
+#limits { row-gap: .75rem; }
+#limits .t-head { margin-top: 1.5rem; }
+#limits > div + div > p:first-child { margin-top: 0; font-size: 1.3125rem; }
 .in-studies { margin-top: 1.5rem; }
 .in-studies > * + * { margin-top: .75rem; }
 .groups button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; width: 100%; min-height: var(--touch); padding: .7rem 0 .8rem; border-top: var(--line) solid var(--ink); text-align: start; font-size: 1.3125rem; line-height: 1.3; }

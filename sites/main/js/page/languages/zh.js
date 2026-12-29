@@ -975,7 +975,7 @@ const sentences = {
   "Ask once more": "再问一次", // not read yet
   "Ask Sow Clock": "问Sow Clock", // not read yet
   "{1} has a list of what can be sown when.": "{1}有一份清单，列出什么时候可以播种什么。", // not read yet
-  "We only ask for its list, and send nothing about you.": "我们只向它要清单，不会发任何关于您的情况。", // not read yet
+  "We only ask for its list, and send nothing about you.": "我们只向它要清单，不会发送任何关于您的信息。", // not read yet
   "To sow in {1}, before the last frost": "最后一次霜冻之前，{1}可以播种的", // not read yet
   "To sow in {1}, after the last frost": "最后一次霜冻之后，{1}可以播种的", // not read yet
   "This is from the list of {1}, another team's website, with the days until the first harvest. The quickest comes first.": "这些来自{1}的清单，那是另一个团队的网站。天数算到第一次收获为止，长得最快的排在最前面。", // not read yet

@@ -72,11 +72,10 @@ export function limits(page) {
   const element = el(
     "section",
     { class: "part pair", id: "limits" },
-    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`How sure is this?`)),
+    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`How sure is this?`), range),
     el(
       "div",
       {},
-      range,
       el(
         "p",
         {},
