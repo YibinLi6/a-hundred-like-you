@@ -862,7 +862,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.equal(ok, true);
     assert.equal(
       text,
-      'I heard "kneel in my garden again" and "sleep through the night". Is it about your knee or your hip? I went by key words, because the AI is slow right now.',
+      'I heard "kneel in my garden again" and "sleep through the night". If that is right, go on. I went by key words, because the AI is slow right now.',
     );
     assert.ok(read.at(-1).ms > 4_900 && read.at(-1).ms < 8_000, String(read.at(-1).ms));
     assert.deepEqual((await goals()).slice(1), [
