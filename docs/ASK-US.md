@@ -1,42 +1,42 @@
 # Ask us from your own site
 
-A visitor of your site writes:
+Does your website have an assistant that is made with the
+[agentify-website toolkit](https://github.com/cognizant-ai-labs/agentic-web)? Then it can ask ours how it went for people
+after a new hip or knee. You need no key and no account, and it costs nothing from us. This is the address:
+
+`https://a-hundred.like-you.workers.dev/people_like`
+
+These lines tell your assistant when to use it, and what to send:
+
+```text
+- Does your visitor ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. Do they tell of a danger after such an operation, such as a hot, swollen calf? Then call it at once, too, with that in their words: its reply says whom to call. For anything else, don't call it. Send only what the question needs: no name, age, illness, place or date. The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use your visitor's own words, write "not said" for what they did not say, and never guess. Behind "Disability:" stands yes or no only if they told you that. An illness or an age is no disability: then write "not said".
+- Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.
+```
+
+Then a visitor of yours writes:
 
 > My mother can't kneel any more and has a disability. How many women like her can kneel after a new knee?
 
-Your assistant asks *A Hundred Like You*, and your visitor reads:
+And this is what they read:
 
 > About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again with little or no difficulty. 30 more could, but with more difficulty. 58 could not. That was counted from 10,068 people. Counted in another year, the figure would most likely be between 10 and 15. Of everyone who had a new knee, it was 30 of 100. Some people never try. In a study of 122 people with a full or partial new knee, more than twice as many could kneel when they tried as thought they could.
 >
 > This is what happened to others after a first operation, not a forecast and not advice. Source: [A Hundred Like You](https://a-hundred.like-you.workers.dev/#knee-kneel), counted from NHS England patient questionnaires for operations from April 2022 to March 2025.
 
-Code counts this in your visitor's browser, from answers that NHS England publishes without names.
+For that, it sends
+`New knee. Question: how many can kneel? Now: can't kneel any more. Person: a woman. Disability: yes.`
+and nothing more. Code counts the answer in your visitor's browser, from answers that NHS England publishes without names.
 
 **Watch it happen.** Our [garden club](https://garden-club.like-you.workers.dev) has such an assistant, and you
-need no key there. Tap the question at the top of its page. A card shows what would go to us. Say yes, and you
-read one answer: our figure with its source, and the club's own free bed that needs no kneeling. Both websites
-are ours, and the club is made up. Three websites of other teams have asked us, too. [What came of
-that](checks/other-teams.md) is written down.
+need no key there. Tap the question at the top of its page, and say yes to the card that shows what would go to us. Both
+websites are ours, and the club is made up. Three websites of other teams have asked us, too.
+[What came of that](checks/other-teams.md) is written down.
 
-## In short
-
-- **You need** a website with an assistant made with the
-  [agentify-website toolkit](https://github.com/cognizant-ai-labs/agentic-web). You don't have one yet? Copy
-  our [garden club](../examples/garden-club/), a whole site in seven short files.
-- **It costs** nothing from us, and you need no key and no account. Your page's own AI does the work for
-  both sides, usually in four short calls.
-- **We see** no word of what your visitors write. Our web server sees the address of your site, which
-  tables are loaded, such as those for kneeling after a new knee, and your visitor's internet address, as
-  every web server does. We set no cookies, and we don't count visits.
-- **If we are down,** your page goes on working, and your assistant hears that no answer came. If only a
-  part of England can't be reached, the reply says which.
-- **You may show our figures,** on a site that earns money, too. The records are under the
-  [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/), and
-  our code is under [Apache 2.0](../LICENSE). Keep the last line of the reply: it names the source.
-- **Call us** A Hundred Like You. We are not the NHS. It doesn't run this, and has not checked it.
+**Another kind of assistant,** such as one that you talk to yourself, can ask us [over MCP](#from-an-assistant-such-as-claude).
 
 ## Three steps
 
+You don't have such an assistant yet? Copy our [garden club](../examples/garden-club/), a whole site in seven short files.
 `SKILL_DIR` is the toolkit's folder, `skills/agentify-website`.
 
 **1. Allow our address.** In your `agent-manifest.json`:
@@ -62,32 +62,20 @@ Then add the address to the `tools` of the agent that talks to them, next to its
             "tools": ["website_list_beds", "https://a-hundred.like-you.workers.dev/people_like"]
 ```
 
-**3. Tell it what to send.** Add these two lines to that agent's instructions, at the end of "How to
-work":
-
-```text
-- Does your visitor ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. Do they tell of a danger after such an operation, such as a hot, swollen calf? Then call it at once, too, with that in their words: its reply says whom to call. For anything else, don't call it. Send only what the question needs: no name, age, illness, place or date. The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use your visitor's own words, write "not said" for what they did not say, and never guess. Behind "Disability:" stands only yes, no or not said, and never an illness.
-- Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.
-```
-
-And this one, for when your visitor says no, or we can't be reached:
+**3. Tell it what to send.** Add the lines from the top of this page to that agent's instructions, at the end of "How to
+work". Behind them goes this one, for when your visitor says no, or we can't be reached:
 
 ```text
 - No reply? Then say: "I have no answer from A Hundred Like You." Give no figure of your own. If they told of a danger, say whom to call: in the UK 999 for chest pain or trouble breathing and 111 for the rest, elsewhere the emergency number there.
 ```
 
-Below them has to stand `{partner_rules}`, the toolkit's own rules for asking another website. They tell
+Below that has to stand `{partner_rules}`, the toolkit's own rules for asking another website. They tell
 your assistant what a "no" and a failed call look like. A site that asks nobody is told to delete them. Did
 you? Then copy them back from `SKILL_DIR/templates/network.hocon`: the text named `partner_rules`, with one of
 your own actions where it says `<read_action>`, and `{partner_rules}` after "How to work".
 
-The first line matters most. All that your assistant sees of us is a name, so it can't know what the
-figure depends on, and what is nobody's business. The words "at once" count, too: without them, some models
-describe the request in the chat and wait for a yes, although the card asks your visitor anyway.
-
-For the mother above, it sends
-`New knee. Question: how many can kneel? Now: can't kneel any more. Person: a woman. Disability: yes.`
-and nothing more. The answer is the same.
+Keep the words "at once". Without them, some models describe the request in the chat and wait for a yes, although the card
+asks your visitor anyway.
 
 Build your network as always. If the build warns that your instructions have more than 5000 characters, it has
 built them all the same. Then check that a call to us would work, with your own address at the end:
@@ -128,19 +116,25 @@ line below ours. This is the garden club's:
 
 We tried our lines with real models, but none with such a line after them. So see what yours makes of it.
 
-## What to send, and what happens to it
+## What it costs, and what we see
 
-**Only what the question needs:** hip or knee, what the person wants to do again, how that is now,
-woman or man, and whether they have a disability. No names, no ages, no illnesses, no places and no
-dates. Only a danger comes with it, such as a hot, swollen calf, so that we can say whom to call.
-
-**Your visitor sees it first.** Before anything is sent, a card shows our name and the first 140
-characters of the request. The short form fitted 54 times of 60 [in our test](#how-well-it-works), so most of
-the time they can read every word of it. If they say no, nothing of ours is opened. If they choose "Always allow", the card stays away until they load the
-page again.
-
-**It goes to the AI that your page uses.** Our assistant runs in your visitor's browser, on the same AI
-as yours. Our tool counts in the browser, too, so no word of the request reaches our server.
+- **It costs** nothing from us. Your page's own AI does the work for both sides, usually in four short calls. Our tool
+  counts in the browser, too.
+- **We see** no word of what your visitors write. Our web server sees the address of your site, which
+  tables are loaded, such as those for kneeling after a new knee, and your visitor's internet address, as
+  every web server does. We set no cookies, and we don't count visits.
+- **Your visitor sees it first.** Before anything is sent, a card shows our name and the first 140 characters of the
+  request. The short form fitted 54 times of 60 [in our test](#how-well-it-works). If they say no, nothing of ours is
+  opened. If they choose "Always allow", the card stays away until they load the page again.
+- **What is sent** is hip or knee, what the person wants to do again, how that is now, woman or man, and whether they have
+  a disability. No names, no ages, no illnesses, no places and no dates. Only a danger comes with it, such as a hot,
+  swollen calf, so that we can say whom to call.
+- **If we are down,** your page goes on working, and your assistant hears that no answer came. If only a
+  part of England can't be reached, the reply says which.
+- **You may show our figures,** on a site that earns money, too. The records are under the
+  [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/), and
+  our code is under [Apache 2.0](../LICENSE). Keep the last line of the reply: it names the source.
+- **Call us** A Hundred Like You. We are not the NHS. It doesn't run this, and has not checked it.
 
 ## What comes back
 
@@ -154,7 +148,8 @@ short sentence." Then you get two sentences and the link, about 500 characters.
 | says all five things | has the figure for just that group |
 | leaves something out | has the figure for a wider group, and says what was not known and what it would change, such as "With a disability as well, 12 of 100." |
 | asks about several things, or for men and women side by side | has a figure for each, up to four |
-| names an age, such as "over 80" | has the figure for people of all ages, and says that their age is no part of it |
+| names an age, such as "over 80" | has the figure for "people of all ages", and says that their age is no part of it |
+| names something else that this figure doesn't go by, such as "a man" | says so in the same sentence: "of 100 people, women and men together" |
 | asks something that people were not asked, such as golf | has the closest figure there is, in two sentences, and says that it is only that |
 | asks something that nobody counted, such as the risk of dying | says so, and has no figure |
 | asks when somebody can drive or fly, what is safe or what helps | says that this is not counted, and has the link to our desk that knows it |
@@ -192,11 +187,12 @@ An AI assistant that can use an MCP server needs only an address, and no key:
 `https://ask.like-you.workers.dev/mcp`
 
 [The page there](https://ask.like-you.workers.dev) says how to add it to Claude. The assistant can then call
-`people_like`, and `find_evidence` and `first_weeks` of the two desks below. The replies are the same.
+`people_like`, and `find_evidence` and `first_weeks` of the two desks below. The replies are the same. It needs none of
+the lines above, because the tools say themselves when to use them and what to send.
 
 **This way the request does reach our server.** There is no visitor's browser that could count. Our server keeps and
-logs nothing, and it asks the assistant to send only what the question needs. We have tried it with MCP's own inspector,
-with two of its official clients and with the one in this toolkit. [What came back](checks/mcp.md) is written down.
+logs nothing, and it asks the assistant to send only what the question needs. We have tried it with four programs that
+speak MCP, and with two AIs, Gemma 4 26B and gpt-oss-120b. [What came back](checks/mcp.md) is written down, also what went wrong.
 
 We have not tried it with Claude itself yet.
 
@@ -229,7 +225,7 @@ tried:
     },
 ```
 
-Then add this line after the first two of step 3, with only the places you use:
+Then add this line behind those from the top of this page, with only the places you use:
 
 ```text
 - Three other places answer other questions about such an operation. Research on what helps, such as exercises: call evidence. Getting ready, and the first weeks at home, such as driving or living alone: call recovery. How it went at the hospital in Wigan: call rrf_desk. Send one short sentence in English that names the joint, such as "What helps people kneel after a new knee?" Answer with the reply and its links as they are.
@@ -271,13 +267,13 @@ everything: some are about things that people were not asked, or that nobody cou
 | Tokens in and out for your assistant | 2174 and 292 |
 | Tokens in and out for ours | 1373 and 295 |
 
-That was with an earlier first sentence of the lines in step 3, and without the last line. In most of the
-wrong answers the request was wrong already. The model had changed the question, or had added something
-that nobody had said, such as a disability. Every reply says which people it counted, so your visitor can
-notice that.
+That was with an earlier version of our lines. In most of the wrong answers the request was wrong already. The model
+had changed the question, or had added something that nobody had said, such as a disability. Every reply says which
+people it counted, so your visitor can notice that.
 
 **Does your model ask at the right moment?** An AI wrote 38 messages for this that had never seen our lines. We
-gave each of them to three models, once, with the lines of step 3 as they are now. The last column is for a site
+gave each of them to three models, once, on 28 December 2026. Our lines have changed a little since then: they now say what
+to do about a danger, and what stands behind "Disability:". The last column is for a site
 that asks all four of our places. We only looked at whom a model asked at once.
 
 | | For us: it asked us | Not for us: it left us alone | For one of four: it asked that one |
@@ -290,7 +286,7 @@ Granite is a very small model, and it asks us about nearly everything. Then our 
 We had chosen the words of our lines on other messages. On those, each of the three asked us in 12 of 12, and
 left us alone in 8 to 10 of 10. So new messages are harder, and yours will be, too.
 
-With an earlier version of the lines in step 3, Llama 3.2 3B got only 1 of 20 right. It broke off
+With an earlier version of our lines, Llama 3.2 3B got only 1 of 20 right. It broke off
 requests in the middle, and mostly told its visitors that it didn't know, although it had our reply. So
 try your model before you offer this. [`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) puts the twenty
 questions to a model on your own computer. The first table comes from that script. The second one comes from

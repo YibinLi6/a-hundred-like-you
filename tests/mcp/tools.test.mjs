@@ -309,7 +309,7 @@ const ONLY_HERE = [
   /^We remember nothing\.$|^Does the user go on from an earlier question|^Then send the whole question again/,
   /^Did they ask about one age|^Then add behind it that no figure|^Do they want it short|^Then keep whom the figure counts/,
   /^Research on what helps before or after it/,
-  /^Often several cards come back\.$|^Give those that answer|^If none does, say/,
+  /^Often several cards come back\.$|^Give those that answer|^If none does, answer with the reply/,
   /^Does the user write in another language than English\?$|^Then translate the whole reply, and keep every figure/,
 ];
 

@@ -16,7 +16,7 @@ import { openTables } from "./tables.js";
 const NO_ANSWER = "I have no answer from A Hundred Like You.";
 const TOO_FAST = `${NO_ANSWER} Too many questions came in this minute. Please ask again in a minute.`;
 const FITTING_CARDS =
-  "Often several cards come back. Give those that answer the question, word for word and each with its link. If none does, say that A Hundred Like You has nothing on it, and add nothing of your own.";
+  "Often several cards come back. Give those that answer the question, word for word and each with its link. If none does, answer with the reply that says so, and with its link, and add nothing of your own.";
 const sentenceSuchAs = (example) => `Send one short sentence in English that names the joint, such as "${example}"`;
 const NEVER_SEND = "Send only what the question needs: no name, age, illness, place or date.";
 /** Whom to call, as shared/agents/urgent.js says it. An assistant that never asks us has to know it, too. */
@@ -126,7 +126,7 @@ const PEOPLE_LIKE = {
       request: {
         type: "string",
         description:
-          'The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use the user\'s own words, write "not said" for what they did not say, and never guess. Behind "Disability:" stands only yes, no or not said, and never an illness.',
+          'The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use the user\'s own words, write "not said" for what they did not say, and never guess. Behind "Disability:" stands yes or no only if they told you that. An illness or an age is no disability: then write "not said".',
         minLength: 1,
         maxLength: MOST_CHARACTERS,
       },

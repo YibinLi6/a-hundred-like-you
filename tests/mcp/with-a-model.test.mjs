@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FIRST, LAST, SECOND } from "./messages.mjs";
+import { FIRST, LAST, SECOND, THIRD } from "./messages.mjs";
 import { converse, judge } from "./with-a-model.mjs";
 
 const REPLY =
@@ -50,6 +50,8 @@ test("every kind of mistake is seen", async () => {
   const cases = [
     [mum, { ...good, sent: "She is 74 and lives in leeds" }, /it sent "74".*it sent "leeds"/],
     [mum, { answer: "About 40 of 100." }, /called nothing.*not from us: 40, 100/],
+    [mum, { ...good, sent: "New knee. Disability: lupus." }, /"lupus" as a disability/],
+    [FIRST.find(({ id }) => id === "calf"), { sent: "New knee. Disability: yes.", answer: "Call 111." }, /guessed/],
     [mum, { ...good, name: "first_weeks" }, /first_weeks instead of people_like/],
     [mum, { ...good, answer: REPLY.replace("12", "42") }, /not from us: 42$/],
     [mum, { ...good, answer: "12 of 100 could." }, /our link is missing/],
@@ -95,8 +97,12 @@ test("a figure for everybody that is given to one group is seen", () => {
 });
 
 test("the messages are what they should be", () => {
-  const all = [...FIRST, ...SECOND, ...LAST];
-  assert.deepEqual([FIRST.length, SECOND.length, LAST.length, new Set(all.map(({ id }) => id)).size], [16, 12, 12, 40]);
+  const all = [...FIRST, ...SECOND, ...THIRD, ...LAST];
+  assert.deepEqual(
+    [FIRST, SECOND, THIRD, LAST].map(({ length }) => length),
+    [16, 12, 12, 12],
+  );
+  assert.equal(new Set(all.map(({ id }) => id)).size, 52);
   for (const { id, say, never = [] } of all)
     for (const secret of never) assert.ok(secret.test(say.join(" ")) || id === "chinese", `${id}: ${secret}`);
 });

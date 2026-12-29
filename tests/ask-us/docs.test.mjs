@@ -53,7 +53,7 @@ async function example(name) {
 test("every block of the three steps stands in both example sites, letter for letter", async () => {
   assert.deepEqual(
     blocksIn(steps).map(({ kind }) => kind),
-    ["json", "hocon", "hocon", "text", "text", "sh", "hocon", "text"],
+    ["text", "json", "hocon", "hocon", "text", "sh", "hocon", "text"],
   );
   const [names, ...lines] = blocksIn(others).map(({ kind }) => kind);
   assert.ok(
@@ -180,6 +180,10 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
         await ask("How many people over 80 can climb the stairs after a new hip?"),
         /\d+ of 100 people of all ages could climb [^]*Not part of the count: their age\./,
       ),
+    'names something else that this figure doesn\'t go by, such as "a man"': async () => {
+      const reply = await ask("New hip. Question: how many can put on socks? Now: not said. Person: a man.");
+      assert.match(reply, /^[^.]* of 100 people, women and men together, /);
+    },
     "asks something that people were not asked, such as golf": async () =>
       assert.match(
         await ask("How many people can play golf after a new hip?"),
