@@ -170,12 +170,15 @@
   .held-up .out { font-size: 1rem; letter-spacing: -.01em; }
   .held-up .out b { font-size: 1.25rem; }
 }
-/* Spanish needs so many words that the button would be out of sight. There she comes below it. */
+/* In another language there is so much above the button that it would be out of sight. There she comes below it. */
 @media (max-width: 40rem) {
-  :root:lang(es) .arrive .aloft { grid-area: shown; margin-top: 1rem; }
-  :root:lang(es) .held-up img { display: none; }
-  :root:lang(zh) .arrive .aloft { padding-bottom: .75rem; }
+  :root:not(:lang(en)) .arrive .aloft { grid-area: shown; margin-top: 1rem; }
+  :root:not(:lang(en)) .held-up img { display: none; }
 }
+/* With letters twice as large a figure or the link is longer than a line. */
+@media (max-width: 16rem) { .held-up :is([data-fact], a) { white-space: normal; } }
+/* On paper the plate behind whose figure it is stays away, and its words are as dark as the others. */
+@media print { .held-up .t-label { background: none; color: inherit; } }
 @media (max-width: 40rem) {
   body:has(#arrive:not([hidden])) #how-link { display: none; } /* it begins right below */
   .arrive .ask .btn { min-height: var(--touch); padding-block: .95rem 1rem; }
@@ -248,7 +251,7 @@
 /* Even less height: the question stands beside the headline, and shows three lines from the beginning.
    Whatever it needs more goes into the row of the last words beside it, so that the headline stays. */
 @media (min-width: 40.01rem) and (max-height: 39rem) and (min-aspect-ratio: 5/4) {
-  .arrive .first { --ask: clamp(20.5rem, 36vw, 27.5rem); --peek: 2rem; grid-template: "kicker ask" minmax(min-content, 0) "title ask" minmax(min-content, 0) "lead ask" minmax(min-content, 0) "maker ask" auto "stand stand" minmax(6.125rem, 1fr) "yours yours" auto / minmax(0, 1fr) var(--ask); column-gap: 2.5rem; padding-top: 0; }
+  .arrive .first { --ask: clamp(20.5rem, 36vw, 27.5rem); --peek: 2rem; grid-template: "kicker ask" minmax(min-content, 0) "title ask" minmax(min-content, 0) "lead ask" minmax(min-content, 0) "maker ask" auto "stand stand" minmax(6.5rem, 1fr) "yours yours" auto / minmax(0, 1fr) var(--ask); column-gap: 2.5rem; padding-top: 0; }
   .arrive .stand { margin-bottom: 0; }
   .arrive .aloft { width: min(100%, 73rem); padding-block: 1.25rem .75rem; margin-top: 0; }
   .held-up { padding: .3rem 1rem .35rem; }

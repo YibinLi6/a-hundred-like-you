@@ -6,7 +6,7 @@ import { t } from "../../ui/translate.js";
 
 export function many(page) {
   const title = el("h2", { class: "t-title", tabindex: "-1" }),
-    element = el("section", { class: "part why-many", id: "many" }, title);
+    element = el("section", { class: "part why-many folded", id: "many" }, title); // a phone shows it once somebody taps the link
   const link = el("button", { class: "words", type: "button" });
   let below = null,
     latest = null; // the answer that is shown now
@@ -16,7 +16,10 @@ export function many(page) {
     /** The link to it, for the row below the figure. */
     linkFor({ answer: { desks } }, open) {
       fill(link, el("span", {}, t`Why ${desks} hospitals?`));
-      link.onclick = open;
+      link.onclick = () => {
+        element.classList.remove("folded");
+        open();
+      };
       return desks > 1 && link;
     },
     async draw(shown) {

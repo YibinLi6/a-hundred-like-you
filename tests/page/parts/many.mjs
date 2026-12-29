@@ -96,6 +96,23 @@ export function manyPart(world) {
       assert.ok(drawn[0] > 0 && drawn[1] > 100 * drawn[0], String(drawn));
     });
 
+  test("on a phone it comes when somebody taps the link, and until then nobody has to pass it", async (t) => {
+    const phone = { width: 390, height: 844 };
+    const page = await openPage(t, world.sites, { ...HERS, ...phone });
+    await answered(page);
+    assert.equal(await page.locator("#many").isVisible(), false);
+    const tapped = await open(t, phone);
+    assert.equal(await tapped.locator("#many .beside").isVisible(), true);
+  });
+
+  test("in a window that has become smaller it fits, too", async (t) => {
+    const page = await open(t, { width: 1920, height: 1080 });
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.waitForFunction(() => document.documentElement.scrollWidth === innerWidth);
+    const [few, many] = await boxes(page, "#many canvas");
+    assert.ok(many.left > few.right, "still beside each other");
+  });
+
   test("for everyone it speaks of everyone, and claims less", async (t) => {
     const page = await openPage(t, world.sites, HERS);
     await answered(page);

@@ -7,14 +7,14 @@ import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
 import { inWhichLanguage, whileAsking } from "./asking.js";
-import { replyRef } from "./found.js";
+import { replyRef } from "./brought.js";
 import { wordsOf } from "./letters.js";
 
 const NAME = "Endpoint Primer";
 /** Its question in neighbours.json, for whoever reads another language. */
 const SAYS = t`What does “confidence interval” mean in medical research?`;
 
-/** Draws it into `element`, which stays hidden as long as nobody can be asked. */
+/** Draws it into `element`, which stays hidden as long as nobody can be asked. Returns what draws it anew, in the language of now. */
 export async function inStudies(page, element) {
   const { agents, askHere } = page.voice;
   const partners = await page.partners(),
@@ -83,4 +83,5 @@ export async function inStudies(page, element) {
   });
   agents.on("relay", draw);
   draw();
+  return draw;
 }
