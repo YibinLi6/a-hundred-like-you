@@ -1191,7 +1191,7 @@ const sentences = {
   "The first weeks": "Las primeras semanas",
   "This hospital": "Este hospital",
   "These are other people's results, not a forecast for me.": "Son los resultados de otras personas, no un pronóstico para mí.",
-  "In the drawings, black is the first number, striped the next, and empty the rest.": "En los dibujos, el negro es el primer número; las rayas, el siguiente; y lo vacío, el resto.",
+  "In the drawings, black is the first number, grey the next, and empty the rest.": "En los dibujos, el negro es el primer número; el gris, el siguiente; y lo vacío, el resto.",
   "In the drawings, black is the first number, and empty the rest.": "En los dibujos, el negro es el primer número; y lo vacío, el resto.",
   "Counted from answers NHS England publishes about first operations {1}. Only people who answered both times are in it.": "Contado a partir de las respuestas que publica NHS England sobre primeras operaciones, {1}. Solo incluye a quienes respondieron las dos veces.",
   "Questions and advice from: {1}.": "Preguntas y consejos de: {1}.",

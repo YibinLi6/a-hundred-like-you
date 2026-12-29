@@ -2,7 +2,7 @@
 // They are images, not markup, because our security policy lets nothing write markup into a page. None has a
 // text of its own: what it shows stands in words beside it, and a screen reader would say it twice.
 
-import { drawPerson, HATCH, icon, picture as crowd, row, SCENES, SvgPen } from "../../crowd/draw.js";
+import { drawPerson, icon, picture as crowd, row, SCENES, SvgPen } from "../../crowd/draw.js";
 import { el } from "../../ui/dom.js";
 
 export { SCENES };
@@ -80,18 +80,19 @@ export function hundred({ id, scene, joint }, { counted, partly, width, height }
 }
 
 /**
- * A hundred single figures for paper: black for those who are counted, striped for the next `partly` of
- * them, an outline for the others. No greys and nobody in front of anybody else, so that a poor printer
- * can't spoil it.
+ * A hundred single figures for paper, with a gap after every fifth: black for those who are counted, grey
+ * for the next `partly` of them, an outline for the others. The grey is no darker because a copier that
+ * knows only black and white must turn it into white: too few is honest, too many is not.
  */
 export function tally(counted, { partly = 0, perRow, name = null }) {
   return once(
     `tally ${[counted, partly, perRow]}`,
     () => {
       const cell = 14,
+        gap = 6,
         tall = 38,
         rows = 100 / perRow,
-        width = cell * perRow,
+        width = cell * perRow + gap * (perRow / 5 - 1),
         height = tall * rows,
         pen = new SvgPen(width, height, { digits: 2 });
       for (let i = 0; i < 100; i++) {
@@ -99,12 +100,12 @@ export function tally(counted, { partly = 0, perRow, name = null }) {
           ...SCENES.arrive,
           shade: null,
           ground: "#000000",
-          quiet: i < counted ? "#000000" : i < counted + partly ? HATCH : "#FFFFFF",
+          quiet: i < counted ? "#000000" : i < counted + partly ? "#9A9A9A" : "#FFFFFF",
         };
         drawPerson(pen, {
           who: i,
           pose: "stand",
-          x: ((i % perRow) + 0.5) * cell,
+          x: ((i % perRow) + 0.5) * cell + gap * Math.floor((i % perRow) / 5),
           y: (Math.floor(i / perRow) + 1) * tall - 1.5,
           size: 33,
           quiet: true,

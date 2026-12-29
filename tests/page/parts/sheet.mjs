@@ -255,7 +255,7 @@ export function sheet(world) {
     );
   });
 
-  test("the little people on paper are black, striped and empty, as many as the sentences say", async (t) => {
+  test("the little people on paper are black, grey and empty, as many as the sentences say", async (t) => {
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], { taps: HER }), place: SHEET });
     await whole(page, 1);
     const { example, "example-next": next, "example-last": last } = facts;
@@ -264,10 +264,10 @@ export function sheet(world) {
         count = (part) => svg.match(part)?.length ?? 0;
       const drawn = {
         black: count(/<path paint-order="stroke" fill="#000000"/g),
-        striped: count(/<clipPath /g),
+        grey: count(/<path paint-order="stroke" fill="#9A9A9A"/g),
         empty: count(/<path paint-order="stroke" fill="#FFFFFF"/g),
       };
-      assert.deepEqual(drawn, { black: example.value, striped: next.value, empty: last.value }, kind);
+      assert.deepEqual(drawn, { black: example.value, grey: next.value, empty: last.value }, kind);
     }
   });
 
