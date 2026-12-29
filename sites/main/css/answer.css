@@ -1,6 +1,6 @@
 /* 4. The answer: the number is the largest thing on the screen, then come the people, then the words. */
 
-.answer .first { position: relative; grid-template: "result sides" auto "result info" auto "go info" auto "down down" auto "stand stand" minmax(18.75rem, 1fr) / minmax(0, 1fr) 26rem; column-gap: 1.75rem; padding-top: .5rem; --gap: 2.125rem; }
+.answer .first { position: relative; grid-template: "result sides" auto "result info" auto "go info" auto "down down" auto "stand stand" minmax(18.75rem, 1fr) / minmax(0, 1fr) 27.5rem; column-gap: 1.75rem; padding-top: .5rem; --gap: 2.125rem; }
 .look { display: contents; } /* what belongs to the first look. In some windows it has a grid of its own */
 .answer .first:has(.sides[hidden]) { grid-template-areas: "result info" "result info" "go info" "down down" "stand stand"; }
 .result { grid-area: result; display: flex; align-items: flex-end; align-self: start; gap: var(--gap); margin-bottom: var(--spare, 0); letter-spacing: 0; text-wrap: initial; }
