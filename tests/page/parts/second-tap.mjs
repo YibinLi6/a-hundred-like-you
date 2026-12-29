@@ -6,6 +6,7 @@ import test from "node:test";
 import { CITEGUARD, citeGuard, NOT_THERE } from "../../agents/helpers/citeguard.mjs";
 import { openIn } from "../../agents/helpers/neighbour.mjs";
 import { listen } from "../helpers/ears.mjs";
+import { lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { answerRequest, openSlips, sayYes } from "../helpers/offers.mjs";
 import { numbersOf } from "../helpers/studies.mjs";
@@ -19,16 +20,16 @@ const PHONE = { width: 390, height: 844 },
 const ALONE = "What should somebody who lives alone get ready before a new knee?",
   KNEEL = "What helps people kneel after a new knee?";
 
-const BAND = "#found .answered",
+export const BAND = "#found .answered",
   column = (page, kind) => textOf(page, `${BAND} [data-kind="${kind}"]`);
 /** The references of the cards on the papers of a desk. */
-const refsOn = (page, kind) =>
+export const refsOn = (page, kind) =>
   page.evaluate(
     (first) => history.state.place.refs.filter((ref) => ref.startsWith(first)),
     kind === "evidence" ? "E" : "H",
   );
 /** Until CiteGuard has answered, or it is known that it won't. */
-const checked = (page) =>
+export const checked = (page) =>
   page.waitForFunction(
     (band) =>
       /withdrawn|reached|retirado|撤回/.test(document.querySelector(`${band} [data-kind="partner"] b`)?.textContent),
@@ -40,12 +41,13 @@ const inWindow = async (page, selector, room = 0) => {
 };
 
 /** The page comes in this language. */
-const speaks = (page, code) =>
+export const speaks = (page, code) =>
   page.addInitScript((code) => {
     if (top === window && location.host && code !== "en") sessionStorage.setItem("hundred-language", code);
   }, code);
 
-export function secondTap(world) {
+/** { open, asked }: how a test gets to the offer, and to what comes after a yes. */
+export function afterYes(world) {
   /** Somebody has an answer and an offer. `went` fills with what goes to CiteGuard, and `site` is what its stand-in does. */
   async function open(
     t,
@@ -82,6 +84,11 @@ export function secondTap(world) {
     await scene(page, "found");
     return { page, went };
   }
+  return { open, asked };
+}
+
+export function secondTap(world) {
+  const { open, asked } = afterYes(world);
 
   for (const [width, height] of [
     [1440, 900],
@@ -94,10 +101,11 @@ export function secondTap(world) {
       await checked(page);
       assert.equal(await titleOf(page), "Three other websites have answered.");
       assert.equal(await textOf(page, "#asked"), "259 websites");
-      const numbers = numbersOf(...(await refsOn(page, "evidence")));
+      const [advice, research] = [await refsOn(page, "recovery"), await refsOn(page, "evidence")],
+        numbers = numbersOf(...research);
       assert.deepEqual(await Promise.all(["recovery", "evidence", "partner"].map((kind) => column(page, kind))), [
-        `The recovery desk We sent only this: ${ALONE}`,
-        `The evidence desk We sent only this: ${KNEEL}`,
+        `The recovery desk It sent ${advice.length} cards. We sent only this: ${ALONE}`,
+        `The evidence desk It sent ${research.length} cards. We sent only this: ${KNEEL}`,
         `CiteGuard, another team's website None of the ${numbers.length} studies has been withdrawn. We sent only their numbers.`,
       ]);
       const all = await boxes(page, `${BAND} li`),
@@ -202,7 +210,7 @@ export function secondTap(world) {
     await page.locator("#found .bubble.yes").waitFor();
     assert.equal(
       await column(page, "recovery"),
-      `The recovery desk We sent only this: ${ALONE} There are stairs at home.`,
+      `The recovery desk It sent ${(await refsOn(page, "recovery")).length} cards. We sent only this: ${ALONE} There are stairs at home.`,
     );
     assert.equal((await boxes(page, "#found .bubble"))[0].top, before.top);
   });
@@ -251,7 +259,10 @@ export function secondTap(world) {
     assert.equal(await page.locator("#found .sign").first().isVisible(), true);
     assert.equal(await page.locator(BAND).isVisible(), false);
     await page.setViewportSize({ width: 1366, height: 768 });
-    assert.match(await column(page, "recovery"), /^The recovery desk We sent only this: .+/);
+    assert.match(
+      await column(page, "recovery"),
+      /^The recovery desk It sent (?:1 card|\d+ cards)\. We sent only this: .+/,
+    );
     assert.equal(await page.locator(BAND).isVisible(), true, "there it says what was sent");
   });
 
@@ -288,7 +299,9 @@ export function secondTap(world) {
     const sent = await numbers();
     await page.waitForTimeout(3000);
     const [[later, became] = []] = await logOf(page);
-    assert.equal(became, "The site did not answer.");
+    assert.equal(became, "It was stopped before it had answered.");
+    assert.equal(await page.getByText("CiteGuard can't be reached").count(), 0, "nobody was silent");
+    assert.ok((await page.getByRole("button", { name: /^Ask CiteGuard/ }).count()) > 0, "they can still ask");
     assert.ok(sent && !sent.includes(","), `${sent}, ${await log()}`);
     assert.equal(later, sent, "no other number went out");
   });
@@ -306,7 +319,10 @@ export function secondTap(world) {
     await button.waitFor();
     await page.waitForTimeout(1200);
     assert.deepEqual(went, []);
-    assert.match(await column(page, "evidence"), /^The evidence desk We sent only this: New knee: What helps me sleep/);
+    assert.match(
+      await column(page, "evidence"),
+      /^The evidence desk It sent \d+ cards\. We sent only this: New knee: What helps me sleep/,
+    );
   });
 
   test("when CiteGuard is silent the page says so, and it doesn't count as one that has answered", async (t) => {
@@ -344,9 +360,10 @@ export function secondTap(world) {
       for (const [i, told] of [[["alone", "I live alone"]], []].entries()) {
         const { page } = await open(t, { width: 360, height: 640, told, before: (page) => speaks(page, code) });
         const button = page.locator("#guide .offer .what");
-        for (const width of [360, 390]) {
+        for (const width of [260, 280, 320, 344, 360, 390]) {
           await page.setViewportSize({ width, height: 640 });
           await button.waitFor();
+          await page.waitForTimeout(150);
           const says = (await button.innerText()).replace(/\s+/g, " ");
           assert.ok(says.startsWith(both[i]), says);
           assert.ok(await button.locator(".about").evaluate((one) => one.scrollWidth <= one.clientWidth), says);
@@ -355,7 +372,16 @@ export function secondTap(world) {
             range.selectNodeContents(short.lastChild);
             return range.getClientRects().length;
           });
-          assert.equal(lines, 1, `${code}, ${width} wide: ${both[i]}`);
+          assert.ok(lines <= (width < 344 ? 2 : 1), `${code}, ${width} wide, ${lines} lines: ${both[i]}`);
+        }
+        await lettersOf(page, 32); // a phone with letters twice as large
+        for (const width of [320, 390]) {
+          await page.setViewportSize({ width, height: 844 });
+          await page.waitForTimeout(150);
+          const cut = await button.evaluate((one) =>
+            [one, one.querySelector(".about")].some((part) => part.scrollWidth > part.clientWidth + 1),
+          );
+          assert.equal(cut, false, `${code}, ${width} wide with large letters: ${both[i]}`);
         }
       }
   });

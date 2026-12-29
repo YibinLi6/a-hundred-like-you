@@ -2,13 +2,17 @@
 // for the appointment for all the questions there are for it, on each card of the evidence desk, and where the guide offers
 // it. A yes to an offer that names it is enough, too (voice.js).
 
-import { studiesBehind } from "../../agents/studies.js";
+import { isStudy, studiesBehind } from "../../agents/studies.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
 import { CARD, QUESTIONS, sayStudies, source, whoFound } from "./studies-words.js";
 
-const OUT_OF_REACH = t`CiteGuard can't be reached right now. That says nothing about the studies.`;
+const outOfReach = (n) =>
+  together(
+    t`CiteGuard can't be reached right now.`,
+    n === 1 ? t`That says nothing about the study.` : t`That says nothing about the studies.`,
+  );
 const NOT_WRONG = t`That alone does not make a study wrong.`;
 const GONE = t`This study has been withdrawn. Don't rely on it.`;
 
@@ -113,7 +117,7 @@ export function stillStands(page) {
             ]
           : studies.length > 0 && [
               el("p", { class: "t-label" }, QUESTIONS.ask(studies.length)),
-              el("p", {}, isSilent ? OUT_OF_REACH : offer(studies.length)),
+              el("p", {}, isSilent ? outOfReach(studies.length) : offer(studies.length)),
             ],
     );
     button.hidden = now !== null || open.length === 0;
@@ -135,8 +139,8 @@ export function stillStands(page) {
 let cardsSoFar = 0; // so that the words of each one have an id of their own
 
 /**
- * For a card of the evidence desk: { first, last }. `last` belongs below its source, with one quiet button and then what
- * CiteGuard has found. `first` belongs above everything else. It has words in it once a study has been withdrawn.
+ * For a card with studies behind it: { first, last }. A card of the recovery desk only has the first. `last` belongs below its
+ * source, with one quiet button and then what CiteGuard has found. `first` belongs above everything else. It has words in it once a study has been withdrawn.
  *
  * :param question: the element with what the card says to ask, if there is one. Nobody should ask what comes from a withdrawn study
  */
@@ -173,7 +177,7 @@ export function onCard(page, card, question) {
     fill(
       first,
       gone.length > 0 && [
-        studies.length === 1
+        studies.length === 1 && isStudy(card)
           ? el("p", { class: "t-label" }, GONE)
           : [
               el("p", { class: "t-label" }, t`A study behind this card has been withdrawn. Don't rely on the card.`),
@@ -198,14 +202,14 @@ export function onCard(page, card, question) {
                 says
                   ? together(says, who, ...more, citesBad ? NOT_WRONG : "", isSilent ? noRest(open.length) : "")
                   : isSilent
-                    ? OUT_OF_REACH
+                    ? outOfReach(studies.length)
                     : CARD.ask(studies.length),
               ),
               open.length > 0 && [SPACE, button],
             ]),
     );
   }
-  const off = citeGuard.onChange(() => (last.isConnected ? draw() : off())); // a card is often drawn anew
+  const off = citeGuard.onChange(() => (first.isConnected ? draw() : off())); // a card is often drawn anew
   draw();
   return { first, last };
 }

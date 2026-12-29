@@ -74,6 +74,7 @@ export async function lookUp(
   try {
     bridge = await openBridge({ address, label, signal: late.signal });
     for (const doi of dois) {
+      if (late.signal.aborted) break; // the bridge can open after a stop
       onSend(doi);
       const said = readReply(await bridge.ask(ACTION, { query: doi }).catch(() => null), doi);
       if (late.signal.aborted) break;

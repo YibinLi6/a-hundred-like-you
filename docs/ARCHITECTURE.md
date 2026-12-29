@@ -576,8 +576,8 @@ is as good as the tap.
 another team's website: beside the page for the appointment, on each card of the evidence desk, by asking the
 guide, and all 61 at once on the evidence desk's own page. Code asks (`shared/agents/withdrawn.js`) over that
 website's bridge, one study after the other, and no agent takes part. A yes to an offer of the guide that names CiteGuard
-(`alsoChecks()` in `sites/main/js/page/asking.js`) does the same as soon as the evidence desk has sent its cards, and
-nobody waits for it. After "Please stop" nothing more goes out. Before a tap or such a yes nothing of it is loaded.
+(`alsoChecks()` in `sites/main/js/page/asking.js`) does the same for the cards of both our desks as soon as each has sent
+them, and nobody waits for it. After "Please stop" nothing more goes out, and what has no answer yet can be asked again. Before a tap or such a yes nothing of it is loaded.
 What goes out is `audit_doi` with `{ query }`, the number (DOI) of one study from the desk's `studies.json`,
 and no other word. What comes back is what OpenAlex and Crossref say of the study and of the works it cites.
 The page takes four things from it: whether the study has been withdrawn, whether both registers answered,

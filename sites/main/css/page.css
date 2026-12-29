@@ -19,14 +19,14 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 }
 @media (max-width: 40rem) {
   #how-link { width: min-content; text-underline-offset: .18em; }
-  :root:not(:lang(en)) #asked { max-width: 7.1em; } /* "páginas web" in one line */
+  :root:not(:lang(en)) #asked { max-width: 7.1em; } /* "Quién hizo qué" in two lines at most */
 }
 /* With another language on offer there are four things at the top, once the first screen is over. A phone
    has room for them when two letters stand for the language and a sign for the name. */
 #language .brief { display: none; }
 @media (min-width: 19.01rem) and (max-width: 40rem) {
   .top:has(#language:not([hidden]) ~ #how-link[hidden]) { align-items: center; column-gap: min(.75rem, 2.3vw); }
-  .top:has(#language:not([hidden]) ~ #how-link[hidden]) button { padding-block: 0; } /* as high with "256 websites" in two lines as in one */
+  .top:has(#language:not([hidden]) ~ #how-link[hidden]) button { padding-block: 0; } /* as high with "Who did what" in two lines as in one */
   .top:lang(en):has(#language:not([hidden]) ~ #how-link[hidden]) { min-height: 4.875rem; } /* "Who did what" has two lines in English */
   /* The sign needs less room than a finger, which gets the rest from the margin. */
   #name:has(~ #language:not([hidden]) ~ #how-link[hidden]) { flex: none; align-self: center; width: 3rem; max-width: none; margin-inline-start: -.75rem; background: url(../ui/icon.svg) right center / 2.25rem no-repeat; font-size: 0; }
@@ -34,7 +34,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   #language:has(~ #how-link[hidden]) span { display: none; }
   #language:has(~ #how-link[hidden]) .brief { display: block; }
 }
-/* "páginas web" and "Configurar" are long words for a small phone, and so is "AI助手：已开". */
+/* "Quién hizo qué" and "Configurar" are long for a small phone, and so is "AI助手：已开". */
 @media (min-width: 19.01rem) and (max-width: 26rem) { .top:is(:lang(es), :lang(zh)):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1.125rem; } }
 @media (min-width: 19.01rem) and (max-width: 22.4rem) {
   .top:is(:lang(es), :lang(zh)):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1rem; column-gap: .2rem; }
@@ -151,8 +151,9 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 /* Low windows: their words have one line. */
 @media (min-width: 62.01rem) and (max-height: 48rem) { .offer:not(.brief) .sub > :has(+ :not(.more)) { display: block; overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; } }
 @media (min-width: 78.01rem) and (max-height: 44rem) {
-  .offer.flat { padding-block: .5rem; }
-  .offer.flat .row :is(.btn, .words) { min-height: 3rem; padding-block: .5rem; }
+  .offer.flat { padding-block: .375rem; }
+  .offer.flat .row { margin-top: .25rem; }
+  .offer.flat .row :is(.btn, .words) { min-height: 3.5rem; padding-block: .5rem; }
 }
 /* Less room: nobody holds the slips out, and of two each says itself where it goes. */
 @media (max-width: 78rem) {
@@ -208,19 +209,20 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .offer.briefest .row { flex-wrap: nowrap; align-items: stretch; }
 .offer.briefest .btn { min-height: 3.75rem; padding-block: .25rem; line-height: 1.1; }
 .offer.briefest .what { flex: 1; min-width: 0; }
-/* What it is about has one line, however long their words are, and the question the other. */
+/* What it is about has one line, however long their words are, and whom a tap asks the other. */
 .offer.briefest .about { display: block; overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 40rem) {
   .offer.briefest { padding-block: .5rem; }
   .offer.briefest .what { padding-inline: .625rem; }
 }
 @media (max-width: 24rem) { .offer.briefest .what { font-size: 1.125rem; } }
-@media (max-width: 26rem) { .offer.briefest .what:lang(es) { font-size: 1.125rem; } }
+@media (max-width: 26rem) { .offer.briefest .what:where(:lang(es)) { font-size: 1.125rem; } }
 @media (max-width: 22rem) { .offer.briefest .what { padding-inline: .375rem; font-size: 1rem; } }
 @media (max-width: 15rem) { .offer.briefest .about { display: -webkit-box; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } } /* with large letters on a phone it has two */
 @media (max-width: 19rem) {
   .offer .btn { min-width: 3rem; }
   .offer.briefest .btn { padding-inline: min(1rem, 4vw); font-size: min(1.3125rem, 9.6vw); }
+  .offer.briefest .what { padding-inline: .375rem; font-size: min(1rem, 9.6vw); }
 }
 /* Folded, once somebody has read on: no higher than the message box, and quieter than the page's own next step. */
 .offer.slim .btn { background: var(--paper); color: var(--pen); }
@@ -237,7 +239,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .guide.handing > form { grid-area: stop; justify-self: start; display: block; padding: 0 0 1.125rem; }
 .guide.handing > .offer { grid-area: slips; display: block; align-self: center; }
 .guide.handing :is(.caption-ways, textarea, .offer > :first-child) { display: none; }
-@media (max-width: 78rem) { .guide.handing { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); column-gap: 2rem; } }
+@media (max-width: 78rem) { .guide.handing { grid-template-columns: minmax(0, 23.5rem) minmax(0, 1fr); column-gap: 1.5rem; } }
 @media (max-width: 62rem) {
   .guide.handing { grid-template: "head" auto "who" 1fr "slips" auto "stop" auto / minmax(0, 1fr); }
   .guide.handing > form { padding-bottom: 1rem; }

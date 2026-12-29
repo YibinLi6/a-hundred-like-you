@@ -55,7 +55,7 @@
   .story .by-you, .story .by-ai { align-items: center; }
   .story .by-you::after { top: calc(50% - .8rem); }
   .story .tally { font-size: var(--t-say); }
-  .story .by-ai { grid-template-columns: 17rem minmax(0, 1fr) auto; min-height: 6.25rem; margin-block: .5rem 1rem; padding: 0; padding-inline-start: 8.5rem; }
+  .story .by-ai { grid-template: minmax(6.25rem, auto) / 17rem minmax(0, 1fr) auto; margin-block: .5rem 1rem; padding: 0; padding-inline-start: 8.5rem; }
   .story .by-ai::before { top: -.5rem; bottom: -1rem; }
   .story .by-ai:last-child::before { height: calc(50% + .5rem); }
   .story .by-ai::after { top: calc(50% - .45rem); }

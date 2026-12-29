@@ -192,6 +192,7 @@
   .why-many .beside > :first-child canvas { height: max(1.75rem, var(--need, 0px)); }
 }
 @media (forced-colors: active) { .scale span { border: 1px solid; } .scale i { background: Highlight; } }
+@media print { .why-many .beside canvas, .why-many .beside > :first-child canvas { height: auto; } } /* drawn for the window, and a sheet has another width */
 .part h2 + .t-label { max-width: 34em; margin-top: 1rem; line-height: 1.25; }
 .points { margin-top: 1.5rem; }
 .points li { font-size: 1.3125rem; }

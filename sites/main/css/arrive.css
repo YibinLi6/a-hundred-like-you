@@ -78,7 +78,7 @@
 .held-up a::after { content: ""; position: absolute; inset: 0; border-radius: var(--cut-sheet); }
 .held-up a:active { transform: none; } /* or the link would be no larger than the button while it is pressed */
 .held-up img { position: absolute; top: calc(100% - .9375rem); left: 50%; max-width: none; translate: -50% 0; pointer-events: none; }
-/* Everyone's figure and where both come from: a line each. */
+/* Everyone's figure, and where both come from. */
 @media (min-width: 40.01rem) {
   .held-up .out { margin-block: 0 .1rem; }
   .held-up .out ~ p { font-size: 1.0625rem; line-height: 1.3; }

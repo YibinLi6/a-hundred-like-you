@@ -483,7 +483,7 @@
   .letters, .part:not(:has(article)):has(.letters) { display: none; }
   .given, .from-site { display: block; min-height: 0; padding: 0; }
   .asker { padding: 0; }
-  .asker .btn, .visitor, .clerk img, .bubble { display: none; }
+  .asker .btn, .visitor, .clerk img, .bubble, .answered, .sign .took { display: none; } /* the names of the first are buttons, and each desk has its own below */
   .clerk { position: static; margin: 1.5rem 0 .5rem; }
   .sign, [data-kind="partner"] .sign { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); }
   .sign::before { content: none; }
@@ -566,7 +566,7 @@
   .found-head { grid-template: auto / minmax(0, 1fr); padding-bottom: 1rem; }
   .found-head .sender, .clerk img { display: none; }
   .given { padding: 0; }
-  .asker { padding-inline: var(--side); }
+  .asker, .answered { padding-inline: var(--side); }
   .leaf h3 { font-size: 15vw; }
   .found-head .btn { margin: 0; }
 }

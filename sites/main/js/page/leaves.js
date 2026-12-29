@@ -33,7 +33,7 @@ export function leafOf(page, card, { among = [card], brief = false, onUnfold = (
     ({ say, first, last }) => {
       const limits = keepInMind(card, say),
         ask = card.ask && el("p", { class: "leaf-ask" }, say(t`Ask: ${fromMe(t(card.ask), page.whose)}`));
-      const studies = isStudy && onCard(page, card, ask);
+      const studies = onCard(page, card, ask);
       const more =
         isBrief &&
         el(
