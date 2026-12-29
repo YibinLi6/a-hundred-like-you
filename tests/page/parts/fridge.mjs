@@ -346,7 +346,7 @@ export function fridge(world) {
     assert.match(told[tap + 1], /^This page Asked the recovery desk, without an AI\. It sent \d+ of its \d+ cards\./);
     assert.match(
       told[tap + 1],
-      /Asked Sow Clock, without an AI\. It is another team's website\. It answered in its own words\./,
+      /Asked Sow Clock, without an AI\. It is another team['’]s website\. It answered in its own words\./,
     );
     const clock = steps
       .nth(tap + 1)
