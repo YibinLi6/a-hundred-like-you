@@ -123,7 +123,7 @@ html { quotes: "\201C" "\201D"; font-size: clamp(100%, min(1.1111vw, 1.7778svh),
 body { margin: 0; background: var(--ground); color: var(--ink); font: var(--t-body)/1.45 var(--text); overflow-wrap: break-word; }
 h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, blockquote, fieldset, legend { margin: 0; padding: 0; border: 0; }
 ul, ol { list-style: none; }
-h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 640; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
 /* Chinese signs are as high as a line, so their lines stand further apart. A bracket that begins a line doesn't
    push it in, where the font has a narrow one. */
 :root:lang(zh) { text-spacing-trim: trim-start; }
@@ -148,10 +148,10 @@ svg, canvas, img { display: block; }
 /* === Type ======================================================================================= */
 
 .t-number { font: 700 var(--t-number)/.74 var(--display); letter-spacing: -.06em; }
-.t-poster { font: 640 var(--t-poster)/.92 var(--display); letter-spacing: -.035em; }
-.t-title { font: 640 var(--t-title)/.95 var(--display); letter-spacing: -.035em; }
-.t-say { font: 640 var(--t-say)/1 var(--display); letter-spacing: -.03em; }
-.t-head { font: 640 var(--t-head)/1.02 var(--display); letter-spacing: -.02em; }
+.t-poster { font: 640 var(--t-poster)/1.05 var(--display); letter-spacing: -.035em; }
+.t-title { font: 640 var(--t-title)/1.05 var(--display); letter-spacing: -.035em; }
+.t-say { font: 640 var(--t-say)/1.05 var(--display); letter-spacing: -.03em; }
+.t-head { font: 640 var(--t-head)/1.06 var(--display); letter-spacing: -.02em; }
 .t-sub { font: 640 var(--t-sub)/1.05 var(--display); letter-spacing: -.015em; }
 .t-label { font: 640 var(--t-label)/1.12 var(--display); letter-spacing: -.01em; }
 .t-lead { font: 400 var(--t-lead)/1.4 var(--text); }
@@ -209,8 +209,9 @@ svg, canvas, img { display: block; }
   .top { gap: 0 1rem; padding-top: .5rem; line-height: 1.15; }
   .top a, .top button { min-height: var(--touch); margin-block: -.3rem; padding-block: 1.05rem; }
   .top button { text-underline-offset: .18em; }
+  .top button span { display: block; } /* "256" above "websites" */
+  .top button span:empty { display: none; }
   .top:where(:has(> :not([hidden]) ~ :not([hidden]) ~ :not([hidden]))) > * { flex: 0 1 auto; max-width: 5.8em; }
-  .top button span { display: block; } /* "256 desks," above "2 websites" */
 }
 /* A low window has no height to give away. */
 @media (min-width: 40.01rem) and (max-height: 40rem) {
@@ -437,7 +438,7 @@ svg, canvas, img { display: block; }
 
 /* A sign that needs help now is the only red screen. */
 .panel.urgent { --floor: #A8121C; --floor-accent: #FFF; --floor-paper: #F5BDB4; --floor-pen: #5C060C; }
-.urgent h2 { font: 640 var(--t-poster)/.95 var(--display); letter-spacing: -.035em; }
+.urgent h2 { font: 640 var(--t-poster)/1.05 var(--display); letter-spacing: -.035em; }
 .urgent .t-head { max-width: 24em; }
 .urgent .btn { padding: 1.5rem 2rem 1.625rem; font-size: var(--t-sub); }
 /* Except for somebody who should not be alone with what they wrote: no alarm, but numbers to call. */
@@ -454,7 +455,7 @@ svg, canvas, img { display: block; }
 :root:not(:lang(en)) .urgent:not(.alone, .heard) h2 a { font-size: min(14.2vw, 34svh); }
 /* What the listener has heard may be wrong. So its notice asks, and each of the two numbers says what it is for. Its words
    are in the visitor's language, whatever the page speaks, and many scripts are higher than ours. */
-.urgent.heard h2 { font-size: var(--t-title); line-height: 1; }
+.urgent.heard h2 { font-size: var(--t-title); }
 .urgent[lang]:not([lang="en"]) h2 { line-height: 1.25; }
 :root:lang(zh) .urgent[lang] h2:not(:has(wbr)) { word-break: normal; text-wrap: wrap; } /* it came before the page spoke Chinese, so nobody has said where its words end */
 .urgent.heard .panel-body { gap: 1.5rem; }
@@ -499,7 +500,7 @@ svg, canvas, img { display: block; }
 .talk time { margin-inline-start: .5rem; font: 400 1.25rem/1 var(--text); color: #C9C7D6; }
 .talk .by-visitor > div { color: var(--floor-accent); }
 
-.regions-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem 2rem; width: 100%; align-items: start; }
+.regions-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: .5rem 2rem; width: 100%; align-items: start; }
 .regions-list ul { padding-bottom: 1rem; }
 .regions-list li { padding: .25rem 0; }
 .asked h3 .t-poster { display: block; margin-bottom: .1em; }

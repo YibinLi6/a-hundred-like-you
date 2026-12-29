@@ -143,8 +143,10 @@
 
 /* Below the stage. Each part is a big heading and what belongs to it. */
 .below { position: relative; background: var(--ground); }
-.part { padding: 5.5rem var(--side) 0; }
+.part { padding: 5.5rem var(--side) 0; scroll-margin-top: -1rem; } /* or the feet of the letters above it would show below the line at the top */
 .part h2:focus { outline: none; }
+#compare > h2 { margin-bottom: -.1em; } /* its lines stand apart, and that takes no room from the rows below */
+.compared .t-head { line-height: 1.02; }
 #compare { scroll-margin-top: -2rem; } /* so that a laptop shows all of it at once */
 /* The room that the rows will take, so that nothing below moves when they come. */
 .compared:empty { min-height: calc(var(--rows, 0) * 5.85rem + 11.75rem); }
@@ -346,8 +348,8 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .among:not(:empty) { margin-bottom: .5rem; }
   .sentence .t-say { margin: 0; padding-top: .1rem; }
   .who { margin-top: .1rem; font: 400 var(--t-small)/1.2 var(--text); letter-spacing: 0; text-wrap: pretty; }
-  .rest { margin-top: .375rem; font-size: clamp(1.375rem, 3.6vw, 2.125rem); }
-  .others, .still, .others + .who { clear: both; margin-top: .375rem; }
+  .rest { margin-top: .25rem; font-size: clamp(1.375rem, 3.6vw, 2.125rem); }
+  .others, .still, .others + .who { clear: both; margin-top: .25rem; }
   .only-closest { clear: both; font-size: 1.125rem; line-height: 1.15; }
   .look:has(.only-closest:not(:empty)) { --enough: 44vw; } /* the line takes its room from the people, not from the next step */
   .only-closest .whole { display: none; }
