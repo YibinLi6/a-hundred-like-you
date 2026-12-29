@@ -13,13 +13,13 @@ import { after, before, test } from "node:test";
 import { close } from "../agents/helpers/web.mjs";
 import { compare, hearing, openHalf, sealedHalf, sums } from "./helpers/understanding.mjs";
 
-// What was reached on 24 December 2026. heard: goals and wishes at least. invented: things that nobody said at most.
+// What was reached on 29 December 2026. heard: goals and wishes at least. invented: things that nobody said at most.
 // mistaken: messages with something invented in them. forThem: messages about somebody else where the page speaks of
 // them, and noticed: those and where it asks. needless: where it asks somebody who writes of themselves. The rest is what
 // a message says about the joint, about their life, and whether somebody needs help today. A false alarm is a number to
 // call that nobody needs. There is one more of them in the sealed half, and two in the open one, since the page knows
 // more signs of an emergency: it notices 11 more people who need help today. An infection of 2022 reads like one of today.
-// The exam lost one thing heard, 161 and not 162, when "walk to the shops" became one wish: the readers note two there.
+// "walk to the shops" counts as one thing heard, and the readers note two there.
 // The open half has 222 and not 223: "Can I have it now or after the wedding?" goes to a desk, and brings no figure about work.
 const BAR = {
   open: {
@@ -37,7 +37,7 @@ const BAR = {
     falseAlarms: 1,
   },
   sealed: {
-    heard: 161,
+    heard: 164,
     invented: 46,
     mistaken: 31,
     wrongJoint: 0,
