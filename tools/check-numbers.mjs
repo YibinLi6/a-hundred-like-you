@@ -153,10 +153,12 @@ export function straysOnCards(cards, sources) {
   });
 }
 
+/** Scripts write this from research/results, like research/README.md and research/faults.md, so none of its numbers is typed by hand. */
+const WRITTEN_BY_A_SCRIPT = "docs/WITHOUT-US.md";
+
 /**
- * The texts that people read. Three are left out. Scripts write research/README.md and
- * research/faults.md from research/results, so none of their numbers is typed by hand. A SOURCES.md
- * is itself the list of where numbers come from.
+ * The texts that people read, without those that scripts write from research/results. A SOURCES.md is
+ * left out, too. It is itself the list of where numbers come from.
  */
 export async function publicTexts() {
   const listed = ["README.md", "kit/README.md", "kit/PROTOCOL.md"],
@@ -165,7 +167,9 @@ export async function publicTexts() {
     /\.(html|js|mjs|md)$|(^|\/)(cards|catalogue)\.json$/.test(file) && !/(^|\/)SOURCES\.md$/.test(file);
   const inFolder = async (folder) => (await filesIn(inRoot(folder))).filter(isText).map((file) => `${folder}/${file}`);
   const texts = await Promise.all(["docs", "examples", "shared", "sites"].map(inFolder));
-  return [...listed.filter((_, i) => there[i]), ...texts.flat()].map((file) => inRoot(file));
+  return [...listed.filter((_, i) => there[i]), ...texts.flat()]
+    .filter((file) => file !== WRITTEN_BY_A_SCRIPT)
+    .map((file) => inRoot(file));
 }
 
 /** The numbers in these files that nobody can account for, one line of words for each. */

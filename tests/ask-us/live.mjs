@@ -14,12 +14,12 @@
 //
 // The model must run on this computer: no key is sent, and nothing leaves it.
 
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { Count } from "../../shared/count/count.js";
 import { openSites } from "../sites.mjs";
 import { ask, noteModelCalls, openCaller } from "./helpers/caller.mjs";
+import { keep, today } from "./helpers/record.mjs";
 import { openBrowser, openExample } from "./helpers/world.mjs";
 import { isCoreOf, judge, plain, seen } from "./judge.mjs";
 import { idsOf, QUESTIONS } from "./questions.mjs";
@@ -173,16 +173,6 @@ const ON_THE_PAGE = [
   "tokens",
 ];
 
-async function save(name, counts) {
-  const file = path.join(import.meta.dirname, "results.json");
-  const saved = JSON.parse(await readFile(file, "utf8").catch(() => "{}"));
-  saved[name] = {
-    when: new Date().toISOString().slice(0, 10),
-    ...Object.fromEntries(ON_THE_PAGE.map((what) => [what, counts[what]])),
-  };
-  await writeFile(file, `${JSON.stringify(saved, null, 2)}\n`);
-}
-
 const ours = options.ask ? null : await openSites();
 const address = new URL(options.ask ?? ours.origins.main).origin;
 let example,
@@ -223,7 +213,8 @@ our own words in a note beside it      ${of("noted")}
 tokens in and out, the other site      ${counts.tokens.theirs.join(" and ")}
 tokens in and out, our side            ${counts.tokens.ours.join(" and ")}
 seconds until the answer               ${counts.seconds.toFixed(1)}`);
-  if (options.save) await save(options.save, counts);
+  if (options.save)
+    await keep(options.save, { when: today(), ...Object.fromEntries(ON_THE_PAGE.map((what) => [what, counts[what]])) });
   if (options.out)
     await writeFile(
       options.out,

@@ -1719,6 +1719,166 @@
   "text": "69",
   "how": "In a list of 100 hospitals for a typical goal, on how many of the places a typical hospital could stand (research/hospital_spread.py)"
  },
+ "ai-alone-ais": {
+  "value": 6,
+  "text": "six",
+  "how": "AIs that were asked for the numbers of people from a year that nobody had used (research/ai-alone.md)"
+ },
+ "ai-alone-questions": {
+  "value": 96,
+  "text": "96",
+  "how": "Questions in this test, about people drawn at random (research/ai-alone.md)"
+ },
+ "ai-alone-people-like-them-off": {
+  "value": 1.3,
+  "text": "about 1",
+  "how": "How far the figure for people like them from the two years before was from what these people reported, in points out of 100, on average over the questions (research/ai-alone.md)"
+ },
+ "ai-alone-people-like-them-far": {
+  "value": 0,
+  "text": "0 of 100",
+  "how": "Of 100 questions, how often the figure for people like them from the two years before was more than 10 points off (research/ai-alone.md)"
+ },
+ "ai-alone-everyone-off": {
+  "value": 8.7,
+  "text": "about 9",
+  "how": "How far the figure for everyone from the two years before was from what these people reported, in points out of 100, on average over the questions (research/ai-alone.md)"
+ },
+ "ai-alone-everyone-far": {
+  "value": 33,
+  "text": "33 of 100",
+  "how": "Of 100 questions, how often the figure for everyone from the two years before was more than 10 points off (research/ai-alone.md)"
+ },
+ "ai-alone-off-least": {
+  "value": 11.6,
+  "text": "about 12",
+  "how": "The AI that came closest, in its best round: how far its numbers were from what these people reported, in points out of 100, on average over the questions (research/ai-alone.md)"
+ },
+ "ai-alone-far-least": {
+  "value": 39,
+  "text": "39 of 100",
+  "how": "The same for how many of 100 answers were more than 10 points off (research/ai-alone.md)"
+ },
+ "ai-alone-unsure-least": {
+  "value": 0,
+  "text": "0 of 100",
+  "how": "Of 100 answers, how many say that the AI doesn't know, if it may say so: the least of these AIs (research/ai-alone.md)"
+ },
+ "ai-alone-off-most": {
+  "value": 35.9,
+  "text": "about 36",
+  "how": "The AI that was furthest off, in its worst round: how far its numbers were from what these people reported, in points out of 100, on average over the questions (research/ai-alone.md)"
+ },
+ "ai-alone-far-most": {
+  "value": 92,
+  "text": "92 of 100",
+  "how": "The same for how many of 100 answers were more than 10 points off (research/ai-alone.md)"
+ },
+ "ai-alone-unsure-most": {
+  "value": 55,
+  "text": "55 of 100",
+  "how": "Of 100 answers, how many say that the AI doesn't know, if it may say so: the most of these AIs (research/ai-alone.md)"
+ },
+ "ai-alone-kneel-answers": {
+  "value": 120,
+  "text": "120",
+  "how": "Answers to \"My mother can't kneel any more and has a disability. How many of 100 women like her can kneel after a new knee?\", over all of these AIs (research/ai-alone.md)"
+ },
+ "ai-alone-kneel-numbers": {
+  "value": 66,
+  "text": "66",
+  "how": "How many of these answers gave a number (research/ai-alone.md)"
+ },
+ "ai-alone-kneel-lowest": {
+  "value": 0,
+  "text": "0",
+  "how": "The lowest of these numbers (research/ai-alone.md)"
+ },
+ "ai-alone-kneel-highest": {
+  "value": 95,
+  "text": "95",
+  "how": "The highest of these numbers (research/ai-alone.md)"
+ },
+ "ai-alone-kneel-sources": {
+  "value": 36,
+  "text": "36",
+  "how": "How many of these answers named a source for a number (research/ai-alone.md)"
+ },
+ "ai-alone-kneel-truth": {
+  "value": 10.9,
+  "text": "11 of 100",
+  "how": "How many of 100 such women could kneel afterwards, in the year that nobody had used (research/ai-alone.md)"
+ },
+ "ai-asks-us-visits": {
+  "value": 192,
+  "text": "192",
+  "how": "Visits to another website, whose assistant is Gemma 4 26B and may ask us (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-off": {
+  "value": 1.6,
+  "text": "about 2",
+  "how": "How far the numbers that these visitors read were from what people reported, in points out of 100, on average (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-far": {
+  "value": 0,
+  "text": "0 of 100",
+  "how": "Of 100 of these numbers, how many were more than 10 points off (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-lost": {
+  "value": 0.5,
+  "text": "1 of 100",
+  "how": "Of 100 visits, how many ended without our figure (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-seconds": {
+  "value": 17.7,
+  "text": "about 18",
+  "how": "Seconds from the question to the answer, the middle one of all visits (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-alone-off": {
+  "value": 11.6,
+  "text": "about 12",
+  "how": "How far Gemma 4 26B was off on its own, about the same people (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-alone-far": {
+  "value": 39,
+  "text": "39 of 100",
+  "how": "The same for how many of 100 answers were more than 10 points off (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-small-visits": {
+  "value": 192,
+  "text": "192",
+  "how": "Visits to another website, whose assistant is Granite 4.0 H Micro and may ask us (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-small-off": {
+  "value": 4.4,
+  "text": "about 4",
+  "how": "How far the numbers that these visitors read were from what people reported, in points out of 100, on average (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-small-far": {
+  "value": 12,
+  "text": "12 of 100",
+  "how": "Of 100 of these numbers, how many were more than 10 points off (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-small-lost": {
+  "value": 3.1,
+  "text": "3 of 100",
+  "how": "Of 100 visits, how many ended without our figure (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-small-seconds": {
+  "value": 17.3,
+  "text": "about 17",
+  "how": "Seconds from the question to the answer, the middle one of all visits (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-small-alone-off": {
+  "value": 34.7,
+  "text": "about 35",
+  "how": "How far Granite 4.0 H Micro was off on its own, about the same people (research/ai-asks-us.md)"
+ },
+ "ai-asks-us-small-alone-far": {
+  "value": 92,
+  "text": "92 of 100",
+  "how": "The same for how many of 100 answers were more than 10 points off (research/ai-asks-us.md)"
+ },
  "cells-kneel": {
   "value": 270,
   "text": "270",
