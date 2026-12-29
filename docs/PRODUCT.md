@@ -139,7 +139,7 @@ another language get each question in that language and in English. If our two d
 these goals, one part of the page offers it, and their questions come onto the sheet. That part isn't printed.
 
 Behind those questions stand studies. *Ask CiteGuard* has another team's website look up whether one of them has
-been withdrawn. Only the numbers of the studies go there. The page says what came back, and the question of a
+been withdrawn. We send it only the numbers of the studies. The page says what came back, and the question of a
 withdrawn study leaves the sheet.
 
 ### A page for the fridge
@@ -199,7 +199,7 @@ none. So the first screen names 999 for everybody.
 **The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to
 the answer the guide says: *You wrote "I live alone". Shall I ask two other websites? Both are ours.* Two
 letters show the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes
-without a yes. When both have answered, the visitor sees them hand over their cards. Whoever has read on
+without a yes. Whoever reads on down the page finds the offer folded to one quiet line. When both have answered, the visitor sees them hand over their cards. Whoever has read on
 meanwhile isn't taken there, and finds a button.
 
 **And one of them asks something back.** The recovery desk has a card on stairs, but it can't know whether somebody
