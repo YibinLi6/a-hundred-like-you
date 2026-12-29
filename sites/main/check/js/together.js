@@ -260,7 +260,7 @@ export class Together {
     });
     scene.style.height = narrow ? `${this.#at.height}px` : "";
     for (const name of ["strip", "lift"]) scene.style.setProperty(`--${name}`, `${this.#at[name]}px`);
-    const { field, places, desks, room } = this.#at;
+    const { field, places, desks } = this.#at;
     this.#sum.sweep(places.map(({ x, y }) => (x / width) * 0.75 + ((y - field.y) / field.h) * 0.25));
     this.#picture.fit(this.#at, this.#sum);
     this.#grid.fit(
@@ -268,7 +268,7 @@ export class Together {
       `The sum of the tables: ${this.question.question.name}, ${this.region.name}. Move from square to square with the arrow keys.`,
     );
     [...list.children].forEach((item, desk) => {
-      const { x, y } = desks[desk];
+      const { x, y, room } = desks[desk];
       Object.assign(item.style, {
         transform: `translate(${x - room.w / 2}px, ${y - room.h + 14}px)`,
         width: `${room.w}px`,
@@ -443,8 +443,11 @@ export class Together {
       this.#parts.desks,
       this.#desks.map(({ name }, desk) => {
         const show = () => {
-          const { x, y } = this.#at.desks[desk];
-          const { w, h } = this.#at.room;
+          const {
+            x,
+            y,
+            room: { w, h },
+          } = this.#at.desks[desk];
           const what = this.#wants(desk) ? "In the sum. Press to take it out." : "Not in the sum. Press to add it.";
           this.#tag.show({ x: x - w / 2, y: y - h + 14, w, h: h - 8 }, name, [what]);
         };

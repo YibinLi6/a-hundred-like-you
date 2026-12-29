@@ -2,9 +2,17 @@
 // All sizes are CSS pixels.
 
 import { isNarrow, snapTo, squares } from "./squares.js";
+import { standOf } from "./stands.js";
 
-/** One desk as drawn at 1440 x 900: the room it gets, its board, and how high it all is. */
-const DESK = { room: 109, board: [90, 54], person: 1.22, height: 212 };
+/**
+ * One desk as drawn at 1440 x 900: the room it gets, its board, and how high it all is with what is kept free below the feet.
+ * Some stand a little nearer than others. Where there are several lines, one is so far before the next that a table held up in
+ * front covers no table behind it, but only legs.
+ */
+const DESK = { room: 109, board: [90, 54], person: 1.22, height: 212, foot: 14, near: 9, behind: 173 };
+
+/** A table and the least gap beside it, against its width. One that leans is a little wider. */
+const APART = 1.07;
 
 /**
  * On a phone the people stand above the squares, so that the words and buttons at its lower edge never hide one of them. All of
@@ -27,7 +35,8 @@ export function arrange({ width, height: room, unit, cells, headroom, desks, dpr
   const between = (narrow ? 14 : 20) * unit;
   const words = strip * cells.decks;
   const phone = narrow && onPhone((room - between - words) / unit, cells.rows);
-  const people = standInLines(desks, width, narrow ? phone.people * unit : room * 0.44, unit);
+  const most = narrow ? phone.people * unit : room * 0.44;
+  const people = standInLines(desks, { width, most, unit, cells, dpr });
   const pitchY = narrow
     ? phone.square * unit
     : Math.max(
@@ -36,10 +45,6 @@ export function arrange({ width, height: room, unit, cells, headroom, desks, dpr
       );
   const height = narrow ? people.height + between + words + pitchY * cells.rows : room;
   const lift = narrow ? people.height + between : 0;
-  const square = {
-    w: Math.max(1, Math.round((DESK.board[0] * people.size * dpr) / cells.columns)) / dpr,
-    h: Math.max(1, Math.round((DESK.board[1] * people.size * dpr) / cells.rows)) / dpr,
-  };
   return {
     width,
     height,
@@ -48,14 +53,15 @@ export function arrange({ width, height: room, unit, cells, headroom, desks, dpr
     strip,
     lift,
     ...squares({ cells, width, pitchY, strip, lift, unit, dpr }),
-    board: { square, w: square.w * cells.columns, h: square.h * cells.rows },
+    board: people.board,
     /** On a wide screen the ground stays at the lower edge, whatever room is left. */
-    desks: people.places.map(({ x, y }) => ({
+    desks: people.places.map(({ x, y, room: own }) => ({
       x: snap(x),
       y: snap((narrow ? 0 : height - people.height) + y),
       scale: DESK.person * people.size,
+      room: { w: own, h: people.line },
     })),
-    room: { w: people.room, h: people.line },
+    hasFloor: narrow,
   };
 }
 
@@ -68,21 +74,56 @@ function onPhone(free, rows) {
 }
 
 /** Puts the desks in as many lines as make them largest. */
-function standInLines(count, width, most, unit) {
+function standInLines(count, { width, most, unit, cells, dpr }) {
   const tries = Array.from({ length: Math.min(8, count) }, (_, i) => {
     const lines = i + 1;
     const perLine = Math.ceil(count / lines);
-    return { lines, perLine, size: Math.min(unit, width / perLine / DESK.room, most / (lines * DESK.height)) };
+    const steps = perLine + (lines > 1 ? 0.5 : 0); // every other line stands half a step further to the right
+    const high = DESK.height + i * DESK.behind;
+    return { lines, perLine, step: width / steps, high, size: Math.min(unit, width / steps / DESK.room, most / high) };
   });
-  const { lines, perLine, size } = tries.reduce((best, next) => (next.size > best.size * 1.001 ? next : best));
-  const line = DESK.height * size;
-  const room = width / perLine;
-  const places = Array.from({ length: count }, (_, i) => {
-    const row = Math.floor(i / perLine);
-    const inRow = row === lines - 1 ? count - row * perLine : perLine;
-    // A last line with fewer people stands in the middle.
-    const x = ((i % perLine) + 0.5) * room + ((perLine - inRow) * room) / 2;
-    return { x, y: (row + 1) * line - 14 * size };
+  const { lines, perLine, step, high, size } = tries.reduce((best, next) =>
+    next.size > best.size * 1.001 ? next : best,
+  );
+  const board = boardOf(size, step, cells, dpr);
+  const places = Array.from({ length: lines }, (_, line) => {
+    const first = line * perLine,
+      inLine = Math.min(perLine, count - first),
+      // A last line with fewer people stands in the middle.
+      left = ((perLine - inLine) / 2 + (line % 2) / 2) * step,
+      y = (DESK.height - DESK.foot + line * DESK.behind) * size;
+    return spread(first, inLine, { width: inLine * step, board: board.w, isAlone: lines === 1 }).map(
+      ({ near, ...place }) => ({ ...place, x: left + place.x, y: y + (lines === 1 ? near * DESK.near * size : 0) }),
+    );
+  }).flat();
+  return { places, size, board, line: DESK.height * size, height: high * size };
+}
+
+/** The table that somebody holds. Its squares are whole pixels of the screen, and it is never wider than its place. */
+function boardOf(size, step, { columns, rows }, dpr) {
+  const [wide, high] = DESK.board.map((side) => side * size * dpr),
+    w = Math.max(1, Math.min(Math.round(wide / columns), Math.floor((step * dpr) / APART / columns))) / dpr,
+    h = Math.max(1, Math.min(Math.round(high / rows), Math.floor((high * 1.1) / rows))) / dpr;
+  return { square: { w, h }, w: w * columns, h: h * rows };
+}
+
+/**
+ * Spreads the people of one line over its width, here closer than there. No table reaches over the next one. Where a line
+ * stands before another one it is more even, so that everybody behind is seen between two of those in front.
+ *
+ * :return: for each { x, room, near }: the middle, how wide the place is that belongs to them alone, and how near they stand
+ */
+function spread(first, count, { width, board, isAlone }) {
+  const stands = Array.from({ length: count }, (_, i) => standOf(first + i)),
+    least = board * APART,
+    shares = stands.map(({ space }) => (isAlone ? space : 0.6 + 0.4 * space)),
+    free = (width - count * least) / shares.reduce((sum, share) => sum + share, 0);
+  let x = (shares.at(-1) * free) / 2; // what the last one would leave before the next is at both ends of the line
+  return stands.map(({ near }, i) => {
+    const before = shares.at(i - 1) * free,
+      after = shares[i] * free,
+      middle = x + least / 2;
+    x += least + after;
+    return { x: middle, room: least + Math.min(before, after), near };
   });
-  return { places, size, line, room, height: line * lines };
 }
