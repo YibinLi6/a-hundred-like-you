@@ -256,6 +256,8 @@
   .held-up .t-label { margin: -.5rem -.6rem .25rem; padding: .15rem .6rem .2rem; font-size: .9375rem; }
   .held-up .btn { margin-top: .25rem; }
 }
+/* Lower still, the paper has no room for everyone's figure. It comes with the answer. */
+@media (min-width: 64rem) and (max-width: 74rem) and (min-height: 39.01rem) and (max-height: 45rem) { .held-up .everyone { display: none; } }
 /* Beside so wide a box there is room for the paper on one side only. */
 @media (min-width: 84.01rem) and (max-width: 94rem) and (min-height: 39.01rem) {
   :root:not(:lang(en)) .arrive .ask { justify-self: start; }
