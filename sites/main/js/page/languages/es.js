@@ -818,7 +818,7 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "Si se contara en otro año, lo más probable es que la cifra quedara entre {1} y {2}.", // not read yet
-  "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "Probamos márgenes así con un año posterior, y se cumplieron para 96 de cada 100 personas. No pueden decir nada sobre quienes no respondieron.", // not read yet
+  "We checked ranges like this against a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "Probamos márgenes así con un año posterior, y se cumplieron para 96 de cada 100 personas. No pueden decir nada sobre quienes no respondieron.", // not read yet
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "Esta cifra ha bajado un poco cada año. Entre todas las personas fueron {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen se cumplió solo para {4} de cada 100 personas.", // not read yet
   "In studies, a range like this is called a “confidence interval”.": "En los estudios, un margen así se llama «intervalo de confianza».", // not read yet
   "{1} explains words like that.": "{1} explica términos como ese.", // not read yet
@@ -1239,7 +1239,7 @@ const sentences = {
   "You": "Usted",
   "You: {1}": "Usted: {1}", // not read yet
   "This page": "Esta página",
-  "Ask the guide, such as “When can I drive again?”": "Pregunte a la guía, por ejemplo: «¿Cuándo podré volver a conducir?»", // not read yet
+  "Ask the guide, for example “When can I drive again?”": "Pregunte a la guía, por ejemplo: «¿Cuándo podré volver a conducir?»", // not read yet
   "Ask the guide": "Pregunte a la guía",
   "Send": "Enviar",
   "Please stop": "Pare, por favor",

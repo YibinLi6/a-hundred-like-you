@@ -770,7 +770,7 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。", // not read yet
-  "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "我们用后来的一年检验过这样的范围，每100人中有96人符合。对没有回答的人，它说明不了什么。", // not read yet
+  "We checked ranges like this against a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "我们用后来的一年检验过这样的范围，每100人中有96人符合。对没有回答的人，它说明不了什么。", // not read yet
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "这个数字每年都下降一点。所有人里，每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，符合这个范围的人比较少：每100人中有{4}人。", // not read yet
   "In studies, a range like this is called a “confidence interval”.": "在研究论文里，这样的范围叫“置信区间”。", // not read yet
   "{1} explains words like that.": "{1}能解释这类词。", // not read yet
@@ -1191,7 +1191,7 @@ const sentences = {
   "You": "您",
   "You: {1}": "您：{1}", // not read yet
   "This page": "本页",
-  "Ask the guide, such as “When can I drive again?”": "问问助手，比如“我什么时候能重新开车？”", // not read yet
+  "Ask the guide, for example “When can I drive again?”": "问问助手，比如“我什么时候能重新开车？”", // not read yet
   "Ask the guide": "问助手",
   "Send": "发送",
   "Please stop": "请停止",
