@@ -90,7 +90,7 @@ test("people_like answers word for word as our bridge does", when, async () => {
     assert.equal(textOf("people_like", await server.call("people_like", { request: text })), replies[at], text);
 });
 
-test("what a question reaches is said as it is here, and not as at a bridge", async () => {
+test("what a question reaches is said as it is here, and not as at a bridge", when, async () => {
   for (const { name, inputSchema } of tools)
     for (const [question, answer] of [
       ["Is this private, and do you keep what I send?", PRIVACY],
