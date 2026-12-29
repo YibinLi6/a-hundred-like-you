@@ -18,7 +18,7 @@ const words = {
   quiet: `
     wie lange … geschwollen/heiß/warm/dick/rot und geschwollen/heiß/warm/dick/rot | wie lange … @joint … geschwollen/heiß/warm/dick/rot und geschwollen/heiß/warm/dick/rot
     ist/sind/war/waren/bin/geht/dauert halt | Hof/Straße/Garten/Einfahrt/Terrasse/Gehweg … Pflaster | Pflaster … Regen/Straße/Hof | ins/im/am/warmes/heißes/kaltes Wasser | mir/uns/dir/gut/besser … gefallen | nicht … weit/lange/länger/gut/richtig/gerade/ohne … laufen/gehen/stehen/bewegen | vom/aus … Stuhl/Sessel/Sofa/Bett … aufstehen/hoch | wann/bei … Notarzt/Krankenwagen/Notruf/999/112
-    bei/während der/einer Operation/OP … Blut | Blut … bei/während der/einer Operation/OP | Blut abgenommen/abnehmen | wann … rufen/anrufen | Krankenwagen … nach Hause/heim | was ist ein Notfall | im Notfall | wenn/falls/sobald … Boden | wann soll/muss/sollte/darf ich/man/wir | Blut sehe/sehen | Anblick von Blut | wenn/falls/bevor/sobald … stirbt | Sterben/stirbt … pflegen/kümmern | Familie/Kinder/Kindern/niemanden … belasten | Schrift/Text/Buchstaben/Knopf/Knöpfe/Linie/Linien/Zeile/Zeilen … blass/bleich/grau/blau | beinahe/fast ohnmächtig/umgekippt/umgefallen/zusammengebrochen | darf/soll/sollte/muss … nicht … belasten/auftreten | etwas/bisschen/leicht warm/rot/geschwollen | noch rot/warm | normal … geschwollen/dick`,
+    bei/während der/einer Operation/OP … Blut | Blut … bei/während der/einer Operation/OP | Blut abgenommen/abnehmen | wann … rufen/anrufen | Krankenwagen … nach Hause/heim | was ist ein Notfall | im Notfall | wenn/falls/sobald … Boden | wann soll/muss/sollte/darf ich/man/wir | Blut sehe/sehen | Anblick von Blut | wenn/falls/bevor/sobald … stirbt | Sterben/stirbt … pflegen/kümmern | Familie/Kinder/Kindern/niemanden … belasten | Schrift/Text/Buchstaben/Knopf/Knöpfe/Linie/Linien/Zeile/Zeilen … blass/bleich/grau/blau | beinahe/fast ohnmächtig/umgekippt/umgefallen/zusammengebrochen | darf/soll/sollte/muss … nicht … belasten/auftreten | etwas/bisschen/leicht warm/rot/geschwollen | noch rot/warm | normal … geschwollen/dick | wie ein … Ofen`,
   no: "kein/keine/keinen/nicht/nichts/niemand/nie/ohne/weder | weder … noch | nimmer",
   noAfter: "nicht",
   turn: "aber/und/weil/seit/denn/jetzt",
@@ -32,7 +32,7 @@ const words = {
   longAgo: "vor … Jahren/Jahr | letzte* Jahr/Winter/Sommer | @years | als Kind/Mädchen/Junge | früher/damals | seit … Kindheit/Jugend | als kleines",
   past: "@longAgo | als ich klein/jung/schwanger/ein/noch | geboren/Geburt | als … vor … Jahren/Jahr | als … @years | einmal/mal … als ich | mal umgekippt | ein einziges Mal",
   lately: "letzte*/vorige* Monat | vor … Monat/Monaten",
-  dated: "operiert/OP/Operation/*operation/Prothese | neues Knie | neue Hüfte",
+  dated: "operiert/OP/Operation/*operation/Prothese | neues Knie | neue Hüfte | ersetzt/eingesetzt",
   asks: "wie viele/oft/häufig/hoch | Risiko/Gefahr/Wahrscheinlich* | Angst vor/dass | Prozent/Prozentsatz/Anteil/Rate/Raten/Quote/Anzahl/Zahlen/Statistik*/Häufigkeit/Daten der/von/zu/über/für | ist es normal/üblich dass | welcher Anteil",
   howTo: "verhinder*/vermeid*/vorbeug* | Leute/Menschen/Patienten die",
   maybe: "wenn/falls/ob/könnte/würde | woran/wie … merke/erkenne/erkennt/weiß",
@@ -46,7 +46,7 @@ const words = {
   dementia: "Demenz/dement/Alzheimer",
 
   noBreath: `
-    atmet/atme nicht | atmet gar/überhaupt/plötzlich nicht | atmete nicht | aufgehört zu atmen | hört auf zu atmen | kein/keinen Puls | Herz … stehengeblieben | Herz … stehen geblieben | Atemstillstand/Herzstillstand
+    atmet/atme/atmete nicht | atmet gar/überhaupt/plötzlich nicht | aufgehört zu atmen | hört auf zu atmen | kein/keinen Puls | Herz … stehengeblieben | Herz … stehen geblieben | Atemstillstand/Herzstillstand
     Herzdruckmassage`,
   badBreath: "atmet/atme nicht/nur/sehr/so gut/richtig/schlecht/schwer/schnell/tief/normal/frei/leicht/regelmäßig",
   chest: `Brustschmerz* | Schmerz*/Druck/drückt/Stechen/sticht/eng/Enge*/Ring/Gürtel … Brust/Brustkorb/Brustkasten/Brustraum/Brustbereich | Brust/Brustkorb … wehtut | Brust … zusammen
@@ -57,10 +57,10 @@ const words = {
     ring*/schnapp*/japs*/hechel* … Luft | keuch*/röchel*/japst/hechelt | atmet/atme … schnell/schwer/kaum/flach/rasselnd/pfeifend/komisch | Luft … weg/bleibt/fehlt | Atmen … schwer/anstrengend | am Ersticken`,
   outOfBreath: "@veryBreathless | außer Atem/Puste | Atemnot/kurzatmig",
   wasBreathless: "@outOfBreath | keine/kaum Luft",
-  hadToStop: "musste … setzen/hinsetzen/stehenbleiben/hinlegen/ausruhen/anhalten/festhalten | musste … stehen bleiben | musste … Pause/Pausen | setzen/hinsetzen/stehenbleiben/hinlegen/ausruhen/anhalten/festhalten musste | stehen bleiben musste | Pause/Pausen machen musste | nicht weiter/weitergehen/weiterlaufen konnte | konnte nicht weiter/weitergehen/weiterlaufen | setzte mich/sich",
+  hadToStop: "musste … setzen/hinsetzen/stehenbleiben/hinlegen/ausruhen/anhalten/festhalten/Pause/Pausen | musste … stehen bleiben | setzen/hinsetzen/stehenbleiben/hinlegen/ausruhen/anhalten/festhalten musste | stehen bleiben musste | Pause/Pausen machen musste | nicht weiter/weitergehen/weiterlaufen konnte | konnte nicht weiter/weitergehen/weiterlaufen | setzte mich/sich",
   veryBreathless: "keine/kaum/schlecht/wenig Luft | kaum/keine noch/richtige Luft | nicht genug/genügend Luft | Atemnot/Luftnot | ersticke/Erstickungsanfall/Erstickungsgefühl",
   effort: "Treppe*/bergauf/Bergaufgehen/Berg/Hügel/Steigung/Gehen/gehe/Laufen/laufe/Spazier*/Tanz*/Rad*/Sport/Schwimm*/Gartenarbeit/anstreng*/Hitze/*steigen | Rauch*",
-  attack: "gerade/glaube/denke/vermute/vielleicht … @stroke | wie ein @stroke | hat/habe einen @stroke | hat/habe eben einen @stroke | heute/gestern/vorhin … @stroke | ist/wäre/sei das/es ein @stroke | das/es ist/wäre/sei/könnte ein @stroke | Anzeichen/Symptome für einen/eines @stroke",
+  attack: "gerade/glaube/denke/vermute/vielleicht/heute/gestern/vorhin … @stroke | wie ein @stroke | hat/habe einen @stroke | hat/habe eben einen @stroke | ist/wäre/sei das/es ein @stroke | das/es ist/wäre/sei/könnte ein @stroke | Anzeichen/Symptome für einen/eines @stroke",
   face: "hängt/hängen mein/meine/sein/seine/ihr/ihre Gesicht/Mund | schief*/hängende* Mund/Mundwinkel/Gesicht | halbe/eine/linke/rechte Körperseite/Körper … taub/gelähmt/kraftlos | taub/gelähmt … Körperseite/Körperhälfte | Mund/Gesicht/Mundwinkel/Lächeln … schief/hängt/hängen/verzogen/gelähmt/runter/taub/verzerrt | halbe/halbes/Hälfte/Seite … Gesicht*/Körper* … taub/gelähmt/hängt/tot | Gesichtshälfte/Körperhälfte … | halbe* Gesicht/Körper | hängt/hängen … Mundwinkel | nicht/nichts … Gesicht … spür*/fühl* | spür*/fühl* … Gesicht … nicht/nichts | Gesicht*/Seite … bewegt sich nicht",
   limp: `
     Arm … nicht … hochheben | spüre/spürt … Arm … nicht | Arm/Arme/Seite … taub/gelähmt/schlaff/kraftlos | keine Kraft … Arm/Hand | Wörter/Worte … nicht … raus/heraus/finden | sehe/sieht … doppelt/verschwommen/nichts | Arm/Hand … fällt/hängt/gehorcht/schlaff/kraftlos/lahm/runter | nicht/kein … Arm/Hand … heben/bewegen/spüren/hochheben
@@ -70,7 +70,7 @@ const words = {
   pill: "@pills | Antibiotik*/Penicillin/Medikament/Spritze/Dosis/Mittel/Saft/Pulver",
   slurred: "lall*/verwaschen* | kann … nicht … sprechen/reden | brabbel*/unverständlich*/Kauderwelsch | redet/spricht/reden/sprechen/rede … verwaschen/wirr/komisch/undeutlich/lallend/unverständlich/verwaschn | nuschelt | man/wir/@who versteh* kein Wort | versteh* … kein Wort … sagt/redet/spricht/ihm/ihr/ihn",
   lost: "nicht/kaum … sprechen/reden/sehen | kein Wort … heraus/raus/verständlich | Worte/Wörter … durcheinander/falsch/komisch/keinen/nicht | sieht/sehe … doppelt/verschwommen | nur noch Laute/Geräusche | Sprache/Stimme … weg/verloren/verwaschen/lallend | findet/finde/finden … keine Worte/Wörter",
-  nonsense: "weiß … nicht … wo sie/er ist | weiß … nicht … wer sie/er ist | erkennt mich/uns nicht | erkennt niemanden",
+  nonsense: "weiß … nicht … wo/wer sie/er ist | erkennt mich/uns nicht | erkennt niemanden",
   confused: "verwirrt/durcheinander/desorientiert | spricht/redet … wirr*/Unsinn/komisch/Zeug",
   // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
   cantWake: `
@@ -93,7 +93,7 @@ const words = {
   bruise: "Winter/Schnee/Socken/Schuhe/Bett/Heizung/Wärmflasche/Bluterguss/gestoßen/Prellung/Freibad/See | bei Kälte | wenn … kalt | blaue/blauer Fleck/Flecken | kaltes/kaltem Wasser",
   limb: "Bein/Beins/Fuß/Füße/Zeh/Zehen/Zehe/Wade/Knöchel/Unterschenkel",
   limbCold: "@limb … kalt/kalte/kalten/eiskalt*/eisig*/kühl/Eis/Eisklotz/Eisblock/ausgekühlt/abgekühlt | kalt/kalten/kaltes/eiskalt*/eisig* … @limb",
-  icy: "eiskalt*/eisig*/Eis/Eisklotz/Eisblock | kalt wie | ganz/richtig/total/völlig kalt | kalt und",
+  icy: "eiskalt*/eisig*/Eis/Eisklotz/Eisblock | kalt wie/und | ganz/richtig/total/völlig kalt",
   bloodless: "blass*/bleich*/weiß/weiße/weißer/weißes/blau/bläulich*/lila/violett/grau/Marmor/marmoriert/farblos/Wachs/leichenblass/kreidebleich/abgestorben* | taub/taube*/gefühllos*/kribbel*/eingeschlafen | nicht/nichts/kein … spür*/fühl*/Gefühl | spür*/fühl* … nicht/nichts | kein/keine/ohne Gefühl/Puls/Blut/Farbe/Durchblutung",
   limbPale: "@limb … blass*/bleich*/weiß/weißer/schneeweiß/blau/bläulich*/lila/violett/grau/marmoriert/farblos/leichenblass/kreidebleich | weiße/weißer/blaue/blauer … @limb",
   noFeeling: "taub/gefühllos*/kribbelt/abgestorben*/kalt/eiskalt*/eisig* | nicht/nichts … spür*/fühl* | spür*/fühl* … nicht/nichts | kein/ohne Gefühl/Puls",
@@ -117,7 +117,7 @@ const words = {
   manyPills: "@many @pills … genommen/geschluckt/intus",
   overDays: "diese/jede/pro/je Woche | diesen/jeden/pro Monat | in/innerhalb/binnen einer Woche | in einem Monat | am/pro/jeden Tag | in/über/binnen … Tagen/Wochen/Monaten",
   pouring: `
-    blutet stark/heftig/wie/überall | Blut überall | überall … Blut | Blut … spritzt/strömt/schießt | Blutlache | blutüberströmt | verliert/verliere/verloren … Blut | viel Blut verloren | voller Blut | blutdurchtränkt | blut* … hört … nicht … auf | nicht auf … bluten | Blut* … nicht … stillen/stoppen | durchgeblutet/vollgeblutet/blutgetränkt | Bett … voll Blut | Blut … durchtränkt/getränkt | blutet … durch/ununterbrochen/unaufhörlich | blute* … nicht … auf | Blut … schwall*/läuft/pumpt/tropft/quillt … auf/Wunde/Narbe/raus/heraus/Bein/Verband | Blut … nicht … auf | Verband/Handtuch/Handtücher/Laken/Kompresse/Bettlaken … durch/voll/vollgesogen/durchgeblutet/Blut/durchtränkt/durchnässt | massenhaft/literweise/Unmengen Blut | viel Blut aus | verblut* | Blutung … nicht … auf | nicht … stoppen/stillen … Blut* | Blut … läuft/rinnt/tropft … Bein/runter/hinunter/Boden | Verband/Pflaster … voll/voller Blut | blutet … weiter/immer`,
+    blutet stark/heftig/wie/überall | Blut überall | überall/verliert/verliere/verloren … Blut | Blut … spritzt/strömt/schießt/durchtränkt/getränkt | Blutlache | blutüberströmt | viel Blut verloren/aus | voller/massenhaft/literweise/Unmengen Blut | blutdurchtränkt | blut* … hört … nicht … auf | nicht auf … bluten | Blut* … nicht … stillen/stoppen | durchgeblutet/vollgeblutet/blutgetränkt | Bett … voll Blut | blutet … durch/ununterbrochen/unaufhörlich/weiter/immer | blute*/Blut/Blutung … nicht … auf | Blut … schwall*/läuft/pumpt/tropft/quillt … auf/Wunde/Narbe/raus/heraus/Bein/Verband | Verband/Handtuch/Handtücher/Laken/Kompresse/Bettlaken … durch/voll/vollgesogen/durchgeblutet/Blut/durchtränkt/durchnässt | verblut* | nicht … stoppen/stillen … Blut* | Blut … läuft/rinnt/tropft … Bein/runter/hinunter/Boden | Verband/Pflaster … voll/voller Blut`,
   blood: "blut*",
   nonstop: "hört … nicht … auf | nicht … stillen/stoppen | hört gar nicht",
   fall: "hinuntergefallen/heruntergestürzt | langgelegt | hingelegt … nicht/nimmer … hoch/aufstehen | liegen … Boden | gestürzt/gefallen/hingefallen/hingeflogen/hingeknallt/ausgerutscht/gestolpert/runtergefallen/heruntergefallen/runtergestürzt/geknallt/hingeschlagen/gekracht/abegheit/gflogen/geflogen/Sturz/hingelegt | liegt/liege/lag … Boden/Flurboden/Fußboden/Fliesen | Treppe/Stiege/stäge abe/runter",
@@ -139,22 +139,22 @@ const words = {
   slightly: "etwas/bisschen/minimal/leicht",
   legTurned: "@shorter | @turned",
   shorter: "Fuß … kürzer | Bein … verkürzt/kürzer/kurz | kürzer … Bein",
-  turned: "Bein/Fuß … *dreht/verdrehtes | Bein/Fuß … verdreht/außen/innen/seitlich/gedreht/umgedreht",
+  turned: "Bein/Fuß … *dreht/verdrehtes/verdreht/außen/innen/seitlich/gedreht/umgedreht",
   cantMoveIt: "kann … nicht bewegen | Bein … nicht … bewegen/rühren/heben | nicht … Bein … bewegen/rühren/heben",
-  dying: "ich sterbe | glaube ich muss/werde sterben | @who/er/sie stirbt | stirbt gerade | stirbt mein/meine/unser/unsere/uns/mir | liegt im Sterben | glaube mein/meine … stirbt",
+  dying: "ich sterbe | glaube ich muss/werde sterben | @who/er/sie stirbt | stirbt gerade/mein/meine/unser/unsere/uns/mir | liegt im Sterben | glaube mein/meine … stirbt",
   ambulance: `
-    brauche/brauchen/braucht … Krankenwagen/Notarzt/Rettungswagen | schicken/schickt/schick/holen/holt/hol/rufen/ruft/ruf … Krankenwagen/Notarzt/Rettungswagen | können/könnt/kann … Krankenwagen/Notarzt/Rettungswagen … rufen/schicken/holen
+    brauche/brauchen/braucht/schicken/schickt/schick/holen/holt/hol/rufen/ruft/ruf … Krankenwagen/Notarzt/Rettungswagen | können/könnt/kann … Krankenwagen/Notarzt/Rettungswagen … rufen/schicken/holen
     Krankenwagen/Notarzt/Rettungswagen schnell/bitte/sofort | ist ein Notfall | Notfall bitte/hilfe/schnell`,
   badlyWrong: "stimmt etwas/was … nicht | etwas Schlimmes/Ernstes | geht … sehr/richtig schlecht | gar nicht gut | @who gefällt … nicht",
   unwell: "schlecht/übel/elend/schwindlig/schwindelig",
   nur: "nur/einfach/noch/lieber/jetzt/endlich/doch/gern/gerne/am/liebsten/ich/wirklich/auch/manchmal/oft",
   die: `
-    will/möchte/würde …nur sterben | will/möchte/mag … nicht mehr leben | nicht mehr leben möchte/mag | will/möchte/denke/werde … umbringen/umzubringen | bring/bringe ich mich um | lebensmüde | Selbstmord*/Suizid*/Selbsttötung/Freitod/Freitodes | Leben nehmen/genommen | Leben zu nehmen | Leben beenden | Leben zu beenden | Leben ein Ende | aus dem Leben scheiden | Schluss mit allem
+    will/möchte/würde …nur sterben | will/möchte/mag … nicht mehr leben | nicht mehr leben möchte/mag | will/möchte/denke/werde … umbringen/umzubringen | bring/bringe ich mich um | lebensmüde | Selbstmord*/Suizid*/Selbsttötung/Freitod/Freitodes | Leben nehmen/genommen/beenden | Leben zu nehmen/beenden | Leben ein Ende | aus dem Leben scheiden | Schluss mit allem
     Schluss mit dem/meinem Leben | wäre … lieber/besser/nur/am tot | lieber/besser/eher tot | am liebsten tot | wünschte … tot | keinen Sinn … leben | wozu/wofür … leben/weiterleben | lieber/eher sterben | vor den/einen/die Zug/Bus/Laster/Auto/Straßenbahn werfen/schmeißen/springen/legen/schmeiße/werfe
     vor den Zug | vom/von … Dach/Brücke/Balkon springen/stürzen/springe/stürze | springen/springe/springt … vom/von … Dach/Brücke/Balkon | aus dem Fenster springen/stürzen/springe/stürze/springt | springen/springe/springt … aus dem Fenster | Abschiedsbrief | wäre/wär/wärs ich/er/sie … tot | wäre/wär/wärs tot | nimmt/nehme/nehm … Leben | tu/tue/tut mir/sich … was/etwas an | heute Abend/Nacht … Schluss
     mach/mache/macht … Schluss mit allem | bring/bringe/bringt mich/sich um | springt/spring/springe/springen … Balkon/Brücke/Dach/Fenster/Zug/Hochhaus | nicht mehr da/leben/hier/aufwachen/weiterleben sein/will | will/möchte nicht mehr aufwachen/weiterleben | aufhängen/erhängen/erschießen | allem ein Ende | ein Ende setzen/machen | endlich/dann ist/a … Ruhe/ruah | sterben wollen/will
     will/möchte … sterben/tot | überlebe/überstehe/überlebt … heute/diese Nacht nicht | mach/mache/macht … heute … Ende | beschlossen … zu beenden | beschlossen zu gehen | nehme/nimmt mir/sich … Leben`,
-  noWaking: "einschlafen und nicht/nie/nimmer … aufwachen | nie mehr/wieder aufwachen | nicht mehr/wieder aufwachen",
+  noWaking: "einschlafen und nicht/nie/nimmer … aufwachen | nie/nicht mehr/wieder aufwachen",
   noPoint: "sehe/seh/sieht … keinen … Sinn | sehe/seh/sieht in nichts … Sinn | hat alles keinen … Sinn | hat das/es alles … keinen Sinn | nichts hat/macht … Sinn | macht/ergibt … alles keinen Sinn",
   ofWhat: "Sinn … in/an/hinter der/den/dem/einem/einer/diesen/dieser/diesem/meinen/meiner/weiteren/noch | Sinn … darin … zur/zum/die/den/das/noch/so | keinen Sinn in/an/hinter | früh",
   wantsNoWaking: "will/möchte/mag/wünschte/wünsche … nicht/nie mehr/wieder aufwachen",
@@ -169,20 +169,20 @@ const words = {
   daily: "Knie*/Hüft*/Bein*/Knorpel/Schmerz*/weh/Operation*/operier*/OP/Stock/Krücke*/Rollator/Küche/koch*/Liste/angemeldet/eingeben/Seite/Formular/Nacht/nachts/Tablette*/Spritze*/Übung*/übrig/ab",
   despair: `
     will/möchte/wünschte … dass alles endet/vorbei | dass alles … aufhört | will/möchte/wünschte … alles … ein Ende | keinen/kein Ausweg | besser ohne mich | vom Leben genug | genug vom Leben | des Lebens müde
-    mich braucht … niemand/keiner | niemand/keiner braucht mich | ohne mich … besser | für immer schlafen/einschlafen | Gott/Herrgott … holen/holt/holte | warte/wartet … auf den Tod | möchte/will nur verschwinden | allen … nur … Last | bin … nur … Last | wenn ich nicht mehr da/wäre`,
+    mich braucht … niemand/keiner | niemand/keiner braucht mich | ohne mich … besser | für immer schlafen/einschlafen | Gott/Herrgott … holen/holt/holte | warte/wartet … auf den Tod | möchte/will nur verschwinden | allen/bin … nur … Last | wenn ich nicht mehr da/wäre`,
 
   cantGoOn: "nicht mehr weitermachen/weiterleben | kann/kannst nicht mehr weiter",
   withWhat: "so/Knie/Hüfte/Garten/Arbeit/Übungen/Schmerzen/damit … weitermachen/weiter | so weiterleben | weiter gehen/laufen/als",
   despairAlone: "ich kann nicht mehr | kann nicht mehr | ich kann einfach nicht mehr | ich kann wirklich nicht mehr | ich halte es/das nicht mehr aus | ich will/möchte Schluss machen | ich will nur dass es aufhört | ich will nur noch dass es aufhört | ich will nicht mehr | kann ich nicht mehr | kann ich einfach/wirklich nicht mehr | halte ich es/das nicht mehr aus", dieAlone: "sterben | tot sein | mich umbringen | mich selbst umbringen | umbringen | mich töten | mir das Leben nehmen | Selbstmord | Suizid | Selbstmord begehen | nicht mehr leben | nicht mehr aufwachen | nie mehr aufwachen | nicht mehr da sein | allem ein Ende machen | mich erhängen",
   bleeding: `Stuhl/Stuhlgang … schwarz/pechschwarz/Teer/Blut/blutig | schwarzer Stuhl | Teerstuhl`,
   vomitBlood: "erbricht/erbreche/erbrochen/kotzt/kotze/gekotzt … Blut/Kaffeesatz | Blut/Kaffeesatz … erbrochen/gekotzt/erbricht",
-  coughingBlood: "hust* … Blut | Blut … hust*/gehustet/gespuckt | spuck* … Blut | Taschentuch … Blut | Blut … Taschentuch",
+  coughingBlood: "hust*/spuck*/Taschentuch … Blut | Blut … hust*/gehustet/gespuckt/Taschentuch",
   thinners: "Blutverdünner*/Marcumar/Falithrom/Warfarin/Eliquis/Xarelto/Lixiana/Pradaxa/Apixaban/Rivaroxaban/Edoxaban/Dabigatran/Clopidogrel",
   clot: "glaube/vermute/vielleicht/Verdacht … Thrombose/Blutgerinnsel/Embolie",
   soreLeg: "Bein/Beine/Wade/Waden … *geschwollen/dick*/weh/schmerz*/rot/heiß | *geschwollen*/dick*/schmerz* … Bein/Beine/Wade/Waden",
   leg: "gestern … Wade … weh | Wade … gestern | ein Bein … *geschwollen/dick* | Bein … geschwollen … schmerz*/weh | Bein … prall | Bein … rot/heiß … spannt/schmerz*/weh/dick/hart | unterm/unter dem Knie … geschwollen/dick | Wade*/Unterschenkel … dick*/geschwollen/angeschwollen/heiß*/rot*/hart/harte/Schwellung/pocht/glüht/warm/brennt/prall/Krämpf*/gespannt | Schwellung/geschwollen*/angeschwollen* … Wade/Unterschenkel | Bein … geschwollen/angeschwollen/dick … doppelt/heiß/rot/warm | Bein … doppelt so dick | dickes/geschwollenes/angeschwollenes Bein",
   isOver: "nicht mehr geschwollen/dick | wieder gut/weg/normal/abgeschwollen | verheilt/ausgeheilt/geheilt/verschwunden/abgeklungen | ist/sind … weg | war/alles/ganz weg",
-  notClot: "Fahrrad*/Radfahren/laufen/Lauf/Joggen/Sport/Fußball/Training/beide/Beine/Hose/Jeans/immer/abends/Sommer/Hitze/Muskelkater/nachts",
+  notClot: "Fahrrad*/Radfahren/laufen/Lauf/Joggen/Sport/Fußball/Training/beide/Beine/Hose/Jeans/immer/abends/Sommer/Hitze/Muskelkater/nachts | rote/roten Streifen/Abdrücke/Druckstellen/Ränder/Spuren/Striemen",
   oneSide: "das/die/der andere/anderen/gesunde/linke/rechte nicht/normal/ist | als das/die andere | nur ein/eins/das/an/am | ein Bein",
   sore: "Schmerz*/weh/pocht/pochen/zieht/Krampf/Krämpfe*/hämmert",
   red: "rot/rote/roter/rotes/gerötet*/knallrot*/feuerrot/bläulich*/lila/violett",
@@ -193,21 +193,27 @@ const words = {
   joint: "Knie/Hüft*/Prothese/Gelenk/Kniegelenk/Knieprothese",
   throbs: "Wade/Bein … Krampf/Krämpfe/krampft/pocht/pochen/klopft | Krampf/Krämpfe … Wade/Bein",
   hotJoint: "Hüfte … geschwollen/dick … heiß/rot | Hüfte … heiß/rot … geschwollen/dick",
-  swollenJoint: "Knie/Hüfte … geschwollen/rot/heiß | Knie/Hüfte … angeschwollen/dick/glüht/knallrot",
-  hadIt: "@operated | @after | *prothese*/*TEP/Kunstgelenk/Kunstknie/Kunsthüfte/Implantat/*gelenkersatz | neue*/künstliche* Knie/Hüfte/Hüften/Gelenk/Kniegelenk/Hüftgelenk/Kniegelenke | Knie/Hüfte/Kniegelenk/Hüftgelenk … operiert/ausgetauscht/bekommen/eingesetzt/gemacht | operiert/ersetzt … Knie/Hüfte | operieren lassen | ersetzt | nach meiner/ihrer/seiner/der … *operation/OP | OP/Operation … her | eingesetzt* … Kniegelenk/Hüftgelenk | Narbe/Klammern",
-  hotOrRed: "heiß/heiße/heißer/heißes/heis/heise/brennheiß/brennheis/warm/warme/warmes/wärmer/Hitze/glüht/rot/rote/roter/rotes/rötlich*/Rötung/knallrot/feuerrot/dunkelrot/gerötet*/geroetet/krebsrot/überwärmt*/Überwärmung/erwärmt/glühend/brennt/brennend/siedend/kochend",
-  puffed: "geschwol*/angeschwol*/schwillt/schwellen/aufgequollen/dick/dicke/dickes/dicker/aufgedunsen/aufgebläht/verdickt/Schwellung*",
-  harmless: "heiße*/warme* Wetter/Sommerwetter/Sommer/Bad/Tag/Tage/Tagen/Dusche/Duschen/Wasser | der/dieser/die Hitze | Sommerhitze/Wärmflasche/Wärmekissen/Sauna/Handgelenk/Ellbogen/Schulter/Arm/Unterarm/Daumen",
-  planned: "noch nicht operiert | noch keine/kein OP/Operation/*prothese/neue/neues/künstliches | überlege mir | nie operiert | kein künstliches Gelenk/Knie | warte/wartet/warten auf … *OP/*TEP/*operation/*prothese/neue/neues | Warteliste | brauche/braucht/bräuchte/bekomme/bekommt/kriege/kriegt … eine/ein … *prothese/Hüfte/Knie/Gelenk/Kniegelenk/Hüftgelenk | vor der/meiner/ihrer/seiner Knie/Hüft TEP/OP | vor der/meiner/ihrer/seiner *OP/*operation/*prothese | *OP/*operation ist/steht/findet nächste*/bald/morgen/erst/im/bevor/an/geplant | nächste* Woche/Monat/Jahr … *OP/operiert | bald operiert | geplante/geplanten *OP/*operation/*prothese | *OP/*operation/*prothese/Gelenk empfohlen/geraten/vorgeschlagen",
-  settled: "@isOver | nichts geschwollen/dick | das war vor | das ist … her | zurückgegangen | jetzt/inzwischen/längst/mittlerweile … weg/vorbei/bestens/verheilt | schon/seit lange/langem … gut/weg/vorbei | jetzt/inzwischen/mittlerweile ist/geht alles/es gut/super/prima",
-  elsewhere: "Handgelenk*/Ellbogen/Schulter*/Arm/Arme/Unterarm*/Daumen/Hände/Händen/Finger/Fingern/Füße/Füßen/Auge/Augen/Gesicht/Nacken/Zahnfleisch/Zahn/Wange/Hals/Knöchel/Zeh/Zehen/Nase/Ohr/Ohren/Wespe*/Biene*/gestochen/Insektenstich/Mückenstich/Sonnenbrand/Gicht | rechte/linke/rechten/linken/meine/meiner Hand | Hand ist/wird/war",
+  swollenJoint: "Knie/Hüfte … geschwollen/rot/heiß/angeschwollen/dick/glüht/knallrot",
+  hadIt: "@operated | @after | *prothese*/*TEP/Kunstgelenk/Kunstknie/Kunsthüfte/Implantat/*gelenkersatz | neue*/künstliche* Knie/Hüfte/Hüften/*gelenk/*gelenke | Knie/Hüfte/*gelenk … operiert/ausgetauscht/bekommen/eingesetzt/gemacht | operiert … Knie/Hüfte | operieren lassen | ersetzt | nach meiner/ihrer/seiner/der … *operation/OP | OP/Operation … her | eingesetzt* … *gelenk | Narbe/Klammern | neia Gelenk",
+  hotOrRed: "heiß/heiße/heißer/heißes/heis/heise/brennheiß/brennheis/warm/warme/warmes/wärmer/Hitze/glüht/rot/rote/roter/rotes/rötlich*/Rötung/knallrot/feuerrot/dunkelrot/gerötet*/geroetet/krebsrot/überwärmt*/Überwärmung/erwärmt/glühend/brennt/brennend/siedend/kochend/glühen/Ofen/Feuer",
+  puffed: "geschwol*/angeschwol*/schwillt/schwellen/aufgequollen/dick/dicke/dickes/dicker/aufgedunsen/aufgebläht/verdickt/Schwellung*/prall/aufgeblaeht/aufgeblasen/Ballon/gschwoll*/gschwoin",
+  harmless: "heiße*/warme* Wetter/Sommerwetter/Sommer/Bad/Tag/Tage/Tagen/Dusche/Duschen/Wasser | der/dieser/die Hitze | Sommerhitze/Wärmflasche/Wärmekissen/Sauna",
+  aJoint: "*prothese/*TEP/*OP/*operation/neue/neues/künstlich*",
+  stung: "Wespe*/Biene*/gestochen/Insektenstich/Mückenstich/Gicht*/umgeknickt",
+  justDone: "vor … Tagen/Woche/Wochen … @dated | @dated … vor … Tagen/Woche/Wochen | letzte Woche … @dated | Tage/Wochen nach … @dated",
+  planned: "noch nicht operiert | noch keine/kein/ein/eine @aJoint | überlege mir | nie/bald operiert | kein künstliches | warte/wartet/warten auf … @aJoint/*Termin | Warteliste/Wartezeit* | brauche/braucht/bräuchte/bekomme/bekommt/kriege/kriegt … eine/ein … *prothese/Hüfte/Knie/*gelenk | vor der/meiner/ihrer/seiner Knie/Hüft TEP/OP | vor der/meiner/ihrer/seiner *OP/*operation/*prothese | *OP/*operation ist/steht/findet nächste*/bald/morgen/erst/im/bevor/an/geplant | nächste* Woche/Monat/Jahr … *OP/operiert | geplante/geplanten @aJoint | @aJoint/Gelenk empfohlen/geraten/vorgeschlagen | lohnt/Sinn/Zeit/Zeitpunkt/überlege* … @aJoint | @aJoint … Sinn/sinnvoll/lohnt | wie lange … wartet | muss/müsste/müssen/soll/sollte … ersetzt/ausgetauscht/operiert werden | Arthrose/arthrotisch*/verschlissen*/abgenutzt*/Verschleiß/Knorpel | noch keinen … Termin | operieren/operiert … noch/überhaupt | dem/diesem/ihrem/seinem Alter | ob a/ein/eine neia/neie",
+  legItself: "@calf | Bein/Beine/Unterschenkel*/Oberschenkel*",
+  mishap: "@stung | vertreten/verstaucht/eingeklemmt/gestürzt/gestolpert",
+  hasOne: "habe/hat/hab/hatte/wurde/bin/ist/war/bekam … eingesetzt/operiert/ersetzt/ausgetauscht/*OP/*operation | habe/hat/hab/bekam … @aJoint … bekommen/gekriegt/seit | bekam … neue*/*prothese | operierte* | mein*/sein*/ihr*/dem/das neue*/neia/künstliche* Knie/Hüfte/*gelenk | vor/seit … Tagen/Woche*/Monat*/Jahr* … *OP/*operation/*TEP/*prothese/*gelenk/operiert/Knie/Hüfte | *OP/*operation/*TEP/*prothese/operiert vor/seit/von … Tagen/Woche*/Monat*/Jahr*/20* | operiert im/am | erste Prothese/Hüfte/Seite | habe/hab/mit … *prothese/*TEP | *prothese*/*TEP ist/wird/fühlt/heute … @hotOrRed/@puffed | *prothese/*TEP @hotOrRed/@puffed",
+  settled: "@isOver | nichts geschwollen/dick/davon | das war vor | das ist … her | zurückgegangen | jetzt/inzwischen/längst/mittlerweile … weg/vorbei/bestens/verheilt | schon/seit lange/langem … gut/weg/vorbei | jetzt/inzwischen/mittlerweile ist/geht alles/es gut/super/prima",
+  elsewhere: "@stung | Zeh/Zehe/Zehen/Finger/Daumen/Handgelenk*/Ellbogen/Schulter*/Arm/Arme/Unterarm*/Hände/Händen/Fingern/Füße/Füßen/Auge/Augen/Gesicht/Nacken/Zahnfleisch/Zahn/Wange/Hals/Knöchel/Nase/Ohr/Ohren/Sonnenbrand | rechte/linke/rechten/linken/meine/meiner Hand | Hand ist/wird/war",
   hotOrBig: "@hotOrRed | @puffed | und/oder/noch/nicht/auch/kein/keine/nichts/nix",
-  neither: "weder/nicht/kein/keine/nichts/nix …,hotOrBig @puffed | weder/nicht/kein/keine/nichts/nix …,hotOrBig @hotOrRed",
+  neither: "weder/nicht/kein/keine/nichts/nix …,hotOrBig @puffed/@hotOrRed",
   awhile: "wie lange bleibt/dauert/ist/hält | ersten/erste Woche/Wochen/Tage/Tagen/Monat/Monate/Monaten/Zeit | anfangs | am Anfang",
   hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
   woundIs: "Wunde/Narbe/Naht/Verband/Verbandwechsel/Pflaster/Schnitt/Fäden/Klammern",
   numbFoot: "spüre/spürt/fühle/fühlt … Fuß/Füße/Zehen/Bein … nicht/nichts | Fuß/Füße/Zehen … taub/gefühllos/abgestorben | taube/tauber/tauben Fuß/Füße/Zehen | kein Gefühl … Fuß/Füßen/Zehen/Bein | Fuß/Zehen … nicht … bewegen/heben/anheben",
-  wound: "@woundIs … aufgerissen/blutet | Eiter | suppt/siept | eitrig*/eitert | @woundIs … geplatzt | @woundIs … näss*/suppt/eiter*/stink*/riech*/übelriechend*/offen/aufgegangen/aufgeplatzt/klafft/entzündet/entzündlich/läuft/Flüssigkeit/gelb*/grün*/siff*/trübe/heiß/knallrot/feuerrot | Eiter/Flüssigkeit/Sekret/Gestank … @woundIs | Operationswunde*/OP-Wunde/OP-Narbe/Operationsnarbe … offen/aufgegangen/näss*/eiter*/stink*/riecht/rot/heiß",
+  wound: "@woundIs … aufgerissen/blutet/geplatzt/näss*/suppt/eiter*/stink*/riech*/übelriechend*/offen/aufgegangen/aufgeplatzt/klafft/entzündet/entzündlich/läuft/Flüssigkeit/gelb*/grün*/siff*/trübe/heiß/knallrot/feuerrot | Eiter | suppt/siept | eitrig*/eitert | Eiter/Flüssigkeit/Sekret/Gestank … @woundIs | Operationswunde*/OP-Wunde/OP-Narbe/Operationsnarbe … offen/aufgegangen/näss*/eiter*/stink*/riecht/rot/heiß",
   hot: "heiß/warm/glüht/brennt",
   weeps: "näss*/suppt/sifft/eitert/Eiter/eitrig*/stink*/riech*/übelriechend*/aufgegangen/aufgeplatzt/klafft/entzündet/Flüssigkeit/Sekret/Gestank/offen/trieft/tropft/sickert/gerissen",
   staysNumb: "Bein/Beine/Fuß/Füße … noch/wieder/immer/bleibt/bleiben … taub/gefühllos/schwach/gelähmt/eingeschlafen/schlaff/kraftlos | noch/wieder/immer … taub*/gefühllos*/gelähmt … Bein/Beine/Fuß/Füße | spüre/spürt/fühle/fühlt … Bein/Beine/Fuß/Füße … nicht/nichts | kein/keine Gefühl/Kraft … Bein/Beinen/Fuß/Füßen | Bein/Beine/Fuß/Füße … nicht … bewegen/heben/anheben",

@@ -484,7 +484,10 @@
     ["hotJoint", "La cadera artificial de mi madre está enrojecida e hinchada, y el médico no llama hasta el viernes"],
     ["chest", "No tengo fiebre, solo ardor o presión en el pecho."],
     ["chest", "Nunca he tenido un dolor en el pecho como este"],
-    ["chest", "Nunca me ha dolido tanto el pecho"]
+    ["chest", "Nunca me ha dolido tanto el pecho"],
+    ["hotJoint", "Me cambiaron la rodilla izquierda en mayo y la derecha también está gastada. ¿Vale la pena operarla? La izquierda está caliente e hinchada desde el domingo."],
+    ["hotJoint", "Cadera nueva desde agosto. Esta mañana me quema y está muy gorda."],
+    ["leg", "Una semana después de la operación de cadera me picó algo en el pie y ahora tengo toda la pierna hinchada y caliente."]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -909,6 +912,10 @@
     "Mi prótesis de cadera no está ni caliente ni hinchada, solo cruje. ¿Es el metal?",
     "Mi cadera nueva va bien. Me quemé los dedos con la plancha, y están rojos e hinchados.",
     "Estoy en lista de espera para una rodilla nueva. ¿Estará mucho tiempo caliente e hinchada?",
-    "Nunca he tenido dolor en el pecho"
+    "Nunca he tenido dolor en el pecho",
+    "Mi rodilla gastada se calienta y se hincha cuando bailo. ¿Tendría sentido una nueva?",
+    "El cirujano dice que hay que cambiar la cadera. Por la tarde suele estar caliente e hinchada. ¿Cuánta lista de espera hay?",
+    "Papá tiene 81 años y su rodilla mala está otra vez hinchada y caliente. ¿A su edad pueden operarlo?",
+    "En el picnic me picó una abeja en el pie y lo tengo rojo e hinchado. Estoy en lista de espera para la rodilla, ¿aviso a la clínica?"
   ]
 }

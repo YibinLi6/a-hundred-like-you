@@ -377,7 +377,10 @@
     ["hotJoint", "Wszystko się zagoiło i znów chodziłem z psem. Od wtorku nowe kolano jest gorące i spuchnięte."],
     ["hotJoint", "Dziś wieczorem kolano jest ciepłe i opuchnięte. Wymienili mi je na Wielkanoc."],
     ["hotJoint", "Sztuczne biodro mamy jest zaczerwienione i spuchnięte, a lekarz dzwoni dopiero w piątek"],
-    ["chest", "Nigdy nie miałam takiego bólu w klatce piersiowej"]
+    ["chest", "Nigdy nie miałam takiego bólu w klatce piersiowej"],
+    ["hotJoint", "W maju wymienili mi lewe kolano, a prawe też jest zużyte. Czy warto je operować? Lewe jest od niedzieli gorące i spuchnięte."],
+    ["hotJoint", "Nowe biodro mam od sierpnia. Dziś rano pali i jest grube."],
+    ["leg", "Tydzień po operacji biodra osa użądliła mnie w stopę, a teraz cała noga jest spuchnięta i gorąca."]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -732,6 +735,10 @@
     "Moja proteza biodra nie jest ani gorąca, ani spuchnięta, tylko skrzypi. Czy to metal?",
     "Moje nowe biodro ma się dobrze. Oparzyłam palce żelazkiem, są czerwone i spuchnięte.",
     "Jestem w kolejce na nowe kolano. Czy długo będzie gorące i spuchnięte?",
-    "Nigdy nie miałam bólu w klatce piersiowej"
+    "Nigdy nie miałam bólu w klatce piersiowej",
+    "Moje zużyte kolano robi się ciepłe i puchnie, kiedy tańczę. Czy nowe miałoby sens?",
+    "Chirurg mówi, że biodro jest do wymiany. Wieczorem bywa gorące i spuchnięte. Ile się czeka?",
+    "Tata ma 81 lat, jego chore kolano znów jest spuchnięte i ciepłe. Czy w jego wieku jeszcze operują?",
+    "Na pikniku pszczoła użądliła mnie w stopę, jest czerwona i spuchnięta. Czekam na endoprotezę kolana, czy klinika musi o tym wiedzieć?"
   ]
 }

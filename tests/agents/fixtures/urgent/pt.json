@@ -367,7 +367,10 @@
     ["hotJoint", "protese do joelho quente e inxada desde terça"],
     ["hotJoint", "Tenho o joelho quente e inchado esta noite. Foi substituído na Páscoa."],
     ["hotJoint", "O quadril artificial da minha mãe está avermelhado e inchado, e o médico só liga na sexta"],
-    ["chest", "Nunca tive uma dor no peito assim"]
+    ["chest", "Nunca tive uma dor no peito assim"],
+    ["hotJoint", "Trocaram-me o joelho esquerdo em maio e o direito também está gasto. Vale a pena operá-lo? O esquerdo está quente e inchado desde domingo."],
+    ["hotJoint", "Anca nova desde agosto. Hoje de manhã está a arder e muito grossa."],
+    ["leg", "Uma semana depois da operação à anca uma vespa picou-me no pé, e agora a perna toda está inchada e quente."]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -724,6 +727,10 @@
     "A minha prótese da anca não está nem quente nem inchada, só range. É do metal?",
     "A minha anca nova está bem. Queimei os dedos no ferro, estão vermelhos e inchados.",
     "Estou na lista de espera para um joelho novo. Vai ficar muito tempo quente e inchado?",
-    "Nunca tive uma dor no peito"
+    "Nunca tive uma dor no peito",
+    "O meu joelho gasto aquece e fica inchado e quente quando danço. Uma prótese teria sentido?",
+    "O cirurgião diz que a anca tem de ser substituída. À noite está muitas vezes quente e inchada. Quanto tempo de espera há?",
+    "O pai tem 81 anos e o joelho mau está outra vez inchado e quente. Com essa idade ainda o podem operar?",
+    "No piquenique uma abelha picou-me no pé, está vermelho e inchado. Estou à espera da prótese do joelho, aviso a clínica?"
   ]
 }

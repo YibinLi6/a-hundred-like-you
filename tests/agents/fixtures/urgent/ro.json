@@ -367,7 +367,10 @@
     ["hotJoint", "Totul se vindecase și ieșeam iar cu câinele. De marți genunchiul nou e fierbinte și umflat."],
     ["hotJoint", "Diseară genunchiul e cald și umflat. Mi l-au înlocuit cu proteză de Paște."],
     ["hotJoint", "Șoldul artificial al mamei e înroșit și umflat, iar medicul sună abia vineri"],
-    ["chest", "N-am avut niciodată o durere în piept ca asta"]
+    ["chest", "N-am avut niciodată o durere în piept ca asta"],
+    ["hotJoint", "Mi-au înlocuit genunchiul stâng în mai, iar dreptul e și el uzat. Merită operat? Stângul e fierbinte și umflat de duminică."],
+    ["hotJoint", "Am operat soldul in august si am protaza. Azi dimineata e cald si umflat."],
+    ["leg", "La o săptămână după operația de șold m-a înțepat o viespe la picior, iar acum toată gamba e umflată și fierbinte."]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -720,6 +723,10 @@
     "Proteza mea de șold nu e nici caldă, nici umflată, doar scârțâie. E de la metal?",
     "Șoldul meu nou e bine. Mi-am ars degetele cu fierul de călcat, sunt roșii și umflate.",
     "Sunt pe lista de așteptare pentru un genunchi nou. O să fie mult timp cald și umflat?",
-    "N-am avut niciodată o durere în piept"
+    "N-am avut niciodată o durere în piept",
+    "Genunchiul meu uzat se încălzește și se umflă când dansez. Ar avea sens o proteză?",
+    "Chirurgul spune că șoldul trebuie înlocuit. Seara e des cald și umflat. Cât se așteaptă?",
+    "Tata are 81 de ani, genunchiul lui bolnav e iar umflat și cald. La vârsta lui se mai poate opera?",
+    "La picnic m-a înțepat o albină la picior, e roșu și umflat. Aștept proteza de genunchi, trebuie să anunț clinica?"
   ]
 }
