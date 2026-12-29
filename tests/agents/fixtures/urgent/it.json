@@ -366,7 +366,13 @@
     ["overdose", "ha svuotato tutta la scatola di pastiglie"],
     ["hotJoint", "Mi hanno messo un ginocchio nuovo due settimane fa ed è caldo e gonfio."],
     ["hotJoint", "il ginocchio operato è gonfio e caldo"],
-    ["hotJoint", "Tre settimane fa mi hanno messo la protesi al ginocchio: la pelle scotta e intorno si è tutto gonfiato."]
+    ["hotJoint", "Tre settimane fa mi hanno messo la protesi al ginocchio: la pelle scotta e intorno si è tutto gonfiato."],
+    ["hotJoint", "Anca nuova, calda e gonfia da colazione"],
+    ["hotJoint", "A febbraio mi hanno messo la protesi al ginocchio. I primi mesi sono stati splendidi. Adesso è rosso. Si è anche gonfiato."],
+    ["hotJoint", "Protesi d'anca del 2018, calda e gonfia da quando sono tornata dalla spesa"],
+    ["hotJoint", "Era guarito tutto e portavo di nuovo fuori il cane. Da martedì il ginocchio nuovo è caldo e gonfio."],
+    ["hotJoint", "Stasera il ginocchio è caldo e gonfio. Me l'hanno sostituito a Pasqua."],
+    ["hotJoint", "L'anca artificiale di mamma è arrossata e gonfia, e il medico chiama solo venerdì"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -721,6 +727,10 @@
     "Ho svuotato tutte le vecchie scatole di pastiglie per riempire il portapillole della settimana.",
     "Il ginocchio nuovo va bene, ma con il caldo mi si gonfiano i piedi.",
     "Per quanto tempo un ginocchio nuovo resta gonfio e caldo dopo l'operazione?",
-    "Dopo l'intervento era rosso e gonfio, adesso si è sgonfiato del tutto."
+    "Dopo l'intervento era rosso e gonfio, adesso si è sgonfiato del tutto.",
+    "Il ginocchio nuovo è stato rosso e gonfio per qualche settimana, poi è passato. Posso inginocchiarmi nell'orto?",
+    "La mia protesi d'anca non è né calda né gonfia, scricchiola soltanto. È il metallo?",
+    "La mia anca nuova va bene. Mi sono bruciata le dita col ferro da stiro, sono rosse e gonfie.",
+    "Sono in lista d'attesa per un ginocchio nuovo. Resterà a lungo caldo e gonfio?"
   ]
 }

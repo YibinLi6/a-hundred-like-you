@@ -207,9 +207,22 @@ export class Reading {
    * besides: lines that take the meaning away, but only in the same clause. "My knee has been bad for years, and now I'm
    * out of breath" is not about being out of breath for years. "Out of breath when I climb the stairs" is one clause.
    * ahead: the same, but only for what comes after them. In "diabetes, no asthma, cancer" the diabetes stays.
+   * over: lines that take it away from anywhere behind it. "It was swollen. That has settled." Not "The wound has settled.
+   * Now it is swollen."
+   * isDated: a year next to an operation is the one of the operation: "my new knee from 2019 is hot".
+   * elsewhere: lines with other parts of the body: "I have a new hip. A wasp got my hand, and it is swollen"
    */
-  says(line, { doubt = false, besides = [], ahead = [] } = {}) {
-    return this.#find(line).some((place) => (this.#isStrict ? this.#isMeantStrictly(place) : this.#isMeant(place, doubt)) && !this.#hasBeside(besides, place) && !this.#hasBeside(ahead, place, { isAhead: true }));
+  says(line, { doubt = false, isDated = false, besides = [], ahead = [], over = [], elsewhere = [] } = {}) {
+    return this.#find(line).some((place) => (this.#isStrict ? this.#isMeantStrictly(place) : this.#isMeant(place, doubt, isDated)) && !this.#hasBeside(besides, place) && !this.#hasBeside(ahead, place, { isAhead: true })
+      && !over.some((one) => this.#find(one).some(({ from }) => from >= place.from)) && !elsewhere.some((one) => this.#isElsewhere(place, one)));
+  }
+
+  // Whether something is about another part of the body than the joint: about the one that was named last, unless the joint
+  // stands in the same clause.
+  #isElsewhere({ from, to }, line) {
+    const [first, last] = this.#clause(from, to, ...this.#thought(from, to)), isInClause = (place) => place.from < last && place.to > first;
+    const others = this.#find(line), joints = this.#find("joint"), latest = (places) => Math.max(-1, ...places.map((place) => place.from).filter((at) => at < to));
+    return others.length > 0 && !joints.some(isInClause) && (others.some(isInClause) || latest(others) > latest(joints));
   }
 
   #hasBeside(lines, { from, to }, { isAhead = false } = {}) {
@@ -234,7 +247,7 @@ export class Reading {
     return this.#find(line, text).length > 0;
   }
 
-  #isMeant({ from, to, gaps }, doubt) {
+  #isMeant({ from, to, gaps }, doubt, isDated) {
     const [start, end] = this.#thought(from, to);
     const before = this.text.slice(start, from);
     const after = this.text.slice(to, end);
@@ -244,7 +257,7 @@ export class Reading {
     const isInThought = (place) => place.from <= end && place.to > start && ((place.from <= far && place.to > near) || this.#isAlone(place)); // "when I was a girl" is a turn too
     return !endsWith("no", before.slice(before.lastIndexOf("/") + 1), HAN.test(before) ? 0 : DENIED_WITHIN)
       && !this.#isRightBehind("noAfter", after) && !this.#isRightBehind("asksAfter", after)
-      && !this.#find("past").some(isInThought)
+      && !this.#find("past").some((place) => isInThought(place) && !(isDated && this.#isDateOfOperation(place)))
       && !this.#find("lately").some((place) => isInThought(place) && !this.#isDateOfOperation(place))
       && !this.#has("asks", inClause)
       && !(doubt && (endsWith("maybe", inClause, DOUBTED_WITHIN) || inGaps("maybe") || this.#has("howTo", inClause)))

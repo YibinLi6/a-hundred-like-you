@@ -49,35 +49,45 @@ function isStrange(part, hits) {
 /** The words of a language for signs, for doubts and for what is past, when they are here. */
 export const signWords = (code) => PHRASES.get(code)?.words;
 
-// What each sign needs, taken apart: { isInTwo, lines: [{ mark, line, besides }] }. isInTwo: it may take two sentences
-// to say. The lines with a minus go with the first line that has no mark, which is the sign itself.
+// What each sign needs, taken apart: { isInTwo, lines: [{ mark, line, besides, over, elsewhere }] }. isInTwo: it may take
+// two sentences to say. The lines with "-" go with the first line that has no mark, which is the sign itself, and those
+// with "--", ">" and "<" with every line that has none.
 const NEEDS = new Map(
   SIGNS.map((sign) => [
     sign,
     sign.when.map((when) => {
-      const all = when
-        .split(/[ ,]/)
-        .map((line) => (/^\w/.test(line) ? { mark: "", line } : { mark: line[0], line: line.slice(1) }));
+      const all = when.split(/[ ,]/).map((line) => ({ mark: line.match(/^\W*/)[0], line: line.replace(/^\W+/, "") }));
       const itself = all.find(({ mark }) => mark === ""),
-        besides = all.filter(({ mark }) => mark === "-").map(({ line }) => line);
+        marked = (sign) => all.filter(({ mark }) => mark === sign).map(({ line }) => line);
+      const against = { over: marked(">"), elsewhere: marked("<") };
+      const partOf = (one) => ({
+        ...one,
+        ...against,
+        besides: [...(one === itself ? marked("-") : []), ...marked("--")],
+      });
       return {
         isInTwo: when.includes(" "),
         lines: all
-          .filter(({ mark }) => mark !== "-")
-          .map((one) => (one === itself ? { ...one, besides } : { ...one, sign: itself?.line })),
+          .filter(({ mark }) => !["-", "--", ">", "<"].includes(mark))
+          .map((one) => (one.mark === "" ? partOf(one) : { ...one, sign: itself?.line })),
       };
     }),
   ]),
 );
 
 const IS_THERE = {
-  "": ({ line, besides }, reading, { doubt }) => reading.says(line, { doubt, besides }),
+  "": ({ line, besides, over, elsewhere }, reading, { doubt, isDated }, message) =>
+    reading.says(line, { doubt, isDated, besides }) &&
+    (over.length + elsewhere.length === 0 || message().says(line, { doubt, isDated, besides, over, elsewhere })),
   "+": ({ line }, reading) => reading.mentions(line),
   "^": ({ line, sign }, reading) => reading.hasHappened(line, sign),
   "!": ({ line }, reading) => !reading.mentions(line),
   "=": ({ line }, reading, { isAll }) => isAll && reading.isAll(line),
+  "&": ({ line }, reading, how, message) => message().mentions(line),
+  "!&": ({ line }, reading, how, message) => !message().mentions(line),
 };
-const holds = ({ lines }, reading, how) => lines.every((line) => IS_THERE[line.mark](line, reading, how));
+const holds = ({ lines }, { reading, message }, how) =>
+  lines.every((line) => IS_THERE[line.mark](line, reading, how, message));
 
 // Somebody frightened doesn't type as the phrases are written down. So each text is read in more ways than one:
 // - as it is
@@ -108,7 +118,8 @@ function singledWords(words) {
   return singled.get(words);
 }
 
-// { alone, pairs } of [sentences, words]: what there is to read. Hardly any sentence is another one in short.
+// { alone, pairs } of [sentences, words, all the sentences]: what there is to read. Hardly any sentence is another one in
+// short.
 function waysToRead(sentences, { words, short = [] }) {
   const inShort = sentences.map((sentence) => shortened(sentence, short)),
     inPairs = (way) => way.slice(1).map((_, i) => together(way, i));
@@ -118,14 +129,24 @@ function waysToRead(sentences, { words, short = [] }) {
   const isNew = (some, i, at) => some.join("\n") !== both[at][i].join("\n"),
     singled = [singles.map((one) => [one]), inPairs(singles)];
   const [alone, pairs] = both.map((all, at) => [
-    ...[...all, ...shorter[at].filter((some, i) => isNew(some, i, at))].map((some) => [some, words]),
-    ...singled[at].map((some) => [some, singledWords(words)]),
+    ...all.map((some) => [some, words, sentences]),
+    ...shorter[at].filter((some, i) => isNew(some, i, at)).map((some) => [some, words, inShort]),
+    ...singled[at].map((some) => [some, singledWords(words), singles]),
   ]);
   return { alone, pairs };
 }
 
+// { reading, message } for each of them. message() reads all the sentences at once. Few signs need that.
 function readingsOf({ alone, pairs }, how) {
-  const read = ([some, words]) => new Reading(some, words, how);
+  const messages = new Map(); // all the sentences > how they are read
+  const messageOf = (all, words) => {
+    if (!messages.has(all)) messages.set(all, new Reading(all, words, how));
+    return messages.get(all);
+  };
+  const read = ([some, words, all]) => ({
+    reading: new Reading(some, words, how),
+    message: () => messageOf(all, words),
+  });
   return { alone: alone.map(read), pairs: pairs.map(read) };
 }
 
@@ -163,11 +184,10 @@ function find(text, languages, signs = SIGNS) {
     const isAll = sentences.length === 1;
     const sign = signs.find((one) => {
       const { alone, pairs } = one.isStrict ? strictly : readings,
-        how = { doubt: one.doubt, isAll };
+        how = { doubt: one.doubt, isDated: one.isDated, isAll };
       return NEEDS.get(one).some(
         (need) =>
-          alone.some((reading) => holds(need, reading, how)) ||
-          (need.isInTwo && pairs.some((reading) => holds(need, reading, how))),
+          alone.some((one) => holds(need, one, how)) || (need.isInTwo && pairs.some((one) => holds(need, one, how))),
       );
     });
     if (sign) return { sign, language };

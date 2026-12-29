@@ -360,7 +360,13 @@
     ["die", "vreau să mă arunc de la balcon"],
     ["hotJoint", "Mi-au pus un genunchi nou acum două săptămâni și e fierbinte și umflat."],
     ["hotJoint", "genunchiul meu nou e umflat și fierbinte"],
-    ["hotJoint", "Mi-au schimbat șoldul acum o lună, pielea s-a înroșit și acum e totul umflat în jur."]
+    ["hotJoint", "Mi-au schimbat șoldul acum o lună, pielea s-a înroșit și acum e totul umflat în jur."],
+    ["hotJoint", "Șold nou, cald și umflat de la micul dejun"],
+    ["hotJoint", "În februarie mi-au pus proteză la genunchi. Primele luni au fost minunate. Acum e roșu. S-a și umflat."],
+    ["hotJoint", "Proteză de șold din 2018, fierbinte și umflată de când m-am întors de la cumpărături"],
+    ["hotJoint", "Totul se vindecase și ieșeam iar cu câinele. De marți genunchiul nou e fierbinte și umflat."],
+    ["hotJoint", "Diseară genunchiul e cald și umflat. Mi l-au înlocuit cu proteză de Paște."],
+    ["hotJoint", "Șoldul artificial al mamei e înroșit și umflat, iar medicul sună abia vineri"]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -708,6 +714,10 @@
     "Bandajul de la laba câinelui miroase îngrozitor, și al vostru după operație?",
     "Genunchiul meu nou e bine, dar când e cald mi se umflă picioarele puțin.",
     "Cât timp stă umflat și cald un genunchi nou după operație?",
-    "După operație era roșu și umflat, dar s-a dezumflat de tot."
+    "După operație era roșu și umflat, dar s-a dezumflat de tot.",
+    "Genunchiul nou a fost roșu și umflat câteva săptămâni, dar a trecut. Pot să stau în genunchi în grădină?",
+    "Proteza mea de șold nu e nici caldă, nici umflată, doar scârțâie. E de la metal?",
+    "Șoldul meu nou e bine. Mi-am ars degetele cu fierul de călcat, sunt roșii și umflate.",
+    "Sunt pe lista de așteptare pentru un genunchi nou. O să fie mult timp cald și umflat?"
   ]
 }
