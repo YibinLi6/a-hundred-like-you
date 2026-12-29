@@ -406,6 +406,28 @@ export function fridge(world) {
     assert.deepEqual([...new Set(asked.map((address) => new URL(address).origin))], [CLOCK.origin]);
   });
 
+  test("when the hospitals can't be counted, the page speaks of several websites", async (t) => {
+    const desks = Object.values(world.sites.origins.desks);
+    for (const [code, says] of [
+      ["en", /No answer came from our websites for the hospitals\. The page is good without them\.$/],
+      ["es", /No han respondido: nuestras páginas sobre los hospitales\. La página también sirve así\.$/],
+      ["zh", /没有收到回答：我们为各家医院做的网站。没有它们，这一页也能用。$/],
+    ]) {
+      const { page } = await open(t, {
+        code,
+        expected: FAILED,
+        before: (page) =>
+          page.context().route(
+            (url) => desks.includes(url.origin),
+            (route) => route.abort(),
+          ),
+      });
+      await doing(page, SAYS[code].ask).click();
+      await doing(page, SAYS[code].again).waitFor({ timeout: 20_000 });
+      assert.match(await lead(page), says);
+    }
+  });
+
   test("without a joint the page asks for it first, and without a goal or a garden it asks two websites", async (t) => {
     const { page } = await open(t, { kept: null, path: "#/fridge" });
     await scene(page, "fridge");

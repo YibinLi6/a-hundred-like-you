@@ -246,7 +246,10 @@ export function fridgePage(page, { section, kitchen, words }) {
         ? t`Nobody answered. Ask again, or print the page and write on it yourself.`
         : together(
             sayFilled(it, asks.clock?.name),
-            missing.length > 0 && t`No answer came from ${names}. The page is good without it.`,
+            missing.length > 0 &&
+              (missing.length > 1 || missing[0] === HOSPITALS
+                ? t`No answer came from ${names}. The page is good without them.`
+                : t`No answer came from ${names}. The page is good without it.`),
           ),
     );
     const ways = (note) =>
