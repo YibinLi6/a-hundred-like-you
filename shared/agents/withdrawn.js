@@ -54,17 +54,20 @@ export const linesOf = (found) =>
  * read. Those without an answer are not in it, so it is empty when nobody can be reached.
  *
  * :param address, label: where CiteGuard is, and what it is called
+ * :param signal: when it aborts, nothing more goes out
  * :param onSend: (doi) => hears each number that goes out
  * :param onAnswer: (doi, said) => hears what came back for each. `said` is null when it was of no use
  * :param each, all: how long one answer may take, and all of them together, in milliseconds
  */
 export async function lookUp(
   dois,
-  { address, label, onSend = () => {}, onAnswer = () => {}, each = EACH, all = ALL(dois.length) },
+  { address, label, signal: stopped, onSend = () => {}, onAnswer = () => {}, each = EACH, all = ALL(dois.length) },
 ) {
   const found = new Map(),
     late = new AbortController(),
     stop = () => late.abort();
+  stopped?.addEventListener("abort", stop, { once: true });
+  if (stopped?.aborted) stop();
   const end = setTimeout(stop, all);
   let next = setTimeout(stop, each),
     bridge = null;
@@ -83,6 +86,7 @@ export async function lookUp(
     // nobody can be reached, and that says nothing about the studies
   } finally {
     clearTimeout(end);
+    stopped?.removeEventListener("abort", stop);
     clearTimeout(next);
     bridge?.close();
   }

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { load } from "../../agents/helpers/source.mjs";
 import { inRoot } from "../../../tools/files.mjs";
-import { openSlips, readByDesks } from "../helpers/offers.mjs";
+import { openSlips, readByDesks, threeAnswered } from "../helpers/offers.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -81,16 +81,22 @@ export function example(world) {
     assert.equal(await textOf(page, "body > .apart b"), `${LINE} She lives alone and has a disability.`);
     assert.match(await textOf(page, "#answer .switch"), /^Like her \d+ of 100 Everyone \d+ of 100$/);
     await openSlips(page);
-    assert.match(await textOf(page, "#guide .offer"), /^She wrote “I live alone”\. Shall I ask two other websites\?/);
+    assert.match(
+      await textOf(page, "#guide .offer"),
+      /^She wrote “I live alone”\. Shall I ask our two other websites\?/,
+    );
     await page.getByRole("button", { name: "Ask both" }).click();
     await scene(page, "found");
-    assert.equal(await titleOf(page), "Two other websites have answered.");
+    await threeAnswered(page);
     const words = "What should somebody who lives alone get ready before a new knee?";
     assert.ok(readByDesks(world.sites.model, words).includes(words), "the recovery desk was really asked");
     assert.ok(await page.locator("body > .apart").isVisible());
     const studies = page.locator(".leaf .studies").first();
-    assert.match(await studies.textContent(), /Ask CiteGuard, another team's website$/);
-    assert.ok(await studies.isVisible(), "another team's website stands on the first research card without a tap");
+    assert.match(await studies.textContent(), /withdrawn\. CiteGuard, another team's website, looked on /);
+    assert.ok(
+      await studies.isVisible(),
+      "what another team's website has found stands on the first research card without a tap",
+    );
   });
 
   test("it says nowhere that the visitor is the one: not on the page, nor on the paper", async (t) => {

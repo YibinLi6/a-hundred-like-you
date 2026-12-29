@@ -1,6 +1,7 @@
 // Asks CiteGuard, another team's website, whether the studies behind our cards have been withdrawn. Code asks and code
-// answers, so it works without an AI, too. Nothing of that website is loaded before somebody has tapped for it. What
-// goes out are the numbers of the studies, their DOIs, and "Who was asked" shows each of them.
+// answers, so it works without an AI, too. Nothing of that website is loaded before somebody has said yes to
+// it: with a button, or to an offer of the guide that names it. What goes out are the numbers of the studies, their DOIs,
+// and "Who was asked" shows each of them.
 
 /** What the log says of a site without an answer, as for all others. */
 const NO_ANSWER = "The site did not answer.";
@@ -10,11 +11,13 @@ export function citeGuard(page) {
   const silent = new Set(); // the links of the studies that it gave no answer about when it was asked last
   const listeners = new Set();
   let round = null; // a promise, as long as it looks something up
-  let now = null; // what it is looking up: { studies, doi, done, said }: the number that is out, how many it is through with, and what it said, by link
+  // What it is looking up: { studies, byItself, doi, done, said }. byItself is true when nobody has pressed a button for it.
+  // Then come the number that is out, how many it is through with, and what it said, by link.
+  let now = null;
   const changed = () => listeners.forEach((listener) => listener());
 
-  async function look(studies) {
-    now = { studies, doi: null, done: 0, said: new Map() };
+  async function look(studies, { signal, byItself = false } = {}) {
+    now = { studies, byItself, doi: null, done: 0, said: new Map() };
     changed();
     const { agents, asked } = page.voice;
     let entry = null,
@@ -34,6 +37,7 @@ export function citeGuard(page) {
       found = await lookUp([...links.keys()], {
         address: site.url,
         label: site.name,
+        signal,
         onSend(doi) {
           // the log has what has gone out so far, and nothing that has not
           if (entry) entry.what += `, ${doi}`;
@@ -63,12 +67,12 @@ export function citeGuard(page) {
   }
 
   return {
-    /** Asks about those of some studies, as studiesBehind() has them, that nobody has looked up yet. It never fails. One round after the other: while it is out for others, this waits. */
-    async ask(studies) {
+    /** Asks about those of some studies, as studiesBehind() has them, that nobody has looked up yet. It never fails. One round after the other: while it is out for others, this waits. With `signal` the visitor stops it. */
+    async ask(studies, options) {
       while (round) await round;
       const open = studies.filter(({ url }) => !visit.saidOf(url));
-      if (open.length === 0) return;
-      round = look(open).finally(() => {
+      if (open.length === 0 || options?.signal?.aborted) return;
+      round = look(open, options).finally(() => {
         round = null;
       });
       await round;

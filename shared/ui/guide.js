@@ -144,9 +144,10 @@ export function mountGuide(
 
   // --- What the agents do -------------------------------------------------------------------------
 
+  let instead = ""; // what a button has asked for: nobody has written anything that the guide could be reading
   const atWork = new Map(); // who is at it just now, by the id of their step: what they are doing
   agents.on("step", ({ id, agent, action, state }) => {
-    const text = say.doing[action ?? agent];
+    const text = (action ?? agent) === "guide" && instead ? instead : say.doing[action ?? agent];
     if (state === "working" && agents.busy && text) {
       atWork.set(id, text);
       working(text);
@@ -249,6 +250,7 @@ export function mountGuide(
     if (!agents.busy && agents.mode !== "none") begin();
     else if (!agents.busy) caption.soon(begin);
     allowed = Boolean(saying);
+    instead = saying;
     let ours = caption.shown; // what this message has put there, or has found there
     const turn = await sendWith(text, {
       byButton,
@@ -260,6 +262,7 @@ export function mountGuide(
     // This one was stopped, and the next one is on its way already. What stands there is about that, and so is the page.
     if (agents.busy) return turn.stopped ? turn : ((await onTurn(turn, text)) ?? turn);
     allowed = false;
+    instead = "";
     // A stopped one takes that away again, and not what the page has said meanwhile, such as "The AI is off."
     if (turn.stopped && (caption.shown === ours || caption.isWorking)) hush();
     else if (turn.error) {

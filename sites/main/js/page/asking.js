@@ -5,7 +5,7 @@ import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { askingFor } from "../../ui/guide.js";
 import { beside, capital, ENGLISH, list, ours, spokenNow, t, together } from "../../ui/translate.js";
-import { DESKS, SAY, short } from "./wording.js";
+import { DESKS, SAY, short, tipsFor } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
 export const WHOSE = {
@@ -39,6 +39,12 @@ export function pageOf({ url, languages = [] }) {
 /** The websites that these offers go to, each of them once. */
 const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, site])).values()];
 
+/**
+ * Whether a yes to these offers also lets CiteGuard, another team's website, check the studies that come back. The offer
+ * names it then. A yes to anything that doesn't name it is none for CiteGuard.
+ */
+export const alsoChecks = (offers) => offers.some(({ site }) => site.kind === "evidence");
+
 /** So many characters of what they wrote are enough to know which sentence is meant. Of two sentences the first is. */
 const ENOUGH = 48;
 function reminder(quote) {
@@ -50,9 +56,9 @@ function reminder(quote) {
 
 /**
  * What the guide says when it offers to send these requests: { say, more, about, brief, to(site) }. `say` holds its
- * sentences, and `more` what is good to know before a yes: whose websites they are, and in which language they may
- * answer. Where there is only room for two short lines, `about` is what they are about, in the visitor's words or as the
- * name of a goal, or null, and `brief` the question. to(site) has the name of a site and what to know about it. A low
+ * sentences, and `more` what is good to know before a yes: what goes out, to whom besides, and in which language they
+ * may answer. Where there is only room for two short lines, `about` is what one gets, or else what they are about, or null,
+ * and `brief` who would be asked. to(site) has the name of a site and what to know about it. A low
  * window leaves out what has the class "spare": there the slips say it. `isHers` is for the example, where somebody else
  * has written.
  */
@@ -62,17 +68,28 @@ export function offerOf(offers, { isHers = false } = {}) {
     isOne = sites.length === 1,
     areOurs = sites.every(({ kind }) => kind !== "partner");
   const goal = offers.find((offer) => offer.goal)?.goal,
-    about = quotes[0] ?? (goal ? capital(short(goal)) : null),
-    ask = t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`;
-  const whose =
-    areOurs && (isOne ? el("span", { class: "spare" }, t`It's one of our own websites.`) : t`Both are ours.`);
+    gets = offers.find((offer) => offer.gets)?.gets,
+    about = gets ?? quotes[0] ?? (goal ? (tipsFor(goal) ?? capital(short(goal))) : null),
+    whom = isOne ? inSentence(sites[0]) : areOurs ? t`our two other websites` : t`two other websites`,
+    ask = t`Shall I ask ${whom}?`;
   return {
     say: [quotes.length && (isHers ? t`She wrote ${list(quotes)}.` : t`You wrote ${list(quotes)}.`), ask].filter(
       Boolean,
     ),
-    more: [whose, inWhichLanguage(sites)].filter(Boolean),
+    more: [
+      isOne && areOurs && el("span", { class: "spare" }, t`It's one of our own websites.`),
+      t`We send only these words.`,
+      alsoChecks(offers) && t`Then CiteGuard, by another team, checks the studies by number.`,
+      inWhichLanguage(sites),
+    ].filter(Boolean),
     about,
-    brief: about ? t`Shall I ask about it?` : ask,
+    brief: !areOurs
+      ? isOne
+        ? t`Ask another team's website`
+        : t`Ask two other websites`
+      : isOne
+        ? t`Ask our other website`
+        : t`Ask our two other websites`,
     to: (site) => [nameOf(site), (!isOne && areOurs && SUBJECT[site.kind]) || WHOSE[site.kind]],
   };
 }

@@ -13,11 +13,12 @@ import { urgentNotice } from "../../ui/urgent.js";
 import { readReference } from "../../guard/references.js";
 import { joined } from "../../agents/caption.js";
 import { callsForHelp } from "../../agents/help.js";
+import { studiesBehind } from "../../agents/studies.js";
 import { shortName } from "../../agents/hospital-names.js";
 import { tellsHowTheyAre } from "../requests.js";
 import { questionBesides } from "../route/last-message.js";
 import { isInTrouble } from "../told-and-asked.js";
-import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
+import { aboutDesks, alsoChecks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
 import { isReply, replyRef } from "./brought.js";
 import { GuideAgents } from "./guide-agents.js";
 import { askForHospital } from "./hospital.js";
@@ -278,14 +279,15 @@ export function openVoice(page, { base, saved = null }) {
     late.parts = words;
   });
 
-  // What a button has asked other sites, while it is out: { isInPlace, replies }. isInPlace is true when a part of the page
-  // asks that says itself who is being asked, and shows what comes back. The replies are [{ site, request, refs, failed }].
+  // What a button has asked other sites, while it is out: { isInPlace, checks, replies }. isInPlace is true when a part of the page
+  // asks that says itself who is being asked, and shows what comes back. With `checks` the yes was for CiteGuard, too. The
+  // replies are [{ site, request, refs, failed }].
   let out = null;
 
   /** Asks these offers. Returns what agents.ask() returns, and the `replies`. */
-  async function askSites(ids, { isInPlace, ...options }) {
+  async function askSites(ids, { isInPlace, checks = false, ...options }) {
     if (agents.busy) return { ...(await agents.ask(ids, options)), replies: [] }; // it says so. Whoever is asked just now is still asked for the button before
-    const mine = { isInPlace, replies: [] };
+    const mine = { isInPlace, checks, replies: [] };
     out = mine;
     const turn = await agents.ask(ids, options);
     if (out === mine) out = null; // after a stop the next one can wait already
@@ -303,7 +305,7 @@ export function openVoice(page, { base, saved = null }) {
       saying: whileAsking(asked),
       with: async (words, options) => {
         const isStanding = standing(page.places, guide.element.querySelector("textarea"));
-        const { replies, ...turn } = await askSites(ids, { ...options, isInPlace: false });
+        const { replies, ...turn } = await askSites(ids, { ...options, isInPlace: false, checks: alsoChecks(asked) });
         // In the order they stood in the offer, whoever was the first to answer.
         const answers = asked.map(
           (one) =>
@@ -382,6 +384,11 @@ export function openVoice(page, { base, saved = null }) {
     if (isTheirs && !failed && !declined)
       return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
     const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
+    if (out?.checks && site.kind === "evidence")
+      page.citeGuard.ask(studiesBehind(visit.cards.filter(({ ref }) => refs.includes(ref))), {
+        signal: agents.stopping,
+        byItself: true,
+      });
     if (out) out.replies.push({ site, request, refs, failed });
     else if (refs.length > 0) bring(refs);
   });

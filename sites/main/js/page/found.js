@@ -6,6 +6,7 @@ import { reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
+import { answered, howLong } from "./answered.js";
 import { nameOf, pageOf, WHOSE } from "./asking.js";
 import { bubble } from "./asks-back.js";
 import { hereOf, replyRef } from "./brought.js";
@@ -15,15 +16,17 @@ import { figureLeaf, leafOf, theirWords } from "./leaves.js";
 import { loneFigure } from "./lone.js";
 import { onward } from "./onward.js";
 
-/** How many have answered, in one sentence. Whose they are stands on each desk. */
-const sayWho = (n) =>
+/** Who has answered, in one sentence: `name` when it is one, and otherwise how many. Whose they are stands on each desk. */
+const sayWho = (n, name) =>
   n === 0
     ? t`One moment.`
     : n === 1
-      ? t`Another website has answered.`
+      ? t`${name} has answered.`
       : n === 2
         ? t`Two other websites have answered.`
-        : t`${n} other websites have answered.`;
+        : n === 3
+          ? t`Three other websites have answered.`
+          : t`${n} other websites have answered.`;
 
 export function found(page) {
   const {
@@ -47,7 +50,8 @@ export function found(page) {
     over,
   );
   const lone = loneFigure(page, back());
-  const asksBack = bubble(page);
+  const asksBack = bubble(page),
+    band = answered(page);
 
   const handed = new Set(); // what came over a desk before. It does not move a second time
   const unfolded = new Set(); // the cards of which all is shown
@@ -85,6 +89,7 @@ export function found(page) {
           name: nameOf({ kind }),
           url: pageOf(visit.partners.desk(kind)),
           refs: theirs,
+          took: howLong(agents.log, theirs),
           says: kind === "recovery" && isAsking(theirs) && asksBack.element,
           leaves: (isShort) =>
             own.map((card) => {
@@ -113,12 +118,22 @@ export function found(page) {
     coming.forEach((one) => one.classList.remove("coming"));
   }
 
-  let drawn = ""; // the references of what is on stage
+  let drawn = "", // the references of what is on stage
+    senders = [],
+    isWaitedFor = false; // CiteGuard is still looking, and nobody has pressed a button for it
+
+  /** Who has answered, and what went there. What another team wrote itself quotes the question, so alone it needs no such line. */
+  function sayAnswered() {
+    const cards = visit.cards.filter(({ ref }) => senders.some(({ refs }) => refs.includes(ref)));
+    fill(title, sayWho(senders.length + (band.hasChecked(cards) ? 1 : 0), senders[0]?.name));
+    band.element.hidden = senders.every(({ kind }) => kind === "partner");
+    if (!band.element.hidden) band.draw(senders, cards, over);
+  }
 
   function show({ scene, refs, question }) {
     drawn = String(hereOf(page, refs));
-    const senders = sendersOf(refs),
-      own = senders[0]?.own,
+    senders = sendersOf(refs);
+    const own = senders[0]?.own,
       isLone = senders.length === 1 && Boolean(own);
     const goal = visit.questions.get(isLone ? own.question : question),
       world = goal?.scene ?? "arrive";
@@ -136,7 +151,6 @@ export function found(page) {
     if (isAsking(refs)) asksBack.draw();
     given.classList.toggle("on-yellow", world === "arrive");
     given.dataset.papers = refs.length;
-    fill(title, sayWho(senders.length));
     const isNewTo = senders.filter(isNew).map(({ kind }) => kind),
       flies = canFly(isNewTo);
     visitor.classList.toggle("coming", isNewTo.length > 0);
@@ -145,6 +159,7 @@ export function found(page) {
     fill(visitor, reaching({ colours }));
     fill(
       over,
+      band.element,
       senders.map((sender) =>
         deskOf(
           { ...sender, whose: WHOSE[sender.kind] },
@@ -153,6 +168,8 @@ export function found(page) {
         ),
       ),
     );
+    sayAnswered();
+    isWaitedFor = Boolean(page.citeGuard.now?.byItself);
     if (flies) {
       const clerks = Object.fromEntries(
         [...over.children]
@@ -176,6 +193,14 @@ export function found(page) {
     if (card && !refs.includes(card)) page.show([card, ...refs], { replace: true, stays: true });
     else asksBack.draw();
     if (isAt) asksBack.element.focus({ preventScroll: true });
+  });
+
+  // CiteGuard can answer when the papers are there already. Nothing moves then, and whoever listens hears it once.
+  page.citeGuard.onChange(() => {
+    const { now } = page.citeGuard;
+    if (!section.hidden && section.contains(given)) sayAnswered();
+    if (isWaitedFor && !now) tell([title.textContent, " ", band.found], () => !section.hidden);
+    isWaitedFor &&= now !== null;
   });
 
   // After a reload they come back one by one.

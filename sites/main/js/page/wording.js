@@ -58,6 +58,23 @@ const IN_SHORT = {
 const topic = (id) => id.slice(id.indexOf("-") + 1);
 export const short = ({ id, name }) => IN_SHORT[topic(id)] ?? lower(t(name));
 
+/** What both desks have advice for. For the other goals, such as "back in hospital", that would be the wrong word. */
+const WITH_TIPS = new Set([
+  "kneel",
+  "pain",
+  "night",
+  "wash",
+  "transport",
+  "walk",
+  "stand",
+  "work",
+  "shop",
+  "stairs",
+  "socks",
+]);
+/** What one gets from a desk about a goal, for a button, or null. */
+export const tipsFor = (goal) => (WITH_TIPS.has(topic(goal.id)) ? t`Tips for ${short(goal)}` : null);
+
 /** What went wrong for some, for a line with their number. */
 const WRONG = {
   wound: t`Trouble with the wound`,

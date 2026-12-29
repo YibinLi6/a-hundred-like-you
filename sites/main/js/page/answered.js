@@ -1,0 +1,144 @@
+// Who has answered, side by side above what they sent: the name of each website, which leads to its papers, and the
+// words that went there. When the guide's offer has named CiteGuard, another team's website, it stands there, too:
+// first it is looking, and then what it has found.
+
+import { calm, el, fill } from "../../ui/dom.js";
+import { decimal, langOf, SPACE, t, together } from "../../ui/translate.js";
+import { QUESTIONS } from "../../agents/asks-back.js";
+import { studiesBehind } from "../../agents/studies.js";
+import { sayStudies, THESE } from "./studies-words.js";
+
+/** How long the website that sent these cards took for it, the way of the words there and back included. Null when nobody knows. */
+export function howLong(log, refs) {
+  const { ms, byCode } = log.find(({ ms, reply }) => ms && reply?.shown?.some((ref) => refs.includes(ref))) ?? {};
+  if (!ms) return null;
+  const seconds = decimal(Math.max(ms / 1000, 0.1), 1);
+  return byCode ? t`It answered in ${seconds} seconds.` : t`Its agent answered in ${seconds} seconds.`;
+}
+
+/** So that whoever listens is there, too. */
+function goTo(part, title) {
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
+  part.scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "nearest" });
+}
+
+export function answered(page) {
+  const { visit, citeGuard, voice } = page;
+  const element = el("ul", { class: "answered" });
+
+  /** The words that have brought these cards, each once. A yes to what a desk asks back sends some more. */
+  const wordsFor = (refs) => [
+    ...new Set(
+      voice.agents.log
+        .filter(({ kind, reply }) => kind === "partner" && reply?.shown?.some((ref) => refs.includes(ref)))
+        .map(({ what }) => what),
+    ),
+  ];
+
+  const column = (kind, name, onClick, ...content) =>
+    el(
+      "li",
+      { dataset: { kind } },
+      el("button", { class: "words", type: "button", onClick }, name),
+      content.map((one) => one && el("p", {}, one)),
+    );
+
+  /** What a yes to the question that this desk asks back will send, or null. Its place is kept, so that no paper moves then. */
+  function maybeLater(refs) {
+    const { asks, reply } = voice.agents.askedBack.entry ?? {};
+    return asks && reply?.shown?.some((ref) => refs.includes(ref)) ? QUESTIONS[asks.question].yes.says : null;
+  }
+
+  function ofDesk({ kind, name, refs }, part) {
+    const words = wordsFor(refs),
+      later = maybeLater(refs);
+    return column(
+      kind,
+      name,
+      () => goTo(part, part.querySelector("h2")),
+      words.length > 0 && [
+        t`We sent only this:`,
+        words.map((one) => [SPACE, el("q", { lang: langOf(one), dir: "auto" }, one)]),
+        later &&
+          !words.includes(later) && [
+            SPACE,
+            el("q", { class: "later", lang: langOf(later), "aria-hidden": "true" }, later),
+          ],
+      ],
+    );
+  }
+
+  /** What CiteGuard has to do with these cards: { studies, open, isAtIt, isSilent, hasAnswered }. */
+  function checked(cards) {
+    const studies = studiesBehind(cards),
+      open = studies.filter(({ url }) => !visit.saidOf(url));
+    const isAtIt = Boolean(citeGuard.now?.studies.some(({ url }) => studies.some((one) => one.url === url)));
+    return {
+      studies,
+      open,
+      isAtIt,
+      isSilent: !isAtIt && open.length === studies.length && citeGuard.isSilentOn(open),
+      hasAnswered: open.length < studies.length && !isAtIt,
+    };
+  }
+
+  function ofCiteGuard(cards, over) {
+    const { studies, isAtIt, isSilent, hasAnswered } = checked(cards);
+    if (!isAtIt && !isSilent && !hasAnswered) return null;
+    const gone = visit.withdrawnBehind(cards);
+    const found = isAtIt
+      ? t`CiteGuard is looking.`
+      : gone.length === 1
+        ? t`One study has been withdrawn. Its card says so.`
+        : gone.length > 1
+          ? t`${gone.length} studies have been withdrawn. Their cards say so.`
+          : hasAnswered
+            ? sayStudies(visit, cards, THESE).says
+            : t`CiteGuard can't be reached right now.`;
+    return column(
+      "partner",
+      t`CiteGuard, another team's website`,
+      () => {
+        const at = [...over.querySelectorAll(".withdrawn, .studies")].find((one) => one.offsetHeight > 0);
+        if (at) goTo(at, at);
+      },
+      [
+        el("b", {}, found),
+        SPACE,
+        el(
+          "span",
+          {},
+          isSilent
+            ? t`That says nothing about the studies.`
+            : isAtIt
+              ? t`We sent only the numbers of the studies.`
+              : studies.length === 1
+                ? t`We sent only its number.`
+                : t`We sent only their numbers.`,
+        ),
+      ],
+    );
+  }
+
+  return {
+    element,
+    /** Whether CiteGuard has said something about the studies behind these cards. Then it is one of those who have answered. */
+    hasChecked: (cards) => checked(cards).hasAnswered,
+    /** What it has found, for whoever listens. */
+    get found() {
+      return together(...[...element.querySelectorAll('[data-kind="partner"] b')].map((one) => one.textContent));
+    },
+    /** `senders` as in found.js, `cards` those of our desks among what they sent, and `over` the element with their desks, in the same order. */
+    draw(senders, cards, over) {
+      const desks = [...over.querySelectorAll(":scope > .from-site")];
+      const at = [...element.children].findIndex((one) => one.contains(document.activeElement));
+      fill(
+        element,
+        senders.map((sender, i) => ofDesk(sender, desks[i])),
+        ofCiteGuard(cards, over),
+      );
+      if (at >= 0) element.children[at]?.querySelector("button").focus({ preventScroll: true });
+    },
+  };
+}

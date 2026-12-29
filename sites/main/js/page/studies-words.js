@@ -38,6 +38,19 @@ export const QUESTIONS = {
       ? t`${looked} of the ${n} studies behind your questions was looked up, and it has not been withdrawn.`
       : t`${looked} of the ${n} studies behind your questions were looked up, and none of them has been withdrawn.`,
 };
+/** Where only one line has room for all the cards of a desk. */
+export const THESE = {
+  none: (n) =>
+    n === 1
+      ? t`The study has not been withdrawn.`
+      : n === 2
+        ? t`Neither of the ${n} studies has been withdrawn.`
+        : t`None of the ${n} studies has been withdrawn.`,
+  some: (looked, n) =>
+    looked === 1
+      ? t`${looked} of the ${n} studies was looked up, and it has not been withdrawn.`
+      : t`${looked} of the ${n} studies were looked up, and none of them has been withdrawn.`,
+};
 export const CARD = {
   ask: (n) =>
     n === 1 ? t`Has this study been withdrawn?` : t`Has one of the ${n} studies behind this card been withdrawn?`,

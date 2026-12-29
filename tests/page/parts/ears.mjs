@@ -290,12 +290,15 @@ export function ears(world) {
     await hears(
       page,
       "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, …",
-      `says: You wrote “I live alone”. Shall I ask two other websites? Both are ours. … ${YES}`,
+      `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these words. Then CiteGuard, by another team, checks the studies by number. … ${YES}`,
     );
 
     await tabTo(page, "Skip to the guide", { back: true });
     await page.keyboard.press("Enter");
-    await tabTo(page, /^(What exactly|“I live alone” Shall I ask about it)\? Hear the words and say yes or no\.$/);
+    await tabTo(
+      page,
+      /^(What exactly\?|Tips for living alone Ask our two other websites) Hear the words and say yes or no\.$/,
+    );
     await page.keyboard.press("Enter");
     await page.waitForTimeout(800); // a tap in the first moment does not count (offers.js)
     await tabTo(page, "Ask both");
@@ -425,7 +428,7 @@ export function ears(world) {
       await press("A woman", [
         ADDING,
         `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
-        `says: You wrote “I live alone”. Shall I ask two other websites? Both are ours. The recovery desk: … The evidence desk: … ${YES}`,
+        `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these words. Then CiteGuard, by another team, checks the studies by number. The recovery desk: … The evidence desk: … ${YES}`,
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
       await press(/^And the pain\? Of everyone, \d+ of 100 /, [
@@ -443,11 +446,12 @@ export function ears(world) {
         "heading: Two other websites have answered.",
         "says: The recovery desk says: … The evidence desk says: …",
         "says: The recovery desk asks: Do you have stairs at home?",
+        "says: Three other websites have answered. None of the # studies has been withdrawn.",
       ]);
       await press("Next: sleep", [
         ADDING,
         "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
-        `says: Shall I ask the evidence desk? It's one of our own websites. The evidence desk: … ${YES}`,
+        `says: Shall I ask the evidence desk? It's one of our own websites. We send only these words. Then CiteGuard, by another team, checks the studies by number. The evidence desk: … ${YES}`,
       ]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       // By way of their goals they come to the same answers once more. The offer that nobody has answered comes back in silence.

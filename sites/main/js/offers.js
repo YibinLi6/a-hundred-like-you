@@ -20,30 +20,34 @@ const JOINTS = {
 };
 
 // For each thing somebody tells: which desk knows about it, under which of the topics in
-// ../agents/topics.js, and what to ask. A desk is asked once at a time, so two of those with a `who` go
+// ../agents/topics.js, what one gets, in a few words for a button, and what to ask. A desk is asked once at a time, so two of those with a `who` go
 // into one question. The desks read English, so that is what they get. For a visitor who reads another
 // language the page says the same in it.
 const ABOUT_LIFE = {
   alone: {
     desk: "recovery",
     topic: "living alone",
+    gets: t`Tips for living alone`,
     who: t`lives alone`,
     ask: (joint) => t`What should somebody who lives alone get ready before ${joint}?`,
   },
   caring: {
     desk: "recovery",
     topic: "looking after",
+    gets: t`Help for carers`,
     ask: (_, own) => t`What free help can a carer get before their own ${own}?`,
   },
   upstairs: {
     desk: "recovery",
     topic: "stairs",
+    gets: t`Tips for stairs`,
     who: t`has stairs at home`,
     ask: (joint) => t`How do people manage stairs in the first days after ${joint}?`,
   },
   tablets: {
     desk: "recovery",
     topic: "painkillers",
+    gets: t`Advice on painkillers`,
     who: t`can't take some painkillers`,
     ask: (joint) => t`What should somebody who can't take some painkillers do before ${joint}?`,
   },
@@ -51,43 +55,74 @@ const ABOUT_LIFE = {
     desk: "recovery",
     topic: "looking after",
     who: t`has a helper at home`,
+    gets: t`Tips for a helper at home`,
     ask: (joint) => t`What can a helper at home do after ${joint}?`,
   },
   drives: {
     desk: "recovery",
     topic: "driving",
+    gets: t`When people drive again`,
     who: t`has to drive`,
     ask: (joint) => t`When can people drive again after ${joint}?`,
   },
   works: {
     desk: "recovery",
     topic: "back to work",
+    gets: t`When people work again`,
     who: t`has a job`,
     ask: (joint) => t`When can people go back to work after ${joint}?`,
   },
   waits: {
     desk: "evidence",
     topic: "which hospital",
+    gets: t`Choosing another hospital`,
     ask: (joint) => t`Can people choose another hospital when the wait for ${joint} is long?`,
   },
   planned: {
     desk: "recovery",
     topic: "getting ready",
+    gets: t`Getting ready at home`,
     ask: (joint) => t`What should people get ready at home before ${joint}?`,
   },
-  lasts: { desk: "evidence", topic: "how long it lasts", ask: (joint) => t`How many years does ${joint} last?` },
+  lasts: {
+    desk: "evidence",
+    topic: "how long it lasts",
+    gets: t`How long a new joint lasts`,
+    ask: (joint) => t`How many years does ${joint} last?`,
+  },
 };
 // A trouble that they have now, after the operation. Nobody wrote for them when they told of it, so the guide offers to, once.
 const ABOUT_TROUBLES = {
-  wound: { desk: "recovery", topic: "wound", ask: (joint) => t`How do people look after the wound after ${joint}?` },
-  swelling: { desk: "recovery", topic: "swelling", ask: (joint) => t`What helps with swelling after ${joint}?` },
+  wound: {
+    desk: "recovery",
+    topic: "wound",
+    gets: t`Care for the wound`,
+    ask: (joint) => t`How do people look after the wound after ${joint}?`,
+  },
+  swelling: {
+    desk: "recovery",
+    topic: "swelling",
+    gets: t`Help with swelling`,
+    ask: (joint) => t`What helps with swelling after ${joint}?`,
+  },
   bruising: {
     desk: "recovery",
     topic: "bruising",
+    gets: t`How long bruises last`,
     ask: (joint) => t`How long do people have bruising after ${joint}?`,
   },
-  numb: { desk: "recovery", topic: "numb skin", ask: (joint) => t`How long does the skin stay numb after ${joint}?` },
-  clicks: { desk: "recovery", topic: "clicking", ask: (joint) => t`Is clicking usual after ${joint}?` },
+  numb: {
+    desk: "recovery",
+    topic: "numb skin",
+    gets: t`How long skin stays numb`,
+    ask: (joint) => t`How long does the skin stay numb after ${joint}?`,
+  },
+  clicks: {
+    desk: "recovery",
+    topic: "clicking",
+    gets: t`Is clicking usual?`,
+    ask: (joint) => t`Is clicking usual after ${joint}?`,
+  },
 };
 const TROUBLES = Object.keys(ABOUT_TROUBLES),
   ABOUT_ALL = { ...ABOUT_LIFE, ...ABOUT_TROUBLES };
@@ -216,9 +251,9 @@ export class Offers {
   }
 
   /**
-   * What the guide offers: [{ id, desk, request, says, quote, goal }], at most one for each desk. What the visitor
+   * What the guide offers: [{ id, desk, request, says, gets, quote, goal }], at most one for each desk. What the visitor
    * told comes first, then the goal on stage. An offer's id is its request, so that no tap can send other words.
-   * `says` is the request as a sentence of the page, and `goal` the id and the name of the goal that it is about.
+   * `says` is the request as a sentence of the page, `gets` what one gets for something they told, and `goal` the id and the name of the goal that it is about.
    */
   get open() {
     const offers = this.#aboutLife();
@@ -315,7 +350,9 @@ export class Offers {
     const isToShow = (words) => words && !this.#visit.finder.tellsOfADeath(words);
     const quotes = [...new Set(about.map((one) => this.#told.get(one)).filter(isToShow))],
       request = inEnglish(says);
-    return { id: request, desk, request, says, quote: quotes.join(" … ") || null, about };
+    const told = this.#told.get(about[0]),
+      gets = told === "" || isToShow(told) ? ABOUT_ALL[about[0]].gets : null;
+    return { id: request, desk, request, says, gets, quote: quotes.join(" … ") || null, about };
   }
 
   /** Whether these words were ever offered. */

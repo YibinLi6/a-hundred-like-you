@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { offer, openSlips } from "../helpers/offers.mjs";
+import { offer, openSlips, threeAnswered } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf, write } from "../helpers/window.mjs";
 
@@ -48,7 +48,7 @@ export function withoutAi(world) {
       await openSlips(page);
       assert.match(
         await textOf(page, "#guide .offer"),
-        /^You wrote “I can't take ibuprofen”\. Shall I ask two other websites\? Both are ours\./,
+        /^You wrote “I can't take ibuprofen”\. Shall I ask our two other websites\? We send only these words\. Then CiteGuard, by another team, checks the studies by number\./,
       );
       const words = await askBoth(page);
       assert.match(
@@ -57,7 +57,7 @@ export function withoutAi(world) {
       );
       assert.equal(await page.locator("dialog[open]").count(), 0, "nobody asks a second time");
       await scene(page, "found");
-      assert.equal(await titleOf(page), "Two other websites have answered.");
+      await threeAnswered(page);
       assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), [
         "The recovery desk",
         "The evidence desk",
@@ -135,7 +135,7 @@ export function withoutAi(world) {
       await askBoth(page);
       await scene(page, "found");
       const links = await page
-        .locator("#found .sign a")
+        .locator("#found .sign a:visible")
         .evaluateAll((all) => all.map(({ href }) => new URL(href).pathname));
       assert.deepEqual(
         links,
