@@ -1,6 +1,6 @@
 # One visit, word for word
 
-What do the agents really send each other? This is one visit to our page on 28 December 2026, at 22:56 in New York.
+What do the agents really send each other? This is one visit to our page on 29 December 2026, at 14:20 in New York.
 A script typed and tapped as a visitor would. The AIs were the ones that answer every visitor. Everything
 below is copied from the list that each visitor can open on the page, **Who did what**. We left out the names of
 the 256 hospitals.
@@ -11,16 +11,17 @@ the 256 hospitals.
 
 ## 2. Two agents of our page read it
 
-**The goal finder** took 4.3 seconds. It writes no answer. It calls a tool:
+**The goal finder** took 2.2 seconds. It writes no answer. It calls a tool:
 
 ```
-website_propose_goals({"also":[{"about":"lives alone","quote":"I live alone."}],"goals":[{"question":"knee-kneel","quote":"kneel in my garden again"}],"joint":"knee","unasked":[]})
+website_propose_goals({"also":[{"about":"lives alone","quote":"I live alone."}],"goals":[{"question":"knee-kneel","quote":"I want to kneel in my garden again."}],"joint":"knee","unasked":[]})
 ```
 
 `knee-kneel` is one of the questions that patients were asked. Code looks whether the visitor really wrote what
 stands under `quote`.
 
-**The listener** took half a second. It looks only for a call for help, and answers with one word: `NO`.
+**The listener**, which the page calls its safety check, took 0.4 seconds. It looks only for a call for help, and
+answers with one word: `NO`.
 
 ## 3. The page counted, without an AI
 
@@ -30,22 +31,28 @@ It added up the hidden tables of 256 desks in them and found 10,068 people like 
 
 > 12 of 100 people like you could kneel down and get up again with little or no difficulty
 
-## 4. After a yes, the agents of two other websites answered
+## 4. After one yes, three other websites answered
 
-The visitor had written "I live alone". So the page showed her two letters, and she tapped **Ask both**.
+The visitor had written "I live alone". So the page showed her two letters and named a third website: "Then CiteGuard,
+by another team, checks the studies by number." She tapped **Ask both**.
 
 | | The recovery desk | The evidence desk |
 | --- | --- | --- |
 | Its address | recovery.like-you.workers.dev | evidence.like-you.workers.dev |
 | What went out | What should somebody who lives alone get ready before a new knee? | What helps people kneel after a new knee? |
 | What came back | If you live alone, plan the first days early [H04]. Get the house ready before you go in [H03]. Do you have stairs at home? | After a full new knee, kneeling lessons still need a proper test [E02]. One kneeling lesson helped after a partial new knee [E01]. More people could kneel than thought they could [E03]. |
-| It took | 1.3 seconds | 3.1 seconds |
+| It took | 0.9 seconds | 1.2 seconds |
 | It chose | 2 of its 29 cards | 3 of its 26 cards |
 
-Both websites are ours. Each has its own address, its own agent and its own cards. The page fetched the file that
+These two websites are ours. Each has its own address, its own agent and its own cards. The page fetched the file that
 describes the agent from there, and then the cards that the agent had named.
 
-**Neither of them got** her three answers or the rest of what she had written.
+[CiteGuard](https://citeguard-desk.netlify.app/) is another team's website. It says whether a study has been withdrawn. Our
+page asked it without an AI, about the studies behind these cards, one after the other. Six numbers went out,
+such as `10.1302/2058-5241.4.180085`, and nothing else. It took 5.7 seconds from her yes until the answer stood on
+the page: none of the six has been withdrawn.
+
+**None of the three got** her three answers or the rest of what she had written.
 
 ## 5. The recovery desk had asked back
 
