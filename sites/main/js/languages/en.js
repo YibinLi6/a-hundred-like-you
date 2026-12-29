@@ -36,6 +36,7 @@ export default {
   usual: (n, alike) => (alike ? `${n} of 100 would be usual for people who started out alike` : `${n} of 100 is usual across England`),
   form: (usual) => `${usual}, but the difference may come from the form: many of this hospital's seem to have been collected in another way.`,
   noUsual: "This page can't say what would be usual there, so the figure alone tells you little.",
+  everybodyThere: "That figure is for all who answered there together. No hospital's website tells it for some of them alone, because that could give somebody away.",
 
   // Who "people like you" are.
   topics: { now: "how it was before the operation", disability: "having a disability or not", conditions: "other illnesses", sex: "being a woman or a man", long: "how long it had been a problem", anxious: "feeling anxious or low" },

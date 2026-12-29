@@ -73,6 +73,7 @@ export default {
   usual: (n, alike) => `${alike ? "aynı durumda başlayanlarda" : "tüm İngiltere'de"} olağan olan 100 kişiden ${n} kişi`,
   form: (usual) => `${usual}, ama fark formdan kaynaklanabilir: bu hastanenin birçok formu herhalde başka bir yolla toplanmış.`,
   noUsual: "Bu sayfa orada neyin olağan olacağını söyleyemez, bu yüzden sayı tek başına az şey anlatır.",
+  everybodyThere: "Bu sayı, orada yanıt veren herkesi kapsıyor. Hiçbir hastanenin sayfası bunu yalnızca bir kısmı için vermez, çünkü birinin kim olduğu anlaşılabilir.", // not read yet
 
   topics: { now: "ameliyattan önce nasıl olduğu", disability: "engelli olup olmamak", conditions: "başka hastalıklar", sex: "kadın ya da erkek olmak", long: "sorunun ne zamandır sürdüğü", anxious: "kaygılı ya da keyifsiz hissetmek" },
   sameAnswers: (n, topics) => `Bunlar, şu konularda sizinle aynı yanıtları veren ${n} kişi: ${topics}.`,

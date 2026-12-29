@@ -70,6 +70,7 @@ export default {
   usual: (n, alike) => `${alike ? "手术前情况差不多的人中" : "在整个英格兰"}，通常每100人中有${n}人`,
   form: (usual) => `${usual}，但差别可能来自问卷：这家医院的许多问卷似乎是用另一种方式收集的。`,
   noUsual: "本页无法说明那里通常是多少，所以单看这个数字说明不了什么。",
+  everybodyThere: "这个数字是那里所有回答了问卷的人合在一起的。没有哪家医院的网页会单独说出其中一部分人的情况，因为那样可能会让人认出是谁。", // not read yet
 
   topics: { now: "手术前的情况", disability: "有没有残疾", conditions: "其他疾病", sex: "性别", long: "问题持续了多久", anxious: "是否焦虑或情绪低落" },
   sameAnswers: (n, topics) => `这是${n}位在以下方面和您回答相同的人：${topics}。`,

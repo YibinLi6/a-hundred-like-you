@@ -85,7 +85,9 @@ const lookAtFocus = (page) =>
     const isAround =
       box.left - reach < 0 && box.top - reach < 0 && box.right + reach > innerWidth && box.bottom + reach > innerHeight;
     // How light a colour is, or null for one that lets through what is behind it.
-    const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
+    const pen = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", {
+      willReadFrequently: true,
+    });
     const lightOf = (color) => {
       pen.clearRect(0, 0, 1, 1);
       pen.fillStyle = color;
