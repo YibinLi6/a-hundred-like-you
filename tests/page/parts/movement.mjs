@@ -256,7 +256,8 @@ export function movement(world) {
     const crowd = await page.locator("#arrive .stand").boundingBox();
     for (const act of [
       () => page.locator("#say").pressSequentially("My"),
-      () => page.touchscreen.tap(crowd.x + 200, crowd.y + crowd.height / 2),
+      // Beside the example, which is a link.
+      () => page.touchscreen.tap(crowd.x + 12, crowd.y + crowd.height / 2),
     ]) {
       await act();
       const at = await page.evaluate(() => scrollY);

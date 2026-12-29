@@ -36,7 +36,7 @@ export function answer(world) {
     const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
     assert.ok(
       info.includes(
-        `Give or take a few: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Check it yourself`,
+        `Give or take a few: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals? Check it yourself`,
       ),
       info,
     );
