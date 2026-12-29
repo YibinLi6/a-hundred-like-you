@@ -3,6 +3,9 @@
 
 :root { --inside: #4A1638; --outside: #F4A9BC; --ground: var(--inside); --ink: #FFEAF0; --paper: #D9A3BE; --pen: #3A0F2B; --quiet: #3A0F2B; --accent: #F9C22E; }
 
+/* A canvas is whole pixels wide, so at some zooms it is a hair wider than the page, and that would bring a scroll bar. */
+main { overflow-x: clip; }
+
 .inside, .foot { --ground: var(--inside); --ink: #FFEAF0; --paper: #D9A3BE; --pen: #3A0F2B; --quiet: #3A0F2B; }
 .outside { --ground: var(--outside); --ink: #1D1B2E; --paper: #FAD6DF; --pen: #1D1B2E; --quiet: #E78FA8; }
 .inside, .outside, .foot { padding-inline: var(--side); background: var(--ground); color: var(--ink); --ring: var(--ink); }
