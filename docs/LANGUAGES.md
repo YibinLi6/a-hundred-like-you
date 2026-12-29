@@ -57,7 +57,7 @@ What people could do after the operation is said by the guide, too. So it stands
 [`sites/main/js/languages/es.js`](../sites/main/js/languages/es.js), and nowhere else. What it says when it counts
 a figure again for other people is in [`compare/languages/es.js`](../sites/main/js/compare/languages/es.js), and how
 somebody asks for that in Spanish in [`compare/asks/es.js`](../sites/main/js/compare/asks/es.js). Which AI answers, who
-pays for it and what the visit has cost is said by the guide, the settings and the list of who was asked. Those
+pays for it and what the visit has cost is said by the guide, the settings and the list "Who did what". Those
 sentences are in [`shared/agents/which-ai.js`](../shared/agents/which-ai.js), in all ten languages.
 
 The lines on the page for the fridge come from two other websites of ours, and they stand there in every language:

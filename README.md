@@ -124,10 +124,10 @@ python3 tests/second-look/second_look.py  # opens the tables of two hospitals an
 npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome and the internet, 15 minutes
 npm run compare                           # is this the code that runs online? builds it afresh and compares every file but the hidden tables: a minute or two
 npm ci                                    # one package, with which the tests open Chrome
-npm test                                  # everything, more than 6,000 tests: 45 to 75 minutes on GitHub's computers
+npm test                                  # everything, more than 6,000 tests: 70 to 100 minutes on a computer like GitHub's
 ```
 
-[On GitHub](.github/workflows/check.yml) a test that fails is run once more, alone, because those computers may stand still for seconds. A mistake of ours fails twice. The page of the run names each test that needed its second try.
+[On GitHub](.github/workflows/check.yml) four computers share these tests, and one that fails is run once more, alone, because those computers may stand still for seconds. A mistake of ours fails twice. The page of the run names each test that needed its second try.
 
 ## What is where
 
