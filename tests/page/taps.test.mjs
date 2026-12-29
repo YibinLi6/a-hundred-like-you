@@ -258,12 +258,13 @@ for (const [name, part] of Object.entries(PARTS)) {
     { skip },
     async (t) => {
       const sites = await opening;
-      const all = await Promise.all(
-        Object.entries(EVERYBODY).map(async ([who, person], i) => [
+      const visits = Object.entries(EVERYBODY).map(([who, person], i) => async () => [
           who,
           await use(t, sites, part, person, ` (${name} ${i})`),
         ]),
-      );
+        all = [];
+      // Two at a time. With all of them at once a slow computer leaves the other websites no time to answer.
+      while (visits.length > 0) all.push(...(await Promise.all(visits.splice(0, 2).map((visit) => visit()))));
       const [[, first], ...others] = all;
       assert.ok(new Set(all.map(([, { seen }]) => seen)).size > 2, "they see different figures");
       assert.ok(Object.values(first.sent).flat().length > 20);

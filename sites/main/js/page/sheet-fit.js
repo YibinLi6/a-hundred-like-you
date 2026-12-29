@@ -11,7 +11,7 @@ const LARGE = [12, 11, 10.2, 9.6],
   SMALLEST = [8.4, 8, 7.7, 7.4],
   NOTES = [9, 8];
 /** The room for writing an answer, as a multiple of that: at most, enough, and when nothing else helps. */
-const ROOM = { most: 7, enough: 2.1, least: 1.6 };
+const ROOM = { most: 9, enough: 2.1, least: 1.6 };
 
 /** What a printed page holds without the margins in sheet.css, and the property that says how much room it has for writing. */
 const PAGES = { "--room-a4": ["188mm", "274.6mm"], "--room-letter": ["193.9mm", "257mm"] };
