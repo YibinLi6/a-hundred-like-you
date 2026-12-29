@@ -924,20 +924,31 @@ export function looks(world) {
       );
       await lookAround(page, WINDOWS, figures.join(" and "));
     }
-    // Two digits take one line below their name, also on a small phone.
-    await page.locator("#answer .switch b").evaluateAll((all) =>
-      all.forEach((one) => {
-        one.textContent = "94";
-      }),
-    );
-    for (const width of [353, 360, 375, 385, 390, 430, 768, 1130, 1280, 1440]) {
-      await page.setViewportSize({ width, height: 800 });
-      const lines = await page
-        .locator("#answer .switch button > span")
-        .evaluateAll((all) =>
-          all.map((one) => Math.round(one.offsetHeight / parseFloat(getComputedStyle(one).lineHeight))),
-        );
-      assert.deepEqual(lines, [1, 1, 1, 1], `${width} pixels wide`);
+  });
+
+  test("in every language each half of the switch is a name and a line below it, also on a small phone", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      const page = await openPage(t, world.sites, {
+        kept: visitWith(["knee-night"]),
+        place: { scene: "answer", question: "knee-night" },
+        before: (page) => remember(page, code),
+      });
+      await answered(page);
+      await turned(page, code);
+      await page.locator("#answer .switch b").evaluateAll((all) =>
+        all.forEach((one) => {
+          one.textContent = "94";
+        }),
+      );
+      for (const width of [353, 360, 375, 385, 390, 430, 768, 1130, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        const lines = await page
+          .locator("#answer .switch button > span")
+          .evaluateAll((all) =>
+            all.map((one) => Math.round(one.offsetHeight / parseFloat(getComputedStyle(one).lineHeight))),
+          );
+        assert.deepEqual(lines, [1, 1, 1, 1], `${width} pixels wide, ${code}`);
+      }
     }
   });
 

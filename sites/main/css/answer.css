@@ -47,6 +47,7 @@
 /* Two groups side by side, and below the name of each its figure, light but for the number itself. */
 .sides .switch { grid-auto-columns: auto; }
 .sides .switch button { padding: .4rem .875rem .5rem; font-size: 1.375rem; line-height: 1.15; }
+@media (min-width: 78.01rem) { :root:lang(es) .sides .switch button { padding-inline: .7rem; font-size: 1.3125rem; } } /* "Personas como usted" on one line beside any figure */
 .sides .switch span { display: block; }
 .sides .switch span + span { font-weight: 400; }
 /* The next step stands below the number, and one line about the pain below the sentence. Where that takes two lines, they
@@ -500,7 +501,8 @@ div.withdrawn > p + p { margin-top: .35rem; }
 }
 @media (min-width: 23.01rem) and (max-width: 40rem) { .pain { margin-block: -.325rem -.35rem; } } /* a finger needs more room than one line of words */
 /* On a small phone every line of words costs people their height. What is left out here stands below. */
-@media (max-width: 26rem) { :root:lang(es) .sides .switch span { font-size: 1.0625rem; } }
+@media (max-width: 26rem) { :root:not(:lang(en)) .sides .switch span { font-size: 1.0625rem; } }
+@media (max-width: 22.4rem) { :root:not(:lang(en)) .sides .switch button { padding-inline: .45rem; } }
 @media (max-width: 23.5rem) {
   .result .t-number { font-size: 7.5rem; }
   .aside { display: none; }
