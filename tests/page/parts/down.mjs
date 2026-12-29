@@ -287,24 +287,23 @@ export function down(world) {
   });
 
   test("without the addresses of our websites nobody can be asked, and the page says so and can try again", async (t) => {
-    let isDown = true,
-      asked = 0; // the numbers need the same file, and they come first
-    const page = await opening(
-      t,
-      {
-        before: (page) =>
-          page
-            .context()
-            .route(`${world.sites.origins.main}/epoch.json`, (route) =>
-              isDown && (asked += 1) > 1 ? route.abort() : route.continue(),
-            ),
-      },
-      { off: true },
-    );
+    // The numbers need the same file, and they may have it. So this goes by which of our programs asks.
+    const before = (page) =>
+      page.addInitScript(() => {
+        const ask = globalThis.fetch;
+        globalThis.isDown = true;
+        globalThis.fetch = (address, ...more) =>
+          isDown && /epoch\.json$/.test(address) && /\/partners\.js/.test(new Error().stack)
+            ? Promise.reject(new TypeError("Failed to fetch"))
+            : ask(address, ...more);
+      });
+    const page = await opening(t, { before }, { off: true });
     await answered(page);
     await page.locator("#help").getByText("Our other websites can't be reached right now.").waitFor();
     assert.equal(await letter(page, "#help").count(), 0);
-    isDown = false;
+    await page.evaluate(() => {
+      globalThis.isDown = false;
+    });
     await page.locator("#help").getByRole("button", { name: "Try again" }).click();
     await letter(page, "#help").waitFor();
   });
