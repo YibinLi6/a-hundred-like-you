@@ -631,10 +631,7 @@ test(
       addresses(),
       desks.slice(0, 2).map(({ table }) => table),
     );
-    assert.deepEqual(
-      [await where(page), await last(page)],
-      ["It is from a website that we made. Open its page", desks[0].page],
-    );
+    assert.deepEqual([await where(page), await last(page)], ["Open the website it came from", desks[0].page]);
     await pressed(page, "next");
     await says(page, "2 of 12 tables");
     assert.deepEqual(

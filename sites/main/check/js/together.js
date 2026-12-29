@@ -369,7 +369,7 @@ export class Together {
     if (whole) {
       const { figure, did, people, can } = this.#answer;
       return [
-        `The last table is in and the noise is gone. Yellow\u00a0columns: ${number(can)}\u00a0of\u00a0${number(people)}\u00a0people. `, // "yellow columns" and the figures each in one line
+        `The last table is in and the noise is gone. Yellow\u00a0columns: ${number(can)}\u00a0of\u00a0${number(people)} people. `, // "yellow columns" and the figures each in one line, but no longer than that: the words are narrow at 1024 pixels
         el("b", { class: "t-sub" }, `Of everyone in ${where}, ${figure} ${did}.`), // or it seems to be about people like the visitor
       ];
     }
@@ -410,9 +410,8 @@ export class Together {
       [words, link] = asked.children,
       desk = this.#joined.findLast((one) => this.#sum.wants(one)) ?? 0;
     asked.hidden = settled === 0;
-    words.textContent =
-      settled === 1 ? "It is from a website that we made." : `Each of the ${settled} came from its own website.`;
-    link.textContent = settled === 1 ? "Open its page" : "Open the page of the last one";
+    words.textContent = settled === 1 ? "" : `Each of the ${settled} came from its own website.`;
+    link.textContent = settled === 1 ? "Open the website it came from" : "Open the page of the last one";
     link.href = this.#desks[desk].page;
   }
 

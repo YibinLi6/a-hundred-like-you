@@ -38,8 +38,9 @@ them, too. But no cryptographer has reviewed it yet, and that has to happen firs
 
 England shows what such answers can do, because NHS England publishes them record by record. In the
 United States hospitals have had to collect the same kind of answers from Medicare patients since July
-2024, before and about a year after a new hip or knee. The first results go public in 2027, as one
-figure for each hospital. A patient will then see how many people gained enough points on a score, and
+2024, before and about a year after a new hip or knee. The first results go public in 2027
+([American Academy of Orthopaedic Surgeons](https://www.aaos.org/registries/quality-collaborations/iqr-resources)),
+as one figure for each hospital. A patient will then see how many people gained enough points on a score, and
 still not know whether people like them managed the stairs. The answers will sit in thousands of
 hospitals that can't simply hand them over. That is the gap the kit is made for. Its questions are a
 file, so another questionnaire, another country or another operation needs a new list and no new code.

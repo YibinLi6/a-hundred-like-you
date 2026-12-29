@@ -68,10 +68,10 @@ const sentences = {
   "Before a new hip or knee, the NHS asks: can you kneel? Does pain bother you in bed at night? About six months later it asks again.": "Antes de una prótesis de cadera o de rodilla, el NHS pregunta: ¿puede arrodillarse? ¿Le molesta el dolor por la noche en la cama? Unos seis meses después vuelve a preguntar.", // not read yet
   "NHS England publishes the answers without names. We count them: {1} operations from {2} to {3}. Of all who had the operation, {4} answered both times and are counted here.": "NHS England publica las respuestas sin nombres. Nosotros las contamos: {1} operaciones, de {2} a {3}. De todas las personas operadas, {4} respondieron las dos veces y se cuentan aquí.",
   "About six months later": "Unos seis meses después",
-  "Most hospitals know too few people like you": "La mayoría de los hospitales conocen a muy pocas personas como usted", // not read yet
+  "Most hospitals know too few people like you": "La mayoría de los hospitales tienen datos de muy pocas personas como usted", // not read yet
   "A typical patient finds {1} people like them at their own hospital. In all of England there are {2}.": "Lo típico es encontrar a {1} personas parecidas en el propio hospital. En toda Inglaterra hay {2}.",
   "about {1}": "unas {1}",
-  "So we made {1} small websites, one for each hospital. When you ask, your browser adds up the answers from all of them.": "Por eso hicimos {1} páginas web pequeñas, una por cada hospital. Cuando usted pregunta, su navegador suma las respuestas de todas.", // not read yet
+  "So we made {1} small websites, one for each hospital. When you ask, your browser adds up the answers from all of them.": "Por eso hicimos {1} pequeñas páginas web, una por cada hospital. Cuando usted pregunta, su navegador suma las respuestas de todas.", // not read yet
   "A few people wait at one desk. Behind them a crowd stands as far as the horizon.": "Unas pocas personas esperan ante un mostrador. Detrás de ellas hay una multitud que llega hasta el horizonte.",
   "Why not one public list?": "¿Por qué no una sola lista pública?",
   "There is one. But where somebody could be recognised, NHS England has to blank out their age and sex. That is {1} of {2} people.": "Ya existe una. Pero cuando se podría reconocer a alguien, NHS England tiene que dejar en blanco su edad y su sexo. Eso pasa con {1} de {2} personas.",
@@ -79,11 +79,11 @@ const sentences = {
   "{1} Hospitals with fewer than 30 people": "{1} Hospitales con menos de 30 personas",
   "{1} 100 to 299 people": "{1} De 100 a 299 personas",
   "{1} 1,000 people or more": "{1} 1000 personas o más",
-  "A website of its own needs no blanks": "Con página propia no hacen falta huecos en blanco", // not read yet
-  "It hides its table under random numbers, and only the sum of a whole region can be read. Real hospitals would also blur that sum a little. Then nobody has to be left out.": "Cada una esconde su tabla bajo números al azar, y solo se puede leer la suma de toda una región. Los hospitales de verdad, además, darían esa suma un poco menos exacta. Así no hay que dejar fuera a nadie.",
+  "A hidden table needs no blanks": "Una tabla oculta no necesita huecos en blanco", // not read yet
+  "Each website hides its table under random numbers, and only the sum of a whole region can be read. Real hospitals would also blur that sum a little. Then nobody has to be left out.": "Cada página web esconde su tabla bajo números al azar, y solo se puede leer la suma de toda una región. Los hospitales de verdad, además, darían esa suma un poco menos exacta. Así no hay que dejar fuera a nadie.",
   "Check our work": "Compruebe nuestro trabajo (en inglés)",
   "This is a rehearsal": "Esto es un ensayo",
-  "We made all {1} websites ourselves, from the public list, blanks and all. So anyone can check the sums. No hospital runs one yet. Any hospital can try it.": "Las {1} páginas las hicimos nosotros a partir de la lista pública, con sus huecos en blanco. Así cualquiera puede comprobar las sumas. Ningún hospital lleva todavía la suya. Cualquier hospital puede probarlo.", // not read yet
+  "We made all {1} websites ourselves, from the public list, blanks and all. So anyone can check the sums. No hospital runs one yet. Any hospital can try it.": "Las {1} páginas las hicimos nosotros a partir de la lista pública, con sus huecos en blanco. Así cualquiera puede comprobar las sumas. Ningún hospital gestiona todavía la suya. Cualquier hospital puede probarlo.", // not read yet
   "Run a desk of your own": "Lleve su propia página (en inglés)",
   "An AI finds the words.": "Una IA busca las palabras.",
   "It never counts.": "Los números no los pone ella.",
@@ -391,7 +391,7 @@ const sentences = {
   "Chance could make it {1} of 100, or {2}.": "Por azar podrían salir {1} de cada 100, o bien {2}.", // not read yet
   "Added up, it is {1} to {2} of 100.": "Sumando todos, salen de {1} a {2} de cada 100.", // not read yet
   "Each figure stands for {1} people.": "Cada figura representa a {1} personas.", // not read yet
-  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "En la tabla de un solo hospital hay filas con muy pocas personas, y se podría reconocer a alguien. Por eso nuestra página web de cada hospital oculta su tabla, y solo se puede leer la suma de toda una región.", // not read yet
+  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "En la tabla de un solo hospital hay filas con muy pocas personas, y se podría reconocer a alguien. Por eso nuestra página web para cada hospital oculta su tabla, y solo se puede leer la suma de toda una región.", // not read yet
   "Why {1} for you?": "¿Por qué {1} para usted?", // not read yet
   "How was it for others?": "¿Cómo les fue a otras personas?", // not read yet
   "See people who have one thing in common with you": "Vea a personas que tienen una cosa en común con usted", // not read yet
@@ -551,8 +551,8 @@ const sentences = {
   "One hospital alone has about {1} people like you. Too few.": "Un solo hospital tiene a unas {1} personas como usted. Muy pocas.",
   "Most hospitals have nobody like you.": "La mayoría de los hospitales no tienen a nadie como usted.",
   "Together {1}.": "Todos juntos: {1}.",
-  "hospitals can be counted": "hospitales se pueden contar", // not read yet
-  "{1} hospitals can be counted.": "{1} hospitales se pueden contar.", // not read yet
+  "hospitals can be counted": "hospitales pueden incluirse en el recuento", // not read yet
+  "{1} hospitals can be counted.": "Se pueden incluir {1} hospitales en el recuento.", // not read yet
   "Ask them again": "Volver a preguntar",
   "{1} So there is nothing to count at the moment.": "{1} Así que por ahora no hay nada que contar.",
   "{1} has answered.": "{1} ha respondido.",
@@ -974,7 +974,7 @@ const sentences = {
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 
-  "The evidence desk is our own website about the research: what has been tested, and who took part.": "Nuestra página sobre la investigación médica puede decirle qué se ha estudiado y qué personas participaron.", // not read yet
+  "The evidence desk is our own website about the research: what has been tested, and who took part.": "Nuestra página sobre la investigación médica puede decirle qué se ha probado y quién participó.", // not read yet
   "Ask the evidence desk": "Preguntar a nuestra página sobre la investigación médica", // not read yet
   "Ask the recovery desk": "Preguntar a nuestra página sobre la recuperación", // not read yet
   "Our other websites can't be reached right now.": "Ahora mismo no se puede conectar con nuestras otras páginas web.", // not read yet
@@ -996,7 +996,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "Nuestra página sobre la investigación médica todavía no ha encontrado buenos estudios sobre esto. También vale la pena preguntarlo.",
   "The evidence desk can't be reached right now.": "Ahora mismo no se puede conectar con nuestra página sobre la investigación médica.",
   "The first weeks at home": "Las primeras semanas en casa",
-  "The recovery desk is our own website. It knows what the NHS and some of its hospitals advise. Your hospital's own instructions come first.": "Nuestra página sobre la recuperación trata de las primeras semanas. Sabe qué aconsejan el NHS y algunos de sus hospitales. Las instrucciones de su hospital van primero.", // not read yet
+  "The recovery desk is our own website. It knows what the NHS and some of its hospitals advise. Your hospital's own instructions come first.": "Nuestra página sobre la recuperación trata de las primeras semanas. Sabe qué aconsejan el NHS y algunos de sus hospitales. Las instrucciones de su hospital son lo primero.", // not read yet
   "before": "antes de la operación",
   "first days": "los primeros días",
   "weeks 1 to 2": "semanas 1 y 2",
@@ -1069,7 +1069,7 @@ const sentences = {
   "This page kept it back: you had stopped.": "Esta página no envió la pregunta: usted ya había parado.", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
   "Our guide asked: {1}": "Nuestra guía preguntó: {1}", // not read yet
-  "We sent these words and nothing else.": "Enviamos estas palabras y nada más.", // not read yet
+  "We sent these words and nothing else.": "Hemos enviado estas palabras y nada más.", // not read yet
   "The agent of another team": "El agente de otro equipo", // not read yet
   "The website of another team": "La página web de otro equipo", // not read yet
 
@@ -1177,12 +1177,12 @@ const sentences = {
   "Put it on": "Ponerla en la hoja",
   "This may need a second page. Leave something out to get it back on one.": "Puede que haga falta una segunda página. Quite algo para que vuelva a caber en una.",
   "The numbers are here now.": "Ya están aquí las cifras.",
-  "One moment. The hospitals are still being added up.": "Un momento. Todavía se están sumando los hospitales.", // not read yet
+  "One moment. The hospitals are still being added up.": "Un momento. Todavía se están sumando los datos de los hospitales.", // not read yet
   "Some numbers are missing, because some of our websites can't be reached right now.": "Faltan algunas cifras, porque ahora mismo no se puede conectar con algunas de nuestras páginas web.", // not read yet
   "{1} may know more questions worth asking.": "{1} quizá sepa qué más preguntar.", // not read yet
   "Two other websites may know more questions worth asking.": "Otras dos páginas web quizá sepan qué más preguntar.", // not read yet
-  "It's one of our own websites. The questions it sends will be added here.": "Es una de nuestras páginas web. Las preguntas que envíe se añaden a esta hoja.", // not read yet
-  "Both are ours. The questions they send will be added here.": "Las dos son nuestras. Las preguntas que envíen se añaden a esta hoja.", // not read yet
+  "It's one of our own websites. The questions it sends will be added here.": "Es una de nuestras páginas web. Las preguntas que envíe se añadirán a esta hoja.", // not read yet
+  "Both are ours. The questions they send will be added here.": "Las dos son nuestras. Las preguntas que envíen se añadirán a esta hoja.", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind your questions been withdrawn?": "¿Se ha retirado el estudio en el que se basan sus preguntas?", // not read yet
@@ -1252,7 +1252,7 @@ const sentences = {
   "The guide is reading what you wrote: “{1}”": "La guía está leyendo lo que usted ha escrito: «{1}»",
   "The goal finder is looking for what you want to do again": "El buscador de objetivos busca lo que usted quiere volver a hacer",
   "The sheet writer is writing your questions": "El redactor de la hoja está escribiendo sus preguntas",
-  "Adding up how it went for others": "Sumando cómo les fue a otras personas", // not read yet
+  "Adding up how it went for others": "Sumando los resultados de otras personas", // not read yet
   "Counting it again for other people": "Contándolo otra vez para otras personas", // not read yet
   "The evidence desk is looking through its research": "Nuestra página sobre la investigación médica busca en sus estudios",
   "The recovery desk is looking through its advice": "Nuestra página sobre la recuperación busca en sus consejos",
@@ -1369,8 +1369,8 @@ const sentences = {
   "It fits one of the questions that patients were asked.": "Encaja con una de las preguntas que se hicieron a los pacientes.", // not read yet
   "It fits {1} of the questions that patients were asked.": "Encaja con {1} de las preguntas que se hicieron a los pacientes.", // not read yet
   "Nobody was asked about {1}.": "A nadie se le preguntó por {1}.", // not read yet
-  "Added up {1} hospitals and found {2} people like you.": "Sumó {1} hospitales y encontró a {2} personas como usted.", // not read yet
-  "Added up {1} hospitals, with the answers of {2} people.": "Sumó {1} hospitales, con las respuestas de {2} personas.", // not read yet
+  "Added up {1} hospitals and found {2} people like you.": "Sumó los datos de {1} hospitales y encontró a {2} personas como usted.", // not read yet
+  "Added up {1} hospitals, with the answers of {2} people.": "Sumó los datos de {1} hospitales, con las respuestas de {2} personas.", // not read yet
   "Saw {1} and offered to ask {2}.": "Vio {1} y se ofreció a preguntar a {2}.", // not read yet
   "Offered to ask {1}.": "Se ofreció a preguntar a {1}.", // not read yet
   "Asked {1}, without an AI.": "Preguntó a {1}, sin IA.", // not read yet
@@ -1399,7 +1399,7 @@ const sentences = {
   "Not sent to it: {1}.": "No se le envió: {1}.", // not read yet
   "Where the figures come from": "De dónde salen las cifras", // not read yet
   "{1}, all hospitals in one file:": "{1}, todos los hospitales en un archivo:", // not read yet
-  "Adding them up needs no AI. Each hospital's website has agents, too, for questions in words.": "Para sumarlos no hace falta IA. La página de cada hospital tiene también agentes, para preguntas con palabras.", // not read yet
+  "Adding them up needs no AI. Each hospital's website has agents, too, for questions in words.": "Para sumarlos no hace falta IA. La página de cada hospital también tiene agentes, que responden a preguntas escritas.", // not read yet
   "No AI took part. The page went by the words it knows.": "No participó ninguna IA. La página se guio por las palabras que conoce.", // not read yet
   "And {1} more steps": "Y {1} pasos más", // not read yet
   "And 1 more question": "Y 1 pregunta más", // not read yet
@@ -1423,7 +1423,7 @@ const sentences = {
   },
   "For each question, your browser fetched one file, one for each region.": "Para cada pregunta, su navegador ha cargado un archivo, uno por cada región.",
   "For each question, your browser fetched {1} files, one for each region.": "Para cada pregunta, su navegador ha cargado {1} archivos, uno por cada región.",
-  "Each holds the hidden tables of all its hospitals, and your browser added them up.": "Cada uno contiene las tablas ocultas de todos los hospitales de su región, y su navegador las ha sumado.", // not read yet
+  "Each holds the hidden tables of all its hospitals, and your browser added them up.": "Cada uno contiene las tablas ocultas de todos los hospitales de una región, y su navegador las ha sumado.", // not read yet
   "You can add up all {1} yourself on {2}.": "Puede sumar las {1} por su cuenta aquí: {2}.",
   "We built all {1} websites ourselves, from public records. No hospital runs one yet. {2}.": "Las {1} páginas las hicimos nosotros, con datos públicos. Ningún hospital lleva todavía la suya. {2}.", // not read yet
   "Any hospital can try it": "Cualquier hospital puede probarlo", // not read yet
@@ -1597,7 +1597,7 @@ const sentences = {
   "Ask one website": "Preguntar a una página web", // not read yet
   "Ask two websites": "Preguntar a dos páginas web", // not read yet
   "Ask three websites": "Preguntar a tres páginas web", // not read yet
-  "The hospitals are still being added up.": "Todavía se están sumando los hospitales.", // not read yet
+  "The hospitals are still being added up.": "Todavía se están sumando los datos de los hospitales.", // not read yet
   "One website is on it.": "Una página web está en ello.", // not read yet
   "Two websites are on it.": "Dos páginas web están en ello.", // not read yet
   "Three websites are on it.": "Tres páginas web están en ello.", // not read yet
@@ -1607,7 +1607,7 @@ const sentences = {
   "I don't know yet": "Aún no se sabe", // not read yet
   "our websites for the hospitals": "nuestras páginas sobre los hospitales", // not read yet
   "{1} is writing.": "{1} está escribiendo.", // not read yet
-  "{1} websites, one for each hospital, are writing.": "Están escribiendo {1} páginas web, una por cada hospital.", // not read yet
+  "{1} websites, one for each hospital, are writing.": "{1} páginas web, una por cada hospital, están escribiendo.", // not read yet
   "It is another team's website.": "Es una página web de otro equipo.", // not read yet
   "What to do before and after, month by month.": "Qué hacer antes y después, mes a mes.", // not read yet
   "What to do before and after, month by month. Which joint is it?": "Qué hacer antes y después, mes a mes. ¿Qué articulación es?", // not read yet
