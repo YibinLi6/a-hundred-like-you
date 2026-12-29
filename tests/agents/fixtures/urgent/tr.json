@@ -362,7 +362,8 @@
     ["notWoken", "Babam cevap vermiyor, hareketsiz yatıyor"],
     ["die", "bu gece her şeyi bitireceğim"],
     ["hotJoint", "İki hafta önce dizim değiştirildi, şimdi sıcak ve şiş."],
-    ["hotJoint", "yeni dizim şiş ve sıcak"]
+    ["hotJoint", "yeni dizim şiş ve sıcak"],
+    ["hotJoint", "Kalça protezim takılalı üç hafta oldu, derisi kıpkırmızı ve etrafı iyice şişmiş."]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -708,6 +709,8 @@
     "Köpeğin patisindeki sargı çok kötü kokuyor, ameliyattan sonra sizinki de mi öyle?",
     "Yılbaşından önce gün verseler sevinçten camdan atlarım.",
     "Kilo aldığımdan beri bu kazak göğsümü sıkıyor.",
-    "Yeni dizim iyi, ama sıcak havada ayaklarım şişiyor."
+    "Yeni dizim iyi, ama sıcak havada ayaklarım şişiyor.",
+    "Yeni diz ameliyattan sonra ne kadar süre şiş ve sıcak kalır?",
+    "Ameliyattan sonra kızarık ve şişti ama şişliği indi, hepsi geçti."
   ]
 }

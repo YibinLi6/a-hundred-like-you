@@ -372,7 +372,8 @@
     ["notWoken", "Papa reagiert nicht mehr wenn ich ihn anspreche"],
     ["overdose", "sie hat eine ganze Flasche Hustensaft und Tabletten geschluckt"],
     ["hotJoint", "Mir wurde vor zwei Wochen ein neues Knie eingesetzt und es ist heiß und geschwollen."],
-    ["hotJoint", "das operierte Knie ist warm und dick"]
+    ["hotJoint", "das operierte Knie ist warm und dick"],
+    ["hotJoint", "Seit der Hüft-OP ist die Haut da ganz rot, und inzwischen ist alles drumherum dick angeschwollen."]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -729,6 +730,8 @@
     "Die Naht an meiner Handtasche ist aufgegangen, kann man das flicken?",
     "Wir haben gelacht, bis wir keine Luft mehr bekamen, als der Hund mit der Gans davonlief.",
     "Der Verband an der Pfote vom Hund stinkt furchtbar, Ihrer nach der OP auch?",
-    "Mein neues Knie ist gut, aber bei warmem Wetter schwellen mir die Füße an."
+    "Mein neues Knie ist gut, aber bei warmem Wetter schwellen mir die Füße an.",
+    "Wie lange bleibt ein neues Knie nach der Operation geschwollen und warm?",
+    "Nach der OP war alles rot und dick, aber das ist längst wieder weg."
   ]
 }

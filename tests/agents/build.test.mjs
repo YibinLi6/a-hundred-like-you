@@ -10,6 +10,7 @@ import { after, test } from "node:test";
 import { promisify } from "node:util";
 import { agentIn, compileNetwork, questionList } from "../../shared/agents/build/network.mjs";
 import { publishAgents } from "../../shared/agents/build/publish.mjs";
+import { staysAsItIs } from "../../tools/comments.mjs";
 import { AgentNetwork } from "../../vendor/skills/agentify-website/runtime/kernel.js";
 import { bodyHasKey } from "../../worker/src/keys.js";
 import { catalogue, load, read, rootPath } from "./helpers/source.mjs";
@@ -295,10 +296,11 @@ test("the manifests say what the runtime and other sites need", async () => {
   assert.ok(files["links.json"].networks.hundred);
 });
 
-test("the module that the manifests name lists every action they name", () => {
+test("the module that the manifests name lists every action they name, on the built websites too", () => {
   const module = read("shared/agents/page-actions.js");
   for (const { page, bridge } of Object.values(SITES))
     for (const name of [...page, ...bridge]) assert.ok(module.includes(`"${name}"`), name);
+  assert.ok(staysAsItIs("agents/page-actions.js"), "the names stand in its comments, which the build would take out");
 });
 
 test("a manifest for every hospital takes seconds, not a process each", async () => {

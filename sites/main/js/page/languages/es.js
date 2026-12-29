@@ -418,7 +418,7 @@ const sentences = {
   "70 to 79": "De 70 a 79", // not read yet
   "80 or over": "80 o más", // not read yet
   "Fewer than {1} people": "Menos de {1} personas", // not read yet
-  "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras se cuentan con los archivos de NHS England, no las cuentan nuestras páginas de los hospitales.", // not read yet
+  "These four are counted from NHS England's files, not by the desks.": "Estas cuatro cifras se cuentan a partir de los archivos de NHS England; no las cuentan las páginas de los hospitales.", // not read yet
   "For {1} of 100 people with {2}, the files don't tell the age.": "De {1} de cada 100 personas con {2}, los archivos no dicen la edad.", // not read yet
   "These figures can't be loaded right now. Check your connection.": "Ahora mismo no se pueden cargar estas cifras. Compruebe su conexión.", // not read yet
 
@@ -1039,11 +1039,11 @@ const sentences = {
   "The recovery desk wanted to know whether there is a car to drive again.": "Nuestra página sobre la recuperación quería saber si habrá que volver a conducir un coche.", // not read yet
   "Your guide passed it on.": "Su guía le pasó la pregunta.", // not read yet
   "This page passed it on.": "Esta página le pasó la pregunta.", // not read yet
-  "Your guide kept it back: you had written “{1}”.": "Su guía no le pasó la pregunta: usted ya había escrito «{1}».", // not read yet
-  "This page kept it back: you had written “{1}”.": "Esta página no le pasó la pregunta: usted ya había escrito «{1}».", // not read yet
-  "This page kept it back: one question is enough.": "Esta página no le pasó la pregunta: con una basta.", // not read yet
-  "This page kept it back: there was no good place for it.": "Esta página no le pasó la pregunta: no había un buen sitio para ponerla.", // not read yet
-  "This page kept it back: you had stopped.": "Esta página no le pasó la pregunta: usted ya había pulsado parar.", // not read yet
+  "Your guide kept it back: you had written “{1}”.": "Su guía no envió la pregunta: usted ya había escrito «{1}».", // not read yet
+  "This page kept it back: you had written “{1}”.": "Esta página no envió la pregunta: usted ya había escrito «{1}».", // not read yet
+  "This page kept it back: one question is enough.": "Esta página no envió la pregunta: con una basta.", // not read yet
+  "This page kept it back: there was no good place for it.": "Esta página no envió la pregunta: no había un buen sitio para ponerla.", // not read yet
+  "This page kept it back: you had stopped.": "Esta página no envió la pregunta: usted ya había parado.", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
   "The guide asked: {1}": "La guía preguntó: {1}",
   "{1} is somebody else's website. We don't run it and haven't checked it.": "{1} es una página web que no es nuestra. No la gestionamos ni la hemos revisado.",
@@ -1173,10 +1173,10 @@ const sentences = {
   "Neither of the {1} studies behind your questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan sus preguntas ha sido retirado.", // not read yet
   "None of the {1} studies behind these questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan estas preguntas ha sido retirado.", // not read yet
   "None of the {1} studies behind your questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan sus preguntas ha sido retirado.", // not read yet
-  "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basan estas preguntas, y no ha sido retirado.", // not read yet
-  "{1} of the {2} studies behind your questions was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basan sus preguntas, y no ha sido retirado.", // not read yet
-  "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basan estas preguntas, y ninguno ha sido retirado.", // not read yet
-  "{1} of the {2} studies behind your questions were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basan sus preguntas, y ninguno ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "Se ha comprobado {1} de los {2} estudios en los que se basan estas preguntas, y no ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind your questions was looked up, and it has not been withdrawn.": "Se ha comprobado {1} de los {2} estudios en los que se basan sus preguntas, y no ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "Se han comprobado {1} de los {2} estudios en los que se basan estas preguntas, y ninguno ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind your questions were looked up, and none of them has been withdrawn.": "Se han comprobado {1} de los {2} estudios en los que se basan sus preguntas, y ninguno ha sido retirado.", // not read yet
   "CiteGuard, another team's website, looked on {1}.": "CiteGuard, la página web de otro equipo, lo consultó el {1}.", // not read yet
   "The page says so, too.": "La hoja también lo dice.", // not read yet
   "{1}: one of the {2} works that it cites has been withdrawn.": "{1}: uno de los {2} trabajos que cita ha sido retirado.", // not read yet
@@ -1201,8 +1201,8 @@ const sentences = {
   "This study has not been withdrawn.": "Este estudio no ha sido retirado.", // not read yet
   "Neither of the {1} studies behind this card has been withdrawn.": "Ninguno de los {1} estudios en los que se basa esta ficha ha sido retirado.", // not read yet
   "None of the {1} studies behind this card has been withdrawn.": "Ninguno de los {1} estudios en los que se basa esta ficha ha sido retirado.", // not read yet
-  "{1} of the {2} studies behind this card was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basa esta ficha, y no ha sido retirado.", // not read yet
-  "{1} of the {2} studies behind this card were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basa esta ficha, y ninguno ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind this card was looked up, and it has not been withdrawn.": "Se ha comprobado {1} de los {2} estudios en los que se basa esta ficha, y no ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind this card were looked up, and none of them has been withdrawn.": "Se han comprobado {1} de los {2} estudios en los que se basa esta ficha, y ninguno ha sido retirado.", // not read yet
   "A study behind this card has been withdrawn. Don't rely on the card.": "Un estudio en el que se basa esta ficha ha sido retirado. No se fíe de la ficha.", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
@@ -1326,7 +1326,7 @@ const sentences = {
   "It sent cards.": "Envió tarjetas.", // not read yet
   "It asked back: “{1}”": "Preguntó a su vez: «{1}»", // not read yet
   "Heard {1}.": "Entendió {1}.", // not read yet
-  "Heard a sign that may need help now.": "Notó una señal de que quizá necesite ayuda ahora.", // not read yet
+  "Heard a sign that may need help now.": "Detectó una señal de que quizá haga falta ayuda ahora.", // not read yet
   "Heard no wish in it.": "No encontró ningún deseo.", // not read yet
   "Listener": "Oyente", // not read yet
   "Listened for a call for help, in any language.": "Escuchó por si alguien pedía ayuda, en cualquier idioma.", // not read yet
@@ -1334,7 +1334,7 @@ const sentences = {
   "It heard none.": "No oyó ninguna petición de ayuda.", // not read yet
   "Was asked, and gave an answer.": "Se le preguntó y respondió.", // not read yet
   "Put that into your language.": "Lo puso en su idioma.", // not read yet
-  "Kept that question back, because you had written “{1}”.": "No le pasó esa pregunta, porque usted había escrito «{1}».", // not read yet
+  "Kept that question back, because you had written “{1}”.": "No envió esa pregunta, porque usted había escrito «{1}».", // not read yet
   "Wrote questions for your appointment.": "Escribió preguntas para su cita.", // not read yet
   "Chose to ask {1}.": "Decidió preguntar a {1}.", // not read yet
   "Chose what this page does next.": "Decidió qué haría esta página después.", // not read yet
@@ -1355,7 +1355,7 @@ const sentences = {
   "Asked {1}, without an AI.": "Preguntó a {1}, sin IA.", // not read yet
   "It sent {1} of its {2} cards.": "Envió {1} de sus {2} tarjetas.", // not read yet
   "It has no card on this.": "No tiene ninguna tarjeta sobre esto.", // not read yet
-  "Put in the figure itself. The AI only wrote its name.": "Puso ella misma la cifra. La IA solo escribió el nombre de la cifra.", // not read yet
+  "Put in the figure itself. The AI only wrote its name.": "Puso la cifra directamente. La IA solo escribió el nombre de la cifra.", // not read yet
   "Put in {1} figures itself. The AI only wrote their names.": "Puso ella misma {1} cifras. La IA solo escribió cómo se llaman.", // not read yet
   "Did not let that stand, and used words of its own.": "No lo dejó así y usó sus propias palabras.", // not read yet
   "Answered by itself, without an AI.": "Respondió por sí sola, sin IA.", // not read yet
@@ -1529,7 +1529,7 @@ const sentences = {
   "The site did not answer.": "Esa página no respondió.",
   "The site wanted more of the AI than a question is worth.": "Esa página pedía demasiado a la IA para una sola pregunta.", // not read yet
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
-  "It was stopped before it had answered.": "Se interrumpió antes de que respondiera.", // not read yet
+  "It was stopped before it had answered.": "Se detuvo la consulta antes de que respondiera.", // not read yet
   "The page was loaded again before an answer came.": "La página se volvió a cargar antes de que llegara una respuesta.", // not read yet
 
   // --- The page for the fridge -------------------------------------------------------------------

@@ -18,6 +18,7 @@ const words = {
     sıcaktan/gülmekten/işten/işlerden/kokudan boğuluyor* | yalnız/tek/evinde/evde/burada/böyle/orada/ağrıyla/ağrısıyla/ağrılarla/yakın/yakınında/yanında/birlikte/uzak/uzakta/normal/onsuz/onlarla/onunla/köyde/şehirde/huzurevinde … yaşamak | @stroke riski/ihtimali/olasılığı/riskini/ihtimalini
     kaç kişi/kişide/hasta/hastada/insan … @stroke geçir* | kaç kişi/kişide/hasta/hastada/insan … @stroke | kendimi/kendini … kanepeye/koltuğa/yatağa/dışarı/bahçeye/sokağa … at* | ölmek/ölmeyi … sürgü*/bez*/sonda* | gülmekten/sevinçten/heyecandan/ağlamaktan nefesim/nefessiz/nefesimiz | dört duvar … boğul* | manzara* … nefes* | nefesim/nefesimi kesildi/kesti/kesen manzara*/görünce/güzel* | görünce … nefesim kesil* | telefon* … cevap/yanıt | kalbimden … taş | evde/evin … boğuluyor* | sigarayı … bitir* | kutusu/kutum/reçete* … bitti`,
   quiet: `
+    ne kadar süre şiş/sıcak/kızarık ve şiş/sıcak/kızarık
     uzun/çok/fazla/uzağa/iyi/rahat … yürüyemiyor*/duramıyor* | uzun/fazla/iyi/rahat … basamıyor* | sandalyeden/koltuktan/yataktan/kanepeden … kalkamıyor* | doktor*/hastane* … konuşamıyor* | kan kaybeder*/kaybedilir/kaybedecek*/tahlil*/testi/verdim/aldılar/bağış* | kanar mı* | ne zaman … 999/112/ambulans*/acil* | ameliyatta … kan | ameliyat sırasında … kan | eve … ambulans | ambulans … eve
     acil durum nedir | yere otur* | yerdeyken | narkoz* uyan* | narkoz* … uyanmaz*/uyanamaz*/uyanamam*/uyanmam* | uyanamamaktan | kan görünce/gördüğümde/görmek/görmeye | sırasında/ortasında … uyan* | ölüyor … bakabil*/bakmak | pedala/debriyaja/frene/gaza/basamağa … basamıyor* | kilo … veremiyor* | az kalsın/daha bayıl* | neredeyse bayıl* | biraz/hafif sıcak/şiş/ılık/kırmızı
     enfeksiyon*/akıntı* verileri/şikayet/oranları/istatistikleri | siyaset … saçmal*`,
@@ -172,7 +173,7 @@ const words = {
   clot: "pıhtı*/emboli*/tromboz* … galiba/sanırım/şüphe* | galiba/sanırım … pıhtı*/emboli*/tromboz*",
   soreLeg: "bacağ*/bacak*/baldır* … ağrı*/@swollen/kızar*/sıcak | baldır*/bacağ*/bacak … zonkl*/yanıyor*/sert*",
   leg: "baldır* … @swollen/kızar*/sıcak/sert | dün/dünden … baldır* … @aches | bir/tek bacağım/bacağı … @swollen/kalın | bacağ*/bacak* … @swollen … ağrıyor/kızar*/sıcak | bacağ*/bacak* … kızar*/kırmızı/kıpkırmızı … sert/ağrıyor/sıcak/@swollen | dizimin/dizinin altı … @swollen | baldır*/@backOfLeg … şiş/şişti*/şişmiş/şişiyor*/kızar*/kıpkırmızı/kırmızı/sıcak/yanıyor*/sert*/zonkl*/morar*/iki | bacağ*/bacak … şiş* … kırmızı/kıpkırmızı/sıcak/yanıyor/iki/morar* | bacağ*/bacak … iki kat*",
-  isOver: "artık şiş değil | şişi/şişliği indi/geçti | iyileşti/geçti",
+  isOver: "artık şiş değil | şişi/şişliği indi/geçti | iyileşti | tamamen/hepsi/sonra/kendiliğinden geçti",
   notClot: "bisiklet*/koşu*/koştu*/spor*/futbol*/halı/pantolon*/hep/akşamları/yazın/sıcaklarda/bacaklarım/baldırlarım",
   oneSide: "diğeri/öbürü … değil/normal/iyi | sadece/yalnız/tek bir/sağ/sol/bacağ*/bacak | diğerinden/öbüründen/ötekinden",
   sore: "ağrı*/acıyor*/sancı*/zonkl*/kramp*/sızlı*",
@@ -186,7 +187,12 @@ const words = {
   throbs: "kramp*/zonklu*/zonkla* … baldır*/bacağ*/bacak* | baldır*/bacağ*/bacak* … kramp*/zonklu*",
   hotJoint: "kalça* … @swollen … sıcak/kırmızı/kızar* | kalça* … sıcak/kırmızı/kızar* … @swollen",
   swollenJoint: "dizim/dizi/kalçam/kalçası … @swollen/kızar*/kırmızı/sıcak | dizim/dizi/diz*/kalça* … şiş*/balon*/alev*",
-  hotSwollen: "sıcak … şiş/şişmiş/şişti/şişkin | şiş/şişmiş/şişti/şişkin … sıcak",
+  hadIt: "@operated | @after | ameliyat* … oldu/oldum/geçirdi/geçirdim/ettirdi | ameliyat* üzerinden | diz*/kalça* … ameliyat*/protez* … önce/oldu/oldum/taktır*/yaptır* | önce … ameliyat*/protez* | yenilettim/taktırdım",
+  hotOrRed: "sıcak/sıcaklık/ısınıyor/yanıyor/ateş/alev/kızarık/kızarıklık/kızarmış/kızardı/kıpkırmızı/kırmızı",
+  puffed: "şiş/şişmiş/şişti/şişkin/şişlik",
+  harmless: "havalarda/havada/banyo/torbası/hamam/kaplıca/yazın/bileğim/dirsek/omuz | ne kadar süre",
+  planned: "ameliyat olmadım/olmadı | henüz ameliyat",
+  hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
   woundIs: "yara/yaram/yaradan/yaramdan/yarası/yaranın/yarasından/dikiş*/pansuman*/sargı*/kesikten/kesiğim/kesiği/bandaj* | yarada/yarası/yaramın/izi/izim/izinden/dikişler*/kesik/kesiğ*",
   numbFoot: "ayağım*/ayağın*/bacağımı/bacağını/parmaklarımı/parmaklarını … hissetm*/hissedem*/oynatam* | ayağım/ayağı/ayaklarım … uyuş*/hissiz | ayak parmak* … uyuş*/hissetm*/hissedem*/oynatam*",
   wound: "@woundIs … akıyor/sıvı/akıntı*/sızıyor/irin/iltihap/iltihaplı/iltihaplandı/iltihaplanıyor/iltihaplanmış/açıldı/açılmış/kanıyor/kokuyor/enfeksiyon* | irin geliyor | @woundIs … kıpkırmızı/kokulu | kokulu … su/sıvı/akıntı | irin | @woundIs … patla*/sarı | @woundIs … akıntı*/irin*/iltihaplandı/iltihaplı/iltihap/cerahat*/kokuyor/açıldı*/açılmış/akıyor/sızıyor/sarı/yeşil/alev/yanıyor/kızar*/ateş | irin/cerahat/iltihap/akıntı … @woundIs | cerahat … geliyor/akıyor",

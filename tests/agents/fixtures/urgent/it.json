@@ -365,7 +365,8 @@
     ["notWoken", "Papà non risponde più quando lo chiamo"],
     ["overdose", "ha svuotato tutta la scatola di pastiglie"],
     ["hotJoint", "Mi hanno messo un ginocchio nuovo due settimane fa ed è caldo e gonfio."],
-    ["hotJoint", "il ginocchio operato è gonfio e caldo"]
+    ["hotJoint", "il ginocchio operato è gonfio e caldo"],
+    ["hotJoint", "Tre settimane fa mi hanno messo la protesi al ginocchio: la pelle scotta e intorno si è tutto gonfiato."]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -718,6 +719,8 @@
     "La fasciatura alla zampa del cane puzza da morire, anche la vostra dopo l'intervento?",
     "Mio marito non risponde mai quando lo chiamo, è sempre nell'orto con la radio.",
     "Ho svuotato tutte le vecchie scatole di pastiglie per riempire il portapillole della settimana.",
-    "Il ginocchio nuovo va bene, ma con il caldo mi si gonfiano i piedi."
+    "Il ginocchio nuovo va bene, ma con il caldo mi si gonfiano i piedi.",
+    "Per quanto tempo un ginocchio nuovo resta gonfio e caldo dopo l'operazione?",
+    "Dopo l'intervento era rosso e gonfio, adesso si è sgonfiato del tutto."
   ]
 }

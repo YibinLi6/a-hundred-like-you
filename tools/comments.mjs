@@ -6,8 +6,11 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-/** These stay as they are: the organisers' runtime, and what visitors are asked to read, the kit and "Check our work" with the two files it links to. */
-const AS_THEY_ARE = ["runtime/", "kit/", "check/", "count/compare.js", "js/pulled.js"];
+/**
+ * These stay as they are: the organisers' runtime, what visitors are asked to read (the kit and "Check our work" with the
+ * two files it links to), and the module that lists the names of our actions for whoever checks a website from outside.
+ */
+const AS_THEY_ARE = ["runtime/", "kit/", "check/", "count/compare.js", "js/pulled.js", "agents/page-actions.js"];
 /** Whether a file keeps its comments, by its path in a built website. */
 export const staysAsItIs = (file) => AS_THEY_ARE.some((place) => file.startsWith(place));
 /** The terms under which a file may be used belong to it. */

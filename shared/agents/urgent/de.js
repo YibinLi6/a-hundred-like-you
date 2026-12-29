@@ -13,6 +13,7 @@ const words = {
     erstickt vor/an Lachen | hat/habe/hatte einen @stroke gehabt/überstanden/überlebt/hinter/erlitten | hatte einen @stroke | hat/habe schon einen @stroke | Risiko für einen/@stroke | Risiko eines @stroke | Angst vor einem/dem @stroke | alle möglichen/Arten/Sorten | Schluss machen mit den/der/dem/meinen | @pills am/pro/jeden Tag/Abend/Morgen/Woche | springe/springen vor Freude | bricht mir das Herz
     gut/schnell vorbei | tot/sterben als … Bettpfanne/Windel*/Katheter | wirr daher | bis zum Hals wenn | Stein vom Herzen | hier/da drin keine/kaum Luft | drinnen keine/kaum Luft | Aussicht/Blick/Landschaft … Atem/Luft | raubt/verschlägt mir/einem den Atem | keine Luft … Bude/eingesperrt/Alltag | umgekippt … Spritze/Nadel gesehen`,
   quiet: `
+    wie lange … geschwollen/heiß/warm/dick/rot und geschwollen/heiß/warm/dick/rot | wie lange … @joint … geschwollen/heiß/warm/dick/rot und geschwollen/heiß/warm/dick/rot
     ist/sind/war/waren/bin/geht/dauert halt | Hof/Straße/Garten/Einfahrt/Terrasse/Gehweg … Pflaster | Pflaster … Regen/Straße/Hof | ins/im/am/warmes/heißes/kaltes Wasser | mir/uns/dir/gut/besser … gefallen | nicht … weit/lange/länger/gut/richtig/gerade/ohne … laufen/gehen/stehen/bewegen | vom/aus … Stuhl/Sessel/Sofa/Bett … aufstehen/hoch | wann/bei … Notarzt/Krankenwagen/Notruf/999/112
     bei/während der/einer Operation/OP … Blut | Blut … bei/während der/einer Operation/OP | Blut abgenommen/abnehmen | wann … rufen/anrufen | Krankenwagen … nach Hause/heim | was ist ein Notfall | im Notfall | wenn/falls/sobald … Boden | wann soll/muss/sollte/darf ich/man/wir | Blut sehe/sehen | Anblick von Blut | wenn/falls/bevor/sobald … stirbt | Sterben/stirbt … pflegen/kümmern | Familie/Kinder/Kindern/niemanden … belasten | Schrift/Text/Buchstaben/Knopf/Knöpfe/Linie/Linien/Zeile/Zeilen … blass/bleich/grau/blau | beinahe/fast ohnmächtig/umgekippt/umgefallen/zusammengebrochen | darf/soll/sollte/muss … nicht … belasten/auftreten | etwas/bisschen/leicht warm/rot/geschwollen | noch rot/warm | normal … geschwollen/dick`,
   no: "kein/keine/keinen/nicht/nichts/niemand/nie/ohne/weder | weder … noch | nimmer",
@@ -174,7 +175,7 @@ const words = {
   clot: "glaube/vermute/vielleicht/Verdacht … Thrombose/Blutgerinnsel/Embolie",
   soreLeg: "Bein/Beine/Wade/Waden … *geschwollen/dick*/weh/schmerz*/rot/heiß | *geschwollen*/dick*/schmerz* … Bein/Beine/Wade/Waden",
   leg: "gestern … Wade … weh | Wade … gestern | ein Bein … *geschwollen/dick* | Bein … geschwollen … schmerz*/weh/rot/heiß | Bein … prall | Bein … rot/heiß … spannt/schmerz*/weh/dick/hart | unterm/unter dem Knie … geschwollen/dick | Wade*/Unterschenkel … dick*/geschwollen/angeschwollen/heiß*/rot*/hart/harte/Schwellung/pocht/glüht/warm/brennt/prall/Krämpf*/gespannt | Schwellung/geschwollen*/angeschwollen* … Wade/Unterschenkel | Bein … geschwollen/angeschwollen/dick … doppelt/heiß/rot/warm | Bein … doppelt so dick | dickes/geschwollenes/angeschwollenes Bein",
-  isOver: "nicht mehr geschwollen/dick | wieder gut/weg/normal/abgeschwollen | verheilt/ausgeheilt/geheilt/weg",
+  isOver: "nicht mehr geschwollen/dick | wieder gut/weg/normal/abgeschwollen | verheilt/ausgeheilt/geheilt | ist/sind … weg | war/alles/ganz weg",
   notClot: "Fahrrad*/Radfahren/laufen/Lauf/Joggen/Sport/Fußball/Training/beide/Beine/Hose/Jeans/immer/abends/Sommer/Hitze/Muskelkater/nachts",
   oneSide: "das/die/der andere/anderen/gesunde/linke/rechte nicht/normal/ist | als das/die andere | nur ein/eins/das/an/am | ein Bein",
   sore: "Schmerz*/schmerz*/weh/pocht/pochen/zieht/Krampf/Krämpfe*/hämmert",
@@ -187,7 +188,12 @@ const words = {
   throbs: "Wade/Bein … Krampf/Krämpfe/krampft/pocht/pochen/klopft | Krampf/Krämpfe … Wade/Bein",
   hotJoint: "Hüfte … geschwollen/dick … heiß/rot | Hüfte … heiß/rot … geschwollen/dick",
   swollenJoint: "Knie/Hüfte … geschwollen/dick/rot/heiß | Knie/Hüfte … angeschwollen/dick/glüht/knallrot",
-  hotSwollen: "heiß*/warm*/glüht … geschwollen*/angeschwollen*/dick | geschwollen*/angeschwollen*/dick … heiß*/warm*/glüht",
+  hadIt: "@operated | @after | hab*/hatte … neues/neue/neuen/künstliches/künstliche Knie/Hüfte/Gelenk | seit … neues/neue Knie/Hüfte/Gelenk | Knie/Hüft TEP/Prothese | nach meiner/ihrer/seiner Operation/OP/Knieoperation/Hüftoperation | künstliches/künstliche Knie/Hüfte | operieren lassen | OP/Operation … her | meinen/ihren/seinen Gelenkersatz | Hüftprothese/Knieprothese … bekommen/gekriegt/eingesetzt",
+  hotOrRed: "heiß/heisse/heis/brennheiß/brennheis/warm/glüht/rot/knallrot/feuerrot/dunkelrot/gerötet/geroetet",
+  puffed: "geschwollen/geschwolen/angeschwollen/angeschwolen/aufgequollen/dick/dicker/Schwellung",
+  harmless: "heißem/warmem/heiße/heißen/warmen Wetter/Sommerwetter/Sommer/Bad/Tage/Tagen/Dusche/Wasser | Hitze/Wärmflasche/Sauna/Handgelenk/Ellbogen/Schulter",
+  planned: "noch nicht operiert | noch keine OP/Operation | überlege mir",
+  hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
   woundIs: "Wunde/Narbe/Naht/Verband/Verbandwechsel/Pflaster/Schnitt/Fäden/Klammern",
   numbFoot: "spüre/spürt/fühle/fühlt … Fuß/Füße/Zehen/Bein … nicht/nichts | Fuß/Füße/Zehen … taub/gefühllos/abgestorben | taube/tauber/tauben Fuß/Füße/Zehen | kein Gefühl … Fuß/Füßen/Zehen/Bein | Fuß/Zehen … nicht … bewegen/heben/anheben",
   wound: "@woundIs … nässt/eiter*/offen/aufgegangen/aufgerissen/blutet/riecht/stinkt/entzündet/nass/Flüssigkeit | Eiter | suppt/siept | eitrig*/eitert | @woundIs … geplatzt/aufgeplatzt/gelbe/gelbes | @woundIs … näss*/nass/suppt/eiter*/Eiter/stink*/riech*/übelriechend*/offen/aufgegangen/aufgeplatzt/klafft/entzündet/entzündlich/läuft/Flüssigkeit/gelb*/grün*/siff*/trübe/heiß/knallrot/feuerrot | Eiter/Flüssigkeit/Sekret/Gestank … @woundIs | Operationswunde*/OP-Wunde/OP-Narbe/Operationsnarbe … offen/aufgegangen/näss*/eiter*/stink*/riecht/rot/heiß",

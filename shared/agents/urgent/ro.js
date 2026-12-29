@@ -14,6 +14,7 @@ const words = {
     teamă/frică/tem de/să/că mor/moară/@stroke | @pills pe zi/noapte/săptămână/lună | @pills în fiecare | @pills zilnic | sar/sară în sus | sar/sară de bucurie | mor/moartă/mort decât … ploscă/plosca/scutec*/sondă | patru pereți | doare inima că | sufoc între | durerea … omoare | rămân/rămâne/rămâneam fără aer/suflu când/urcând/pe | mi se/s-a rupe/rupt/strânge sufletul/inima | piatră de pe inimă
     mă sufoc în casă/apartament/pereți | termin/termina/terminat cu fumatul/asta/această | răspunde … telefon`,
   quiet: `
+    cât timp … umflat*/cald*/roș* și umflat*/cald*/roș* | cât timp … @joint … umflat*/cald*/roș* și umflat*/cald*/roș*
     scris*/rețet*/liter* … nu se înțelege | reparat/cumpărat/vopsit scaun*/masa/patul … picior* | piciorul/picior mesei/scaunului/patului/al/de scaun/masă/masa | un picior al/de la mesei/scaunului/masă/scaun | vorbi cu/despre | nu … merg/stau/umblu/îndoi … mult/departe/bine/fără/prea | ridic*/scol*/scoal* … scaun/pat/fotoliu/canapea | se pierde … sânge | analize/analiza/recoltat/luat/donat/donez sânge | când … sun/chem … 999/112/ambulanța/salvarea
     sânge la/în operație | sânge în timpul | luat … sânge | sânge … analize | o să sânger* | voi/va/pot/poate sânger* | ambulanță acasă/până | acasă … ambulanță | când … chem/sun/sunat/chemat | ce este o urgență/ambulanță | când/dacă … pe jos/podea | când trebuie/să
     văd/vedea/vederea … sânge/sângelui | leșin* … văd/vedea/vederea … sânge/sângelui | pot face | trezesc noaptea/de/la/cu/din | trezesc în timpul/mijlocul/toiul | teamă/frică … trezesc | moare/moarte … îngrij* | textul/literele/scrisul/butonul/butoanele/linia/liniile … palid*/gri/albastr* | aproape am/a leșin* | era să leșin* | puțin/cam cald*/roșu/roșie/umflat* | piciorul pe pedală/pedala`,
@@ -173,7 +174,7 @@ const words = {
   clot: "cred/pare/bănuiesc … cheag/tromboză/embolie/tromb",
   soreLeg: "piciorul/picioarele/picior/gamba/pulpa … doare/dor/umflat*/roșu/roșie/fierbinte | doare/dor/umflat* … piciorul/picioarele/picior/gamba/pulpa | gamba/pulpa/picior* … zvâcn*/arde/tare/junghi*",
   leg: "ieri … doare … gamba | doare … gamba … ieri | un picior … umflat*/gros | piciorul … umflat* … doare/roșu/fierbinte/cald | piciorul … roșu/fierbinte … tare/doare/umflat | piciorul … butucul/balon | sub genunchi … umflat* | gamba/gambă/gambei/pulpa/pulpă/@backOfLeg … umflat*/umfl*/roș*/înroșit*/fierbinte/cald*/tare/arde/zvâcn*/incins*/mărit*/strânge | umflat*/înroșit*/mărit* … gamba/gambei/pulpa | picior* … umflat* … roșu/fierbinte/cald/dublu/zvâcn*/arde | picior* … dublu",
-  isOver: "nu mai e/este/sunt umflat* | s-a dezumflat/vindecat/dus/trecut",
+  isOver: "nu mai e/este/sunt umflat* | s-a dezumflat/vindecat/dus/trecut | s-a/s-au retras",
   notClot: "biciclet*/alerga*/sală/sport/fotbal/pantaloni/blugi/mereu/seara/serile/vara/căldur*/picioarele/gambele",
   oneSide: "celălalt nu/e/este | cealaltă nu/e | doar un/unul/piciorul/o/una | decât celălalt/cealaltă | un singur",
   sore: "doare/durere/dureri/dureros/dor/zvâcn*/junghi*/cârcel*/crampă/crampe/pulsează",
@@ -187,7 +188,12 @@ const words = {
   throbs: "crampe/crampă/cârcel/cârcei/pulsează/zvâcn* … gamba/gambă/pulpa/pulpă/piciorul/picior | gamba/pulpa/piciorul … crampe/cârcel/cârcei/pulsează/zvâcn*",
   hotJoint: "șoldul … umflat … fierbinte/cald/roșu | șoldul … fierbinte/cald/roșu … umflat",
   swollenJoint: "genunchiul/șoldul … umflat/roșu/fierbinte/cald | genunchi*/șold* … umflat*/fierbinte/balon",
-  hotSwollen: "fierbinte/cald* … umflat* | umflat* … fierbinte/cald*",
+  hadIt: "@operated | @after | operat*/operație/operația/intervenție la genunchi*/șold* | proteză/proteza/protezare … genunchi*/șold* | schimbat … șold*/genunchi* | pus genunchi/șold/proteză nou/nouă | locul operat | artroplastie",
+  hotOrRed: "cald/caldă/fierbinte/arde/frige/încinsă/încins/roșu/roșie/înroșit*",
+  puffed: "umflat/umflată/umflătură/umflătura",
+  harmless: "baie/vara/sticlă/saună/încheietura/cotul/umărul | cât timp rămâne",
+  planned: "încă nu m-am/s-a operat | nu m-am operat",
+  hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
   woundIs: "rana/rană/plaga/cicatricea/cicatrice/copcile/pansamentul/pansament/tăietura/incizia/incizie/cusătura | firele/fire/operației/rănii/cusături/cusăturile/copci/bandajul/tăietură",
   numbFoot: "nu … simt/simte … laba/labele/piciorul/piciorului/picioarele/degetele | laba/labele/talpa/piciorul … amorțit*/insensibil* | degetele de la picior … amorțit* | nu … mișc/mișcă/mișca/ridic/ridica … laba/labele",
   wound: "lichid … rană/cicatrice | @woundIs … curge/supur*/puroi/deschis*/desfăcut*/sângerează/miroase/infectat*/lichid | curge … rană | desfăcut/deschis … tăietura/rana/copcile | puroi | lichid … incizie/incizia/tăietură | @woundIs … plesni*/crăpat* | curge … incizie/cicatrice | @woundIs … curge/puroi/miroase/mirosit*/miros/deschis*/desfăcut*/infectat*/zeamă/zeama/lichid/secreție/arde/frige/verde/galben*/supur*/pute/put | puroi/secreție/lichid/zeamă/miros … @woundIs | @woundIs … roșie/înroșit … tare/foarte/rău/frige/fierbinte",

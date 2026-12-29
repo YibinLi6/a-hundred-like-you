@@ -59,6 +59,7 @@ test("in a built website the runtime, the kit and the scripts of Check our work 
     "guard/languages/a.js": "\nlet a;\n",
     "count/count.js": "\nlet a;\n",
     "count/compare.js": code,
+    "agents/page-actions.js": code,
     "kit/lib/a.js": code,
     "check/js/a.js": code,
     "runtime/a.js": code,

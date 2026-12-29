@@ -369,7 +369,8 @@
     ["notWoken", "Tata nie reaguje, kiedy do niego mówię"],
     ["overdose", "połknęła całe opakowanie tabletek"],
     ["hotJoint", "Dwa tygodnie temu wymieniono mi kolano i jest gorące i spuchnięte."],
-    ["hotJoint", "moje nowe kolano jest spuchnięte i gorące"]
+    ["hotJoint", "moje nowe kolano jest spuchnięte i gorące"],
+    ["hotJoint", "Miesiąc po wymianie biodra skóra jest cała czerwona, a wokół zrobiło się bardzo spuchnięte."]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -717,6 +718,8 @@
     "Wczoraj w filmie bohater dostał zawału na polu golfowym.",
     "Rozeszły się szwy w mojej torebce, da się to naprawić?",
     "Opatrunek na łapie psa strasznie śmierdzi, czy u was po operacji też?",
-    "Moje nowe kolano jest w porządku, ale w ciepłe dni puchną mi stopy."
+    "Moje nowe kolano jest w porządku, ale w ciepłe dni puchną mi stopy.",
+    "Jak długo nowe kolano jest spuchnięte i ciepłe po operacji?",
+    "Po operacji było czerwone i spuchnięte, ale wszystko już zeszło."
   ]
 }

@@ -348,20 +348,18 @@ export function studies(world) {
 
   test("the studies behind the question that takes its place have been looked up, too", async (t) => {
     // For one goal there is room for the next question. For two the paper can be too full, and then it waits below.
-    const { page, behind, asked } = await looked(t, {
+    const { page, behind } = await looked(t, {
       goals: BOTH.slice(0, 1),
       about: (first) => ({ [first]: { isRetracted: true } }),
     });
     const now = studiesOf(...(await cardsOn(page))),
+      left = studiesOf(...(await cardsFor(page))),
       gone = "Its question is not on the page any more.";
     assert.ok(
       now.length > 0 && now.every(({ url }) => !behind.some((one) => one.url === url)),
       "another question on kneeling is in its place",
     );
-    assert.ok(
-      (await says(page)).endsWith(`${gone} ${beside("en", asked.length - 1)}${SAYS.en.more}`),
-      await says(page),
-    );
+    assert.ok((await says(page)).endsWith(`${gone} ${beside("en", left.length)}${SAYS.en.more}`), await says(page));
     assert.ok((await onPaper(page)).endsWith(SAYS.en.found(now.length)), await onPaper(page));
     assert.deepEqual([await ask(page).count(), (await logOf(page)).length], [0, 1], "nobody is asked again");
   });

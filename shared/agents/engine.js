@@ -1,5 +1,7 @@
-// The official engine with our house rules around it. The runtime itself is unchanged:
-// this only overrides the places it offers for that.
+// The official engine with our house rules around it. The runtime itself is unchanged, byte for byte. This class
+// overrides some of its engine's methods, and two of them, _compile and _makeCtx, are inner ones that it doesn't offer
+// for that. ai-requests.js and listener.js use its _readSse in the same way. So whoever takes in a newer runtime reads
+// these places again.
 //
 // - Every model call, ours or a partner's, passes through page.call.
 // - A partner network may think and read its own site. It may do nothing else from here.

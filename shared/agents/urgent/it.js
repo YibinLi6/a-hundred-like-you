@@ -1,6 +1,6 @@
 // Signs that need help now, as people write them in Italian. See en.js.
 const words = {
-  homely: "steccato/cancello/recinto/porta/mobili/piastrelle/bucato/dipinger*/tinteggiar*/verniciar*/bistecca/carne/gatt*/cane/cani/uccell*/gallin*/pollo/mucc*/cavall*/biscott*/torta/torte/cioccolat*/caramelle/insalata/minestra/patat*/carot*/melanzan*/marmellata/pane/strada/pioggia/cielo/film/attor*/sito/pulsante/computer/stampante/caldaia/forno/frigo/tubo/rubinetto/vernice/fior*/piant*/gerani/rose/lana/calcio/carte/scacchi/sugo/pasta | pallone da",
+  homely: "steccato/cancello/recinto/porta/mobili/piastrelle/bucato/dipinger*/tinteggiar*/verniciar*/bistecca/carne/gatt*/cane/cani/uccell*/gallin*/pollo/mucc*/cavall*/biscott*/torta/torte/cioccolat*/caramelle/insalata/minestra/patat*/carot*/melanzan*/marmellata/pane/strada/pioggia/cielo/film/attore/attori/attrice/attrici/sito/pulsante/computer/stampante/caldaia/forno/frigo/tubo/rubinetto/vernice/fior*/piant*/gerani/rose/lana/calcio/carte/scacchi/sugo/pasta | pallone da",
   clothes: "vestit*/gonna/sciarpa/maglion*/giacca/cappotto/camic*/cappello/guanti/cravatta/cuscin*/borsa/stoffa/tuta/tende",
   lips: "labbro/labbra",
   who: "babbo/mamma/papà/madre/padre/marito/moglie/nonna/nonno/compagno/compagna/fratello/sorella/suocera/suocero/amica/amico | figlia/figlio/zia/zio/cugina/cugino/cognata/cognato/vicina/vicino",
@@ -12,6 +12,7 @@ const words = {
     vivere in/da/con/così/sola/solo/senza/qui/vicino/vicina/lontano/meglio/bene/normalmente/a/al/nella/dai/la/una | soffoco/soffocato/soffoca dal/di caldo/risate | finita con questo/questa/questi/queste/il/i/le/lo | tutto questo/quest'attesa | finisca/vada/finirà bene/presto | cos'è un
     rischio/rischi/pericolo/probabilità/possibilità di/d'un/d'/@stroke/avere | paura di/che/dell'/d' | @pills al/per/ogni giorno/notte/settimana/mattina/sera | salto/saltare di gioia | morta/morto/morire che … padella/pannolone/catetere | risponde … al telefono | faccio/salgo le scale col/con … fiatone/fiato | finirà per uccidermi | al telefono | mi manca l'aria … casa/chiuso/chiusa/stare | soffoco … casa/chiuso/chiusa/mura | toglie/tolto/mozza/mozzato/mozzafiato il/fiato fiato/vista | mi si stringe/spezza il cuore | col/con il cuore in gola/mano | farla finita con questo/questa/il/la/le/i/gli/queste/questi | peso … cuore tolto`,
   quiet: `
+    quanto tempo … gonfi*/cald*/ross* e gonfi*/cald*/ross* | quanto tempo … @joint … gonfi*/cald*/ross* e gonfi*/cald*/ross*
     per terra con/per/a i/un/una/giocare/fare/nipoti | puzzle/giocare/gioco … per terra | non riesco/riesce … camminare/stare/piegare … molto/lungo/bene/tanto/senza/lontano/come | alzar* dalla/dal/da sedia/letto/divano/poltrona/una | parlare con/col/al/di | serve/servirebbe/bisogno/voglio/vorrei/aspetto … ginocchio nuovo | serve/servirebbe/bisogno/voglio/vorrei/aspetto … nuovo ginocchio | serve/servirebbe/bisogno/voglio/vorrei/aspetto … anca nuova | serve/servirebbe/bisogno/voglio/vorrei/aspetto … nuova anca
     si perde/perderò/perdere … sangue | analisi/esami/esame/prelievo/prelevato/donato … sangue | quando … chiamare/chiamo … 999/112/118/ambulanza | sangue durante | sangue nell' operazione/intervento | ambulanza per/a casa | a casa … ambulanza | quando … chiamare | cos'è un'emergenza | quando/se/volta … terra/pavimento
     quando devo/dovrei/bisogna | vedere/vedo/vista … sangue | svengo/svenire quando/alla/a vedo/vista/vedere … sangue | morendo/muore … poter*/assister* | piede sul/sulla/su pedale/sgabello/sedia/gradino | testo/lettere/scritta/scritte/pulsante/pulsanti/riga/righe … pallid*/grigi*/blu | quasi svenut*/sviene/svengo | quasi perso`,
@@ -187,7 +188,12 @@ const words = {
   throbs: "crampi/crampo/pulsa … polpaccio/gamba | polpaccio/gamba … crampi/crampo/pulsa",
   hotJoint: "anca … gonfi* … calda/rossa | anca … calda/rossa … gonfi*",
   swollenJoint: "ginocchio/anca … gonfi*/rosso/rossa/caldo/calda | ginocchio/anca … gonfi*/pallone/scott*",
-  hotSwollen: "caldo/calda/bollente … gonfio/gonfia | gonfio/gonfia … caldo/calda/bollente",
+  hadIt: "@operated | @after | ginocchio/anca/protesi rifatt* | protesi … mesi/mese/settimane/settimana/giorni fa | operat* … ginocchio/anca | intervento … protesi/ginocchio/anca | sostituzione … ginocchio/anca | sotto i ferri | operazione al/all'/del ginocchio/anca | protesi d'anca",
+  hotOrRed: "caldo/calda/calore/bollente/scotta/rosso/rossa/arrossato/arrossata",
+  puffed: "gonfio/gonfia/gonfo/gonfiore/gonfiato/gonfiata/ingrossato/ingrossata",
+  harmless: "bagno/borsa/estate/terme/sauna/polso/gomito/spalla | fa/col caldo | con/per il/questo caldo | rimane caldo",
+  planned: "dovrò mettere/fare | non ancora operat* | non sono/è ancora stat*",
+  hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
   woundIs: "ferita/cicatrice/punti/medicazione/cerotto/garza/fasciatura/incisione/taglio/sutura",
   numbFoot: "non … sento/sente … piede/piedi/gamba | piede/piedi … addormentat*/intorpidit*/insensibil*/morto | non … muovere/muovo/muove/alzare/alzo … piede/piedi",
   wound: "@woundIs … perde/spurga/pus/apert*/sanguina/puzza/infett*/liquido/gialla | liquido … ferita/cicatrice | aperto/aperta/aperti … taglio/ferita/punti | @woundIs … infiammat*/scotta | robaccia/roba/liquido … puzza | esce/uscito/uscire/con/c'è/del/di/ha/perde pus | @woundIs … salta*/scoppia*/giallo | @woundIs … cola/colano/colava/colato/colare/pus/puzza*/odore/apert*/aperto/infett*/giall*/verd*/liquido/sier*/marci*/spurga/scott*/secern*/fetid*/materia/roba | @woundIs … ross* fuoco/acceso | pus/liquido/odore/puzza/roba … @woundIs",

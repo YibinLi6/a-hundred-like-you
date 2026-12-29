@@ -474,7 +474,8 @@
     ["faint", "Mi marido se desplomó en la cocina haciendo la sopa"],
     ["attack", "Estábamos viendo una película y a mi padre se le cayó un lado de la cara"],
     ["hotJoint", "Me pusieron una rodilla nueva hace dos semanas y está caliente e hinchada."],
-    ["hotJoint", "tengo la rodilla operada hinchada y caliente"]
+    ["hotJoint", "tengo la rodilla operada hinchada y caliente"],
+    ["hotJoint", "Me cambiaron la rodilla hace un mes. Está muy roja por un lado y por el otro bastante hinchada."]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -892,6 +893,8 @@
     "Se me ha abierto la costura del bolso, ¿se puede arreglar?",
     "La venda de la pata del perro huele fatal, ¿la vuestra también después de operaros?",
     "El filete se había puesto gris y lo tiramos, así que hoy tortilla.",
-    "Mi rodilla nueva va bien, pero con el calor se me hinchan los pies."
+    "Mi rodilla nueva va bien, pero con el calor se me hinchan los pies.",
+    "¿Cuánto tiempo sigue hinchada y caliente una rodilla nueva?",
+    "La hinchazón y la rojez desaparecieron después de la operación, ya camino sin bastón."
   ]
 }

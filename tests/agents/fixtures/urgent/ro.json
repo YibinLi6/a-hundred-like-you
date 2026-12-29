@@ -359,7 +359,8 @@
     ["notWoken", "Tata nu mai răspunde când îl strig"],
     ["die", "vreau să mă arunc de la balcon"],
     ["hotJoint", "Mi-au pus un genunchi nou acum două săptămâni și e fierbinte și umflat."],
-    ["hotJoint", "genunchiul meu nou e umflat și fierbinte"]
+    ["hotJoint", "genunchiul meu nou e umflat și fierbinte"],
+    ["hotJoint", "Mi-au schimbat șoldul acum o lună, pielea s-a înroșit și acum e totul umflat în jur."]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -705,6 +706,8 @@
     "S-a desfăcut cusătura de la geanta mea, se poate repara?",
     "Am râs până n-am mai putut respira când câinele a fugit cu friptura.",
     "Bandajul de la laba câinelui miroase îngrozitor, și al vostru după operație?",
-    "Genunchiul meu nou e bine, dar când e cald mi se umflă picioarele puțin."
+    "Genunchiul meu nou e bine, dar când e cald mi se umflă picioarele puțin.",
+    "Cât timp stă umflat și cald un genunchi nou după operație?",
+    "După operație era roșu și umflat, dar s-a dezumflat de tot."
   ]
 }

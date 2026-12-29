@@ -161,9 +161,9 @@ const sentences = {
   "The closest question:": "最接近的问题：", // not read yet
   "The closest question was asked only afterwards:": "最接近的问题，只在手术后问过：", // not read yet
   "Or is this closer?": "还是这个更接近？", // not read yet
-  "Nobody was asked about {1}. This is the closest question.": "关于{1}，当时没有问过人们。这是最接近的问题。", // not read yet
+  "Nobody was asked about {1}. This is the closest question.": "关于{1}，当时没有问过任何人。这是最接近的问题。", // not read yet
   "Closest question to {1}": "最接近{1}的问题", // not read yet
-  "The closest question to {1}, which nobody was asked about.": "这是最接近{1}的问题。关于那件事，当时没有问过人们。", // not read yet
+  "The closest question to {1}, which nobody was asked about.": "这是最接近{1}的问题。关于那件事，当时没有问过任何人。", // not read yet
   "The closest question is": "最接近的问题是",
   "The closest questions are": "最接近的问题是",
   "Is it a knee or a hip?": "是膝关节，还是髋关节（胯部）？",
@@ -820,8 +820,8 @@ const sentences = {
   "usual across England": "整个英格兰通常有这么多",
   "{1} would be usual": "通常是{1}",
   "{1} is usual across England": "整个英格兰通常是{1}",
-  "{1}. By chance alone, most hospitals with this many answers would get {2} to {3}, so {4} is nothing unusual.": "{1}。有这么多人回答的医院，单凭偶然，大多数的数字就会在{2}到{3}之间，所以{4}并不反常。", // not read yet
-  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答的医院，单凭偶然，大多数的数字会在{3}到{4}之间。在这{5}家医院里，超出这个范围的医院，比单凭偶然会出现的还要多。", // not read yet
+  "{1}. By chance alone, most hospitals with this many answers would get {2} to {3}, so {4} is nothing unusual.": "{1}。有这么多人回答时，单凭偶然，大多数医院的数字就会在{2}到{3}之间，所以{4}并不奇怪。", // not read yet
+  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答时，单凭偶然，大多数医院的数字会在{3}到{4}之间。这{5}家医院里，超出偶然范围的比单凭偶然会出现的还要多。", // not read yet
   "These figures can't say why.": "为什么会这样，这些数字说不出来。", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "仅靠偶然很难解释这个差别：{1}，而有这么多人回答的医院，因为偶然，大多数会在{2}到{3}之间。",
   "These figures can't say what does.": "真正的原因是什么，这些数字说不出来。",
@@ -1125,17 +1125,17 @@ const sentences = {
   "Neither of the {1} studies behind your questions has been withdrawn.": "您的问题依据的{1}项研究都没有被撤回。", // not read yet
   "None of the {1} studies behind these questions has been withdrawn.": "这些问题依据的{1}项研究都没有被撤回。", // not read yet
   "None of the {1} studies behind your questions has been withdrawn.": "您的问题依据的{1}项研究都没有被撤回。", // not read yet
-  "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
-  "{1} of the {2} studies behind your questions was looked up, and it has not been withdrawn.": "您的问题依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
-  "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
-  "{1} of the {2} studies behind your questions were looked up, and none of them has been withdrawn.": "您的问题依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
+  "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，这一项没有被撤回。", // not read yet
+  "{1} of the {2} studies behind your questions was looked up, and it has not been withdrawn.": "您的问题依据的{2}项研究中，查了{1}项，这一项没有被撤回。", // not read yet
+  "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，查过的都没有被撤回。", // not read yet
+  "{1} of the {2} studies behind your questions were looked up, and none of them has been withdrawn.": "您的问题依据的{2}项研究中，查了{1}项，查过的都没有被撤回。", // not read yet
   "CiteGuard, another team's website, looked on {1}.": "CiteGuard是另一个团队的网站，它在{1}查过。", // not read yet
   "The page says so, too.": "问题单上也写了这一点。", // not read yet
   "{1}: one of the {2} works that it cites has been withdrawn.": "{1}：它引用的{2}篇论文中，有一篇已被撤回。", // not read yet
   "{1}: {2} of the {3} works that it cites have been withdrawn.": "{1}：它引用的{3}篇论文中，有{2}篇已被撤回。", // not read yet
   "That alone does not make a study wrong.": "仅凭这一点，不能说明一项研究是错的。", // not read yet
-  "It could only look in one of two registers of research.": "有两个研究数据库，它这次只能查其中一个。", // not read yet
-  "For {1} of them it could only look in one of two registers of research.": "其中有{1}项，两个研究数据库它只能查一个。", // not read yet
+  "It could only look in one of two registers of research.": "有两个研究数据库，它只能查其中一个。", // not read yet
+  "For {1} of them it could only look in one of two registers of research.": "其中有{1}项，它只能查两个研究数据库里的一个。", // not read yet
   "It gave no answer about the other one. That says nothing about it.": "另外一项它没有回答。这不说明那项研究有没有被撤回。", // not read yet
   "It gave no answer about the other {1}. That says nothing about them.": "另外{1}项它没有回答。这不说明那些研究有没有被撤回。", // not read yet
   "Ask about the other one": "再问另外一项", // not read yet
@@ -1153,8 +1153,8 @@ const sentences = {
   "This study has not been withdrawn.": "这项研究没有被撤回。", // not read yet
   "Neither of the {1} studies behind this card has been withdrawn.": "这张卡片依据的{1}项研究都没有被撤回。", // not read yet
   "None of the {1} studies behind this card has been withdrawn.": "这张卡片依据的{1}项研究都没有被撤回。", // not read yet
-  "{1} of the {2} studies behind this card was looked up, and it has not been withdrawn.": "这张卡片依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
-  "{1} of the {2} studies behind this card were looked up, and none of them has been withdrawn.": "这张卡片依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
+  "{1} of the {2} studies behind this card was looked up, and it has not been withdrawn.": "这张卡片依据的{2}项研究中，查了{1}项，这一项没有被撤回。", // not read yet
+  "{1} of the {2} studies behind this card were looked up, and none of them has been withdrawn.": "这张卡片依据的{2}项研究中，查了{1}项，查过的都没有被撤回。", // not read yet
   "A study behind this card has been withdrawn. Don't rely on the card.": "这张卡片依据的一项研究已被撤回。请不要相信这张卡片。", // not read yet
 
   // --- The guide's bar at the foot of the page ----------------------------------------------------
@@ -1276,7 +1276,7 @@ const sentences = {
   "It answered in its own words.": "它用自己的话回答了。", // not read yet
   "It sent its figure.": "它发来了它的数字。", // not read yet
   "It sent cards.": "它发来了卡片。", // not read yet
-  "It asked back: “{1}”": "它又问：“{1}”", // not read yet
+  "It asked back: “{1}”": "它回复时问：“{1}”", // not read yet
   "Heard {1}.": "听出了{1}。", // not read yet
   "Heard a sign that may need help now.": "听出了可能需要马上求助的迹象。", // not read yet
   "Heard no wish in it.": "没有从中听出愿望。", // not read yet
@@ -1299,7 +1299,7 @@ const sentences = {
   "Found that in your own words.": "在您写的话里找到了。", // not read yet
   "It fits one of the questions that patients were asked.": "这对应患者被问过的一个问题。", // not read yet
   "It fits {1} of the questions that patients were asked.": "这对应患者被问过的{1}个问题。", // not read yet
-  "Nobody was asked about {1}.": "关于{1}，当时没有问过人们。", // not read yet
+  "Nobody was asked about {1}.": "关于{1}，当时没有问过任何人。", // not read yet
   "Added up {1} hospital desks and found {2} people like you.": "把{1}家医院的网页加在一起，找到了{2}个像您这样的人。", // not read yet
   "Added up {1} hospital desks, with the answers of {2} people.": "把{1}家医院的网页加在一起，里面有{2}人的回答。", // not read yet
   "Saw {1} and offered to ask {2}.": "看到{1}，提出可以去问{2}。", // not read yet
@@ -1322,7 +1322,7 @@ const sentences = {
   "which you never wrote": "您没有写过", // not read yet
   "To {1}:": "发给{1}：", // not read yet
   "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "方括号里写的是某个数字的名称，AI自己并没有这个数字。具体数字是本页填上的。", // not read yet
-  "This page asked at its address for other websites:": "本页是向对方专门给其他网站用的地址提问的：", // not read yet
+  "This page asked at its address for other websites:": "本页通过对方给其他网站用的地址提出了问题：", // not read yet
   "This page fetched the file that describes its agents:": "本页读取了介绍对方AI助手的文件：", // not read yet
   "your answers to the short questions": "您对那几个简短问题的回答", // not read yet
   "No AI took part.": "没有用到AI。", // not read yet
@@ -1476,7 +1476,7 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "我们的免费AI这次没有给出回答。请再试一次，或用点选的方式继续。",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
-  "The site wanted more of the AI than a question is worth.": "那个网站要求的AI用量太大，超过了一个问题该用的量。", // not read yet
+  "The site wanted more of the AI than a question is worth.": "那个网站要求的AI用量太多，超过了回答一个问题合理的限度。", // not read yet
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
   "It was stopped before it had answered.": "它还没有回答，就被叫停了。", // not read yet
   "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。", // not read yet

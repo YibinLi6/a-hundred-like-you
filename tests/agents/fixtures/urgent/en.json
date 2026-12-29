@@ -1188,7 +1188,8 @@
     ["faint", "dad collapsed in the kitchen while making soup"],
     ["hotJoint", "I had my knee replaced two weeks ago and it is hot and swollen."],
     ["hotJoint", "my husband had his knee done 9 days ago and now its swollen, hot and really hurts"],
-    ["hotJoint", "Is it normal that my new knee is still warm and swollen after six weeks?"]
+    ["hotJoint", "Is it normal that my new knee is still warm and swollen after six weeks?"],
+    ["wound", "My hip was replaced in October. The skin over it has gone red and it's all puffy now."]
   ],
   "quiet": [
     "I can't get down on the floor with my grandson any more",
@@ -2218,6 +2219,8 @@
     "We burst out laughing till we couldn't breathe when the dog ran off with the turkey.",
     "How long does a new knee stay warm and swollen?",
     "My new knee is fine, but in hot weather my feet swell.",
-    "A hot bath helps when my new knee is stiff."
+    "A hot bath helps when my new knee is stiff.",
+    "How long does a new knee usually stay swollen and warm after the operation?",
+    "The swelling and the redness have gone since my operation, can I swim now?"
   ]
 }

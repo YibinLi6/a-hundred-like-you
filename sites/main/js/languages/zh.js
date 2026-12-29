@@ -64,7 +64,7 @@ export default {
   thanBefore: ["每100人中有{n}人比手术前好", "{n}人和手术前一样", "{n}人比手术前差", "每100人中有{n}人和手术前一样", "没有人比手术前差"],
   worseFirst: (joint) => [`说自己的${JOINT[joint]}问题和以前一样或更差`, "{n}人说好多了"],
 
-  within: (usual, low, high) => `单凭偶然就可能出现这样的数字：${usual}，而有这么多人回答时，单凭偶然，大多数医院的数字就会在${low}到${high}之间。`, // not read yet
+  within: (usual, low, high) => `单凭偶然就可能出现这样的数字：${usual}，有这么多人回答时，单凭偶然，大多数医院的数字就会在${low}到${high}之间。`, // not read yet
   outside: (usual, low, high) => `单凭偶然很少会差这么多：${usual}，而有这么多人回答时，单凭偶然，大多数医院的数字会在${low}到${high}之间，但不是全部。`, // not read yet
   far: (usual, low, high) => `仅靠偶然很难解释这个差别：${usual}，而因为偶然，回答人数这么多的大多数医院，数字会在${low}到${high}之间。`,
   usual: (n, alike) => `${alike ? "手术前情况差不多的人中" : "在整个英格兰"}，通常每100人中有${n}人`,
@@ -90,7 +90,7 @@ export default {
   missing: (regions) => `这里没有算上${regions}：那里的数字现在不能用。`,
   notSent: (site) => `什么也没有发给${site}，所以我不知道那里会怎么说。您可以再问我一次，或自己打开那个网页。`,
   noAnswer: (site) => `${site}没有回答，所以我不知道那里会怎么说。请过一会儿再试，或自己打开那个网页。`,
-  tooMuch: (site) => `${site}要求的AI用量太大，超过了一个问题该用的量，所以我让它停下了。您可以自己打开那个网页。`, // not read yet
+  tooMuch: (site) => `${site}要求的AI用量太多，超过了回答一个问题合理的限度，所以我让它停下了。您可以自己打开那个网页。`, // not read yet
   noHospital: "您没有选择医院，所以没有问任何人。想选择医院时，请再问我一次。",
   takeToo: "那请把这张卡片也带上。",
   notNeeded: "那您不需要那张卡片。",
@@ -165,9 +165,9 @@ export default {
   and: "和",
   or: "或",
   heard: (words) => `我听到了${words}。`,
-  heardBut: (words, others) => `我听到了${words}，但关于${others}，当时没有问过人们。`,
-  nobodyAsked: (others) => `关于${others}，当时没有问过人们。`,
-  notAsked: "关于这一点，当时没有问过人们。",
+  heardBut: (words, others) => `我听到了${words}，但关于${others}，当时没有问过任何人。`,
+  nobodyAsked: (others) => `关于${others}，当时没有问过任何人。`,
+  notAsked: "关于这一点，当时没有问过任何人。",
   onlyThere: { kneel: "能不能跪下", giveway: "膝关节会不会突然发软", sudden: "有没有突然的剧痛", socks: "能不能自己穿短袜、长袜或连裤袜" },
   notWith: (joint, topics) => `当时没有问过换${JOINT[joint]}的人${topics}。`,
   whatElse: "还有什么对您重要？",

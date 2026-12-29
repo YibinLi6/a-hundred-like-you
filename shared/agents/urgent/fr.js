@@ -12,6 +12,7 @@ const words = {
     en finir avec ce/cette/ces/mon/mes/le/les | en finir une bonne fois | tuer/tue/tué à/au/dans/en/sur/avec/ma/mon | couper les ongles/cheveux/pieds | fend/brise le cœur | qu'est-ce qu'un/qu'une/que | risque/risques/danger/danger/probabilité d'un/d'une/de/d'AVC/d'infarctus | peur d'un/d'une/d'avoir/de/que
     finisse/termine/passe bien/vite | @pills par/chaque/tous/toutes jour/nuit/semaine/les | saute/sauter de joie | bout de souffle après | morte/mort/mourir que … bassin/couche/couches/sonde | étouffe/étouffais/suffoque de/à/entre rester/être/vivre/ces/quatre/la/cette | étouffe/suffoque chez/dans moi/cette/cet/ces/ma/mon | étouffe/suffoque … enfermé*/routine/murs | coupe/coupait/couper le/la souffle/respiration | en finir avec ces/cette/ce/les/l'attente | dans les pommes une fois`,
   quiet: `
+    combien de temps … gonflé*/chaud*/rouge* et gonflé*/chaud*/rouge* | combien de temps … @joint … gonflé*/chaud*/rouge* et gonflé*/chaud*/rouge*
     par terre avec/pour/à les/un/une/jouer/jardiner/des | puzzle/jouer/joue … par terre | peux/peut plus/pas marcher/rester/plier … longtemps/loin/beaucoup/bien/sans | lever d'un/d'une/de/du ma/mon/lit/canapé/fauteuil/chaise | relever quand | perd-on/perdre … sang
     quand/quels/si … appeler le 999/15/secours/ambulance | sang pendant/durant/lors | sang à l'opération | pris/prélevé … sang | quand … appeler | qu'est-ce qu'une urgence | ambulance … maison | quand/si/fois … par terre | quand/si/fois … au sol | quand faut-il/dois-je/doit-on | voir/vois/vue … sang | évanoui* … vue/vois/voir … sang | mourir/meurt … pouvoir/m'occuper | sur l'embrayage/l'accélérateur | sur le/la frein/pédale | pied/jambe sur un/une/le/la/mon pédale/tabouret/chaise/marche/étrier/marchepied | texte/lettres/écriture/bouton/boutons/ligne/lignes … pâle*/gris*/bleu* | failli/presque … évanoui*/évanouir/tomber/perdre`,
   no: "pas/sans/jamais/aucun*/ni | n'ai/n'a plus",
@@ -171,7 +172,7 @@ const words = {
   clot: "crois/pense/dirait/peut-être … phlébite/caillot/embolie",
   soreLeg: "jambe/jambes/mollet/mollets … gonfl*/enfl*/mal/douloureu*/rouge/chaud* | mal/gonfl*/enfl* … jambe/jambes/mollet/mollets | jambe/mollet … lance/brûl*/tendu*/dur*/violac*",
   leg: "mal … mollet … hier | mollet … mal … hier/matin/nuit | une jambe … gonfl*/enfl*/grosse | jambe … gonfl*/enfl* … mal/rouge/chaude | jambe … doublé/double/triplé | jambe … rouge … dure/tendue/chaude/mal | jambe … dure … rouge | bas de la/ma/sa jambe … rouge/gonfl*/douloureu*/dur/chaud | sous le genou … gonfl* | mollet/@backOfLeg … gonfl*/enfl*/rouge*/chaud*/dur*/tendu*/brûl*/violac*/gros/œdème/lance/doublé/fois/rougeur | rougeur/œdème/gonfl*/enfl* … mollet | jambe … gonfl*/enfl*/grosse/doublé/tendue … fois/chaud*/brûl*/rouge/violac*/hier/coup/matin | jambe … fois … grosse/grosses/volume",
-  isOver: "plus gonfl* | a dégonflé/disparu/guéri/passé | c'est/est guéri*/passé/fini/rentré",
+  isOver: "plus gonfl* | a dégonflé/disparu/guéri/passé | a … dégonflé/désenflé | c'est/est guéri*/passé/fini/rentré",
   notClot: "vélo/course/courir/couru/sport/gym/foot/pantalon/jean/toujours/soirs/chaleurs | en/cet été | les/des deux/mollets/jambes",
   oneSide: "l'autre non/pas/va/normale | seule/seulement/qu'une/une jambe/côté | que l'autre",
   sore: "douleur*/douloureu*/mal/lance/élance/bat/crampe*/sensible",
@@ -185,7 +186,12 @@ const words = {
   throbs: "crampe* … mollet/jambe | mollet/jambe … crampe*/lance/bat",
   hotJoint: "hanche … gonfl*/enfl* … chaude/rouge | hanche … chaude/rouge … gonfl*/enfl*",
   swollenJoint: "genou/hanche … gonfl*/enfl*/rouge/chaud* | genou/hanche … gonfl*/enfl*/brûl*/bouillant*",
-  hotSwollen: "chaud/chaude/brûlant* … gonflé/gonflée/enflé/enflée | gonflé/gonflée/enflé/enflée … chaud/chaude/brûlant*",
+  hadIt: "@operated | @after | opérer du genou/de | prothèse/genou/hanche … semaines/mois | genou/hanche opéré*/remplacé* | opération/intervention/chirurgie du/de/au/pour genou/la/hanche/une | nouveau genou | nouvelle hanche | a/ait/ai/été/avoir changé le/la genou/hanche",
+  hotOrRed: "chaud/chaude/chaleur/chauffe/brûlant*/bouillant*/brûle/rouge/rougeaud/rougi",
+  puffed: "gonflé/gonflée/gonfl/enflé/enflée/enflure/gonflement/boursouflé* | doublé/double de volume | encore/toujours/très gros",
+  harmless: "bain/bouillotte/canicule/sauna/thermes/poignet/coude/épaule | en/cet été | avec la/cette/ces chaleur/chaleurs | les/fortes/grosses chaleurs | il fait chaud | combien de temps … reste",
+  planned: "pas encore opéré*",
+  hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
   woundIs: "plaie/cicatrice/points/pansement/incision/agrafes/suture/bandage",
   numbFoot: "sens/sent plus/pas … pied/pieds/orteils/jambe/jambes | pied/pieds/orteils … engourdi*/insensible*/endormi*/mort/morts | peux/peut/arrive plus/pas … bouger/lever/plier … pied/pieds/orteils",
   wound: "@woundIs … coule/suinte/suppure/pus/ouvert*/rouvert*/saigne/mauvais/infecté*/pue/jaune | du pus | coule … plaie/cicatrice | jus/liquide … pue/mauvais | @woundIs … lâché/sauté/craqué | @woundIs … coul*/suint*/suppur*/pus/ouvr*/ouvert*/odeur/pue/puer/puent/infect*/jaune*/vert*/brûl*/liquide/écoulement/sale/lâch*/moisi* | @woundIs … rouge vif/feu/écarlate | @woundIs … toute/tout/très rouge | du/de pus … @woundIs | écoulement/liquide/odeur/infection … @woundIs | opér* … pus/pue/infect*/suint*/coule | @joint … suint*/coule/pus/pue | écoulement/liquide … sale/jaune/épais/nauséabond/puant",
@@ -236,5 +242,5 @@ const say = {
   legCantStand: "appelez le 999 ou allez aux urgences (A&E) si c'est une nouvelle hanche. Si c'est un genou, appelez le 111.", // not read yet
 };
 // What people write as they speak, or without apostrophes. chu and pu are from Quebec.
-const short = [["jai", "j'ai"], ["jarr?ive", "j'arrive"], ["jetouffe", "j'étouffe"], ["chu|chui|chuis|jsuis", "je suis"], ["jpeux", "je peux"], ["pu(?= (?:capable|bouger|respirer|marcher|rien))", "plus"], ["sarr?ete", "s'arrête"], ["cest", "c'est"], ["sest", "s'est"], ["pis", "puis"], ["ya", "il y a"], ["y(?= (?:peut|parle|repond|respire|bouge|arrive|reagit))", "il"], ["capab(?= )", "capable"], ["\\ba (?=(?:soir|matin)\\b)", "ce "]];
+const short = [["pas mal (?=gonfl|enfl|chaud|roug)", "très "], ["gros? comme un (?:ballon|melon)", "gonflé"], ["jai", "j'ai"], ["jarr?ive", "j'arrive"], ["jetouffe", "j'étouffe"], ["chu|chui|chuis|jsuis", "je suis"], ["jpeux", "je peux"], ["pu(?= (?:capable|bouger|respirer|marcher|rien))", "plus"], ["sarr?ete", "s'arrête"], ["cest", "c'est"], ["sest", "s'est"], ["pis", "puis"], ["ya", "il y a"], ["y(?= (?:peut|parle|repond|respire|bouge|arrive|reagit))", "il"], ["capab(?= )", "capable"], ["\\ba (?=(?:soir|matin)\\b)", "ce "]];
 export default { words, short, names, say };

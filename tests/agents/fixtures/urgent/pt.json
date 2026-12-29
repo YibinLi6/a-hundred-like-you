@@ -359,7 +359,8 @@
     ["notWoken", "O meu pai não responde quando o chamo e não dá sinal de vida"],
     ["die", "vou atirar-me da varanda"],
     ["hotJoint", "Puseram-me um joelho novo há duas semanas e está quente e inchado."],
-    ["hotJoint", "o meu joelho novo está inchado e quente"]
+    ["hotJoint", "o meu joelho novo está inchado e quente"],
+    ["hotJoint", "Coloquei uma prótese no joelho há três semanas. A pele está muito vermelha e o joelho voltou a inchar."]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -709,6 +710,8 @@
     "O gato caiu para o lado no sofá depois de correr atrás das moscas a manhã toda.",
     "Esta camisola aperta-me no peito desde que engordei.",
     "Não se percebe nada da letra do cirurgião.",
-    "O meu joelho novo está bem, mas com o calor os pés incham."
+    "O meu joelho novo está bem, mas com o calor os pés incham.",
+    "Quanto tempo um joelho novo fica inchado e quente depois da operação?",
+    "Depois da operação ficou vermelho e inchado, mas já desinchou."
   ]
 }
