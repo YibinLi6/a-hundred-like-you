@@ -298,7 +298,7 @@ function visit(visitor, screen) {
       // something new to say.
       await page.getByRole("button", { name: "All but the last" }).hover();
       await page.mouse.down();
-      await says(page, "#together [data-status]", /^\s*1 of \d+ desks/);
+      await says(page, "#together [data-status]", "Here is the first hospital's hidden table.");
       await page.mouse.up();
       await says(page, "#together [data-aloud]", "One is missing, and the sum is still noise.");
       await page.getByRole("button", { name: "Add the last one" }).click();
