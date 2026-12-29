@@ -31,11 +31,11 @@
 .photos figcaption { padding-top: 1rem; font-size: var(--t-text); text-wrap: balance; }
 .photos b { display: block; }
 
-/* Three notes hang between the guide and the desks. The pictures end at the hands, a third of the way
-   down (shared/ui/handover.js), and the guide stands so that its hand is at the middle note. */
+/* Three notes hang between the guide and the desks. The pictures end at the hands, two fifths of the
+   way down (shared/ui/handover.js), and the guide stands so that its hand is at the middle note. */
 .guided { --ground: #125E39; --ink: #FFF6E0; --paper: #A6CDA9; --pen: #0B301C; padding-bottom: 5rem; }
 .notes { --tall: 8rem; display: grid; grid-template-columns: 15.75rem minmax(0, 1fr); margin-top: 3.5rem; }
-.notes .from { display: grid; grid-template-rows: 5.9rem auto; }
+.notes .from { display: grid; grid-template-rows: 4.7rem auto; }
 .notes .giver { justify-self: end; width: auto; height: 22rem; }
 .notes ul { display: grid; gap: 1.25rem; align-content: start; }
 .notes li { display: grid; grid-template-columns: minmax(0, 1fr) var(--tall) 12rem; align-items: center; }
@@ -54,7 +54,7 @@
 .back { grid-template: "who question taker desk" auto "who reply reply desk" 1fr / 15.75rem minmax(0, 1fr) var(--tall) 12rem; row-gap: 1rem; margin-top: 2rem; }
 .back .who { grid-area: who; display: flex; justify-content: space-between; }
 .back .who b { width: min-content; word-break: keep-all; } /* one word per line, also in Chinese */
-.back .giver { height: 14.5rem; }
+.back .giver { height: 14.5rem; margin-top: -1.25rem; }
 .back .taker { grid-area: taker; }
 .back .desk { grid-area: desk; padding-inline-start: 1.5rem; }
 .back blockquote:first-of-type { grid-area: question; align-self: center; }
@@ -123,6 +123,7 @@
   .guided > .t-say + .row { margin-top: 0; }
   .back { grid-template: "who who" auto "question question" auto "desk taker" auto "reply reply" auto / minmax(0, 1fr) var(--tall); gap: 0; }
   .back .who { justify-content: start; align-items: end; gap: 1.25rem; margin-bottom: 1.25rem; }
+  .back .giver { margin-top: 0; }
   .back .who b { order: 1; }
   .back .desk { align-self: end; padding: 0; }
   .back blockquote:last-of-type { margin-top: 1.25rem; }

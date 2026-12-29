@@ -50,14 +50,14 @@ poster(async (pen, { width, height, number }) => {
 
   /** Somebody who gives or takes a slip that ends at `x`. */
   function reach(x, y, look) {
-    const pose = { pose: "give", ...look, edge: true }, away = -2 * width;
-    const hand = drawPerson(pen, { ...pose, x: away, y })[look.facing === "left" ? "left" : "right"];
+    const atDesk = look.facing === "left", pose = { pose: atDesk ? "take" : "give", ...look, edge: true }, away = -2 * width;
+    const hand = drawPerson(pen, { ...pose, x: away, y })[atDesk ? "left" : "right"];
     drawPerson(pen, { ...pose, x: x + away - hand.x, y });
   }
 
   /** A desk with a sign on it, in front of whoever has been drawn there. */
   function desk(x, to, y, tall, [name, about], { ground, colour = INK, ink = WHITE }) {
-    box(x - 5, y - tall - 5, to - x + 10, tall + 5, ground);
+    box(x - 12, y - tall - 5, to - x + 17, tall + 5, ground); // no foot looks out beside it
     box(x, y - tall, to - x, tall, colour);
     say([name], x + 20, y - tall + (about ? 42 : tall / 2 + 11), { size: 34, name: true, colour: ink });
     if (about) say([about], x + 20, y - tall + 82, { colour: ink });

@@ -143,7 +143,11 @@ export const POSES = {
   clap: front({ yaw: 56, lean: 1, nod: 4, armR: 16, foreR: 112, outR: 6, inR: -16, armL: 16, foreL: 112, outL: 6, inL: -16 }, { idle: "sway" }),
   handHalf: front({ yaw: 80, armR: 8, outR: 22, foreR: 172, inR: 8 }),
   handUp: front({ yaw: 84, armR: 166, outR: 19, foreR: 180, inR: 3 }), // the arm goes up in front, not through the neighbours
-  give: side({ yaw: 8, lean: 3, curl: 2, nod: 5, thighR: 5, shinR: -1, thighL: -7, shinL: -12, armR: 63, foreR: 86, armL: -6, foreL: 8 }), // holds something out
+  give: side({ yaw: 8, lean: 7, curl: 3, nod: 8, thighR: 17, shinR: 9, footR: 9, thighL: -12, shinL: -26, footL: -16, armR: 36, foreR: 90, armL: -20, foreL: 6 }), // holds something out, on the way to somebody
+  take: side({ yaw: 6, lean: 5, curl: 4, nod: 9, thighR: 10, shinR: 2, thighL: -9, shinL: -17 }, { at: [[27, 63], [25, 58]] }), // both hands at a paper that somebody holds out
+  pull: side({ yaw: 8, lean: -14, curl: 6, nod: 12, thighR: 30, shinR: 14, footR: 10, thighL: 22, shinL: -16 }, { at: [[25, 62], [20, 61]] }), // with both hands and the whole weight
+  attend: side({ yaw: 14, lean: 3, curl: 3, nod: 5, thighR: 4, shinR: 0, thighL: -5, shinL: -9 }, { at: [[20, 46], [17, 47]] }), // waits behind a desk, with the hands on it
+  hung: side({ yaw: 16, lean: 0, curl: 1, nod: 2, thighR: -2, shinR: -4, thighL: 16, shinL: -8, footL: -4 }, { at: [[-6, 52], [23, 73]] }), // has just hung something up: one hand still at it, the other on the hip
   holdBoard: front({ armR: 14, foreR: 62, outR: 16, inR: -4, armL: 14, foreL: 62, outL: 16, inL: -4 }),
   liftBoard: front({ outR: 152, inR: 176, outL: 152, inL: 176 }),
   holdUp: front({ yaw: 90, armR: 150, outR: 44, foreR: 172, inR: 6, armL: 150, outL: 44, foreL: 172, inL: 6 }), // a sheet of paper over the head, with both hands

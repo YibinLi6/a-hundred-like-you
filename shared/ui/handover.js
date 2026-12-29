@@ -2,8 +2,9 @@
 // when words leave a page.
 //
 //   giver({ who, colours })            one image, 150 by 210. It ends at the hand on its right side.
-//   taker({ who, colours, desk })      one image, 210 by 210. It ends at the hand on its left side.
+//   taker({ who, colours, desk })      one image, 210 by 210. It ends at the hands on its left side.
 //                                      `desk` is a colour. Somebody else's desk, with null, is only an outline.
+//                                      With `waits` nothing is handed over, and the hands lie on the desk.
 //   reaching({ who, colours, atDesk })  either of them, without any room around them, for a large picture.
 //
 // `who` is one of our hundred, `colours` a scene of the crowd: { ground, quiet, accent, ink, wear }.
@@ -24,7 +25,8 @@ export const FLOOR = {
 export const CLERKS = { people: 12, recovery: 26, evidence: 41, hospital: 40, partner: 71 };
 const SIZE = 200,
   FEET = 206,
-  DESK = 86; // how high a desk is
+  DESK = 86, // how high a desk is
+  ON_DESK = 58; // how far from the edge of the picture hands lie on it
 
 /** What a pen has drawn, as an image that needs no words of its own. */
 export const picture = (pen, name) =>
@@ -47,17 +49,18 @@ export function giver({ who = 33, colours = FLOOR } = {}) {
 /** One image that ends at their head and at their hand, and below at their feet, or where their desk begins. */
 export function reaching({ who = 33, colours = FLOOR, atDesk = false } = {}) {
   const pen = new SvgPen(1, 1);
-  drawPerson(pen, { who, pose: "give", facing: atDesk ? "left" : "right", size: SIZE, colours });
+  const how = atDesk ? { pose: "take", facing: "left" } : { pose: "give" };
+  drawPerson(pen, { who, ...how, size: SIZE, colours });
   pen.crop();
   if (atDesk) pen.height = -DESK - pen.top;
   return picture(pen, "reaching");
 }
 
-export function taker({ who = 26, colours = FLOOR, desk = "#F9C22E" } = {}) {
+export function taker({ who = 26, colours = FLOOR, desk = "#F9C22E", waits = false } = {}) {
   const pen = new SvgPen(210, 210),
-    pose = { who, pose: "give", facing: "left", size: SIZE, colours };
+    pose = { who, pose: waits ? "attend" : "take", facing: "left", size: SIZE, colours };
   const { left } = drawPerson(new SvgPen(1, 1), pose);
-  drawPerson(pen, { ...pose, x: -left.x, y: FEET });
+  drawPerson(pen, { ...pose, x: (waits ? ON_DESK : 0) - left.x, y: FEET });
   // The desk, with a gap in the ground colour where it stands in front of the person.
   const box = (x, y, width, height, colour) => {
     pen.fillStyle = colour;
