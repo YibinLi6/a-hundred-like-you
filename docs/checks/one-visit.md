@@ -66,8 +66,8 @@ This time no AI was needed. What came back:
 
 ## Try it
 
-Open [our page](https://a-hundred.like-you.workers.dev), tap the first example, and press **Ask both** when the guide offers
-it. Then open **Who did what**. It won't be the same to the letter, because an AI answers a little differently each
+Open [our page](https://a-hundred.like-you.workers.dev), and tap the first sentence under **You could say**. When the guide
+offers it, press **Ask both** (on a phone, tap *Tips for living alone* first). Then open **Who did what**. It won't be the same to the letter, because an AI answers a little differently each
 time.
 
 [Other teams' websites](other-teams.md) have asked ours, too, and one of their agents answers on our page.

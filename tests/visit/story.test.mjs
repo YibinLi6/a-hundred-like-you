@@ -88,6 +88,11 @@ test("with an AI the story has every hand in its order, and what the AI made up 
       { quote: "kneel in my garden", question: "knee-kneel" },
       { quote: "run a marathon", question: null },
     ],
+    also: [
+      { quote: "I live alone.", about: "lives alone" },
+      { quote: "in my garden", about: "something else" },
+      { quote: "I have stairs", about: "stairs at home" },
+    ],
   };
   agents.call("goal_finder", { calls: [["website_propose_goals", proposal]] });
   visit.propose(proposal);
@@ -123,7 +128,11 @@ test("with an AI the story has every hand in its order, and what the AI made up 
     "page filled in",
   ]);
   const [, heard, read, tapped, counted, , , looked, , answered, filled] = acts(told);
-  assert.deepEqual(heard.quotes, ["kneel in my garden", "run a marathon"], "what the AI said, as it said it");
+  assert.deepEqual(
+    heard.quotes,
+    ["kneel in my garden", "run a marathon", "I live alone."],
+    "what the AI said, as it said it, and of what they told about their life only what they wrote",
+  );
   assert.deepEqual([read.asked, read.refused], [1, ["run a marathon"]]);
   assert.deepEqual(
     heard.made.read.refused.map(({ quote }) => quote),
@@ -175,6 +184,20 @@ test("whoever taps pictures has chosen goals, and one tap after the other is one
   await visit.answer("knee-night");
   assert.deepEqual(inShort(story.tell()), ["you chose goals, tapped", "page counted"]);
   assert.deepEqual(acts(story.tell())[0].questions, ["knee-kneel", "knee-night"]);
+});
+
+test("a message in which an AI hears no wish, but how somebody lives, is one in which it has heard something", async () => {
+  const words = "Ich wohne allein. Was brauche ich in den ersten Wochen?",
+    { agents, story } = await open(words),
+    also = [{ quote: "Ich wohne allein", about: "lives alone" }, null, { about: "has a job" }];
+  agents.call("goal_finder", { calls: [["website_propose_goals", { joint: "knee", goals: [], unasked: [], also }]] });
+  agents.call("goal_finder", { calls: [["website_propose_goals", { joint: "knee", goals: [], also: "nothing" }]] });
+  assert.deepEqual(
+    acts(story.tell())
+      .slice(1)
+      .map(({ quotes }) => quotes),
+    [["Ich wohne allein"], []],
+  );
 });
 
 test("a call that failed is a step, and so is a site that code had to ask after its AI", async () => {

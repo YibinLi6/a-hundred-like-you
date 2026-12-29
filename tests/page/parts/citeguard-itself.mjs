@@ -135,6 +135,61 @@ export function citeGuardItself(world) {
     );
   });
 
+  test("after a reload the page still knows that the number of a study without an answer has gone out, too", async (t) => {
+    const refs = ["E01", "E06"],
+      [, second] = numbersOf(...refs),
+      { page } = await open(t, {
+        ...LAPTOP,
+        kept: visitWith(["knee-kneel"], { off: true, cards: refs }),
+        site: { about: { [second]: NOT_THERE } },
+        strangers: [origin],
+      });
+    await goTo(page, { scene: "answer", view: "found", refs, question: "knee-kneel" });
+    for (const i of refs.keys()) {
+      const leaf = page.locator("#found .leaf").nth(i);
+      await leaf.getByRole("button", { name: /^Ask CiteGuard/ }).evaluate((button) => button.click());
+      await leaf.locator(".studies", { hasText: i ? "reached" : "withdrawn" }).waitFor();
+    }
+    const says =
+      "CiteGuard, another team's website 1 of the 2 studies was looked up, and it has not been withdrawn. We sent only their numbers.";
+    assert.equal(await column(page, "partner"), says);
+    await page.reload();
+    await checked(page);
+    assert.equal(await column(page, "partner"), says);
+  });
+
+  test("a desk that has sent only one card has not sent a first one", async (t) => {
+    const LETTER = "What about needles?";
+    const sent = (id, to, ref) => ({
+      id,
+      at: "2026-12-29T09:30:00.000Z",
+      kind: "partner",
+      to: world.sites.origins[to],
+      site: `the ${to} desk`,
+      whose: to,
+      url: `${world.sites.origins[to]}/`,
+      what: LETTER,
+      size: LETTER.length,
+      ms: 900,
+      reply: { text: "", shown: [ref] },
+    });
+    const refs = ["H04", "E06"],
+      { page } = await open(t, {
+        ...LAPTOP,
+        kept: visitWith(["knee-kneel"], {
+          off: true,
+          cards: refs,
+          log: [sent(1, "recovery", "H04"), sent(2, "evidence", "E06")],
+        }),
+      });
+    await goTo(page, { scene: "answer", view: "found", refs, question: "knee-kneel" });
+    const title = await textOf(page, '#found [data-kind="evidence"] .leaf h3');
+    assert.equal(
+      await column(page, "evidence"),
+      `The evidence desk It sent 1 card. ${title} We sent only this: ${LETTER}`,
+    );
+  });
+
   test("the names stay the same buttons while it looks: nobody hears one again, and a slow click counts", async (t) => {
     const { page } = await asked(t, { ...LAPTOP, site: { wait: 300 }, before: listen });
     const name = page.locator(BAND).getByRole("button", { name: "The evidence desk" });
@@ -243,6 +298,20 @@ export function citeGuardItself(world) {
       await textOf(page, ":focus"),
       /^A study behind this card has been withdrawn\. Don't rely on the card\. Kangas and others/,
     );
+  });
+
+  test("when a study behind the card that is named above has been withdrawn, its name goes and no paper moves", async (t) => {
+    const sent = numbersOf("E01", "E02", "E03"),
+      gone = Object.fromEntries(sent.map((doi) => [doi, { isRetracted: true }]));
+    const { page } = await asked(t, { ...LAPTOP, site: { wait: 300, about: gone } });
+    const name = page.locator(`${BAND} .first-card`),
+      [before] = await boxes(page, "#found .leaf");
+    assert.ok(await name.isVisible(), "it is named while CiteGuard looks");
+    await isThrough(page, sent.length);
+    await page.locator(BAND, { hasText: "Their cards say so." }).waitFor();
+    assert.equal(await name.isVisible(), false);
+    const [after] = await boxes(page, "#found .leaf");
+    assert.equal(after.top, before.top);
   });
 
   test("on paper there is neither a list of names without the names, nor how long an agent took", async (t) => {

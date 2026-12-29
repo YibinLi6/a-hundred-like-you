@@ -2,6 +2,8 @@
 // Nobody needs this before they open that, so it is not in story.js, which is there from the first moment.
 
 import { wordIn } from "../agents/listener.js";
+import { findExact } from "../agents/quotes.js";
+import { ABOUT_THEIR_LIFE } from "./action-list.js";
 import { NEVER_WRITTEN } from "./proposal.js";
 
 /** So many steps are in sight. The others are one tap away. */
@@ -29,7 +31,8 @@ export function storyOf({ notes, transcript, log }) {
   const chapters = [[]]; // each message of the visitor begins one
   const partners = log.filter(({ kind }) => kind === "partner"),
     hosts = new Set(partners.map(({ to }) => to));
-  let turn = {}; // what an AI has done for the last message
+  let turn = {}, // what an AI has done for the last message
+    message = "";
 
   const step = (who, act, more = {}) => {
     const chapter = chapters.at(-1),
@@ -80,7 +83,7 @@ export function storyOf({ notes, transcript, log }) {
     if (!SPEAKS.includes(agent)) return step("ai", { did: "took part", ...act }, by);
     const proposed = reply.calls.find(({ name }) => name === "website_propose_goals"),
       wrote = reply.calls.find(({ name }) => name === "website_write_sheet");
-    if (proposed) return step("ai", (turn.heard = { did: "heard", ...act, ...heardIn(proposed) }), by);
+    if (proposed) return step("ai", (turn.heard = { did: "heard", ...act, ...heardIn(proposed, message) }), by);
     if (wrote) return step("ai", { did: "wrote questions", ...act }, by);
     if (reply.calls.length)
       return step(
@@ -96,6 +99,7 @@ export function storyOf({ notes, transcript, log }) {
     if (who === "visitor") {
       chapters.push([]);
       turn = {};
+      message = text;
       return step("you", { did: "wrote", text });
     }
     if (heard && turn.listened) {
@@ -161,16 +165,23 @@ export function storyOf({ notes, transcript, log }) {
   return { ...inSight(chapters.filter(({ length }) => length > 0)), hasAi: log.some(({ kind }) => kind === "model") };
 }
 
-/** What the goal finder says that it has heard, in its own words: { quotes, isAlarm }. */
-function heardIn({ arguments: json }) {
+/**
+ * What the goal finder says that it has heard in a message, in its own words: { quotes, isAlarm }. Of each wish the page's
+ * next step says whether it really stands there. Of what they told about their life, such as that they live alone, no step
+ * says that. So only what does stand there is told.
+ */
+function heardIn({ arguments: json }, message) {
   let said = {};
   try {
     said = JSON.parse(json);
   } catch {
     /* then it has said nothing that anybody could read */
   }
-  const quotes = ["goals", "unasked"]
-    .flatMap((name) => (Array.isArray(said[name]) ? said[name] : []))
+  const [goals, unasked, also] = ["goals", "unasked", "also"].map((name) =>
+    Array.isArray(said[name]) ? said[name] : [],
+  );
+  const isTheirs = (one) => Object.hasOwn(ABOUT_THEIR_LIFE, one?.about) && findExact(String(one.quote ?? ""), message);
+  const quotes = [...goals, ...unasked, ...also.filter(isTheirs)]
     .map((one) => String(one?.quote ?? "").trim())
     .filter(Boolean);
   return { quotes: [...new Set(quotes)], isAlarm: said.emergency === "yes" };

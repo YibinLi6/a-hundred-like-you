@@ -8,9 +8,24 @@ import { QUESTIONS } from "../../agents/asks-back.js";
 import { studiesBehind } from "../../agents/studies.js";
 import { sayStudies, THESE } from "./studies-words.js";
 
+/**
+ * The requests that have brought these cards, oldest first. As a rule it is one. A yes to what a desk asks back sends one more.
+ * Some of the cards may have come before, for another question. That request isn't among them.
+ */
+export function broughtBy(log, refs) {
+  const has = ({ reply }, ref) => reply.shown.includes(ref),
+    all = log.filter((entry) => entry.kind === "partner" && refs.some((ref) => entry.reply?.shown?.includes(ref)));
+  const one = all.findLast((entry) => refs.every((ref) => has(entry, ref)));
+  if (one) return [one];
+  const these = [];
+  for (let i = all.length - 1; i >= 0; i -= 1)
+    if (refs.some((ref) => has(all[i], ref) && !these.some((entry) => has(entry, ref)))) these.unshift(all[i]);
+  return these;
+}
+
 /** How long the website that sent these cards took for it, the way of the words there and back included. Null when nobody knows. */
 export function howLong(log, refs) {
-  const { ms, byCode } = log.find(({ ms, reply }) => ms && reply?.shown?.some((ref) => refs.includes(ref))) ?? {};
+  const { ms, byCode } = broughtBy(log, refs).find(({ ms }) => ms) ?? {};
   if (!ms) return null;
   const seconds = decimal(Math.max(ms / 1000, 0.1), 1);
   return byCode ? t`It answered in ${seconds} seconds.` : t`Its agent answered in ${seconds} seconds.`;
@@ -26,12 +41,9 @@ function goTo(part, title) {
 export function answered(page) {
   const { visit, citeGuard, voice } = page;
   const element = el("ul", { class: "answered" });
-  const unnamed = new Set(); // cards that came before their title in the visitor's language. Nothing moves once it is there
-  let found = null; // what CiteGuard has found, for whoever listens
-
-  /** The requests that have brought these cards. A yes to what a desk asks back sends one more. */
-  const requestsFor = (refs) =>
-    voice.agents.log.filter(({ kind, reply }) => kind === "partner" && reply?.shown?.some((ref) => refs.includes(ref)));
+  const isNamed = new Map(); // whether a card had its name here when these cards came. Whatever is learnt later moves nothing
+  let found = null, // what CiteGuard has found, for whoever listens
+    standing = []; // the references of the cards that stand there
 
   const column = (kind, name, onClick, ...content) =>
     el(
@@ -47,17 +59,27 @@ export function answered(page) {
     return asks && reply?.shown?.some((ref) => refs.includes(ref)) ? QUESTIONS[asks.question].yes.says : null;
   }
 
-  /** What the first card says of a desk whose cards begin further down. So its answer is in sight, too. */
-  function firstOf([first], cards) {
-    const card = cards.find(({ ref }) => ref === first);
-    if (!card || visit.withdrawnBehind([card]).length > 0) return null;
-    if (!canSay(card.title)) unnamed.add(first);
-    if (unnamed.has(first)) return null;
-    return el("span", { class: "first-card" }, t`The first:`, SPACE, el("q", {}, t(card.title)), el("br"));
+  /**
+   * What the first card says of a desk whose cards begin further down. So its answer is in sight, too. One with a study that
+   * has been withdrawn, or without a title in the visitor's language, has no name here. When CiteGuard finds that out later,
+   * the name's place stays empty.
+   */
+  function named(card, isOnly) {
+    const isGone = visit.withdrawnBehind([card]).length > 0;
+    if (!isNamed.has(card.ref)) isNamed.set(card.ref, !isGone && canSay(card.title));
+    if (!isNamed.get(card.ref)) return null;
+    return el(
+      "span",
+      { class: isGone ? "first-card later" : "first-card", "aria-hidden": isGone && "true" },
+      !isOnly && [t`The first:`, SPACE],
+      el("q", {}, t(card.title)),
+      el("br"),
+    );
   }
 
+  /** `first` is the first card of a desk whose cards begin further down. */
   function ofDesk({ kind, name, refs }, first, deskNow) {
-    const requests = requestsFor(refs),
+    const requests = broughtBy(voice.agents.log, refs),
       words = [...new Set(requests.map(({ what }) => what))],
       later = maybeLater(refs);
     // All that came, also when the page shows only one of them. A hospital's desk sends figures instead.
@@ -68,7 +90,7 @@ export function answered(page) {
       () => goTo(deskNow(), deskNow().querySelector("h2")),
       words.length > 0 && [
         sent > 0 && [el("b", {}, sent === 1 ? t`It sent 1 card.` : t`It sent ${sent} cards.`), SPACE],
-        first,
+        first && named(first, sent === 1),
         t`We sent only this:`,
         words.map((one) => [SPACE, el("q", { lang: langOf(one), dir: "auto" }, one)]),
         later &&
@@ -149,9 +171,13 @@ export function answered(page) {
      * same order. CiteGuard's number changes twice for each study. So what says the same stays, and so does each button.
      */
     draw(senders, cards, over) {
-      const deskAt = (i) => () => over.querySelectorAll(":scope > .from-site")[i];
+      const deskAt = (i) => () => over.querySelectorAll(":scope > .from-site")[i],
+        first = ({ refs: [first] }) => cards.find(({ ref }) => ref === first);
+      const refs = cards.map(({ ref }) => ref);
+      if (!standing.every((ref) => refs.includes(ref))) isNamed.clear(); // others have come, and not only one more
+      standing = refs;
       const columns = [
-        ...senders.map((sender, i) => ofDesk(sender, i > 0 && firstOf(sender.refs, cards), deskAt(i))),
+        ...senders.map((sender, i) => ofDesk(sender, i > 0 && first(sender), deskAt(i))),
         ofCiteGuard(cards, over),
       ].filter(Boolean);
       columns.forEach((column, i) => {

@@ -91,14 +91,15 @@ test("words that were stopped before anything came of them count as not said", a
 });
 
 test("but what stands on the page already stays, with its words", async () => {
-  const page = await openPage(),
-    { agents, visit, said } = page,
-    words = "I want to kneel and paint my fence again. It's my knee.";
-  model.when(words, ({ last: { role } }) => (role === "tool" ? gate().step() : null));
-  const turn = said(words);
-  await until(() => visit.goals.length);
-  agents.stop();
-  assert.equal((await turn).stopped, true);
+  const { agents, visit, said } = await openPage(),
+    words = "I want to kneel and paint my fence again. It's my knee.",
+    propose = visit.propose.bind(visit);
+  visit.propose = (...heard) => {
+    const read = propose(...heard);
+    agents.stop(); // in the very moment in which their goals come. A little later the turn can be over
+    return read;
+  };
+  assert.equal((await said(words)).stopped, true);
   assert.deepEqual([visit.words, visit.joint, visit.goals.length > 0], [[words], "knee", true]);
 });
 

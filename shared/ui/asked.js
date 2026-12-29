@@ -6,7 +6,7 @@
 //
 // `card(ref)` says what a reference in a reply stands for, as for the guide (guide.js).
 // `desks` is for a site that counts with hospital desks: { count(), areAdded(), regions(), about(regions) }. There
-// areAdded() says whether all that count() counts are in the sum, regions() resolves to
+// areAdded() says whether all of them are in, and in each sum on the page. regions() resolves to
 // [{ name, desks, state, list: [{ name, town, url }] }], and about() returns what is to be said about them. Other sites
 // leave it out.
 // `story` is for a site that tells who did what in the visit: { draw(), length, load() }. draw() resolves to what

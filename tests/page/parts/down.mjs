@@ -120,6 +120,63 @@ export function down(world) {
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${facts["example-people"].text} women`));
   });
 
+  test("a region that is missing from one of their figures isn't added up, also when it is there for the next", async (t) => {
+    const websites = `${facts.desks.text} websites, one for each hospital`,
+      line = cutOff([world.sites.origins.desks["north-east"]]);
+    const page = await opening(t, line, {
+      kept: visitWith(["knee-kneel", "knee-night"], { taps: { sex: "woman", disability: "yes" } }),
+    });
+    await answered(page);
+    line.restore();
+    await page
+      .getByRole("button", { name: /^Next: / })
+      .first()
+      .press("Enter");
+    await page.waitForFunction(() => history.state.place.question === "knee-night");
+    await answered(page);
+    assert.doesNotMatch(await textOf(page, "#answer .info"), /North East/, "this one has all of them");
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector("#answer .info").innerText.includes("North East"));
+    assert.equal(await textOf(page, "#asked"), websites);
+  });
+
+  test("the page says that it has added them up once all are in, and not before", async (t) => {
+    const { desks } = world.sites.origins,
+      late = [desks["north-east"], desks.yorkshire];
+    const page = await opening(t, {
+      before: async (page) => {
+        await page.addInitScript(() => {
+          if (top !== window) return;
+          const labels = (globalThis.labels = new Set());
+          addEventListener("DOMContentLoaded", () => {
+            const button = document.getElementById("asked");
+            new MutationObserver(() => labels.add(button.textContent)).observe(button, {
+              childList: true,
+              subtree: true,
+              characterData: true,
+            });
+          });
+        });
+        await page.context().route(
+          (url) => late.includes(url.origin),
+          async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 900));
+            return route.continue().catch(() => {}); // the test may be over by then
+          },
+        );
+      },
+    });
+    await answered(page);
+    const labels = await page.evaluate(() => [...globalThis.labels]),
+      isTold = (label) => label.includes("has just added up");
+    assert.ok(labels.length > 2, "it has changed while they came in");
+    assert.deepEqual(
+      labels.filter((label) => isTold(label) && !label.includes(`from ${facts.desks.text} websites`)),
+      [],
+    );
+    assert.ok(isTold(labels.at(-1)), labels.join("\n"));
+  });
+
   test("whoever listens hears behind the number which region is not in it, and once it is there the number again", async (t) => {
     const line = cutOff([world.sites.origins.desks["north-east"]]);
     const page = await opening(t, {

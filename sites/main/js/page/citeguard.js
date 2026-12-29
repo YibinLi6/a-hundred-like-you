@@ -9,8 +9,9 @@ const NO_ANSWER = "The site did not answer.",
 
 export function citeGuard(page) {
   const { visit } = page;
-  const silent = new Set(), // the links of the studies that it gave no answer about when it was asked last
-    sent = new Set(); // and of those whose numbers have gone out
+  const silent = new Set(); // the links of the studies that it gave no answer about when it was asked last
+  /** Whether the number of the study with this link has gone out. The log knows it over a reload, too. */
+  const isSent = (url) => page.voice.agents.log.some(({ studies }) => studies?.includes(url));
   const listeners = new Set();
   let round = null, // a promise, as long as it looks something up
     owed = 0; // how many rounds that nobody has pressed a button for wait until it is through with another
@@ -44,9 +45,9 @@ export function citeGuard(page) {
         onSend(doi) {
           // the log has what has gone out so far, and nothing that has not
           if (entry) entry.what += `, ${doi}`;
-          else entry = agents.notes(site, doi);
+          else entry = Object.assign(agents.notes(site, doi), { studies: [] });
           entry.size = entry.what.length;
-          sent.add(links.get(doi));
+          entry.studies.push(links.get(doi));
           asked.update();
           now.doi = doi;
           changed();
@@ -94,7 +95,7 @@ export function citeGuard(page) {
     },
     /** The numbers of how many of these studies it has got, those that it is about to get included. */
     sentOf: (studies) =>
-      studies.filter(({ url }) => sent.has(url) || visit.saidOf(url) || now?.studies.some((one) => one.url === url))
+      studies.filter(({ url }) => isSent(url) || visit.saidOf(url) || now?.studies.some((one) => one.url === url))
         .length,
     /** Whether it was asked about one of these studies and gave no answer. That says nothing about the study. */
     isSilentOn: (studies) => studies.some(({ url }) => silent.has(url)),

@@ -339,8 +339,8 @@ function nameOf({ who, agent, site, ms }) {
   const whose = !site
     ? t`an AI`
     : site.whose === "partner"
-      ? t`an AI on somebody else's website`
-      : t`an AI on another website`;
+      ? t`an AI from somebody else's website`
+      : t`an AI from another website`;
   return el(
     "p",
     { class: "hand" },

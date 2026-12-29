@@ -78,8 +78,8 @@ export function story(world) {
       /^You I live alone, two doors/,
       /^This page .*Added up 256 hospitals and found [\d,]+ people like you\. \d+ of 100 people like you could kneel/,
       /^You Let this page ask both websites\./,
-      /^The recovery desk, an AI on another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./,
-      /^The evidence desk, an AI on another website/,
+      /^The recovery desk, an AI from another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./,
+      /^The evidence desk, an AI from another website/,
       /^This page Asked CiteGuard, without an AI\. It is another team’s website\./,
       /^You Thank you, the mill/,
       /^Guide, an AI(, [\d.]+ seconds)? Answered in its own words\./,
@@ -195,11 +195,7 @@ export function story(world) {
       return bottom > 0 && top >= 0 && bottom <= innerHeight;
     });
     assert.match(await textOf(made, "#end .tell"), /^It is an independent project/);
-    assert.equal(
-      await made.evaluate(() => sessionStorage.getItem("hundred-visit")),
-      null,
-      "it is a visit of its own",
-    );
+    assert.equal(await made.evaluate(() => sessionStorage.getItem("hundred-visit")), null, "it is a visit of its own");
     assert.ok(await page.locator(STORY).isVisible());
     assert.match(page.url(), /#\/answer/);
   });

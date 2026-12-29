@@ -13,7 +13,7 @@ daughter, husband or friend who helps them. Many are about 70. Many use a phone 
 are worried, and some speak little English.
 
 They ask what leaflets seldom answer. Will I kneel in my garden again? Will I sleep? Can I manage the
-stairs on my own? NHS England's decision aid for knee osteoarthritis (July 2022) names the same
+stairs on my own? NHS England's decision aid for knee osteoarthritis, last updated in May 2024, names the same
 questionnaires among its sources, from an earlier year. It gives one figure for everybody: 75 of 100 people
 felt much better. It doesn't say how many could kneel or climb stairs, or how it went for people who
 started out badly.
@@ -206,8 +206,9 @@ desk and one for the evidence desk. Nothing goes without a yes. On a phone a but
 would be asked (*Tips for living alone. Ask our two other websites*), and the tap on it shows the words first.
 Whoever reads on down the page finds the offer folded to one quiet line. When both have answered, the visitor
 sees them hand over their cards. Above these stand the names of all three websites side by side, with how many cards
-each desk has sent, the words that it got for them, and what CiteGuard has found. Whoever has read on meanwhile
-isn't taken there, and finds a button.
+each desk has sent, the words that it got for them, and what CiteGuard has found. In a large window the second desk's
+cards begin further down, so the title of its first card stands there, too. Whoever has read on meanwhile isn't taken
+there, and finds a button.
 
 **And one of them asks something back.** The recovery desk has a card on stairs, but it can't know whether somebody
 has any: *Do you have stairs at home?* Our guide has read the visitor's words, so it passes the question on only

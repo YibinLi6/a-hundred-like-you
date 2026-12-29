@@ -176,12 +176,17 @@ export function openVoice(page, { base, saved = null }) {
     },
     desks: {
       count: () => desksIn(page.asked()),
-      areAdded: () => page.asked().every(({ ok }) => ok),
+      // All of them are in, and no figure of this visit lacks a region.
+      areAdded: () =>
+        page.asked().filter(({ ok }) => ok).length === visit.count.regions.length &&
+        visit.counted().every(({ id }) => visit.shown(id).answer.regions.leftOut.length === 0),
       regions: () => page.asked({ withNames: true }),
       about: (regions) => aboutDesks(regions, desksIn(visit.count.regions)),
     },
   });
   agents.on("asks-back", () => asked.update());
+  // With the last region its sum comes a moment later than the region itself.
+  visit.on("change", ({ what }) => what === "answer" && asked.update({ isNew: false }));
   // What somebody writes about wanting to die is for people. The page is where it was when they wrote it, unless they have gone on since.
   agents.on("heard", ({ word }) => {
     if (word !== "TALK") return;

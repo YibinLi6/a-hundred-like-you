@@ -91,7 +91,7 @@ const sentences = {
   "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "Pedimos cifras como estas a seis modelos de IA abiertos. De media tuvieron un error de entre {1} y {2} personas de cada 100, y esta página, de {3}. Por eso aquí las cuentas las hace la página. Además, busca las cifras que la IA se inventa y las tacha.",
   "Play the AI and try to make it lie": "Haga usted de IA e intente que mienta (en inglés)",
   "Your website can ask, too.": "Su página web también puede preguntar.",
-  "Add one address to your agent's file. Then our agent runs on your page, in your visitor's browser.": "Añada una dirección al archivo de su agente. Entonces nuestro agente se ejecuta en su página, en el navegador de quien la visita.", // not read yet
+  "Give your agent our address. When it asks, our agent runs on your page, in your visitor's browser.": "Dele a su agente nuestra dirección. Cuando pregunta, nuestro agente se ejecuta en su página, en el navegador de quien la visita.", // not read yet
   "How to ask us": "Cómo preguntarnos (en inglés)",
   "See a made-up garden club do it": "Así lo hace un club de jardinería inventado (en inglés)",
   "Another website": "Otra página web",
@@ -114,7 +114,7 @@ const sentences = {
   "The answers: {1}, final data for operations from {2} to {3}, published by NHS England under the {4}.": "Las respuestas: {1}, datos definitivos de operaciones de {2} a {3}, publicados por NHS England con la licencia {4}.",
   "The questions: the NHS asks about hips and knees with the Oxford Hip Score and the Oxford Knee Score, and about health with the EQ-5D. The scores belong to Oxford University Innovation, the EQ-5D to EuroQol. This page asks in its own words. Some are close to the original ones, but this is not the official questionnaire.": "Las preguntas: el NHS pregunta por la cadera y la rodilla con el Oxford Hip Score y el Oxford Knee Score, y por la salud con el EQ-5D. Los dos primeros pertenecen a Oxford University Innovation, y el EQ-5D a EuroQol. Esta página pregunta con sus propias palabras. Algunas se parecen a las originales, pero este no es el cuestionario oficial.",
   "The cards: every card of the evidence desk and the recovery desk names its own sources.": "Las fichas: cada ficha de nuestra página sobre la investigación médica y de nuestra página sobre la recuperación nombra sus propias fuentes.",
-  "The agents run in your browser, on the software of the {1} by Cognizant AI Labs, unchanged, under the Apache License 2.0.": "Los agentes se ejecutan en su navegador, con el software de {1}, de Cognizant AI Labs, sin cambios, con la licencia Apache License 2.0.", // not read yet
+  "The agents run in your browser, on the software of the {1} by Cognizant AI Labs, unchanged, under the Apache License 2.0.": "Los agentes se ejecutan en su navegador con el software sin modificar de {1}, de Cognizant AI Labs, bajo la licencia Apache 2.0.",
   "The typefaces are Jost and Atkinson Hyperlegible, under the SIL Open Font License 1.1.": "Los tipos de letra son Jost y Atkinson Hyperlegible, con la licencia SIL Open Font License 1.1.",
   "Everything else, the drawn people included, is ours. It is free under the Apache License 2.0. The people show nobody in particular.": "Todo lo demás, también las personas dibujadas, es nuestro. Es libre, con la licencia Apache License 2.0. Las personas dibujadas no representan a nadie en particular.",
   "Contains information from NHS England, licensed under the current version of the Open Government Licence.": "Contiene información de NHS England, con licencia según la versión vigente de la Open Government Licence.",
@@ -1086,7 +1086,7 @@ const sentences = {
   "The website of another team": "La página web de otro equipo",
   "It sent 1 card.": "Ha enviado 1 ficha.",
   "It sent {1} cards.": "Ha enviado {1} fichas.",
-  "The first:": "La primera:", // not read yet
+  "The first:": "La primera:",
   "We sent only this:": "Solo hemos enviado esto:",
   "Its agent answered in {1} seconds.": "Su agente ha respondido en {1} segundos.",
   "It answered in {1} seconds.": "Ha respondido en {1} segundos.",
@@ -1440,8 +1440,8 @@ const sentences = {
   "Did not let that stand, and used words of its own.": "No lo dejó así y usó sus propias palabras.",
   "Answered by itself, without an AI.": "Respondió por sí sola, sin IA.",
   "an AI": "una IA",
-  "an AI on another website": "una IA en otra página web",
-  "an AI on somebody else's website": "una IA en la página web de otras personas",
+  "an AI from another website": "una IA de otra página web", // not read yet
+  "an AI from somebody else's website": "una IA de la página web de otras personas", // not read yet
   "{1} seconds": "{1} segundos",
   "Word for word": "Palabra por palabra",
   "What the AI wrote": "Lo que escribió la IA",
@@ -1451,7 +1451,7 @@ const sentences = {
   "To {1}:": "A {1}:",
   "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "Entre corchetes, la IA nombra una cifra que no tiene. Esta página puso la cifra.",
   "This page asked at its address for other websites:": "Esta página preguntó en su dirección para otras páginas web:",
-  "This page fetched the file that describes its agents, and ran them in your browser:": "Esta página descargó el archivo que describe sus agentes y los ejecutó en su navegador:", // not read yet
+  "This page fetched the file that describes its agents, and ran them in your browser:": "Esta página descargó el archivo que describe sus agentes y los ejecutó en su navegador:",
   "your answers to the short questions": "sus respuestas a las preguntas cortas",
   "No AI took part.": "No participó ninguna IA.",
   "the rest of what you wrote": "el resto de lo que escribió",
@@ -1470,7 +1470,7 @@ const sentences = {
   "1 silent website": "1 web sin respuesta",
   "{1} of {2} sites": "{1} de {2} webs",
   "{1} websites": "{1} webs",
-  "Your browser has just added up the answers from": "Su navegador acaba de sumar las respuestas de", // not read yet
+  "Your browser has just added up the answers from": "Su navegador acaba de sumar las respuestas de",
   "{1} websites, one for each hospital": { one: "{1} página web, una por cada hospital", other: "{1} páginas web, una por cada hospital" },
   "{1} hospitals, {2}": { one: "{1} hospital, {2}", other: "{1} hospitales, {2}" },
   "added up": "sumados",
