@@ -283,6 +283,7 @@ export function handed(world) {
           page.addInitScript(() => {
             // How long each takes is noted when it begins. On a slow computer they may be over before the test looks.
             document.addEventListener("animationstart", ({ animationName, target }) => {
+              if (!target.closest("#found")) return; // the first screen has one of its own, and stands there for a moment on a slow computer
               (window.began ??= []).push(animationName);
               const ends = target
                 .getAnimations({ subtree: true })

@@ -42,6 +42,8 @@
 .together .do b { display: block; margin-top: .45rem; font-size: min(var(--t-sub), 1.8rem); opacity: var(--clear); } /* so large that "Of everyone in the North East," fits into a line */
 
 .together .says { flex: 1; }
+/* With letters far apart the title takes so much of a narrow window that the buttons no longer fit beside the words. */
+@media (min-width: 62.01rem) { .together .do { flex-wrap: wrap; } .together .says { flex-basis: 10rem; } }
 .together .asked { margin-top: .5rem; font: 400 1.0625rem/1.35 var(--text); }
 .together .asked a { display: inline-block; }
 .together:is([data-counts="coming"], [data-counts="clear"]) .asked { display: none; } /* the last words need the room */
