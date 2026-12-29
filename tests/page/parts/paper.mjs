@@ -133,6 +133,34 @@ export function paper(world) {
     assert.equal(await page.locator(".stand canvas").count(), 0);
   });
 
+  test("whoever prints while the hundred are still on their way gets them once, and where they are going", async (t) => {
+    const page = await openPage(t, world.sites, { still: false, kept, place: NIGHT });
+    await page.locator("#answer .whom:not(:empty)").waitFor();
+    await page.waitForTimeout(6000);
+    /** What stands on paper: every tenth dot of the picture. */
+    const printed = () =>
+      page.evaluate(() => {
+        for (let i = 0; i < 2; i += 1) dispatchEvent(new Event("beforeprint")); // the second time before the first one is through
+        const [picture, ...more] = document.querySelectorAll("#answer .stand canvas"),
+          copy = Object.assign(document.createElement("canvas"), { width: picture.width, height: picture.height }),
+          pen = copy.getContext("2d");
+        pen.drawImage(picture, 0, 0);
+        dispatchEvent(new Event("afterprint"));
+        const { data } = pen.getImageData(0, 0, copy.width, copy.height);
+        return { more: more.length, dots: [...data].filter((_, i) => i % 40 < 4) };
+      });
+    await page.evaluate(() => {
+      document.querySelector("#answer .switch button:last-child").click(); // to everyone, of whom more could do it
+      return new Promise((soon) => setTimeout(soon, 400));
+    });
+    const early = await printed();
+    await page.waitForTimeout(4000);
+    const late = await printed();
+    const other = early.dots.filter((dot, i) => Math.abs(dot - late.dots[i]) > 40).length / late.dots.length;
+    assert.deepEqual([early.more, late.more], [0, 0], "they stand there twice");
+    assert.ok(other < 0.01, `${Math.round(100 * other)} of 100 dots are others once everybody is there`);
+  });
+
   test("a browser without OffscreenCanvas prints the people, too, here and beside the studies", async (t) => {
     const page = await openPage(t, world.sites, { kept, place: NIGHT, before: withoutOffscreen });
     await page.locator("#answer .whom:not(:empty)").waitFor();

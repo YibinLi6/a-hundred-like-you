@@ -58,6 +58,7 @@ export class Stage {
     for (const part of [document.body, bar]) this.#watch.observe(part);
     let picture = null;
     addEventListener("beforeprint", () => {
+      picture?.remove(); // some browsers say it twice
       picture = this.#picture();
     });
     addEventListener("afterprint", () => picture?.remove());
@@ -112,9 +113,10 @@ export class Stage {
     if (!this.#element.hidden) this.crowd.play(scenes, ...this.#below(box));
   }
 
-  /** On paper people stand between the words as a picture, just as they are now. */
+  /** On paper people stand between the words as a picture, and nobody is still on the way. */
   #picture() {
     if (this.#element.hidden || !this.#room) return null;
+    this.crowd.finish();
     const people = this.#element.querySelector("canvas"),
       dots = people.width / this.#room.width;
     const picture = document.createElement("canvas"),

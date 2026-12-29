@@ -84,6 +84,7 @@
 
 @media print {
   .sets li { opacity: 1 !important; animation: none !important; break-inside: avoid; }
+  .sets i::after { animation: none !important; }
   .set[aria-pressed="true"] { background: none; color: var(--ink-here); --ink: var(--ink-here); }
   .compared[aria-busy], .by { display: none !important; }
 }
