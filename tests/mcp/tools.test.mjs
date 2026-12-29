@@ -249,6 +249,7 @@ const ONLY_HERE = [
   /^Name what they ask about, such as exercises\.$/,
   /^Does somebody tell of a danger|^Then call at once and send that, too/,
   /^We remember nothing\.$|^Does the user go on with a question|^Then call again, and send the whole question\.$/,
+  /^Does the user write in another language than English\?$|^Then translate the whole reply, with every figure and the link\.$/,
 ];
 
 test("the tools only read, and say when to call them and what never to send, in the words of docs/ASK-US.md", () => {

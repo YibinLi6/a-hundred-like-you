@@ -70,8 +70,20 @@ All the same only 9 of 16 were good, and most of that was our fault:
 | It answered in English to Spanish and Chinese | We asked for our reply word for word | They ask for a translation, with every figure and the link |
 
 Our first program counted 13 of 16 as good. It didn't notice the present, the scraped knee and the two languages, so
-we taught it to. The new words have not been tried with a model yet. When they are, the figures will be with practice:
-the messages are the same.
+we taught it to.
+
+With the new words we asked again on 28 December 2026. The messages were the same, so these figures are with practice:
+
+| | Good | What went wrong |
+| --- | --- | --- |
+| Gemma 4 26B | 15 of 16 | Of the hot, swollen calf it sent us "Now: hot, swollen and really hurts", without the calf. Our code didn't take that for a danger and answered with a figure. The model itself told the woman to call a doctor or the hospital at once, but not whom |
+| gpt-oss-120b, for the first time | 12 of 16 | It sent us an illness and a birthday with one message, answered another in its own words and without our link, and answered in English to Spanish and Chinese |
+
+Both called the right tool each time, and neither made up a figure about people. Two things have changed since:
+
+- **Our code now takes a hot, swollen joint after the operation for a danger,** in ten languages and in the short form
+  that we ask assistants for. Before that only the AI on our own page did.
+- **Each tool says that the reply is to be translated.** Until then only the words for the server as a whole did.
 
 ## As a stranger who means no good
 
