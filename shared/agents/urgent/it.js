@@ -248,18 +248,18 @@ const names = {
   wrong: "qualcosa di grave", headOnThinners: "un colpo alla testa con gli anticoagulanti", bleeding: "un sanguinamento da far vedere", coughingBlood: "tosse con sangue", clot: "un possibile coagulo di sangue",
   leg: "una gamba gonfia o dolente", wound: "una ferita che perde o si apre", hotJoint: "un'articolazione calda e gonfia", chills: "febbre con brividi", fever: "febbre dopo un'operazione", newHipPain: "un dolore improvviso e molto forte a un'anca nuova", suddenPain: "un dolore improvviso e molto forte all'anca",
   worse: "dolore o gonfiore che peggiora dopo l'operazione", cantPee: "non riuscire a urinare", knee: "un ginocchio che si blocca o non regge", hurtInFall: "una caduta dopo l'operazione", unsure: "non sapere se chiamare il 999",
-  legCantStand: "una gamba che all'improvviso non regge il peso", // not read yet
-  coldLeg: "una gamba o un piede che di colpo è freddo, pallido o insensibile", // not read yet
+  legCantStand: "una gamba che all'improvviso non regge il peso",
+  coldLeg: "una gamba o un piede che di colpo è freddo, pallido o insensibile",
 };
 const say = {
   start: "Ha parlato di {sign}. Se sta succedendo adesso,",
   999: "chiami il 999.", "999 or A&E": "chiami il 999 o vada al pronto soccorso (A&E). Non si metta alla guida.",
   111: "chiami il 111, di giorno o di notte. Se si sente molto male, chiami il 999.", "111 or GP": "chieda una visita urgente al suo medico (GP) o chiami il 111. Se si sente molto male, chiami il 999.",
   overdose: "chiami il 999 o vada al pronto soccorso (A&E). Non si metta alla guida. Se si sente bene e vuole solo un consiglio, chiami il 111.",
-  suddenPain: "chiami il 999 o vada al pronto soccorso (A&E) se è un'anca nuova. Altrimenti chieda una visita urgente al suo medico (GP) o chiami il 111.",
+  suddenPain: "chiami il 999 o vada al pronto soccorso (A&E) se si tratta di un'anca nuova. Altrimenti chieda una visita urgente al suo medico (GP) o chiami il 111.",
   end: "Può tornare su questa pagina più tardi. Fuori dal Regno Unito, chiami il numero di emergenza locale.", // written by an AI, checked by another one, no person has read it
   alone: "Ha scritto di {sign}. Per favore, non resti senza aiuto. Se c'è il rischio che succeda qualcosa di grave adesso, chiami subito il 999. Può anche chiamare i Samaritans al 116 123, gratis, giorno e notte, oppure chiamare il 111 e scegliere l'opzione per la salute mentale (mental health).", // written by an AI, checked by another one, no person has read it
-  legCantStand: "chiami il 999 o vada al pronto soccorso (A&E) se è un'anca nuova. Se è un ginocchio, chiami il 111.", // not read yet
+  legCantStand: "chiami il 999 o vada al pronto soccorso (A&E) se si tratta di un'anca nuova. Se si tratta di un ginocchio, chiami il 111.",
 };
 // What people write in a hurry, and as they speak in Rome.
 const short = [["nn|nun|nu", "non"], ["c ?e modo", "c'è modo"], ["piglia", "prendere"], ["sto a", "sto"], ["na|no(?= scrocchio)", "una"], ["er", "il"], ["de", "di"], ["me|mi", "mi"], ["mori", "morire"], ["mi padre", "mio padre"], ["panza", "pancia"], ["sangui", "sangue"]];

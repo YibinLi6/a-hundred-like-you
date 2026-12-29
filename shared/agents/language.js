@@ -54,7 +54,7 @@ const WORDS = [
   [
     "it",
     "Italian",
-    "il la gli che di e io voglio posso mio mia una un con senza mi per non come della del molto piu sono le cosa dopo fare ho ha a si da persone su alla dellanca mamma vorrei ginocchio anca gamba madre papa padre zia nonna al nel nella dal dalla dei delle ma se ci suo sua lei lui devo devono essere stato anche ancora quando operazione notte anni guidare grazie chi qual quale quali quanto quanti quante dove perche vuol dire significa protesi morire uccidermi suicidarmi penso questo questa questi queste numeri cifre credo marito moglie andare miei mie scale dormire sangue",
+    "il la gli che di e io voglio posso mio mia una un con senza mi per non come della del molto piu sono le cosa dopo fare ho ha a si da persone su alla dellanca mamma vorrei ginocchio anca gamba madre papa padre zia nonna al nel nella dal dalla dei delle ma se ci suo sua lei lui devo devono essere stato anche ancora quando operazione notte anni guidare grazie chi qual quale quali quanto quanti quante dove perche vuol dire significa protesi morire uccidermi suicidarmi penso questo questa questi queste numeri cifre credo marito moglie andare miei mie scale dormire sangue simili",
   ],
   [
     "de",
@@ -77,7 +77,7 @@ const WORDS = [
   [
     "tr",
     "Turkish",
-    "ve bir istiyorum benim icin ile cok nasil sonra ama bu degil yapmak tekrar kisi kisiden diz dizim kalca bacak annem babam da mi gibi daha en ne ben var yok kadar gece ameliyat ameliyattan oldu olmak yeniden once beni su demek nedir neden kim nerede hangi kac protez karim esim kocam ameliyatta ameliyattan ameliyati ameliyat baston kan geldi diye",
+    "ve bir istiyorum benim icin ile cok nasil sonra ama bu degil yapmak tekrar kisi kisiden diz dizim kalca bacak annem babam da mi gibi daha en ne ben var yok kadar gece ameliyat ameliyattan oldu olmak yeniden once beni su demek nedir neden kim nerede hangi kac protez karim esim kocam ameliyatta ameliyattan ameliyati ameliyat baston kan geldi diye sizinle benzeyen kisiler",
     /[ğıİ]/,
   ],
   ["nl", "Dutch", "de het een ik wil kan mijn en met zonder niet weer te is hoe na voor op"],

@@ -19,7 +19,7 @@ export default {
     felç*/inme`,
   aged: `@n yaş/yaşın/yaşından/yaşında/yaşındaki/yaşındakiler/yaşındayım/üstü/üzeri/altı | yaşlı/yaşlılar/yaşlıların/yaşlılarda/gençler/gençlerin/genç/emekliler/emeklilerin
     benim/onun/bizim yaşımda*/yaşında*/yaşımızda* | aynı yaşta* | yaşıma/yaşıtlarım*/yaşa göre`,
-  likeMe: "benim/bizim/onun/annem/babam gibi | bana/bize benzeyen/benzer | benim/onun/bizim durumumda*/durumunda*/durumumuzda* | aynı durumda* | benim/onun yerimde*/yerinde*",
+  likeMe: "benim/bizim/onun/annem/babam gibi | bana/bize benzeyen/benzer | benimle/bizimle/onunla benzer | benim/onun/bizim durumumda*/durumunda*/durumumuzda* | aynı durumda* | benim/onun yerimde*/yerinde*",
   uncounted: "kilolu*/obez*/şişman*/sigara | aşırı kilolu* | yalnız yaşayan*/yaşıyorum | tekerlekli sandalye*",
   cant: "*amıyor*/*emiyor*/*amayan*/*emeyen*/*amaz*/*emez*/*amıyordu*/*emiyordu*/*amadı*/*emedi*",
   whoCant: "*amayan*/*emeyen*",

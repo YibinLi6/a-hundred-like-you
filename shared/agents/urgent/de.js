@@ -249,18 +249,18 @@ const names = {
   coughingBlood: "Blut beim Husten", clot: "ein mögliches Blutgerinnsel", leg: "ein geschwollenes oder schmerzendes Bein", wound: "eine Wunde, die nässt oder aufgeht", hotJoint: "ein heißes, geschwollenes Gelenk",
  chills: "Fieber mit Zittern oder Frieren", fever: "Fieber nach einer Operation", newHipPain: "plötzliche, sehr starke Schmerzen in einer neuen Hüfte", suddenPain: "plötzliche, sehr starke Schmerzen in der Hüfte", worse: "Schmerzen oder eine Schwellung, die nach der Operation schlimmer werden",
   cantPee: "kein Wasser lassen können", knee: "ein Knie, das blockiert oder nicht trägt", hurtInFall: "ein Sturz nach der Operation", unsure: "die Frage, ob Sie 999 anrufen sollen",
-  legCantStand: "ein Bein, das plötzlich nicht mehr trägt", // not read yet
-  coldLeg: "ein Bein oder Fuß, der plötzlich kalt, blass oder taub ist", // not read yet
+  legCantStand: "ein Bein, das plötzlich nicht mehr trägt",
+  coldLeg: "ein Bein oder ein Fuß, der plötzlich kalt, blass oder taub ist",
 };
 const say = {
   start: "Sie haben etwas Ernstes erwähnt: {sign}. Wenn das jetzt so ist,",
   999: "rufen Sie 999 an.", "999 or A&E": "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E). Fahren Sie nicht selbst.",
   111: "rufen Sie 111 an, bei Tag oder Nacht. Wenn es Ihnen sehr schlecht geht, rufen Sie 999 an.", "111 or GP": "bitten Sie Ihre Hausarztpraxis (GP) um einen dringenden Termin oder rufen Sie 111 an. Wenn es Ihnen sehr schlecht geht, rufen Sie 999 an.",
   overdose: "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E). Fahren Sie nicht selbst. Wenn es Ihnen gut geht und Sie nur einen Rat möchten, rufen Sie 111 an.",
-  suddenPain: "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E), falls es eine neue Hüfte ist. Falls nicht, bitten Sie Ihre Hausarztpraxis (GP) um einen dringenden Termin oder rufen Sie 111 an.",
+  suddenPain: "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E), falls es um eine neue Hüfte geht. Falls nicht, bitten Sie Ihre Hausarztpraxis (GP) um einen dringenden Termin oder rufen Sie 111 an.",
   end: "Sie können später auf diese Seite zurückkehren. Außerhalb Großbritanniens rufen Sie die örtliche Notrufnummer an.", // written by an AI, checked by another one, no person has read it
   alone: "Sie haben über {sign} geschrieben. Bitte bleiben Sie damit nicht allein. Wenn jetzt etwas Schlimmes passieren könnte, rufen Sie sofort 999 an. Sie können auch die Samaritans unter 116 123 anrufen, kostenlos, Tag und Nacht, oder 111 anrufen und dort die Option für psychische Gesundheit (mental health) wählen.", // written by an AI, checked by another one, no person has read it
-  legCantStand: "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E), falls es eine neue Hüfte ist. Falls es ein Knie ist, rufen Sie 111 an.", // not read yet
+  legCantStand: "rufen Sie 999 an oder gehen Sie in die Notaufnahme (A&E), falls es um eine neue Hüfte geht. Falls es um ein Knie geht, rufen Sie 111 an.",
 };
 // What people write without umlauts, and as they speak in Bavaria, in Austria and in Switzerland.
 const short = [

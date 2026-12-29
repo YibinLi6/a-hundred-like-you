@@ -234,6 +234,37 @@ test("a statistic in words is struck as well", () => {
     );
 });
 
+// Each language says "people like you" in our own sentences, and a model takes these words from there.
+const LIKE_YOU = [
+  "Viele Menschen, die Ihnen ähnlich sind, können wieder knien.",
+  "Menschen, die Ihnen ähnlich sind, schaffen das oft.",
+  "95 von 100 Menschen, die Ihnen ähnlich sind, konnten knien.",
+  "Muchas personas como usted pueden arrodillarse.",
+  "Beaucoup de personnes comme vous pouvaient s'agenouiller.",
+  "Molte persone simili a lei riuscivano a inginocchiarsi.",
+  "Le persone simili a lei ci riescono spesso.",
+  "Wiele osób, które były w podobnej sytuacji, mogło uklęknąć.",
+  "Muitas pessoas numa situação como a sua conseguiam ajoelhar-se.",
+  "Mulți oameni ca dumneavoastră puteau îngenunchea.",
+  "Sizinle benzer durumda olan kişiler genellikle diz çökebiliyor.",
+  "Size benzeyen kişiler genellikle diz çökebiliyor.",
+  "很多像您这样的人可以跪下。",
+];
+
+test("a share of people like the visitor is struck in the words of our own sentences", () => {
+  for (const sentence of LIKE_YOU)
+    assert.ok(
+      guard(sentence).some(({ type }) => type === "struck"),
+      sentence,
+    );
+  // The commas around "die Ihnen ähnlich sind" part nothing. Any others still do.
+  for (const sentence of [
+    "Ich zeige Ihnen Menschen, die Ihnen ähnlich sind.",
+    "Viele Fragen, die Ihnen wichtig sind, können warten.",
+  ])
+    assert.deepEqual(guard(sentence), [{ type: "text", text: sentence }]);
+});
+
 test("that everybody recovers differently may be said, and that everybody recovers may not", () => {
   const isStruck = (sentence) => guard(sentence).some(({ type }) => type === "struck");
   const honest = [

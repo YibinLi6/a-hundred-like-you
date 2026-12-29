@@ -56,11 +56,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "según contaron " : ""}unos seis meses después de recibir una prótesis ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `${n} de cada 100 personas que empezaron como usted ${could}, ${when}.`,
+  likeYou: (n, could, when) => `${n} de cada 100 personas como usted ${could}, ${when}.`,
   everyone: (n, could, when) => `${n} de cada 100 personas ${could}, ${when}.`,
   there: (n, place, could, when) => `${n} de cada 100 personas operadas en ${place} ${could}, ${when}.`,
   inEngland: (n, could) => `En toda Inglaterra, ${n} de cada 100 personas ${could}.`,
-  compared: (n, could, all) => `${n} de cada 100 personas que empezaron como usted ${could}. Entre todas las personas fueron ${all} de cada 100.`,
+  compared: (n, could, all) => `${n} de cada 100 personas como usted ${could}. Entre todas las personas, la cifra fue ${all} de cada 100.`,
 
   between: [", ", ", y ", "."],
   thanBefore: ["para {n} de cada 100 fue mejor que antes de la operación", "para {n} fue igual", "para {n} fue peor", "para {n} de cada 100 fue igual que antes de la operación", "para nadie fue peor"],
@@ -69,7 +69,7 @@ export default {
   within: (usual, low, high) => `Una cifra así puede deberse solo al azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`,
   outside: (usual, low, high) => `El azar no suele llegar tan lejos: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}, aunque no todos.`,
   far: (usual, low, high) => `El azar por sí solo casi no explica la diferencia: ${usual}, y por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`,
-  usual: (n, alike) => `lo habitual ${alike ? "entre quienes empezaron igual" : "en toda Inglaterra"} es ${n} de cada 100`,
+  usual: (n, alike) => `lo habitual ${alike ? "entre personas que estaban en una situación parecida antes de la operación" : "en toda Inglaterra"} es ${n} de cada 100`,
   form: (usual) => `${usual}, pero la diferencia puede venir del formulario: muchos de este hospital parecen haberse recogido de otra manera.`,
   noUsual: "Esta página no puede decir qué sería lo habitual allí, así que la cifra sola dice poco.",
   everybodyThere: "Esa cifra es de todas las personas que respondieron allí. La página de un hospital nunca la da solo para una parte de ellas, porque así se podría reconocer a alguien.",
@@ -81,11 +81,11 @@ export default {
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} de cada 100 personas dijeron haber tenido problemas con la herida, ${urine} problemas para orinar, ${allergy} una reacción a un medicamento y ${bleeding} sangrado; ${readmitted} habían vuelto al hospital y ${again} habían tenido otra operación en ${JOINT[joint].same}.`,
-  withHips: (figures) => `Con una prótesis de cadera fueron ${figures}, y aquí nadie contó cuántas murieron.`,
+  withHips: (figures) => `Con una prótesis de cadera, las cifras fueron ${figures}, y aquí nadie contó cuántas murieron.`,
   notCounted: "Aquí nadie contó cuántas murieron ni cómo les fue a quienes no respondieron.",
 
   notAForecast: "Eso es lo que les pasó a otras personas, no lo que le pasará a usted.",
-  tooFew: "Son muy pocas las personas que empezaron como usted para poder decir algo fiable, así que esta cifra es la de todas las personas.",
+  tooFew: "Son muy pocas las personas como usted para poder decir algo fiable, así que esta cifra es la de todas las personas.",
   tooFewThere: (place) => `Son muy pocas las personas operadas en ${place} que respondieron a esto para poder decir algo fiable.`,
   notUsed: (place) => `Las respuestas de las personas operadas en ${place} no se usan para esto, porque algo falló al registrarlas.`,
   unreadable: "Ahora mismo no se pueden leer las cifras de ese hospital. Inténtelo de nuevo dentro de un momento.",

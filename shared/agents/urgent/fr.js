@@ -239,23 +239,23 @@ const names = {
   notWoken: "quelqu'un qu'on n'arrive pas à réveiller", noBreath: "quelqu'un qui ne respire plus", chest: "une douleur dans la poitrine", breath: "du mal à respirer", attack: "un AVC ou une crise cardiaque", throat: "les lèvres, la langue ou la gorge gonflées",
   confusion: "une confusion ou des troubles de la parole", faint: "un évanouissement", colour: "la peau ou les lèvres bleues, grises ou pâles", rash: "des taches qui ne s'effacent pas quand on appuie",
   heart: "un cœur qui bat très vite", overdose: "une surdose", pouring: "un saignement abondant ou qui ne s'arrête pas", hipOut: "une hanche peut-être déboîtée", fall: "une mauvaise chute", die: "l'envie de mourir", harm: "l'envie de se faire du mal",
-  despair: "le sentiment de ne plus pouvoir continuer", legAfterFall: "une jambe qui ne porte plus après une chute", legTurned: "une jambe qui semble soudain plus courte, tordue ou tournée", hipCantStand: "une hanche qui soudain ne porte plus",
+  despair: "le sentiment de ne plus pouvoir continuer", legAfterFall: "une jambe qui ne vous porte plus après une chute", legTurned: "une jambe qui semble soudain plus courte, tordue ou tournée", hipCantStand: "une hanche qui soudain ne vous porte plus",
   wrong: "quelque chose de grave", headOnThinners: "un coup à la tête sous anticoagulants", bleeding: "un saignement à faire examiner", coughingBlood: "du sang en toussant", clot: "un possible caillot de sang",
   leg: "une jambe gonflée ou douloureuse", wound: "une plaie qui coule ou s'ouvre", hotJoint: "une articulation chaude et gonflée", chills: "une fièvre avec des frissons", fever: "de la fièvre après une opération", newHipPain: "une douleur soudaine et très forte dans une nouvelle hanche", suddenPain: "une douleur soudaine et très forte à la hanche",
   worse: "une douleur ou un gonflement qui empire après l'opération", cantPee: "l'impossibilité d'uriner", knee: "un genou qui se bloque ou ne porte plus", hurtInFall: "une chute après l'opération",
   unsure: "que vous ne savez pas s'il faut appeler le 999",
-  legCantStand: "une jambe qui soudain ne porte plus", // not read yet
-  coldLeg: "une jambe ou un pied soudain froid, pâle ou insensible", // not read yet
+  legCantStand: "une jambe qui soudain ne vous porte plus",
+  coldLeg: "une jambe ou un pied soudain froid, pâle ou insensible",
 };
 const say = {
   start: "Vous avez mentionné {sign}. Si cela se passe maintenant,",
   999: "appelez le 999.", "999 or A&E": "appelez le 999 ou allez aux urgences (A&E). Ne conduisez pas vous-même.",
   111: "appelez le 111, de jour comme de nuit. Si vous vous sentez très mal, appelez le 999.", "111 or GP": "demandez un rendez-vous urgent chez votre médecin (GP) ou appelez le 111. Si vous vous sentez très mal, appelez le 999.",
   overdose: "appelez le 999 ou allez aux urgences (A&E). Ne conduisez pas vous-même. Si vous vous sentez bien et voulez seulement un conseil, appelez le 111.",
-  suddenPain: "appelez le 999 ou allez aux urgences (A&E) si c'est une nouvelle hanche. Sinon, demandez un rendez-vous urgent chez votre médecin (GP) ou appelez le 111.",
+  suddenPain: "appelez le 999 ou allez aux urgences (A&E) s'il s'agit d'une prothèse de hanche. Sinon, demandez un rendez-vous urgent chez votre médecin (GP) ou appelez le 111.",
   end: "Vous pourrez revenir à cette page plus tard. Hors du Royaume-Uni, appelez le numéro d'urgence local.", // written by an AI, checked by another one, no person has read it
   alone: "Vous avez parlé de quelque chose de grave : {sign}. S'il vous plaît, ne restez pas seul(e) avec cela. Si quelque chose de grave risque d'arriver maintenant, appelez tout de suite le 999. Vous pouvez aussi appeler les Samaritans au 116 123, gratuitement, jour et nuit, ou appeler le 111 et choisir l'option santé mentale (mental health).", // written by an AI, checked by another one, no person has read it
-  legCantStand: "appelez le 999 ou allez aux urgences (A&E) si c'est une nouvelle hanche. Si c'est un genou, appelez le 111.", // not read yet
+  legCantStand: "appelez le 999 ou allez aux urgences (A&E) s'il s'agit d'une prothèse de hanche. S'il s'agit du genou, appelez le 111.",
 };
 // What people write as they speak, or without apostrophes. chu and pu are from Quebec.
 const short = [["pas mal (?=gonfl|enfl|chaud|roug)", "très "], ["gros? comme un (?:ballon|melon)", "gonflé"], ["jai", "j'ai"], ["jarr?ive", "j'arrive"], ["jetouffe", "j'étouffe"], ["chu|chui|chuis|jsuis", "je suis"], ["jpeux", "je peux"], ["pu(?= (?:capable|bouger|respirer|marcher|rien))", "plus"], ["sarr?ete", "s'arrête"], ["cest", "c'est"], ["sest", "s'est"], ["pis", "puis"], ["ya", "il y a"], ["y(?= (?:peut|parle|repond|respire|bouge|arrive|reagit))", "il"], ["capab(?= )", "capable"], ["\\ba (?=(?:soir|matin)\\b)", "ce "]];

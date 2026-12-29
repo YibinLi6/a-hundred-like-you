@@ -91,7 +91,7 @@ const sentences = {
   "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "Pedimos cifras como estas a seis modelos de IA abiertos. De media tuvieron un error de entre {1} y {2} personas de cada 100, y esta página, de {3}. Por eso aquí las cuentas las hace la página. Además, busca las cifras que la IA se inventa y las tacha.",
   "Play the AI and try to make it lie": "Haga usted de IA e intente que mienta (en inglés)",
   "Your website can ask, too.": "Su página web también puede preguntar.",
-  "Give your agent our address. When it asks, our agent runs on your page, in your visitor's browser.": "Dele a su agente nuestra dirección. Cuando pregunta, nuestro agente se ejecuta en su página, en el navegador de quien la visita.", // not read yet
+  "Give your agent our address. When it asks, our agent runs on your page, in your visitor's browser.": "Dele a su agente nuestra dirección. Cuando nos pregunte, nuestro agente se ejecutará en su página, en el navegador de quien la visite.",
   "How to ask us": "Cómo preguntarnos (en inglés)",
   "See a made-up garden club do it": "Así lo hace un club de jardinería inventado (en inglés)",
   "Another website": "Otra página web",
@@ -743,7 +743,7 @@ const sentences = {
   "rarely or never felt that the knee might give way": "rara vez o nunca sentían que la rodilla les podía fallar",
 
   // Why somebody's own answers are not all in it.
-  "Too few people started out like you to say something fair, so this is everyone. {1}": "Son muy pocas las personas que empezaron como usted para poder decir algo fiable, así que esta cifra es la de todas las personas. {1}",
+  "Too few people started out like you to say something fair, so this is everyone. {1}": "Son muy pocas las personas como usted para poder decir algo fiable, así que esta cifra es la de todas las personas. {1}",
   "Too few women said the same as you, so this figure counts women and men together.": "Muy pocas mujeres respondieron lo mismo que usted, así que esta cifra cuenta juntos a mujeres y hombres.",
   "Too few men said the same as you, so this figure counts women and men together.": "Muy pocos hombres respondieron lo mismo que usted, así que esta cifra cuenta juntos a mujeres y hombres.",
   "Too few people {1}, so we left that answer out.": "Muy pocas personas {1}, así que dejamos fuera esa respuesta.",
@@ -820,7 +820,7 @@ const sentences = {
   "Of everyone, {1} had less than before.": "De todas las personas, {1} tenían menos que antes.",
   "{1} people like you had less than before.": "{1} personas como usted tenían menos que antes.",
   "had less pain than before the operation": "tenían menos dolor que antes de la operación",
-  "Then these are people who started out like you.": "Entonces serán personas que empezaron como usted.",
+  "Then these are people who started out like you.": "Entonces serán personas como usted.",
   "Counted from {1} people who said before and after how bad the pain was.": "La cifra sale de {1} personas que dijeron antes y después cómo era el dolor.",
   "Everyone: {1}": "Todas las personas: {1}",
   "Back to {1}": "Atrás: {1}",
@@ -1440,8 +1440,8 @@ const sentences = {
   "Did not let that stand, and used words of its own.": "No lo dejó así y usó sus propias palabras.",
   "Answered by itself, without an AI.": "Respondió por sí sola, sin IA.",
   "an AI": "una IA",
-  "an AI from another website": "una IA de otra página web", // not read yet
-  "an AI from somebody else's website": "una IA de la página web de otras personas", // not read yet
+  "an AI from another website": "una IA de otra página web",
+  "an AI from somebody else's website": "una IA de la página web de otra persona",
   "{1} seconds": "{1} segundos",
   "Word for word": "Palabra por palabra",
   "What the AI wrote": "Lo que escribió la IA",

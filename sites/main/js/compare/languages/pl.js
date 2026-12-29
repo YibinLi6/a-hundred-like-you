@@ -13,9 +13,8 @@ const WHO = {
 const BEFORE = ["najgorzej", "źle", "średnio", "dość dobrze", "dobrze"];
 /** "osób, które ... miały ten problem, mogło ..." */
 const closed = (who) => (who.includes(", ") ? `${who},` : who);
-const ALIKE = "które zaczynały w podobnej sytuacji";
+const ALIKE = "które były w podobnej sytuacji";
 
-// not read yet
 export default {
   who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `osób, u których przed operacją było ${isTheirs ? "tak samo" : BEFORE[value]}` : WHO[fact][value]),
 
@@ -27,23 +26,23 @@ export default {
   hardly: "To prawie żadna różnica.",
   chance: "Taka różnica może być zwykłym przypadkiem.",
 
-  bothLikeYou: (who, n, could, others, m) => `Wśród osób, które poza tym zaczynały w podobnej sytuacji, ${n} na 100 ${closed(who)} ${could}, a wśród 100 ${closed(others)} było to ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Wśród osób, które poza tym były w podobnej sytuacji, ${n} na 100 ${closed(who)} ${could}, a wśród 100 ${closed(others)} było to ${m}.`,
   ofEveryone: (n, m) => `Wśród wszystkich było to ${n} i ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]}, ${ALIKE}`,
   everyoneLikeYou: (all) => `Wśród wszystkich osób, ${ALIKE}, było to ${all} na 100.`,
   agesLikeYou: (could, a, b, c, d) => `${a} na 100 osób poniżej 60 lat, ${ALIKE}, ${could}. W wieku od 60 do 69 lat było to ${b}, od 70 do 79 lat ${c}, a od 80 lat ${d}.`,
 
-  noAges: "Teraz nie mogę porównać wieku. W liczbie na stronie brakuje jednego regionu, a liczby dla każdego wieku są tylko dla wszystkich regionów razem.",
+  noAges: "Nie mogę teraz porównać grup wiekowych. Liczba na stronie nie obejmuje jednego regionu, a dane dla grup wiekowych są dostępne tylko dla wszystkich regionów łącznie.",
 
-  counted: (all) => `Ta liczba jest teraz policzona także dla osób, z którymi wspólna jest tylko jedna rzecz, a strona pokazuje, co najbardziej odbiega od ${all} na 100 wśród wszystkich. Nikt nie potrafi powiedzieć, skąd to się bierze.`,
-  largest: "To największa różnica tutaj i nikt nie potrafi powiedzieć, skąd się bierze.",
+  counted: (all) => `Ta liczba została przeliczona na nowo dla każdego, kogo łączy z Panią lub Panem tylko jedna cecha, a strona pokazuje wynik, który najbardziej odbiega od ${all} na 100 wśród wszystkich. Nikt nie potrafi powiedzieć, skąd to się bierze.`,
+  largest: "To tutaj największa różnica i nikt nie potrafi powiedzieć, skąd się bierze.",
   equal: "Żadna inna różnica nie jest tu większa i nikt nie potrafi powiedzieć, skąd się biorą.",
   alone: "Nikt nie potrafi powiedzieć, skąd to się bierze.",
   butOf: (who, n) => `Ale wśród 100 ${closed(who)} było to ${n}.`,
   butOfBoth: (who, n, others, m) => `Ale wśród 100 ${closed(who)} było to ${n}, a wśród 100 ${closed(others)} było to ${m}.`,
-  asEveryone: `U osób, ${ALIKE}, było prawie tak jak u wszystkich.`,
-  littleDifference: "Przy liczeniu według jednej rzeczy naraz też było prawie tak samo.",
-  untold: "Do tego nie ma jeszcze żadnej odpowiedzi o sobie, dlatego liczba na stronie dotyczy wszystkich.",
+  asEveryone: `U osób, ${ALIKE}, było prawie tak samo jak u wszystkich.`,
+  littleDifference: "Przy liczeniu według każdej cechy z osobna też było prawie tak samo.",
+  untold: "Tutaj nie ma jeszcze żadnych odpowiedzi od Pani lub Pana, dlatego liczba na stronie dotyczy wszystkich.",
   onlyAges: (all) => `W tym pytaniu ta strona liczy tylko według wieku. Wśród wszystkich było to ${all} na 100.`,
   oneForAll: (all) => `W tym pytaniu jest tylko jedna liczba, dla wszystkich: ${all} na 100.`,
 

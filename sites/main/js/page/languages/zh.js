@@ -93,7 +93,7 @@ const sentences = {
   "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "我们问过六个开源AI模型，让它们给出这类数字。平均每100人里，它们会差{1}到{2}人，本页差{3}人。所以在这里，数字由本页自己来算。本页还会留意AI编造的数字，一发现就划掉。",
   "Play the AI and try to make it lie": "您来当AI，试试能不能骗过本页（英文）",
   "Your website can ask, too.": "您的网站也可以来问。",
-  "Give your agent our address. When it asks, our agent runs on your page, in your visitor's browser.": "把我们的地址告诉您的AI助手。它来问的时候，我们的AI助手就在您的网页上、在访客的浏览器里运行。", // not read yet
+  "Give your agent our address. When it asks, our agent runs on your page, in your visitor's browser.": "把我们的网址告诉您的AI助手。它来询问时，我们的AI助手就会在您的网页上、访客的浏览器里运行。",
   "How to ask us": "怎样向我们提问（英文）",
   "See a made-up garden club do it": "看一个虚构的园艺俱乐部网站怎样提问（英文）",
   "Another website": "另一个网站",
@@ -1051,7 +1051,7 @@ const sentences = {
   "CiteGuard can't be reached right now.": "现在连接不上CiteGuard。",
   "That says nothing about the studies.": "这不说明这些研究有没有被撤回。",
   "That says nothing about the study.": "这不说明这项研究有没有被撤回。",
-  "The study has not been withdrawn.": "这项研究没有被撤回。", // not read yet
+  "The study has not been withdrawn.": "这项研究没有被撤回。",
   "Neither of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。",
   "None of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。",
   "{1} of the {2} studies was looked up, and it has not been withdrawn.": "{2}项研究中，查了{1}项，这一项没有被撤回。",
@@ -1392,8 +1392,8 @@ const sentences = {
   "Did not let that stand, and used words of its own.": "没有采用那些话，换成了自己的话。",
   "Answered by itself, without an AI.": "自己回答了，没有用AI。",
   "an AI": "AI",
-  "an AI from another website": "来自另一个网站的AI", // not read yet
-  "an AI from somebody else's website": "来自别人网站的AI", // not read yet
+  "an AI from another website": "来自另一个网站的AI",
+  "an AI from somebody else's website": "来自别人网站的AI",
   "{1} seconds": "{1}秒",
   "Word for word": "逐字查看",
   "What the AI wrote": "AI写了什么",

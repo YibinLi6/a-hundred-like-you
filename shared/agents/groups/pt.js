@@ -18,7 +18,7 @@ export default {
     avc`,
   aged: `mais/menos de @n | acima/abaixo dos/de @n | maiores/menores de @n | @n anos | @n ou mais/menos | idos*/reformad*/aposentad*/octogenári* | pessoas/gente/pacientes/mulheres/homens mais velhas/velhos/novas/novos/jovens | jovens/velhos/velhas
     terceira idade | minha/sua/nossa/mesma idade | por idade/idades`,
-  likeMe: "pessoas/gente/pacientes/alguém/outros/outras/mulheres/homens/outra/outro … como eu/ela/ele/nós/mim/minha/meu | parecid* comigo | na/no minha/meu/sua/seu/mesma situação/caso/estado/lugar",
+  likeMe: "pessoas/gente/pacientes/alguém/outros/outras/mulheres/homens/outra/outro … como eu/ela/ele/nós/mim/minha/meu | parecid* comigo | situação como a minha/dela/dele/nossa | na/no minha/meu/sua/seu/mesma situação/caso/estado/lugar",
   uncounted: "sobrepeso/obes*/gord*/fumador*/fumante*/fumo/fuma/fumam | excesso/acima de/do peso | vivem/vive/vivo/moram/moro sozinh* | cadeira de rodas",
   cant: "não posso/pode/podem/podia/podiam/consigo/consegue/conseguem/conseguia/conseguiam | não me/se posso/pode/consigo/consegue",
   whoCant: "que @cant",

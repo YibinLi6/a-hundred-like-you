@@ -242,17 +242,17 @@ const names = {
   headOnThinners: "kan sulandırıcı kullanırken başını çarpma", bleeding: "birinin görmesi gereken bir kanama", coughingBlood: "kan öksürme", clot: "olası bir kan pıhtısı", leg: "şişmiş ya da ağrıyan bacak",
   wound: "akan ya da açılan yara", hotJoint: "sıcak ve şişmiş eklem", chills: "titremeyle birlikte ateş", fever: "ameliyattan sonra ateş", newHipPain: "yeni kalçada ani ve çok şiddetli ağrı", suddenPain: "kalçada ani ve çok şiddetli ağrı", worse: "ameliyattan sonra artan ağrı ya da şişlik",
   cantPee: "idrar yapamama", knee: "kilitlenen ya da taşımayan diz", hurtInFall: "ameliyattan sonra düşme", unsure: "999'u arayıp aramama kararsızlığı",
-  legCantStand: "birden üzerine basılamayan bacak", // not read yet
-  coldLeg: "birdenbire soğuk, soluk ya da uyuşuk olan bir bacak ya da ayak", // not read yet
+  legCantStand: "birden üzerine basılamayan bacak",
+  coldLeg: "birdenbire soğuyan, solgunlaşan ya da uyuşan bir bacak ya da ayak",
 };
 const say = {
   start: "Yazdığınız belirti: {sign}. Bu şu anda oluyorsa",
   999: "999'u arayın.", "999 or A&E": "999'u arayın ya da acil servise (A&E) gidin. Arabayı kendiniz kullanmayın.",
   111: "gece ya da gündüz 111'i arayın. Kendinizi çok kötü hissederseniz 999'u arayın.", "111 or GP": "aile hekiminizden (GP) acil randevu isteyin ya da 111'i arayın. Kendinizi çok kötü hissederseniz 999'u arayın.",
   overdose: "999'u arayın ya da acil servise (A&E) gidin. Arabayı kendiniz kullanmayın. Kendinizi iyi hissediyorsanız ve yalnızca bilgi almak istiyorsanız 111'i arayın.",
-  suddenPain: "ve kalçanız yeniyse 999'u arayın ya da acil servise (A&E) gidin. Kalçanız yeni değilse aile hekiminizden (GP) acil randevu isteyin ya da 111'i arayın.",
+  suddenPain: "ve söz konusu olan yeni bir kalça proteziyse 999'u arayın ya da acil servise (A&E) gidin. Değilse aile hekiminizden (GP) acil randevu isteyin ya da 111'i arayın.",
   end: "Bu sayfaya daha sonra dönebilirsiniz. Birleşik Krallık dışındaysanız bulunduğunuz ülkenin acil durum numarasını arayın.", // written by an AI, checked by another one, no person has read it
   alone: "Yazdıklarınızda şu var: {sign}. Lütfen bu durumda yalnız kalmayın. Şu anda kötü bir şey olma ihtimali varsa hemen 999'u arayın. Ayrıca Samaritans'ı 116 123'ten gece gündüz ücretsiz arayabilirsiniz. Ya da 111'i arayıp ruh sağlığı (mental health) seçeneğini seçebilirsiniz.", // written by an AI, checked by another one, no person has read it
-  legCantStand: "ve kalçanız yeniyse 999'u arayın ya da acil servise (A&E) gidin. Dizinizse 111'i arayın.", // not read yet
+  legCantStand: "ve söz konusu olan yeni bir kalça proteziyse 999'u arayın ya da acil servise (A&E) gidin. Söz konusu olan dizse 111'i arayın.",
 };
 export default { words, short, names, say };

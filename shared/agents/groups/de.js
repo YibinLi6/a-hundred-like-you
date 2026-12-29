@@ -20,7 +20,7 @@ export default {
   aged: `über/unter/ab/bis/mit/ist/bin/wird/fast/schon @n | @n jahre/jahren/jährige*/jähriger/jährigen | @n und älter/jünger | ältere/älteren/alte/alten/junge/jungen/jüngere/jüngeren leute/leuten/menschen/personen/patienten/frauen/männer | senioren/seniorinnen/rentner*
     hochbetagte*/achtzigjährige*/siebzigjährige* | in meinem/ihrem/seinem/unserem/dem alter | mein/meinem/ihr/sein alter | nach alter`,
   likeMe: `leute/leuten/menschen/personen/patienten/andere/anderen/jemand/jemanden/jemandem/frauen/männer/männern/so/einer/eine … wie ich/mir/mich/wir/uns/ihr/ihm/meiner/meinem/meine
-    in/bei meiner/ihrer/seiner/unserer/meinem/ihrem/seinem/ähnlicher/derselben/gleicher lage/situation/fall/zustand | meinesgleichen | wie bei mir`,
+    in/bei meiner/ihrer/seiner/unserer/meinem/ihrem/seinem/ähnlicher/derselben/gleicher lage/situation/fall/zustand | meinesgleichen | mir/uns ähnlich/ähnliche/ähneln | wie bei mir`,
   uncounted: "übergewicht*/adipositas/adipös*/fettleibig*/raucher/rauchern/raucherin*/rauchen/rauche | dicke/dicken/schwere/schweren leute/menschen/personen/frauen/männer | zu dick/schwer | allein leben/lebe/lebende* | rollstuhl*",
   cant: "kann/konnte/konnten/können nicht | kann/konnte/konnten/können … nicht | nicht … kann/konnte/konnten/können | nicht mehr/länger",
   whoCant: "@before … nicht | nicht … @before",

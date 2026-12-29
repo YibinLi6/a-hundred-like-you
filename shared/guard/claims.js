@@ -9,6 +9,8 @@
 //           or when the sentence says what people can do, or how it went for them
 //   many    amounts that count only with what people can do, or how it went for them
 //   people  words for people
+//   likeYou a clause of its own that says how these people are like the visitor: "die Ihnen ähnlich sind". The commas
+//           around it part nothing
 //   them    what makes a number or a few a part of people
 //   all     everybody, or nobody
 //   every   the same with a word for people: "all patients"
