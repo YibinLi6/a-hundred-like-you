@@ -5,7 +5,8 @@ import { test } from "node:test";
 import { catalogue, load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { Emitter } = await load("shared/agents/emitter.js");
-const { Story, storyOf } = await load("sites/main/js/story.js");
+const { Story } = await load("sites/main/js/story.js");
+const { storyOf } = await load("sites/main/js/steps.js");
 
 const MAIN = "http://localhost/main",
   EVIDENCE = "http://evidence.example";
@@ -61,6 +62,7 @@ async function open(...words) {
     agents = new InventedAgents();
   count.regions = [{ id: "north" }];
   const story = new Story({ visit, agents });
+  story.tell = () => tellOf(story, agents);
   const says = (one) => {
     agents.say("visitor", one);
     visit.say(one);
@@ -68,6 +70,8 @@ async function open(...words) {
   words.forEach(says);
   return { visit, agents, story, says };
 }
+/** The story as the page tells it when somebody opens "Who was asked". */
+const tellOf = ({ notes }, { transcript, log }) => storyOf({ notes, transcript, log });
 /** The steps in short: ["you wrote", "goal_finder heard", …]. */
 const inShort = ({ steps }) =>
   steps.map(
@@ -330,8 +334,8 @@ test("after a reload the story goes on, and an old visit without notes has what 
   const { visit, agents, story } = await open("I want to kneel in my garden again after my new knee.");
   visit.matchWords();
   const kept = JSON.parse(JSON.stringify(story.notes));
-  assert.deepEqual(new Story({ visit, agents, notes: kept }).tell(), story.tell());
-  assert.deepEqual(inShort(new Story({ visit, agents }).tell()), ["you wrote"]);
+  assert.deepEqual(tellOf(new Story({ visit, agents, notes: kept }), agents), story.tell());
+  assert.deepEqual(inShort(tellOf(new Story({ visit, agents }), agents)), ["you wrote"]);
   assert.deepEqual(storyOf({ notes: [], transcript: [], log: [] }), { steps: [], more: [], hasAi: false });
 });
 

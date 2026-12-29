@@ -10,6 +10,7 @@ import { CLERKS, giver, taker } from "../../ui/handover.js";
 import { nodesOf } from "../../ui/parts.js";
 import { COMMA, decimal, langOf, list, ours, SPACE, t } from "../../ui/translate.js";
 import { NEVER_WRITTEN } from "../proposal.js";
+import { storyOf } from "../steps.js";
 import { ASKED } from "./asking.js";
 import { addStyles } from "./styles.js";
 import { DESKS, forWhom } from "./wording.js";
@@ -391,7 +392,8 @@ export async function drawStory(page, { card }) {
     const known = card(ref);
     return known && { title: known.title, names: known.names };
   };
-  const { steps, more, hasAi } = page.story.tell();
+  const { transcript, log } = page.voice.agents;
+  const { steps, more, hasAi } = storyOf({ notes: page.story.notes, transcript, log });
   if (steps.length === 0) return null;
   await Promise.all([complete(page, [...steps, ...more.flatMap((group) => group.steps)]), styles()]);
   const listOf = (some) =>
