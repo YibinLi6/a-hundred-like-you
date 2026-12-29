@@ -195,6 +195,37 @@ test("whoever counts the hundred finds everybody: no head is hidden behind someb
         }
 });
 
+test("those who do it stand in front, those with more trouble behind them, and those who can't at the back", () => {
+  for (const box of [
+    [390, 230],
+    [1024, 300],
+    [1440, 330],
+  ])
+    for (const [front, partly] of [
+      [12, 30],
+      [30, 41],
+      [35, 44],
+    ])
+      for (const name of names.filter((one) => one !== "stairs" && one !== "bus")) {
+        const goals = stand({ name, front, partly }, box),
+          rowOf = (from, to) => goals.slice(from, to).reduce((sum, { row }) => sum + row, 0) / (to - from),
+          [first, second, third] = [rowOf(0, front), rowOf(front, front + partly), rowOf(front + partly, 100)];
+        assert.ok(first + 0.4 < second && second + 0.4 < third, `${name}, ${front} and ${partly} in ${box}`);
+      }
+});
+
+test("no row of buses hides the windows of the next one", () => {
+  for (const box of [
+    [390, 230],
+    [1440, 330],
+  ]) {
+    const goals = stand({ name: "bus", front: 36, partly: 58 }, box).slice(0, 94),
+      heights = [...new Set(goals.map(({ y }) => Math.round(y)))].sort((a, b) => a - b),
+      ways = heights.slice(1).map((y, i) => y - heights[i]);
+    assert.ok(Math.max(...ways) - Math.min(...ways) <= 1, `${ways} in ${box}`);
+  }
+});
+
 const kinds = (goals) =>
   goals.map(({ tone, pale }) =>
     tone === 1 && pale === 0

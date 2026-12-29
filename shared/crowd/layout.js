@@ -67,9 +67,9 @@ export function loose(box, cols, seed) {
 
 /** So many people may stand beside each other. Those who are too many for one row stand behind it. */
 const FILES = [10, 13, 17, 20, 25, 34, 50];
-const PITCH = 32, // the least room for one person to the side, in body units,
+const PITCH = 35, // the least room for one person to the side, in body units,
   LAPPED = 0.42, // or so much of what a wide pose takes: two rows of beds show every face
-  DEPTH = 0.38, // and to the row behind, in heights: a head looks over the shoulders in front of it
+  DEPTH = 0.41, // and to the row behind, in heights: a head looks over the shoulders in front of it
   DEEPEST = 0.6;
 const FAR = 0.84; // so tall people in the last row are, against those in the first
 const TALLEST = 1.2; // somebody tall with a hat, against the average, and a little air
@@ -78,7 +78,7 @@ const MUCH = 0.75; // people keep to their rows as long as they are no smaller t
 const HILL = 0.3, // the ground goes up and down by so much of the way to the row behind,
   STRAY = 0.2, // and everybody stands up to so much of it further back
   UNLIKE = 0.05; // and is larger or smaller than the one beside them by up to so much
-const SLANT = 0.42; // a place in the next row comes after those that are so much of the width further to the left
+const SLANT = 0.72; // a place in the next row comes after those that are so much of the width further to the left: who does it is in front, who can't is at the back
 
 const standings = new Map();
 /**
@@ -101,7 +101,7 @@ function standing(cols, seed, straight) {
     const steps = [];
     while (steps.length < min(cols, COUNT - row * cols)) {
       const party = 1 + floor(rnd() * 4);
-      for (let i = 0; i < party; i++) steps.push(i ? 0.78 + rnd() * 0.14 : 1.15 + rnd() * 0.45);
+      for (let i = 0; i < party; i++) steps.push(i ? 0.86 + rnd() * 0.14 : 1.15 + rnd() * 0.45);
     }
     steps.length = min(cols, COUNT - row * cols);
     steps[0] = row ? rnd() * 0.7 : 0;
@@ -136,19 +136,30 @@ function standing(cols, seed, straight) {
  * in body units: where the places are narrower, `places.step` says how far every second person steps
  * back. `reach` is how far people and their things go to the left and right of their place, in body
  * units: at most `over` pixels beyond the box. `above` is room, in rows, for people in the last row
- * who step back, or up. Whoever already stands in rows of `files` people keeps to them, unless the
+ * who step back, or up, and `depth` is the least way from row to row, in heights. Whoever already stands in rows of `files` people keeps to them, unless the
  * others would make everybody much larger: nobody should have to look for a new place without a reason.
  */
 export function rows(
   box,
-  { gap = 0, split = COUNT, need = 0, reach = [27, 27], over = 0, above = 0, seed = 7, files, straight = false } = {},
+  {
+    gap = 0,
+    split = COUNT,
+    need = 0,
+    reach = [27, 27],
+    over = 0,
+    above = 0,
+    depth = DEPTH,
+    seed = 7,
+    files,
+    straight = false,
+  } = {},
 ) {
   const top = FAR * TALLEST + gap,
     uneven = HILL + STRAY;
   const fits = FILES.map((cols) => {
     const n = ceil(COUNT / cols),
       fit = (spare) =>
-        min(box.w / cols / max(PITCH, need * LAPPED), box.h / ((n - 1 + uneven + spare) * DEPTH + top) / 100);
+        min(box.w / cols / max(PITCH, need * LAPPED), box.h / ((n - 1 + uneven + spare) * depth + top) / 100);
     const steps = box.w / cols / fit(0) < need,
       spare = steps || !need ? above : 0;
     return { cols, n, k: fit(spare), steps, spare };

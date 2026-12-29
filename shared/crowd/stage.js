@@ -183,6 +183,7 @@ export function arrange(
       reach: scene.reach,
       over: margin * 0.8,
       above: scene.above,
+      depth: scene.depth,
       straight,
       seed,
       files,
@@ -201,8 +202,8 @@ export function arrange(
   });
   const apart = 100 * Math.min(APART * size, Math.max(0, deep / 100 - SHOULDERS * size));
   places.forEach((place, i) => {
-    const hasRoom = place.row < places.rows - 1; // behind the last ones there is none
-    if (!hasRoom || (climbs(i) ? beginOf(i) < front : groupOf(i) !== 1)) return;
+    const hasRoom = place.row < places.rows - 1; // behind the last ones there is none, and a bus would hide the one behind it
+    if (scene.joined || !hasRoom || (climbs(i) ? beginOf(i) < front : groupOf(i) !== 1)) return;
     place.y -= apart;
     place.at.y -= apart;
   });
