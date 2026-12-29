@@ -34,12 +34,12 @@ export default {
   // --- The guide ----------------------------------------------------------------------------------
 
   "The evidence desk": "Nuestra página sobre la investigación médica",
-  "Ask what might help, such as “Do exercises help?”": "Pregunte qué podría ayudar, por ejemplo “¿Ayudan los ejercicios?”", // not read yet
+  "Ask what might help, such as “Do exercises help?”": "Pregunte qué podría ayudar, por ejemplo «¿Ayudan los ejercicios?»", // not read yet
   "Ask what might help": "¿Qué ayuda?", // a small phone has no room for more
   "The evidence desk is reading what you wrote": "Esta página está leyendo lo que usted ha escrito",
   "The evidence desk is looking through its cards": "Esta página busca en sus fichas",
   "The recovery desk": "Nuestra página sobre la recuperación",
-  "Ask about the first weeks, such as “When can I drive?”": "Pregunte por las primeras semanas, por ejemplo “¿Cuándo podré conducir?”", // not read yet
+  "Ask about the first weeks, such as “When can I drive?”": "Pregunte por las primeras semanas, por ejemplo «¿Cuándo podré conducir?»", // not read yet
   "Ask about these weeks": "¿Qué quiere saber?",
   "The recovery desk is reading what you wrote": "Esta página está leyendo lo que usted ha escrito",
   "The recovery desk is looking through its cards": "Esta página busca en sus fichas",

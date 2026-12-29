@@ -330,8 +330,17 @@
 /* Not our desk and not our paper, so neither is white or yellow. The largest word is whose they are. */
 [data-kind="partner"] .sign, [data-kind="partner"] .sign::before { background: var(--paper); color: var(--pen); --ring: var(--pen); }
 .quoted { gap: .75rem; padding: 1.125rem 1.625rem 1.25rem; background: var(--paper); color: var(--pen); --ring: var(--pen); }
-.quoted > p:first-child a { display: block; width: fit-content; margin-block: -.5rem; padding-block: .5rem; font: 640 2.25rem/1.15 var(--display); letter-spacing: -.02em; }
-.quoted q span { white-space: nowrap; }
+.speaks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
+.speaks a { margin-block: -.5rem; padding-block: .5rem; font: 640 2.25rem/1.15 var(--display); letter-spacing: -.02em; }
+.speaks span { font: 600 1.25rem/1.35 var(--display); }
+.was-asked { padding-bottom: .75rem; border-bottom: var(--line) solid; }
+.quoted .whole { white-space: nowrap; }
+.quoted q > span { display: block; text-wrap: pretty; }
+/* The marks stand in the lines of the two parts, not above and below them. */
+.quoted q::before, .quoted q::after { content: none; }
+.quoted q > :first-child::before { content: open-quote; }
+.quoted q > :last-child::after { content: close-quote; }
+.quoted .rest-of-it { margin-top: .6rem; }
 
 /* The signs that can't wait are the paper itself. */
 .leaf .signs { --ground: #FFF; --ink: #1D1B2E; margin: 0; padding: 0; }
@@ -342,13 +351,13 @@
 /* A single paper has the room for larger letters. */
 @media (min-width: 60.01rem) {
   [data-papers="1"] .leaf { padding: 1.625rem 2rem 1rem; font-size: 1.5rem; }
-  [data-papers="1"] :is(.leaf h3, .quoted > p:first-child a) { font-size: 3rem; }
+  [data-papers="1"] :is(.leaf h3, .speaks a) { font-size: 3rem; }
   [data-papers="1"] .leaf .signs section > :first-child { font-size: 2.25rem; } /* "appointment" has to fit into the first column */
   [data-papers="1"] .leaf > .leaf-ask { margin: .875rem -2rem 0; padding: .75rem 2rem .875rem; font-size: 1.875rem; }
   [data-papers="1"] .leaf-foot { margin-top: 1.25rem; font-size: 1.375rem; }
-  [data-papers="1"] .quoted .t-sub { font-size: var(--t-head); }
+  [data-papers="1"] .quoted { font-size: 1.375rem; }
+  [data-papers="1"] .quoted .t-sub { font-size: var(--t-head); line-height: 1.12; }
   [data-papers="1"] .quoted .t-label { font-size: var(--t-sub); }
-  [data-papers="1"] .quoted .t-lead { font-size: var(--t-label); }
 }
 
 /* First the hands come over the desks, then what they ask back and the papers, and at last the visitor's hand. When a
@@ -400,7 +409,7 @@
   .leaf-head { display: block; }
   .leaf-head p { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
   .leaf h3 { font-size: 1.75rem; }
-  .quoted > p:first-child a { display: inline; font: inherit; letter-spacing: 0; } /* the name stands right above */
+  .speaks a { display: none; } /* the name stands right above, with its address */
   .leaf > .leaf-ask { margin-inline: -1rem; padding-inline: 1rem; }
   .leaf-foot, .leaf-foot.brief, .leaf-usual { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
   .coming .leaf, .leaf.coming { animation: none; }

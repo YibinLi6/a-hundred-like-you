@@ -998,8 +998,10 @@ const sentences = {
   "This page kept it back: there was no good place for it.": "本页没有转给您，因为当时没有合适的地方。", // not read yet
   "This page kept it back: you had stopped.": "本页没有转给您，因为您已经按了停止。", // not read yet
   "From the desk for your hospital": "来自我们为您医院做的网页",
-  "The guide asked: {1}": "助手问的是：{1}",
-  "{1} is somebody else's website. We don't run it and haven't checked it.": "{1}是别人的网站，不由我们管理，我们也没有检查过。",
+  "Our guide asked: {1}": "我们的助手问的是：{1}", // not read yet
+  "Only these words went there.": "发过去的只有这些话。", // not read yet
+  "The agent of another team": "另一个团队的智能体", // not read yet
+  "The website of another team": "另一个团队的网站", // not read yet
 
   // --- After the operation: the signs that can't wait. Every word counts here -----------------------
 
@@ -1340,6 +1342,8 @@ const sentences = {
   "1 desk": "1家医院", // not read yet
   "{1} desks": "{1}家医院", // not read yet
   "1 website": "1个网站",
+  "1 silent website": "1个没有回答的网站", // not read yet
+  "{1} of {2} websites": "{2}个网站中的{1}个", // not read yet
   "{1} websites": "{1}个网站",
   "{1} hospital desks": "{1}家医院的网页",
   "{1} desks, {2}": "{1}家医院，{2}", // not read yet

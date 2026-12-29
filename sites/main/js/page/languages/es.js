@@ -1046,8 +1046,10 @@ const sentences = {
   "This page kept it back: there was no good place for it.": "Esta página no envió la pregunta: no había un buen sitio para ponerla.", // not read yet
   "This page kept it back: you had stopped.": "Esta página no envió la pregunta: usted ya había parado.", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
-  "The guide asked: {1}": "La guía preguntó: {1}",
-  "{1} is somebody else's website. We don't run it and haven't checked it.": "{1} es una página web que no es nuestra. No la gestionamos ni la hemos revisado.",
+  "Our guide asked: {1}": "Nuestra guía preguntó: {1}", // not read yet
+  "Only these words went there.": "Solo se enviaron estas palabras.", // not read yet
+  "The agent of another team": "El agente de otro equipo", // not read yet
+  "The website of another team": "La página web de otro equipo", // not read yet
 
   // --- After the operation: the signs that can't wait. Every word counts here -----------------------
 
@@ -1212,7 +1214,7 @@ const sentences = {
   "You": "Usted",
   "You: {1}": "Usted: {1}", // not read yet
   "This page": "Esta página",
-  "Ask the guide, such as “When can I drive again?”": "Pregunte a la guía, por ejemplo “¿Cuándo podré conducir?”", // not read yet
+  "Ask the guide, such as “When can I drive again?”": "Pregunte a la guía, por ejemplo «¿Cuándo podré conducir?»", // not read yet
   "Ask the guide": "Pregunte a la guía",
   "Send": "Enviar",
   "Please stop": "Pare, por favor",
@@ -1388,6 +1390,8 @@ const sentences = {
   "1 desk": "1 hospital", // not read yet
   "{1} desks": "{1} hospitales", // not read yet
   "1 website": "1 web",
+  "1 silent website": "1 web sin respuesta", // not read yet
+  "{1} of {2} websites": "{1} de {2} webs", // not read yet
   "{1} websites": "{1} webs",
   "{1} hospital desks": { one: "{1} página nuestra sobre un hospital", other: "{1} páginas nuestras sobre hospitales" },
   "{1} desks, {2}": { one: "{1} hospital, {2}", other: "{1} hospitales, {2}" }, // not read yet
