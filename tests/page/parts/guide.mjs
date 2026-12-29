@@ -81,7 +81,7 @@ export function guide(world) {
 
     const asked = [...model.askedAbout(words), ...model.heardAbout(words)];
     assert.ok(asked.length >= 2);
-    assert.equal(await textOf(page, "#asked"), "Who was asked"); // the line at the top counts desks and websites only
+    assert.equal(await textOf(page, "#asked"), "Who did what"); // the line at the top counts desks and websites only
     await page.locator("#asked").click();
     assert.match(
       await textOf(page, "dialog.asked"),

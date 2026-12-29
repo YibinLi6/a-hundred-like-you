@@ -232,7 +232,7 @@ export function studies(world) {
       });
     }
 
-  test("only the numbers of the studies go out, and Who was asked has each of them", async (t) => {
+  test("only the numbers of the studies go out, and Who did what has each of them", async (t) => {
     const { page, asked } = await looked(t),
       sent = asked.map(({ doi }) => doi);
     assert.deepEqual(await logOf(page), [[sent.join(", "), sent.map((doi) => `${doi}: not withdrawn.`).join(" ")]]);

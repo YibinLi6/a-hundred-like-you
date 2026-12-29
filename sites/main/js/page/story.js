@@ -1,4 +1,4 @@
-// "Who was asked" begins with the story of the visit: who did what, one step after the other,
+// "Who did what" begins with the story of the visit: who did what, one step after the other,
 // along a line that hands on from one to the next. What tells the three apart is what a step is made of: what the visitor
 // did is a slip of paper, an AI is somebody who stands on a stage, and what the page did is set in type.
 
@@ -20,6 +20,13 @@ const WHO = { you: t`You`, page: t`This page` };
 const EACH_DOES = t`You write, tap and allow. An AI reads and answers. This page checks, counts and crosses out.`;
 const NO_AI = { wrote: t`No AI took part. The page went by the words it knows.`, tapped: t`No AI took part.` };
 const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide`, listener: t`Listener` };
+/** What the listener has found. listener.js says what each of its words means. */
+const HEARD = {
+  NO: t`There were none.`,
+  NOW: t`There was one.`,
+  TODAY: t`Found something that a nurse or a doctor should hear of today.`,
+  TALK: t`Found that somebody needs to talk to someone now.`,
+};
 /** Whom our guide can ask, by the names of its tools. */
 const ASKS = {
   ...DESKS,
@@ -121,10 +128,7 @@ function doneByAi(act, site) {
     case "failed":
       return inTurn(isOurs(site), ours(act.why));
     case "listened":
-      return inTurn(
-        t`Checked whether this was a call for help.`,
-        act.heard === true ? t`It was.` : act.heard === false && t`It was not.`,
-      );
+      return inTurn(t`Looked for signs that somebody needs a doctor right now.`, HEARD[act.heard]);
     case "took part":
       return line(t`Was asked, and gave an answer.`);
     case "translated":
@@ -435,13 +439,7 @@ export async function drawStory(page, { card }) {
     );
   }
   if (steps.length > from) parts.push(listOf(steps.slice(from)));
-  return el(
-    "div",
-    { class: "story rule" },
-    el("h3", { class: "t-sub" }, t`Who did what`),
-    el("p", { class: "each" }, noAi || EACH_DOES),
-    parts,
-  );
+  return el("div", { class: "story rule" }, el("p", { class: "each" }, noAi || EACH_DOES), parts);
 }
 
 let coming = null;

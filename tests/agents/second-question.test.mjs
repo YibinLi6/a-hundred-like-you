@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { load, read } from "./helpers/source.mjs";
 import { close, model, openPage } from "./helpers/web.mjs";
+import { gate } from "../page/helpers/model.mjs";
 
 const { sentencesIn } = await load("sites/main/js/sentences.js");
 after(close);
@@ -101,6 +102,11 @@ for (const none of [false, true]) {
           { text } = await page.said(words),
           say = sentencesIn(language);
         assert.deepEqual(goalsOf(page.visit), goals, words);
+        if (name === "choice") {
+          assert.ok(text.startsWith(say.choice), `${words}\n${text}`);
+          assert.ok(!none || text.includes(say.noAi.split(/(?<=[.。])\s*/)[0]), text);
+          continue;
+        }
         const [first] = say[name].split(/(?<=[.。])\s*/);
         assert.ok(text.includes(first) && !text.startsWith(first), `${words}\n${text}`);
         if (none) assert.ok(text.startsWith(say.noAi.split(/(?<=[.。])\s*/)[0]), text);
@@ -109,6 +115,24 @@ for (const none of [false, true]) {
     }
   });
 }
+
+test("whether to have it is answered first, and how it was found last, when the goal finder was too slow", async () => {
+  const words = "My hip is so stiff that I can't put my socks on. Should I have the operation?",
+    slow = gate(),
+    page = await openPage();
+  model.when(words, ({ tools }) =>
+    tools.includes("goal_finder")
+      ? { tool: "goal_finder", input: { request: "Find the goals." } }
+      : tools.includes("website_propose_goals") && slow.step(),
+  );
+  const { text } = await page.said(words);
+  slow.open();
+  assert.deepEqual(goalsOf(page.visit), ["hip-socks"]);
+  assert.match(
+    text,
+    /^Whether to have it is for you and your surgeon to decide\. I heard "[^"]*my socks on"\. I went by key words, because the AI is slow right now\.$/,
+  );
+});
 
 test("what can go wrong is told with our figures, and whoever fears to end up worse hears how many did", async () => {
   for (const [words, figure] of [

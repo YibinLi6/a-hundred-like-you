@@ -92,9 +92,9 @@ and the figure is of a hundred people like her.
 
 ### A few short questions
 
-Only what changes the answer for these goals: how it is now, a disability, being a woman or a man, and a
-few more. One at a time, with large buttons, and every one can be skipped. Next to them stands "Your
-answer stays on this page."
+What changes the answer most: how it is now, a disability, being a woman or a man, and more.
+One at a time, with large buttons, and each can be skipped. Then it says how many others said the same.
+"Your answer stays on this page."
 
 ### The answer
 
@@ -105,7 +105,8 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every word on a slip can be tapped and changed.
-- **How sure.** "Give or take a few: 10 to 15. We know the result of one operation in four."
+- **How sure.** "Give or take a few: 10 to 15. We know the result of one operation in four." *What about the
+  others?* says what isn't known.
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** Nearly everybody had it before the operation, so it stands under every answer: 88 of 100
   had less than before.
@@ -120,8 +121,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
   lines of one hospital's table have very few people, so each desk hides its table, and only a region's sum can be read.
 - **And for men? Over 80?** The guide counts again for whomever somebody asks about, with an AI or without,
   and goes there with them.
-- **Your age.** We don't ask about it. The same part shows the same people at each of four ages, and
-  everybody finds themselves there.
+- **Your age.** We don't ask. *At your age?* shows the same people at each of four ages.
 - **If you can do it now,** the page says that first, and then how many could not afterwards, or not as
   well.
 
@@ -209,7 +209,7 @@ meanwhile isn't taken there, and finds a button.
 has any: *Do you have stairs at home?* Our guide has read the visitor's words, so it passes the question on only
 when the answer isn't there already. *Yes* sends "There are stairs at home." and brings the card. *No* sends nothing.
 
-*Who was asked* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
+*Who did what* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
 and wrote.
 
 **It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in March. What
@@ -237,7 +237,7 @@ knows. The figures are the same, because no AI ever counts.
 
 The guide still offers to ask our evidence desk and our recovery desk, in the same words and only after a
 yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page
-sends the words, and code on the desk's side finds the cards. *Who was asked* says so. The same way is
+sends the words, and code on the desk's side finds the cards. *Who did what* says so. The same way is
 taken when an AI fails after the yes, so the visitor gets an answer and not an error. The agents of other
 teams' websites need an AI, so the guide doesn't offer them then. But what can be sown once the visitor may
 kneel again needs none, and the page for the fridge works in full: for both the page asks Sow Clock for nothing but

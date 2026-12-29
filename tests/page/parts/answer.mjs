@@ -36,7 +36,7 @@ export function answer(world) {
     const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
     assert.ok(
       info.includes(
-        `Give or take a few: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals? Check it yourself`,
+        `Give or take a few: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. What about the others? How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals? Check it yourself`,
       ),
       info,
     );
@@ -221,12 +221,73 @@ export function answer(world) {
     );
     const sure = await textOf(page, "#limits");
     for (const words of [
-      `We checked ranges like this against a later year, and they held for ${facts["range-held"].text} people.`,
+      `We tried such ranges on a later year. For ${facts["range-held"].text} people, the later number of their group fell inside.`,
       "About one in four who had the operation are counted.",
       `If the missing people did worse by as much, the number for everyone would be ${facts["knee-kneel-if-worse"].text}, not ${value("knee-kneel-everyone")}.`,
     ])
       assert.ok(sure.includes(words), words);
     assert.match(await textOf(page, "#help"), /^What might help\? Some people never try\. In a study of 122 people/);
+  });
+
+  test("one tap behind the one operation in four leads to what is known of the others, whoever stands there", async (t) => {
+    const others = {
+      en: [
+        "What about the others?",
+        /^About one in four who had the operation are counted\. .+ Nobody knows how they did\.$/,
+      ],
+      es: ["¿Y las demás?", /^Se cuenta más o menos a una de cada cuatro personas operadas\./],
+      zh: ["其他人呢？", /^做过手术的人中，大约每四个有一个被统计在内。/],
+    };
+    /** One tap on the link. The point has the focus and stands above the guide's bar, and with its title where both fit. */
+    async function leadsThere(page, code, { withTitle, at }) {
+      const [name, point] = others[code];
+      await page.locator("#answer .info").getByRole("button", { name, exact: true }).click();
+      const seen = await page.evaluate(() => {
+        const { activeElement: it } = document,
+          { top, bottom } = it.getBoundingClientRect();
+        return {
+          text: it.textContent,
+          isInSight: top >= 0 && bottom <= document.getElementById("guide").getBoundingClientRect().top,
+          title: document.querySelector("#limits h2").getBoundingClientRect().top,
+        };
+      });
+      assert.match(seen.text, point, at);
+      assert.ok(seen.isInSight, `${at}: it is not in sight`);
+      if (withTitle) assert.ok(seen.title >= 0, `${at}: the title is gone`);
+    }
+    for (const [width, height] of [
+      [390, 844],
+      [375, 667],
+      [1366, 768],
+    ])
+      for (const code of Object.keys(others)) {
+        const page = await openPage(t, world.sites, {
+          ...EXAMPLE,
+          width,
+          height,
+          before: (page) => (code === "en" ? null : remember(page, code)),
+        });
+        await turned(page, code);
+        await answered(page);
+        await leadsThere(page, code, {
+          withTitle: width > 1000 && code === "en",
+          at: `${code}, ${width} by ${height}`,
+        });
+      }
+
+    const page = await openPage(t, world.sites, EXAMPLE);
+    await answered(page);
+    await page
+      .locator("#answer .switch")
+      .getByRole("button", { name: /^Everyone/ })
+      .click();
+    await leadsThere(page, "en", { at: "everyone" });
+    const mum = await openPage(t, world.sites, {
+      kept: visitWith([{ quote: "My mum wants to kneel in her garden", question: "knee-kneel" }]),
+      place: KNEELING,
+    });
+    await answered(mum);
+    await leadsThere(mum, "en", { at: "for a mum" });
   });
 
   test('beside "How sure is this?" a line shows the range where the sentence says it is, and on a phone the sentence is enough', async (t) => {
@@ -260,7 +321,7 @@ export function answer(world) {
       );
       await falling
         .filter({
-          hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.`,
+          hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the later number fell inside for only ${held} of 100 people.`,
         })
         .waitFor();
       await page

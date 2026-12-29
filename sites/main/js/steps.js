@@ -1,6 +1,7 @@
-// Who did what in this visit, in its order: the visitor, an AI, or the page itself. "Who was asked" begins with it.
+// Who did what in this visit, in its order: the visitor, an AI, or the page itself. "Who did what" begins with it.
 // Nobody needs this before they open that, so it is not in story.js, which is there from the first moment.
 
+import { wordIn } from "../agents/listener.js";
 import { NEVER_WRITTEN } from "./proposal.js";
 
 /** So many steps are in sight. The others are one tap away. */
@@ -75,7 +76,7 @@ export function storyOf({ notes, transcript, log }) {
         : undefined; // otherwise the visitor was asked, and that is told
     }
     if (agent === "listener")
-      return step("ai", (turn.listened = { did: "listened", ...act, ...listenedIn(reply) }), by);
+      return step("ai", (turn.listened = { did: "listened", ...act, heard: wordIn(reply.text) }), by);
     if (!SPEAKS.includes(agent)) return step("ai", { did: "took part", ...act }, by);
     const proposed = reply.calls.find(({ name }) => name === "website_propose_goals"),
       wrote = reply.calls.find(({ name }) => name === "website_write_sheet");
@@ -173,13 +174,6 @@ function heardIn({ arguments: json }) {
     .map((one) => String(one?.quote ?? "").trim())
     .filter(Boolean);
   return { quotes: [...new Set(quotes)], isAlarm: said.emergency === "yes" };
-}
-
-/** What the listener has made of a message: { heard }. It answers with one word. Null is for any that we don't know. */
-function listenedIn({ text }) {
-  const [word = ""] = /[a-z]+/i.exec(text) ?? [],
-    says = word.toUpperCase();
-  return { heard: says === "NO" ? false : ["TALK", "NOW", "TODAY"].includes(says) || null };
 }
 
 /** Whether the page has taken something back in it that an AI had made up. Nobody should have to look for that. */

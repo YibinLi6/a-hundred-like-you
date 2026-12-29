@@ -90,6 +90,7 @@ export function compare(page, { draw, toPart }) {
   const line = el("button", { class: "unfold", type: "button", onClick: goThere }); // what a phone shows of the rows at first
   const element = el("section", { class: "part", id: "compare" }, title, line, body);
   const link = el("button", { class: "words", type: "button", onClick: goThere });
+  const atAnyAge = el("button", { class: "words", type: "button", onClick: toAges });
   const opened = new Set(); // the questions whose rows somebody has opened there
   let question = null; // the one that is on the stage
   let staged = null; // the other people who are on the stage: { step, said }
@@ -124,6 +125,15 @@ export function compare(page, { draw, toPart }) {
     opened.add(question.id);
     fold();
     toPart("compare");
+  }
+
+  /** The same as a tap on "age" below the rows, which may still be on their way. The title says it at once. */
+  async function toAges() {
+    const { id } = question;
+    fill(title, fromMe(t`What was it at my age?`, page.whose));
+    goThere();
+    const comparison = await visit.compared().catch(() => null); // the rows say themselves that they can't be loaded
+    if (question.id === id) comparison?.show({ question: id, by: "age" });
   }
 
   /**
@@ -251,6 +261,11 @@ export function compare(page, { draw, toPart }) {
     linkFor: (one) => {
       fill(link, el("span", {}, linkTitle(page, visit.shown(one.id), staged)));
       return hasRows(one) && link;
+    },
+    /** The quiet link to the four ages, or null when they can't be counted. */
+    atAnyAge: (one) => {
+      fill(atAnyAge, page.whose ? t`At their age?` : t`At your age?`);
+      return visit.hasAges(one.id) && atAnyAge;
     },
     /**
      * Fetches the rows in good time, so that they are there when the answer is. The ages come for everybody. Only who has told

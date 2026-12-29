@@ -136,7 +136,7 @@ export function troubleKeeping(world) {
 
   // README.md promises "every website that was asked, every word that left the page". The answer takes a while, somebody loads
   // the page again, and the list once said "0 other websites" and one call to an AI.
-  test("what had just gone out is in “Who was asked” after a reload, too, and it says that no answer came", async (t) => {
+  test("what had just gone out is in “Who did what” after a reload, too, and it says that no answer came", async (t) => {
     const words = "What does research say about a kneeling lesson?",
       { model } = world.sites,
       waiting = gate({ text: "Too late." });

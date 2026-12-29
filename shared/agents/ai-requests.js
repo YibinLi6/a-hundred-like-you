@@ -61,6 +61,7 @@ export class AiRequests {
    * :param job: what it is for when the visitor doesn't get to read the reply as an answer: "aside" or "translation"
    * :param stopped: a signal that ends it with an error: nobody waits any more for the site whose agent asks
    * :param within: a signal, too. When that comes first there is no reply, and no error
+   * :param byWords: whether the page goes by key words then, for the log
    * :param brief: cut it off as soon as it has a caption of so many sentences. The runtime can't send max_tokens, and
    *     a limit on tokens would leave nothing over from a model that thinks first
    * :param quiet: nobody gets to see it while it is written
@@ -78,6 +79,7 @@ export class AiRequests {
       job = null,
       stopped = null,
       within = null,
+      byWords = false,
       brief = 0,
       quiet = false,
     },
@@ -129,14 +131,18 @@ export class AiRequests {
       // Whoever ends a request says nothing about the AI. A notice of our relay does, and it ends the turn itself.
       const isEnded = stops.some((signal) => signal?.aborted);
       if (isWaitedFor && (error instanceof PlainFailure || !isEnded)) this.#tell.hasAnswered(false);
-      return this.#giveUp(error, { entry, turn, stopped, within });
+      return this.#giveUp(error, { entry, turn, stopped, within, byWords });
     }
   }
 
   // What the log says of a request without a reply. Comes to null, or throws the error on.
-  #giveUp(error, { entry, turn, stopped, within }) {
+  #giveUp(error, { entry, turn, stopped, within, byWords }) {
     const isTooSlow = within?.aborted && !turn?.abort.signal.aborted;
-    if (isTooSlow || stopped?.aborted) entry.failed = "It took too long, so nobody waited for it.";
+    if (isTooSlow || stopped?.aborted)
+      entry.failed =
+        isTooSlow && byWords
+          ? "It was slow this time, so the page went by key words."
+          : "It took too long, so nobody waited for it.";
     if (isTooSlow) return null;
     if (stopped?.aborted) throw error;
     const failure = this.#failureOf(error);

@@ -47,7 +47,7 @@ function sayFalling(known, { id }) {
   );
   return (
     held &&
-    t`This has gone down a little each year. Of everyone it was ${first} of 100, then ${second}, then ${third}. So here the range held for only ${held} of 100 people.`
+    t`This has gone down a little each year. Of everyone it was ${first} of 100, then ${second}, then ${third}. So here the later number fell inside for only ${held} of 100 people.`
   );
 }
 
@@ -56,7 +56,8 @@ export function limits(page) {
     line = scale(),
     forecast = el("p", { class: "forecast" });
   const falling = el("p", { hidden: true }),
-    missing = el("li", { hidden: true });
+    missing = el("li", { hidden: true }),
+    uncounted = el("li", { tabindex: "-1" });
   const inStudies = el("div", { class: "in-studies", tabindex: "-1", hidden: true });
   const first = el("ul", { class: "points" });
   const rest = el("ul", { class: "points" });
@@ -82,7 +83,7 @@ export function limits(page) {
       el(
         "p",
         {},
-        t`We checked ranges like this against a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.`,
+        t`We tried such ranges on a later year. For 96 of 100 people, the later number of their group fell inside. A range can't say anything about people who did not answer.`,
       ),
       falling,
       inStudies,
@@ -152,6 +153,16 @@ export function limits(page) {
 
   return {
     element,
+    /** To what is said of those who are not counted. Where it can't be seen together with the title, it stands in the middle. */
+    toUncounted() {
+      const { top: bar } = document.getElementById("guide").getBoundingClientRect(),
+        isNear = uncounted.getBoundingClientRect().bottom - element.getBoundingClientRect().top < bar;
+      (isNear ? element : uncounted).scrollIntoView({
+        behavior: calm() ? "instant" : "smooth",
+        block: isNear ? "start" : "center",
+      });
+      uncounted.focus({ preventScroll: true });
+    },
     draw({ question, answer, chosen, counted: { low, high }, said }) {
       fill(range, said.range);
       line.show([Math.floor(low * 100), Math.ceil(high * 100)]);
@@ -159,12 +170,8 @@ export function limits(page) {
       showNumbers(question).catch(() => {}); // without them there is nothing to say
       nameIt();
       const about = !aboutTrying(question) && !aboutAge(question) && said.note; // about the figure itself
-      fill(
-        first,
-        [about, WHO, missing, WHEN]
-          .filter(Boolean)
-          .map((line) => (line === missing ? missing : el("li", {}, forWhom(line, page.whose)))),
-      );
+      const point = (words, place = el("li")) => fill(place, forWhom(words, page.whose));
+      fill(first, about && point(about), point(WHO, uncounted), missing, point(WHEN));
       const reachable = page.goals.filter((goal) => page.visit.questions.get(goal.question).kind !== "worry");
       fill(
         rest,

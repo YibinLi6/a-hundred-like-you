@@ -1,4 +1,4 @@
-// What happened in this visit, in its order. steps.js makes the story of it that "Who was asked" begins with.
+// What happened in this visit, in its order. steps.js makes the story of it that "Who did what" begins with.
 //
 // The words of the visit stand in the transcript of the agents, and every call in their log. What neither of them has,
 // such as a tap or a count, is noted here when it happens. Nothing of this leaves the page: it is kept with the visit

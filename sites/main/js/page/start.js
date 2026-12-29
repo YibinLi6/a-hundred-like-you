@@ -70,7 +70,7 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
     arrive,
     places: null,
     voice: null,
-    /** Who did what in this visit, for "Who was asked". */
+    /** What happened in this visit, for "Who did what". */
     story: null,
     /** Asks another team's website whether studies have been withdrawn: citeguard.js. */
     citeGuard: null,
@@ -395,7 +395,7 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
   });
   visit.on("change", keep);
   page.voice.agents.on("said", keep);
-  page.voice.agents.on("sent", keep); // "Who was asked" knows of it after a reload, too, whether or not an answer came
+  page.voice.agents.on("sent", keep); // "Who did what" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
   page.voice.agents.on("asks-back", keep);
   page.sowClock.onChange(keep); // its list is asked for once in a visit

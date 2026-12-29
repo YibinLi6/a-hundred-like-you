@@ -2,7 +2,7 @@
 
 What do the agents really send each other? This is one visit to our page on 28 December 2026, at 22:56 in New York.
 A script typed and tapped as a visitor would. The AIs were the ones that answer every visitor. Everything
-below is copied from the list that each visitor can open on the page, **Who was asked**. We left out the names of
+below is copied from the list that each visitor can open on the page, **Who did what**. We left out the names of
 the 256 hospitals.
 
 ## 1. What the visitor wrote
@@ -60,7 +60,7 @@ This time no AI was needed. What came back:
 ## Try it
 
 Open [our page](https://a-hundred.like-you.workers.dev), tap the first example, and press **Ask both** when the guide offers
-it. Then open **Who was asked**. It won't be the same to the letter, because an AI answers a little differently each
+it. Then open **Who did what**. It won't be the same to the letter, because an AI answers a little differently each
 time.
 
 [Other teams' websites](other-teams.md) have asked ours, too, and one of their agents answers on our page.

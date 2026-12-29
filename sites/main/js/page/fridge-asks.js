@@ -52,7 +52,7 @@ export function fridgeAsks(page) {
   /** Those who were asked and did not answer. The desks of the hospitals are one of them. */
   const silent = () => [...now.asked.filter(({ who }) => !said()[who]), ...(isCounted() ? [] : [HOSPITALS])];
 
-  /** Every request stands in "Who was asked", like those of the guide. */
+  /** Every request stands in "Who did what", like those of the guide. */
   async function send({ site }, action, args, what) {
     const entry = agents.notes(site, what);
     voice.asked.update();

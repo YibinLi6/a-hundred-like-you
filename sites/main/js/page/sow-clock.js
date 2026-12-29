@@ -1,6 +1,6 @@
 // Asks Sow Clock, another team's website, for its list of plants. Code asks and code answers, so it works without an AI,
 // too. Nothing of that website is loaded before somebody has tapped for it. All that goes out is the request for the
-// list, and "Who was asked" shows it.
+// list, and "Who did what" shows it.
 
 import { askBridge } from "../../agents/bridge.js";
 import { ACTION, linesOf, listIn, readList } from "../sow-clock.js";

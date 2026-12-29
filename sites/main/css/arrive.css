@@ -79,7 +79,12 @@
 .held-up a:active { transform: none; } /* or the link would be no larger than the button while it is pressed */
 .held-up img { position: absolute; top: calc(100% - .9375rem); left: 50%; max-width: none; translate: -50% 0; pointer-events: none; }
 /* Everyone's figure and where both come from: a line each. */
-@media (min-width: 40.01rem) { .held-up .out ~ p { font-size: 1.0625rem; line-height: 1.3; } }
+@media (min-width: 40.01rem) {
+  .held-up .out { margin-block: 0 .1rem; }
+  .held-up .out ~ p { font-size: 1.0625rem; line-height: 1.3; }
+  .held-up .everyone + p { font-size: 1rem; line-height: 1.15; }
+  .held-up .btn { margin-top: .25rem; padding-block: .4rem .5rem; }
+}
 @media (hover: hover) { .held-up:hover { box-shadow: 0 0 0 4px #FFF6E0; } }
 @media (forced-colors: active) { .held-up { border: 1px solid; } }
 
@@ -182,7 +187,8 @@
   .arrive .ask textarea { min-height: 3.5rem; margin-top: .4rem; }
   .arrive .help { margin-block: .3rem .45rem; }
   .arrive .aloft { margin-top: .25rem; padding-bottom: .5rem; }
-  .held-up .btn { margin-top: .15rem; }
+  .held-up .everyone + p { line-height: 1.1; }
+  .held-up .btn { margin-top: .1rem; padding-block: .3rem .4rem; }
   .held-up { padding-block: .25rem .35rem; }
   .held-up .t-label { margin: -.25rem -.75rem .15rem; padding-block: .1rem .15rem; font-size: 1rem; }
   .held-up .out { margin-bottom: 0; }
@@ -201,7 +207,7 @@
   :root:not(:lang(en)) .arrive .aloft { grid-area: shown; margin-top: 1rem; }
   :root:not(:lang(en)) .held-up img { display: none; }
 }
-@media (max-width: 40rem) { .held-up .everyone { display: none; } }
+@media (max-width: 40rem) { .held-up .everyone { display: none; } .held-up .everyone + p { font-size: 1rem; } }
 /* With letters twice as large a figure or the link is longer than a line. */
 @media (max-width: 16rem) { .held-up :is([data-fact], a) { white-space: normal; } }
 @media (max-width: 40rem) {
@@ -265,7 +271,10 @@
   .held-up .btn { margin-top: .25rem; }
 }
 /* Lower still, the paper has no room for everyone's figure. It comes with the answer. */
-@media (min-width: 64rem) and (max-width: 74rem) and (min-height: 39.01rem) and (max-height: 45rem) { .held-up .everyone { display: none; } }
+@media (min-width: 64rem) and (max-width: 74rem) and (min-height: 39.01rem) and (max-height: 45rem) {
+  .held-up .everyone { display: none; }
+  .held-up .everyone + p { font-size: .9375rem; }
+}
 /* Beside so wide a box there is room for the paper on one side only. */
 @media (min-width: 84.01rem) and (max-width: 94rem) and (min-height: 39.01rem) {
   :root:not(:lang(en)) .arrive .ask { justify-self: start; }

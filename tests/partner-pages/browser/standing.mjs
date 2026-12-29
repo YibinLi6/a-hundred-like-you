@@ -181,7 +181,7 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
       { site: { wait: 20 } },
     ));
 
-  test("Who was asked has each number that went out, once, and says that no AI took part", () =>
+  test("Who did what has each number that went out, once, and says that no AI took part", () =>
     at("the evidence desk", WIDE, async (page) => {
       await ask(page, "Ask CiteGuard").click();
       await settled(page);

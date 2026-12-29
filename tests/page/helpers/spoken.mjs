@@ -113,7 +113,7 @@ export async function everySentence() {
     add(
       file,
       saidIn(file).filter((text) =>
-        /^(?:The site (?:did|took|wanted)|It (?:took|was stopped)|The page was)/.test(text),
+        /^(?:The site (?:did|took|wanted)|It (?:took|was (?:slow|stopped))|The page was)/.test(text),
       ),
     );
   add(

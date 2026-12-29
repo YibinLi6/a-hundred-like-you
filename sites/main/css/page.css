@@ -9,7 +9,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .unloaded { display: grid; justify-items: start; gap: 1.25rem; margin-top: 1.25rem; } /* a scene that did not load */
 #turned { margin-bottom: .75rem; } /* in which language the page is now */
 @media (max-width: 40rem) { #turned { padding-block: .5rem .5625rem; } }
-/* Before the visit begins, how it works is of more use than who was asked. */
+/* Before the visit begins, how it works is of more use than who did what. */
 #how-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 #how-link:not([hidden]) ~ #asked { display: none; }
 /* The AI's button says more once it is known whether an AI is there. The room for its longest words is kept, so nothing slides. */
@@ -49,7 +49,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   .top:not(:has(#language:not([hidden]), #how-link:not([hidden]))) > button { min-width: min-content; }
 }
 /* All three stand beside each other on every phone. A box whose text breaks is as wide as it may be, so it may be no wider than
-   "Who was" above "asked", and on a narrow phone no wider than "AI guide:" above "on". */
+   "Who did" above "what", and on a narrow phone no wider than "AI guide:" above "on". */
 @media (min-width: 21.01rem) and (max-width: 31.5rem) { .top:not(:has(#language:not([hidden]))) > #asked:lang(en) { max-width: 4.6em; } }
 @media (min-width: 21.01rem) and (max-width: 24.3rem) { .top:has(#asked:not([hidden])):not(:has(#language:not([hidden]))) > #ai[data-on]:lang(en) { max-width: 4.5em; text-align: start; } }
 /* A phone on which somebody has made the page larger: the name has a line of its own. */

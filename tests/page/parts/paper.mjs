@@ -209,7 +209,9 @@ export function paper(world) {
     assert.equal(await page.locator("main").isVisible(), false);
     assert.match(
       await textOf(page, "dialog.asked"),
-      new RegExp(`^Who was asked Who did what .* ${facts.desks.text} websites, one for each hospital`),
+      new RegExp(
+        `^Who did what (?:You write, tap and allow|No AI took part)\\. .* ${facts.desks.text} websites, one for each hospital`,
+      ),
     );
   });
 

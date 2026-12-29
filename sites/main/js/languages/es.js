@@ -120,7 +120,7 @@ export default {
   whoSees: "Cuando la IA está activada, lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página, y le pregunto antes de enviar algo a otra página web.",
   aboutDesks: "Para cada hospital hay una pequeña página nuestra que habla por las personas operadas allí. Cuando usted mira un objetivo, todas cuentan juntas.",
   whoRuns: (all) => `Ningún hospital gestiona todavía la suya. Las hemos hecho nosotros${all ? `, las ${all},` : " todas"} a partir de una lista pública, así que sabemos lo que hay en cada tabla. Cuando los hospitales gestionen las suyas, nadie podrá leer ni una sola de esas tablas, y nosotros tampoco.`,
-  slow: "La IA va lenta en este momento, así que me he guiado por las palabras que conozco.",
+  slow: "Me he guiado por palabras clave, porque la IA va lenta en este momento.", // not read yet
   noAi: "Sin IA, he buscado palabras que conozco.",
   needsAi: "Sin una IA no puedo responder a eso.",
   askLater: "Vuelva a preguntármelo más tarde, por favor.",

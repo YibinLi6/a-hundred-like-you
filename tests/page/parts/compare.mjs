@@ -357,6 +357,39 @@ export function comparePart(world) {
     }
   });
 
+  test("whoever looks for their age finds it behind who was counted, and gets there with one tap", async (t) => {
+    const link = (page, name = "At your age?") =>
+      page.locator("#answer .info .hint").getByRole("button", { name, exact: true });
+    const AGES = ["Under 60", "60 to 69", "70 to 79", "80 or over"];
+    for (const [width, height] of [
+      [390, 844],
+      [1366, 768],
+    ]) {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height });
+      await answered(page);
+      await link(page).click();
+      await page.locator("#compare .name", { hasText: AGES[3] }).waitFor();
+      await counted(page);
+      assert.deepEqual(
+        (await rows(page)).map(([name]) => name),
+        AGES,
+      );
+      assert.equal(await textOf(page, "#compare h2:focus"), "What was it at my age?");
+    }
+    const mum = await openPage(
+      t,
+      world.sites,
+      at(visitWith([{ quote: "My mum wants to kneel in her garden", question: "knee-kneel" }], HERS)),
+    );
+    await answered(mum);
+    await link(mum, "At their age?").click();
+    await mum.locator("#compare h2", { hasText: "What was it at my mum's age?" }).waitFor();
+
+    const nobody = await openPage(t, world.sites, at(visitWith(["knee-kneel"], NOTHING)));
+    await answered(nobody);
+    assert.equal(await link(nobody).isVisible(), false, "the link below says it already");
+  });
+
   const HER_AGE = {
     en: ["My mum is 82. Can she still climb stairs after it?", "What was it at my mum's age?", "See it at four ages"],
     es: [

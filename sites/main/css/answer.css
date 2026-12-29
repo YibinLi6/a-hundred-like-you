@@ -88,7 +88,7 @@
 @media print { .whom [role="button"] { padding: 0; border: 0; text-decoration: underline; } }
 .whom [role="button"]:focus-visible { outline-offset: 2px; }
 @media (hover: hover) { .whom [role="button"]:hover { box-shadow: 0 0 0 2px var(--paper); } }
-.hint { margin-block: .3rem .45rem; font-weight: 700; }
+.hint { margin-block: .3rem .45rem; font-weight: 700; text-wrap: wrap; }
 /* The answers to one question, on a sheet of white paper over everything else. */
 .tries { --ground: #FFF; --ink: #1D1B2E; --paper: #FCE29B; --pen: #1D1B2E; --ring: var(--ink); position: fixed; inset: auto; left: var(--x, 0); top: var(--y, 0); width: 26rem; max-width: calc(100vw - 2rem); max-height: calc(100svh - 2rem); margin: 0; padding: 0; border: 0; border-radius: var(--cut-sheet); overflow: auto; background: var(--ground); color: var(--ink); }
 .tries::backdrop { background: none; }
@@ -144,7 +144,7 @@
 /* Below the stage. Each part is a big heading and what belongs to it. */
 .below { position: relative; background: var(--ground); }
 .part { padding: 5.5rem var(--side) 0; scroll-margin-top: -1rem; } /* or the feet of the letters above it would show below the line at the top */
-.part h2:focus { outline: none; }
+.part :is(h2, .points li):focus { outline: none; }
 #compare > h2 { margin-bottom: -.085em; } /* its lines stand apart, and that takes no room from the rows below */
 .compared .t-head { line-height: 1.02; }
 #compare { scroll-margin-top: -2rem; } /* so that a laptop shows all of it at once */

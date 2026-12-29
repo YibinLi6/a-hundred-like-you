@@ -339,7 +339,7 @@ export function pulled(world) {
           };
         }),
     });
-    await phone.getByRole("button", { name: "Send or save it" }).click();
+    await phone.getByRole("button", { name: "Save or share it" }).click();
     await phone.waitForFunction(() => window.given);
     assert.match(await phone.evaluate(() => window.given.text), start);
   });

@@ -91,7 +91,7 @@ export default {
   whoSees: "When the AI is on, it reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
   aboutDesks: "A desk is the small website that we made for one hospital. When you look at a goal, the tables of all of them are added up.",
   whoRuns: (all) => `No hospital runs one yet. We built all ${all ?? "of them"} from a public list, so we know what is in every table. When hospitals run their own, nobody can read a single one of them, and neither can we.`,
-  slow: "The AI is slow right now, so I went by the words I know.",
+  slow: "I went by key words, because the AI is slow right now.",
   noAi: "No AI here, so I went by words I know.",
   needsAi: "Without an AI I can't answer that.",
   askLater: "Please ask me again later.",

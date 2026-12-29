@@ -180,12 +180,13 @@ export class ModelCalls {
       const said = await ask(messages, tools, {
         brief: isGuide ? CAPTION : 0,
         within: sooner ? AbortSignal.timeout(sooner.after) : null,
+        byWords: Boolean(sooner),
       });
       return said && !last ? onlyOffered(said, tools) : said;
     };
     let reply = await once();
     if (!reply) {
-      turn.told.push({ text: sooner.say });
+      turn.told.push({ text: sooner.say, isLast: sooner.isLast });
       return calling([callOf(toolNamed(sooner.tool, tools), sooner.input)]);
     }
     if (!reply.content.trim() && !reply.toolCalls.length) reply = (await once()) ?? reply; // small ones now and then say nothing

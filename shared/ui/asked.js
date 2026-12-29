@@ -1,4 +1,4 @@
-// "Who was asked": every desk, every other website and every AI call of this visit, with every word
+// "Who did what": every desk, every other website and every AI call of this visit, with every word
 // that went out and came back.
 //
 //   const asked = mountAsked(button, { agents, words, desks, card });
@@ -19,7 +19,7 @@ import { nodesOf } from "./parts.js";
 import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t } from "./translate.js";
 
 export const ASKED_WORDS = {
-  title: t`Who was asked`,
+  title: t`Who did what`,
   /** The titles get their number twice: as it is, and as it stands in them. */
   desks: {
     title: (n, number) => t`${number} websites, one for each hospital`,
@@ -57,18 +57,6 @@ export const ASKED_WORDS = {
   },
 };
 
-/** "256 websites" as the number, in one piece, and what it counts. On a phone one stands below the other (ui.css). */
-const inTwo = (tally) =>
-  [0, 1].map((at) =>
-    el(
-      "span",
-      {},
-      tally.changed((text) => {
-        const [number, what] = text.split(/(?<=\d) (?=\D+$)/);
-        return at === 1 ? (what ?? "") : `${number.replaceAll(" ", "\u00A0")}${what ? " " : ""}`;
-      }),
-    ),
-  );
 const time = (at) => el("time", { datetime: at }, moment(new Date(at), { hour: "2-digit", minute: "2-digit" }));
 const name = (agent) => (agent || "agent").replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 
@@ -113,7 +101,8 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       silent = sites - addressesOf(others().filter(({ failed }) => !failed));
     const all = hospitals + sites,
       tally = all > 0 && saySites(all, silent);
-    fill(button, tally ? inTwo(tally) : say.title);
+    // Where there is no room to say what so many websites are, the number is a riddle (ui.css).
+    fill(button, tally ? [el("span", { class: "called" }, say.title), el("span", { class: "long" }, tally)] : say.title);
     label(button, "aria-label", tally ? t`${say.title}: ${tally}` : say.title);
     button.hidden = !tally && entriesOf("model").length === 0; // what an AI was sent stands in the list
     if (!button.hidden) story?.load();

@@ -6,6 +6,7 @@ import { el, fill, label } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
 import { since } from "../since.js";
+import { noteBelow } from "./notes.js";
 import { HER } from "./whose.js";
 import { widestWord } from "./widest.js";
 import { forWhom, inTwo, SAY, smooth } from "./wording.js";
@@ -16,7 +17,7 @@ const CLOSE = 0.03;
 const STEP = 140;
 
 /** Why these questions and no others. How they were chosen, and what age would add, is in research/README.md. */
-const REASON = t`We ask only what changes the number most.`;
+const REASON = t`We ask what changes the number most. Age does less.`;
 const MORE = t`We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.`;
 
 export function about(page) {
@@ -184,7 +185,7 @@ export function about(page) {
           { class: "conditions" },
           conditions.map((item) => el("li", {}, t(item))),
         ),
-      [rest, note && t(note)].filter(Boolean).map((text) => el("p", {}, text)),
+      [rest, noteBelow(name, note, page.whose)].filter(Boolean).map((text) => el("p", {}, text)),
     );
     ballot.classList.add("fresh");
     fill(

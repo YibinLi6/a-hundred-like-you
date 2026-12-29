@@ -61,7 +61,7 @@ export function painLine(page) {
     fill(
       words,
       el("i", { class: "roomy" }, t`And the pain?`, SPACE),
-      el("i", { class: "tight" }, t`Pain?`, SPACE),
+      el("i", { class: "tight" }, question.joint === "knee" ? t`Knee pain?` : t`Hip pain?`, SPACE),
       el(
         "span",
         {},

@@ -46,7 +46,7 @@ test("the goal finder's proposal becomes cards, and the report quotes the visito
   assert.equal(result.ok, true);
   assert.equal(
     result.report,
-    'I heard "kneel in my garden" and "sleep through the night". Whether to have it is for you and your surgeon to decide.',
+    'Whether to have it is for you and your surgeon to decide. I heard "kneel in my garden" and "sleep through the night".',
   );
   assert.deepEqual(
     visit.goals.map(({ question, state }) => [question, state]),
@@ -69,6 +69,21 @@ test("what nobody was asked about is said, with the closest question", async () 
   assert.match(
     report,
     /^Nobody was asked about "[^"]*dance at my granddaughter's wedding[^"]*"\. The closest question is "[^"]+"\.$/,
+  );
+});
+
+test("whoever asks whether to have it hears first who decides that", async () => {
+  const DECIDE = "Whether to have it is for you and your surgeon to decide.";
+  const one = await openTools("I can't put my socks on because of my hip. Should I have the operation?");
+  assert.equal(one.tools.propose_goals(NOTHING).report, `${DECIDE} I heard "I can't put my socks on".`);
+  const unasked = await openTools("I'd love to dance at the wedding in June. Should I have the hip operation?");
+  assert.match(
+    unasked.tools.propose_goals({
+      joint: "hip",
+      goals: [],
+      unasked: [{ quote: "dance at the wedding", closest: ["hip-walk"] }],
+    }).report,
+    /^Whether to have it is for you and your surgeon to decide\. Nobody was asked about "[^"]*dance at the wedding[^"]*"\. The closest question is "[^"]+"\.$/,
   );
 });
 
@@ -121,7 +136,7 @@ test("a proposal without anything falls back to key words, or says so once and f
   const known = await openTools(KNEE);
   const { by_key_words: byKeyWords, report } = known.tools.propose_goals(NOTHING);
   assert.equal(byKeyWords, true);
-  assert.match(report, /^I heard "kneel in my garden again"/);
+  assert.match(report, /I heard "kneel in my garden again"/);
 
   const unknown = await openTools("It has been raining all week.");
   const result = unknown.tools.propose_goals(NOTHING);

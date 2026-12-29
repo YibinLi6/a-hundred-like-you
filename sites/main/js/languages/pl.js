@@ -126,7 +126,7 @@ export default {
   whoSees: "Gdy AI jest włączona, czyta wpisany tekst i cele z listy. Odpowiedzi o sobie nigdy nie opuszczają tej strony, a zanim coś trafi na inną stronę, najpierw zapytam.",
   aboutDesks: "Każdy punkt informacji to nasza mała strona, która mówi w imieniu osób operowanych w jednym szpitalu. Gdy otwiera się cel, wszystkie liczą razem.",
   whoRuns: (all) => `Żaden szpital nie prowadzi jeszcze swojego punktu. Wszystkie${all ? ` ${all}` : ""} zrobiliśmy sami z publicznej listy, więc wiemy, co jest w każdej tabeli. Gdy szpitale będą prowadzić własne, nikt nie odczyta ani jednej z tych tabel, my też nie.`,
-  slow: "AI działa teraz wolno, więc kieruję się słowami, które rozpoznaję.",
+  slow: "Tekst został przeszukany pod kątem słów kluczowych, bo AI działa teraz wolno.", // not read yet
   noAi: "Bez AI szukam słów, które rozpoznaję.",
   needsAi: "Bez AI nie odpowiem na to pytanie.",
   askLater: "Proszę zapytać mnie później jeszcze raz.",

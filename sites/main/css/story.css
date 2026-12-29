@@ -1,4 +1,4 @@
-/* Who did what (js/page/story.js): the first part of "Who was asked". It comes while
+/* The story of the visit (js/page/story.js): the first part of "Who did what". It comes while
    the page is in use, so everything here stays inside .story. */
 
 .story .each { margin-top: .5rem; font-size: var(--t-lead); }

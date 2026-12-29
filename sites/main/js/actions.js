@@ -14,7 +14,8 @@ import { latestWords, questionIn, toolsWanted, wishIn } from "./route/last-messa
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 
-// What was heard, in two sentences a visitor can be told.
+// What was heard, in two sentences a visitor can be told. The page shows it in large letters already. So whoever asks
+// whether to have the operation gets the answer to that first.
 function heard(goals, visit) {
   const say = sentencesIn(visit.finder.language);
   // About socks only people with a new hip were asked. Until the joint is known, nobody says "never".
@@ -27,19 +28,19 @@ function heard(goals, visit) {
     .map(({ quote, question }) => quote ?? visit.questions.get(question).name.toLowerCase());
   const never = goals.filter((goal) => !isAsked(goal));
   const [closest] = never.flatMap((goal) => visit.closestFor(goal.id) ?? goal.closest);
+  const isOnTheChoice = visit.finder.isAboutTheChoice(latestWords(visit));
   const next = !visit.joint
     ? say.whichJoint
-    : visit.finder.isAboutTheChoice(latestWords(visit))
-      ? say.choice
-      : closest
-        ? say.closestTo(visit.questions.get(closest))
-        : asked.length
-          ? say.ifRight
-          : "";
-  return `${say.whatWasHeard(
+    : closest
+      ? say.closestTo(visit.questions.get(closest))
+      : asked.length && !isOnTheChoice
+        ? say.ifRight
+        : "";
+  const what = say.whatWasHeard(
     asked,
     never.map(({ quote }) => quote),
-  )} ${next}`.trim();
+  );
+  return joined([isOnTheChoice ? say.choice : "", what, next]);
 }
 
 // What the page is and where its figures come from, for a guide that is asked about that.
