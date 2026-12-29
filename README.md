@@ -25,15 +25,15 @@ Below that it answers what everybody asks next: **why 12 and not 30?** It counts
 
 ## Try it in five minutes
 
-1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again and sleep through the night." An agent finds the questions that patients were really asked, and quotes the words it heard.
+1. Open [the site](https://a-hundred.like-you.workers.dev) and tap the first example, "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?" An agent finds the questions that patients were really asked, and quotes the words it heard.
 2. Tap **Yes, go on** and answer four short questions. A hundred people show how it went. Under *How sure is this?* press **Ask Endpoint Primer**: the agent of another team's website then explains on our page what a confidence interval is.
 3. The guide has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**. One of them asks something back.
-4. Ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for women.
+4. Ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for people with a disability, for women.
 5. Open the link at the top that counts the websites, such as **256 websites**. It tells the story of your visit: what you wrote, what each AI made of it and how long that took, and what the page checked, counted and crossed out.
 6. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the tables of a region's hospitals one by one until the noise is gone. Let one hospital lie, and see its region left out. Play the AI, and try to get a made-up figure past the page.
 7. Pull a plug, and go through the same visit without [the AI](https://a-hundred.like-you.workers.dev/?pulled=ai), without [the recovery desk](https://a-hundred.like-you.workers.dev/?pulled=recovery), without [twelve hospitals](https://a-hundred.like-you.workers.dev/?pulled=north-east), or with [an AI that writes nonsense](https://a-hundred.like-you.workers.dev/?pulled=nonsense). [What else can fail](docs/ARCHITECTURE.md#what-can-fail), and which test plays it.
 
-We pay for a small amount of AI every day, for all visitors together. When that is used up, the page says so, and code does the agents' part: it matches your words, and at our two other websites code finds the answer. Only Endpoint Primer needs an AI. A key of your own or a model on your computer brings the agents back.
+We pay for a small amount of AI every day, for all visitors together. When that is used up, the page says so, and code does the agents' part: it matches your words, and at our two other websites code finds the answer. Some questions that you type have to wait then, and so does Endpoint Primer, whose agent needs an AI. A key of your own or a model on your computer brings the agents back.
 
 Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the page follows. The sheet for the appointment then includes an English copy for the surgeon. The guide itself answers in ten languages. An AI made the translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
@@ -56,13 +56,13 @@ There are 259 agentic websites: ours, the evidence desk, the recovery desk and t
 
 The hospital desks are not in the guide's network when the page loads. The visitor names a hospital, and the guide links to its desk while they talk.
 
-**The agent of another team's website answers on our page.** [Endpoint Primer](https://endpoint-primer.pages.dev/) explains the words of research. Its agent runs in the visitor's browser, on our free AI, and answers in its own words. Two more websites of other teams have lists that our code asks for. [CiteGuard](https://citeguard-desk.netlify.app/) says whether a study was withdrawn. [Sow Clock](https://wbavon.github.io/sow-clock/) says what can still be sown once somebody may kneel again, for the page on the fridge. All this happens only after a yes, and nothing about the visitor goes there.
+**The agent of another team's website answers on our page.** [Endpoint Primer](https://endpoint-primer.pages.dev/) explains the words of research. Its agent runs in the visitor's browser, on the same AI as our guide, and answers in its own words. Two more websites of other teams have lists that our code asks for. [CiteGuard](https://citeguard-desk.netlify.app/) says whether a study was withdrawn. [Sow Clock](https://wbavon.github.io/sow-clock/) says what can still be sown once somebody may kneel again, for the page on the fridge. All this happens only after a yes, and nothing about the visitor goes there.
 
 **Three other teams' websites have asked ours.** We gave Shop Around, OPC Fleet Studio and MeshWeave Studio our address, as any visitor can. What they received [matched what we had sent](docs/checks/other-teams.md). Any agentic website can do that without a key: [docs/ASK-US.md](docs/ASK-US.md). An AI assistant that can use an MCP server can ask at `https://ask.like-you.workers.dev/mcp`. Then the request does reach our server, which [keeps and logs nothing](mcp/README.md).
 
-**A website that is asked may ask back.** Our recovery desk has a card on stairs, and it can't know whether somebody has any. So it asks: *Do you have stairs at home?* The guide has read the visitor's words and the desk hasn't, so the guide passes the question on only when the answer isn't there already. "Yes" sends one short sentence and brings the card. "No" sends nothing. [One visit, word for word](docs/checks/one-visit.md) has all that the agents sent each other.
+**A website that is asked may ask back.** Our recovery desk has a card on stairs, and it can't know whether somebody has any. So it asks: *Do you have stairs at home?* The guide has read the visitor's words and the desk hasn't, so the guide passes the question on only when the answer isn't there already. "Yes" sends one short sentence and brings the card. A "No" to this one sends nothing. [One visit, word for word](docs/checks/one-visit.md) has all that the agents sent each other.
 
-**What several websites say becomes one thing**: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
+**What several websites say becomes one thing**: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, the desks of 256 hospitals and, for a gardener who wants to kneel, Sow Clock fill it in together, each line with the name of who said it, and no AI is needed.
 
 **Watch another website ask ours.** Open [Hollow Lane Garden Club](https://garden-club.like-you.workers.dev) and tap the question at the top of its page. The club's assistant knows its garden beds, and nothing about knees. So it asks ours, after your yes. One answer comes back that neither website could give alone: our figure with its source, and the club's own free bed that needs no kneeling. Both websites are ours, and the club is made up, so we don't count it among the 259.
 
@@ -74,7 +74,7 @@ The hospital knows all of that, and may not show it. Alone it couldn't say much 
 
 So each of the 256 hospitals with such answers in the file has a desk here: a small agentic website with a page, a manifest and an agent of its own. A desk publishes its table hidden under random numbers that cancel out only when a whole region is added up. Your browser fetches nine files, one for each region, and adds them up. It asks no agent for that, and no server in the middle sees a table. **Too few alone, enough together.**
 
-In short: ECDH on P-256 between every two desks of a region, HKDF-SHA-256 and AES-CTR for the random numbers, sums modulo 65,536, signed desks, and [an `epoch.json`](docs/ARCHITECTURE.md#hidden-tables) that pins the hash of every file. [The protocol](kit/PROTOCOL.md) has every byte of it. What a desk's agent says about its hospital comes from another file, which the desk publishes openly: one figure for all its patients together, where at least 30 answered.
+In short: ECDH on P-256 between every two desks of a region, HKDF-SHA-256 and AES-CTR for the random numbers, sums modulo 65,536, signed desks, and [an `epoch.json`](docs/ARCHITECTURE.md#hidden-tables) from which the page can check the hash of every table, card and list that it fetches. [The protocol](kit/PROTOCOL.md) has every byte of it. What a desk's agent says about its hospital comes from another file, which the desk publishes openly: one figure for all its patients together, where at least 30 answered.
 
 **This is a working rehearsal, and we play all the hospitals.** We built the 256 desks from the public file, blanks and all. No hospital runs one or approves of them, and every desk says so. So the hiding is only practice here, and anyone can check it: the hidden sums equal a direct count in all 56,925 cells. It is meant for answers that no public list has: another operation, this year's patients, a country without such a list. No cryptographer has reviewed the code yet.
 
@@ -93,7 +93,7 @@ We asked six AIs how many of 100 women like the one above could kneel again. The
 - **Your answers to our short questions never leave the page.** They go to no desk, no server and no AI. [`taps.test.mjs`](tests/page/taps.test.mjs) makes the same visit twice with different answers, and compares every request.
 - **You read every word before it goes to another website.** A yes is for these words and no others. Where only the numbers of studies go, or the request for a list, the page says so before the tap.
 - **What you type is read by an AI, and the page says by which.** With our daily allowance that is Gemma 4 26B, an open model on Cloudflare's computers, and [our relay](worker/README.md#what-it-never-does) stores nothing you write. With your own key it is the company you chose, and with a model on your computer nobody else.
-- **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
+- **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses a request when it sees a key in it.
 - **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name one of their cards, which are short texts with a source each, and the page then shows that card.
 - **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the listener reads all other messages while the guide is still thinking. It can miss a call for help, and it can hear one where there is none. So its notice asks, and the first screen names 999 for everybody, with or without an AI.
 
@@ -122,7 +122,7 @@ And once the data and the build are there:
 ```sh
 python3 tests/second-look/second_look.py  # opens the tables of two hospitals and counts again, with none of our code: seconds
 npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome and the internet, 15 minutes
-npm run compare                           # is this the code that runs online? builds it afresh and compares every file: a minute or two
+npm run compare                           # is this the code that runs online? builds it afresh and compares every file but the hidden tables: a minute or two
 npm ci                                    # one package, with which the tests open Chrome
 npm test                                  # everything, more than 6,000 tests: 45 to 75 minutes on GitHub's computers
 ```

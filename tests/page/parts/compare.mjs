@@ -207,6 +207,10 @@ export function comparePart(world) {
       ),
     );
 
+    // 10,048 people, 24.3 to 29.04 of 100, and everyone is at 29.6. Visitors read "24 to 30", and 30 for everyone.
+    const near = await openFor("knee-kneel", { "now:knee-kneel": "1", disability: "yes", sex: null });
+    assert.equal(await textOf(near, "#compare h2"), "How was it for others?");
+
     const pair = await openFor("knee-kneel", { "now:knee-kneel": "3", disability: "yes", sex: null });
     await countBy(pair, "disability");
     assert.deepEqual(

@@ -37,7 +37,7 @@ sites the figure itself, in finished sentences.
 
 Our texts never call the twelve "sites". In the code a `site` can be what one web address serves. The tools
 count what is really there: `npm run build` ends with "Built into dist/local: 259 agentic websites at 12 web
-addresses."
+addresses, and beside them the example garden-club."
 
 ## Folders
 
@@ -64,8 +64,9 @@ come with `npx playwright-core install webkit firefox`.
 
 ## Origins
 
-`tools/origins.json` holds two sets, `local` and `prod`. Our code takes the addresses from there. Only
-`sites/main/kit/for-hospitals/build.mjs` knows one by heart, because `docs/FOR-HOSPITALS.md` links to it.
+`tools/origins.json` holds two sets, `local` and `prod`. Our code takes the addresses from there. Only three places
+know one by heart: `sites/main/kit/for-hospitals/build.mjs`, because `docs/FOR-HOSPITALS.md` links to it,
+`.github/workflows/live.yml`, and the agent files in `examples/`, which others copy as they are.
 
 | Web address of | On your computer |
 | --- | --- |
@@ -81,10 +82,11 @@ their hashes, so they only work together. That is why all twelve are uploaded fi
 at the same moment, or none of them (`tools/replace.mjs`). Only a new address goes online at once, because no
 visitor knows it yet.
 
-**Is the code that runs the code in this repository?** `npm run compare` builds everything afresh, and every file must
-be the one online. The server that AI assistants ask must give the same answers as the one just built. It needs no key
-of ours, so anybody can do it. Only the hidden tables can't be built a second time: they get new random numbers in
-every edition, and `node kit/desk.mjs verify` checks them instead. GitHub's computers do both twice a day, with the
+**Is the code that runs the code in this repository?** `npm run compare` builds everything afresh, and every file at the
+twelve addresses must be the one online. The server that AI assistants ask must give the same answers as the one just
+built. It needs no key of ours, so anybody can do it. Only the hidden tables can't be built a second time, because they
+get new random numbers in every edition. So it leaves them out, together with the files and pages that hold one or name
+its hash, and `node kit/desk.mjs verify` checks the tables instead. GitHub's computers do both twice a day, with the
 challenge's own check and a whole visit in three browsers (`.github/workflows/live.yml`). They also write down whether
 the websites of other teams answer ([how often they do](checks/other-teams.md#how-often-they-answer)). The newest tag
 `live-…` names the version that is online.
@@ -99,7 +101,8 @@ stands beside the twelve and is not counted among them. `npm run build` and `npm
   Open Government Licence v3. `tools/sources.json` lists the six CSVs, and `tools/get-data.mjs` downloads
   them and checks their SHA-256. A further year begins with two more entries there. It also needs NHS
   England's count of operations (`research/data/participation-<year>.csv`), the new dates in
-  `shared/count/sentences.js`, any new hospital in `data/hospitals.json`, and `npm run facts`.
+  `shared/count/sentences.js` and in `whereFrom` of each file in `sites/main/js/languages/`, any new hospital in
+  `data/hospitals.json`, then `node tools/desk-names.mjs`, and `npm run facts`.
 - Rows used: first-time operations (`Revision Flag` 0), all three years, every provider. That gives
   **256 desks and 121,124 operations** (65,271 knee, 55,853 hip). `data/hospitals.json` has the name
   and region of each code. B3W is a shortened code of Sulis Hospital Bath, as NHS England explains
@@ -207,7 +210,8 @@ two desks), the two `plan.json` with the lines for the fridge, and the `studies.
 desk knows what is usual elsewhere, so none signs `usual.json`. The page checks whatever it fetches against that
 chain. A region that is missing, late or changed, whose sum makes no sense, or whose numbers don't fit those of all
 the others, is left out and named, and the others still answer. `node kit/desk.mjs verify <main origin>` checks the
-same chain for all nine regions, but not `desks.json`, `ages.json`, the cards and the lines for the fridge.
+same chain for all nine regions, but not `desks.json`, `ages.json`, the cards, the numbers of their studies and the
+lines for the fridge.
 
 We may put new files online while a page is open. So before it gives up on a changed file, it reads
 `epoch.json` once more, past what the browser has kept. If that is another one by now, the page goes on
@@ -248,7 +252,8 @@ file any more. So `publish` stops and asks when answers can't be right, such as 
 worst swapped (`kit/lib/odd.js`), or when a file has a row for each survey, so that every patient would
 count twice (`kit/lib/visits.js`). `bundle` names the totals in which a few people stand alone, where
 each region can say how few (`--smallest`). It stops when an edition holds mostly the same people as the
-one before it (`kit/lib/totals.js`).
+one before it (`kit/lib/totals.js`). Where the desks have agreed on noise, that has to do for both, and `bundle`
+says how well it does.
 
 **Who has to agree.** `docs/FOR-HOSPITALS.md` answers what a hospital's data protection officer asks
 about all this. The page `/kit/for-hospitals/` is made from it, so both say the same.
@@ -282,20 +287,22 @@ const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, notComp
   together. A region that breaks this is left out of the question (`reason: "apart"`), as long as five
   stay. No region of today breaks it ([how it was chosen](../research/README.md#if-one-hospital-lies)).
 - `share` is the fraction whose answer is one of `counted`. `low` and `high` are the 95% Wilson interval,
-  1.5 points wider on each side, because figures also move from one year to the next. A page rounds them
-  outwards. Tried on a later year, this range held for 96 of 100 people ([ranges.py](../research/ranges.py)).
+  1.5 points wider on each side, because figures also move from one year to the next, and wider still where
+  the desks have agreed on noise. A page rounds them outwards. Tried on a later year, this range held for 96 of 100 people ([ranges.py](../research/ranges.py)).
 - `hundred` spreads a hundred people over the levels. They add up to 100, the counted ones to the
   headline. What rounding leaves over goes to the group of the others that it changes least.
 - `sayAnswer(question, answer)` gives the English sentences, and `sayChange(question, change)` says
   how many did better or worse than before. Some places have words of their own: the guide
   (`sites/main/js/sentences.js`), the pain and what went wrong (`sites/main/js/page/`), the replies to other
   sites (`sites/main/bridge/reply.js`), *Check our work* and the hospitals' desks (`sites/desk/js/`).
-- The main page, the sheet and the replies never show a headline without its `others`. *Check our work* does,
+- The answer on the main page, the sheet and the replies never show a headline without its `others`. The guide
+  leaves them out when it says two figures at once, or that a figure is no forecast. *Check our work* does, too,
   and so does a hospital's own figure, because `own.json` holds no more. `partly` is the number of people a
   picture draws in between.
 - `sayAnswer(…).close` says "Much the same as for everyone" when the two numbers are at most 2 apart.
-  It says nothing when the range is more than 10 points wide: then nobody can tell. Only when everyone's
-  number is outside the range as printed may a text say "fewer than everyone" or "more than everyone".
+  It says nothing when the range is more than 10 points wide: then nobody can tell. "Why 12 and not 30?" stands
+  there only when the two are further apart and everyone's number is outside the range as printed (`isAnother` in
+  `sites/main/js/page/compare.js`).
 
 ## References and the guard (`shared/guard/`)
 
@@ -548,7 +555,7 @@ One file chooses the lines on both desks, `shared/agents/plan.js`: what somebody
 for everybody, with at most ten lines on the page and three for one time. Each line in `plan.json` keeps the
 words of its card in `from`, and a test looks for them there, so a card can't change without its line.
 `plan_months` is not in the manifest's `agentTools` and in no network file. So no AI reads about it, and
-other sites can call it all the same, on `/bridge/action-bridge.html` of either desk. Whoever does not
+other sites can call it all the same, on `/bridge/action-bridge.html` of either desk. A desk that does not
 answer within 12 seconds is left out. `agents.log` holds each request with `byCode`: `alone`. The page keeps
 the request together with what came back. When a goal, the joint or what they told changes, the request is
 another one, and the page is empty again.
@@ -598,11 +605,12 @@ holds a key before it is sent. When the relay can't use a model it answers with 
 call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `no-answer` or `unavailable`. The
 garden club says each in its own words (`examples/garden-club/online/free-ai.js`). The relay also keeps a daily limit
 for all visitors together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds the day and one
-number, and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer and
-at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What an answer cost
-stands next to its tokens, as `usage.cost` in US dollars. Prices are in `worker/src/models.js` and nowhere else. When
-the model has brought nothing after 2.5 seconds, or after 1.2 where the listener is to say its one word, the relay
-asks it a second time and passes on whichever answers first (`worker/src/twice.js`).
+number, and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer, once
+the counter has said so, and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header
+on. What an answer cost stands next to its tokens, as `usage.cost` in US dollars, by the prices in
+`worker/src/models.js`. When the model has brought nothing after 2.5 seconds, or after 1.2 where the listener is to say
+its one word, the relay asks it a second time and passes on whichever answers first (`worker/src/twice.js`). It no
+longer does that when the day is nearly used up.
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 
@@ -623,8 +631,8 @@ asks it a second time and passes on whichever answers first (`worker/src/twice.j
   groups were drawn by lot, and a title gives credit only then, too.
 - `people` is a whole number, 0 when nobody has been in a proper test, null for official advice. `treated`
   (optional, only where a lot decided) is how many of them were to get what was tested.
-- `goals: []` means that a card belongs to no goal. The search finds it by its words and its `topics`. These
-  (optional) are further words it looks at.
+- `goals: []` means that a card belongs to no goal. The search then finds it by its `topics`, names from the lists in
+  `shared/agents/topics/` (optional here), or by its whole title.
 
 Recovery cards use refs `H01`, `H02` and so on. Instead of `kind`, `people`, `year` and `strength` they
 have `when` (`before`, `first days`, `weeks 1 to 2`, `weeks 2 to 6`, `weeks 6 to 12`, `later`,
@@ -666,7 +674,7 @@ Then it empties the lines of our scripts and styles that are nothing but a comme
 sixth of their weight. It also leaves out the space that a script's lines begin with. No line moves, so an error on a
 page points to the right line here. The runtime stays as the organisers wrote it, and the kit, "Check our work" and the
 two files to which it links, `count/compare.js` and `js/pulled.js`, stay as we wrote them, because we ask visitors to
-read them.
+read them. So does `agents/page-actions.js`, the list of our actions for whoever checks a website from outside.
 
 Then it names in every page the files that its scripts import (`tools/preload.mjs`), so that a browser
 fetches them all at once instead of learning of them one after the other. The main page keeps most of
@@ -687,7 +695,7 @@ visit.say(text)                    // what the visitor typed; kept in visit.word
 visit.propose({ joint, goals, unasked })   // from the goal finder: checks quotes and ids, returns {accepted, refused, fellBack}
 visit.matchWords(text)             // the keyword match without AI, returns {accepted, refused, understood, why, say}
 visit.keep(goalId), visit.drop(goalId), visit.add(questionId), visit.setJoint(joint)
-visit.goals     // [{ id, quote, question|null, closest: [questionId], state: "heard"|"kept"|"dropped", by: "agent"|"words"|"tap" }]
+visit.goals     // [{ id, quote, question|null, closest: [questionId], state: "heard"|"kept"|"dropped", by: "agent"|"words"|"tap"|"page" }]
 visit.toAsk()   // [{ name: "now:knee-kneel" | "disability" | ..., ask, answers: [{value, label}], why }] still open, in asking order
 visit.tap(name, value), visit.skip(name)
 await visit.answer(questionId)     // the Answer of shared/count, or {missing: [names]}
@@ -779,7 +787,7 @@ and the two other websites are asked when somebody says yes, as for everybody.
 | it writes broken JSON or half a tool call | reads what can be read, and never makes up the rest. Otherwise it goes by its own words | `tests/agents/repair.test.mjs`, `tests/page/parts/pulled.mjs` |
 | somebody has chest pain, and there is no AI | our own code hears the words that it knows, and shows whom to call | `tests/page/parts/pulled.mjs`, `tests/agents/urgent.test.mjs` |
 | the recovery or evidence desk can't be reached | brings what the other one sent, and says which one did not answer | `tests/page/parts/pulled.mjs`, `offers.mjs`, `down.mjs` |
-| it hangs | waits up to 12 seconds for its agent, then asks it without an AI, over its bridge. If that doesn't open within 10 seconds, or opens and has no answer after 12, the same as above | `tests/agents/offers-without-ai.test.mjs` |
+| it hangs | waits up to 12 seconds for its agent to load and 12 for its answer, then asks it without an AI, over its bridge. If that brings no answer within another 12, the same as above | `tests/agents/offers-without-ai.test.mjs` |
 | another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 20 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
 | it answers with something else than it should | shows only what fits its trade, under its name | `tests/hostile/words.test.mjs`, `sow-clock.test.mjs` |
 | the line is gone when somebody leaves the first screen, whose files don't bring the next ones (`sites/main/js/page/next-scenes.js`) | says that this page did not load, and one tap tries again. If the file stays missing although our website can be reached, the page loads again with the visit kept | `tests/page/parts/trouble-network.mjs` |
@@ -796,8 +804,8 @@ and the two other websites are asked when somebody says yes, as for everybody.
 1. A visitor's key goes from the browser to the provider and nowhere else. The relay for our own
    allowance refuses any request that carries an `Authorization` header or a key.
 2. No cookies, analytics, third-party scripts or fonts. The Content-Security-Policy lets no foreign script
-   run. Requests may go to any `https` address, because visitors bring an AI of their own. Every page tells
-   browsers to come back only with encryption.
+   run. Requests may go to any `https` address, because visitors bring an AI of their own, and to their own computer,
+   where one may run. Every page tells browsers to come back only with encryption.
 3. What somebody taps about themselves never leaves the page, and no request is missing because of it. A browser test
    (`tests/page/taps.test.mjs`) makes the same visits with different answers, with none, and with answers that are
    changed, and compares all requests and all messages to the model, step by step. Which goal or which hospital
@@ -807,10 +815,11 @@ and the two other websites are asked when somebody says yes, as for everybody.
    have none. Visitors read it under that website's name, and only those sentences that
    `sites/main/js/their-words.js` lets through: sentences about that website's own trade, and none that names
    a medicine, a surgeon or the NHS.
-5. On the main page, everything that comes from another address and is shown as fact is checked against a
+5. On the main page, everything that comes from another address of ours and is shown as fact is checked against a
    pinned hash. That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what
-   would be usual there. A hospital's desk shows what our two desks and the main site answer it over the
-   bridge. It checks the form of these answers, and no hash.
+   would be usual there. What CiteGuard says of a study and Sow Clock of a plant has no hash. The page checks its
+   form, takes only the fields that it knows, and names the website beside it. A hospital's desk shows what our two
+   desks and the main site answer it over the bridge. It checks the form of these answers, and no hash.
 
 ## Definition of done, for every part
 

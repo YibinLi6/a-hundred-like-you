@@ -10,11 +10,12 @@ import { t } from "../../ui/translate.js";
 import { OWN_WAYS } from "./to-figure.js";
 import { forWhom, fromMe } from "./wording.js";
 
-/** Whether the figure of people like the visitor is another one than everyone's. If their range has everyone's in it, nobody can tell. */
+/** Whether the figure of people like the visitor is another one than everyone's. If their range, as they read it, has everyone's in it, nobody can tell. */
 export function isAnother({ answer: { steps, everyone }, step }) {
-  const { share, low, high } = steps[step];
+  const { share, low, high } = steps[step],
+    theirs = ofHundred(everyone.share);
   return (
-    Math.abs(ofHundred(share) - ofHundred(everyone.share)) > CLOSE && !(everyone.share >= low && everyone.share <= high)
+    Math.abs(ofHundred(share) - theirs) > CLOSE && (theirs < Math.floor(low * 100) || theirs > Math.ceil(high * 100))
   );
 }
 
