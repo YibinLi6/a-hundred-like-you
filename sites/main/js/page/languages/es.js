@@ -91,7 +91,7 @@ const sentences = {
   "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "Pedimos cifras como estas a seis modelos de IA abiertos. De media tuvieron un error de entre {1} y {2} personas de cada 100, y esta página, de {3}. Por eso aquí las cuentas las hace la página. Además, busca las cifras que la IA se inventa y las tacha.",
   "Play the AI and try to make it lie": "Haga usted de IA e intente que mienta (en inglés)",
   "Your website can ask, too.": "Su página web también puede preguntar.",
-  "Give your agent our address. When it asks, our agent runs on your page, in your visitor's browser.": "Dele a su agente nuestra dirección. Cuando pregunta, nuestro agente se ejecuta en su página, en el navegador de quien la visita.", // not read yet
+  "Give your agent our address. When it asks, our agent runs on your page, in your visitor's browser.": "Dele a su agente nuestra dirección. Cuando nos pregunte, nuestro agente se ejecutará en su página, en el navegador de quien la visite.",
   "How to ask us": "Cómo preguntarnos (en inglés)",
   "See a made-up garden club do it": "Así lo hace un club de jardinería inventado (en inglés)",
   "Another website": "Otra página web",
@@ -1440,8 +1440,8 @@ const sentences = {
   "Did not let that stand, and used words of its own.": "No lo dejó así y usó sus propias palabras.",
   "Answered by itself, without an AI.": "Respondió por sí sola, sin IA.",
   "an AI": "una IA",
-  "an AI from another website": "una IA de otra página web", // not read yet
-  "an AI from somebody else's website": "una IA de la página web de otras personas", // not read yet
+  "an AI from another website": "una IA de otra página web",
+  "an AI from somebody else's website": "una IA de la página web de otra persona",
   "{1} seconds": "{1} segundos",
   "Word for word": "Palabra por palabra",
   "What the AI wrote": "Lo que escribió la IA",

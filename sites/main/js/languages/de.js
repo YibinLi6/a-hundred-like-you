@@ -66,13 +66,13 @@ export default {
   thanBefore: ["bei {n} von 100 war es besser als vor der Operation", "bei {n} war es gleich", "bei {n} war es schlechter", "bei {n} von 100 war es so wie vor der Operation", "bei niemandem war es schlechter"],
   worseFirst: (joint) => [`sagten, ihre ${JOINT[joint].trouble} seien gleich geblieben oder schlechter geworden`, "{n} nannten sie viel besser"],
 
-  within: (usual, low, high) => `So eine Zahl kann allein durch Zufall entstehen: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`, // not read yet
-  outside: (usual, low, high) => `So weit geht der Zufall allein nicht oft: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}, aber nicht alle.`, // not read yet
+  within: (usual, low, high) => `So eine Zahl kann allein durch Zufall entstehen: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`,
+  outside: (usual, low, high) => `So eine Zahl entsteht nicht oft allein durch Zufall: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}, aber nicht alle.`,
   far: (usual, low, high) => `Zufall allein erklärt den Unterschied kaum: ${usual}, und durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`,
   usual: (n, alike) => `${alike ? "bei Menschen, denen es vor der Operation ähnlich ging," : "in ganz England"} sind ${n} von 100 üblich`,
   form: (usual) => `${usual}, aber der Unterschied kann vom Formular kommen: Viele Bögen dieses Krankenhauses wurden offenbar auf andere Weise eingesammelt.`,
   noUsual: "Diese Seite kann nicht sagen, was dort üblich wäre, deshalb sagt die Zahl allein wenig.",
-  everybodyThere: "Diese Zahl gilt für alle zusammen, die dort geantwortet haben. Keine Klinikseite nennt sie nur für einen Teil von ihnen, weil man sonst jemanden erkennen könnte.", // not read yet
+  everybodyThere: "Diese Zahl gilt für alle zusammen, die dort geantwortet haben. Keine Klinikseite nennt sie nur für einen Teil von ihnen, weil man sonst jemanden erkennen könnte.",
 
   topics: { now: "wie es vor der Operation war", disability: "eine Behinderung oder keine", conditions: "andere Krankheiten", sex: "ob Frau oder Mann", long: "wie lange es das Problem schon gab", anxious: "ob sie ängstlich oder niedergeschlagen waren" },
   sameAnswers: (n, topics) => `Das sind ${n} Menschen, die hierzu dasselbe geantwortet haben wie Sie: ${topics}.`,
@@ -93,7 +93,7 @@ export default {
   missing: (regions) => `Das ist ohne ${regions} gezählt, denn die Zahlen von dort lassen sich gerade nicht verwenden.`,
   notSent: (site) => `Es wurde nichts gesendet, deshalb weiß ich nicht, was diese Seite sagen würde. Fragen Sie mich gern noch einmal, oder öffnen Sie sie selbst: ${site}.`,
   noAnswer: (site) => `Diese Seite hat nicht geantwortet, deshalb weiß ich nicht, was sie sagen würde. Versuchen Sie es gleich noch einmal, oder öffnen Sie sie selbst: ${site}.`,
-  tooMuch: (site) => `Diese Seite wollte mehr von der KI, als eine Frage wert ist, deshalb habe ich das beendet. Sie können sie selbst öffnen: ${site}.`, // not read yet
+  tooMuch: (site) => `${site} hat mehr von der KI verlangt, als eine Frage wert ist, deshalb habe ich das abgebrochen. Sie können die Seite selbst öffnen.`,
   noHospital: "Sie haben kein Krankenhaus ausgewählt, deshalb wurde niemand gefragt. Fragen Sie mich noch einmal, wenn Sie eins auswählen möchten.",
   takeToo: "Dann nehmen Sie auch diese Karte mit.",
   notNeeded: "Dann brauchen Sie diese Karte nicht.",
@@ -106,11 +106,11 @@ export default {
   whenIsIt: "In welchem Monat ist die Operation?",
   whichMonth: "Welchen Monat meinen Sie?",
   byThen: (planned, then) => `Nach einer Operation im ${planned} kann man das Knien frühestens im ${then} ausprobieren.`,
-  askSowClock: "Sow Clock, die Website eines anderen Teams, hat eine Liste, was man wann säen kann, und dorthin geht nur die Bitte um diese Liste. Soll ich dort fragen?", // not read yet
-  isAskingSowClock: "Ich frage bei Sow Clock nach.", // not read yet
-  sown: (month, isBefore, plants) => `Für ${month}, ${isBefore ? "vor" : "nach"} dem letzten Frost, steht in der Liste von Sow Clock Folgendes, mit den Tagen bis zur ersten Ernte: ${plants.join(", ")}.`, // not read yet
-  plant: (name, from, to) => `${name} (${from} bis ${to})`, // not read yet
-  plants: { "bush-bean": "Bohnen", sunflower: "Sonnenblumen", basil: "Basilikum", zucchini: "Zucchini", cucumber: "Gurken", pumpkin: "Kürbisse", "sweet-corn": "Zuckermais", pea: "Erbsen", carrot: "Karotten", lettuce: "Kopfsalat", radish: "Radieschen", spinach: "Spinat", kale: "Grünkohl" }, // not read yet
+  askSowClock: "Sow Clock, die Website eines anderen Teams, hat eine Liste, was man wann säen kann, und dorthin wird nur die Anfrage nach dieser Liste geschickt. Soll ich dort nachfragen?",
+  isAskingSowClock: "Ich frage bei Sow Clock nach.",
+  sown: (month, isBefore, plants) => `Für ${month} (${isBefore ? "vor" : "nach"} dem letzten Frost) steht in der Liste von Sow Clock Folgendes, jeweils mit den Tagen bis zur ersten Ernte: ${plants.join(", ")}.`,
+  plant: (name, from, to) => `${name} (${from} bis ${to})`,
+  plants: { "bush-bean": "Bohnen", sunflower: "Sonnenblumen", basil: "Basilikum", zucchini: "Zucchini", cucumber: "Gurken", pumpkin: "Kürbisse", "sweet-corn": "Zuckermais", pea: "Erbsen", carrot: "Karotten", lettuce: "Kopfsalat", radish: "Radieschen", spinach: "Spinat", kale: "Grünkohl" },
 
   whomToCall: "Schmerzen in der Brust, Atemnot oder ein schlimmer Sturz: Rufen Sie 999 an. Alles andere, was nicht warten kann: Rufen Sie 111 an.", // written by an AI, checked by another one, no person has read it
   whatThisIs: "Diese Seite zeigt, wie es Menschen in England ging, die eine neue Hüfte oder ein neues Knie bekommen haben. Sagen Sie mir, was Sie wieder tun möchten, und sehen Sie, wie viele von 100 Menschen, die Ihnen ähnlich sind, es konnten.",
@@ -120,7 +120,7 @@ export default {
   whoSees: "Wenn die KI an ist, liest sie, was Sie schreiben, und die Ziele auf Ihrer Liste. Ihre Antworten über sich selbst verlassen diese Seite nie, und ich frage Sie, bevor etwas an eine andere Website geht.",
   aboutDesks: "Jede Auskunft ist eine kleine Website von uns, die für die Menschen spricht, die in einem Krankenhaus operiert wurden. Wenn Sie sich ein Ziel ansehen, zählen alle zusammen.",
   whoRuns: (all) => `Noch betreibt kein Krankenhaus selbst eine. Wir haben alle${all ? ` ${all}` : ""} aus einer öffentlichen Liste gemacht und wissen deshalb, was in jeder Tabelle steht. Wenn Krankenhäuser ihre eigene betreiben, kann niemand eine einzelne dieser Tabellen lesen, auch wir nicht.`,
-  slow: "Ich bin nach Stichwörtern gegangen, weil die KI gerade langsam ist.", // not read yet
+  slow: "Ich bin nach Stichwörtern vorgegangen, weil die KI gerade langsam ist.",
   noAi: "Ohne KI habe ich nach Wörtern gesucht, die ich kenne.",
   needsAi: "Ohne KI kann ich das nicht beantworten.",
   askLater: "Bitte fragen Sie mich später noch einmal.",
@@ -153,16 +153,16 @@ export default {
   noCoward: "Es ist nicht feige, über eine Operation gut nachzudenken. Wer recht hat, kann ich nicht sagen, aber ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
   afraid: "Für Angst vor einer Operation muss sich niemand schämen. Ich kann Ihnen zeigen, wie es anderen ging, oder Ihnen helfen, Ihre Fragen für den Chirurgen aufzuschreiben.",
 
-  onTheCards: "Auf jeder Karte steht, wie viele Menschen untersucht wurden und was man dabei bedenken sollte.", // not read yet
-  askCiteGuard: "CiteGuard, die Website eines anderen Teams, kann nachsehen, ob eine Studie zurückgezogen wurde, und dorthin gehen nur die Nummern der Studien. Soll ich dort fragen?", // not read yet
-  isLooking: "CiteGuard sieht nach.", // not read yet
-  notWithdrawn: (n, name) => (n === 1 ? `Diese Studie wurde nicht zurückgezogen: ${name}.` : `Keine dieser ${n} Studien wurde zurückgezogen.`), // not read yet
-  withdrawn: (name) => `Diese Studie wurde zurückgezogen: ${name}. Verlassen Sie sich nicht darauf.`, // not read yet
-  lookedOn: (day) => `CiteGuard, die Website eines anderen Teams, hat am ${day} nachgesehen.`, // not read yet
-  citesWithdrawn: (name) => `Eine Studie zitiert eine Arbeit, die zurückgezogen wurde, aber das allein macht sie nicht falsch: ${name}.`, // not read yet
-  halfLooked: "CiteGuard konnte nicht immer in beiden Forschungsverzeichnissen nachsehen.", // not read yet
-  noWordOn: (n) => `Zu ${n === 1 ? "einer" : n} weiteren kam keine Antwort, und das sagt nichts über sie aus.`, // not read yet
-  noCiteGuard: "CiteGuard ist gerade nicht erreichbar, und das sagt nichts über die Studien aus.", // not read yet
+  onTheCards: "Auf jeder Karte steht, wie viele Menschen untersucht wurden und was man dabei bedenken sollte.",
+  askCiteGuard: "CiteGuard, die Website eines anderen Teams, kann nachsehen, ob eine Studie zurückgezogen wurde, und dorthin werden nur die Nummern der Studien geschickt. Soll ich dort nachfragen?",
+  isLooking: "CiteGuard sieht nach.",
+  notWithdrawn: (n, name) => (n === 1 ? `Diese Studie wurde nicht zurückgezogen: ${name}.` : `Keine dieser ${n} Studien wurde zurückgezogen.`),
+  withdrawn: (name) => `Diese Studie wurde zurückgezogen: ${name}. Verlassen Sie sich nicht darauf.`,
+  lookedOn: (day) => `CiteGuard, die Website eines anderen Teams, hat am ${day} nachgesehen.`,
+  citesWithdrawn: (name) => `Diese Studie (${name}) zitiert eine Arbeit, die zurückgezogen wurde, aber das allein bedeutet noch nicht, dass die Studie falsch ist.`,
+  halfLooked: "CiteGuard konnte nicht immer in beiden Forschungsverzeichnissen nachsehen.",
+  noWordOn: (n) => `Zu ${n === 1 ? "einer" : n} weiteren kam keine Antwort, und das sagt nichts über sie aus.`,
+  noCiteGuard: "CiteGuard ist gerade nicht erreichbar, und das sagt nichts über die Studien aus.",
 
   and: "und",
   or: "oder",

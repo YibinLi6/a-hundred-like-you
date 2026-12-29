@@ -242,23 +242,23 @@ const names = {
   notWoken: "cineva care nu se trezește", noBreath: "cineva care nu respiră", chest: "durere în piept", breath: "greutate la respirație", attack: "un accident vascular sau un infarct", throat: "buze, limbă sau gât umflate",
   confusion: "confuzie sau vorbire neclară", faint: "un leșin", colour: "piele sau buze albastre, cenușii sau palide", rash: "pete care nu dispar la apăsare",
   heart: "bătăi foarte rapide ale inimii", overdose: "o supradoză", pouring: "o sângerare puternică sau care nu se oprește", hipOut: "un șold care poate a ieșit din loc", fall: "o căzătură gravă", die: "dorința de a muri", harm: "gândul de a-și face rău",
-  despair: "senzația că nu mai puteți continua", legAfterFall: "un picior care nu mai ține după o căzătură", legTurned: "un picior care pare brusc mai scurt, strâmb sau răsucit", hipCantStand: "un șold care brusc nu mai ține greutatea",
+  despair: "senzația că nu mai puteți continua", legAfterFall: "un picior care nu mai ține după o căzătură", legTurned: "un picior care pare brusc mai scurt, strâmb sau răsucit", hipCantStand: "un șold care brusc nu vă mai poate susține greutatea",
   wrong: "ceva grav", headOnThinners: "o lovitură la cap sub anticoagulante", bleeding: "o sângerare care trebuie văzută de cineva", coughingBlood: "tuse cu sânge", clot: "un posibil cheag de sânge",
   leg: "un picior umflat sau dureros", wound: "o rană care curge sau se deschide", hotJoint: "o articulație fierbinte și umflată", chills: "febră cu frisoane", fever: "febră după o operație", newHipPain: "o durere bruscă și foarte puternică într-un șold nou", suddenPain: "o durere bruscă și foarte puternică în șold",
   worse: "durere sau umflătură care se agravează după operație", cantPee: "imposibilitatea de a urina", knee: "un genunchi care se blochează sau nu ține", hurtInFall: "o căzătură după operație",
   unsure: "faptul că nu știți dacă să sunați la 999",
-  legCantStand: "un picior care brusc nu mai ține greutatea", // not read yet
-  coldLeg: "un picior sau o labă a piciorului brusc rece, palidă sau amorțită", // not read yet
+  legCantStand: "un picior care brusc nu vă mai poate susține greutatea",
+  coldLeg: "un picior (sau doar laba piciorului) care devine brusc rece, palid sau amorțit",
 };
 const say = {
   start: "Ați menționat {sign}. Dacă se întâmplă acum,",
   999: "sunați la 999.", "999 or A&E": "sunați la 999 sau mergeți la urgențe (A&E). Nu vă urcați la volan.",
   111: "sunați la 111, ziua sau noaptea. Dacă vă simțiți foarte rău, sunați la 999.", "111 or GP": "cereți o programare urgentă la medicul dumneavoastră (GP) sau sunați la 111. Dacă vă simțiți foarte rău, sunați la 999.",
   overdose: "sunați la 999 sau mergeți la urgențe (A&E). Nu vă urcați la volan. Dacă vă simțiți bine și vreți doar un sfat, sunați la 111.",
-  suddenPain: "sunați la 999 sau mergeți la urgențe (A&E) dacă este un șold nou. Dacă nu, cereți o programare urgentă la medicul dumneavoastră (GP) sau sunați la 111.",
+  suddenPain: "sunați la 999 sau mergeți la urgențe (A&E) dacă este vorba de o proteză de șold. Dacă nu, cereți o programare urgentă la medicul dumneavoastră (GP) sau sunați la 111.",
   end: "Puteți reveni la această pagină mai târziu. În afara Regatului Unit, sunați la numărul local de urgență.", // written by an AI, checked by another one, no person has read it
   alone: "Ați scris despre {sign}. Vă rugăm să nu rămâneți fără ajutor. Dacă s-ar putea întâmpla ceva rău acum, sunați imediat la 999. Puteți suna și la Samaritans, la 116 123, gratuit, zi și noapte, sau puteți suna la 111 și alege opțiunea pentru sănătate mintală (mental health).", // written by an AI, checked by another one, no person has read it
-  legCantStand: "sunați la 999 sau mergeți la urgențe (A&E) dacă este un șold nou. Dacă este un genunchi, sunați la 111.", // not read yet
+  legCantStand: "sunați la 999 sau mergeți la urgențe (A&E) dacă este vorba de o proteză de șold. Dacă este vorba de genunchi, sunați la 111.",
 };
 // What people write as they speak.
 const short = [["o(?= (?:picat|cazut|facut|ramas|luat|baut|murit|lesinat|căzut|făcut|rămas|băut|leșinat))", "a"], ["i-o|io", "i-a"], ["picioru", "piciorul"], ["soldu", "soldul"], ["amu", "acum"], ["is", "sunt"], ["îs", "sunt"], ["nush", "nu știu"]];

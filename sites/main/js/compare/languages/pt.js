@@ -1,50 +1,49 @@
 // What the guide says in Portuguese when it has counted a figure again for other people. See en.js.
 
 const WHO = {
-  disability: { yes: "pessoas com uma deficiência", no: "pessoas sem deficiência" },
-  conditions: { 0: "pessoas sem outras doenças", 1: "pessoas com outra doença", "2+": "pessoas com duas ou mais outras doenças" },
+  disability: { yes: "pessoas com deficiência", no: "pessoas sem deficiência" },
+  conditions: { 0: "pessoas sem outras doenças", 1: "pessoas com outra doença", "2+": "pessoas com pelo menos duas outras doenças" },
   sex: { woman: "mulheres", man: "homens" },
-  long: { no: "pessoas que antes da operação tinham o problema há cinco anos ou menos", yes: "pessoas que antes da operação tinham o problema há seis anos ou mais" },
+  long: { no: "pessoas que antes da operação tinham o problema havia cinco anos ou menos", yes: "pessoas que antes da operação tinham o problema havia seis anos ou mais" },
   anxious: { no: "pessoas que antes da operação não sentiam ansiedade nem desânimo", yes: "pessoas que antes da operação sentiam ansiedade ou desânimo" },
-  age: { "under 60": "pessoas com menos de 60 anos", "60 to 69": "pessoas dos 60 aos 69 anos", "70 to 79": "pessoas dos 70 aos 79 anos", "80 or over": "pessoas com 80 anos ou mais" },
+  age: { "under 60": "pessoas com menos de 60 anos", "60 to 69": "pessoas entre os 60 e os 69 anos", "70 to 79": "pessoas entre os 70 e os 79 anos", "80 or over": "pessoas com 80 anos ou mais" },
 };
 // From the worst of the five answers to the best. Each question has words of its own for them.
-const BEFORE = ["corria pior", "corria mal", "corria mais ou menos", "corria quase bem", "corria bem"];
+const BEFORE = ["na pior situação", "numa situação difícil", "numa situação intermédia", "numa situação razoável", "na melhor situação"];
 const ALIKE = "numa situação como a sua";
 
-// not read yet
 export default {
-  who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `pessoas a quem isto ${isTheirs ? "corria como a si" : BEFORE[value]} antes da operação` : WHO[fact][value]),
+  who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `pessoas que antes da operação estavam ${isTheirs ? ALIKE : BEFORE[value]} neste aspeto` : WHO[fact][value]),
   bySex: (could, sex) => (sex === "man" ? could.replace("sozinhas", "sozinhos") : could),
 
   of: (who, n, could) => `Em 100 ${who}, ${n} ${could}.`,
-  was: (who, n) => `Em 100 ${who}, foram ${n}.`,
+  was: (who, n) => `Em 100 ${who}, o número foi ${n}.`,
   both: (who, n, could, others, m) => `Em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`,
   everyone: (all) => `Entre todas as pessoas, o número foi ${all} em 100.`,
-  ages: (could, a, b, c, d) => `Em 100 pessoas com menos de 60 anos, ${a} ${could}. Entre os 60 e os 69 anos foram ${b}, entre os 70 e os 79 foram ${c}, e a partir dos 80 foram ${d}.`,
+  ages: (could, a, b, c, d) => `Em 100 pessoas com menos de 60 anos, ${a} ${could}. Entre os 60 e os 69 anos, o número foi ${b}; entre os 70 e os 79, ${c}; e a partir dos 80, ${d}.`,
   hardly: "Quase não há diferença.",
   chance: "Essa diferença pode dever-se apenas ao acaso.",
 
   bothLikeYou: (who, n, could, others, m) => `Entre as pessoas que em tudo o resto estavam numa situação como a sua, em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`,
-  ofEveryone: (n, m) => `Entre todas as pessoas foram ${n} e ${m}.`,
+  ofEveryone: (n, m) => `Entre todas as pessoas, os números foram ${n} e ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`,
   everyoneLikeYou: (all) => `Entre todas as pessoas ${ALIKE}, o número foi ${all} em 100.`,
   agesLikeYou: (could, a, b, c, d) => `Em 100 pessoas com menos de 60 anos ${ALIKE}, ${a} ${could}. Entre os 60 e os 69 anos, o número foi ${b}; entre os 70 e os 79, ${c}; e a partir dos 80, ${d}.`,
 
-  noAges: "Agora não posso comparar idades. Falta uma região no número da página, e os números para cada idade só existem para todas as regiões juntas.",
+  noAges: "Agora não posso comparar idades. Falta uma região no número que aparece na página, e os números por idade só existem para todas as regiões em conjunto.",
 
-  counted: (all) => `Contei outra vez para quem tem uma só coisa em comum consigo, e a página mostra o que mais se afasta dos ${all} em 100 de todas as pessoas. Ninguém pode dizer a que se deve.`,
+  counted: (all) => `Voltei a fazer as contas para quem tem uma só coisa em comum consigo, e a página mostra o que mais se afasta do número de todas as pessoas (${all} em 100). Ninguém pode dizer a que se deve.`,
   largest: "É a maior diferença aqui, e ninguém pode dizer a que se deve.",
   equal: "Nenhuma outra diferença é maior aqui, e ninguém pode dizer a que se devem.",
   alone: "Ninguém pode dizer a que se deve.",
-  butOf: (who, n) => `Mas em 100 ${who}, foram ${n}.`,
-  butOfBoth: (who, n, others, m) => `Mas em 100 ${who}, foram ${n}, e em 100 ${others}, ${m}.`,
+  butOf: (who, n) => `Mas em 100 ${who}, o número foi ${n}.`,
+  butOfBoth: (who, n, others, m) => `Mas em 100 ${who}, o número foi ${n}, e em 100 ${others}, ${m}.`,
   asEveryone: `Para as pessoas ${ALIKE}, foi quase o mesmo que para todas.`,
-  littleDifference: "Contando por uma só coisa de cada vez, também foi quase igual.",
-  untold: "Não disse nada sobre si para isto, por isso o número da página é o de todas as pessoas.",
-  onlyAges: (all) => `Nesta pergunta, esta página só conta por idade. Entre todas as pessoas foram ${all} em 100.`,
+  littleDifference: "Separando por uma só coisa de cada vez, também foi quase igual.",
+  untold: "Não disse nada sobre si a este respeito, por isso o número que aparece na página é o de todas as pessoas.",
+  onlyAges: (all) => `Nesta pergunta, esta página só separa os números por idade. Entre todas as pessoas, o número foi ${all} em 100.`,
   oneForAll: (all) => `Nesta pergunta há um só número, o de todas as pessoas: ${all} em 100.`,
 
-  notBy: (topic, topics) => `Não posso comparar isto por este ponto: ${topic}. Posso fazê-lo por estes: ${topics}.`,
+  notBy: (topic, topics) => `Não posso comparar isto tendo em conta ${topic}, só tendo em conta ${topics}.`,
   age: "a idade",
 };

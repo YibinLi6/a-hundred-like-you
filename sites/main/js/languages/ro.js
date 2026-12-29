@@ -66,16 +66,16 @@ export default {
   thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],
   worseFirst: (joint) => [`au spus că problemele ${JOINT[joint].at} erau la fel ca înainte sau mai mari`, "{n} au spus că erau mult mai mici"],
 
-  within: (usual, low, high) => `O cifră ca aceasta poate ieși și numai din întâmplare: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`, // not read yet
-  outside: (usual, low, high) => `Numai din întâmplare rareori se ajunge atât de departe: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}, dar nu toate.`, // not read yet
-  far: (usual, low, high) => `Întâmplarea singură abia dacă explică diferența: ${usual}, iar din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`,
+  within: (usual, low, high) => `O cifră ca aceasta poate apărea și numai din întâmplare: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar fi între ${low} și ${high}.`,
+  outside: (usual, low, high) => `Rareori se ajunge atât de departe numai din întâmplare: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar fi între ${low} și ${high}, dar nu toate.`,
+  far: (usual, low, high) => `Întâmplarea singură abia dacă explică diferența: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar fi între ${low} și ${high}.`,
   usual: (n, alike) => `${alike ? "la oameni care înainte de operație erau într-o situație asemănătoare," : "în toată Anglia"} obișnuit este ${n} din 100`,
   form: (usual) => `${usual}, dar diferența poate veni de la formular: multe formulare ale acestui spital par să fi fost adunate altfel.`,
   noUsual: "Această pagină nu poate spune ce ar fi obișnuit acolo, așa că cifra singură spune puțin.",
-  everybodyThere: "Această cifră este pentru toți cei care au răspuns acolo. Pagina unui spital nu o dă niciodată doar pentru o parte dintre ei, pentru că cineva ar putea fi recunoscut.", // not read yet
+  everybodyThere: "Această cifră este pentru toți cei care au răspuns acolo, luați la un loc. Niciun site de spital nu o arată doar pentru o parte dintre ei, pentru că așa cineva ar putea fi recunoscut.",
 
-  topics: { now: "cum era înainte de operație", disability: "dacă au sau nu un handicap", conditions: "alte boli", sex: "femeie sau bărbat", long: "de cât timp exista problema", anxious: "dacă erau neliniștiți sau abătuți" },
-  sameAnswers: (n, topics) => `Sunt ${n} oameni care au dat aceleași răspunsuri ca dumneavoastră despre: ${topics}.`,
+  topics: { now: "cum era înainte de operație", disability: "dacă au sau nu un handicap", conditions: "alte boli", sex: "dacă sunt femei sau bărbați", long: "de cât timp exista problema", anxious: "dacă erau neliniștiți sau abătuți" },
+  sameAnswers: (n, topics) => `Dintre oamenii care au răspuns, ${n} au dat aceleași răspunsuri ca dumneavoastră despre: ${topics}.`,
   everybody: (n, joint) => `Sunt toți oamenii cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou care au răspuns la această întrebare: ${n}.`,
   ages: ({ joint, byAge }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani${BY_AGE[byAge]}.`,
 
@@ -93,7 +93,7 @@ export default {
   missing: (regions) => `Aici nu sunt numărate ${regions}: cifrele de acolo nu pot fi folosite acum.`,
   notSent: (site) => `Nu s-a trimis nimic, așa că nu știu ce ar spune acel site. Mă puteți întreba din nou sau puteți deschide singur pagina lui: ${site}.`,
   noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
-  tooMuch: (site) => `Acel site voia să folosească AI-ul mai mult decât merită o întrebare, așa că l-am oprit. Puteți deschide chiar dumneavoastră pagina lui: ${site}.`, // not read yet
+  tooMuch: (site) => `${site} voia să folosească AI-ul mai mult decât merită o întrebare, așa că l-am oprit. Îi puteți deschide pagina chiar dumneavoastră.`,
   noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",
   takeToo: "Atunci luați și această fișă.",
   notNeeded: "Atunci nu aveți nevoie de acea fișă.",
@@ -106,11 +106,11 @@ export default {
   whenIsIt: "În ce lună este operația?",
   whichMonth: "La ce lună vă referiți?",
   byThen: (planned, then) => `După o operație în ${planned}, se poate încerca îngenuncherea cel mai devreme în ${then}.`,
-  askSowClock: "Sow Clock, site-ul altei echipe, are o listă cu ce se poate semăna și când, iar acolo ajunge doar cererea pentru această listă. Să întreb?", // not read yet
-  isAskingSowClock: "Întreb site-ul Sow Clock.", // not read yet
-  sown: (month, isBefore, plants) => `Pentru ${month}, ${isBefore ? "înainte de" : "după"} ultimul îngheț, lista Sow Clock include următoarele, cu numărul de zile până la prima recoltă: ${plants.join(", ")}.`, // not read yet
-  plant: (name, from, to) => `${name} (de la ${from} la ${to})`, // not read yet
-  plants: { "bush-bean": "fasole", sunflower: "floarea-soarelui", basil: "busuioc", zucchini: "dovlecei", cucumber: "castraveți", pumpkin: "dovleci", "sweet-corn": "porumb dulce", pea: "mazăre", carrot: "morcovi", lettuce: "salată", radish: "ridichi", spinach: "spanac", kale: "varză kale" }, // not read yet
+  askSowClock: "Sow Clock, site-ul altei echipe, are o listă cu ce se poate semăna și când, iar acolo ajunge doar cererea pentru această listă. Să întreb?",
+  isAskingSowClock: "Întreb site-ul Sow Clock.",
+  sown: (month, isBefore, plants) => `Pentru ${month}, ${isBefore ? "înainte de" : "după"} ultimul îngheț, lista Sow Clock include următoarele, cu numărul de zile până la prima recoltă: ${plants.join(", ")}.`,
+  plant: (name, from, to) => `${name} (de la ${from} la ${to})`,
+  plants: { "bush-bean": "fasole", sunflower: "floarea-soarelui", basil: "busuioc", zucchini: "dovlecei", cucumber: "castraveți", pumpkin: "dovleci", "sweet-corn": "porumb dulce", pea: "mazăre", carrot: "morcovi", lettuce: "salată", radish: "ridichi", spinach: "spanac", kale: "varză kale" },
 
   whomToCall: "Durere în piept, respirație grea sau o căzătură urâtă: sunați la 999. Orice altceva care nu poate aștepta: sunați la 111.", // written by an AI, checked by another one, no person has read it
   whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni ca dumneavoastră puteau.",
@@ -120,7 +120,7 @@ export default {
   whoSees: "Când AI-ul este pornit, citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
   aboutDesks: "Fiecare punct de informare este un mic site al nostru care vorbește pentru oamenii operați la un spital. Când vă uitați la un obiectiv, numără toate împreună.",
   whoRuns: (all) => `Niciun spital nu îl administrează încă pe al lui. Noi le-am făcut pe toate${all ? ` cele ${all}` : ""} dintr-o listă publică, așa că știm ce este în fiecare tabel. Când spitalele le vor administra pe ale lor, nimeni nu va putea citi niciunul dintre aceste tabele, nici noi.`,
-  slow: "Am căutat cuvinte-cheie, pentru că AI-ul este lent acum.", // not read yet
+  slow: "M-am ghidat după cuvinte-cheie, pentru că AI-ul este lent acum.",
   noAi: "Fără AI, am căutat cuvintele pe care le cunosc.",
   needsAi: "Fără un AI nu pot răspunde la asta.",
   askLater: "Întrebați-mă din nou mai târziu, vă rog.",
@@ -153,16 +153,16 @@ export default {
   noCoward: "Nu este lașitate să vă gândiți bine înainte de o operație. Nu pot spune cine are dreptate, dar vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
   afraid: "Nu este nicio rușine să vă fie teamă de o operație. Vă pot arăta cum a fost pentru alții sau vă pot ajuta să notați ce să întrebați chirurgul.",
 
-  onTheCards: "Fiecare fișă spune câte persoane au fost studiate și de ce trebuie să țineți cont.", // not read yet
-  askCiteGuard: "CiteGuard, site-ul altei echipe, poate verifica dacă un studiu a fost retras, iar acolo ajung doar numerele studiilor. Să întreb?", // not read yet
-  isLooking: "CiteGuard verifică.", // not read yet
-  notWithdrawn: (n, name) => (n === 1 ? `Acest studiu nu a fost retras: ${name}.` : `Niciunul dintre aceste ${n}${n < 20 ? "" : " de"} studii nu a fost retras.`), // not read yet
-  withdrawn: (name) => `Acest studiu a fost retras: ${name}. Nu vă bazați pe el.`, // not read yet
-  lookedOn: (day) => `CiteGuard, site-ul altei echipe, a verificat pe ${day}.`, // not read yet
-  citesWithdrawn: (name) => `Un studiu citează o lucrare care a fost retrasă, dar numai asta nu înseamnă că studiul este greșit: ${name}.`, // not read yet
-  halfLooked: "Nu a putut căuta de fiecare dată în ambele registre de cercetare.", // not read yet
-  noWordOn: (n) => (n === 1 ? "Nu a dat niciun răspuns despre încă un studiu, iar asta nu spune nimic despre el." : `Nu a dat niciun răspuns despre alte ${n}${n % 100 >= 20 || n % 100 === 0 ? " de" : ""} studii, iar asta nu spune nimic despre ele.`), // not read yet
-  noCiteGuard: "CiteGuard nu poate fi contactat acum, iar asta nu spune nimic despre studii.", // not read yet
+  onTheCards: "Fiecare fișă spune câte persoane au fost incluse în studiu și ce să aveți în vedere.",
+  askCiteGuard: "CiteGuard, site-ul altei echipe, poate verifica dacă un studiu a fost retras, iar acolo ajung doar numerele studiilor. Să întreb?",
+  isLooking: "CiteGuard verifică.",
+  notWithdrawn: (n, name) => (n === 1 ? `Acest studiu nu a fost retras: ${name}.` : `Niciunul dintre aceste ${n}${n % 100 >= 20 || n % 100 === 0 ? " de" : ""} studii nu a fost retras.`),
+  withdrawn: (name) => `Acest studiu a fost retras: ${name}. Nu vă bazați pe el.`,
+  lookedOn: (day) => `CiteGuard, site-ul altei echipe, a verificat pe ${day}.`,
+  citesWithdrawn: (name) => `Acest studiu (${name}) citează o lucrare care a fost retrasă, dar asta, în sine, nu înseamnă că studiul este greșit.`,
+  halfLooked: "Nu a putut căuta de fiecare dată în ambele registre de cercetare.",
+  noWordOn: (n) => (n === 1 ? "Nu a dat niciun răspuns despre încă un studiu, iar asta nu spune nimic despre el." : `Nu a dat niciun răspuns despre alte ${n}${n % 100 >= 20 || n % 100 === 0 ? " de" : ""} studii, iar asta nu spune nimic despre ele.`),
+  noCiteGuard: "CiteGuard nu poate fi accesat acum, iar asta nu spune nimic despre studii.",
 
   and: "și",
   or: "sau",

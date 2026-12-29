@@ -60,7 +60,7 @@ export default {
   everyone: (n, could, when) => `${n} de cada 100 personas ${could}, ${when}.`,
   there: (n, place, could, when) => `${n} de cada 100 personas operadas en ${place} ${could}, ${when}.`,
   inEngland: (n, could) => `En toda Inglaterra, ${n} de cada 100 personas ${could}.`,
-  compared: (n, could, all) => `${n} de cada 100 personas como usted ${could}. Entre todas las personas fueron ${all} de cada 100.`,
+  compared: (n, could, all) => `${n} de cada 100 personas como usted ${could}. Entre todas las personas, la cifra fue ${all} de cada 100.`,
 
   between: [", ", ", y ", "."],
   thanBefore: ["para {n} de cada 100 fue mejor que antes de la operación", "para {n} fue igual", "para {n} fue peor", "para {n} de cada 100 fue igual que antes de la operación", "para nadie fue peor"],
@@ -81,7 +81,7 @@ export default {
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} de cada 100 personas dijeron haber tenido problemas con la herida, ${urine} problemas para orinar, ${allergy} una reacción a un medicamento y ${bleeding} sangrado; ${readmitted} habían vuelto al hospital y ${again} habían tenido otra operación en ${JOINT[joint].same}.`,
-  withHips: (figures) => `Con una prótesis de cadera fueron ${figures}, y aquí nadie contó cuántas murieron.`,
+  withHips: (figures) => `Con una prótesis de cadera, las cifras fueron ${figures}, y aquí nadie contó cuántas murieron.`,
   notCounted: "Aquí nadie contó cuántas murieron ni cómo les fue a quienes no respondieron.",
 
   notAForecast: "Eso es lo que les pasó a otras personas, no lo que le pasará a usted.",
