@@ -53,12 +53,13 @@ function sayFalling(known, { id }) {
 
 export function limits(page) {
   const range = el("p", { class: "t-head" }),
-    line = scale();
+    line = scale(),
+    forecast = el("p", { class: "forecast" });
   const falling = el("p", { hidden: true }),
     missing = el("li", { hidden: true });
   const inStudies = el("div", { class: "in-studies", tabindex: "-1", hidden: true });
-  const first = el("ul", { class: "ruled" });
-  const rest = el("ul", { class: "ruled" });
+  const first = el("ul", { class: "points" });
+  const rest = el("ul", { class: "points" });
   const groups = el("ul", { class: "groups" });
   const wider = el("div");
   const WIDER = t`The same question for wider groups`;
@@ -74,7 +75,7 @@ export function limits(page) {
   const element = el(
     "section",
     { class: "part pair", id: "limits" },
-    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`How sure is this?`), range, line.element),
+    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`How sure is this?`), range, line.element, forecast),
     el(
       "div",
       {},
@@ -151,16 +152,16 @@ export function limits(page) {
 
   return {
     element,
-    draw({ question, answer, chosen, said }) {
+    draw({ question, answer, chosen, counted: { low, high }, said }) {
       fill(range, said.range);
-      const { low, high } = chosen === "everyone" ? answer.everyone : answer.steps[chosen];
       line.show([Math.floor(low * 100), Math.ceil(high * 100)]);
+      fill(forecast, forWhom(FORECAST, page.whose));
       showNumbers(question).catch(() => {}); // without them there is nothing to say
       nameIt();
       const about = !aboutTrying(question) && !aboutAge(question) && said.note; // about the figure itself
       fill(
         first,
-        [about, FORECAST, WHO, missing, WHEN]
+        [about, WHO, missing, WHEN]
           .filter(Boolean)
           .map((line) => (line === missing ? missing : el("li", {}, forWhom(line, page.whose)))),
       );

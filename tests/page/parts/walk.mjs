@@ -20,7 +20,7 @@ export async function wholeAnswer(page) {
   await page.waitForFunction(
     (hasMissing) => {
       const pain = document.querySelector("#answer .pain"),
-        missing = document.querySelector("#limits .ruled li[hidden]");
+        missing = document.querySelector("#limits .points li[hidden]");
       return (pain.hidden || !pain.classList.contains("later")) && !(hasMissing && missing);
     },
     `${question}-if-worse` in facts,

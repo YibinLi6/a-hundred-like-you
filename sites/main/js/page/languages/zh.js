@@ -67,7 +67,7 @@ const sentences = {
   // --- How it works, below the first screen -------------------------------------------------------
 
   "Where the numbers come from": "这些数字从哪里来",
-  "Before a new hip or knee, the NHS asks: can you kneel? Does pain bother you in bed at night? About six months later it asks again.": "换髋关节或膝关节之前，NHS会问：您能跪下吗？晚上躺在床上，疼痛会影响您吗？大约六个月后，再问一次。", // not read yet
+  "Before a new hip or knee, the NHS asks: does pain bother you in bed at night? And for a knee: can you kneel? About six months later it asks again.": "换髋关节或膝关节之前，NHS会问：晚上躺在床上，疼痛会影响您吗？换膝关节的人，还会被问：您能跪下吗？大约六个月后，再问一次。", // not read yet
   "NHS England publishes the answers without names. We count them: {1} operations from {2} to {3}. Of all who had the operation, {4} answered both times and are counted here.": "NHS England公布这些回答，不带姓名。我们来统计：{1}例手术，从{2}到{3}。所有做过手术的人里，{4}两次都回答了，这里统计的就是他们。",
   "About six months later": "大约六个月后",
   "Most hospitals know too few people like you": "大多数医院里，像您这样的人太少", // not read yet
@@ -1631,9 +1631,9 @@ const sentences = {
   "another team's website": "另一个团队的网站", // not read yet
   "our recovery desk": "我们的康复网页", // not read yet
   "our evidence desk": "我们的医学研究网页", // not read yet
-  "One website filled it in.": "由一个网站填写。", // not read yet
-  "Two websites filled it in.": "由两个网站填写。", // not read yet
-  "Three websites filled it in.": "由三个网站填写。", // not read yet
+  "One website filled it in.": "已由一个网站填好。", // not read yet
+  "Two websites filled it in.": "已由两个网站填好。", // not read yet
+  "Three websites filled it in.": "已由三个网站填好。", // not read yet
   "{1} websites filled it in.": "已由{1}个网站填好。", // not read yet
   "{1} is another team's.": "{1}是另一个团队的。", // not read yet
   "{1} hospitals, added up": "{1}家医院合计", // not read yet

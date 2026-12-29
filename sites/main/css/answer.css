@@ -153,6 +153,8 @@
   #compare { scroll-margin-top: -1rem; } /* the guide's words make the stage above it lower, and it moves up with that */
   .compared:empty { min-height: calc(var(--rows, 0) * 4.75rem + 11rem); }
 }
+/* In a wide, high window people stand last, and below them there is room already, where the guide's bar was. So the heading comes sooner there, and a jump to it still ends in the same place. */
+@media (min-width: 78.01rem) and (min-height: 50.01rem) { .first:not(.much) + .below > #compare { padding-top: 3rem; scroll-margin-top: .5rem; } }
 @media (max-width: 48rem) {
   .compared:empty { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 22.5rem - 26vw); }
   .compared:empty:lang(es) { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 25.5rem - 26vw); } /* its names are longer */
@@ -186,8 +188,9 @@
 }
 @media (forced-colors: active) { .scale span { border: 1px solid; } .scale i { background: Highlight; } }
 .part h2 + .t-label { max-width: 34em; margin-top: 1rem; line-height: 1.25; }
-.ruled { margin-top: 1.5rem; }
-.ruled li { padding: 1rem 0 1.1rem; border-top: var(--line) solid var(--ink); font-size: 1.3125rem; }
+.points { margin-top: 1.5rem; }
+.points li { font-size: 1.3125rem; }
+.points li + li { margin-top: .75rem; }
 .part summary { cursor: pointer; }
 
 .levels { margin-top: 2rem; }
@@ -204,6 +207,7 @@
 #limits .t-head { margin-top: 1.5rem; }
 #limits .scale { max-width: none; margin-top: 1.5rem; font-size: 1.3125rem; }
 #limits .scale span { height: 2.5rem; }
+.forecast { margin-top: 1.25rem; font-size: 1.3125rem; }
 @media (max-width: 62rem) { #limits .scale { display: none; } } /* where the words stand right below, they are enough */
 @media print { #limits .scale { display: none; } }
 #limits > div + div > p:first-child { margin-top: 0; font-size: 1.3125rem; }
@@ -493,7 +497,8 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .levels li { padding-top: .5rem; }
   .levels + .t-head, .in-studies { margin-top: 1rem; }
   .in-studies > * + * { margin-top: .5rem; }
-  .ruled li { padding-block: .7rem .8rem; }
+  .points { margin-top: 1rem; }
+  .points li + li { margin-top: .5rem; }
   .calls { margin-top: .75rem; }
   .onward { margin-top: 1.5rem; }
   .onward.paper-next > :first-child { min-height: 0; padding-bottom: 1.5rem; }

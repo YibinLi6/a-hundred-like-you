@@ -116,7 +116,7 @@ const SAYS = {
     ask: "问三个网站",
     again: "再问一次",
     print: "打印",
-    filled: "由259个网站填写。Sow Clock是另一个团队的。",
+    filled: "已由259个网站填好。Sow Clock是另一个团队的。",
     out: "发给它们的只有这些：“换膝关节之前和之后，每个月应该做什么？这个人的情况：一个人住和要走楼梯。这个人希望：跪下和夜里睡好觉。” 发出去的是英文：“What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” 只向Sow Clock要它的植物清单。它是另一个团队的网站。",
     rows: [
       ["二月 手术前"],

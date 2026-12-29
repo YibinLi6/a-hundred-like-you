@@ -65,7 +65,7 @@ const sentences = {
   // --- How it works, below the first screen -------------------------------------------------------
 
   "Where the numbers come from": "De dónde salen los números",
-  "Before a new hip or knee, the NHS asks: can you kneel? Does pain bother you in bed at night? About six months later it asks again.": "Antes de una prótesis de cadera o de rodilla, el NHS pregunta: ¿puede arrodillarse? ¿Le molesta el dolor por la noche en la cama? Unos seis meses después vuelve a preguntar.", // not read yet
+  "Before a new hip or knee, the NHS asks: does pain bother you in bed at night? And for a knee: can you kneel? About six months later it asks again.": "Antes de una prótesis de cadera o de rodilla, el NHS pregunta: ¿le molesta el dolor por la noche en la cama? Y si es de rodilla: ¿puede arrodillarse? Unos seis meses después vuelve a preguntar.", // not read yet
   "NHS England publishes the answers without names. We count them: {1} operations from {2} to {3}. Of all who had the operation, {4} answered both times and are counted here.": "NHS England publica las respuestas sin nombres. Nosotros las contamos: {1} operaciones, de {2} a {3}. De todas las personas operadas, {4} respondieron las dos veces y se cuentan aquí.",
   "About six months later": "Unos seis meses después",
   "Most hospitals know too few people like you": "La mayoría de los hospitales tienen datos de muy pocas personas como usted", // not read yet

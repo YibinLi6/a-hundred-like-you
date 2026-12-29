@@ -162,6 +162,14 @@ export function comparePart(world) {
       "neither like the visitor nor everyone",
     );
     assert.deepEqual(await pressed(page), ["Women"]);
+    const line = await page
+      .locator("#limits .scale i")
+      .evaluate((bar) => ["--low", "--high"].map((name) => bar.style.getPropertyValue(name)));
+    assert.match(
+      await textOf(page, "#limits"),
+      new RegExp(`between ${line.join(" and ")}\\.`),
+      "the line below the stage is about the women, too",
+    );
     const link = (words) => page.locator("#answer .down").getByRole("button", { name: words, exact: true }).waitFor();
     await link(`Why ${LIKE_HER.of100} for you?`); // "12 and not 30" beside another number would look like a mistake
     await page.getByRole("button", { name: "Back to people like you" }).click();
