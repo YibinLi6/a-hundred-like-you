@@ -253,10 +253,9 @@ export class Words extends GoalMatcher {
    */
   saysThere(text) {
     const codes = [...new Set([...this.codes, ...languagesOf(text)])];
-    return Boolean(
-      firstOf("there", leftWithout("notThere", text, codes), codes) ||
-      (WITH_ACCENT.test(text) && !firstOf("notThere", text, codes)),
-    );
+    let left = text; // with its accents
+    for (let none; (none = firstOf("notThere", left, codes));) left = left.replace(none, " ");
+    return Boolean(firstOf("there", left, codes)) || WITH_ACCENT.test(left);
   }
 
   /** Whether a text is put as a question, by its mark or by how it begins: "When can I drive". */

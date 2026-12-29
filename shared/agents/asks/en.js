@@ -29,7 +29,7 @@ export default {
     write/make/print … sheet/questions/list | what should/shall/can/could/must/do/does @us … tell/say/mention … doctor/surgeon/gp/consultant`,
   hospital: "my/our/her/his/their hospital | my/our/her/his/their own/local hospital",
   there: "there",
-  notThere: `there is/are/was/were/isnt/arent/wasnt/werent a/an/any/no/not/some/many/much/more/other/others/something/somebody/someone/anything/anyone/nothing/always/also/really/still/times/days/lots/plenty/only/just/two/three/four/five/six/ten/1* | theres
+  notThere: `there is/are/was/were/isnt/arent/wasnt/werent a/an/any/no/not/some/many/much/more/other/others/something/somebody/someone/anything/anyone/nothing/always/also/really/still/times/days/lots/plenty/only/just/two/three/four/five/six/ten/1*/people/women/men/patients/few/those | there be | theres
       is/are/was/were/isnt/arent/wasnt/werent/still/right/just/nearly/almost/halfway/here/hi/hello there | from there on/onwards/onward/to/up | there and back/then | there or thereabouts
       get/gets/getting/got/climb/climbing/drive/driving/travel/travelling/bend/reach/reaching there | get/gets/getting/got/crouch/kneel/bend/go/going/climb down/up/in/under/back/round/out there | to/i/we/you/ever go/come there`,
   itsFigure: "so/too/that/this low/few/bad/poor/high/small | why/how-come … low/lower/high/higher/bad/worse/poor/good/better/small/few/only/different | compare/compares/compared/comparison | than/above/below/against … average/everyone/everybody/others/elsewhere/england",
