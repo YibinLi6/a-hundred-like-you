@@ -111,7 +111,7 @@ npm run serve  # http://localhost:8100 and eleven more addresses, and the garden
 
 With a model on your own computer, what you type goes to no company: start Ollama or LM Studio, open **Set up the AI guide** at the top of the page, and pick one under **A model on this computer**.
 
-To check our work in a minute or two, right after you have cloned it:
+To check our work right after you have cloned it, in two minutes with 16 processors and in more with fewer:
 
 ```sh
 npm run test:quick  # every test that needs neither Chrome nor the files from NHS England

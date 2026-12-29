@@ -1,5 +1,5 @@
-// "npm run test:quick": every test that needs neither a browser nor the files from NHS England, for somebody who has a
-// minute or two. They need no package either, so this works right after a clone. "npm test" runs all tests.
+// "npm run test:quick": every test that needs neither a browser nor the files from NHS England. With 16 processors that takes
+// two minutes. They need no package either, so this works right after a clone. "npm test" runs all tests.
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
