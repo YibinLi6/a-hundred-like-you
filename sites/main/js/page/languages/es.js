@@ -36,7 +36,7 @@ const sentences = {
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
   "An example: she can't kneel now": "Ejemplo: ella ahora no puede arrodillarse",
   "{1} women like her, with a disability, could kneel again with little or no difficulty.": "{1} mujeres como ella, con discapacidad, pudieron volver a arrodillarse con poca o ninguna dificultad.", // not read yet
-  "Everyone with a new knee: {1}.": "Todas las prótesis de rodilla: {1}.", // not read yet
+  "Everyone with a new knee: {1}.": "Entre todos los operados: {1}.", // not read yet
   "What {1} women told the NHS, added up from {2} hospitals.": "Es lo que {1} mujeres contaron al NHS, sumando {2} hospitales.", // not read yet
   "See her answer": "Ver la respuesta para ella",
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
