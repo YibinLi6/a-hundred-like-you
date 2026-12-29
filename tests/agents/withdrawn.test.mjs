@@ -93,8 +93,16 @@ test("what is not as it should be is no answer, or counts for nothing", () => {
     { referencesScanned: -1 },
   ])
     assert.equal(read(own).bad, 0);
-  for (const checkedAt of [undefined, "", "today", 5, "2027-01-01T00:00:00.000Z", "2026-99-99T00:00:00.000Z"])
-    assert.equal(read({ checkedAt }).at, NOW, String(checkedAt));
+  for (const checkedAt of [
+    undefined,
+    "",
+    "today",
+    5,
+    Object.create(null),
+    "2027-01-01T00:00:00.000Z",
+    "2026-99-99T00:00:00.000Z",
+  ])
+    assert.equal(read({ checkedAt }).at, NOW, typeof checkedAt);
 });
 
 test("nothing that it reads has a word of theirs in it", () => {

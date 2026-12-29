@@ -14,11 +14,8 @@ const LOOKS_LIKE = new Map(
 const TWO_ALPHABETS = /(?<!\p{L})(?=\p{L}*\p{Script=Latin})(?=\p{L}*[\p{Script=Cyrillic}\p{Script=Greek}])\p{L}+/gu;
 const inOurLetters = (word) => [...word].map((one) => LOOKS_LIKE.get(one) ?? one).join("");
 
-/**
- * Takes away what a model adds around its words: hidden reasoning, tags, marks of markdown, and what hides a word.
- */
-export function plainText(text) {
-  return String(text ?? "")
+const withoutMarks = (text) =>
+  text
     .replace(UNSEEN, "")
     .replace(TWO_ALPHABETS, inOurLetters)
     .replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "")
@@ -29,6 +26,15 @@ export function plainText(text) {
     .replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, "$2")
     .replace(/^\s{0,3}(?:#{1,6}|[-*•])\s+/gm, "")
     .trim();
+
+/**
+ * Takes away what a model adds around its words: hidden reasoning, tags, marks of markdown, and what hides a word. One
+ * mark can hide in another: "sto<a<b>>p" becomes "sto<a>p", and only then "stop". So it looks until nothing is left to take.
+ */
+export function plainText(text) {
+  let plain = String(text ?? "");
+  for (let before = null; plain !== before;) [before, plain] = [plain, withoutMarks(plain)];
+  return plain;
 }
 
 // Chinese has no space after a full stop.

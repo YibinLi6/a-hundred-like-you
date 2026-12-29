@@ -12,7 +12,7 @@ const ACTION = "audit_doi";
 const EACH = 6000,
   ALL = (n) => Math.max(12_000, 1500 * n);
 
-const isDay = (text) => /^\d{4}-\d\d-\d\dT/.test(text) && Date.parse(text) > 0;
+const isDay = (text) => typeof text === "string" && /^\d{4}-\d\d-\d\dT/.test(text) && Date.parse(text) > 0;
 const isCount = (number) => Number.isInteger(number) && number >= 0;
 
 /**

@@ -33,9 +33,12 @@ export class Wording {
   }
 
   /** A text as the guard lets it stand: the parts of a caption. It may say what the visitor has been told in this turn. */
-  guarded(text, { told, links }) {
+  guarded(text, turn) {
+    return this.#guard(this.#page.finished(text), text, turn);
+  }
+
+  #guard(said, text, { told, links }) {
     const data = this.#options.guardData();
-    const said = this.#page.finished(text);
     const ours = said === text ? [] : [said];
     return withLinks(
       guard(said, { ...data, told: [data.told, ...told.map((report) => report.text), ...ours].join("\n") }),
@@ -104,11 +107,12 @@ export class Wording {
   }
 
   // What the site says instead of these words, or null when they may stand. That somebody should call
-  // for help is never lost with the rest.
+  // for help is never lost with the rest. It stays in the history, which the AI reads. So it is about the words as the AI wrote
+  // them: what finished() makes of them depends on the taps.
   #instead(said, turn) {
     const insteadOf = (text) => {
       const isStruck = (kind) =>
-        this.guarded(text, turn).some((part) => part.type === "struck" && (!kind || part.why === why[kind]));
+        this.#guard(text, text, turn).some((part) => part.type === "struck" && (!kind || part.why === why[kind]));
       return this.#options.instead[turn.agent]?.(text, { isStruck }) ?? null;
     };
     const [instead, calls] = [insteadOf(said), sentencesOf(said).filter(callsForHelp)];
