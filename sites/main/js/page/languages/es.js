@@ -825,7 +825,7 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "Si se contara en otro año, lo más probable es que la cifra quedara entre {1} y {2}.", // not read yet
-  "We tried such ranges on a later year. For 96 of 100 people, the later number of their group fell inside. A range can't say anything about people who did not answer.": "Probamos márgenes así con un año posterior. Para 96 de cada 100 personas, la cifra posterior de su grupo quedó dentro. Un margen no puede decir nada sobre quienes no respondieron.", // not read yet
+  "We tried such ranges on a later year. For 96 of 100 people, their group's number fell inside. A range can't cover people who did not answer.": "Probamos márgenes así con un año posterior. Para 96 de cada 100 personas, la cifra posterior de su grupo quedó dentro. Un margen no puede decir nada sobre quienes no respondieron.", // not read yet
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the later number fell inside for only {4} of 100 people.": "Esta cifra ha bajado un poco cada año. Entre todas las personas fueron {1} de cada 100, luego {2} y luego {3}. Por eso aquí la cifra posterior quedó dentro solo para {4} de cada 100 personas.", // not read yet
   "In studies, a range like this is called a “confidence interval”.": "En los estudios, un margen así se llama «intervalo de confianza».", // not read yet
   "{1} explains words like that.": "{1} explica términos como ese.", // not read yet

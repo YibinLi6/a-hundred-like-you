@@ -777,7 +777,7 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。", // not read yet
-  "We tried such ranges on a later year. For 96 of 100 people, the later number of their group fell inside. A range can't say anything about people who did not answer.": "我们用后来的一年试过这样的范围。每100人中，有96人所在的那一组，后来的数字落在范围之内。对没有回答的人，这样的范围说明不了什么。", // not read yet
+  "We tried such ranges on a later year. For 96 of 100 people, their group's number fell inside. A range can't cover people who did not answer.": "我们用后来的一年试过这样的范围。每100人中，有96人所在的那一组，后来的数字落在范围之内。对没有回答的人，这样的范围说明不了什么。", // not read yet
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the later number fell inside for only {4} of 100 people.": "这个数字每年都下降一点。所有人里，每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，每100人中有{4}人所在的那一组，后来的数字落在范围之内，比较少。", // not read yet
   "In studies, a range like this is called a “confidence interval”.": "在研究论文里，这样的范围叫“置信区间”。", // not read yet
   "{1} explains words like that.": "{1}能解释这类词。", // not read yet
