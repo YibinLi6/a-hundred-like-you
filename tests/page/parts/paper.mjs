@@ -135,7 +135,7 @@ export function paper(world) {
 
   test("whoever prints while the hundred are still on their way gets them once, and where they are going", async (t) => {
     const page = await openPage(t, world.sites, { still: false, kept, place: NIGHT });
-    await page.locator("#answer .whom:not(:empty)").waitFor();
+    await page.locator("#answer:not(.asking) .whom:not(:empty)").waitFor();
     await page.waitForTimeout(6000);
     /** What stands on paper: every tenth dot of the picture. */
     const printed = () =>
@@ -159,6 +159,30 @@ export function paper(world) {
     const other = early.dots.filter((dot, i) => Math.abs(dot - late.dots[i]) > 40).length / late.dots.length;
     assert.deepEqual([early.more, late.more], [0, 0], "they stand there twice");
     assert.ok(other < 0.01, `${Math.round(100 * other)} of 100 dots are others once everybody is there`);
+  });
+
+  test("a browser that says it twice, the second time when the page has changed into its paper, prints the same", async (t) => {
+    const page = await openPage(t, world.sites, { kept, place: NIGHT, width: 390, height: 844 });
+    await page.locator("#answer:not(.asking) .whom:not(:empty)").waitFor();
+    const printed = () =>
+      page.evaluate(() => {
+        dispatchEvent(new Event("beforeprint"));
+        return [
+          document.querySelectorAll("#answer details:not([open])").length,
+          ...[...document.querySelectorAll("#answer .stand canvas")].flatMap(({ width, height }) => [width, height]),
+        ];
+      });
+    const unfolded = () => page.locator("#answer details[open]").count();
+    const before = await unfolded(),
+      first = await printed();
+    assert.equal(first.length, 3, `one picture: ${first}`);
+    assert.ok((await unfolded()) > before);
+    await page.emulateMedia({ media: "print" });
+    await page.waitForFunction(() => document.getElementById("stage").offsetHeight === 0);
+    await page.waitForTimeout(100); // the page has measured itself again
+    assert.deepEqual(await printed(), first);
+    await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+    assert.equal(await unfolded(), before, "afterwards the page is as it was");
   });
 
   test("a browser without OffscreenCanvas prints the people, too, here and beside the studies", async (t) => {

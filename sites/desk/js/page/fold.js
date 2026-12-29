@@ -11,13 +11,15 @@ export function unfold(id) {
 
 /** Nobody can tap on paper. Cards and their sources are unfolded there, all that show. */
 export function unfoldOnPaper() {
-  let folded = [];
+  const folded = [];
   addEventListener("beforeprint", () => {
-    folded = [...document.querySelectorAll("details:not([open])")];
-    for (const line of folded) line.open = true;
+    for (const line of document.querySelectorAll("details:not([open])")) {
+      line.open = true;
+      folded.push(line); // to the others, because some browsers say it twice
+    }
   });
   addEventListener("afterprint", () => {
-    for (const line of folded) line.open = false;
+    for (const line of folded.splice(0)) line.open = false;
   });
 }
 

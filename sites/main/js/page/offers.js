@@ -5,7 +5,7 @@
 // Beside the number the offer stands there whole. Whoever goes on down the page has seen it, so then it folds to one
 // quiet line, as high as the message box, and nothing on the page moves.
 
-import { calm, el, fill, onResize } from "../../ui/dom.js";
+import { calm, el, fill, isShown, onResize } from "../../ui/dom.js";
 import { CLERKS, giver, taker } from "../../ui/handover.js";
 import { readOn, UNDER } from "../../ui/read-on.js";
 import { COMMA, SPACE, spokenNow, t } from "../../ui/translate.js";
@@ -69,6 +69,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
       name,
     );
   const short = el("span", { class: "in-short" }); // the question itself, where there is only room for one row
+  let isPressed = false; // a finger or a mouse is on it. The click of a screen reader can look like theirs
   const what = button(
     [
       el("span", { class: "in-full" }, t`What exactly?`),
@@ -76,16 +77,21 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
       el("small", { class: "ears" }, SPACE, t`Hear the words and say yes or no.`),
     ],
     "btn small what",
-    ({ detail }) => {
+    () => {
+      const isByHand = isPressed;
+      isPressed = false;
       keepFirst();
       isWhole = true;
       isSlim = false;
-      from = performance.now() + (detail ? UNDER : FRESH); // now the yes stands right under the finger. A key presses nothing the second time, because the focus has gone
+      from = performance.now() + (isByHand ? UNDER : FRESH); // now the yes stands right under the finger. A key presses nothing the second time, because the focus has gone
       fit();
       opened = scrollY;
-      (detail ? element.parentElement : element).focus({ preventScroll: true }); // whoever has opened it with a key is at its buttons
+      (isByHand ? element.parentElement : element).focus({ preventScroll: true }); // whoever has opened it with a key or a screen reader is at its buttons
     },
   );
+  what.addEventListener("pointerdown", () => {
+    isPressed = true;
+  });
   const yes = button("", "btn small yes", send);
   yes.dataset.careful = "";
   const no = button(t`No`, "btn small line", () => agents.decline(drawn));
@@ -257,7 +263,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
 
   /** Below the people the page goes on, and when `change` gives them another room it moves. Whoever reads there keeps their place. */
   function stay(change) {
-    const below = document.querySelector("main > :not([hidden]) .part:not([hidden])"),
+    const below = [...document.querySelectorAll("main > :not([hidden]) .part")].find(isShown),
       topOf = () => below?.getBoundingClientRect().top ?? Infinity;
     const at = scrollY,
       top = topOf();

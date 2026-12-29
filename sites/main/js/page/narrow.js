@@ -15,11 +15,13 @@ query.addEventListener("change", () => {
 });
 
 // Nobody can tap on paper, so what waits behind a tap lies open there.
-let opened = [];
+const opened = [];
 addEventListener("beforeprint", () => {
-  opened = [...document.querySelectorAll("#answer details:not([open])")];
-  for (const one of opened) one.open = true;
+  for (const one of document.querySelectorAll("#answer details:not([open])")) {
+    one.open = true;
+    opened.push(one); // to the others, because some browsers say it twice
+  }
 });
 addEventListener("afterprint", () => {
-  for (const one of opened) one.open = false;
+  for (const one of opened.splice(0)) one.open = false;
 });

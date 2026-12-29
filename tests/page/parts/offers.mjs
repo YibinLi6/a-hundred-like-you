@@ -353,29 +353,41 @@ export function offers(world) {
     assert.equal(await page.evaluate(() => document.activeElement.id), "guide");
   });
 
-  test("whoever opens it with a key keeps it, also where the page itself shows a letter", async (t) => {
-    const page = await open(t, { off: true }),
-      what = offer(page).locator(".what");
-    await offer(page).waitFor();
-    await page.evaluate(() => scrollTo({ top: innerHeight, behavior: "instant" }));
-    await what.waitFor();
-    await what.focus();
-    await page.evaluate(() => document.getElementById("help").scrollIntoView({ block: "center", behavior: "instant" }));
-    await page.waitForTimeout(800);
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(300);
-    assert.equal(
-      await page.getByRole("button", { name: "Ask both" }).isVisible(),
-      true,
-      "it has gone under their hands",
+  /** Some screen readers' clicks look like the first one of a mouse, but no mouse and no finger has been there. */
+  const byScreenReader = (page) =>
+    page.evaluate(() =>
+      document.activeElement.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 })),
     );
-    await page.keyboard.press("Tab");
-    assert.equal(
-      await page.evaluate(() => document.querySelector("#guide .offer").contains(document.activeElement)),
-      true,
-      "the next thing is not the letters",
-    );
-  });
+  for (const [how, press] of [
+    ["a key", (page) => page.keyboard.press("Enter")],
+    ["a screen reader", byScreenReader],
+  ])
+    test(`whoever opens it with ${how} keeps it, also where the page itself shows a letter`, async (t) => {
+      const page = await open(t, { off: true }),
+        what = offer(page).locator(".what");
+      await offer(page).waitFor();
+      await page.evaluate(() => scrollTo({ top: innerHeight, behavior: "instant" }));
+      await what.waitFor();
+      await what.focus();
+      await page.evaluate(() =>
+        document.getElementById("help").scrollIntoView({ block: "center", behavior: "instant" }),
+      );
+      await page.waitForTimeout(800);
+      await press(page);
+      await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => document.activeElement.matches(".offer")), true, "they hear what it says");
+      assert.equal(
+        await page.getByRole("button", { name: "Ask both" }).isVisible(),
+        true,
+        "it has gone under their hands",
+      );
+      await page.keyboard.press("Tab");
+      assert.equal(
+        await page.evaluate(() => document.querySelector("#guide .offer").contains(document.activeElement)),
+        true,
+        "the next thing is not the letters",
+      );
+    });
 
   test("where the page itself shows a letter the bar has none, and it comes back further on", async (t) => {
     const page = await open(t, { off: true });
@@ -396,6 +408,31 @@ export function offers(world) {
     await page.waitForTimeout(800);
     await offer(page).getByRole("button", { name: "No", exact: true }).click();
     await box(page).waitFor();
+  });
+
+  test("whoever reads below the people keeps their place, also where a narrow window keeps the first part back", async (t) => {
+    // Nobody has said what they are like, and a region is missing. So nobody is compared, and the first part is the one that waits for a tap.
+    const taps = { "now:knee-kneel": null, disability: null, sex: null };
+    const page = await open(t, {
+      kept: visitWith(["knee-kneel"], { told: [["alone", "I live alone"]], off: true, taps }),
+      width: 600,
+      height: 900,
+      before: (page) => page.route(`${world.sites.origins.desks["north-east"]}/**`, (route) => route.abort()),
+      expected: /ERR_FAILED/,
+    });
+    await offer(page).waitFor();
+    assert.deepEqual(
+      [await page.locator("#compare").isVisible(), await page.locator("#many").isVisible()],
+      [false, false],
+    );
+    await page.evaluate(() => scrollTo({ top: 0.45 * innerHeight, behavior: "instant" }));
+    await page.waitForTimeout(800);
+    const place = () => page.evaluate(() => document.querySelector("#levels").getBoundingClientRect().top);
+    const before = await place();
+    await offer(page).getByRole("button", { name: "No", exact: true }).click();
+    await box(page).waitFor();
+    await page.waitForTimeout(100);
+    assert.ok(Math.abs((await place()) - before) < 1, `it was at ${before} and is at ${await place()}`);
   });
 
   test("an offer waits for an answer from goal to goal, and doesn't come back after a no", async (t) => {

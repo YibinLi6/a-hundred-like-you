@@ -662,6 +662,9 @@ export function guide(world) {
     assert.match(hospitals, /^256 websites, one for each hospital/);
     assert.match(others, /^0 other websites/);
     assert.deepEqual([hospitals.includes(letter), others.includes(letter)], [true, false], letter);
+    // The desk has the name of a real hospital, so whose website it is stands beside that.
+    const step = page.locator("dialog.asked .story .step.by-ai", { hasText: "Wigan" });
+    assert.match((await step.innerText()).replace(/\s+/g, " "), /It’s one of our own websites\./);
   });
 
   test("when the guide wants to ask two desks at once, the visitor gets one question after the other", async (t) => {

@@ -40,7 +40,6 @@ main { overflow-x: clip; }
   .split > .top > :first-child { width: auto; }
   .top span a { display: block; margin: 0 0 -1.5rem; padding: .3rem 0 1rem; } /* below "1 of 3", and the heading comes close to it */
   .split > .top :is(a, span) { color: inherit; --ring: currentColor; }
-  .top:not(:has(> a)) { white-space: nowrap; }
   .split > .inside { --head: 0rem; }
   .split > .outside { --head: 1.25rem; }
   .in-view { position: static; height: auto; min-height: 0; }

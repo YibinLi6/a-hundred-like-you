@@ -17,12 +17,27 @@ function openGoals(isOpen) {
   goals.querySelector("button").setAttribute("aria-expanded", isOpen);
 }
 
+/** So long the line below is empty before it says the same once more, in milliseconds. Otherwise a screen reader would find nothing new in it. */
+const EMPTY = 100;
+let again = 0;
+
 /** Says to a screen reader how many cards a choice leaves. */
-export function countCards() {
-  document.querySelector(".opening").addEventListener("change", ({ target }) => {
-    const count = [...document.querySelectorAll(".card")].filter(isShown).length;
-    byId("count").textContent = t`${target.labels[0].textContent}: ${count === 1 ? t`1 card` : t`${count} cards`}`;
-  });
+function sayCount({ labels }) {
+  clearTimeout(again);
+  const count = [...document.querySelectorAll(".card")].filter(isShown).length;
+  byId("count").textContent = t`${labels[0].textContent}: ${count === 1 ? t`1 card` : t`${count} cards`}`;
+}
+export const countCards = () =>
+  document.querySelector(".opening").addEventListener("change", ({ target }) => sayCount(target));
+
+/** The topics fold with what is chosen, and whoever only listens hears what that is. */
+function settle(input) {
+  if (!document.querySelector(".goals").matches(".open")) return;
+  openGoals(false);
+  if (!input.checked) return; // it is chosen when the key is let go, and says so then
+  byId("count").textContent = "";
+  clearTimeout(again);
+  again = setTimeout(sayCount, EMPTY, input);
 }
 
 /**
@@ -39,14 +54,17 @@ export function foldGoals() {
   });
   goals.addEventListener("keydown", (event) => {
     key = event.key;
-    if (event.target.matches("input") && ["Enter", " "].includes(key)) openGoals(false);
+    if (event.target.matches("input") && ["Enter", " "].includes(key)) settle(event.target);
   });
   goals.addEventListener("keyup", () => {
     key = null;
   });
+  goals.addEventListener("focusout", ({ relatedTarget }) => {
+    if (!goals.contains(relatedTarget)) key = null; // it is let go somewhere else
+  });
   // An arrow key makes a click, too. So does a screen reader, without any key.
   goals.addEventListener("click", ({ target }) => {
-    if (target.matches("input") && !key?.startsWith("Arrow")) openGoals(false);
+    if (target.matches("input") && !key?.startsWith("Arrow")) settle(target);
   });
 }
 

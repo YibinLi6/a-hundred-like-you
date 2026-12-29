@@ -280,6 +280,10 @@ for (const [name, { most, first, other, asked }] of Object.entries(WITH_CARDS))
         );
         await page.pdf();
         assert.deepEqual([await page.evaluate(() => window.folded), await unfolded(page)], [0, [first]]);
+        await page.evaluate(() => {
+          for (const say of ["beforeprint", "beforeprint", "afterprint"]) dispatchEvent(new Event(say)); // as some browsers do
+        });
+        assert.deepEqual([await page.evaluate(() => window.folded), await unfolded(page)], [0, [first]]);
       }));
   });
 

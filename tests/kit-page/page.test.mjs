@@ -109,34 +109,44 @@ test(
   { skip },
   async (t) => {
     const page = await open(t);
-    for (const width of [1440, 900, 600, 414, 390, 360, 320, 260, 195, 180]) {
-      await page.setViewportSize({ width, height: 844 });
-      const faults = await page.evaluate(() => {
-        const wordsIn = (node) => {
-          const all = [],
-            texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-          while (texts.nextNode()) {
-            const { currentNode: text } = texts,
-              range = document.createRange();
-            if (text.parentElement.closest(".ears")) continue;
-            range.selectNodeContents(text);
-            // The letters fill about the middle half of the height that a line has here.
-            for (const { left, right, top, bottom, height } of range.getClientRects())
-              all.push({ says: text.data.trim(), left, right, top: top + height / 4, bottom: bottom - height / 4 });
-          }
-          return all;
-        };
-        const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-        return [...document.querySelectorAll(".top")].flatMap((head) => {
-          const heading = head.parentElement.querySelector("h2"),
-            near = [heading, heading.nextElementSibling].flatMap(wordsIn);
-          return wordsIn(head).flatMap((one) => [
-            ...near.filter((other) => meet(one, other)).map(({ says }) => `${one.says} on ${says}`),
-            ...(one.right > innerWidth ? [`${one.says} is outside`] : []),
-          ]);
+    for (const isOlder of [false, true]) {
+      if (isOlder) {
+        // Before Chrome 130 "text-wrap" didn't undo a "white-space". So the same once more without it.
+        await page.route("**/*.css", async (route) => {
+          const response = await route.fetch();
+          await route.fulfill({ response, body: (await response.text()).replace(/text-wrap:[^;}]*/g, "") });
         });
-      });
-      assert.deepEqual(faults, [], `${width} wide`);
+        await page.reload();
+      }
+      for (const width of [1440, 900, 600, 414, 390, 360, 320, 260, 195, 180, 160]) {
+        await page.setViewportSize({ width, height: 844 });
+        const faults = await page.evaluate(() => {
+          const wordsIn = (node) => {
+            const all = [],
+              texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+            while (texts.nextNode()) {
+              const { currentNode: text } = texts,
+                range = document.createRange();
+              if (text.parentElement.closest(".ears")) continue;
+              range.selectNodeContents(text);
+              // The letters fill about the middle half of the height that a line has here.
+              for (const { left, right, top, bottom, height } of range.getClientRects())
+                all.push({ says: text.data.trim(), left, right, top: top + height / 4, bottom: bottom - height / 4 });
+            }
+            return all;
+          };
+          const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          return [...document.querySelectorAll(".top")].flatMap((head) => {
+            const heading = head.parentElement.querySelector("h2"),
+              near = [heading, heading.nextElementSibling].flatMap(wordsIn);
+            return wordsIn(head).flatMap((one) => [
+              ...near.filter((other) => meet(one, other)).map(({ says }) => `${one.says} on ${says}`),
+              ...(one.right > innerWidth ? [`${one.says} is outside`] : []),
+            ]);
+          });
+        });
+        assert.deepEqual(faults, [], `${width} wide${isOlder ? ", in an older browser" : ""}`);
+      }
     }
   },
 );
