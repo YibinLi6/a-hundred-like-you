@@ -14,6 +14,7 @@ import {
   visit,
   when,
 } from "../helpers/browser.mjs";
+import { brokenWords } from "../helpers/reading.mjs";
 
 const SMALLER = { width: 360, height: 640 },
   LOW = { width: 320, height: 568 };
@@ -130,6 +131,27 @@ test("the head of a page stays low on a phone, also when somebody has been asked
 });
 
 const HOSPITAL = "a large hospital's desk";
+test("that a website stayed silent is told in whole words", { skip: when.skip || !isBuilt(HOSPITAL) }, () =>
+  visit(
+    HOSPITAL,
+    PHONE,
+    async (page) => {
+      await ask(page, "When can I drive again?");
+      await press(page, "Ask the recovery desk");
+      await consent(page);
+      await press(page, "Send it");
+      const asked = page.locator("#asked");
+      await page.waitForFunction(() => /silent/.test(document.querySelector("#asked").textContent));
+      for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: PHONE.height });
+        assert.equal((await asked.innerText()).replace(/\s+/g, " "), "1 silent website");
+        assert.deepEqual(await page.evaluate(brokenWords), [], `${width} wide`);
+      }
+    },
+    { ...FINGER, without: (page) => page.route("**/bridge/action-bridge.html*", (route) => route.abort()) },
+  ),
+);
+
 test(
   "a hospital's first figure is in the first window, below whose desk it is, and the Tab key gets there",
   { skip: when.skip || !isBuilt(HOSPITAL) },
