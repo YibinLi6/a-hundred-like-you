@@ -29,7 +29,7 @@
 .story .by-ai::after { top: 1.4rem; }
 .story .by-ai img { grid-area: 1 / 1 / span 3; align-self: start; justify-self: end; width: 3.5rem; height: auto; }
 .story .by-ai .giver { width: 3rem; }
-.story .by-ai .proof[open] { grid-column: 1 / -1; padding-inline-start: 1rem; }
+.story .by-ai .proof[open] { grid-column: 1 / -1; padding-inline-start: calc(var(--hang) + 1rem); }
 .story .by-ai .hand b, .story .tally b { color: var(--floor-accent); }
 .story .step s { text-decoration-color: #E8604C; text-decoration-thickness: max(2px, .07em); }
 
@@ -63,6 +63,7 @@
   .story .by-ai :is(.hand, .deed) { padding-block: 1.1rem; }
   .story .by-ai img { grid-area: auto; position: absolute; bottom: 0; inset-inline-start: 2.5rem; width: 5.25rem; }
   .story .by-ai .giver { width: 3.9rem; inset-inline-start: 3.25rem; }
+  .story .by-ai:has(.proof[open]) img, .story .by-ai:has(.proof[open])::after, .story .by-ai:last-child:has(.proof[open])::before { grid-row: 1 / 2; } /* they stay beside the name, and the exact words come below */
   .story .by-ai .proof { padding-inline-end: 1.5rem; }
   .story .by-ai .proof[open] { grid-column: 1 / -1; padding: 0 1.5rem 1.5rem 0; }
   .story .exact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; }

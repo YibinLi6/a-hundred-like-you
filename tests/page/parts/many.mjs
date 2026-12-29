@@ -153,9 +153,10 @@ export function manyPart(world) {
   test("on a phone nobody loses their head, however few they are and however large that makes them", async (t) => {
     const men = visitWith(["knee-kneel"], { start: 4, taps: { sex: "man", disability: "yes" } }); // who can still kneel easily
     const page = await open(t, { kept: men, width: 390, height: 844, before: keepFigures });
-    await page.waitForFunction(() =>
-      [...document.querySelectorAll("#many canvas")].every(({ figures }) => figures?.length),
-    );
+    await page.waitForFunction(() => {
+      const both = [...document.querySelectorAll("#many .beside canvas")];
+      return both.length === 2 && both.every(({ figures }) => figures?.length);
+    });
     const cut = await page
       .locator("#many canvas")
       .evaluateAll((all) => all.map(({ figures }) => Math.round(Math.min(...figures.map(({ y }) => y)))));
@@ -176,6 +177,9 @@ export function manyPart(world) {
     await write(page, "And for men?");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => /\bmen\b/.test(document.querySelector("#answer h1").textContent));
+    await page.waitForFunction(() =>
+      /\d people\b/.test(document.querySelector("#many .beside > :last-child")?.textContent),
+    );
     await page.waitForTimeout(500);
     assert.doesNotMatch(await textOf(page, "#many"), /like you/);
   });

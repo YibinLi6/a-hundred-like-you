@@ -640,7 +640,7 @@ test(
     );
     assert.deepEqual(
       [await where(page), await last(page)],
-      ["Each of the 2 came from its own website. Open the page of the last one", desks[1].page],
+      ["Each of the 2 came from its own address. Open the page of the last one", desks[1].page],
     );
     await pressed(page, "more");
     await says(page, "One is missing");
@@ -655,7 +655,7 @@ test(
     await says(page, "One table is out");
     assert.deepEqual(
       [await where(page), await last(page)],
-      ["Each of the 11 came from its own website. Open the page of the last one", desks[4].page],
+      ["Each of the 11 came from its own address. Open the page of the last one", desks[4].page],
       "the one that was put back",
     );
     assert.equal(asked.length, 12, "whoever takes one away and puts it back asks nobody again");

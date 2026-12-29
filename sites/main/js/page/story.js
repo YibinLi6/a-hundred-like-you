@@ -86,6 +86,9 @@ function saidByYou(act) {
   }
 }
 
+/** The desk for a hospital has the name of a real one, so whose website it is stands beside that. */
+const isOurs = (site) => site?.whose === "hospital" && t`It's one of our own websites.`;
+
 /** What came back from another website, whether an AI had a part in it or not. */
 function brought({ entry, all }, { some, none }) {
   const { reply, whose, asks } = entry,
@@ -104,7 +107,7 @@ function brought({ entry, all }, { some, none }) {
   return [what, asks && t`It asked back: “${t(QUESTIONS[asks.question].asks)}”`];
 }
 
-function doneByAi(act) {
+function doneByAi(act, site) {
   const { quotes, tools = [] } = act;
   switch (act.did) {
     case "heard":
@@ -116,7 +119,7 @@ function doneByAi(act) {
             : t`Heard no wish in it.`,
       );
     case "failed":
-      return line(ours(act.why));
+      return inTurn(isOurs(site), ours(act.why));
     case "listened":
       return inTurn(
         t`Checked whether this was a call for help.`,
@@ -138,6 +141,7 @@ function doneByAi(act) {
     }
     case "looked":
       return inTurn(
+        isOurs(site),
         ...brought(act, {
           some: (cards, all) => t`Brought ${cards} of its ${all} cards.`,
           none: t`Found no card on this.`,
@@ -193,6 +197,7 @@ function doneByPage(act, page, before) {
       return inTurn(
         t`Asked ${DESKS[act.entry.whose] ?? act.entry.site}, without an AI.`,
         act.entry.whose === "partner" && t`It is another team's website.`,
+        isOurs(act.entry),
         ...brought(act, {
           some: (cards, all) => t`It sent ${cards} of its ${all} cards.`,
           none: t`It has no card on this.`,
@@ -344,7 +349,11 @@ function nameOf({ who, agent, site, ms }) {
 
 function stepOf(page, step, card) {
   const { who, acts, site } = step;
-  const says = { you: saidByYou, ai: doneByAi, page: (act, i) => doneByPage(act, page, acts[i - 1]) }[who];
+  const says = {
+    you: saidByYou,
+    ai: (act) => doneByAi(act, site),
+    page: (act, i) => doneByPage(act, page, acts[i - 1]),
+  }[who];
   const proofs = acts.map((act, i) => proofOf(act, acts[i + 1], page, card));
   return el(
     "li",

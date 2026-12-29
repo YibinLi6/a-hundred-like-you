@@ -158,6 +158,66 @@ test("by keyboard and with a screen reader the other topics open and fold, too",
   }),
 );
 
+test("whoever chooses a topic with a key hears it when the others fold, also one that was chosen before", when, () =>
+  visit("the evidence desk", PHONE, async (page) => {
+    const button = page.locator(".goals button"),
+      isOpen = () => button.getAttribute("aria-expanded");
+    await button.press("Enter");
+    await page.keyboard.press("ArrowRight");
+    const said = await page.locator("#count").textContent();
+    assert.match(said, /: \d+ cards?$/);
+    for (const key of ["Enter", "Space"]) {
+      await page.evaluate(() => {
+        const line = document.getElementById("count");
+        window.heard = [];
+        new MutationObserver(() => window.heard.push(line.textContent)).observe(line, { childList: true });
+      });
+      await page.keyboard.press(key);
+      assert.equal(await isOpen(), "false");
+      await page.waitForTimeout(400);
+      assert.equal(await page.evaluate(() => window.heard.filter(Boolean).join()), said, key);
+      await button.press("Enter");
+    }
+  }),
+);
+
+test("a tap folds the topics, also after an arrow key that was let go somewhere else", when, () =>
+  visit(
+    "the evidence desk",
+    PHONE,
+    async (page) => {
+      const button = page.locator(".goals button");
+      await button.tap();
+      await page.keyboard.down("ArrowRight");
+      await page.evaluate(() => document.activeElement.blur());
+      await page.keyboard.up("ArrowRight");
+      await page.locator(".goals label", { hasText: "Sleeping" }).tap();
+      assert.equal(await button.getAttribute("aria-expanded"), "false");
+    },
+    FINGER,
+  ),
+);
+
+test("a browser that translates the page puts elements around all words, and none of them goes", when, () =>
+  visit("the evidence desk", PHONE, async (page) => {
+    const button = page.locator(".goals button");
+    await page.evaluate(() => {
+      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT),
+        all = [];
+      while (texts.nextNode()) all.push(texts.currentNode);
+      for (const text of all.filter(({ data }) => data.trim())) {
+        const [outer, inner] = [document.createElement("font"), document.createElement("font")];
+        text.replaceWith(outer);
+        outer.append(inner);
+        inner.append(text);
+      }
+    });
+    assert.equal(await button.innerText(), "Other topics");
+    await button.press("Enter");
+    assert.equal(await button.innerText(), "Fewer topics");
+  }),
+);
+
 test("the numbers to call come first and leave a phone most of its first screen", when, () =>
   visit("the recovery desk", PHONE, async (page) => {
     const { height, words } = await page.evaluate(() => {

@@ -115,6 +115,24 @@ export function story(world) {
       await desk.innerText(),
       /What went out\s+What should somebody who lives alone .*\s+What came back\s+[^]*Not sent to it: your answers to the short questions and the rest of what you wrote\./,
     );
+    // The person of a step stays beside the name, and what opens stands on the same ground as the rest of it.
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const [name, person, exact] = await desk.evaluate((step) =>
+        [".hand", "img", ".proof[open] h4"].map((one) => {
+          const { left, top, bottom } = step.querySelector(one).getBoundingClientRect();
+          return { left, top, bottom };
+        }),
+      );
+      assert.ok(person.top < name.bottom && person.bottom < exact.top, `${width}: ${person.top} beside ${name.bottom}`);
+      const ground = await desk.evaluate(
+        (step) => step.getBoundingClientRect().left + parseFloat(getComputedStyle(step).backgroundPositionX),
+      );
+      assert.ok(exact.left - ground > 12, `${width}: the words begin at ${exact.left} and their ground at ${ground}`);
+    }
     const files = await page.locator(`${STORY} .proof a`).evaluateAll((links) => links.map(({ href }) => href));
     assert.ok(
       files.some((href) => href === `${origins.recovery}/recovery.network.json`),

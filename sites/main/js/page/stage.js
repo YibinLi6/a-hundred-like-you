@@ -317,7 +317,7 @@ export class Stage {
     if (!this.#stand?.isConnected) return;
     const place = this.#stand.getBoundingClientRect(),
       { left, right, top, bottom: end } = place;
-    if (end - top < 1) return;
+    if (end - top < 1 || !this.#element.offsetHeight) return; // on its way to paper the page has no crowd, only the picture
     // Where the bar begins when nobody has scrolled. A place further down is the whole height for people,
     // and so it is where the bar does not stay in sight.
     const bar = this.#isOver ? innerHeight - Math.max(this.#least, this.#bar.offsetHeight) - scrollY : end;

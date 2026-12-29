@@ -106,8 +106,8 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
   function update({ isNew = true } = {}) {
-    // A website counts when the words went out. Of the others that sent nothing back it says so: "257 of 258 sites". A
-    // hospital's website that `desks` counts has sent its table, so it was not silent, even if a question in words got no answer.
+    // A website counts when the words went out. Of the others that sent nothing back it says so: "257 of 258 sites". As soon as
+    // `desks` counts any hospital, no hospital's desk is among those others, whatever became of its question in words.
     const hospitals = desks?.count() ?? 0,
       sites = addressesOf(others()),
       silent = sites - addressesOf(others().filter(({ failed }) => !failed));

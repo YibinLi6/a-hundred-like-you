@@ -107,7 +107,7 @@ main:focus, #cards:focus { outline: none; }
 @media (max-width: 62rem) and (scripting: enabled) {
   .goals:not(.open) label:not(:has(:checked)) { display: none; }
   .goals button { display: block; }
-  .goals.open button :first-child, .goals:not(.open) button :last-child { display: none; }
+  .goals.open button > :first-child, .goals:not(.open) button > :last-child { display: none; } /* not inside them, where a browser that translates puts elements of its own */
 }
 /* Without scripts nobody is drawn, so nothing says that they are here. */
 @media (scripting: none) { .people, .here, #guide, #ai, .standing { display: none; } }

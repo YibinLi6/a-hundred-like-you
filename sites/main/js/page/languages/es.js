@@ -36,7 +36,7 @@ const sentences = {
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
   "An example: she can't kneel now": "Ejemplo: ella ahora no puede arrodillarse",
   "{1} women like her, with a disability, could kneel again with little or no difficulty.": "{1} mujeres como ella, con discapacidad, pudieron volver a arrodillarse con poca o ninguna dificultad.", // not read yet
-  "Everyone with a new knee: {1}.": "En total, con rodilla nueva: {1}.", // not read yet
+  "Everyone with a new knee: {1}.": "Todas las prótesis de rodilla: {1}.", // not read yet
   "Added up from {1} websites.": "Suma de los datos de {1} páginas web.", // not read yet
   "See her answer": "Ver la respuesta para ella",
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
@@ -1425,7 +1425,7 @@ const sentences = {
   },
   "For each question, your browser fetched one file, one for each region.": "Para cada pregunta, su navegador ha cargado un archivo, uno por cada región.",
   "For each question, your browser fetched {1} files, one for each region.": "Para cada pregunta, su navegador ha cargado {1} archivos, uno por cada región.",
-  "Each holds the hidden tables of all its hospitals, and your browser added them up.": "Cada uno contiene las tablas ocultas de todos los hospitales de una región, y su navegador las ha sumado.", // not read yet
+  "Each holds the hidden tables of all its hospitals, and your browser added them up.": "Cada archivo contiene las tablas ocultas de todos los hospitales de una región, y su navegador las ha sumado.", // not read yet
   "You can add up all {1} yourself on {2}.": "Puede sumar las {1} por su cuenta aquí: {2}.",
   "We built all {1} websites ourselves, from public records. No hospital runs one yet. {2}.": "Las {1} páginas las hicimos nosotros, con datos públicos. Ningún hospital lleva todavía la suya. {2}.",
   "Any hospital can try it": "Cualquier hospital puede probarlo",
