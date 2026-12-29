@@ -38,7 +38,7 @@ export default {
 
   // The same for the visitor alone, where there are enough people like them: first those who are like them in all they
   // told, but for this one thing. A language without these has the ones above for everybody.
-  bothLikeYou: (who, n, could, others, m) => `Among people like you otherwise, ${n} of 100 ${who} ${could}, and ${m} of 100 ${others}.`,
+  bothLikeYou: (who, n, could, others, m) => `Among people otherwise like you, ${n} of 100 ${who} ${could}, and ${m} of 100 ${others}.`,
   ofEveryone: (n, m) => `Of everyone, it was ${n} and ${m}.`,
   whoLikeYou: (age) => AGED_LIKE_YOU[age],
   everyoneLikeYou: (all) => `Of all people like you, it was ${all}.`,

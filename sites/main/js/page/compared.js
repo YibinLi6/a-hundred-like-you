@@ -187,7 +187,7 @@ export async function compared(page, { part, title, body, stage }) {
       hasFew = all.some((row) => row.step && row.step.people < FEW);
     body.classList.toggle("to-come", isWaiting);
     fill(title, titleOf(shown, { by, match }));
-    fill(about, isLikeYou && forWhom(t`People like you otherwise`, page.whose));
+    fill(about, isLikeYou && forWhom(t`People otherwise like you`, page.whose));
     const now = JSON.stringify([question.id, by, match, isLikeYou]);
     if (now !== last) rows.classList.remove("seen"); // so they come in once more
     last = isWaiting ? "" : now;

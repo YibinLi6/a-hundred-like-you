@@ -61,7 +61,7 @@ export function questionsOnPage(world) {
           await page.locator("#compare p", { hasText: "NHS England" }).waitFor();
           assert.match(
             await textOf(page, "#compare"),
-            /^What was it at my age\? (?:People like you otherwise )?Under 60\b.* (?:\d+|Fewer than 100 people) .*80 or over\b.* (?:\d+|Fewer than 100 people) /,
+            /^What was it at my age\? (?:People otherwise like you )?Under 60\b.* (?:\d+|Fewer than 100 people) .*80 or over\b.* (?:\d+|Fewer than 100 people) /,
             id,
           );
         } else if (note) assert.ok((await textOf(page, "#answer .below")).includes(note), `${id}: ${note}`);

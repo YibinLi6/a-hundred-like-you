@@ -406,7 +406,7 @@ const sentences = {
   "everyone": "todas las personas",
   "Back to everyone": "Volver a todas las personas",
   "{1}, like you": "{1}, como usted",
-  "People like you otherwise": "Personas como usted en todo lo demás",
+  "People otherwise like you": "Personas como usted en todo lo demás",
   "Nobody can say what caused it.": "Nadie puede decir a qué se debe.",
   "Compare each row with the first one.": "Compare cada fila con la primera.",
   "Nobody can say what caused the difference.": "Nadie puede decir a qué se debe la diferencia.",

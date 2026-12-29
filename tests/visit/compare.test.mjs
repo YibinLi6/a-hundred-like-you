@@ -297,18 +297,18 @@ test("women and men: those who are like them otherwise first, as in the rows on 
   const visit = await visitTo(KNEEL, byAll, { taps: HERS });
   assert.equal(
     await shownFor(visit, "women and men"),
-    "Among people like you otherwise, 22 of 100 women could kneel down and get up again with little or no difficulty, and 28 of 100 men. Of everyone, it was 47 and 53.",
+    "Among people otherwise like you, 22 of 100 women could kneel down and get up again with little or no difficulty, and 28 of 100 men. Of everyone, it was 47 and 53.",
   );
   visit.say("Is it because I'm a woman?");
   assert.equal(
     await shownFor(visit, "women and men"),
-    "Among people like you otherwise, 22 of 100 women could kneel down and get up again with little or no difficulty, and 28 of 100 men. Nobody can say what caused the difference.",
+    "Among people otherwise like you, 22 of 100 women could kneel down and get up again with little or no difficulty, and 28 of 100 men. Nobody can say what caused the difference.",
   );
 });
 
 test("two groups of people like them that lie close together: it says so, and nobody asks for a cause", async () => {
   const PAIR = (women, men) =>
-    `Among people like you otherwise, ${women} of 100 women could kneel down and get up again with little or no difficulty, and ${men} of 100 men.`;
+    `Among people otherwise like you, ${women} of 100 women could kneel down and get up again with little or no difficulty, and ${men} of 100 men.`;
   for (const [women, men, people, said] of [
     [49, 51, 1000, "That is hardly a difference."],
     [47, 53, 150, "Chance alone could make that difference."],

@@ -404,7 +404,7 @@ const sentences = {
   "everyone": "所有人",
   "Back to everyone": "回到所有人",
   "{1}, like you": "和您一样：{1}",
-  "People like you otherwise": "其他方面和您一样的人",
+  "People otherwise like you": "其他方面和您一样的人",
   "Nobody can say what caused it.": "没有人能说清是什么原因。",
   "Compare each row with the first one.": "请把每一行和第一行比。",
   "Nobody can say what caused the difference.": "没有人能说清这个差别是什么原因。",

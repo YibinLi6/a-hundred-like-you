@@ -247,7 +247,7 @@ export function comparePart(world) {
     ]);
     assert.match(
       await textOf(page, "#compare .compared"),
-      /^People like you otherwise .+ Nobody can say what caused the difference\./,
+      /^People otherwise like you .+ Nobody can say what caused the difference\./,
     );
 
     await countBy(page, "how it was before");

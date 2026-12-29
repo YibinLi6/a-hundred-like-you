@@ -123,12 +123,12 @@ for (const [name, options] of [
       ["Only 12? Why so few?", /more could, but with more difficulty\./, /\.$/],
       [
         "Is it because I'm a woman?",
-        /^(?:Among people like you otherwise, \d+ of 100 women could kneel .*, and \d+ of 100 men|Of 100 women, \d+ could kneel .*, and of 100 men, \d+)\./,
+        /^(?:Among people otherwise like you, \d+ of 100 women could kneel .*, and \d+ of 100 men|Of 100 women, \d+ could kneel .*, and of 100 men, \d+)\./,
         /(?:Nobody can say what caused the difference|That is hardly a difference)\.$/,
       ],
       [
         "Would it be better if I lost the stick?",
-        /^Nobody here was asked whether they use a stick, but they were asked whether they have a disability\. (?:Among people like you otherwise, \d+ of|Of) 100 people without a disability/,
+        /^Nobody here was asked whether they use a stick, but they were asked whether they have a disability\. (?:Among people otherwise like you, \d+ of|Of) 100 people without a disability/,
         /not what would change for you\.$/,
       ],
       ["I'm 82, does that matter?", /^Of 100 people (?:like you )?aged 80 or over, \d+ could kneel/, /\.$/],

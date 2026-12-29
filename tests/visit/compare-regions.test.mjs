@@ -208,7 +208,7 @@ test(
     assert.equal(visit.comparison.open.by, "why");
     assert.match(
       await now.says("What about women over 80?"),
-      /^I can't compare ages right now\. .+ Among people like you otherwise, \[count:knee-kneel:woman\] of 100 women could /,
+      /^I can't compare ages right now\. .+ Among people otherwise like you, \[count:knee-kneel:woman\] of 100 women could /,
     );
     assert.deepEqual(visit.comparison.open, { question: KNEEL, by: "sex", value: "woman", ofAll: false });
     assert.deepEqual(
