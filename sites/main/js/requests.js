@@ -7,7 +7,7 @@ import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
 import { fold } from "../agents/quotes.js";
 import { asSaid, isElsewhere, topicsIn, TROUBLES } from "../agents/topics.js";
-import { wordsForADesk } from "./route.js";
+import { wordsForADesk } from "./route/last-message.js";
 import { sentencesIn } from "./sentences.js";
 import { hasHalf } from "./sheet-questions.js";
 import { asksIt, NO_SUBJECT } from "./told-and-asked.js";

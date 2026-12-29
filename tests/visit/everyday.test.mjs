@@ -14,7 +14,10 @@ import { test } from "node:test";
 import { read } from "../agents/helpers/source.mjs";
 import { catalogue, load, openVisit } from "./helpers/world.mjs";
 
-const { findsGoals, isForADesk, knownAnswer, prepareFigure, toolsWanted } = await load("sites/main/js/route.js");
+const { prepareFigure } = await load("sites/main/js/route/figures.js");
+const { findsGoals, isForADesk } = await load("sites/main/js/route/goals-first.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
+const { toolsWanted } = await load("sites/main/js/route/last-message.js");
 const { requestForDesk } = await load("sites/main/js/requests.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { learnAsks } = await load("shared/agents/asks.js");

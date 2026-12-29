@@ -706,6 +706,18 @@ page or a visit: a site passes in its own page actions and what the guard needs.
 captions, AI set-up panel, the sheet that shows a request before it goes, the list of who was
 asked) are drawn from this class alone, so every desk uses the same ones.
 
+What happens with a message is mostly settled by the visitor's own words, before any AI is asked. `route.js` says in which
+order, and `route/` has a file for each decision:
+
+| File | What it decides |
+|---|---|
+| `last-message.js` | what in the message may hold a goal, which question came next to it, and what of it is for a desk |
+| `known-answer.js` | whether the page answers by itself, by a list of rules in their order |
+| `figures.js` | which figure is meant, and what the page says of it |
+| `goals-first.js` | whether the goal finder comes before anything else |
+| `desks.js` | which desk some words ask for |
+| `kinds.js` | what kind of thing some words are: a question for the page, a worry, a wish |
+
 The first lines of `agents.js` tell how a message goes from the box to the page. Each part of that has a file of its own in
 `shared/agents/`, and `connect.js` hands each part what it needs from the others:
 

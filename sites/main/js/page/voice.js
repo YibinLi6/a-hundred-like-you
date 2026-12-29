@@ -15,7 +15,7 @@ import { joined } from "../../agents/caption.js";
 import { callsForHelp } from "../../agents/help.js";
 import { shortName } from "../../agents/hospital-names.js";
 import { tellsHowTheyAre } from "../requests.js";
-import { questionBesides } from "../route.js";
+import { questionBesides } from "../route/last-message.js";
 import { isInTrouble } from "../told-and-asked.js";
 import { aboutDesks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
 import { isReply, replyRef } from "./found.js";

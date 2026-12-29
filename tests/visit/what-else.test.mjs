@@ -7,7 +7,8 @@ import { test } from "node:test";
 import { read } from "../agents/helpers/source.mjs";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
-const { knownAnswer, prepareFigure } = await load("sites/main/js/route.js");
+const { prepareFigure } = await load("sites/main/js/route/figures.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const FACTS = read("shared/catalogue/facts.json");
 

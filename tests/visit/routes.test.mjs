@@ -7,7 +7,10 @@ import { ScriptedModel } from "../../vendor/conformance/scripted_model.mjs";
 import { OPENINGS, opened } from "../agents/helpers/openings.mjs";
 import { catalogue, DESKS, load, openVisit, tapAll } from "./helpers/world.mjs";
 
-const { findsGoals, knownAnswer, toolNeeded, toolsFor, toolsWanted } = await load("sites/main/js/route.js");
+const { toolNeeded, toolsFor } = await load("sites/main/js/route.js");
+const { findsGoals } = await load("sites/main/js/route/goals-first.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
+const { toolsWanted } = await load("sites/main/js/route/last-message.js");
 const { joined } = await load("shared/agents/caption.js");
 const { hospitalHint, hospitalMeant, requestForHospital } = await load("sites/main/js/hospital-desk.js");
 const { hospitalsIn, nameWords, placeIn, shortName } = await load("shared/agents/hospital-names.js");

@@ -9,7 +9,8 @@ const { inLanguages, toTranslate } = await load("shared/agents/translation.js");
 const { OTHER_PEOPLE } = await load("sites/main/js/action-list.js");
 const { visitActions } = await load("sites/main/js/actions.js");
 const { VisitAgents } = await load("sites/main/js/agents.js");
-const { comparisonAsked, knownAnswer, prepareFigure } = await load("sites/main/js/route.js");
+const { comparisonAsked, prepareFigure } = await load("sites/main/js/route/figures.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 
 /** What somebody wants, why their number is so low, and "Only 12?" */

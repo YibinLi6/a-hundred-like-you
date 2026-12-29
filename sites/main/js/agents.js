@@ -17,24 +17,13 @@ import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import {
-  comparisonAsked,
-  deskAskedFor,
-  figureSaid,
-  findsGoals,
-  isAWish,
-  isForADesk,
-  knownAnswer,
-  latestWords,
-  prepareFigure,
-  questionBesides,
-  questionIn,
-  toolNeeded,
-  toolsFor,
-  toolsWanted,
-  WHERE_IT_ASKS,
-  wishIn,
-} from "./route.js";
+import { toolNeeded, toolsFor } from "./route.js";
+import { deskAskedFor } from "./route/desks.js";
+import { comparisonAsked, figureSaid, prepareFigure } from "./route/figures.js";
+import { findsGoals, isAWish, isForADesk } from "./route/goals-first.js";
+import { WHERE_IT_ASKS } from "./route/kinds.js";
+import { knownAnswer } from "./route/known-answer.js";
+import { latestWords, questionBesides, questionIn, toolsWanted, wishIn } from "./route/last-message.js";
 import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
 import { listIn } from "./sow-clock.js";
 import { StudiesAsked } from "./studies-asks.js";

@@ -75,7 +75,7 @@ const NO_LETTER = [
 ];
 const { sentencesOf } = await load("shared/agents/caption.js");
 const { visitActions } = await load("sites/main/js/actions.js");
-const { toolsWanted } = await load("sites/main/js/route.js");
+const { toolsWanted } = await load("sites/main/js/route/last-message.js");
 const { inHalves, isInTroubleToday } = await load("sites/main/js/told-and-asked.js");
 const { learnEnglish } = await load("sites/main/js/life.js");
 async function wantedFor(words) {

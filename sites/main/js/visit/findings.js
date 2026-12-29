@@ -106,7 +106,7 @@ export class Findings {
     const { goals, unasked } = goalsIn(words, visit);
     const accepted = new Map(),
       refused = [];
-    // "How many people die?" is no wish. It gets its answer from route.js.
+    // "How many people die?" is no wish. It gets its answer from route/known-answer.js.
     for (const finding of [...goals, ...unasked.filter(({ quote }) => !finder.asksAboutDying(quote))]) {
       const { goal, why } = this.#goals.take({ ...finding, by: "words" }, text);
       if (goal) accepted.set(goal.id, goal);

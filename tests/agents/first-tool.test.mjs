@@ -13,7 +13,8 @@ import { catalogue, read } from "./helpers/source.mjs";
 const { newReport } = await load("shared/agents/steps.js");
 const { Words } = await load("shared/agents/words.js");
 const { visitActions } = await load("sites/main/js/actions.js");
-const { knownAnswer, toolsFor } = await load("sites/main/js/route.js");
+const { toolsFor } = await load("sites/main/js/route.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
 const { outcomeAction } = await load("sites/desk/js/outcome.js");
 const { searchAction } = await load("shared/agents/card-desk.js");
 

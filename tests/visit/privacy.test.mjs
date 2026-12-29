@@ -9,7 +9,8 @@ const { PERIOD } = await load("shared/count/say.js");
 const { OTHER_PEOPLE } = await load("sites/main/js/action-list.js");
 const { visitActions } = await load("sites/main/js/actions.js");
 const { pageState } = await load("sites/main/js/agents.js");
-const { knownAnswer, toolsFor } = await load("sites/main/js/route.js");
+const { toolsFor } = await load("sites/main/js/route.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
 const { requestForHospital } = await load("sites/main/js/hospital-desk.js");
 
 const VISITS = 40;

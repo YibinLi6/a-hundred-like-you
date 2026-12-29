@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { catalogue, load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { visitActions } = await load("sites/main/js/actions.js");
-const { knownAnswer } = await load("sites/main/js/route.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
 const { sentencesIn, worriesOf } = await load("sites/main/js/sentences.js");
 const { Visit } = await load("sites/main/js/visit.js");
 

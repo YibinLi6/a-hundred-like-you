@@ -6,7 +6,8 @@
 import { joined } from "../agents/caption.js";
 import { nameOf, studiesBehind } from "../agents/studies.js";
 import { askedIn, toldIn } from "../agents/questions.js";
-import { latestWords, wishesMore } from "./route.js";
+import { wishesMore } from "./route/kinds.js";
+import { latestWords } from "./route/last-message.js";
 import { sentencesIn } from "./sentences.js";
 import { saysYes } from "./yes.js";
 
