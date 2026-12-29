@@ -35,7 +35,8 @@ export function whyNone(desk, id) {
 
 /**
  * "28 of 100 people operated on here could kneel down and get up again with little or no difficulty,
- * about six months after a new knee. 26 to 31 is usual for people who started out alike."
+ * about six months after a new knee. 26 to 31 would be usual for people who were much the same
+ * before the operation."
  *
  * :param desk: with `usual`, what usual.json in its folder holds
  */
@@ -47,5 +48,5 @@ export function sayFigure(desk, id) {
     return `${whyNone(desk, id)} ${isLeftOut(desk, id) ? `${RECORDS_ONLY} ` : ""}The page shows how it was across England.`;
   const { range, label } = beside ? rangeOf(question, beside) : {},
     off = own.giveOrTake;
-  return `${sayShare(own.of100)} of 100 people operated on here${off ? `, give or take ${off},` : ""} ${question.can}, about six months after a new ${question.joint}. ${off ? `${BLURRED} ` : ""}${beside ? `${inEnglish(range)} is ${inEnglish(label)}.` : "For this hospital we can't say what would be usual."}`;
+  return `${sayShare(own.of100)} of 100 people operated on here${off ? `, give or take ${off},` : ""} ${question.can}, about six months after a new ${question.joint}. ${off ? `${BLURRED} ` : ""}${beside ? `${inEnglish(range)} ${inEnglish(label)}.` : "For this hospital we can't say what would be usual."}`;
 }

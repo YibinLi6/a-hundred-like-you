@@ -178,7 +178,7 @@ for (const [desk, { card, box, english, asked }] of Object.entries(DESKS))
         WIDE,
         async (page) => {
           await page.locator("#guide form").waitFor();
-          assert.match(await placeholder(page), /in any language$/);
+          assert.match(await placeholder(page), /^Ask .+, such as “.+”$/);
           assert.ok(await inView(page, ".language"));
           assert.match(await page.locator("h1").innerText(), /¿Qué podría ayudar|Las primeras semanas/);
         },

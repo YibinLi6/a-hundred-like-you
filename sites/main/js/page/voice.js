@@ -225,7 +225,7 @@ export function openVoice(page, { base, saved = null }) {
       if (turn.studies) byGuide(page, turn, turn.error && waysOn(turn));
       else if (turn.sowing) askGarden(page, turn, turn.error && waysOn(turn));
       else if (later.length > 0 && turn.ok && !turn.error) guide.show(parts, { ways: [toCards(later)] });
-      else if (isOnStage() && sent.some(isReply))
+      else if (isOnStage() && (sent.some(isReply) || isOnlyFigure(turn)))
         guide.hush(); // it stands there large, and whole
       else if (isOldNews(turn)) guide.hush();
       else if (sent.length === 0) {
@@ -349,6 +349,13 @@ export function openVoice(page, { base, saved = null }) {
   agents.on("change", ({ busy }) => {
     if (busy) [sent, later, from, here] = [[], [], page.places.now, page.places.now];
   });
+  /** Whether the guide has only said again what a hospital's desk has sent, which is on the stage. */
+  const isOnlyFigure = ({ text, ok, error }) => {
+    const figure = sent.length === 1 && visit.figures.find(({ ref }) => ref === sent[0]);
+    if (!figure || !ok || error) return false;
+    const known = sentencesIn(visit.finder.language).atHospital(visit.questions.get(figure.question), figure);
+    return known.includes(text.trim());
+  };
   const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
   /**
    * On a slow computer, or with a slow AI, they can have agreed to what the page heard and gone on before the guide has

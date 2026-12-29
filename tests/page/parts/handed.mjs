@@ -336,7 +336,7 @@ export function handed(world) {
     assert.deepEqual(ours, ["rgb(249, 194, 46)", "rgb(255, 255, 255)"]);
     assert.match(
       await textOf(page, "#found .quoted"),
-      /^Sow Clock is somebody else's website\. We don't run it and haven't checked it\. /,
+      /^Sow Clock The \w+ of another team Our guide asked: .+ Only these words went there\. /,
     );
   });
 

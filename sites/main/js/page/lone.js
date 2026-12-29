@@ -1,10 +1,11 @@
 // One hospital's figure, when nothing else came back with it. It is one of a hundred, too, so it has the stage
-// and the hundred show it. What would be usual there stands beside it.
+// and the hundred show it. What would be usual there stands beside it, and is smaller.
 
 import { CLERKS, taker } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { SCENES } from "./figures.js";
+import { headline } from "./headline.js";
 import { ownWords } from "./usual.js";
 
 /** `back` is the button that leads back to where the visitor was. */
@@ -25,19 +26,22 @@ export function loneFigure(page, back) {
     place,
   );
 
-  /** The words come together, with what is usual there, so that the figure never stands alone. */
+  /**
+   * The figure is the largest thing on the screen, as in the answer for people like the visitor. All words come
+   * together, with what is usual there, so that it never stands alone.
+   */
   function large(own) {
-    const counted = el("div"),
-      compared = el("div");
-    ownWords(page, own).then(({ sentence, usual, chance, facts }) => {
-      fill(counted, el("h2", { class: "t-say" }, sentence), el("p", { class: "facts" }, facts));
-      fill(
-        compared,
-        usual && el("div", { class: "beside", "aria-hidden": "true" }, usual),
-        chance && el("p", { class: usual ? "chance" : null }, chance),
-      );
+    const result = own.figure ? headline("lone-title", "h2") : null,
+      words = result?.element ?? el("h2", { class: "t-say" }),
+      besides = el("div", { class: "besides" });
+    ownWords(page, own, { isApart: true }).then(({ said, usual, chance, facts }) => {
+      const more = [said.before, said.blurred].filter((one) => String(one ?? ""));
+      if (result) result.write({ share: own.figure.of100, of: said.among, what: said.what, more });
+      else fill(words, said.sentence);
+      if (usual) usual.className = "range";
+      fill(besides, usual, el("p", { class: usual ? "chance" : null }, chance), el("p", { class: "facts" }, facts));
     });
-    return el("article", { class: "card rule own-figure" }, counted, compared);
+    return el("article", { class: "card rule own-figure" }, words, besides);
   }
 
   return {

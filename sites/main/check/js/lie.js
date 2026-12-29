@@ -159,6 +159,7 @@ export class Lie {
     // What stands instead of advice is white too, although it is not the guide's.
     behind.hidden = !passes;
     looks.hidden = passes || advice;
+    for (const look of looks.querySelectorAll("[data-of]")) look.hidden = !has(look.dataset.of);
   }
 
   #speak() {

@@ -330,8 +330,17 @@
 /* Not our desk and not our paper, so neither is white or yellow. The largest word is whose they are. */
 [data-kind="partner"] .sign, [data-kind="partner"] .sign::before { background: var(--paper); color: var(--pen); --ring: var(--pen); }
 .quoted { gap: .75rem; padding: 1.125rem 1.625rem 1.25rem; background: var(--paper); color: var(--pen); --ring: var(--pen); }
-.quoted > p:first-child a { display: block; width: fit-content; margin-block: -.5rem; padding-block: .5rem; font: 640 2.25rem/1.15 var(--display); letter-spacing: -.02em; }
-.quoted q span { white-space: nowrap; }
+.speaks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
+.speaks a { margin-block: -.5rem; padding-block: .5rem; font: 640 2.25rem/1.15 var(--display); letter-spacing: -.02em; }
+.speaks span { font: 600 1.25rem/1.35 var(--display); }
+.was-asked { padding-bottom: .75rem; border-bottom: var(--line) solid; }
+.quoted .whole { white-space: nowrap; }
+.quoted q > span { display: block; text-wrap: pretty; }
+/* The marks stand in the lines of the two parts, not above and below them. */
+.quoted q::before, .quoted q::after { content: none; }
+.quoted q > :first-child::before { content: open-quote; }
+.quoted q > :last-child::after { content: close-quote; }
+.quoted .rest-of-it { margin-top: .6rem; }
 
 /* The signs that can't wait are the paper itself. */
 .leaf .signs { --ground: #FFF; --ink: #1D1B2E; margin: 0; padding: 0; }
@@ -342,13 +351,13 @@
 /* A single paper has the room for larger letters. */
 @media (min-width: 60.01rem) {
   [data-papers="1"] .leaf { padding: 1.625rem 2rem 1rem; font-size: 1.5rem; }
-  [data-papers="1"] :is(.leaf h3, .quoted > p:first-child a) { font-size: 3rem; }
+  [data-papers="1"] :is(.leaf h3, .speaks a) { font-size: 3rem; }
   [data-papers="1"] .leaf .signs section > :first-child { font-size: 2.25rem; } /* "appointment" has to fit into the first column */
   [data-papers="1"] .leaf > .leaf-ask { margin: .875rem -2rem 0; padding: .75rem 2rem .875rem; font-size: 1.875rem; }
   [data-papers="1"] .leaf-foot { margin-top: 1.25rem; font-size: 1.375rem; }
-  [data-papers="1"] .quoted .t-sub { font-size: var(--t-head); }
+  [data-papers="1"] .quoted { font-size: 1.375rem; }
+  [data-papers="1"] .quoted .t-sub { font-size: var(--t-head); line-height: 1.12; }
   [data-papers="1"] .quoted .t-label { font-size: var(--t-sub); }
-  [data-papers="1"] .quoted .t-lead { font-size: var(--t-label); }
 }
 
 /* First the hands come over the desks, then what they ask back and the papers, and at last the visitor's hand. When a
@@ -400,7 +409,7 @@
   .leaf-head { display: block; }
   .leaf-head p { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
   .leaf h3 { font-size: 1.75rem; }
-  .quoted > p:first-child a { display: inline; font: inherit; letter-spacing: 0; } /* the name stands right above */
+  .speaks a { display: none; } /* the name stands right above, with its address */
   .leaf > .leaf-ask { margin-inline: -1rem; padding-inline: 1rem; }
   .leaf-foot, .leaf-foot.brief, .leaf-usual { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
   .coming .leaf, .leaf.coming { animation: none; }
@@ -472,29 +481,35 @@
 /* A hospital's figure is short, so there is room below it for the hundred. With too few answers for a
    figure there is nobody to show. */
 .found .cards:has(.stand) { flex: 1; display: grid; }
-.own-figure { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: .75rem 2rem; }
+.own-figure { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: .75rem 2rem; }
 .own-figure:has(.stand) { grid-template-rows: auto minmax(12rem, 1fr); padding-bottom: 0; }
-.own-figure h2 { max-width: 17em; text-wrap: pretty; } /* it is too long to be balanced */
-.own-figure:has(.stand) h2 { max-width: 24em; font-size: min(var(--t-say), 2.5rem); }
-.own-figure div > p { font-size: var(--t-lead); }
+.own-figure h2.t-say { max-width: 17em; text-wrap: pretty; } /* it is too long to be balanced */
+.own-figure .result { grid-area: auto; --gap: 2.125rem; }
+.own-figure .sentence .t-say { font-size: min(var(--t-say), 2.1875rem); white-space: normal; text-wrap: pretty; } /* a hospital's name can take two lines */
+.own-figure .rest { max-width: 22em; font-size: 1.75rem; }
+/* What would be usual there is large enough to be seen with the figure, and never as large. */
+.range { font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; text-wrap: pretty; }
+.range .usual { display: block; font: 700 2.5rem/1.1 var(--display); letter-spacing: -.02em; }
+.own-figure .besides > p { margin-top: .75rem; font-size: var(--t-small); line-height: 1.35; }
 .own-figure .stand { grid-column: 1 / -1; min-height: 0; margin-inline: calc(-1 * var(--side)); }
-@media (min-width: 62.01rem) and (max-width: 78rem) {
-  .own-figure { grid-template-columns: minmax(0, 1fr) 20rem; }
-  .own-figure:has(.stand) h2 { font-size: 2.2rem; } /* or the people below it slip behind the guide */
-}
 /* In a narrow or a low window what is usual there comes right after the figure, and what explains both
    after the people, so that these are in sight. */
-@media (max-width: 62rem), (max-height: 46rem) {
+@media (max-width: 78rem), (max-height: 44rem) {
   .own-figure:has(.stand) { grid-template-rows: auto minmax(12rem, 1fr) auto; padding-bottom: 2rem; }
-  .own-figure:has(.stand) > div:not(.stand) { display: contents; }
-  .own-figure:has(.stand) p { margin-top: 0; }
+  .own-figure:has(.stand) .besides { display: contents; }
+  .own-figure:has(.stand) .besides > p { max-width: 34em; margin-top: 0; }
+  .own-figure:has(.stand) .range { align-self: end; }
   .own-figure .stand { order: 1; }
   .own-figure:has(.stand) .chance { order: 2; }
   .own-figure:has(.stand) .facts { order: 3; }
 }
+@media (max-width: 78rem) { .own-figure { grid-template-columns: minmax(0, 1fr) 18rem; } }
 @media (max-width: 62rem) {
-  .own-figure:has(.stand) { grid-template: auto auto minmax(15rem, 1fr) auto auto / minmax(0, 1fr); row-gap: 1rem; }
+  .own-figure:has(.stand) { grid-template: auto auto minmax(15rem, 1fr) auto auto / minmax(0, 1fr); row-gap: .75rem; }
+  .range .usual { display: inline; font-size: 1.75rem; }
+  .own-figure .rest { font-size: clamp(1.375rem, 3.6vw, 1.75rem); }
 }
+@media (min-width: 19.01rem) and (max-width: 40rem) { .own-figure .sentence .t-say { font-size: 1.625rem; } } /* "operated on at" stands beside the number */
 /* "Mi rodilla" and "Mi cadera" are longer than "My knee", and the five signs of "我的膝关节" are longer still. */
 @media (min-width: 19.01rem) and (max-width: 25rem) {
   :root:not(:lang(en)) .switch.huge button { font-size: 8vw; }

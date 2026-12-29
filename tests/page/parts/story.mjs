@@ -103,7 +103,7 @@ export function story(world) {
       await byGuide.locator("pre").innerText(),
       /^\[count:knee-kneel\] of 100 people like you could kneel\. 87%/,
     );
-    const made = byGuide.locator(".proof > p").first();
+    const made = byGuide.locator(".exact > div > p").first();
     assert.match(await made.innerText(), /^\d+ of 100 people like you could kneel/);
     assert.equal(await made.locator("s").innerText(), "87%");
     assert.equal(await made.locator(".scribbled").count(), 0, "whoever looks behind the page can read it");
@@ -155,7 +155,7 @@ export function story(world) {
     await answered(page);
     await openStory(page);
     const all = (await steps(page)).join(" | ");
-    assert.match(all, /Listener, an AI, 0\.4 seconds Listened for a call for help, in any language\. It heard none\./);
+    assert.match(all, /Listener, an AI, 0\.4 seconds Listened for a call for help\. It heard none\./);
     assert.match(all, /Some helper, an AI, 0\.4 seconds Was asked, and gave an answer\./);
   });
 
@@ -187,7 +187,7 @@ export function story(world) {
         .locator(STORY)
         .evaluate((one) =>
           [one, ...one.querySelectorAll("*")]
-            .filter((part) => !part.closest("img, .ears-wide") && part.getBoundingClientRect().right > innerWidth + 1)
+            .filter((part) => !part.closest("img") && part.getBoundingClientRect().right > innerWidth + 1)
             .map((part) => part.className || part.tagName),
         );
       assert.deepEqual(wide, [], "nothing stands out of the window");

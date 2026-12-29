@@ -3,7 +3,7 @@
 
 import { ASKED_WORDS } from "../../ui/asked.js";
 import { calm, el, fill } from "../../ui/dom.js";
-import { beside, capital, SPACE, t } from "../../ui/translate.js";
+import { beside, capital, langOf, SPACE, t } from "../../ui/translate.js";
 import { adviceFrom, inTheirLanguage, keepInMind, signs, triedOn } from "./cards.js";
 import { onCard } from "./still-stands.js";
 import { source } from "./studies-words.js";
@@ -111,29 +111,55 @@ function toNext({ target }) {
   next.scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "start" });
 }
 
-/** The more they wrote, the smaller it is set, so that all of it is in sight. */
-const sizeOf = ({ length }) => (length > 600 ? "t-lead" : length > 120 ? "t-label" : "t-sub");
+/** What they wrote begins with what matters. So the first sentence is large, unless it is a long one, and all others have the size for reading. */
+const LONG = 120;
+function firstOf(text) {
+  const [first] = new Intl.Segmenter(langOf(text) ?? undefined, { granularity: "sentence" }).segment(text);
+  return [first.segment.trim(), text.slice(first.segment.length).trim()];
+}
 /** With dots where something was left out. "(50–70 days)" never breaks in the middle. */
 const asSet = (text) =>
   text
     .replaceAll("[…]", "…")
     .split(/(\([^()]{1,24}\))/)
-    .map((some, i) => (i % 2 ? el("span", {}, some) : some));
+    .map((some, i) => (i % 2 ? el("span", { class: "whole" }, some) : some));
 
-/** What another team's website wrote. First and largest stands whose words they are, and last the question, which explains them. */
-export const theirWords = ({ site, url, what, reply: { text } }) =>
-  el(
+/**
+ * What another team's website wrote: who speaks, what they were asked, and what they say to it. That nobody here has
+ * checked it stands on their desk.
+ */
+export function theirWords({ site, url, what, byCode, reply: { text } }) {
+  const [first, rest] = firstOf(text);
+  return el(
     "article",
     { class: "leaf quoted" },
     el(
       "p",
-      {},
-      t`${el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, site)} is somebody else's website. We don't run it and haven't checked it.`,
+      { class: "speaks" },
+      el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, site),
+      SPACE,
+      el("span", {}, byCode ? t`The website of another team` : t`The agent of another team`),
     ),
-    el("blockquote", { class: sizeOf(text), dir: "auto" }, el("q", {}, asSet(text))),
+    el(
+      "p",
+      { class: "was-asked" },
+      t`Our guide asked: ${el("q", { dir: "auto" }, what.replace(/"([^"]+)"/g, "‘$1’"))}`,
+      SPACE,
+      t`Only these words went there.`,
+    ),
+    el(
+      "blockquote",
+      { dir: "auto" },
+      el(
+        "q",
+        {},
+        el("span", { class: first.length > LONG ? "t-label" : "t-sub" }, asSet(first)),
+        rest && [" ", el("span", { class: "rest-of-it" }, asSet(rest))],
+      ),
+    ),
     text.includes("[…]") && el("p", {}, ASKED_WORDS.sites.left),
-    el("p", {}, t`The guide asked: ${el("q", { dir: "auto" }, what)}`),
   );
+}
 
 /** A hospital's figure on paper, for when it comes together with other words. What is usual there goes with it. */
 export function figureLeaf(page, own) {

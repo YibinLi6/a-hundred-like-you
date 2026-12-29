@@ -13,12 +13,13 @@
 .thrice .idle { visibility: hidden; }
 .thrice > div:nth-child(3) b { color: var(--accent); }
 .thrice > .long { grid-column: 1 / -1; border: 0; padding-top: .4rem; font: 400 1.125rem/1.3 var(--text); }
-.thrice q { quotes: '"' '"'; }
+.thrice q { quotes: "“" "”"; }
 .thrice .caught b { background: linear-gradient(#FF8A70, #FF8A70) 0 54% / 100% .13em no-repeat; animation: strike .55s cubic-bezier(.6, 0, .3, 1) both; }
 
 .court > #without-one { grid-area: without; align-self: end; margin-top: 1rem; font: 640 1.1875rem/1.2 var(--display); }
 .regions { grid-area: regions; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0 .25rem; margin: 0 -.5rem; }
-.regions button { display: grid; grid-template: "share" auto "who" auto "name" minmax(2.3em, auto) / minmax(0, 1fr); justify-items: center; width: 100%; padding: .35rem .25rem; font: 640 var(--t-small)/1.1 var(--display); text-align: center; }
+.regions button { display: grid; grid-template: "less" auto "share" auto "who" auto "name" minmax(2.3em, auto) / minmax(0, 1fr); justify-items: center; width: 100%; padding: .35rem .25rem; font: 640 var(--t-small)/1.1 var(--display); text-align: center; }
+.regions .less { grid-area: less; font: 400 1.0625rem/1.2 var(--text); }
 .regions b { grid-area: share; font: 640 var(--t-sub)/1.1 var(--display); letter-spacing: -.015em; }
 .regions .who { grid-area: who; position: relative; width: 100%; }
 .regions canvas { display: block; width: 100%; height: clamp(6rem, min(79svh - 28.5rem, 22.5svh), 15rem); } /* lower on a low screen, so that all of it stays in sight */
@@ -46,10 +47,12 @@
   .thrice span { font-size: 1rem; }
   /* Beside each other the person and the number need less height, so all nine and what becomes of them fit into one look. */
   .regions { grid-template-columns: repeat(auto-fit, minmax(max(6.25rem, 30%), 1fr)); gap: .25rem; margin: 0 -.25rem; }
-  .regions button { grid-template: "who share" auto "name name" auto / 3.25rem minmax(0, 1fr); align-items: center; justify-items: start; padding: .3rem .25rem; font-size: 1.0625rem; text-align: left; }
+  .regions button { grid-template: "who less" auto "who share" 1fr "name name" auto / 3.25rem minmax(0, 1fr); align-items: center; justify-items: start; padding: .3rem .25rem; font-size: 1.0625rem; text-align: left; }
   .regions .name { min-height: 0; }
   .regions canvas { height: 4.75rem; }
-  .regions b { align-self: start; margin-top: .5rem; }
+  .regions .less { font-size: 1rem; }
+  .regions .less .long { display: none; }
+  .regions b { align-self: start; }
   .regions .stamp { left: calc(100% + 1rem); top: 72%; font-size: 1.0625rem; }
   .thrice > .long { display: none; } /* the sentence at the foot of the screen says the same */
 }

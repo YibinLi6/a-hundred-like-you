@@ -66,7 +66,7 @@ export function hospitalPart(world) {
       const said = await (await part(page)).says();
       assert.ok(
         said.startsWith(
-          `Cambridge University Hospitals NHS Foundation Trust ${of100} of 100 there ${range} ${label} ${counted} ${sentence} `,
+          `Cambridge University Hospitals NHS Foundation Trust ${of100} of 100 there ${range} ${label}. ${counted} ${sentence} `,
         ),
         said,
       );
@@ -86,17 +86,26 @@ export function hospitalPart(world) {
 
       const stage = await openPage(t, world.sites, { width, height, ...shown(CAMBRIDGE) });
       await stage.locator("#found .usual").waitFor();
-      assert.equal(await textOf(stage, "#found h2"), counted);
-      assert.equal(await textOf(stage, "#found .beside"), `${range} ${label}`);
+      const large = `${of100} of 100 people operated on at ${CAMBRIDGE.name}`;
+      assert.match(
+        await textOf(stage, "#found h2"),
+        new RegExp(
+          `^${large} could kneel down and get up again with little or no difficulty, about six months after a new knee\\. Before the operation it was \\d+ of 100\\.$`,
+        ),
+      );
+      assert.equal(await textOf(stage, "#found .range"), `${range} ${label}.`);
       assert.ok((await textOf(stage, "#found .own-figure")).includes(sentence));
-      // The figure, the range and the people are in sight together.
-      const [[beside], [stand], [bar]] = await Promise.all(
-        ["#found .beside", "#found .stand", "#guide"].map((part) => boxes(stage, part)),
+      // The figure, the range and the people are in sight together, and nothing is as large as the figure.
+      const [[number], [beside], [among], [stand], [bar]] = await Promise.all(
+        ["#found .t-number", "#found .range", "#found .range .usual", "#found .stand", "#guide"].map((part) =>
+          boxes(stage, part),
+        ),
       );
       assert.ok(
         beside.bottom <= stand.top && bar.top - stand.top > 100,
         `${width}: ${JSON.stringify([beside, stand, bar])}`,
       );
+      assert.ok(number.height > 3 * among.height, `${width}: ${JSON.stringify([number, among])}`);
       await stage.close();
     }
   });
@@ -110,7 +119,7 @@ export function hospitalPart(world) {
     assert.equal(await page.locator("#hospital .usual").count(), 0);
     const stage = await openPage(t, world.sites, shown(ROYAL));
     await stage.getByText(notCompared).waitFor();
-    assert.equal(await stage.locator("#found .beside").count(), 0);
+    assert.equal(await stage.locator("#found .range").count(), 0);
 
     // Somebody has changed the file on its way, or it doesn't come.
     for (const answer of [
@@ -154,7 +163,7 @@ export function hospitalPart(world) {
     await names.first().click();
     assert.match(
       await (await part(page)).says(),
-      /^Leeds Teaching Hospitals NHS Trust \d+ of 100 there \d+ to \d+ usual for people who started out alike About six months after a new knee, \d+ of 100 people operated on at Leeds Teaching Hospitals could kneel down/,
+      /^Leeds Teaching Hospitals NHS Trust \d+ of 100 there \d+ to \d+ would be usual for people who were much the same before the operation\. About six months after a new knee, \d+ of 100 people operated on at Leeds Teaching Hospitals could kneel down/,
     );
     await page.getByRole("button", { name: "Choose another hospital" }).click();
     await box.fill("zzzzzz");

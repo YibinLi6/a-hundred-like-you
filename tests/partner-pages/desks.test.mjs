@@ -394,6 +394,9 @@ test("a page opens with its first line unfolded, and with no other", when, () =>
   }
 });
 
+/** Whether what is usual goes by how people started out. Some worries have nothing to do with that. */
+const isAlike = (id) => sources.catalogue.questions.find((question) => question.id === id).traits.length > 0;
+
 // This is all that somebody reads who taps on nothing.
 test("a folded line says how many, what, and what is usual", when, () => {
   const kinds = { usual: 0, england: 0, instead: 0 };
@@ -405,7 +408,7 @@ test("a folded line says how many, what, and what is usual", when, () => {
       assert.equal(
         folded,
         {
-          usual: `${said(own[id]?.of100)} ${name} ${low} to ${high} usual`,
+          usual: `${said(own[id]?.of100)} ${name} ${low} to ${high} ${isAlike(id) ? "would be" : "is"} usual`,
           england: `${said(own[id]?.of100)} ${name} ${england} across England`,
           instead: `${england} ${name}`,
         }[kind],
@@ -468,10 +471,10 @@ test("the range that is usual, and what we say about it, comes from the records,
       }
       const beside = besideChance(again.get(code).answers[id]),
         { usual, low, high } = beside;
-      const alike = sources.catalogue.questions.find((question) => question.id === id).traits.length > 0;
+      const alike = isAlike(id);
       assert.equal(
         words,
-        `${low} to ${high} usual ${alike ? "for people who started out alike" : "across England"}`,
+        `${low} to ${high} ${alike ? "would be usual for people who were much the same before the operation" : "is usual across England"}`,
         where,
       );
       if (!alike) assert.equal(said(usual), england, `${where}: two figures for England`);
@@ -480,7 +483,7 @@ test("the range that is usual, and what we say about it, comes from the records,
         lower = drawn < low,
         theForm = listed && lower;
       const expected = {
-        inside: `${middle}. By chance alone, most hospitals with this many answers would get ${low} to ${high}, so ${said(drawn)} is nothing unusual.`,
+        inside: `${said(drawn)} is nothing unusual. Chance alone makes hospitals with this many answers differ by that much. Across England it was ${england} of 100.`,
         outside: `${said(drawn)} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. More of the ${desks.length} hospitals lie outside than chance explains. ${theForm ? THE_FORM : "These figures can't say why."}`,
         far: `Chance alone hardly explains the difference: ${middle}, and chance puts most hospitals with this many answers between ${low} and ${high}. ${theForm ? THE_FORM : "These figures can't say what does."}`,
       }[beside.where];

@@ -9,7 +9,7 @@ import { pageIn, speakLikeThePage, wordsIn } from "./language.js";
 import { speak } from "./speak.js";
 
 const WORDS = {
-  box: t`Ask what might help, in any language`,
+  box: t`Ask what might help, such as “Do exercises help?”`,
   boxNarrow: t`Ask what might help`,
   who: { guide: t`The evidence desk` },
   doing: {

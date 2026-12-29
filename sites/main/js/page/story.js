@@ -1,6 +1,6 @@
-// "Who was asked" begins with the story of the visit: who did what, one step after the other. In a wide window each of
-// the three has a column, and a line hands on from one to the next. What tells them apart is what a step is made of: what
-// the visitor wrote is a slip of paper, an AI is somebody who stands there, and what the page did is set in type.
+// "Who was asked" begins with the story of the visit: who did what, one step after the other,
+// along a line that hands on from one to the next. What tells the three apart is what a step is made of: what the visitor
+// did is a slip of paper, an AI is somebody who stands on a stage, and what the page did is set in type.
 
 import { QUESTIONS } from "../../agents/asks-back.js";
 import { sayAmong, sayPeople } from "../../count/sentences.js";
@@ -8,16 +8,16 @@ import { ASKED_WORDS, exactly, writtenIn } from "../../ui/asked.js";
 import { el } from "../../ui/dom.js";
 import { CLERKS, giver, taker } from "../../ui/handover.js";
 import { nodesOf } from "../../ui/parts.js";
-import { COMMA, decimal, langOf, list, ours, SPACE, t } from "../../ui/translate.js";
+import { COMMA, decimal, langOf, list, ours, Sentence, SPACE, t } from "../../ui/translate.js";
 import { NEVER_WRITTEN } from "../proposal.js";
 import { storyOf } from "../steps.js";
 import { ASKED } from "./asking.js";
 import { addStyles } from "./styles.js";
 import { DESKS, forWhom } from "./wording.js";
 
-const WHO = { you: t`You`, ai: t`An AI`, page: t`This page` };
+const WHO = { you: t`You`, page: t`This page` };
 /** What each of the three does here, whatever happens in a visit. */
-const DOES = { you: t`write, tap and allow`, ai: t`reads and answers`, page: t`checks, counts and crosses out` };
+const EACH_DOES = t`You write, tap and allow. An AI reads and answers. This page checks, counts and crosses out.`;
 const NO_AI = { wrote: t`No AI took part. The page went by the words it knows.`, tapped: t`No AI took part.` };
 const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide`, listener: t`Listener` };
 /** Whom our guide can ask, by the names of its tools. */
@@ -35,9 +35,20 @@ const start = (text) =>
     ? text
     : `${text.slice(0, text.lastIndexOf(" ", ENOUGH) + 1 || ENOUGH).replace(/[\s.,;:…]+$/, "")}…`;
 
-const line = (...words) => el("p", {}, words);
+/**
+ * A sentence as a printer would set it. Somebody's own words can end with a full stop of their language, or a question
+ * mark. Then ours is one too many: “…again.”. And an apostrophe is a curved one, like the quotation marks around it.
+ */
+const asPrinted = (words) =>
+  words instanceof Sentence
+    ? words.changed((text) =>
+        text.replace(/(\p{L})'(?=\p{L})/gu, "$1’").replace(/([.?!…。．？！।॥۔؟]["”’»]+)[.。](?=\s|$)/gu, "$1"),
+      )
+    : words;
+const line = (...words) => el("p", {}, words.map(asPrinted));
 const inTurn = (...sentences) =>
-  sentences.some(Boolean) && line(sentences.filter(Boolean).map((sentence, i) => [i > 0 && SPACE, sentence]));
+  sentences.some(Boolean) &&
+  line(sentences.filter(Boolean).map((sentence, i) => [i > 0 && SPACE, asPrinted(sentence)]));
 const theirs = (quote) => el("q", { dir: "auto", lang: langOf(quote) }, start(quote));
 const quoted = (quotes) => list(quotes.map((quote) => t`“${start(quote)}”`));
 const large = (...words) => el("p", { class: "t-sub" }, words);
@@ -108,7 +119,7 @@ function doneByAi(act) {
       return line(ours(act.why));
     case "listened":
       return inTurn(
-        t`Listened for a call for help, in any language.`,
+        t`Listened for a call for help.`,
         act.heard === true ? t`It heard one.` : act.heard === false && t`It heard none.`,
       );
     case "took part":
@@ -211,8 +222,9 @@ function doneByPage(act, page, before) {
 // For whoever wants to know what really went through the wires. The lists below have the same calls with all that went out.
 
 const more = (summary, ...content) =>
-  el("details", { class: "proof" }, el("summary", {}, el("span", {}, summary)), content);
-const headed = (title, ...content) => content.some(Boolean) && [el("h4", {}, title), content];
+  el("details", { class: "proof" }, el("summary", {}, el("span", {}, summary)), el("div", { class: "exact" }, content));
+/** What went out and what came back stand side by side where there is room. */
+const headed = (title, ...content) => content.some(Boolean) && el("div", {}, el("h4", {}, title), content);
 const link = (href) =>
   el("a", { href, target: "_blank", rel: "noopener noreferrer" }, href.replace(/^https?:\/\//, ""));
 
@@ -314,7 +326,7 @@ const plain = (agent) =>
 
 /** Who it was. Whoever listens hears that first, in every step. */
 function nameOf({ who, agent, site, ms }) {
-  if (who !== "ai") return el("p", { class: "hand ears-wide" }, el("b", {}, WHO[who]));
+  if (who !== "ai") return el("p", { class: "hand" }, el("b", {}, WHO[who]));
   const whose = !site
     ? t`an AI`
     : site.whose === "partner"
@@ -339,10 +351,10 @@ function stepOf(page, step, card) {
     { class: `step by-${who}` },
     who === "ai" &&
       (site ? taker({ who: CLERKS[site.whose], ...(site.whose === "partner" && { desk: null }) }) : giver()),
+    nameOf(step),
     el(
       "div",
-      {},
-      nameOf(step),
+      { class: "deed" },
       who === "you"
         ? el("div", { class: "note" }, acts.map(says))
         : who === "ai"
@@ -351,25 +363,6 @@ function stepOf(page, step, card) {
     ),
     who === "ai" && proofs,
   );
-}
-
-/**
- * Puts each step into its place in a wide window. It begins while the one before it is still there, unless both are in the
- * same column. Its line begins at the edge of that one, wherever it was.
- */
-function inPlace(steps, items) {
-  const columns = steps.map(({ who }) => ["you", "ai", "page"].indexOf(who) + 1);
-  let row = 1;
-  items.forEach(({ classList, style }, i) => {
-    const now = columns[i],
-      before = columns[i - 1] ?? now;
-    if (i > 0) row += now === before ? 2 : 1;
-    if (before < now) classList.add("from-left");
-    if (before > now) classList.add("from-right");
-    style.gridRow = `${row} / span 2`;
-    style.gridColumn = `${before < now ? before + 1 : now} / ${before > now ? before : now + 1}`;
-  });
-  return items;
 }
 
 /** What only the page knows: the names of goals, and how many cards a desk has. */
@@ -400,10 +393,7 @@ export async function drawStory(page, { card }) {
     el(
       "ol",
       { class: "relay" },
-      inPlace(
-        some,
-        some.map((step) => stepOf(page, step, nameOnly)),
-      ),
+      some.map((step) => stepOf(page, step, nameOnly)),
     );
   const parts = [],
     hasWritten = [...steps, ...more.flatMap((group) => group.steps)].some(({ acts }) =>
@@ -440,14 +430,7 @@ export async function drawStory(page, { card }) {
     "div",
     { class: "story rule" },
     el("h3", { class: "t-sub" }, t`Who did what`),
-    el(
-      "div",
-      { class: "hands", "aria-hidden": "true" },
-      Object.keys(WHO).map((who) =>
-        el("p", {}, el("b", { class: "t-say" }, WHO[who]), el("span", {}, (who === "ai" && noAi) || DOES[who])),
-      ),
-    ),
-    noAi && el("p", { class: "no-ai ears-wide" }, noAi),
+    el("p", { class: "each" }, noAi || EACH_DOES),
     parts,
   );
 }

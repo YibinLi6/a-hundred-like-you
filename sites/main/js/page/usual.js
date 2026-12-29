@@ -16,18 +16,20 @@ const usualAt = (count, { code, question }) => count.usual(code, question).catch
 
 /**
  * :param own: what visit.showHospital() gave
- * :return: { sentence, here, usual, chance, facts }. `here` and `usual` are elements that stand next to
- *     each other: the hospital's figure, and the range that would be usual there. `chance` says how the
+ * :param isApart: whether the page says elsewhere how it was before the operation
+ * :return: { said, sentence, here, usual, chance, facts }. `said` is what sayOwn() gave, and `sentence` the one in it.
+ *     `here` and `usual` are elements that stand next to each other: the hospital's figure, and the range that would be usual there. `chance` says how the
  *     two go together, or why nobody can say what would be usual. Then `usual` is null. All three are
- *     empty when the desk has no figure.
+ *     empty, and `facts` say only whose desk it is, when the desk has no figure.
  */
-export async function ownWords({ visit: { count, questions }, whose }, own) {
+export async function ownWords({ visit: { count, questions }, whose }, own, { isApart = false } = {}) {
   const question = questions.get(own.question);
-  const { sentence, before } = sayOwn(question, { ...own, name: shortName(own.name) });
-  if (!own.figure) return { sentence, here: null, usual: null, chance: "", facts: OURS };
+  const said = sayOwn(question, { ...own, name: shortName(own.name) }),
+    { sentence, before } = said;
+  if (!own.figure) return { said, sentence, here: null, usual: null, chance: "", facts: OURS };
   const { figure: usual, notCompared } = await usualAt(count, own),
     { of100 } = own.figure;
-  const said =
+  const compared =
     usual &&
     chanceOf(
       question,
@@ -36,13 +38,14 @@ export async function ownWords({ visit: { count, questions }, whose }, own) {
       count.regions.reduce((all, { desks }) => all + desks, 0),
     );
   return {
+    said,
     sentence,
     here: el("div", {}, el("b", {}, shareOf(of100)), " ", t`of 100 there`),
-    usual: said && el("div", {}, el("b", { class: "usual" }, said.range), " ", said.label),
-    chance: said?.sentence ?? (notCompared ? t(notCompared) : UNKNOWN),
+    usual: compared && el("div", {}, el("b", { class: "usual" }, compared.range), " ", t`${compared.label}.`),
+    chance: compared?.sentence ?? (notCompared ? t(notCompared) : UNKNOWN),
     // Above, the page says how it went for people like the visitor. This figure is about everybody there.
     facts: together(
-      before,
+      isApart ? "" : before,
       forWhom(t`About ${own.figure.people} people answered there, not only people like you.`, whose),
       OURS,
     ),
