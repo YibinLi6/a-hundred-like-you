@@ -56,6 +56,26 @@ export function brokenWords() {
   return found;
 }
 
+/**
+ * Runs in the page. Large words on more than one line whose lines are so near that a "g" can touch the "h" below it. In
+ * our display font a "g" goes .25 of the letters' size down and an "h" .78 up.
+ */
+export function touching() {
+  const found = [];
+  for (const node of document.body.querySelectorAll("*")) {
+    const text = [...node.childNodes].find((one) => one.nodeType === Node.TEXT_NODE && one.data.trim());
+    if (!text || !node.checkVisibility() || node.closest(".ears, .skip, script, style")) continue;
+    const { fontSize, lineHeight } = getComputedStyle(node),
+      range = document.createRange();
+    if (parseFloat(fontSize) < 28) continue;
+    range.selectNodeContents(node);
+    const lines = new Set([...range.getClientRects()].map(({ bottom }) => Math.round(bottom / 8)));
+    const apart = parseFloat(lineHeight) / parseFloat(fontSize);
+    if (lines.size > 1 && apart < 1.035) found.push(`${text.data.trim().slice(0, 40)}: ${apart.toFixed(2)}`);
+  }
+  return found;
+}
+
 /** Runs in the page. Words smaller than `least` pixels, or without enough contrast to what is behind them. */
 export function hardToRead(least) {
   const numbers = (colour) => colour.match(/[\d.]+/g).map(Number);

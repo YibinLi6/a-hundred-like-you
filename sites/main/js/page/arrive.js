@@ -1,7 +1,7 @@
 // Scene 1: what do you want to do again? The scene itself is in index.html, so it can be read before
 // any script is there. Until the page is whole, js/early.js keeps what is tapped.
 
-import { fill, fitToText, keepAbove, onResize } from "../../ui/dom.js";
+import { fill, fitToText, keepAbove, label, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { nothingToSend } from "../early.js";
 
@@ -13,6 +13,7 @@ export function arrive() {
   // Both lines are there from the beginning, and js/early.js knows which of them is true. So nothing moves later.
   const help = document.getElementById("say-help");
   for (const line of help.children) fill(line, t(line.textContent));
+  label(box, "placeholder", t`For example: kneel in my garden`);
 
   // Each line of the title fits, once its letters are there. From then on it may break, for whoever needs more space between them.
   const title = section.querySelector("h1");

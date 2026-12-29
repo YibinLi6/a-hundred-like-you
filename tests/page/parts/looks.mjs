@@ -342,8 +342,8 @@ export function looks(world) {
     };
     for (const [name, log, place] of [
       ["Who was asked", [anAi], { scene: "heard" }],
-      ["256 desks", [], SCENES.answer],
-      ["256 desks, 1 website", [THEIRS], SCENES.answer],
+      ["256 websites", [], SCENES.answer],
+      ["257 websites", [THEIRS], SCENES.answer],
     ]) {
       const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { log }), place });
       await page.locator("#ai", { hasText: "AI guide: on" }).waitFor();

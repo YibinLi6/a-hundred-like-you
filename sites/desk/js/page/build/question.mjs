@@ -10,7 +10,7 @@ import { sayChance, sayShare, WHAT_IS_USUAL } from "../../../../../shared/count/
 import { bound } from "../../../../recovery/js/page/build/words.mjs";
 import { html } from "./html.mjs";
 
-export const TOO_FEW = "That is too few to say something fair. That is why the desks add up.";
+export const TOO_FEW = "That is too few to say something fair. That is why we add up all the hospitals.";
 
 /** Goes with every word about answers that were recorded wrongly. */
 const RECORDS_ONLY = "This is about the records. It says nothing about care.";

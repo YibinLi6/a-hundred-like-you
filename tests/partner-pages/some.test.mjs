@@ -202,13 +202,13 @@ test("the answer says how many could, what became of the others, and who counted
   const { caption, whom, others, counted, everyone, wider, missing, next } = sayTogether(ANSWER);
   assert.equal(
     caption,
-    "All 256 desks together: 17 of 100 women with a disability could kneel down and get up again with little or no difficulty. 36 more could, but with more difficulty; 47 could not. They counted it because this desk asked, for about six months after a new knee.",
+    "All 256 hospitals added up: 17 of 100 women with a disability could kneel down and get up again with little or no difficulty. 36 more could, but with more difficulty; 47 could not. Counted because this desk asked, for about six months after a new knee.",
   );
   assert.equal(whom, "Women with a disability");
   assert.deepEqual(others, ["36 more could, but with more difficulty.", "47 could not."]);
   assert.equal(
     counted,
-    "All 256 desks counted this together from 15,039 people, because this one asked. Counted in another year, the figure would most likely be between 16 and 18.",
+    "That is out of 15,039 people, added up from all 256 hospitals. Counted in another year, the figure would most likely be between 16 and 18.",
   );
   assert.equal(everyone, "Of everyone who had a new knee, it was 30 of 100.");
   assert.deepEqual(next, [
@@ -219,7 +219,7 @@ test("the answer says how many could, what became of the others, and who counted
 
 test("a group that is wider than asked, a region that is left out and a figure under 1 are said", () => {
   const said = sayTogether({ ...ANSWER, desks: 228, missing: 1, isWider: true, of100: 0, others: [53, 47] });
-  assert.match(said.caption, /^228 desks together: fewer than 1 of 100 women with a disability could kneel/);
+  assert.match(said.caption, /^228 hospitals added up: fewer than 1 of 100 women with a disability could kneel/);
   assert.equal(said.missing, "One region is left out.");
   assert.equal(
     said.wider,

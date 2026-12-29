@@ -39,7 +39,7 @@ const ELSEWHERE = [
     "How good a hospital is can't be told from what people said about their new hip or knee.",
   ],
   [/^That is for you and your surgeon to decide\. .+$/, "That is for the person and their surgeon to decide."],
-  [/ But all desks together can say how it went for people like you\./, ""],
+  [/ But all the hospitals added up can say how it went for people like you\./, ""],
   [/ This is how it went as a whole:$/, ""],
   [
     /^Nobody was asked about that\. (?:This comes closest:|Something close to it was asked\.)/,
@@ -64,12 +64,12 @@ const ELSEWHERE = [
   [/ stands at the start of this page/, " stands at the start of the page"],
   [/ How many they were stands with each figure\./, ""],
   [/^A figure from here needs/, "A figure for one hospital needs"],
-  [/ That is why the desks add up\./, ""],
-  [/ This desk can't say what became of the others\. All desks together can\./, ""],
+  [/ That is why we add up all the hospitals\./, ""],
+  [/ This desk can't say what became of the others\. All the hospitals added up can\./, ""],
   [/\b(operated on|new hip or knee) here\b/g, "$1 at {name}"],
 ];
 /** What none of these knows is left out: better nothing than a sentence about a page that nobody sees. */
-const ONLY_ON_OUR_PAGES = /\b(?:here|this (?:desk|page)|desks|tap)\b|\[[A-Z0-9]+:/i;
+const ONLY_ON_OUR_PAGES = /\b(?:here|this (?:desk|page)|desks|hospitals added up|tap)\b|\[[A-Z0-9]+:/i;
 
 function readElsewhere(said, name) {
   const changed = ELSEWHERE.reduce((text, [ours, theirs]) => text.replace(ours, theirs), said).replaceAll(

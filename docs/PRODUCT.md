@@ -65,7 +65,8 @@ One page, and the same hundred people on it all the time.
 "Before you say yes, meet a hundred people like you." The hundred stand left and right of one question:
 *What do you want to do again?* The visitor writes in any language, taps one of three examples, or taps
 *My knee* or *My hip* and then pictures. Below, the page says where the numbers come from, why it takes
-256 desks, and that it isn't the NHS.
+256 websites, and that it isn't the NHS. To visitors, those we add up are
+called *hospitals*, and *desk* is only ever one website by its name.
 
 One woman in the crowd holds up an example: she can't kneel now, and 12 of 100 women like her,
 with a disability, could kneel again. *See her answer* (`/?example`) opens it finished, without a question first and

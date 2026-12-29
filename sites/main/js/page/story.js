@@ -173,8 +173,8 @@ function doneByPage(act, page, before) {
         isFirst = before?.did !== "counted",
         isAnother = before?.people !== people;
       const from = act.isLikeThem
-        ? t`Added up ${act.desks} hospital desks and found ${people} people like you.`
-        : t`Added up ${act.desks} hospital desks, with the answers of ${people} people.`;
+        ? t`Added up ${act.desks} hospitals and found ${people} people like you.`
+        : t`Added up ${act.desks} hospitals, with the answers of ${people} people.`;
       return [
         isFirst && line(forWhom(from, page.whose)),
         el(
@@ -301,11 +301,11 @@ function fileOf({ question, region: known, desks }, page) {
     more(
       t`Where the figures come from`,
       line(
-        t`The desks of ${t(region.name)}, all in one file:`,
+        t`${t(region.name)}, all hospitals in one file:`,
         SPACE,
         link(new URL(`bundles/${question}.bin`, `${region.origin}/`).href),
       ),
-      line(t`Adding them up needs no AI. The desks have agents, too, for questions in words.`),
+      line(t`Adding them up needs no AI. Each hospital's website has agents, too, for questions in words.`),
       line(t`You can add up all ${desks} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
     )
   );

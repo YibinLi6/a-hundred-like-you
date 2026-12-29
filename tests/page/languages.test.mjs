@@ -88,6 +88,13 @@ const numbersIn = (text) =>
     .map(([number]) => number.replace(/\D/g, ""))
     .sort();
 
+test("those we ask together are called hospitals. A desk is always a single website", () => {
+  assert.deepEqual(
+    [...said].filter(([english]) => /\bdesks\b/i.test(english)).map(([english, where]) => `${where}: ${english}`),
+    [],
+  );
+});
+
 for (const language of languages) {
   const { code, page } = language;
 

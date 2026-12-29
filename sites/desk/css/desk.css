@@ -142,9 +142,11 @@
   .hidden-table .cloth { grid-row: 1 / 3; }
   .hidden-table p { grid-column: 2; }
 }
+.in-short { display: none; }
 /* On a phone the first figure comes before whose answers they are and before the hidden table, so that it is on the first
    screen. That no hospital runs this desk stands above everything. */
 @media screen and (max-width: 46rem) {
+  .strip { padding-block: .625rem; font-size: 1.125rem; line-height: 1.35; }
   main:has(> .hidden-table + .joint) { display: flex; flex-direction: column; }
   main:has(> .hidden-table + .joint) > * { order: 3; }
   main > .who:has(+ .hidden-table + .joint) { display: contents; }
@@ -152,6 +154,7 @@
   .who:has(+ .hidden-table + .joint) > h1 ~ p { order: 1; }
   .who:has(+ .hidden-table + .joint) > h1 + p { margin-top: 2.5rem; }
   main > .hidden-table + .joint { order: 0; padding-top: 0; }
+  .hidden-table + .joint .in-short { display: block; margin-block: -.25rem .75rem; }
   main > .hidden-table:has(+ .joint) { order: 2; }
 }
 /* On the smallest phones "Buckinghamshire" has to fit in one line. */

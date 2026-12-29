@@ -81,7 +81,7 @@ export function offers(world) {
     await scene(page, "found");
     assert.deepEqual([...new Set([...sent(ALONE), ...sent(KNEEL)])], [ALONE, KNEEL], "word for word, and nothing else");
     assert.equal(await titleOf(page), "Two other websites have answered.");
-    assert.equal(await textOf(page, "#asked"), "256 desks, 2 websites"); // the number at the top and the sentence below it agree
+    assert.equal(await textOf(page, "#asked"), "258 websites"); // the number at the top and the sentence below it agree
     assert.deepEqual(
       await page
         .locator("#found .sign")
@@ -130,7 +130,7 @@ export function offers(world) {
   });
 
   test("while they are asked the words stay in sight, and nothing jumps", async (t) => {
-    // With another language on offer there are four things at the top of a phone, and little room for "256 desks, 2 websites".
+    // With another language on offer there are four things at the top of a phone, and little room for "258 websites".
     for (const [width, height, locale] of [
       [1440, 900, "en-GB"],
       [1366, 650, "en-GB"],

@@ -245,7 +245,7 @@ function visit(visitor, screen) {
     });
     await step("who was asked", async () => {
       await page.locator("#asked").click();
-      await says(page, "dialog[open]", new RegExp(`${facts.desks.text}\\s*hospital desks`));
+      await says(page, "dialog[open]", new RegExp(`${facts.desks.text}\\s*websites, one for each hospital`));
     });
     await step("the sheet", async () => {
       await page.keyboard.press("Escape");

@@ -18,7 +18,7 @@ import {
   when,
   WIDE,
 } from "../helpers/browser.mjs";
-import { brokenWords, cutOff, hardToRead } from "../helpers/reading.mjs";
+import { brokenWords, cutOff, hardToRead, touching } from "../helpers/reading.mjs";
 
 /**
  * Kilobytes that a page may load by itself, compressed and without the fonts. The largest is the evidence
@@ -85,6 +85,7 @@ for (const name of Object.keys(PAGES)) {
             assert.deepEqual(await page.evaluate(cutOff), []);
             assert.deepEqual(await page.evaluate(brokenWords), []);
             assert.deepEqual(await page.evaluate(hardToRead, 18), []);
+            assert.deepEqual(await page.evaluate(touching), []);
           }),
         ));
     }

@@ -35,7 +35,7 @@
 .paper p { margin-top: calc((.4 - .15 * var(--close)) * var(--u)); }
 .paper header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
 .paper header p { flex: none; text-align: end; white-space: nowrap; } /* Safari breaks "pretty" lines that fit */
-.paper h1 { font-size: calc(3 * var(--u)); line-height: .95; letter-spacing: -.03em; }
+.paper h1 { margin-block: -.05em; font-size: calc(3 * var(--u)); line-height: 1.05; letter-spacing: -.03em; }
 .paper h1:focus { outline: none; }
 .paper :is(h2, h3) { font-size: calc(1.75 * var(--u)); }
 .paper h3 .fine { display: block; margin-top: calc(.15 * var(--u)); font-family: var(--text); font-weight: 400; letter-spacing: 0; }

@@ -635,7 +635,7 @@ describe("a desk with bad files", { concurrency: 3, skip }, () => {
         }
       },
     });
-    await page.waitForFunction(() => /left out|can be used/.test(document.querySelector("main").innerText));
+    await page.waitForFunction(() => /left out|can be counted/.test(document.querySelector("main").innerText));
     return { title: await titleOf(page), text: await textOf(page, "main") };
   }
   const northWest = () => `${sites.origins.desks["north-west"]}/bundles/**`;
@@ -678,7 +678,7 @@ describe("a desk with bad files", { concurrency: 3, skip }, () => {
         Object.values(sites.origins.desks).map((origin) => [`${origin}/bundles/**`, () => Buffer.alloc(40_000, 7)]),
       ),
     );
-    assert.match(text, /0 desks can be used Our numbers may be changing right now, so none of them is used\./);
+    assert.match(text, /0 hospitals can be counted Our numbers may be changing right now, so none of them is used\./);
     assert.doesNotMatch(text, /\d+ of 100/);
   });
 });

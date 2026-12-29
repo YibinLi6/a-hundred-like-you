@@ -381,8 +381,13 @@ export class Together {
     }
     if (this.#without.size > 0) return [`${settled} of ${all} desks in ${where} are in. ${this.#sayWithout()}`];
     if (settled === 0)
-      return [`The ${all} desks in ${where} each hold a table. Every table is hidden: on its own, it is noise.`];
-    if (settled === 1) return [`1 of ${all} desks in ${where} is in. This is its whole table, and it is noise.`];
+      return [
+        `We made a small website for each of the ${all} hospitals in ${where}, its desk. Every desk holds a hidden table: on its own, it is noise.`,
+      ];
+    if (settled === 1)
+      return [
+        `1 of ${all} desks in ${where} is in, the website for one hospital. This is its whole table, and it is noise.`,
+      ];
     if (settled === all - 1) return [`${settled} of ${all} desks are in. One is missing, and the sum is still noise.`];
     return [`${settled} of ${all} desks in ${where} are in. Added up, their tables are still noise.`];
   }

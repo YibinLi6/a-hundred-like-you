@@ -17,12 +17,16 @@ const kept = (text, most, grown = most) => {
 };
 
 test("a sentence with a number is shown whole or not at all", () => {
-  const text = "All desks together: 17 of 100 could. 36 more could, but with more difficulty. 47 could not.";
+  const text = "All hospitals together: 17 of 100 could. 36 more could, but with more difficulty. 47 could not.";
   for (const most of [7, 8, 10, 13])
-    assert.equal(kept(text, most), "All desks together: 17 of 100 could. ", `${most} words`);
-  assert.equal(kept(text, 14), "All desks together: 17 of 100 could. 36 more could, but with more difficulty. ");
+    assert.equal(kept(text, most), "All hospitals together: 17 of 100 could. ", `${most} words`);
+  assert.equal(kept(text, 14), "All hospitals together: 17 of 100 could. 36 more could, but with more difficulty. ");
   assert.equal(kept("Yes. In a study of 122 people more than twice as many could, but with help.", 9), "Yes. ");
-  assert.equal(kept(text, 7, 100), "All desks together: 17 of 100 could. ", "that says enough, and the bar stays low");
+  assert.equal(
+    kept(text, 7, 100),
+    "All hospitals together: 17 of 100 could. ",
+    "that says enough, and the bar stays low",
+  );
 });
 
 test("a short first sentence doesn't stand there alone when there is room for the next one", () => {

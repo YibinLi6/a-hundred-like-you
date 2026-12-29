@@ -143,13 +143,13 @@ export function aboutDesks(regions, all) {
     el(
       "p",
       { class: "t-label" },
-      together(fetched, t`Each holds the hidden tables of all its desks, and your browser added them up.`),
+      together(fetched, t`Each holds the hidden tables of all its hospitals, and your browser added them up.`),
     ),
     el("p", {}, t`You can add up all ${all} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
     el(
       "p",
       {},
-      t`We built all ${all} desks ourselves, from public records. No hospital runs one yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`,
+      t`We built all ${all} websites ourselves, from public records. No hospital runs one yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`,
     ),
   ];
 }

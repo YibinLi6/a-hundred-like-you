@@ -208,7 +208,7 @@ export async function compared(page, { part, title, body, stage }) {
     const source =
       isAges &&
       together(
-        t`These four are counted from NHS England's files, not by the desks.`,
+        t`These four come straight from NHS England's files.`,
         t`For ${unknown} of 100 people with ${NEW_JOINT[question.joint]}, the files don't tell the age.`,
       );
     const hasChance = hasFew && (noCause || !isAges); // or the line above has said it already

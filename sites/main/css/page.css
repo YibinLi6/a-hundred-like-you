@@ -19,21 +19,21 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 }
 @media (max-width: 40rem) {
   #how-link { width: min-content; text-underline-offset: .18em; }
-  :root:not(:lang(en)) #asked { max-width: 7.1em; } /* "256 hospitales," in one line, as "256 desks," */
+  :root:not(:lang(en)) #asked { max-width: 7.1em; } /* "páginas web" in one line */
 }
 /* With another language on offer there are four things at the top, once the first screen is over. A phone
    has room for them when two letters stand for the language and a sign for the name. */
 #language .brief { display: none; }
 @media (min-width: 19.01rem) and (max-width: 40rem) {
   .top:has(#language:not([hidden]) ~ #how-link[hidden]) { align-items: center; column-gap: min(.75rem, 2.3vw); }
-  .top:has(#language:not([hidden]) ~ #how-link[hidden]) button { padding-block: 0; } /* as high with "256 desks, 2 websites" in two lines as with "256 desks" */
+  .top:has(#language:not([hidden]) ~ #how-link[hidden]) button { padding-block: 0; } /* as high with "256 websites" in two lines as in one */
   /* The sign needs less room than a finger, which gets the rest from the margin. */
   #name:has(~ #language:not([hidden]) ~ #how-link[hidden]) { flex: none; align-self: center; width: 3rem; max-width: none; margin-inline-start: -.75rem; background: url(../ui/icon.svg) right center / 2.25rem no-repeat; font-size: 0; }
   #language:has(~ #how-link[hidden]) { text-align: end; }
   #language:has(~ #how-link[hidden]) span { display: none; }
   #language:has(~ #how-link[hidden]) .brief { display: block; }
 }
-/* "256 hospitales," and "Configurar" are long words for a small phone, and so is "AI助手：已开". */
+/* "páginas web" and "Configurar" are long words for a small phone, and so is "AI助手：已开". */
 @media (min-width: 19.01rem) and (max-width: 26rem) { .top:is(:lang(es), :lang(zh)):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1.125rem; } }
 @media (min-width: 19.01rem) and (max-width: 22.4rem) {
   .top:is(:lang(es), :lang(zh)):has(#language:not([hidden]) ~ #how-link[hidden]) { font-size: 1rem; column-gap: .2rem; }

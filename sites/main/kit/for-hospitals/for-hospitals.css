@@ -10,11 +10,11 @@ main:focus { outline: none; }
 .on-paper { display: none; }
 .whole { white-space: nowrap; }
 
-h1, h2 { font: 640 var(--t-title)/.95 var(--display); letter-spacing: -.035em; }
-:is(.not-done, .why) h2 { font: 640 var(--t-head)/1.02 var(--display); letter-spacing: -.02em; }
+h1, h2 { font: 640 var(--t-title)/1.05 var(--display); letter-spacing: -.035em; }
+:is(.not-done, .why) h2 { font: 640 var(--t-head)/1.06 var(--display); letter-spacing: -.02em; }
 h3, :is(.not-done, .gain, .steps) b { font: 640 var(--t-sub)/1.08 var(--display); letter-spacing: -.015em; }
 .leaves h2 { font: 600 var(--t-lead)/1.45 var(--display); letter-spacing: 0; }
-.leaves h3 { font: 640 var(--t-poster)/.92 var(--display); letter-spacing: -.035em; }
+.leaves h3 { font: 640 var(--t-poster)/1.05 var(--display); letter-spacing: -.035em; }
 .about p, .abroad p { font: 400 var(--t-lead)/1.45 var(--text); }
 
 :is(p, ul, table) + *, h3 + * { margin-top: .875rem; }

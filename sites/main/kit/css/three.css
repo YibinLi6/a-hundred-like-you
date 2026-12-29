@@ -7,8 +7,9 @@
 .rooms { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--between); margin-top: var(--between); }
 .room { position: relative; height: var(--room); margin-inline-end: calc(-1 * var(--side)); padding-inline-end: 11.5rem; }
 .room .file { margin-top: .3rem; }
-.room .file span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 1.25rem/1.4 var(--text); }
-.room .file span:first-child { color: #D9A3BE; }
+.room .file > span { display: block; font: 400 1.25rem/1.4 var(--text); }
+.room .file > span:first-child { color: #D9A3BE; }
+@media (max-width: 21rem), (min-width: 62.01rem) and (max-width: 80rem) { .file > span > span { display: none; } }
 
 /* The door: a piece of the outside, cut into the wall. */
 .door { position: absolute; inset-inline-end: 0; top: 50%; translate: 0 -50%; min-width: 9.75rem; min-height: 4.25rem; border-radius: .5rem 0 0 .75rem / .75rem 0 0 .5rem; background: var(--outside); color: #1D1B2E; font: 640 1.5625rem/1 var(--display); letter-spacing: -.01em; text-align: center; --ring: #1D1B2E; }
@@ -40,7 +41,7 @@
 /* A low window: smaller tables, and one line less of each file. */
 @media (min-width: 62.01rem) and (max-height: 49.9rem) {
   .three { --room: 5.25rem; --between: 1rem; }
-  .room .file span:nth-child(n + 3) { display: none; }
+  .room .file > span:nth-child(n + 3) { display: none; }
   .three .foot { padding-block: .5rem 1rem; gap: .25rem; }
 }
 
@@ -54,7 +55,7 @@
   .rooms { gap: .75rem; margin-top: 1rem; }
   .room { position: static; height: auto; margin: 0; padding: 0; }
   .room .file { margin-top: 0; }
-  .room .file span:nth-child(n + 3) { display: none; }
+  .room .file > span:nth-child(n + 3) { display: none; }
   /* The doors stand next to each other in the wall below. */
   .three .inside { position: relative; padding-bottom: 6rem; }
   .door { --door: calc((100% - 2 * var(--side) - 2rem) / 3); inset: auto auto 0 var(--side); width: var(--door); min-width: 0; min-height: 4.75rem; translate: none; border-radius: .75rem .5rem 0 0 / .5rem .625rem 0 0; font-size: 1.375rem; }

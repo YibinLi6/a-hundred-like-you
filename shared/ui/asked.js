@@ -22,8 +22,8 @@ export const ASKED_WORDS = {
   title: t`Who was asked`,
   /** The titles get their number twice: as it is, and as it stands in them. */
   desks: {
-    title: (n, number) => t`${number} hospital desks`,
-    size: (region) => t`${region.desks} desks, ${region.state}`,
+    title: (n, number) => t`${number} websites, one for each hospital`,
+    size: (region) => t`${region.desks} hospitals, ${region.state}`,
   },
   sites: {
     title: (n, number) => (n === 1 ? t`${number} other website` : t`${number} other websites`),
@@ -57,8 +57,18 @@ export const ASKED_WORDS = {
   },
 };
 
-/** "2 websites", which never breaks in the middle. */
-const unbroken = (sentence) => sentence.changed((text) => text.replaceAll(" ", "\u00A0"));
+/** "256 websites" as the number and what it counts. On a phone one stands below the other (ui.css). */
+const inTwo = (tally) =>
+  [0, 1].map((at) =>
+    el(
+      "span",
+      {},
+      tally.changed((text) => {
+        const parts = text.split(/(?<=\d) (?=\D+$)/).map((part) => part.replaceAll(" ", "\u00A0"));
+        return at === 0 && parts.length > 1 ? `${parts[0]} ` : (parts[at] ?? "");
+      }),
+    ),
+  );
 const time = (at) => el("time", { datetime: at }, moment(new Date(at), { hour: "2-digit", minute: "2-digit" }));
 const name = (agent) => (agent || "agent").replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 
@@ -93,26 +103,16 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
   function update({ isNew = true } = {}) {
-    // They count when the words went out. Of those that sent nothing back it says so: "1 of 2 sites".
+    // A hospital's website is one like the others. They count when the words went out. Of those that sent nothing back it
+    // says so: "257 of 258 sites".
     const hospitals = desks?.count() ?? 0,
       sites = addressesOf(entriesOf("partner")),
       silent = sites - addressesOf(entriesOf("partner").filter(({ failed }) => !failed));
-    const tally = [
-      hospitals > 0 && (hospitals === 1 ? t`1 desk` : t`${hospitals} desks`),
-      sites > 0 && saySites(sites, silent),
-    ]
-      .filter(Boolean)
-      .map(unbroken);
-    fill(
-      button,
-      tally.length ? tally.map((part, i) => el("span", {}, part, i < tally.length - 1 && COMMA)) : say.title,
-    );
-    label(
-      button,
-      "aria-label",
-      tally.length ? t`${say.title}: ${tally.reduce((one, other) => t`${one}, ${other}`)}` : say.title,
-    );
-    button.hidden = tally.length === 0 && entriesOf("model").length === 0; // what an AI was sent stands in the list
+    const all = hospitals + sites,
+      tally = all > 0 && saySites(all, silent);
+    fill(button, tally ? inTwo(tally) : say.title);
+    label(button, "aria-label", tally ? t`${say.title}: ${tally}` : say.title);
+    button.hidden = !tally && entriesOf("model").length === 0; // what an AI was sent stands in the list
     if (!button.hidden) story?.load();
     if (sheet.element.open && isNew) draw();
   }
