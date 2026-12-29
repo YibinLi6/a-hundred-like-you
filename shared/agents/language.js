@@ -54,7 +54,7 @@ const WORDS = [
   [
     "it",
     "Italian",
-    "il la gli che di e io voglio posso mio mia una un con senza mi per non come della del molto piu sono le cosa dopo fare ho ha a si da persone su alla dellanca mamma vorrei ginocchio anca gamba madre papa padre zia nonna al nel nella dal dalla dei delle ma se ci suo sua lei lui devo devono essere stato anche ancora quando operazione notte anni guidare grazie chi qual quale quali quanto quanti quante dove perche vuol dire significa protesi morire uccidermi suicidarmi penso questo questa questi queste numeri cifre credo marito moglie andare miei mie scale dormire sangue",
+    "il la gli che di e io voglio posso mio mia una un con senza mi per non come della del molto piu sono le cosa dopo fare ho ha a si da persone su alla dellanca mamma vorrei ginocchio anca gamba madre papa padre zia nonna al nel nella dal dalla dei delle ma se ci suo sua lei lui devo devono essere stato anche ancora quando operazione notte anni guidare grazie chi qual quale quali quanto quanti quante dove perche vuol dire significa protesi morire uccidermi suicidarmi penso questo questa questi queste numeri cifre credo marito moglie andare miei mie scale dormire sangue simili",
   ],
   [
     "de",
