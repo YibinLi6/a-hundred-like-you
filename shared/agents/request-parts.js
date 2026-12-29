@@ -270,7 +270,7 @@ const BOTH_WORK =
 
 /** "How often does he limp now? Most of the time": cut off from its question, an answer may be about anything. */
 const ITS_ANSWER =
-  /(?<=^|[.;:!?|\n]\s*|,\s*)how (?:often|much|bad|long)(?: (?:do|does|did|is|are|can))? ([^?.;|\n]*)\?\s+((?:[\p{L}\p{N}'’]+,? ?){1,9})(?=[.;|\n]|$)/giu;
+  /(?<=^|[.;:!?|\n]\s*|,\s*)how (?:often|much|bad|long)(?: (?:do|does|did|is|are|can))? ([^?.;|\n]*)\?\s+([\p{L}\p{N}'’]+(?:(?:, ?| )[\p{L}\p{N}'’]+){0,8},? ?)(?=[.;|\n]|$)/giu;
 const LAST_WEEKS = /\b(?:now|today|currently|at the moment|these days|(?:last|past) (?:four|4|few) weeks)\b/i;
 function inOneSentence(text) {
   return text.replace(ITS_ANSWER, (all, asked, answer, at) => {

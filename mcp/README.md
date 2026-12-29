@@ -61,9 +61,10 @@ back, is in [docs/checks/mcp.md](../docs/checks/mcp.md).
 
 ## Put it online
 
-In the main folder, `node tools/deploy.mjs --only main --ask` builds it and our main website, looks for anything private, sends both, and compares its page and
-one answer of each tool with the build. `--check` compares again. It needs no secret and no
-setting, but the source data (`npm run data`) and the edition of the desks that is online.
+In the main folder, `node tools/deploy.mjs --only main --ask` builds it and our main website, looks
+for anything private, sends both, and compares its page and one answer of each tool with the build.
+`--check` compares again. It needs no secret and no setting, but the source data (`npm run data`)
+and the edition of the desks that is online.
 
 Our websites are Workers of the same account, and Cloudflare doesn't let one Worker fetch from another
 unless `global_fetch_strictly_public` is set. It is. On your own computer that makes no difference, so only the

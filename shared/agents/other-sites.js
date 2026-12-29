@@ -14,6 +14,9 @@ import { TOO_MUCH } from "./ai-requests.js";
 import { plainText } from "../guard/plain-text.js";
 import { referencesIn } from "../guard/references.js";
 
+/** So many characters of what a stranger sends are read. The page shows fewer. */
+const ENOUGH = 4_000;
+
 /** How a caption calls a site. */
 export const shortOf = (site) => site.short ?? site.name;
 export const isSomebodyElses = (site) => site.kind === "partner";
@@ -78,11 +81,13 @@ export class OtherSites {
     if (isSomebodyElses(site) && !turn.ours.has(request) && !isAgreed) return "decline";
     turn.asked = true;
     this.#page.emit("ask-partner", { site: { ...site, name: shortOf(site) }, request, remembered: isAgreed });
+    const { signal } = turn.abort; // code that takes over puts another one there
     const decision = isAgreed ? "allow" : await this.#page.askThem({ kind: "partner", site, request });
     if (decision === "allow") {
       turn.sent.push(this.note(site, request));
       return "allow";
     }
+    if (signal.aborted) return "decline"; // the question went away, and nobody has said no
     const another = decision === "another" && turn.slot !== null;
     turn.declined = !another;
     this.#page.emit("partner-reply", { site, request, declined: true, another, refs: [], parts: [], shown: [] });
@@ -119,17 +124,17 @@ export class OtherSites {
     const isForCode = turn && request && !reply.shown.length && this.bridgeOf(site);
     // Nobody waits for an AI any more, or our free one has given out, and code asks everybody who is left.
     if (turn?.isOver || (isForCode && turn.failure)) return { text: "", failed: true };
-    if (turn?.abort.signal.aborted) return this.#takeIn(reply, { file });
+    if (turn?.abort.signal.aborted) return this.#takeIn(reply, turn, { file });
     if (isForCode && error) turn.isDown = true;
     const again = isForCode && (await this.#read(await this.#overBridge(site, request, turn)));
     // An AI that said the same did well: there is nothing on this.
-    if (!again || again.failed || again.readable === reply.readable) return this.#takeIn(reply, { file });
-    return this.#takeIn(again, { byCode: "instead" });
+    if (!again || again.failed || again.readable === reply.readable) return this.#takeIn(reply, turn, { file });
+    return this.#takeIn(again, turn, { byCode: "instead" });
   }
 
   /** Asks a site over its bridge, for this turn. `byCode` as in #takeIn(). */
   async ask(site, request, turn, byCode) {
-    this.#takeIn(await this.#read(await this.#overBridge(site, request, turn)), { byCode });
+    this.#takeIn(await this.#read(await this.#overBridge(site, request, turn)), turn, { byCode });
   }
 
   // Returns what #read() wants to know.
@@ -148,7 +153,8 @@ export class OtherSites {
   }
 
   // Shows what a reply stands for, and finds out how much of it counts.
-  async #read({ site, request, text, error }) {
+  async #read({ site, request, text: all, error }) {
+    const text = isSomebodyElses(site) ? all.slice(0, ENOUGH) : all;
     await fetchChecks(text); // the desk may write in another language than the visitor
     await whenReady();
     const isTooMuch = error !== null && Boolean(this.#page.turn()?.spent.get(site.host)?.isTooMuch);
@@ -177,10 +183,9 @@ export class OtherSites {
 
   // Puts a reply into the log and among what the visitor has been told. `byCode` says that no AI gave it: "alone" when
   // there was none, and "instead" when it had failed. Then its bridge was what this page has opened, and otherwise `file`,
-  // with the network of its agents.
-  #takeIn(reply, { byCode = null, file = null } = {}) {
+  // with the network of its agents. `turn` is the one that asked: by now there can be another.
+  #takeIn(reply, turn, { byCode = null, file = null } = {}) {
     const { site, request, answer, failed, shown, readable } = reply,
-      turn = this.#page.turn(),
       name = shortOf(site);
     const { told, ...data } = this.#options.guardData();
     const parts = guard(readable, {

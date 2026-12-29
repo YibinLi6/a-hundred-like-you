@@ -313,6 +313,7 @@ export class Agents extends Emitter {
   // The runtime answers, with the site's agents.
   async #answer(turn) {
     if (this.#isStarted && !this.manifest && !this.keys.current && !this.off) await this.#network.toBeHere();
+    turn.abort.signal.throwIfAborted(); // the listener would hear words that they have stopped
     if (this.mode === "none")
       throw new PlainFailure(this.isUsedUp && !this.off && !turn.agreed ? "relay-used-up" : "no-ai");
     if (turn.isToBeHeard) this.#help.listen(turn);

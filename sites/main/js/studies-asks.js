@@ -19,6 +19,7 @@ export class StudiesAsked {
   #visit;
   #meant = []; // the studies that the last question was about
   #offered = null; // the ones that the guide has just offered to have looked up
+  #agreed = null; // the same, once their next message has said yes
 
   constructor(visit) {
     this.#visit = visit;
@@ -26,7 +27,7 @@ export class StudiesAsked {
 
   /** The visitor has gone on, so a yes is about something else now. */
   forget() {
-    this.#offered = null;
+    this.#offered = this.#agreed = null;
   }
 
   /**
@@ -41,7 +42,8 @@ export class StudiesAsked {
     const { finder } = this.#visit,
       words = latestWords(this.#visit),
       say = sentencesIn(finder.language);
-    if (this.#offered && saysYes(words)) return say.isLooking;
+    this.#agreed = this.#offered && saysYes(words) ? this.#offered : null;
+    if (this.#agreed) return say.isLooking;
     const about = (kind) => askedIn(words).filter((one) => finder.asks(kind, one)),
       [stands, sound] = ["stands", "sound"].map(about);
     if (
@@ -92,8 +94,8 @@ export class StudiesAsked {
   /** What is left to do for the page after an answer of the guide's: { studies, isAgreed } with those to be looked up, or null. */
   next(text = "") {
     const say = sentencesIn(this.#visit.finder.language),
-      isAgreed = this.#offered !== null && text.endsWith(say.isLooking);
-    const studies = isAgreed ? this.#offered : text.endsWith(say.askCiteGuard) ? this.#meant : null;
+      isAgreed = this.#agreed !== null && text.endsWith(say.isLooking);
+    const studies = isAgreed ? this.#agreed : text.endsWith(say.askCiteGuard) ? this.#meant : null;
     this.#offered = isAgreed ? null : studies;
     return studies && { studies, isAgreed };
   }

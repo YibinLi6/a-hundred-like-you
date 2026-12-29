@@ -145,7 +145,7 @@ function entry(key, value) {
       .toLowerCase()
       .trim(),
     said = String(value ?? "").trim();
-  return [name, WORDS[said.toLowerCase()] ?? said];
+  return [name, Object.hasOwn(WORDS, said.toLowerCase()) ? WORDS[said.toLowerCase()] : said];
 }
 
 const labelOf = (name) => CALLED.find(([, names]) => names.test(name))?.[0];

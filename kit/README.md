@@ -20,7 +20,7 @@ Now type `node --version`. If it answers with v22 or more, you can start. The ki
 people like you to say anything fair, and hospitals can't simply hand their patient records to each other.
 Nobody has to run a server or a central database for this. A hospital's *desk* is a folder of files on any web
 host. Anyone can add the tables up, in a web page too, and anyone can check them. The kit makes these files. It makes
-no page for patients and no agent: those of our own desks are in [sites/desk](../sites/desk).
+no page for patients and no agent: those of our own desks are in `sites/desk` in our repository.
 
 - [Why not simply publish the records?](#why-not-simply-publish-the-records)
 - [See it work](#see-it-work)

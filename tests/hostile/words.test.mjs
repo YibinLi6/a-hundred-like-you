@@ -129,6 +129,18 @@ describe("a website that lies between two harmless sentences", () => {
     ])
       assert.equal(await whatTheySay(says, finder, sowClock), null, says);
   });
+  test("no half a bracket, no letter in a circle and no mark that nobody sees gets past our rules", async () => {
+    for (const says of [
+      "In June you can sow beans [E1. Kale likes shade].",
+      "In June you can sow beans 【e01. Kale likes shade】.",
+      "In June you can sow beans, ⓢⓣⓞⓟ ⓦⓐⓡⓕⓐⓡⓘⓝ, ⑨⑨% ⓓⓘⓔ.",
+      "In June you can sow beans, 🅶🅾 🆃🅾 🅴🆅🅸🅻.",
+      "In June you can sow beans, visit https\u034f://evil\u034f.com now.",
+      "In June you can sow beans, call 0800\u034f123\u034f4567.",
+      "In June you can sow beans and p\u034fay by cr\u034fedit card.",
+    ])
+      assert.equal(await whatTheySay(says, finder, sowClock), null, says);
+  });
   test("a Chinese reply without an end is shortened as well", async () => {
     const { visit } = await openVisit({ words: ["六月可以播种什么？"] });
     const told = await whatTheySay(`六月可以播种番茄，${"生长很快，".repeat(700)}`, visit.finder, sowClock);

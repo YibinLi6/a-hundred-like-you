@@ -158,3 +158,65 @@ test("whoever works in their own garden doesn't tell of a job", () => {
     [[], ["works"]],
   );
 });
+
+// What nobody wishes for, and the same with something that makes it a wish.
+const NO_WISH = {
+  en: [
+    ["I don't need to kneel", "I can already climb stairs"],
+    ["I need to kneel", "I can already climb stairs, but only with pain"],
+  ],
+  es: [
+    ["No necesito arrodillarme", "Ya puedo subir las escaleras"],
+    ["Ya no puedo arrodillarme", "Ya puedo subir las escaleras pero con dolor"],
+  ],
+  fr: [
+    ["Je n'ai pas besoin de m'agenouiller", "J'arrive déjà à monter les escaliers"],
+    ["Je ne peux plus m'agenouiller", "Je peux déjà monter les escaliers mais lentement"],
+  ],
+  de: [
+    ["Ich muss nicht knien", "Ich kann schon wieder Treppen steigen"],
+    ["Ich kann schon lange nicht mehr knien", "Ich kann nicht knien"],
+  ],
+  it: [
+    ["Non ho bisogno di inginocchiarmi", "Riesco già a salire le scale"],
+    ["Non riesco a inginocchiarmi", "Posso già salire le scale ma piano"],
+  ],
+  pt: [
+    ["Não preciso de me ajoelhar", "Já consigo subir as escadas"],
+    ["Já não consigo ajoelhar", "Já consigo subir as escadas mas com dor"],
+  ],
+  pl: [
+    ["Nie muszę klękać", "Już mogę wchodzić po schodach"],
+    ["Już nie mogę klękać", "Mogę już tylko powoli wchodzić po schodach"],
+  ],
+  ro: [
+    ["Nu am nevoie să îngenunchez", "Pot deja să urc scările"],
+    ["Nu mai pot să îngenunchez", "Pot deja să urc scările dar cu durere"],
+  ],
+  tr: [
+    ["Diz çökmem gerekmiyor", "Zaten merdiven çıkabiliyorum"],
+    ["Diz çökemiyorum", "Merdiven çıkmam gerekiyor"],
+  ],
+  zh: [
+    ["我不需要跪", "我现在就能爬楼梯"],
+    ["我不能跪", "我想不用拐杖走路"],
+  ],
+};
+test("what somebody doesn't need, or can do already, is no goal of theirs, also when an AI says so", async () => {
+  const { openVisit } = await import("./helpers/world.mjs"),
+    wrong = [];
+  for (const [code, [none, some]] of Object.entries(NO_WISH))
+    for (const [texts, isWish] of [
+      [none, false],
+      [some, true],
+    ])
+      for (const text of texts) {
+        const { visit } = await openVisit({ words: [text] });
+        visit.finder.language = code;
+        const { ids } = visit.finder.questionsIn(text, "knee", code);
+        if (!ids.length) wrong.push(`${code}: no word is known in "${text}"`);
+        visit.propose({ joint: "knee", goals: ids.map((question) => ({ quote: text, question })), unasked: [] });
+        if (visit.goals.length > 0 !== isWish) wrong.push(`${code}: ${text}`);
+      }
+  assert.deepEqual(wrong, []);
+});
