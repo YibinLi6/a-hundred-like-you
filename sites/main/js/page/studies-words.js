@@ -93,7 +93,7 @@ function sayHalf(studies, all) {
  *   citesBad     whether one of them cites a work that has been withdrawn
  * It is not made for cards with a withdrawn study behind them: see Visit.withdrawnBehind().
  *
- * :param words: what stands on the studies: ON_PAPER, QUESTIONS or CARD
+ * :param words: what stands on the studies: ON_PAPER, QUESTIONS, THESE or CARD
  */
 export function sayStudies(visit, cards, words = QUESTIONS) {
   const studies = studiesBehind(cards),

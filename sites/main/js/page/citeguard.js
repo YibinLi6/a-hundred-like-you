@@ -4,13 +4,15 @@
 // and "Who did what" shows each of them.
 
 /** What the log says of a site without an answer, as for all others. */
-const NO_ANSWER = "The site did not answer.";
+const NO_ANSWER = "The site did not answer.",
+  STOPPED = "It was stopped before it had answered.";
 
 export function citeGuard(page) {
   const { visit } = page;
   const silent = new Set(); // the links of the studies that it gave no answer about when it was asked last
   const listeners = new Set();
-  let round = null; // a promise, as long as it looks something up
+  let round = null, // a promise, as long as it looks something up
+    owed = 0; // how many rounds that nobody has pressed a button for wait until it is through with another
   // What it is looking up: { studies, byItself, doi, done, said }. byItself is true when nobody has pressed a button for it.
   // Then come the number that is out, how many it is through with, and what it said, by link.
   let now = null;
@@ -57,9 +59,10 @@ export function citeGuard(page) {
     } catch {
       /* without our own lists nobody can be asked, and that is the same to the visitor */
     }
-    for (const { url } of studies) silent.add(url);
+    const isStopped = signal?.aborted; // then nobody was silent, and what has no answer yet is open again
+    for (const { url } of studies) silent[isStopped ? "delete" : "add"](url);
     for (const doi of found.keys()) silent.delete(links.get(doi));
-    if (entry && !entry.reply) entry.failed = NO_ANSWER;
+    if (entry && !entry.reply) entry.failed = isStopped ? STOPPED : NO_ANSWER;
     asked.update();
     now = null;
     visit.learnOf([...found].map(([doi, said]) => [links.get(doi), said]));
@@ -69,9 +72,12 @@ export function citeGuard(page) {
   return {
     /** Asks about those of some studies, as studiesBehind() has them, that nobody has looked up yet. It never fails. One round after the other: while it is out for others, this waits. With `signal` the visitor stops it. */
     async ask(studies, options) {
+      const mine = options?.byItself ? 1 : 0;
+      owed += mine;
       while (round) await round;
+      owed -= mine;
       const open = studies.filter(({ url }) => !visit.saidOf(url));
-      if (open.length === 0 || options?.signal?.aborted) return;
+      if (open.length === 0 || options?.signal?.aborted) return changed();
       round = look(open, options).finally(() => {
         round = null;
       });
@@ -79,6 +85,10 @@ export function citeGuard(page) {
     },
     get now() {
       return now;
+    },
+    /** Whether it goes on by itself after this round. */
+    get goesOn() {
+      return owed > 0;
     },
     /** Whether it was asked about one of these studies and gave no answer. That says nothing about the study. */
     isSilentOn: (studies) => studies.some(({ url }) => silent.has(url)),

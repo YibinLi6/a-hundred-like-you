@@ -1044,6 +1044,7 @@ const sentences = {
   "{1} has answered.": "{1}已经回答。", // not read yet
   "CiteGuard can't be reached right now.": "现在连接不上CiteGuard。", // not read yet
   "That says nothing about the studies.": "这不说明这些研究有没有被撤回。", // not read yet
+  "That says nothing about the study.": "这不说明这项研究有没有被撤回。", // not read yet
   "The study has not been withdrawn.": "这项研究没有被撤回。", // not read yet
   "Neither of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。", // not read yet
   "None of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。", // not read yet

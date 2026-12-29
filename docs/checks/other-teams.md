@@ -171,7 +171,7 @@ withdrawn in August 2024.
 To see it yourself, open the [evidence desk](https://evidence.like-you.workers.dev/#standing) and press "Ask
 CiteGuard". On our main page the same button stands beside the page for your appointment, and on each card of
 the evidence desk. When you say yes to the guide's offer to ask the evidence desk, CiteGuard checks the studies behind
-its cards right away. The offer says so.
+its cards right away, and those behind the cards of the recovery desk when that was asked, too. The offer says so.
 
 ## What we changed because of them
 

@@ -5,7 +5,7 @@
 import { reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
-import { t } from "../../ui/translate.js";
+import { t, together } from "../../ui/translate.js";
 import { answered, howLong } from "./answered.js";
 import { nameOf, pageOf, WHOSE } from "./asking.js";
 import { bubble } from "./asks-back.js";
@@ -124,11 +124,16 @@ export function found(page) {
 
   /** Who has answered, and what went there. What another team wrote itself quotes the question, so alone it needs no such line. */
   function sayAnswered() {
-    const cards = visit.cards.filter(({ ref }) => senders.some(({ refs }) => refs.includes(ref)));
-    fill(title, sayWho(senders.length + (band.hasChecked(cards) ? 1 : 0), senders[0]?.name));
+    const cards = visit.cards.filter(({ ref }) => senders.some(({ refs }) => refs.includes(ref))),
+      { isAtIt, hasAnswered } = band.checked(cards),
+      { now } = page.citeGuard;
+    const who = sayWho(senders.length + (hasAnswered ? 1 : 0), senders[0]?.name);
+    if (title.textContent !== String(who)) fill(title, who); // it can have the focus, and is read out again when it changes
     band.element.hidden = senders.every(({ kind }) => kind === "partner");
     if (!band.element.hidden) band.draw(senders, cards, over);
+    isWaitedFor ||= isAtIt && now.byItself;
   }
+  const isHere = () => !section.hidden && section.contains(given) && !band.element.hidden;
 
   function show({ scene, refs, question }) {
     drawn = String(hereOf(page, refs));
@@ -168,8 +173,8 @@ export function found(page) {
         ),
       ),
     );
+    isWaitedFor = false;
     sayAnswered();
-    isWaitedFor = Boolean(page.citeGuard.now?.byItself);
     if (flies) {
       const clerks = Object.fromEntries(
         [...over.children]
@@ -197,10 +202,11 @@ export function found(page) {
 
   // CiteGuard can answer when the papers are there already. Nothing moves then, and whoever listens hears it once.
   page.citeGuard.onChange(() => {
-    const { now } = page.citeGuard;
-    if (!section.hidden && section.contains(given)) sayAnswered();
-    if (isWaitedFor && !now) tell([title.textContent, " ", band.found], () => !section.hidden);
-    isWaitedFor &&= now !== null;
+    const { now, goesOn } = page.citeGuard;
+    if (isHere()) sayAnswered();
+    if (now || goesOn) return;
+    if (isWaitedFor && isHere() && band.found) tell(together(title.textContent, band.found), isHere);
+    isWaitedFor = false;
   });
 
   // After a reload they come back one by one.

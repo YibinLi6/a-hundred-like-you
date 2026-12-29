@@ -1092,6 +1092,7 @@ const sentences = {
   "{1} has answered.": "{1} ha respondido.", // not read yet
   "CiteGuard can't be reached right now.": "Ahora mismo no se puede conectar con CiteGuard.", // not read yet
   "That says nothing about the studies.": "Eso no dice nada sobre los estudios.", // not read yet
+  "That says nothing about the study.": "Eso no dice nada sobre el estudio.", // not read yet
   "The study has not been withdrawn.": "El estudio no ha sido retirado.", // not read yet
   "Neither of the {1} studies has been withdrawn.": "Ninguno de los {1} estudios ha sido retirado.", // not read yet
   "None of the {1} studies has been withdrawn.": "Ninguno de los {1} estudios ha sido retirado.", // not read yet

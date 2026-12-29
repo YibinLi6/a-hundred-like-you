@@ -374,17 +374,17 @@ export function openVoice(page, { base, saved = null }) {
     !questionBesides(visit) &&
     !callsForHelp(text);
 
-  // What a site sent comes on stage. The words of our own desks are in the list of who was asked, and their
+  // What a site sent comes on stage. The words of our own desks are in "Who did what", and their
   // cards here. Another team's website has no cards, so its words come. All that comes back on the same
   // message is one answer, and stands there together. But it takes nothing away from a visitor who has gone
   // on: then the guide says what came, with a way there.
   agents.on("partner-reply", ({ site, request, shown = [], failed, declined, stopped }) => {
-    if (stopped) return; // it is in the list of who was asked
+    if (stopped) return; // "Who did what" has it
     const isTheirs = site?.kind === "partner";
     if (isTheirs && !failed && !declined)
       return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
     const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
-    if (out?.checks && site.kind === "evidence")
+    if (out?.checks && DESKS.includes(site?.kind))
       page.citeGuard.ask(studiesBehind(visit.cards.filter(({ ref }) => refs.includes(ref))), {
         signal: agents.stopping,
         byItself: true,

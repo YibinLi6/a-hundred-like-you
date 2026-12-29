@@ -2,7 +2,7 @@
 // words that went there. When the guide's offer has named CiteGuard, another team's website, it stands there, too:
 // first it is looking, and then what it has found.
 
-import { calm, el, fill } from "../../ui/dom.js";
+import { calm, el } from "../../ui/dom.js";
 import { decimal, langOf, SPACE, t, together } from "../../ui/translate.js";
 import { QUESTIONS } from "../../agents/asks-back.js";
 import { studiesBehind } from "../../agents/studies.js";
@@ -26,6 +26,7 @@ function goTo(part, title) {
 export function answered(page) {
   const { visit, citeGuard, voice } = page;
   const element = el("ul", { class: "answered" });
+  let found = null; // what CiteGuard has found, for whoever listens
 
   /** The words that have brought these cards, each once. A yes to what a desk asks back sends some more. */
   const wordsFor = (refs) => [
@@ -50,13 +51,13 @@ export function answered(page) {
     return asks && reply?.shown?.some((ref) => refs.includes(ref)) ? QUESTIONS[asks.question].yes.says : null;
   }
 
-  function ofDesk({ kind, name, refs }, part) {
+  function ofDesk({ kind, name, refs }, deskNow) {
     const words = wordsFor(refs),
       later = maybeLater(refs);
     return column(
       kind,
       name,
-      () => goTo(part, part.querySelector("h2")),
+      () => goTo(deskNow(), deskNow().querySelector("h2")),
       words.length > 0 && [
         t`We sent only this:`,
         words.map((one) => [SPACE, el("q", { lang: langOf(one), dir: "auto" }, one)]),
@@ -79,66 +80,79 @@ export function answered(page) {
       open,
       isAtIt,
       isSilent: !isAtIt && open.length === studies.length && citeGuard.isSilentOn(open),
-      hasAnswered: open.length < studies.length && !isAtIt,
+      hasAnswered: open.length < studies.length, // also while it looks up some more
     };
   }
 
   function ofCiteGuard(cards, over) {
     const { studies, isAtIt, isSilent, hasAnswered } = checked(cards);
+    found = null;
     if (!isAtIt && !isSilent && !hasAnswered) return null;
-    const gone = visit.withdrawnBehind(cards);
-    const found = isAtIt
-      ? t`CiteGuard is looking.`
-      : gone.length === 1
+    const gone = visit.withdrawnBehind(cards),
+      isOne = studies.length === 1;
+    const says =
+      gone.length === 1
         ? t`One study has been withdrawn. Its card says so.`
         : gone.length > 1
           ? t`${gone.length} studies have been withdrawn. Their cards say so.`
           : hasAnswered
             ? sayStudies(visit, cards, THESE).says
-            : t`CiteGuard can't be reached right now.`;
+            : isAtIt
+              ? t`CiteGuard is looking.`
+              : t`CiteGuard can't be reached right now.`;
+    const more = isSilent
+      ? isOne
+        ? t`That says nothing about the study.`
+        : t`That says nothing about the studies.`
+      : isOne
+        ? t`We sent only its number.`
+        : hasAnswered
+          ? t`We sent only their numbers.`
+          : t`We sent only the numbers of the studies.`;
+    found = isSilent ? together(says, more) : says;
     return column(
       "partner",
       t`CiteGuard, another team's website`,
       () => {
-        const at = [...over.querySelectorAll(".withdrawn, .studies")].find((one) => one.offsetHeight > 0);
+        // a study that has been withdrawn comes first, on whichever card it is
+        const at = [".withdrawn", ".studies"]
+          .flatMap((kind) => [...over.querySelectorAll(kind)])
+          .find((one) => one.offsetHeight > 0);
         if (at) goTo(at, at);
       },
-      [
-        el("b", {}, found),
-        SPACE,
-        el(
-          "span",
-          {},
-          isSilent
-            ? t`That says nothing about the studies.`
-            : isAtIt
-              ? t`We sent only the numbers of the studies.`
-              : studies.length === 1
-                ? t`We sent only its number.`
-                : t`We sent only their numbers.`,
-        ),
-      ],
+      [el("b", {}, says), SPACE, el("span", {}, more)],
     );
   }
 
   return {
     element,
-    /** Whether CiteGuard has said something about the studies behind these cards. Then it is one of those who have answered. */
-    hasChecked: (cards) => checked(cards).hasAnswered,
-    /** What it has found, for whoever listens. */
+    /** Whether CiteGuard is looking up a study behind these cards, and whether it has said something about one. Then it is one of those who have answered. */
+    checked,
+    /** What it has found, for whoever listens. Null when there is nothing to say of it. */
     get found() {
-      return together(...[...element.querySelectorAll('[data-kind="partner"] b')].map((one) => one.textContent));
+      return found;
     },
-    /** `senders` as in found.js, `cards` those of our desks among what they sent, and `over` the element with their desks, in the same order. */
+    /**
+     * `senders` as in found.js, `cards` those of our desks among what they sent, and `over` the element with their desks, in the
+     * same order. CiteGuard's number changes twice for each study. So what says the same stays, and so does each button.
+     */
     draw(senders, cards, over) {
-      const desks = [...over.querySelectorAll(":scope > .from-site")];
-      const at = [...element.children].findIndex((one) => one.contains(document.activeElement));
-      fill(
-        element,
-        senders.map((sender, i) => ofDesk(sender, desks[i])),
-        ofCiteGuard(cards, over),
+      const deskAt = (i) => () => over.querySelectorAll(":scope > .from-site")[i];
+      const columns = [...senders.map((sender, i) => ofDesk(sender, deskAt(i))), ofCiteGuard(cards, over)].filter(
+        Boolean,
       );
-      if (at >= 0) element.children[at]?.querySelector("button").focus({ preventScroll: true });
+      columns.forEach((column, i) => {
+        const known = element.children[i],
+          [name, ...rest] = column.children;
+        if (!known) element.append(column);
+        else if (known.dataset.kind !== column.dataset.kind || !known.firstChild.isEqualNode(name))
+          known.replaceWith(column);
+        else if (!known.isEqualNode(column)) {
+          while (known.children.length > 1) known.lastChild.remove(); // the button never leaves the page, or it would lose the focus
+          known.append(...rest);
+        }
+      });
+      while (element.children.length > columns.length) element.lastChild.remove();
     },
   };
 }

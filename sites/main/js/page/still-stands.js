@@ -2,7 +2,7 @@
 // for the appointment for all the questions there are for it, on each card of the evidence desk, and where the guide offers
 // it. A yes to an offer that names it is enough, too (voice.js).
 
-import { studiesBehind } from "../../agents/studies.js";
+import { isStudy, studiesBehind } from "../../agents/studies.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
@@ -135,7 +135,7 @@ export function stillStands(page) {
 let cardsSoFar = 0; // so that the words of each one have an id of their own
 
 /**
- * For a card of the evidence desk: { first, last }. `last` belongs below its source, with one quiet button and then what
+ * For a card with studies behind it: { first, last }. A card of the recovery desk only has the first. `last` belongs below its source, with one quiet button and then what
  * CiteGuard has found. `first` belongs above everything else. It has words in it once a study has been withdrawn.
  *
  * :param question: the element with what the card says to ask, if there is one. Nobody should ask what comes from a withdrawn study
@@ -173,7 +173,7 @@ export function onCard(page, card, question) {
     fill(
       first,
       gone.length > 0 && [
-        studies.length === 1
+        studies.length === 1 && isStudy(card)
           ? el("p", { class: "t-label" }, GONE)
           : [
               el("p", { class: "t-label" }, t`A study behind this card has been withdrawn. Don't rely on the card.`),
@@ -205,7 +205,7 @@ export function onCard(page, card, question) {
             ]),
     );
   }
-  const off = citeGuard.onChange(() => (last.isConnected ? draw() : off())); // a card is often drawn anew
+  const off = citeGuard.onChange(() => (first.isConnected ? draw() : off())); // a card is often drawn anew
   draw();
   return { first, last };
 }

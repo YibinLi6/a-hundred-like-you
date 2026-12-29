@@ -170,6 +170,19 @@ test("when nobody answers, or it takes too long, there is nothing, and nothing i
   }
 });
 
+test("after a stop no number is noted as sent, also when the bridge has only just opened", async () => {
+  const stop = new AbortController();
+  const dois = {
+    length: 1,
+    *[Symbol.iterator]() {
+      stop.abort(); // the bridge is open, and the first number is about to go
+      yield KNEELING;
+    },
+  };
+  const [found, heard] = await ask(dois, { signal: stop.signal });
+  assert.deepEqual([found.size, heard], [0, []]);
+});
+
 test("what has come before the time is over stays", async () => {
   const [found, heard] = await ask([KNEELING, CITES, CAFFEINE], { wait: 120, all: 200 });
   assert.deepEqual([...found.keys()], [KNEELING]);
