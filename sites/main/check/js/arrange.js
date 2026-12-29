@@ -1,4 +1,4 @@
-// Where everything stands in the first experiment: the field of squares above, the desks below.
+// Where everything stands in the first experiment: the field of squares above and the desks below, on a phone the other way round.
 // All sizes are CSS pixels.
 
 import { isNarrow, snapTo, squares } from "./squares.js";

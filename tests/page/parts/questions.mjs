@@ -92,7 +92,7 @@ export function questionsOnPage(world) {
       const ids = asked.filter(({ traits }) => traits.includes("now")).map(({ id }) => id),
         kept = visitWith(ids.slice(0, 6));
       kept.visit.taps = visitWith(ids, { start: -1 }).visit.taps;
-      const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });
+      const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" }, width: 1280, height: 800 });
       for (const id of ids) {
         await goTo(page, { scene: "answer", question: id });
         await answered(page);
@@ -102,6 +102,11 @@ export function questionsOnPage(world) {
           assert.match(await textOf(page, "#answer .info"), /Too few people said the same about today as you/, id);
           continue;
         }
+        const high = await page.evaluate(() => {
+          const [number, sentence] = ["figure", "sentence"].map((one) => document.querySelector(`#answer .${one}`));
+          return number.getBoundingClientRect().top - sentence.getBoundingClientRect().top;
+        });
+        assert.ok(Math.abs(high) < 12, `${id}: the number begins ${Math.round(high)} px below its sentence`);
         const [, lost] = /Afterwards, (\d+) of 100 people like you/.exec(says);
         assert.match(await titleOf(page), new RegExp(`^${100 - lost} of 100 `), id); // both together are all hundred
       }

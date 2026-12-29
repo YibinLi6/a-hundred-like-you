@@ -50,14 +50,6 @@ export function headline(id, level = "h1") {
   );
   const pen = document.createElement("canvas").getContext("2d");
 
-  /** A sentence about some of the hundred, with its numbers standing out. */
-  const line = (sentence) =>
-    el(
-      "span",
-      {},
-      sentence.with(({ text }) => el("b", {}, text)),
-    );
-
   /**
    * `share` is how many of a hundred, or null while nobody is counted. `of` is what sayAmong() says, or words that
    * go on right beside the number. `what` comes below that. `more` are sentences about the others, with `aside`
@@ -89,8 +81,11 @@ export function headline(id, level = "h1") {
         el("span", { class: "brief" }, inTheirDirection(instead.brief)),
       ],
     );
-    fill(others, more.map(line));
-    if (aside) others.lastChild.append(String(SPACE), el("span", { class: "aside" }, aside));
+    fill(
+      others,
+      more.map((sentence) => el("span", {}, sentence)),
+    );
+    if (aside && more.length) others.lastChild.append(String(SPACE), el("span", { class: "aside" }, aside));
     fill(still, loss);
     // In brackets behind "of 100 people like you". Where the hundred comes first, they would stand between the number and
     // what these people could do. So there they are a sentence of their own, below.

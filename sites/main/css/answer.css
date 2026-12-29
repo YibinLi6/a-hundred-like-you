@@ -24,15 +24,16 @@
 .only-closest:empty, .only-closest .brief { display: none; }
 /* What became of everybody else, each group on a line of its own. */
 .others { display: block; margin-top: 1.1rem; font: 450 1.5rem/1.25 var(--display); letter-spacing: -.005em; }
-.others b, .pain b { font-weight: inherit; }
+.pain b { font-weight: inherit; }
 .others > span { display: block; text-wrap: pretty; }
 /* What somebody could lose who can do it now. As large as what the others could win. */
 .still { display: block; margin-top: .7rem; padding: .55rem .9rem .7rem; border-radius: var(--cut-sheet); background: var(--ink); color: var(--ground); font: 600 1.75rem/1.14 var(--display); letter-spacing: -.012em; text-wrap: balance; }
 .still:empty { display: none; }
 .loss .rest { max-width: none; font-size: 1.75rem; line-height: 1.1; }
 :root:lang(zh) .rest { line-height: 1.2; }
-/* With the width for it, it stands beside what the others could win. */
+/* With the width for it, it stands beside what the others could win. The words are then so high that the number would begin far below them. */
 @media (min-width: 60.01rem) {
+  .loss .result { align-items: flex-start; }
   .loss .sentence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
   .loss :is(.t-say, .rest, .only-closest) { grid-column: 1 / -1; }
   .still { align-self: end; font-size: 1.5rem; }
@@ -47,7 +48,7 @@
 /* Two groups side by side, and below the name of each its figure, light but for the number itself. */
 .sides .switch { grid-auto-columns: auto; }
 .sides .switch button { padding: .4rem .875rem .5rem; font-size: 1.375rem; line-height: 1.15; }
-@media (min-width: 78.01rem) { :root:lang(es) .sides .switch button { padding-inline: .7rem; font-size: 1.3125rem; } } /* "Personas como usted" on one line beside any figure */
+@media (min-width: 78.01rem) { :root:lang(es) .sides .switch button { padding-inline: .7rem; font-size: 1.3125rem; } } /* "Personas como usted" on one line */
 .sides .switch span { display: block; }
 .sides .switch span + span { font-weight: 400; }
 /* The next step stands below the number, and one line about the pain below the sentence. Where that takes two lines, they
@@ -184,7 +185,7 @@
   .why-many .beside { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .why-many .beside p { white-space: normal; }
   .why-many canvas { height: 8.5rem; }
-  .why-many .beside > :first-child canvas { height: 1.75rem; }
+  .why-many .beside > :first-child canvas { height: max(1.75rem, var(--need, 0px)); }
 }
 @media (forced-colors: active) { .scale span { border: 1px solid; } .scale i { background: Highlight; } }
 .part h2 + .t-label { max-width: 34em; margin-top: 1rem; line-height: 1.25; }
