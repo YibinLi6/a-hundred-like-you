@@ -104,7 +104,8 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .offer .sub .spare { display: inline; }
 .offer .more { font-size: var(--t-small); }
 /* Beside the slips it has a line of its own, and that needn't be as high as those of the question. */
-@media (min-width: 62.01rem) { .offer:not(.brief, .flat) .more { display: block; line-height: 1.25; } }
+@media (min-width: 62.01rem) { .offer:not(.brief, .flat) .more { display: block; margin-inline-end: -1.5rem; line-height: 1.25; } }
+@media (min-width: 62.01rem) and (max-width: 78rem) { .offer:not(.brief) .more { margin-inline-end: -.5rem; font-size: 1.0625rem; } }
 .offer .row { align-items: center; margin-top: .625rem; }
 .offer .btn { min-width: var(--touch); } /* "No" is a single sign in Chinese */
 .offer .words { margin-inline-start: .5rem; }
@@ -146,9 +147,15 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   .guide.handing:has(> .flat) > .caption { padding-top: .75rem; }
   .guide.handing:has(> .flat) > form { padding-bottom: .875rem; }
 }
+/* Low windows: their words have one line. */
+@media (min-width: 62.01rem) and (max-height: 48rem) { .offer:not(.brief) .sub > :has(+ :not(.more)) { display: block; overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; } }
+@media (min-width: 78.01rem) and (max-height: 44rem) {
+  .offer.flat { padding-block: .5rem; }
+  .offer.flat .row :is(.btn, .words) { min-height: 3rem; padding-block: .5rem; }
+}
 /* Less room: nobody holds the slips out, and of two each says itself where it goes. */
 @media (max-width: 78rem) {
-  .offer { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 0 2rem; }
+  .offer { grid-template-columns: minmax(0, 23.5rem) minmax(0, 1fr); gap: 0 1.5rem; }
   .offer .row { gap: .5rem; }
   .offer .btn { padding-inline: min(1rem, 5vw); }
   .slips { grid-template-columns: minmax(0, 1fr); }
@@ -163,7 +170,7 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 /* One column: the words, then the slip, and the buttons in reach of a thumb. They stay in sight: where the window is too
    low for all of it, the words go on behind them. */
 @media (max-width: 62rem) {
-  .offer { max-height: 75svh; padding-block: 1rem; overflow-y: auto; }
+  .offer { max-height: 80svh; padding-block: 1rem; overflow-y: auto; }
   .offer:not(.brief) { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; padding-bottom: 0; }
   .offer > :first-child { display: contents; }
   .offer .sub { flex: none; font-size: 1.3125rem; line-height: 1.25; }
@@ -202,8 +209,13 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .offer.briefest .what { flex: 1; min-width: 0; }
 /* What it is about has one line, however long their words are, and the question the other. */
 .offer.briefest .about { display: block; overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 40rem) { .offer.briefest { padding-block: .5rem; } }
-@media (max-width: 23.5rem) { .offer.briefest .what { padding-inline: .625rem; } }
+@media (max-width: 40rem) {
+  .offer.briefest { padding-block: .5rem; }
+  .offer.briefest .what { padding-inline: .625rem; }
+}
+@media (max-width: 24rem) { .offer.briefest .what { font-size: 1.125rem; } }
+@media (max-width: 26rem) { .offer.briefest .what:lang(es) { font-size: 1.125rem; } }
+@media (max-width: 22rem) { .offer.briefest .what { padding-inline: .375rem; font-size: 1rem; } }
 @media (max-width: 15rem) { .offer.briefest .about { display: -webkit-box; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } } /* with large letters on a phone it has two */
 @media (max-width: 19rem) {
   .offer .btn { min-width: 3rem; }

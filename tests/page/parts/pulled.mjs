@@ -108,6 +108,7 @@ export function pulled(world) {
     await openSlips(page);
     await page.getByRole("button", { name: "Ask both" }).click();
     await scene(page, "found");
+    await page.locator('#found .answered [data-kind="partner"]', { hasText: "None of the" }).waitFor(); // CiteGuard has answered, too
     const found = `${await titleOf(page)} ${await caption(page)}`;
     await look("at the cards");
     await page.locator("#asked").click();
@@ -125,7 +126,11 @@ export function pulled(world) {
     [
       "ai",
       LAPTOP,
-      { heard: /can.t be reached just now\..*key words/, figure: kneels, found: /^Two other websites have answered\./ },
+      {
+        heard: /can.t be reached just now\..*key words/,
+        figure: kneels,
+        found: /^Three other websites have answered\./,
+      },
     ],
     [
       "recovery",
@@ -133,7 +138,8 @@ export function pulled(world) {
       {
         heard: /./,
         figure: kneels,
-        found: /^Another website has answered\. The recovery desk did not answer, so I don.t know what it would say\./,
+        found:
+          /^Two other websites have answered\. The recovery desk did not answer, so I don.t know what it would say\./,
       },
     ],
     [
@@ -142,13 +148,13 @@ export function pulled(world) {
       {
         heard: /./,
         figure: /^\d+ of 100 people like you .* The North East is left out: it could not be reached\./,
-        found: /^Two other websites have answered\./,
+        found: /^Three other websites have answered\./,
       },
     ],
     [
       "nonsense",
       PHONE,
-      { heard: /^I looked for key words/, figure: kneels, found: /^Two other websites have answered\./ },
+      { heard: /^I looked for key words/, figure: kneels, found: /^Three other websites have answered\./ },
     ],
   ])
     test(`${plug}: the whole visit goes through at a width of ${size.width}, and always says what is cut off`, async (t) => {
@@ -162,7 +168,7 @@ export function pulled(world) {
       assert.match(said.found, found);
       nothingWent(went, plug);
       if (plug === "recovery")
-        assert.equal(await page.locator("#asked").getAttribute("aria-label"), "Who did what: 257 of 258 sites");
+        assert.equal(await page.locator("#asked").getAttribute("aria-label"), "Who did what: 258 of 259 sites");
 
       const pdf = await page.pdf({ format: "A4" });
       assert.equal(pagesOf(pdf), 1, "the sheet still fits on one page");

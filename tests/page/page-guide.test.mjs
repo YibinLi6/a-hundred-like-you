@@ -7,6 +7,7 @@ import { guide } from "./parts/guide.mjs";
 import { handed } from "./parts/handed.mjs";
 import { listenerPart } from "./parts/listener.mjs";
 import { offers } from "./parts/offers.mjs";
+import { secondTap } from "./parts/second-tap.mjs";
 import { setup } from "./parts/setup.mjs";
 import { story } from "./parts/story.mjs";
 import { withoutAi } from "./parts/without-ai.mjs";
@@ -16,6 +17,7 @@ testParts({
   "the guide": guide,
   "what the listener hears": listenerPart,
   "what the guide offers": offers,
+  "what one yes brings": secondTap,
   "letters to our two desks": asked,
   "who did what": story,
   "what other websites sent back": handed,

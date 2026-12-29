@@ -15,6 +15,17 @@ export async function openSlips(page) {
   await page.waitForTimeout(1600); // the yes stands where the finger was
 }
 
+/** Says yes to the slips. In a low window that takes one tap more: "Read on" comes first, until all the words have been in sight. */
+export async function sayYes(page) {
+  const button = (name) => offer(page).getByRole("button", { name });
+  const on = button(/^(Read on|Seguir leyendo|继续往下看)$/);
+  while (await on.isVisible()) {
+    await on.click();
+    await page.waitForTimeout(1600); // the yes stands where the finger was
+  }
+  await button(/^(Ask( both)?|Preguntar( a las dos)?|去问|两个都问)$/).click();
+}
+
 /** Answers when the guide shows what it would send. A tap sooner than this was meant for something else. */
 export async function answerRequest(page, name = "Send it") {
   const button = page.locator("dialog.request[open]").getByRole("button", { name });
@@ -22,6 +33,10 @@ export async function answerRequest(page, name = "Send it") {
   await page.waitForTimeout(800);
   await button.click();
 }
+
+/** Waits until both desks have answered, and CiteGuard, which the offer has named and which nobody waits for. */
+export const threeAnswered = (page) =>
+  page.locator("#found h1", { hasText: "Three other websites have answered." }).waitFor();
 
 /** What the AI of our two desks was given to read with these words in it, but for what its own tools brought it. */
 export const readByDesks = (model, words) =>

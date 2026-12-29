@@ -9,23 +9,40 @@ import { SCENES } from "./figures.js";
 /** Everybody wears what they wear in the guide's offer. On yellow a yellow jacket would be gone, and a yellow desk. */
 export const clothes = (scene) => (scene === "arrive" ? SCENES.arrive : { ...FLOOR, ground: SCENES[scene].ground });
 
+const linkTo = (url, ...words) => el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, words);
 /** The address of a website. Where there is little room it goes on in the next line behind a dot. */
 const address = (url) =>
-  el(
-    "a",
-    { href: url, target: "_blank", rel: "noopener noreferrer" },
+  linkTo(
+    url,
     new URL(url).host.split(".").flatMap((part, i) => (i > 0 ? [".", el("wbr"), part] : part)),
   );
 
 /**
- * site      { kind, name, url, whose }. `whose` can be left out where it is said already
+ * Whose website it is, and its address, which shows in a wide window that this is another website. In a narrow one people
+ * took it for spam, so there the words are the link. Another team's website keeps its address: it says who they are.
+ */
+const whoseAndWhere = ({ kind, url, whose }) =>
+  whose && kind !== "partner"
+    ? [
+        el("p", { class: "whose if-wide" }, whose),
+        el("p", { class: "if-wide" }, address(url)),
+        el("p", { class: "whose if-narrow" }, linkTo(url, whose)),
+      ]
+    : [whose && el("p", { class: "whose" }, whose), el("p", {}, address(url))];
+
+/**
+ * site      { kind, name, url, whose }. `whose` can be left out where it is said already, and `took` says how long it took to answer
  * colours   what everybody wears: clothes(scene)
  * title     the element for the name, by its level: "h2", or "p" where it is no headline
  * isNew     whether they come in now
  * says      what the one behind it says, as an element
  * over      what goes over the desk
  */
-export const deskOf = ({ kind, name, url, whose = null }, { colours, title, isNew = false, says = null }, ...over) =>
+export const deskOf = (
+  { kind, name, url, whose = null, took = null },
+  { colours, title, isNew = false, says = null },
+  ...over
+) =>
   el(
     "section",
     { class: isNew ? "from-site coming" : "from-site", dataset: { kind } },
@@ -37,8 +54,8 @@ export const deskOf = ({ kind, name, url, whose = null }, { colours, title, isNe
         "div",
         { class: "sign" },
         el(title, { class: "t-label" }, name),
-        whose && el("p", { class: "whose" }, whose),
-        el("p", {}, address(url)),
+        whoseAndWhere({ kind, url, whose }),
+        took && el("p", { class: "took" }, took),
       ),
     ),
     says,

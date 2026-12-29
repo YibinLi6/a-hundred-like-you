@@ -68,7 +68,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
       },
       name,
     );
-  const short = el("span", { class: "in-short" }); // the question itself, where there is only room for one row
+  const short = el("span", { class: "in-short" }); // what it is about and who would be asked, where there is only room for one row
   let isPressed = false; // a finger or a mouse is on it. The click of a screen reader can look like theirs
   const what = button(
     [

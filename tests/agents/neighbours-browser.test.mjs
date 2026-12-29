@@ -107,7 +107,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     assert.match(garden.to, /^Sow Clock somebody else's website.* wbavon\.github\.io$/);
     const { seen, whole } = await answerOn(page);
     assert.equal(seen, ANSWER, "the answer stands there without another tap");
-    assert.equal(await titleOf(page), "Another website has answered.");
+    assert.equal(await titleOf(page), "Sow Clock has answered.");
     assert.equal(whole, THEIRS);
     const [asked] = await whoWasAsked(page);
     assert.match(

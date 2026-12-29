@@ -199,11 +199,15 @@ none. So the first screen names 999 for everybody.
 | Recovery desk | its own website | picks advice from the NHS and some of its hospitals for the first weeks at home |
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
-**The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to
-the answer the guide says: *You wrote "I live alone". Shall I ask two other websites? Both are ours.* Two
-letters show the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes
-without a yes. Whoever reads on down the page finds the offer folded to one quiet line. When both have answered, the visitor sees them hand over their cards. Whoever has read on
-meanwhile isn't taken there, and finds a button.
+**The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to the
+answer the guide says: *You wrote "I live alone". Shall I ask our two other websites? We send only these words.
+Then CiteGuard, by another team, checks the studies by number.* Two letters show the words, one for the recovery
+desk and one for the evidence desk. Nothing goes without a yes. On a phone a button says what one gets and who
+would be asked (*Tips for living alone. Ask our two other websites*), and the tap on it shows the words first.
+Whoever reads on down the page finds the offer folded to one quiet line. When both have answered, the visitor
+sees them hand over their cards. Above these stand the names of all three websites side by side, with the words
+that each was sent, and what CiteGuard has found. Whoever has read on meanwhile isn't taken there, and finds a
+button.
 
 **And one of them asks something back.** The recovery desk has a card on stairs, but it can't know whether somebody
 has any: *Do you have stairs at home?* Our guide has read the visitor's words, so it passes the question on only

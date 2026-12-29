@@ -45,7 +45,7 @@ export function handed(world) {
     [1440, 900],
     [390, 844],
   ]) {
-    test(`of two websites each has its name, its address and its card, and nothing on it is lost, at ${width}x${height}`, async (t) => {
+    test(`of two websites each has its name, the way to it and its card, and nothing on it is lost, at ${width}x${height}`, async (t) => {
       const { kept, place } = found("H04", "E01"),
         page = await openPage(t, world.sites, { width, height, kept, place: NUMBER });
       await answered(page);
@@ -57,13 +57,12 @@ export function handed(world) {
         "The recovery desk",
         "The evidence desk",
       ]);
-      assert.deepEqual(await page.locator("#found .sign .whose").allInnerTexts(), [
-        "our own website about the first weeks at home",
-        "our own website about what research has found",
-      ]);
+      const whose = ["our own website about the first weeks at home", "our own website about what research has found"];
+      assert.deepEqual(await page.locator("#found .sign .whose:visible").allInnerTexts(), whose);
       assert.deepEqual(
-        await page.locator("#found .sign a").evaluateAll((all) => all.map((one) => [one.innerText, one.href])),
-        [recovery, evidence].map((origin) => [new URL(origin).host, `${origin}/`]),
+        await page.locator("#found .sign a:visible").evaluateAll((all) => all.map((one) => [one.innerText, one.href])),
+        [recovery, evidence].map((origin, i) => [width < 1024 ? whose[i] : new URL(origin).host, `${origin}/`]),
+        "in a narrow window an address looks like spam, so there the words lead to the website",
       );
 
       for (const [i, ref] of ["H04", "E01"].entries()) {
@@ -201,7 +200,7 @@ export function handed(world) {
     const refs = ["E01", "E02", "E03", "E24"],
       page = await openPage(t, world.sites, found(...refs));
     await scene(page, "found");
-    assert.equal(await titleOf(page), "Another website has answered.");
+    assert.equal(await titleOf(page), "The evidence desk has answered.");
     const leaves = await page.locator("#found .leaf").allInnerTexts();
     assert.equal(leaves.length, refs.length);
     for (const [i, ref] of refs.entries()) {
@@ -386,7 +385,7 @@ export function handed(world) {
     });
     await scene(page, "found");
     assert.deepEqual(
-      await page.locator("#found .sign a").allInnerTexts(),
+      await page.locator("#found .sign a:visible").allInnerTexts(),
       Object.values(ONLINE)
         .toReversed()
         .map((origin) => new URL(origin).host),

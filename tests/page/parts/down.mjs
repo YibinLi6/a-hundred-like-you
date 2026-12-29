@@ -252,7 +252,7 @@ export function down(world) {
     assert.equal(await titleOf(page), "One moment.");
     answer();
     await page.locator("#found .leaf").waitFor();
-    assert.equal(await titleOf(page), "Another website has answered.");
+    assert.equal(await titleOf(page), "The evidence desk has answered.");
   });
 
   test("whoever waits for a desk that can't be reached lands on their answer", async (t) => {

@@ -101,9 +101,14 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       silent = sites - addressesOf(others().filter(({ failed }) => !failed));
     const all = hospitals + sites,
       tally = all > 0 && saySites(all, silent);
-    // Where there is no room to say what so many websites are, the number is a riddle (ui.css).
-    fill(button, tally ? [el("span", { class: "called" }, say.title), el("span", { class: "long" }, tally)] : say.title);
-    label(button, "aria-label", tally ? t`${say.title}: ${tally}` : say.title);
+    // Where there is no room to say what so many websites are, the number is a riddle (ui.css). Where there is, it says what they
+    // are. With somebody else's among them that would be wrong.
+    const whole = hospitals > 1 && sites === 0 && say.desks.title(hospitals, hospitals);
+    fill(
+      button,
+      tally ? [el("span", { class: "called" }, say.title), el("span", { class: "long" }, whole || tally)] : say.title,
+    );
+    label(button, "aria-label", tally ? t`${say.title}: ${whole || tally}` : say.title);
     button.hidden = !tally && entriesOf("model").length === 0; // what an AI was sent stands in the list
     if (!button.hidden) story?.load();
     if (sheet.element.open && isNew) draw();

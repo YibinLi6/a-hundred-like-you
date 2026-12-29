@@ -215,6 +215,7 @@ export class OtherSites {
     const entry = this.#log.entries.findLast(isIts);
     if (!entry) return;
     delete entry.failed; // the AI did, before code took over
+    entry.ms = Date.now() - Date.parse(entry.at);
     entry.reply = { text: plainText(readable), shown: shown.map(({ ref }) => ref) };
     if (failed) entry.failed = isTooMuch ? TOO_MUCH : "The site did not answer.";
     if (byCode) entry.byCode = byCode;

@@ -361,21 +361,6 @@ export function looks(world) {
     }
   });
 
-  test("the link at the top counts websites only where there is room to say what they are", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
-    const link = page.getByRole("button", { name: "Who did what: 256 websites", exact: true });
-    for (const [width, words] of [
-      [1366, "256 websites"],
-      [1024, "256 websites"],
-      [1023, "Who did what"],
-      [390, "Who did what"],
-    ]) {
-      await page.setViewportSize({ width, height: 800 });
-      await link.waitFor();
-      assert.equal(await textOf(page, "#asked"), words, `${width} wide`);
-    }
-  });
-
   // One question stands beside the desk it goes to. Of two each says itself where it goes.
   for (const [what, told, windows] of [
     ["two questions", [["alone", "I live alone"]], WINDOWS],

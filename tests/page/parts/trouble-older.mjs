@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { filesIn } from "../../../tools/files.mjs";
 import { gate } from "../helpers/model.mjs";
-import { openSlips } from "../helpers/offers.mjs";
+import { openSlips, threeAnswered } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -46,7 +46,7 @@ export function troubleOlder(world) {
     await openSlips(page);
     await page.getByRole("button", { name: "Ask both" }).click();
     await scene(page, "found");
-    assert.equal(await titleOf(page), "Two other websites have answered.");
+    await threeAnswered(page);
     await page.locator("#guide-box").waitFor(); // they can write again
     await page.locator("#found").getByRole("button", { name: "Go back" }).first().click();
     await scene(page, "answer");

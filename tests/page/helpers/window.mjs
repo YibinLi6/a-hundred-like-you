@@ -2,6 +2,8 @@
 
 import assert from "node:assert/strict";
 import { atEnd } from "../../at-end.mjs";
+import { CITEGUARD, citeGuard } from "../../agents/helpers/citeguard.mjs";
+import { openIn } from "../../agents/helpers/neighbour.mjs";
 import { openChrome } from "../../chrome.mjs";
 import { tellLoops } from "../../loops.mjs";
 import { FOR_EARS } from "./ears.mjs";
@@ -16,6 +18,27 @@ async function asOnAQuickDevice(route) {
     quick = said.replace(/(?<=const TOO_LONG = )\d+/, "Infinity");
   assert.notEqual(quick, said, "crowd.js no longer says from when on a device is slow");
   await route.fulfill({ response, body: quick });
+}
+
+/**
+ * A stand-in for CiteGuard, another team's website. The page may only ask it once the visitor has said yes to an offer of the
+ * guide that names it: `onYes` is called then. A test that asks it with a button of the page has a stand-in of its own.
+ */
+async function standsIn(context, page, onYes) {
+  await openIn(context, citeGuard({ wait: 400 })); // the cards are there first, as with the real one
+  await page.exposeFunction("saidYes", (words) => {
+    if (words.includes(CITEGUARD.name)) onYes();
+  });
+  await page.addInitScript(() => {
+    if (top !== window) return;
+    addEventListener(
+      "click",
+      ({ target }) => {
+        if (target.closest(".offer .yes")) saidYes(target.closest(".offer").innerText);
+      },
+      { capture: true },
+    );
+  });
 }
 
 /**
@@ -66,6 +89,8 @@ export async function openPage(
     unknown = new Set();
   const { main, evidence, recovery, desks } = sites.origins;
   const known = [main, evidence, recovery, sites.relay, ...Object.values(desks), ...strangers];
+  const { origin: checker } = new URL(CITEGUARD.url);
+  if (!strangers.includes(checker)) await standsIn(context, page, () => known.push(checker));
   page.on("console", (message) => {
     if (message.type() === "error" && !expected.test(message.text())) wrong.push(message.text());
   });

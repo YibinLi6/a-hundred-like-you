@@ -1,5 +1,6 @@
-// Whether the studies behind our cards still stand. CiteGuard can look that up after one tap (citeguard.js): beside the
-// page for the appointment for all the questions there are for it, on each card of the evidence desk, and where the guide offers it.
+// Whether the studies behind our cards still stand. CiteGuard can look that up (citeguard.js): beside the page
+// for the appointment for all the questions there are for it, on each card of the evidence desk, and where the guide offers
+// it. A yes to an offer that names it is enough, too (voice.js).
 
 import { studiesBehind } from "../../agents/studies.js";
 import { el, fill } from "../../ui/dom.js";
@@ -187,8 +188,10 @@ export function onCard(page, card, question) {
     fill(
       last,
       !last.hidden &&
-        (now?.studies.every(isMine)
-          ? [howFar(now), SPACE, now.doi]
+        (now?.studies.some(isMine)
+          ? now.studies.every(isMine)
+            ? [howFar(now), SPACE, now.doi]
+            : t`CiteGuard is looking.`
           : [
               fill(
                 words,

@@ -63,7 +63,7 @@ export function inStudiesPart(world) {
 
       await button(page).click();
       await scene(page, "found");
-      assert.equal(await titleOf(page), "Another website has answered.");
+      assert.equal(await titleOf(page), "Endpoint Primer has answered.");
       assert.equal(await textOf(page, "#found .leaf blockquote"), SAYS);
       assert.equal(
         await textOf(page, "#found .leaf .was-asked"),

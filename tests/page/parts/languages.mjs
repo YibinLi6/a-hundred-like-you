@@ -98,7 +98,7 @@ const ENGLISH =
   "(?<![\\p{L}\\p{N}])(?:the|and|of|you|your|with|were|this|that|what|have|from|people|could|who)(?![\\p{L}\\p{N}])";
 /** Where English may stand: the way back to it, names of others and of a hospital, the words that go out, what a desk said to whoever listens, and the surgeon's copy. */
 const MAY_BE_ENGLISH =
-  "#language, #name, .voice [lang=en], a[lang=en], .own > [lang=en], .own-figure h2, .search [lang=en], .sent, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
+  "#language, #name, .voice [lang=en], a[lang=en], .own > [lang=en], .own-figure h2, .search [lang=en], .sent, .answered q, .paper .english, .paper .sources, .paper[lang^=en], .asked ul[lang=en], .asked pre, .address, .trial";
 
 /** Texts in sight that somebody who reads no English can't read, with the names that a screen reader says. */
 const strange = (page, may = MAY_BE_ENGLISH) =>
@@ -719,9 +719,9 @@ export function languages(world) {
     const LATE = { ...PHONE, place: { scene: "answer", question: "knee-kneel" } };
 
     test(`${code}: what somebody reads stays where it is when the papers turn, and the guide no longer says that they are in English`, async (t) => {
-      // On a computer before anybody has scrolled, then with the last paper on a phone, and further down on it.
+      // On a computer before anybody has scrolled, in a window so high that no title is cut by the bar, then with the last paper on a phone, and further down on it.
       for (const [size, nth, beside] of [
-        [{ width: 1280, height: 720 }, 0, "h3"],
+        [{ width: 1440, height: 1000 }, 0, "h3"],
         [PHONE, -1, "h3"],
         [PHONE, -1, ":scope > p:not(.by-ai)"],
       ]) {
@@ -963,13 +963,13 @@ export function languages(world) {
       });
       await openSlips(page);
       await page.getByRole("button", { name: language.askBoth }).click();
-      await scene(page, "found");
+      await page.locator("#asked", { hasText: "259" }).waitFor(); // CiteGuard is asked, too
       await page.locator("#asked").click();
       const list = page.locator("dialog.asked[open] section:nth-of-type(2)");
       for (const more of await list.locator("summary").all()) await more.click();
       assert.deepEqual(
         await list.locator("q").evaluateAll((all) => all.map((one) => one.lang)),
-        ["en", "en"],
+        ["en", "en", ""], // the last ones are the numbers for CiteGuard
         "the words that went out",
       );
       assert.ok((await list.locator("details p[lang=en]").count()) > 0, "the exact words that came back");

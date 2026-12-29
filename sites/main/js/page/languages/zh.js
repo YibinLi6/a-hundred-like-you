@@ -995,7 +995,6 @@ const sentences = {
   "We don't run Sow Clock and haven't checked its list.": "Sow Clock不由我们管理，它的清单我们也没有检查过。",
   "Courgettes are called “Zucchini” there.": "西葫芦在那里叫“Zucchini”。",
   "What came back": "收到的回答",
-  "Another website has answered.": "另一个网站已经回答。",
   "Two other websites have answered.": "另外两个网站已经回答。",
   "{1} other websites have answered.": "另外{1}个网站已经回答。",
   "Card {1} of {2}": "第{1}张卡片，共{2}张",
@@ -1034,6 +1033,24 @@ const sentences = {
   "We sent these words and nothing else.": "我们只发了这些文字，别的都没发。",
   "The agent of another team": "另一个团队的AI助手",
   "The website of another team": "另一个团队的网站",
+  "We sent only this:": "我们只发了这些：", // not read yet
+  "Its agent answered in {1} seconds.": "它的AI助手用{1}秒作出了回答。", // not read yet
+  "It answered in {1} seconds.": "它用{1}秒作出了回答。", // not read yet
+  "CiteGuard, another team's website": "另一个团队的网站CiteGuard", // not read yet
+  "We sent only its number.": "我们只发了它的编号。", // not read yet
+  "We sent only their numbers.": "我们只发了它们的编号。", // not read yet
+  "We sent only the numbers of the studies.": "我们只发了这些研究的编号。", // not read yet
+  "Three other websites have answered.": "另外三个网站已经回答。", // not read yet
+  "{1} has answered.": "{1}已经回答。", // not read yet
+  "CiteGuard can't be reached right now.": "现在连接不上CiteGuard。", // not read yet
+  "That says nothing about the studies.": "这不说明这些研究有没有被撤回。", // not read yet
+  "The study has not been withdrawn.": "这项研究没有被撤回。", // not read yet
+  "Neither of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。", // not read yet
+  "None of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。", // not read yet
+  "{1} of the {2} studies was looked up, and it has not been withdrawn.": "{2}项研究中，查了{1}项，这一项没有被撤回。", // not read yet
+  "{1} of the {2} studies were looked up, and none of them has been withdrawn.": "{2}项研究中，查了{1}项，查过的都没有被撤回。", // not read yet
+  "One study has been withdrawn. Its card says so.": "一项研究已被撤回，它的卡片上写明了。", // not read yet
+  "{1} studies have been withdrawn. Their cards say so.": "{1}项研究已被撤回，它们的卡片上写明了。", // not read yet
 
   // --- After the operation: the signs that can't wait. Every word counts here -----------------------
 
@@ -1143,9 +1160,9 @@ const sentences = {
   "One moment. The hospitals are still being added up.": "请稍等。正在把各家医院的数字加在一起。",
   "Some numbers are missing, because some of our websites can't be reached right now.": "我们有些网站现在连不上，所以缺少一些数字。",
   "{1} may know more questions worth asking.": "{1}也许还知道可以问什么。",
-  "Two other websites may know more questions worth asking.": "另外两个网站也许还知道可以问什么。",
   "It's one of our own websites. The questions it sends will be added here.": "这也是我们自己的网站。它发来的问题会加到这张单子上。",
-  "Both are ours. The questions they send will be added here.": "两个都是我们自己的。它们发来的问题会加到这张单子上。",
+  "Our two other websites may know more questions worth asking.": "我们的另外两个网站也许还知道可以问什么。", // not read yet
+  "The questions they send will be added here.": "它们发来的问题会加到这张单子上。", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind your questions been withdrawn?": "您的问题依据的那项研究被撤回了吗？",
@@ -1259,7 +1276,6 @@ const sentences = {
 
   "Shall I ask {1}?": "要我去问{1}吗？",
   "It's one of our own websites.": "这也是我们自己的网站。",
-  "Both are ours.": "两个都是我们自己的。",
   "the first weeks at home": "回家后的头几周",
   "what research has found": "医学研究发现了什么",
   "To say yes or no, use the link “{1}” at the top of the page.": "要说“是”或“否”，请用页面顶部的链接“{1}”。",
@@ -1270,7 +1286,6 @@ const sentences = {
   "Read on": "继续往下看",
   "{1}:": "{1}：",
   "two other websites": "另外两个网站",
-  "Shall I ask about it?": "要我去问问吗？",
   "The answer may be in English.": "回答可能是英文的。",
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
   "our own website about the first weeks at home": "我们自己的网站，讲回家后的头几周",
@@ -1281,6 +1296,29 @@ const sentences = {
   "We send these words and nothing else.": "我们只发这些文字，别的都不发。",
   "Send it": "发送",
   "Don't send": "不发送",
+  "our two other websites": "我们的另外两个网站", // not read yet
+  "We send only these words.": "我们只发这些文字。", // not read yet
+  "Then CiteGuard, by another team, checks the studies by number.": "然后，另一个团队的CiteGuard会按编号核查这些研究。", // not read yet
+  "Ask our two other websites": "问我们的另外两个网站", // not read yet
+  "Ask our other website": "问我们的另一个网站", // not read yet
+  "Ask two other websites": "问另外两个网站", // not read yet
+  "Ask another team's website": "问另一个团队的网站", // not read yet
+  "Tips for {1}": "建议：{1}", // not read yet
+  "Tips for living alone": "一个人住的建议", // not read yet
+  "Help for carers": "给照顾者的帮助", // not read yet
+  "Tips for stairs": "建议：楼梯", // not read yet
+  "Advice on painkillers": "建议：止痛药", // not read yet
+  "Tips for a helper at home": "给家里帮手的建议", // not read yet
+  "When people drive again": "什么时候能再开车", // not read yet
+  "When people work again": "什么时候能再上班", // not read yet
+  "Choosing another hospital": "选另一家医院", // not read yet
+  "Getting ready at home": "在家里做好准备", // not read yet
+  "Care for the wound": "伤口的护理", // not read yet
+  "Help with swelling": "消肿的办法", // not read yet
+  "How long bruises last": "瘀青多久会退", // not read yet
+  "How long skin stays numb": "皮肤会麻木多久", // not read yet
+  "Is clicking usual?": "有响声正常吗？", // not read yet
+  "How long a new joint lasts": "新关节能用多久", // not read yet
   "May the guide do this?": "可以让助手做这件事吗？",
   "Do it": "可以",
   "Don't do it": "不要",

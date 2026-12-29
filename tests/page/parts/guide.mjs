@@ -274,7 +274,7 @@ export function guide(world) {
     await tell(page, words);
     await question.getByRole("button", { name: "Send it" }).click();
     await scene(page, "found");
-    assert.equal(await titleOf(page), "Another website has answered.");
+    assert.equal(await titleOf(page), "The evidence desk has answered.");
     assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
     assert.match(await caption(page), /kneel/i);
     assert.ok(sent() > 0);
@@ -413,7 +413,7 @@ export function guide(world) {
         .getByRole("button", { name: /^See the (card|\d cards)$/ })
         .click();
       await scene(page, "found");
-      assert.equal(await titleOf(page), "Another website has answered.");
+      assert.equal(await titleOf(page), "The evidence desk has answered.");
       assert.match(await textOf(page, "#found .leaf h3"), /kneel/i);
       await page.goBack();
       await scene(page, "answer");
@@ -645,14 +645,14 @@ export function guide(world) {
     );
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
     await answered(page);
-    assert.equal(await textOf(page, "#asked"), "256 websites");
+    assert.equal(await textOf(page, "#asked"), "256 websites, one for each hospital");
     await tell(page, words);
     const card = page.locator("dialog.request[open]");
     await card.waitFor();
     const letter = await textOf(page, "dialog.request blockquote");
     await card.getByRole("button", { name: "Send it" }).click();
     await page.getByText("From the desk for your hospital").waitFor();
-    assert.equal(await textOf(page, "#asked"), "256 websites");
+    assert.equal(await textOf(page, "#asked"), "256 websites, one for each hospital");
 
     // What went to it stands with the hospitals, and not with the other websites.
     await page.locator("#asked").click();

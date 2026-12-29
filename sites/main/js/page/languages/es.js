@@ -1043,7 +1043,6 @@ const sentences = {
   "We don't run Sow Clock and haven't checked its list.": "No gestionamos Sow Clock ni hemos revisado su lista.",
   "Courgettes are called “Zucchini” there.": "Allí los calabacines se llaman «Zucchini».",
   "What came back": "Lo que llegó",
-  "Another website has answered.": "Otra página web ha respondido.",
   "Two other websites have answered.": "Otras dos páginas web han respondido.",
   "{1} other websites have answered.": "Otras {1} páginas web han respondido.",
   "Card {1} of {2}": "Ficha {1} de {2}",
@@ -1082,6 +1081,24 @@ const sentences = {
   "We sent these words and nothing else.": "Hemos enviado estas palabras y nada más.", // not read yet
   "The agent of another team": "El agente de otro equipo",
   "The website of another team": "La página web de otro equipo",
+  "We sent only this:": "Solo hemos enviado esto:", // not read yet
+  "Its agent answered in {1} seconds.": "Su agente ha respondido en {1} segundos.", // not read yet
+  "It answered in {1} seconds.": "Ha respondido en {1} segundos.", // not read yet
+  "CiteGuard, another team's website": "CiteGuard, la página web de otro equipo", // not read yet
+  "We sent only its number.": "Solo hemos enviado su número.", // not read yet
+  "We sent only their numbers.": "Solo hemos enviado sus números.", // not read yet
+  "We sent only the numbers of the studies.": "Solo hemos enviado los números de los estudios.", // not read yet
+  "Three other websites have answered.": "Otras tres páginas web han respondido.", // not read yet
+  "{1} has answered.": "{1} ha respondido.", // not read yet
+  "CiteGuard can't be reached right now.": "Ahora mismo no se puede conectar con CiteGuard.", // not read yet
+  "That says nothing about the studies.": "Eso no dice nada sobre los estudios.", // not read yet
+  "The study has not been withdrawn.": "El estudio no ha sido retirado.", // not read yet
+  "Neither of the {1} studies has been withdrawn.": "Ninguno de los {1} estudios ha sido retirado.", // not read yet
+  "None of the {1} studies has been withdrawn.": "Ninguno de los {1} estudios ha sido retirado.", // not read yet
+  "{1} of the {2} studies was looked up, and it has not been withdrawn.": "Se ha comprobado {1} de los {2} estudios, y no ha sido retirado.", // not read yet
+  "{1} of the {2} studies were looked up, and none of them has been withdrawn.": "Se han comprobado {1} de los {2} estudios, y ninguno ha sido retirado.", // not read yet
+  "One study has been withdrawn. Its card says so.": "Un estudio ha sido retirado. Lo dice su ficha.", // not read yet
+  "{1} studies have been withdrawn. Their cards say so.": "{1} estudios han sido retirados. Lo dicen sus fichas.", // not read yet
 
   // --- After the operation: the signs that can't wait. Every word counts here -----------------------
 
@@ -1191,9 +1208,9 @@ const sentences = {
   "One moment. The hospitals are still being added up.": "Un momento. Todavía se están sumando los datos de los hospitales.", // not read yet
   "Some numbers are missing, because some of our websites can't be reached right now.": "Faltan algunas cifras, porque ahora mismo no se puede conectar con algunas de nuestras páginas web.", // not read yet
   "{1} may know more questions worth asking.": "{1} quizá sepa qué más preguntar.",
-  "Two other websites may know more questions worth asking.": "Otras dos páginas web quizá sepan qué más preguntar.",
   "It's one of our own websites. The questions it sends will be added here.": "Es una de nuestras páginas web. Las preguntas que envíe se añadirán a esta hoja.", // not read yet
-  "Both are ours. The questions they send will be added here.": "Las dos son nuestras. Las preguntas que envíen se añadirán a esta hoja.", // not read yet
+  "Our two other websites may know more questions worth asking.": "Nuestras otras dos páginas web quizá sepan qué más preguntar.", // not read yet
+  "The questions they send will be added here.": "Las preguntas que envíen se añadirán a esta hoja.", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind your questions been withdrawn?": "¿Se ha retirado el estudio en el que se basan sus preguntas?",
@@ -1307,7 +1324,6 @@ const sentences = {
 
   "Shall I ask {1}?": "¿Pregunto a {1}?",
   "It's one of our own websites.": "Es una de nuestras páginas web.", // not read yet
-  "Both are ours.": "Las dos son nuestras.", // not read yet
   "the first weeks at home": "las primeras semanas en casa",
   "what research has found": "lo que dicen los estudios",
   "To say yes or no, use the link “{1}” at the top of the page.": "Para decir sí o no, use el enlace «{1}», al principio de la página.",
@@ -1318,7 +1334,6 @@ const sentences = {
   "Read on": "Seguir leyendo",
   "{1}:": "{1}:",
   "two other websites": "otras dos páginas web",
-  "Shall I ask about it?": "¿Pregunto por eso?",
   "The answer may be in English.": "La respuesta puede estar en inglés.",
   "our own website about what research has found": "una página web nuestra sobre lo que dicen los estudios",
   "our own website about the first weeks at home": "una página web nuestra sobre las primeras semanas en casa",
@@ -1329,6 +1344,29 @@ const sentences = {
   "We send these words and nothing else.": "Enviamos estas palabras y nada más.", // not read yet
   "Send it": "Enviar",
   "Don't send": "No enviar",
+  "our two other websites": "dos webs nuestras", // not read yet
+  "We send only these words.": "Solo enviamos estas palabras.", // not read yet
+  "Then CiteGuard, by another team, checks the studies by number.": "Luego CiteGuard, de otro equipo, comprueba los estudios por su número.", // not read yet
+  "Ask our two other websites": "Consultar dos webs nuestras", // not read yet
+  "Ask our other website": "Consultar otra web nuestra", // not read yet
+  "Ask two other websites": "Consultar otras dos webs", // not read yet
+  "Ask another team's website": "Consultar la web de otro equipo", // not read yet
+  "Tips for {1}": "Consejos: {1}", // not read yet
+  "Tips for living alone": "Consejos: vivir a solas", // not read yet
+  "Help for carers": "Ayuda para cuidadores", // not read yet
+  "Tips for stairs": "Consejos: escaleras", // not read yet
+  "Advice on painkillers": "Consejos: analgésicos", // not read yet
+  "Tips for a helper at home": "Consejos para quien ayuda", // not read yet
+  "When people drive again": "Cuándo se vuelve a conducir", // not read yet
+  "When people work again": "Cuándo se vuelve a trabajar", // not read yet
+  "Choosing another hospital": "Elegir otro hospital", // not read yet
+  "Getting ready at home": "Preparar la casa", // not read yet
+  "Care for the wound": "Cuidar la herida", // not read yet
+  "Help with swelling": "Qué ayuda con la hinchazón", // not read yet
+  "How long bruises last": "Cuánto duran los moratones", // not read yet
+  "How long skin stays numb": "Cuánto dura la piel dormida", // not read yet
+  "Is clicking usual?": "¿Son normales los chasquidos?", // not read yet
+  "How long a new joint lasts": "Cuánto dura una prótesis", // not read yet
   "May the guide do this?": "¿Puede la guía hacer esto?",
   "Do it": "Sí, hacerlo",
   "Don't do it": "No hacerlo",

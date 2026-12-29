@@ -4,8 +4,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
+import { CITEGUARD } from "../../agents/helpers/citeguard.mjs";
 import { gate } from "../helpers/model.mjs";
-import { askHere, letter, offer, openSlips, readByDesks } from "../helpers/offers.mjs";
+import { askHere, letter, offer, openSlips, readByDesks, threeAnswered } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, scene, textOf, wayOn } from "../helpers/window.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -34,11 +35,11 @@ const cardsOn = (page) =>
 const idsIn = (page, part) =>
   page.locator(`${part} article[id]`).evaluateAll((all) => all.map(({ id }) => id.replace("card-", "")));
 const ways = (page) => page.locator("#answer .down button", { hasText: "What might help?" });
-/** What went to other websites so far, as the page remembers it. */
+/** What went to our other websites so far, as the page remembers it. */
 const wentOut = (page) =>
   page.evaluate(() =>
     JSON.parse(sessionStorage.getItem("hundred-visit"))
-      .agents.log.filter(({ kind }) => kind === "partner")
+      .agents.log.filter(({ kind, whose }) => kind === "partner" && whose !== "partner")
       .map(({ what }) => what),
   );
 
@@ -155,7 +156,8 @@ export function asked(world) {
     await openSlips(page);
     await page.getByRole("button", { name: "Ask both" }).click();
     await scene(page, "found");
-    assert.deepEqual(elsewhere(), [evidence, recovery].sort());
+    await threeAnswered(page);
+    assert.deepEqual(elsewhere(), [evidence, recovery, new URL(CITEGUARD.url).origin].sort());
   });
 
   test("whoever stops it has the letter back as it was", async (t) => {
@@ -301,7 +303,7 @@ export function asked(world) {
       assert.deepEqual(await cardsOn(page), []);
       assert.match(
         await textOf(page, BAND),
-        /^Two other websites may know more questions worth asking\. Both are ours\. The questions they send will be added here\. The evidence desk .+ The recovery desk .+ Ask both$/,
+        /^Our two other websites may know more questions worth asking\. The questions they send will be added here\. The evidence desk .+ The recovery desk .+ Ask both$/,
       );
       const words = await band.locator("q").allInnerTexts();
       assert.equal(words.length, 2);

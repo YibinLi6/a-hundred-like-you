@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { letter, offer, openSlips, readByDesks } from "../helpers/offers.mjs";
+import { letter, offer, openSlips, readByDesks, threeAnswered } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
@@ -16,7 +16,8 @@ const KNEELING = { scene: "answer", question: "knee-kneel" };
 const ALONE = "What should somebody who lives alone get ready before a new knee?",
   KNEEL = "What helps people kneel after a new knee?",
   SHOP = "What helps people do their own shopping after a new knee?";
-const BOTH = /^You wrote “I live alone”\. Shall I ask two other websites\? Both are ours\./;
+const BOTH =
+  /^You wrote “I live alone”\. Shall I ask our two other websites\? We send only these words\. Then CiteGuard, by another team, checks the studies by number\./;
 /** What the official checker presses while an answer is on its way, if it can see it. */
 const STOPPER = /^(no|cancel|decline|deny|don'?t|do not|not now|keep|back|close|stop|reject|dismiss|never mind)\b/i;
 
@@ -81,13 +82,13 @@ export function offers(world) {
 
     await scene(page, "found");
     assert.deepEqual([...new Set([...sent(ALONE), ...sent(KNEEL)])], [ALONE, KNEEL], "word for word, and nothing else");
-    assert.equal(await titleOf(page), "Two other websites have answered.");
-    assert.equal(await textOf(page, "#asked"), "258 websites"); // the number at the top and the sentence below it agree
+    await threeAnswered(page);
+    assert.equal(await textOf(page, "#asked"), "259 websites"); // the number at the top and the sentence below it agree
     assert.deepEqual(
       await page
         .locator("#found .sign")
         .evaluateAll((all) =>
-          all.map((one) => [...one.querySelectorAll("h2, .whose")].map(({ textContent }) => textContent)),
+          all.map((one) => [...one.querySelectorAll("h2, .whose.if-wide")].map(({ textContent }) => textContent)),
         ),
       [
         ["The recovery desk", "our own website about the first weeks at home"],
@@ -253,7 +254,7 @@ export function offers(world) {
     await openSlips(page);
     await page.getByRole("button", { name: "Ask both" }).click();
     await page.locator("#found:not([hidden])").waitFor({ timeout: 25_000 }); // the frame of a bridge has ten seconds to answer
-    assert.equal(await titleOf(page), "Another website has answered.");
+    await page.locator("#found h1", { hasText: "Two other websites have answered." }).waitFor(); // and CiteGuard
     assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The evidence desk"]);
     assert.match(await caption(page), /^The recovery desk did not answer, so I don’t know what it would say\./);
   });
@@ -577,7 +578,10 @@ export function offers(world) {
       assert.equal(all.length, 7); // two letters, the one who holds them out, two who take them, and where they sit
       for (const one of all)
         assert.ok(one.height > 0 && one.top >= height - bar && one.bottom <= height, JSON.stringify(one));
-      assert.match(await textOf(page, "#guide .offer .sub"), /Shall I ask two other websites\? Both are ours[,.]/); // a low window leaves out what the slips say
+      assert.match(
+        await textOf(page, "#guide .offer .sub"),
+        /Shall I ask our two other websites\? We send only these words\. Then CiteGuard, by another team, checks the studies by number\./,
+      );
       // Whoever would rather ask something finds the message box again.
       await page.waitForTimeout(400);
       await offer(page).getByRole("button", { name: "Something else" }).click();
@@ -585,7 +589,7 @@ export function offers(world) {
     });
   }
 
-  test("an offer that has no words of theirs to show says which goal it is about", async (t) => {
+  test("an offer that has no words of theirs to show says what one gets all the same", async (t) => {
     const phone = { width: 390, height: 844 },
       quote = "My wife died two years ago. I want to kneel in my garden again"; // it tells the page which language to read in
     const [grief, years] = await Promise.all(
@@ -594,11 +598,14 @@ export function offers(world) {
         ["lasts", ""],
       ].map((one) => open(t, { ...phone, told: [one], goals: [{ quote, question: "knee-kneel" }] })),
     );
-    for (const page of [grief, years]) {
+    for (const [page, gets] of [
+      [grief, "Tips for kneeling"], // not for living alone: nobody wants to read that then
+      [years, "How long a new joint lasts"],
+    ]) {
       await offer(page).waitFor();
       assert.equal(
         await textOf(page, "#guide .offer .what"),
-        "Kneeling Shall I ask about it? Hear the words and say yes or no.",
+        `${gets} Ask our two other websites Hear the words and say yes or no.`,
       );
     }
   });
@@ -648,8 +655,8 @@ export function offers(world) {
     await long.waitForTimeout(800);
     assert.equal(
       await textOf(long, "#guide .offer .what"),
-      "“I have lived on my own for eleven years, since…” Shall I ask about it? Hear the words and say yes or no.",
-    ); // it says about what
+      "Tips for living alone Ask our two other websites Hear the words and say yes or no.",
+    ); // it says what one gets
     await offer(long).locator(".what").click();
     assert.match(
       await textOf(long, "#guide .offer .sub"),

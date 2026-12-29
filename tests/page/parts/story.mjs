@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { tabTo } from "../helpers/ears.mjs";
 import { gate } from "../helpers/model.mjs";
-import { openSlips } from "../helpers/offers.mjs";
+import { openSlips, sayYes, threeAnswered } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -51,7 +51,7 @@ export function story(world) {
     await answered(page);
     await openSlips(page);
     await page.getByRole("button", { name: "Ask both" }).click();
-    await scene(page, "found");
+    await threeAnswered(page);
     await write(page, thanks);
     await page.locator("#guide-box").press("Enter");
     await hasBegun;
@@ -80,6 +80,7 @@ export function story(world) {
       /^You Let this page ask both websites\./,
       /^The recovery desk, an AI on another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./,
       /^The evidence desk, an AI on another website/,
+      /^This page Asked CiteGuard, without an AI\. It is another team’s website\./,
       /^You Thank you, the mill/,
       /^Guide, an AI(, [\d.]+ seconds)? Answered in its own words\./,
       /^This page .*87%.* Crossed out: a percentage without a source\./,
@@ -194,15 +195,15 @@ export function story(world) {
       });
       await answered(page);
       await openSlips(page);
-      await page.getByRole("button", { name: "Ask both" }).click();
-      await scene(page, "found");
+      await sayYes(page);
+      await threeAnswered(page);
       await openStory(page);
       assert.match(await textOf(page, STORY), /No AI took part\. The page went by the words it knows\./);
       assert.equal(await page.locator(`${STORY} .by-ai`).count(), 0);
       const all = await steps(page);
       assert.match(
         all.at(-1),
-        /^This page Asked the recovery desk, without an AI\. It sent \d+ of its \d+ cards\..*Asked the evidence desk, without an AI\./,
+        /^This page Asked the recovery desk, without an AI\. It sent \d+ of its \d+ cards\..*Asked the evidence desk, without an AI\..*Asked CiteGuard, without an AI\./,
       );
       const wide = await page
         .locator(STORY)

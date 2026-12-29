@@ -30,13 +30,13 @@ export function askTheDesks(page, { section, paper }) {
         theirs,
         isOne
           ? t`${nameOf(open[0].site)} may know more questions worth asking.`
-          : t`Two other websites may know more questions worth asking.`,
+          : t`Our two other websites may know more questions worth asking.`,
       );
       fill(
         whose,
         isOne
           ? t`It's one of our own websites. The questions it sends will be added here.`
-          : t`Both are ours. The questions they send will be added here.`,
+          : t`The questions they send will be added here.`,
       );
       letter.draw(open, FLOOR);
     }

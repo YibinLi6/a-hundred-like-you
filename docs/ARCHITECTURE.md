@@ -482,7 +482,8 @@ at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)`
 offer, and nothing remembers a yes for the next letter. In a low window "Read on" stands in the place of the yes until
 the last line of the words has been in sight (`shared/ui/read-on.js`). What an AI has written never goes to another
 team's website. Two requests have no words to read: our code sends CiteGuard the numbers of studies and Sow Clock the
-request for its list, after a tap beside a sentence that says so.
+request for its list, after a tap beside a sentence that says so. For CiteGuard that can be the yes to the guide's offer:
+when the offer goes to the evidence desk, it says that CiteGuard then checks the studies by number.
 
 **Nothing of a desk is on the page before somebody has asked it.** The answer and the sheet show a letter
 instead. `agents.letterTo(desk, questionIds)` gives its words, or null: what they told about their life, and
@@ -574,7 +575,9 @@ is as good as the tap.
 **Whether a study still stands.** A visitor can have the studies behind the cards looked up at CiteGuard,
 another team's website: beside the page for the appointment, on each card of the evidence desk, by asking the
 guide, and all 61 at once on the evidence desk's own page. Code asks (`shared/agents/withdrawn.js`) over that
-website's bridge, one study after the other, and no agent takes part. Before the tap nothing of it is loaded.
+website's bridge, one study after the other, and no agent takes part. A yes to an offer of the guide that names CiteGuard
+(`alsoChecks()` in `sites/main/js/page/asking.js`) does the same as soon as the evidence desk has sent its cards, and
+nobody waits for it. After "Please stop" nothing more goes out. Before a tap or such a yes nothing of it is loaded.
 What goes out is `audit_doi` with `{ query }`, the number (DOI) of one study from the desk's `studies.json`,
 and no other word. What comes back is what OpenAlex and Crossref say of the study and of the works it cites.
 The page takes four things from it: whether the study has been withdrawn, whether both registers answered,
