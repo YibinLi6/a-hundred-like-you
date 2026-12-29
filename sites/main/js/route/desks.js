@@ -5,7 +5,7 @@ import { sentencesOf } from "../../agents/caption.js";
 import { isPersonal } from "../../agents/personal.js";
 import { fold } from "../../agents/quotes.js";
 import { desksOn, topicsIn, TROUBLES } from "../../agents/topics.js";
-import { asksAtAPlace, placeNamed } from "../hospital-desk.js";
+import { asksAtAPlace, meansThere, placeNamed } from "../hospital-desk.js";
 import { inHalves } from "../told-and-asked.js";
 import { OTHER_JOINT, whatElse } from "../what-else.js";
 import {
@@ -28,9 +28,6 @@ export const TOOL_FOR = {
 };
 export const PARTNERS = ["evidence", "recovery", "my_hospital_desk"];
 
-// "How did walking go there?" is about the hospital they picked.
-const THERE = /\b(?:there|alli|alla|la bas|dort|li|la|tam|acolo|orada)$|那(?:[里裡儿边邊])$/;
-
 /** The tools that some words ask for, by the ways to ask alone: "What helps?" "How did it go at Epsom?" */
 export function plainlyWanted(visit, words) {
   const tools = visit.finder
@@ -39,8 +36,8 @@ export function plainlyWanted(visit, words) {
     .map((what) => TOOL_FOR[what]);
   if (tools.includes("my_hospital_desk")) return tools;
   const asksHowItWent = ["went", "worse"].some((kind) => visit.finder.asks(kind, words)),
-    meansThere = placeNamed(visit) !== null || (visit.hospital !== null && THERE.test(fold(words).text));
-  return (asksHowItWent && meansThere) || asksAtAPlace(visit, words) ? ["my_hospital_desk", ...tools] : tools;
+    isAtOne = placeNamed(visit) !== null || meansThere(visit, words);
+  return (asksHowItWent && isAtOne) || asksAtAPlace(visit, words) ? ["my_hospital_desk", ...tools] : tools;
 }
 
 // Whoever tells one of these asks for help, without a question. But a knee swells before the operation, too. And

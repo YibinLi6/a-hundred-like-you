@@ -2,6 +2,7 @@
 // the question the visitor means: a small model asks "How did it go?" and gets no answer.
 
 import { inShort } from "../agents/match-goals.js";
+import { fold } from "../agents/quotes.js";
 
 const LONGEST_REQUEST = 140; // characters, as in shared/agents/step-tools.js
 const NEW_JOINT = { knee: "a new knee", hip: "a new hip" };
@@ -12,16 +13,34 @@ const latestWords = (visit) => visit.words.at(-1) ?? "";
 /** The place the visitor's last words name, such as "Epsom", or null. */
 export const placeNamed = (visit) => visit.partners?.placeIn?.(latestWords(visit)) ?? null;
 
+// "How did walking go there?" is about the hospital they picked.
+const THERE =
+  /\b(?:there|alli|alla|la bas|dort|li|la|tam|acolo|orada)$|在那[里裡儿邊边]|^(?:那么?)?那[里裡儿邊边]的|那[里裡儿邊边]$/;
+const NOT_THERE = /\b(?:get|gets|getting|got|in|down|up|under|back|round) there$/; // "How many get there?"
+const HURTS = ["pain", "sudden", "wound"]; // "How many still have pain there?" is about a knee
+/** Whether words speak of the hospital that the visitor has picked as "there". */
+export const meansThere = ({ hospital }, words) => Boolean(hospital) && THERE.test(fold(words).text);
+
+/** Whether a question is about the people of one hospital: it names one, or says "there". "Will I walk there?" is about them. */
+export function isAboutAHospital(visit, question) {
+  const { finder, partners } = visit;
+  if (partners?.placeIn?.(question)) return true;
+  if (!meansThere(visit, question) || NOT_THERE.test(fold(question).text)) return false;
+  const { how, things = [] } = finder.asksForAFigure(question) ?? {};
+  return !["willI", "canI"].includes(how) && !things.some((thing) => HURTS.includes(thing));
+}
+
 /**
  * Whether words ask for a figure of one hospital, which they name in the same sentence: "How many could kneel at Wigan?" "And
  * for women like me at Wigan?" But "I live in York. How many could kneel?" is about everyone.
  */
-export function asksAtAPlace({ finder, partners, comparison }, words) {
+export function asksAtAPlace(visit, words) {
+  const { finder, comparison } = visit;
   const forAFigure = (one) =>
     finder.asksForAFigure(one) ||
     comparison?.asked(one) ||
     ["went", "worse", "alike", "chances"].some((kind) => finder.asks(kind, one));
-  return finder.asking(words).some((one) => partners?.placeIn?.(one) && forAFigure(one));
+  return finder.asking(words).some((one) => isAboutAHospital(visit, one) && forAFigure(one));
 }
 
 /** What the visitor wrote that may be their hospital, the last mention first. */

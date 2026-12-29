@@ -488,6 +488,55 @@ test("a hospital's figure that is on the page says whom it is about when they as
     assert.equal(await said(words), `${all} ${english.everybodyThere}`, words);
 });
 
+test("with a hospital chosen, 'there' is that hospital, and England's figure is no answer", async () => {
+  const there = [
+    "And for women there?",
+    "What about men there?",
+    "How many men could kneel there?",
+    "How many people like me could kneel there?",
+    "¿Y las mujeres allí?",
+    "那里的女性呢？",
+    "在那里，男性怎么样？",
+    "Und für Frauen dort?",
+    "Et pour les femmes là-bas ?",
+  ];
+  const elsewhere = [
+    "How many still have pain there?",
+    "How many get there?",
+    "Will I be able to walk there?",
+    "And women?",
+    "¿Y las mujeres?",
+    "女性呢？",
+  ];
+  for (const [all, tools] of [
+    [there, ["my_hospital_desk"]],
+    [elsewhere, null],
+  ])
+    for (const words of all) {
+      const visit = await kneeling();
+      visit.setHospital("RRF");
+      visit.say(words);
+      await visit.finder.learn(words);
+      await prepareFigure(visit);
+      const found = route(visit, words);
+      if (tools) assert.deepEqual([found.known, found.tools], [null, tools], words);
+      else assert.notEqual(found.needed?.tool, "my_hospital_desk", words);
+    }
+  // Nobody knows where "there" is before a hospital is chosen. But "my hospital" asks which one that is.
+  for (const [words, isForADesk] of [
+    ["And for women there?", false],
+    ["And for men at my hospital?", true],
+    ["What about women at my hospital?", true],
+    ["¿Y los hombres en mi hospital?", true],
+    ["在我的医院，女性怎么样？", true],
+  ]) {
+    const visit = await kneeling();
+    visit.say(words);
+    await prepareFigure(visit);
+    assert.equal(String(route(visit, words).tools) === "my_hospital_desk", isForADesk, words);
+  }
+});
+
 test("a number the guide names without counting is counted", async () => {
   const visit = await standing();
   const { needed } = route(visit, "Tell me about the shopping.", {

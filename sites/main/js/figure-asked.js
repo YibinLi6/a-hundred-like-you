@@ -7,6 +7,7 @@ import { fold } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { overallOf, sentencesIn } from "./sentences.js";
 import { pointsBack } from "./besides.js";
+import { isAboutAHospital } from "./hospital-desk.js";
 import { asksIt } from "./told-and-asked.js";
 import { whatElse } from "./what-else.js";
 
@@ -43,7 +44,8 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
  *   isForecast   they ask what will become of them: "Will I kneel again?"
  *   isOfAll      they ask how it went for everyone
  */
-export function figureAsked({ finder, joint, partners, scene }, words) {
+export function figureAsked(visit, words) {
+  const { finder, joint, scene } = visit;
   // Whoever tells their story says much that sounds like one: "Every week I walk further." So there only a question counts.
   const asking = ADDING.includes(scene)
     ? sentencesOf(words).filter((one) => asksIt(one) && !NO_OUTCOME.test(fold(one).text))
@@ -60,7 +62,7 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
   if (
     ["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) ||
     ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) ||
-    finder.asking(words).some((one) => partners?.placeIn?.(one)) // "I live in York. How many can kneel?" is about everyone
+    finder.asking(words).some((one) => isAboutAHospital(visit, one)) // "I live in York. How many can kneel?" is about everyone
   )
     return null;
   const theirs = finder.jointIn(words) ?? joint ?? undefined,
