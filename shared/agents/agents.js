@@ -476,7 +476,7 @@ export class Agents extends Emitter {
    * Who pays for the AI that is on, which one it is, and what this visit has taken from it so far, in the
    * language with this code. With `left` it also says how much of the day's share everybody has left, and
    * asks our relay for that. When it is the answer to a message it waits for the listener, whose reply counts, too.
-   * `now` is for the settings, which show it at any time.
+   * `now` is for whoever can't wait for that, such as the settings, which show it at any time.
    */
   async aboutTheAi(code = this.language?.code, { left = false, now = false } = {}) {
     if (!now) await this.#help.wait();

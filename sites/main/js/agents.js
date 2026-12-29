@@ -337,9 +337,11 @@ export class VisitAgents extends Agents {
       await prepareFigure(visit, this.#named, stopping);
     });
     this.#isWish = isAWish(visit);
+    const besides = questionBesides(visit);
     this.#whichAi =
-      finder.asksAboutThePage(questionBesides(visit) || words) === "ai"
-        ? await this.aboutTheAi(finder.language).catch(() => "")
+      finder.asksAboutThePage(besides || words) === "ai"
+        ? // Next to a wish the goal finder asks the AI first, and the listener after it. So nobody waits for that one here.
+          await this.aboutTheAi(finder.language, { now: Boolean(besides) }).catch(() => "")
         : "";
     this.#isAnswer = await this.askedBack.hear(words, { signal: stopping });
     stopping?.throwIfAborted();
