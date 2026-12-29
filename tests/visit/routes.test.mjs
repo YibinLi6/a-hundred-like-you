@@ -12,7 +12,7 @@ const { findsGoals } = await load("sites/main/js/route/goals-first.js");
 const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
 const { prepareFigure } = await load("sites/main/js/route/figures.js");
 const { toolsWanted } = await load("sites/main/js/route/last-message.js");
-const { joined } = await load("shared/agents/caption.js");
+const { joined, sentencesOf } = await load("shared/agents/caption.js");
 const { hospitalHint, hospitalMeant, requestForHospital } = await load("sites/main/js/hospital-desk.js");
 const { hospitalsIn, nameWords, placeIn, shortName } = await load("shared/agents/hospital-names.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
@@ -484,12 +484,16 @@ test("a hospital's figure that is on the page says whom it is about when they as
   const all = await said("How did it go at Wigan?");
   assert.match(all, /^\[RRF:knee-kneel\] of 100 people operated on at Wrightington, Wigan and Leigh/);
   assert.ok(!all.includes(english.everybodyThere));
+  const [figure, chance] = sentencesOf(all);
   for (const words of [
     "And for women in Wigan?",
     "How was it in Wigan for people like me?",
     "How many men could kneel in Wigan?",
   ])
-    assert.equal(await said(words), `${all} ${english.everybodyThere}`, words);
+    assert.equal(await said(words), `${figure} ${english.everybodyThere} ${chance}`, words);
+  // Whoever asks why knows the figure, so the reason comes first.
+  assert.match(chance, /^Chance alone could give a figure like that/);
+  assert.equal(await said("Why is Wigan's figure so low?"), `${chance} ${figure}`);
 });
 
 test("with a hospital chosen, 'there' is that hospital, and England's figure is no answer", async () => {

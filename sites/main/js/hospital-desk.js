@@ -87,10 +87,12 @@ export function sayOfAHospital(visit, words, say, figure) {
     finder.asks("alike", words) ||
     !["why", undefined].includes(comparison?.asked(words)?.by) ||
     askingIn(finder, words).some(isOnSome);
-  return joined([
-    say.atHospital(questions.get(figure.question), figure),
-    figure.ok && figure.figure && isAboutSome ? say.everybodyThere : "",
-  ]);
+  const said = say.atHospital(questions.get(figure.question), figure);
+  if (!figure.ok || !figure.figure) return said;
+  const [itself, ...onChance] = sentencesOf(said);
+  // The guide's bar shows two sentences. Whoever asks why it is so low knows the figure, and wants the reason first.
+  if (isAboutSome) return joined([itself, say.everybodyThere, ...onChance]);
+  return finder.asks("itsFigure", words) ? joined([...onChance, itself]) : said;
 }
 
 /** What the visitor wrote that may be their hospital, the last mention first. */
