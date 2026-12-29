@@ -7,7 +7,7 @@ import zh from "../../../sites/main/js/page/languages/zh.js";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { listen } from "../helpers/ears.mjs";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
-import { askHere, letter, offer, openSlips } from "../helpers/offers.mjs";
+import { askHere, downToNext, letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { cards as inEnglish } from "../helpers/spoken.mjs";
 import {
@@ -763,6 +763,7 @@ export function languages(world) {
           },
         });
         await turned(page, code);
+        if (size === PHONE) await downToNext(page);
         await openSlips(page);
         await page.getByRole("button", { name: language.askBoth }).click();
         await scene(page, "found");

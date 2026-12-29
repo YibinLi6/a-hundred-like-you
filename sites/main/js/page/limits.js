@@ -2,7 +2,7 @@
 // number. The wording is the one we use wherever a number is shown (docs/PRODUCT.md).
 
 import { groupOf, PERIOD, sayFigure, sayPeople } from "../../count/sentences.js";
-import { calm, el, fill } from "../../ui/dom.js";
+import { calm, el, fill, onResize } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
 import { NARROW } from "./narrow.js";
 import { facts } from "./facts.js";
@@ -133,7 +133,6 @@ export function limits(page) {
     naming ??= import("./in-studies.js")
       .then(async (late) => {
         nameAgain = await late.inStudies(page, inStudies);
-        led?.();
       })
       .catch(() => {
         naming = null;
@@ -155,11 +154,11 @@ export function limits(page) {
       fill(place, words);
       place.hidden = false;
     }
-    led?.();
   }
 
   // What comes late pushes down whoever is not counted. So the page goes there once more, until the visitor moves on by themselves.
-  let led = null;
+  let led = null,
+    isWatched = false;
   const moveOn = () => {
     led = null;
   };
@@ -167,7 +166,8 @@ export function limits(page) {
   function toThem() {
     const { top: bar } = document.getElementById("guide").getBoundingClientRect(),
       { bottom, height } = uncounted.getBoundingClientRect(),
-      isNear = bottom - element.getBoundingClientRect().top < bar;
+      start = element.getBoundingClientRect().top - parseFloat(getComputedStyle(element).scrollMarginTop),
+      isNear = bottom - start < bar;
     (isNear ? element : uncounted).scrollIntoView({
       behavior: calm() ? "instant" : "smooth",
       block: isNear || height > bar ? "start" : "center", // of very large letters the first ones count
@@ -178,6 +178,8 @@ export function limits(page) {
     element,
     /** To what is said of those who are not counted. Where it can't be seen together with the title, it stands in the middle. */
     toUncounted() {
+      if (!isWatched) onResize(element.parentElement, () => led?.());
+      isWatched = true;
       led = toThem;
       toThem();
       uncounted.focus({ preventScroll: true });

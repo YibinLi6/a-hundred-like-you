@@ -457,6 +457,76 @@ export function offers(world) {
     assert.deepEqual(sent(SHOP), []);
   });
 
+  /** What a visitor to two numbers sees below the people, and where all of it stands. */
+  const below = (page) =>
+    page.evaluate(() => ({
+      button: document.querySelector("#answer .next .btn").getBoundingClientRect().bottom,
+      bar: document.getElementById("guide").getBoundingClientRect().top,
+      places: ["#answer h1", "#stage", "#answer .next", "#limits h2"].map((name) =>
+        Math.round(document.querySelector(name).getBoundingClientRect().top),
+      ),
+    }));
+  for (const code of ["en", "es", "zh"])
+    test(`${code}: on a phone nothing is offered before the way to the next number has been in sight`, async (t) => {
+      const page = await open(t, {
+        goals: ["knee-kneel", "knee-night"],
+        off: true,
+        width: 390,
+        height: 664, // the browser has its own bars above and below
+        before: (page) => (code === "en" ? null : remember(page, code)),
+      });
+      await answered(page);
+      await page.locator("#weeks .calls").waitFor(); // from now on the page doesn't grow any more
+      await wait(page);
+      assert.equal(await offer(page).isVisible(), false);
+      assert.equal(await box(page).isVisible(), true);
+      const first = await below(page);
+      assert.ok(first.button > first.bar, "the button is out of sight at first");
+
+      // The page is there before the offer is, and it stays where it is.
+      const [before, after] = await page.evaluate(
+        async (by) => {
+          const look = () =>
+            ["#answer h1", "#stage", "#answer .next", "#limits h2"].map((name) =>
+              Math.round(document.querySelector(name).getBoundingClientRect().top),
+            );
+          scrollBy({ top: by, behavior: "instant" });
+          const before = look();
+          for (let i = 0; i < 4; i += 1) await new Promise(requestAnimationFrame);
+          return [before, look()];
+        },
+        Math.ceil(first.button - first.bar) + 8,
+      );
+      assert.equal(await offer(page).isVisible(), true);
+      assert.match(await offer(page).getAttribute("class"), /\bslim\b/, "it is the quiet line");
+      assert.deepEqual(after, before, "something has moved");
+      const then = await below(page);
+      assert.ok(then.button <= then.bar, `the button ends at ${then.button}, and the bar begins at ${then.bar}`);
+
+      // At the last number it comes by itself, and back at the first one, too.
+      await page.locator("#answer .next .btn").click();
+      await page.waitForFunction(() => location.hash && !document.querySelector("#answer.asking") && scrollY === 0);
+      await offer(page).waitFor();
+      await page.goBack();
+      await answered(page);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await offer(page).waitFor();
+    });
+
+  test("with one number, and in windows wider than a phone, the offer waits for nothing but its time", async (t) => {
+    for (const [goals, width, height] of [
+      [["knee-kneel"], 390, 664],
+      [["knee-kneel", "knee-night"], 390, 1000], // the way to the next number is in sight at once
+      [["knee-kneel", "knee-night"], 1366, 768],
+      [["knee-kneel", "knee-night"], 390, 400],
+    ]) {
+      const page = await open(t, { goals, off: true, width, height });
+      await answered(page);
+      await offer(page).waitFor();
+      assert.equal(await page.evaluate(() => scrollY), 0, `${goals.length} at ${width}x${height}`);
+    }
+  });
+
   test("nothing is offered beside something else, or to somebody who is writing", async (t) => {
     const page = await open(t, { told: [] });
     await box(page).fill("And what about");
@@ -493,7 +563,7 @@ export function offers(world) {
     test(`${code}: on a phone an offer to ask ${whom} covers neither the people nor the switch`, async (t) => {
       const page = await open(t, {
         told,
-        goals: ["knee-kneel", "knee-night"],
+        goals: ["knee-kneel"], // or it comes only once the way to the next number has been in sight
         width: 390,
         height: 844,
         hasTouch: true,
