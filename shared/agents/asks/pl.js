@@ -24,6 +24,11 @@ export default {
 
   sheet: "pytania na/do/dla | o co … pytać/zapytać/spytać | co … zapytać/spytać | napisz*/przygotuj*/wydrukuj* … pytania/listę/kartkę | co … powiedzieć/mówić/powiem … lekarz*/chirurg*/ortoped* | co … lekarz*/chirurg*/ortoped* … powiedzieć/mówić/powiem",
   hospital: "mój/mojego/moim/nasz/naszym/naszego/swoim/swojego szpital*",
+  there: "tam",
+  notThere: `jakiś/jakaś/jakieś/jakichś/jakiejś/mniejsza/co/kto/coś/gdzieś/aż/dalej/nadal/wciąż/ciągle/jeszcze/dokładnie/właśnie/tu i tam | tam i z | tam gdzie/dalej/dołu/góry/środku/jest/są/był*
+      dojść/dojdę/dojdzie/dochodz*/dotrzeć/dotrę/iść/pójść/wejść/wchodz*/zejść/dojechać/jechać/jeździć tam | tam dojść/dojdę/dotrzeć/iść/pójść/wejść/zejść/dojechać`,
+  itsFigure: "taki/taka/tak/bardzo niski/niska/nisko/słaby/słabo/mało/źle | dlaczego/czemu … niski/niska/niskie/mało/niewielu/gorszy/gorzej/słaby/słabo/wysoki/lepiej/lepszy/tylko/inny | na tle | w porównaniu | porównać",
+  lives: "mieszkam/mieszka/mieszkamy/mieszkają/mieszkałam/mieszkałem/mieszkali … w/we/pod/koło/niedaleko/blisko",
 
   science: "udowodnion*/dowód/dowody/dowodów/badania/badaniach/badań/naukow*/potwierdzon*",
   without: "jeśli/jeżeli/jak/gdy/gdybym … nie … operacj*/operow*/zoperuj*/zabieg* | bez operacji/zabiegu | uniknąć/uniknę operacji/zabiegu | zamiast operacji/zabiegu | alternatyw* | nic nie robić/zrobię/robię | odłożyć/odkładać/przełożyć/zwlekać | zostawić/zostawię/zostanie/dalej tak/tak/jak | jeśli/jeżeli … poczekam/zaczekam/poczekamy/będę | czekać dłużej/jeszcze",

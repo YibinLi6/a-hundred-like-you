@@ -76,6 +76,6 @@ async function showFigures(visit, site, { request, refs }) {
   const [first] = figures;
   const last = visit.words.at(-1) ?? "",
     words = plainlyWanted(visit, last).includes("my_hospital_desk") ? last : ""; // whoever has tapped asked nothing about some of them
-  await learnGroups(words);
+  await learnGroups(words, visit.finder.language);
   return { shown, tell: sayOfAHospital(visit, words, say, first) };
 }

@@ -7,6 +7,9 @@
 //   may, howTo              for the desk that knows the weeks before and after: whether and when one may do
 //                           something, and how to go about it
 //   hospital, went, worse   for the hospital's own desk
+//   there, notThere         "there" for a place, and the ways to say it that mean none: "Are there any?" See Words.saysThere
+//   itsFigure               why a hospital's figure is what it is, and how it compares, beside the name of the hospital
+//   lives                   where somebody lives, before the name of the place
 //   able                    whether they will be able to do it one day, which a figure answers best
 //   leave                   whether they may do what they told: "I want to fly in June. Is that too soon?"
 //   sheet                   questions for the appointment

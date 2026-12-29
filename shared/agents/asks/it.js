@@ -28,6 +28,11 @@ export default {
 
   sheet: "domanda/domande per | domande da fare | cosa/che … chiedere/chiedergli/chiederle/domandare/chiedo | scriv*/prepar*/stamp* … foglio/domande/lista | cosa/che … dire/dirgli/dirle/raccontare … medico/chirurgo/dottore/dottoressa",
   hospital: "mio/nostro/suo ospedale",
+  there: "laggiù",
+  notThere: `fin/fino/da/per/proprio/giusto/ancora/sempre/di/sin/già/tutto/tutta lì/là | fino a lì/là | lì per/dentro/sotto/sopra/dietro/davanti | là dentro/sotto/sopra/dietro/dove | al di là
+      arrivare/arrivo/arriva/arrivano/arriverò/andare/salire/scendere/tornare/camminare lì/là | è/sono/sta/stanno/resta/rimane lì`,
+  itsFigure: "così/tanto/molto basso/bassa/alto/alta/male/pochi/poche | perché … basso/bassa/alto/alta/peggio/peggiore/meglio/migliore/poco/pochi/poche/solo/diverso | rispetto a/ai/al/alla/alle/agli | in confronto | confrontato/confrontata/paragonato",
+  lives: "abito/abita/abitiamo/abitano/abitavo/vivo/vive/viviamo/vivono/vivevo … a/ad/in/vicino/vicina",
 
   science: "provato/dimostrato/prove/prova/studio/studi/ricerca/ricerche/sperimentazion*/scientific*",
   without: "se non mi/si/la/lo opero/opera/operano/operassi/faccio/fa | se non faccio/fa/fare l operazione/intervento | senza operazione/intervento/operarmi/operarsi | senza l/un operazione/intervento | evitare l/un operazione/intervento | invece di operarmi/operarsi/operare | alternativa/alternative | non fare/faccio niente/nulla | rimandare/rinviare | lascio/lasciare/resto/restare/continuo/continuare … così/come | se aspetto/aspettiamo/aspetta/aspettassi | aspettare ancora",

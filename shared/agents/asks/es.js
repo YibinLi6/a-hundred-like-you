@@ -28,6 +28,11 @@ export default {
 
   sheet: "pregunta/preguntas para | pregunta/preguntas que puedo/debo/debe/podemos | qué … preguntar*/pregunto/pregunte | escrib*/haz/imprim* … hoja/preguntas/lista | qué … decir/decirle/digo/cuento/contar/contarle … médico/médica/cirujano/cirujana/doctor/doctora",
   hospital: "mi/nuestro/su hospital",
+  there: "ahí/allí/allá",
+  notThere: `por/hasta/justo/mismo ahí/allí/allá | más allá | de/desde ahí/allí en/a/hacia/hasta | a partir de ahí/allí | ahí/allí mismo/dentro/abajo/arriba/debajo | allá por
+      llegar/llego/llega/llegamos/llegan/llegue/llegaron/ir/subir/bajar/entrar/volver/caminar/andar ahí/allí/allá | sigue/siguen/está/están/hay/queda ahí/allí | ahí/allí está/están/sigue/hay`,
+  itsFigure: "tan/muy baja/bajo/alta/alto/mala/malo/pocos/pocas | por qué … bajo/baja/bajos/alto/alta/malo/mala/peor/mejor/poco/pocos/pocas/solo/diferente | comparado/comparada/compara/comparación | respecto a/al",
+  lives: "vivo/vive/vivimos/viven/vivía/vivíamos/vivían/viviendo … en/cerca | vivo/vive/vivimos/viven a/al/por",
 
   science: "demostrado/probado/comprobado/demuestra/evidencia/estudio/estudios/investigación/investigaciones/ensayo/ensayos/científic*",
   without: "si no me/se/la/le/lo opero/opera/operan/operase | si no me/se la/lo pongo/pone/ponen/hago/hace | sin operarme/operarse/operar/operación/cirugía | sin la/una operación/cirugía/prótesis | evitar/evito operarme/operarse/operar/operación/cirugía | evitar la/una operación/cirugía | en vez/lugar de operarme/operarse/operar/la | alternativa/alternativas | no hacer/hago nada | aplazar/posponer/retrasar | sigo/seguir/sigue/quedarme/quedo/dejarlo/dejo así/como/igual | si espero/esperamos/espera/esperase | esperar más",

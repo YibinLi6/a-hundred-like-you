@@ -107,7 +107,10 @@ const BEFORE_THE_DESKS = {
     says: ({ visit, say }) => say.whoRuns(visit.partners?.hospitals().length || null),
   },
   "a desk has a card on it, so not what follows": { when: ({ visit, words }) => hasACard(visit, words) },
-  "whether they are too old": { when: ({ asks }) => asks("tooOld"), says: sayTooOld },
+  "whether they are too old": {
+    when: ({ visit, words, asks }) => asks("tooOld") && !asksAtAPlace(visit, words),
+    says: sayTooOld,
+  },
   "who was worse off, at the hospital just named": {
     when: (message) => message.asks("worseOff") && !message.asks("fails") && hospitalNamed(message),
     says: sayHospital,

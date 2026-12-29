@@ -72,7 +72,7 @@ export async function prepareFigure(visit, named = [], stopping = null) {
     asks = (kind) => finder.asks(kind, words);
   if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
   if (["works", "chances", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
-  if (visit.figures.length) await learnGroups(words); // "And for women at Wigan?"
+  if (visit.figures.length) await learnGroups(words, finder.language); // "And for women at Wigan?"
   if (visit.counted().length || visit.figures.length || figureAsked(visit, words))
     await visit.compared().catch(() => {}); // "How many men can?" Without it, nobody hears about men alone
   const about = comparisonAsked(visit, named)?.about ?? words; // "Do men get on better?" asks nobody who felt better

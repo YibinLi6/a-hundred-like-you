@@ -23,5 +23,6 @@ export default {
     in/bei meiner/ihrer/seiner/unserer/meinem/ihrem/seinem/ähnlicher/derselben/gleicher lage/situation/fall/zustand | meinesgleichen | wie bei mir`,
   uncounted: "übergewicht*/adipositas/adipös*/fettleibig*/raucher/rauchern/raucherin*/rauchen/rauche | dicke/dicken/schwere/schweren leute/menschen/personen/frauen/männer | zu dick/schwer | allein leben/lebe/lebende* | rollstuhl*",
   cant: "kann/konnte/konnten/können nicht | kann/konnte/konnten/können … nicht | nicht … kann/konnte/konnten/können | nicht mehr/länger",
+  whoCant: "@before … nicht | nicht … @before",
   after: "danach/hinterher/nachher/später | nach der/dem/einer/meiner/ihrer/seiner op/operation/eingriff | nach einem/dem neuen",
 };

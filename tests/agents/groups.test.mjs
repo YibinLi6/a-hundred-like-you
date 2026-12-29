@@ -251,17 +251,9 @@ test("every line of every list can be read, and each language has the same lines
   ];
   for (const code of Object.keys(GROUPS)) {
     const { default: lines } = await load(`shared/agents/groups/${code}.js`);
-    // English is read by facts.js, but for what nobody counts. German puts its verb last, so "who can't" is "can't".
+    // English is read by facts.js, but for what nobody counts and what named-groups.js needs.
     const missing = needed.filter((line) => !lines[line]);
-    assert.deepEqual(
-      missing,
-      code === "en"
-        ? ["howMany", "before", "after", "cant", "whoCant", "anxious", "ill"]
-        : code === "de"
-          ? ["whoCant"]
-          : [],
-      code,
-    );
+    assert.deepEqual(missing, code === "en" ? ["howMany", "before", "after", "cant"] : [], code);
     for (const line of Object.keys(lines)) new Reading(["test"], lines).mentions(line);
     assert.ok(!/[—!]/.test(read(`shared/agents/groups/${code}.js`)));
   }
