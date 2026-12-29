@@ -770,10 +770,10 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。", // not read yet
-  "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "我们用后来的一年检验过这样的范围，每100人中有96人符合。对没有回答的人，它说明不了什么。", // not read yet
+  "We checked ranges like this against a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "我们用后来的一年检验过这样的范围，每100人中有96人符合。对没有回答的人，它说明不了什么。", // not read yet
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "这个数字每年都下降一点。所有人里，每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，符合这个范围的人比较少：每100人中有{4}人。", // not read yet
   "In studies, a range like this is called a “confidence interval”.": "在研究论文里，这样的范围叫“置信区间”。", // not read yet
-  "{1} explains such words.": "{1}能解释这类词。", // not read yet
+  "{1} explains words like that.": "{1}能解释这类词。", // not read yet
   "What does “confidence interval” mean in medical research?": "在医学研究里，“置信区间”是什么意思？", // not read yet
   "Ask {1}": "问{1}", // not read yet
   "It is what happened to other people, not a forecast for you.": "这是其他人的情况，不是对您的预测。",
@@ -929,7 +929,7 @@ const sentences = {
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 
-  "The evidence desk reads the research and says whom it was tried on. It is another website of ours.": "我们的医学研究网页看各种研究，并说明这些研究是在哪些人身上做的。它是我们自己的另一个网站。", // not read yet
+  "The evidence desk is our own website about the research: what has been tested, and who took part.": "我们的医学研究网页能告诉您：研究过哪些办法，参加研究的是哪些人。", // not read yet
   "Ask the evidence desk": "去问我们的医学研究网页", // not read yet
   "Ask the recovery desk": "去问我们的康复网页", // not read yet
   "Our other websites can't be reached right now.": "现在连接不上我们的其他网站。", // not read yet
@@ -951,7 +951,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "我们的医学研究网页还没有找到这方面的好研究。这一点也值得问一问。",
   "The evidence desk can't be reached right now.": "现在连接不上我们的医学研究网页。",
   "The first weeks at home": "回家后的头几周",
-  "The recovery desk knows what the NHS and some of its hospitals advise. It is another website of ours. Your hospital's own instructions come first.": "我们的康复网页知道NHS和它的一些医院有什么建议。它是我们自己的另一个网站。请以您自己医院的说明为准。", // not read yet
+  "The recovery desk is our own website. It knows what the NHS and some of its hospitals advise. Your hospital's own instructions come first.": "我们的康复网页讲的是手术后头几周。它知道NHS和它的一些医院有什么建议。请以您自己医院的说明为准。", // not read yet
   "before": "手术前",
   "first days": "头几天",
   "weeks 1 to 2": "第1到2周",
@@ -969,13 +969,13 @@ const sentences = {
   "What could my {1} sow once kneeling is allowed again?": "等我{1}可以重新跪下时，能播种什么？",
   "Month of the operation": "手术的月份",
   "{1} has nothing on its list for {2}. The list is about what goes in around the last spring frost.": "{1}的清单里没有{2}可以播种的植物。那份清单讲的是春季最后一次霜冻前后播种什么。", // not read yet
-  "It is a website of another team in this challenge. We don't run it and haven't checked it.": "它是参加这次比赛的另一个团队的网站，不由我们管理，我们也没有检查过。", // not read yet
+  "It belongs to another team in this challenge. We don't run it and haven't checked it.": "它是参加这次比赛的另一个团队的网站，不由我们管理，我们也没有检查过。", // not read yet
   "Asking Sow Clock.": "正在问Sow Clock。", // not read yet
   "{1} didn't answer just now. Its page may open all the same.": "{1}刚才没有回答。它的网页也许仍然能打开。", // not read yet
   "Ask once more": "再问一次", // not read yet
   "Ask Sow Clock": "问Sow Clock", // not read yet
   "{1} has a list of what can be sown when.": "{1}有一份清单，列出什么时候可以播种什么。", // not read yet
-  "Nothing about you goes there, only the request for its list.": "关于您的情况什么都不会发过去，发过去的只有索取清单的请求。", // not read yet
+  "We only ask for its list, and send nothing about you.": "我们只向它要清单，不会发任何关于您的情况。", // not read yet
   "To sow in {1}, before the last frost": "最后一次霜冻之前，{1}可以播种的", // not read yet
   "To sow in {1}, after the last frost": "最后一次霜冻之后，{1}可以播种的", // not read yet
   "This is from the list of {1}, another team's website, with the days until the first harvest. The quickest comes first.": "这些来自{1}的清单，那是另一个团队的网站。天数算到第一次收获为止，长得最快的排在最前面。", // not read yet
@@ -999,9 +999,9 @@ const sentences = {
   "Do you have a job to go back to?": "您以后还要回去上班吗？", // not read yet
   "Do you drive a car yourself?": "您自己开车吗？", // not read yet
   "The recovery desk asks: {1}": "我们的康复网页问：{1}", // not read yet
-  "Yes sends only these words: {1}": "点“是”，只会发出这句话：{1}", // not read yet
-  "No sends only these: {1}": "点“否”，只会发出这句话：{1}", // not read yet
-  "No sends nothing.": "点“否”，什么也不会发出去。", // not read yet
+  "If you say yes, we send only this: {1}": "您点“是”，我们只发这句话：{1}", // not read yet
+  "If you say no, we send only this: {1}": "您点“否”，我们只发这句话：{1}", // not read yet
+  "If you say no, nothing is sent.": "您点“否”，就什么也不发。", // not read yet
   "Somebody will be there at home in the first days.": "头几天家里会有人。", // not read yet
   "Nobody will be there at home in the first days.": "头几天家里没有别人。", // not read yet
   "There are stairs at home.": "家里有楼梯。", // not read yet
@@ -1024,7 +1024,7 @@ const sentences = {
   "This page kept it back: you had stopped.": "本页没有转给您，因为您已经按了停止。", // not read yet
   "From the desk for your hospital": "来自我们为您医院做的网页",
   "Our guide asked: {1}": "我们的助手问的是：{1}", // not read yet
-  "Only these words went there.": "发过去的只有这些话。", // not read yet
+  "We sent these words and nothing else.": "我们只发了这些字，别的都没发。", // not read yet
   "The agent of another team": "另一个团队的AI助手", // not read yet
   "The website of another team": "另一个团队的网站", // not read yet
 
@@ -1134,16 +1134,16 @@ const sentences = {
   "The numbers are here now.": "数字出来了。",
   "One moment. The desks are still counting.": "请稍等。各个网页还在统计。",
   "Some numbers are missing, because the desks can't be reached right now.": "缺少一些数字，因为现在连接不上我们的网页。",
-  "{1} may know more to ask.": "{1}也许还知道可以问什么。", // not read yet
-  "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
-  "It is another website of ours. The questions it sends come onto this page.": "它是我们自己的另一个网站。它发来的问题会加到这张单子上。", // not read yet
-  "Both are ours, each with its own subject. The questions they send come onto this page.": "两个都是我们自己的，各讲一个主题。它们发来的问题会加到这张单子上。", // not read yet
+  "{1} may know more questions worth asking.": "{1}也许还知道可以问什么。", // not read yet
+  "Two other websites may know more questions worth asking.": "另外两个网站也许还知道可以问什么。", // not read yet
+  "It's one of our own websites. The questions it sends will be added here.": "这也是我们自己的网站。它发来的问题会加到这张单子上。", // not read yet
+  "Both are ours. The questions they send will be added here.": "两个都是我们自己的。它们发来的问题会加到这张单子上。", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind your questions been withdrawn?": "您的问题依据的那项研究被撤回了吗？", // not read yet
   "Has one of the {1} studies behind your questions been withdrawn?": "您的问题依据的{1}项研究中，有被撤回的吗？", // not read yet
-  "CiteGuard, another team's website, can look it up. Only the number of the study goes there.": "另一个团队的网站CiteGuard可以查。发给它的只有这项研究的编号。", // not read yet
-  "CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.": "另一个团队的网站CiteGuard可以查。发给它的只有这些研究的编号。", // not read yet
+  "CiteGuard, another team's website, can look it up. We send it only the number of the study.": "另一个团队的网站CiteGuard可以查。发给它的只有这项研究的编号。", // not read yet
+  "CiteGuard, another team's website, can look it up. We send it only the numbers of the studies.": "另一个团队的网站CiteGuard可以查。发给它的只有这些研究的编号。", // not read yet
   "Ask CiteGuard": "问CiteGuard", // not read yet
   "CiteGuard is looking.": "CiteGuard正在查。", // not read yet
   "CiteGuard has looked up {1} of {2}.": "{2}项中，CiteGuard已经查了{1}项。", // not read yet
@@ -1191,7 +1191,7 @@ const sentences = {
   "You": "您",
   "You: {1}": "您：{1}", // not read yet
   "This page": "本页",
-  "Ask the guide, such as “When can I drive again?”": "问问助手，比如“我什么时候能重新开车？”", // not read yet
+  "Ask the guide, for example “When can I drive again?”": "问问助手，比如“我什么时候能重新开车？”", // not read yet
   "Ask the guide": "问助手",
   "Send": "发送",
   "Please stop": "请停止",
@@ -1250,11 +1250,10 @@ const sentences = {
   // --- Before something goes to another website ---------------------------------------------------
 
   "Shall I ask {1}?": "要我去问{1}吗？",
-  "It is another website of ours.": "它是我们自己的另一个网站。", // not read yet
-  "Both are ours{1}.": "两个都是我们自己的{1}。", // not read yet
+  "It's one of our own websites.": "这也是我们自己的网站。", // not read yet
+  "Both are ours.": "两个都是我们自己的。", // not read yet
   "the first weeks at home": "回家后的头几周", // not read yet
   "what research has found": "医学研究发现了什么", // not read yet
-  ", each with its own subject": "，各讲一个主题", // not read yet
   "To say yes or no, use the link “{1}” at the top of the page.": "要说“是”或“否”，请用页面顶部的链接“{1}”。", // not read yet
   "Hear the words and say yes or no.": "听一听原话，再说“是”或“否”。", // not read yet
   "What exactly?": "具体问什么？",
@@ -1271,7 +1270,7 @@ const sentences = {
   "somebody else's website. We don't run it and haven't checked it.": "别人的网站，不由我们管理，我们也没有检查过。",
   "May the guide send this?": "助手可以发送这个吗？",
   "on this page": "在本页",
-  "Only these words go there.": "只有这些字会发到那里。",
+  "We send these words and nothing else.": "我们只发这些字，别的都不发。", // not read yet
   "Send it": "发送",
   "Don't send": "不发送",
   "May the guide do this?": "助手可以做这件事吗？",

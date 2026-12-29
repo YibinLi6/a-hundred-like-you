@@ -20,7 +20,7 @@ export const standingPart = ({ count, site: { name, url } }) =>
     <div>
       <div class="says t-text" id="standing-says" tabindex="-1">
         <p>
-          ${together(t`A journal withdraws a study when its results can't be relied on.`, t`CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.`)}
+          ${together(t`A journal withdraws a study when its results can't be relied on.`, t`CiteGuard, another team's website, can look it up. We send it only the numbers of the studies.`)}
         </p>
       </div>
       <button class="btn" type="button" aria-describedby="standing-says">${t`Ask CiteGuard`}</button>

@@ -26,7 +26,7 @@ const LANGUAGES = {
   "the evidence desk": {
     title: `Has one of our ${ALL} studies been withdrawn?`,
     offer:
-      "A journal withdraws a study when its results can't be relied on. CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.",
+      "A journal withdraws a study when its results can't be relied on. CiteGuard, another team's website, can look it up. We send it only the numbers of the studies.",
     ask: "Ask CiteGuard",
     none: `None of our ${ALL} studies has been withdrawn.`,
     looked: `CiteGuard, another team's website, looked on ${day("en-GB")}.`,

@@ -337,7 +337,7 @@ export function handed(world) {
     assert.deepEqual(ours, ["rgb(249, 194, 46)", "rgb(255, 255, 255)"]);
     assert.match(
       await textOf(page, "#found .quoted"),
-      /^Sow Clock The \w+ of another team Our guide asked: .+ Only these words went there\. /,
+      /^Sow Clock The \w+ of another team Our guide asked: .+ We sent these words and nothing else\. /,
     );
   });
 

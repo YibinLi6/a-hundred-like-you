@@ -135,7 +135,7 @@ The third is CiteGuard.
 
 [CiteGuard](https://citeguard-desk.netlify.app/) looks up whether a study has
 been withdrawn, which a journal does when the results can't be relied on. It uses two public registers of
-research, OpenAlex and Crossref, and no AI. Only the numbers of the studies go there.
+research, OpenAlex and Crossref, and no AI. We send it only the numbers of the studies.
 
 On 24 December 2026 it looked up all 61 studies behind our evidence cards. It answered about every one, each
 time in less than a second. None has been withdrawn. But two of them cite the same trial, and that one was

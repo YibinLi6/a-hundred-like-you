@@ -80,7 +80,7 @@ export function limits(page) {
       el(
         "p",
         {},
-        t`We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.`,
+        t`We checked ranges like this against a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.`,
       ),
       falling,
       inStudies,

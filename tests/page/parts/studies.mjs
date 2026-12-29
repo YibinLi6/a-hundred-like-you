@@ -72,8 +72,8 @@ const SAYS = {
   en: {
     offer: (n) =>
       n === 1
-        ? "Has the study behind your questions been withdrawn? CiteGuard, another team's website, can look it up. Only the number of the study goes there. Ask CiteGuard"
-        : `Has one of the ${n} studies behind your questions been withdrawn? CiteGuard, another team's website, can look it up. Only the numbers of the studies go there. Ask CiteGuard`,
+        ? "Has the study behind your questions been withdrawn? CiteGuard, another team's website, can look it up. We send it only the number of the study. Ask CiteGuard"
+        : `Has one of the ${n} studies behind your questions been withdrawn? CiteGuard, another team's website, can look it up. We send it only the numbers of the studies. Ask CiteGuard`,
     found: (n) =>
       `${n === 1 ? "The study behind these questions has not" : `${n === 2 ? "Neither" : "None"} of the ${n} studies behind these questions has`} been withdrawn. ${LOOKED}`,
     more: " The page says so, too.",

@@ -78,7 +78,7 @@ describe("what a hospital's desk doesn't know", FROM_RECORDS, () => {
           "This desk",
           "on this page",
           GETTING_READY,
-          "Only these words go there.",
+          "We send these words and nothing else.",
           "The recovery desk",
           "our own website, for the first weeks",
           new URL(recovery).host,

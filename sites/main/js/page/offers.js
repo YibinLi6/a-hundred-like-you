@@ -1,8 +1,11 @@
 // The guide has noticed something in what the visitor wrote and offers to ask a website that knows about
 // it. The offer stands where the guide speaks: the exact words, held out to the one who would get them.
 // One tap sends just these words, so nobody is asked a second time. They stay in sight until the answer.
+//
+// Beside the number the offer stands there whole. Whoever goes on down the page has seen it, so then it folds to one
+// quiet line, as high as the message box, and nothing on the page moves.
 
-import { el, fill, onResize } from "../../ui/dom.js";
+import { calm, el, fill, onResize } from "../../ui/dom.js";
 import { CLERKS, giver, taker } from "../../ui/handover.js";
 import { readOn, UNDER } from "../../ui/read-on.js";
 import { COMMA, SPACE, spokenNow, t } from "../../ui/translate.js";
@@ -25,13 +28,21 @@ const PHONE = matchMedia("(max-width: 40rem)"),
   ON_PHONE = 0.9;
 /** but, if they had as much, no less than this, in pixels. */
 const CROWD = 88;
+/** Whoever has moved the page by this share of the window reads something else. */
+const GONE_ON = 0.12;
+/** So long the bar takes to sink when the offer folds, in milliseconds. */
+const SINKING = 240;
 /**
  * The looks of an offer, from the highest to the lowest: with the slips, the same in a low window with smaller type,
  * without the slips, and in one row as high as the message box.
  */
 const WHOLE = [[], ["flat"]],
-  LOOKS = [...WHOLE, ["brief"], ["brief", "briefest"]],
-  NAMES = [...new Set(LOOKS.flat())];
+  LOWEST = ["brief", "briefest"],
+  LOOKS = [...WHOLE, ["brief"], LOWEST];
+/** Folded: the question with quiet buttons beside it where that is no higher than the lowest look, and otherwise that one. */
+const LINE = ["brief", "slim"],
+  ROW = [...LOWEST, "slim"],
+  NAMES = [...new Set([...LOOKS, LINE].flat())];
 
 /**
  * agents   the agents of the visit, with what they offer
@@ -66,9 +77,12 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     ],
     "btn small what",
     ({ detail }) => {
+      keepFirst();
       isWhole = true;
+      isSlim = false;
       from = performance.now() + (detail ? UNDER : FRESH); // now the yes stands right under the finger. A key presses nothing the second time, because the focus has gone
       fit();
+      opened = scrollY;
       element.parentElement.focus({ preventScroll: true });
     },
   );
@@ -94,8 +108,11 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   let isCounted = false; // the number is there. While it is still added up, the guide asks nothing
   let isLater = false; // she would rather write something now
   let isWhole = false; // she wants to see the slips, whatever they cover
+  let isSlim = false; // she has read on, and it has folded
+  let opened = 0; // how far down the page she was when she opened it. By itself it does that beside the number, at the top
+  let kept = null; // the first look of the scene, while it keeps the height that it had before the bar changed
   let isGoing = false; // they were sent, and nobody has answered yet
-  let isWaiting = false; // it comes up when she has read on
+  let isWaiting = false; // the page itself shows a letter just now, or what came back, and that is enough
   let timer = 0;
   let drawn = [],
     drawnIn = null; // the ids of the offers that can be read there, and in which language. No tap sends any other
@@ -106,17 +123,19 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   function draw() {
     const all = agents.offers ?? [],
       isReady = isTime && isCounted && !isLater && all.length > 0;
-    isWaiting = isReady && element.hidden && isReading();
+    isWaiting = isReady && isReading() && !isInUse();
     const hidden = !(isPlace && (isGoing || (isReady && !isWaiting)));
     if ((hidden || isGoing) && element.contains(document.activeElement))
       element.parentElement.focus({ preventScroll: true });
     element.hidden = hidden;
     if (hidden && !unsay()) heard = ""; // it went before anybody heard of it: the number of this place is not there yet
     element.parentElement?.classList.toggle("handing", isGoing && !hidden);
+    if (hidden && !isWaiting) freeFirst();
     const ids = all.map(({ id }) => id),
       language = spokenNow();
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
+    if (isWhole) opened = 0;
     isWhole = false;
     const { say, more, about, brief, to } = offerOf(all, { isHers: isHers() });
     const after = (sentence, i) => [i > 0 && SPACE, sentence];
@@ -165,6 +184,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
 
   function comesUp() {
     from = performance.now() + FRESH;
+    isSlim ||= hasGoneOn(); // it can come late
     fit();
     const now = [drawnIn.code, ...drawn].join();
     if (now === heard) return; // the visitor was somewhere else on the page for a while
@@ -179,18 +199,72 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     unsay = read([words, t`To say yes or no, use the link “${t`Skip to the guide`}” at the top of the page.`]);
   }
 
-  /** Whether the part of the page on what might help is in sight. A letter waits there that can ask, too, or what came back. */
+  /** Whether the part of the page on what might help is in sight. A letter waits there that can ask, too, or what came back is there to be read. */
   function isReading() {
     const { top, bottom } = document.getElementById("help").getBoundingClientRect();
     return top < 0.75 * innerHeight && bottom > 0.25 * innerHeight;
   }
-  addEventListener(
-    "scroll",
-    () => {
-      if (isWaiting && !isReading()) draw();
-    },
-    { passive: true },
-  );
+  const hasGoneOn = () => Math.abs(scrollY - opened) > GONE_ON * innerHeight;
+  /** Whoever is at one of its buttons with the keys keeps it. */
+  const isInUse = () => element.contains(document.activeElement);
+
+  function follow() {
+    if ((isWaiting || !element.hidden) && isReading() !== isWaiting) draw();
+    if (!isSlim && !isGoing && hasGoneOn() && !isInUse()) foldUp();
+  }
+  addEventListener("scroll", follow, { passive: true });
+  // Nobody sees it when the first look takes its new place out of sight. So whoever goes back up finds it whole.
+  addEventListener("scrollend", () => {
+    if (isSlim && kept?.getBoundingClientRect().bottom < 0) freeFirst();
+  });
+  element.addEventListener("focusout", () => requestAnimationFrame(follow));
+
+  /** The first look is as high as the bar leaves room for. From now on it stays as it is, whatever the bar does, and nothing below it moves. */
+  function keepFirst() {
+    if (kept || !element.offsetHeight) return;
+    kept = document.querySelector("main > :not([hidden]) .first");
+    if (!kept) return;
+    kept.style.setProperty("--bar", getComputedStyle(kept).getPropertyValue("--bar")); // in a low window that is less than the bar's height (ui.css)
+    stage.keep(true);
+  }
+  function letGo() {
+    if (!kept) return;
+    kept.style.removeProperty("--bar");
+    kept = null;
+    stage.keep(false);
+  }
+  function freeFirst() {
+    if (!kept) return;
+    stay(() => {
+      letGo();
+      keepRoom();
+    });
+  }
+
+  function foldUp() {
+    const bar = element.parentElement,
+      was = bar.offsetHeight;
+    keepFirst();
+    isWhole = false;
+    isSlim = true;
+    if (!element.offsetHeight) return;
+    from = performance.now() + FRESH;
+    fit();
+    const by = was - bar.offsetHeight;
+    if (by > 0 && !calm())
+      bar.animate({ height: [`${by}px`, 0] }, { duration: SINKING, easing: "ease-out", pseudoElement: "::before" });
+  }
+
+  /** Below the people the page goes on, and when `change` gives them another room it moves. Whoever reads there keeps their place. */
+  function stay(change) {
+    const below = document.querySelector("main > :not([hidden]) .part"),
+      topOf = () => below?.getBoundingClientRect().top ?? Infinity;
+    const at = scrollY,
+      top = topOf();
+    change();
+    const by = at > 0 && top < innerHeight ? topOf() - top : at - scrollY; // at its foot the page was shorter for a moment
+    if (by) scrollBy({ top: by, behavior: "instant" }); // by nothing it would still stop a page that glides somewhere
+  }
 
   function wear(look) {
     for (const name of NAMES) element.classList.toggle(name, look.includes(name));
@@ -204,23 +278,29 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
    */
   function fit() {
     if (!element.offsetHeight || isGoing) return;
-    // Below the people the page goes on, and when they get less room it moves up. Whoever reads there keeps their place.
-    const below = document.querySelector("main > :not([hidden]) .part"),
-      topOf = () => below?.getBoundingClientRect().top ?? Infinity;
-    const at = scrollY,
-      read = element.scrollTop,
-      top = topOf(),
-      had = wear(LOOKS.at(-1));
-    const least = had && Math.max((PHONE.matches ? ON_PHONE : SHARE) * had.people, Math.min(CROWD, had.people));
-    const isFine = (free) =>
-      !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
-    (isWhole ? WHOLE : LOOKS).find((look) => isFine(wear(look))); // if none is, it wears the lowest of them
-    const by = at > 0 && top < innerHeight ? topOf() - top : at - scrollY; // at its foot the page was shorter for a moment
-    if (by) scrollBy({ top: by, behavior: "instant" }); // by nothing it would still stop a page that glides somewhere
+    const read = element.scrollTop;
+    stay(() => {
+      const had = wear(LOWEST);
+      if (isSlim) {
+        const low = element.offsetHeight;
+        wear(LINE);
+        if (element.offsetHeight > low) wear(ROW);
+        return;
+      }
+      const least = had && Math.max((PHONE.matches ? ON_PHONE : SHARE) * had.people, Math.min(CROWD, had.people));
+      const isFine = (free) =>
+        !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
+      (isWhole ? WHOLE : LOOKS).find((look) => isFine(wear(look))); // if none is, it wears the lowest of them
+    });
     if (element.scrollTop !== read) element.scrollTop = read; // the lowest look has nothing to scroll
     reading.look();
   }
-  addEventListener("resize", fit);
+  let wide = innerWidth; // a phone's window grows and shrinks while somebody scrolls, and that changes nothing here
+  addEventListener("resize", () => {
+    if (wide !== innerWidth) freeFirst();
+    wide = innerWidth;
+    fit();
+  });
   let soon = 0; // one look for everything that changes in a frame
   stage.onFit = () => {
     soon ||= requestAnimationFrame(() => {
@@ -251,17 +331,14 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     element,
     /** A number stands on the stage. */
     stands,
-    /** The visitor has asked by themselves. What comes back is there to be read before the guide offers anything else. */
-    rest() {
-      element.hidden = true;
-      draw();
-    },
     /** The page went to another place. `isKnown` says that its number has been counted before, so it is there at once. */
     moved(place, { isKnown }) {
       timer = clearTimeout(timer);
       isPlace = isPlaceFor(place);
       isCounted = isKnown;
-      isLater = isWhole = false;
+      isLater = isWhole = isSlim = false;
+      opened = 0;
+      letGo();
       draw();
     },
   };

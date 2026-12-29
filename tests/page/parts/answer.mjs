@@ -220,7 +220,7 @@ export function answer(world) {
     );
     const sure = await textOf(page, "#limits");
     for (const words of [
-      `We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`,
+      `We checked ranges like this against a later year, and they held for ${facts["range-held"].text} people.`,
       "About one in four who had the operation are counted.",
       `If the missing people did worse by as much, the number for everyone would be ${facts["knee-kneel-if-worse"].text}, not ${value("knee-kneel-everyone")}.`,
     ])

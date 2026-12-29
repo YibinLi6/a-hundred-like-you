@@ -326,7 +326,6 @@ export function openVoice(page, { base, saved = null }) {
   /** For a part of the page with a button of its own. The guide only has one to stop it. */
   async function askHere(ids) {
     await ready;
-    offer.rest();
     return askSites(ids, { hasRoom: false, isInPlace: true });
   }
   for (const event of ["step", "ask-partner"])
