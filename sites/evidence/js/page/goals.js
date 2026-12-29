@@ -39,9 +39,7 @@ export function foldGoals() {
   });
   goals.addEventListener("keydown", (event) => {
     key = event.key;
-    if (!event.target.matches("input") || !["Enter", " "].includes(key)) return;
-    event.preventDefault(); // or the page scrolls
-    openGoals(false);
+    if (event.target.matches("input") && ["Enter", " "].includes(key)) openGoals(false);
   });
   goals.addEventListener("keyup", () => {
     key = null;
