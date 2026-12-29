@@ -134,6 +134,7 @@ function readDesk(document, text, texts) {
     label: text(document.querySelector(".who .t-label")),
     first: text(document.body.querySelector(":scope > :not(.skip)")?.firstElementChild),
     robots: document.querySelector("meta[name=robots]")?.content,
+    oneOf: text(document.querySelector(".top > a")),
     limits: texts(document, ".limits > div > ul > li"),
     more: texts(document, ".limits .fold li"),
     unseen: document.querySelector(".limits li a").getAttribute("href"),
@@ -159,6 +160,9 @@ function readDesk(document, text, texts) {
 function readRegion(document, text, texts) {
   return {
     h1: text(document.querySelector("h1")),
+    described: ["name=description", "property='og:description'"].map(
+      (which) => document.querySelector(`meta[${which}]`).content,
+    ),
     words: text(document.body),
     notice: text(document.querySelector("#notice")),
     names: texts(document, ".names li a"),
@@ -178,6 +182,7 @@ test("every desk says at the top who runs it, and asks search engines to leave i
   assert.equal(desks.length, Number(sources.facts.desks.text));
   for (const { code, name, page } of desks) {
     assert.ok(page.first.startsWith(NOTICE), `${code}: ${page.first}`);
+    assert.equal(page.oneOf, `One of ${sources.facts["agentic-websites"].text} websites of A Hundred Like You`, code);
     assert.equal(page.label, "Answers from people operated on at", code);
     assert.ok(page.h1.startsWith(name), `${code}: ${page.h1}`);
     assert.ok(page.title.startsWith("Answers from people operated on at"), `${code}: ${page.title}`);
@@ -519,7 +524,7 @@ test("the range that is usual, and what we say about it, comes from the records,
   assert.deepEqual(
     [...sums],
     [
-      `Of the ${grouped(seen.figures)} figures we compare on all our desks, ${grouped(seen.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(seen.byChance))} there. So some differences are real, and these figures can't say what they come from.`,
+      `Of the ${grouped(seen.figures)} figures we compare on all our hospital websites, ${grouped(seen.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(seen.byChance))} there. So some differences are real, and these figures can't say what they come from.`,
     ],
   );
   assert.ok(seen.figures > 8000 && seen.far > 0 && seen.far < seen.outside, JSON.stringify(seen));
@@ -701,6 +706,8 @@ test("a region lists its desks by name, and never by a figure", when, () => {
     const here = sources.desks.filter(({ region }) => region === sources.regions[i]);
     assert.ok(page.h1.startsWith(`${here.length} hospitals in `), page.h1);
     assert.match(page.notice, /The hospitals do not run them and have not checked them\.$/);
+    const inShort = `${page.h1}: we made a small website for each, with the answers of people who got a new hip or knee there. The hospitals do not run these websites.`;
+    assert.deepEqual(page.described, [inShort, inShort]);
     assert.deepEqual(page.links.toSorted(), here.map(({ code }) => `${code.toLowerCase()}/`).toSorted());
     assert.deepEqual(
       page.names,
