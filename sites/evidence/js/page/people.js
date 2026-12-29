@@ -48,7 +48,7 @@ export function drawCrowd(element, { onPaper = false } = {}) {
   const share = (length) => `${(length / width) * 100}%`;
   canvas.style.width = share(width + OVER * 2);
   canvas.style.marginInline = share(-OVER);
-  const sheet = onPaper ? new OffscreenCanvas(canvas.width, canvas.height) : canvas,
+  const sheet = onPaper ? canvas.cloneNode() : canvas,
     pen = sheet.getContext("2d");
   pen.setTransform(sharp, 0, 0, sharp, OVER * sharp, 0);
 

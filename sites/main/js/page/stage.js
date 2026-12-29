@@ -116,12 +116,14 @@ export class Stage {
     if (this.#element.hidden || !this.#room) return null;
     const people = this.#element.querySelector("canvas"),
       dots = people.width / this.#room.width;
-    const copy = new OffscreenCanvas(people.width, Math.round(this.#room.height * dots));
+    const picture = document.createElement("canvas"),
+      size = { width: people.width, height: Math.round(this.#room.height * dots) };
+    // Chrome prints a canvas a little too small, unless it holds a finished picture. Safari before 16.4 can make none.
+    const copy = typeof OffscreenCanvas === "function" ? new OffscreenCanvas(1, 1) : picture;
+    Object.assign(picture, size);
+    Object.assign(copy, size);
     copy.getContext("2d").drawImage(people, 0, -Math.round(this.#room.top * dots));
-    // Chrome prints a canvas a little too small, unless it holds a finished picture.
-    const picture = document.createElement("canvas");
-    Object.assign(picture, { width: copy.width, height: copy.height });
-    picture.getContext("bitmaprenderer").transferFromImageBitmap(copy.transferToImageBitmap());
+    if (copy !== picture) picture.getContext("bitmaprenderer").transferFromImageBitmap(copy.transferToImageBitmap());
     this.#stand.append(picture);
     return picture;
   }

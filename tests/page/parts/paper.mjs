@@ -64,6 +64,23 @@ export async function print(page) {
   });
 }
 
+/** For `before`: a browser like Safari before 16.4. */
+const withoutOffscreen = (page) =>
+  page.addInitScript(() => {
+    delete globalThis.OffscreenCanvas;
+  });
+/** How many colours a canvas has. Shapes of people have a few, and clothes have many. */
+const coloursOf = (picture) => {
+  const copy = document.createElement("canvas"),
+    pen = copy.getContext("2d");
+  Object.assign(copy, { width: picture.width, height: picture.height });
+  pen.drawImage(picture, 0, 0);
+  const { data } = pen.getImageData(0, 0, copy.width, copy.height),
+    found = new Set();
+  for (let i = 0; i < data.length; i += 40) if (data[i + 3]) found.add(data.slice(i, i + 3).join());
+  return found.size;
+};
+
 export function paper(world) {
   const kept = visitWith(["knee-kneel", "knee-night"], { taps: { sex: "woman", disability: "yes" } });
 
@@ -102,17 +119,10 @@ export function paper(world) {
     const page = await openPage(t, world.sites, { kept, place: NIGHT });
     await page.locator("#answer .whom:not(:empty)").waitFor();
     await print(page);
-    const { share, colours } = await page.locator("#answer .stand canvas").evaluate((picture) => {
-      const copy = new OffscreenCanvas(picture.width, picture.height),
-        pen = copy.getContext("2d");
-      pen.drawImage(picture, 0, 0);
-      const { data } = pen.getImageData(0, 0, copy.width, copy.height),
-        found = new Set();
-      for (let i = 0; i < data.length; i += 40) found.add(data.slice(i, i + 3).join());
-      return { share: picture.getBoundingClientRect().width / document.body.clientWidth, colours: found.size };
-    });
+    const picture = page.locator("#answer .stand canvas"),
+      colours = await picture.evaluate(coloursOf);
+    const share = await picture.evaluate((one) => one.getBoundingClientRect().width / document.body.clientWidth);
     assert.ok(share > 0.99, `the picture has ${Math.round(100 * share)} per cent of the width`);
-    // Shapes of people who are not counted have a few colours of the ground, and clothes have many.
     assert.ok(colours > 50, `the picture has ${colours} colours, so nobody is in it`);
     assert.match(
       await textOf(page, "main"),
@@ -121,6 +131,21 @@ export function paper(world) {
     // The picture goes when the printer has it.
     await page.evaluate(() => dispatchEvent(new Event("afterprint")));
     assert.equal(await page.locator(".stand canvas").count(), 0);
+  });
+
+  test("a browser without OffscreenCanvas prints the people, too, here and beside the studies", async (t) => {
+    const page = await openPage(t, world.sites, { kept, place: NIGHT, before: withoutOffscreen });
+    await page.locator("#answer .whom:not(:empty)").waitFor();
+    await print(page);
+    const hundred = await page.locator("#answer .stand canvas").evaluate(coloursOf);
+    assert.ok(hundred > 50, `the hundred have ${hundred} colours`);
+    await page.emulateMedia({ media: "screen" });
+    await page.goto(`${world.sites.origins.evidence}/`);
+    // Cards nobody has unfolded or come near have no people yet, so what is on them is what paper got.
+    await page.locator("[data-figures]").last().waitFor({ state: "attached" });
+    await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+    const studies = await page.locator("[data-figures] canvas").last().evaluate(coloursOf);
+    assert.ok(studies > 20, `the people of a study have ${studies} colours`);
   });
 
   test("an open panel is printed, and only that", async (t) => {
