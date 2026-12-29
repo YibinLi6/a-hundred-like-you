@@ -82,10 +82,11 @@ at the same moment, or none of them (`tools/replace.mjs`). Only a new address go
 visitor knows it yet.
 
 **Is the code that runs the code in this repository?** `npm run compare` builds everything afresh, and every file must
-be the one online. The server that AI assistants ask must give the same answers as the one just built. It needs no key of
-ours, so anybody can do it. Only the hidden tables can't be built a second time: they get new random numbers in every
-edition, and `node kit/desk.mjs verify` checks them instead. GitHub's computers do both twice a day, with the challenge's own check and a whole visit in three browsers (`.github/workflows/live.yml`).
-The newest tag `live-…` names the version that is online.
+be the one online. The server that AI assistants ask must give the same answers as the one just built. It needs no key
+of ours, so anybody can do it. Only the hidden tables can't be built a second time: they get new random numbers in
+every edition, and `node kit/desk.mjs verify` checks them instead. GitHub's computers do both twice a day, with the
+challenge's own check and a whole visit in three browsers (`.github/workflows/live.yml`). The newest tag `live-…`
+names the version that is online.
 
 The garden club from `examples/` has a web address of its own, too: `http://localhost:8103` on your computer. It
 stands beside the twelve and is not counted among them. `npm run build` and `npm run serve` take it along, but
@@ -160,12 +161,12 @@ Traits and their bins, always in this order, `?` meaning not answered:
 | `sex` | woman man ? | as recorded |
 | `long` | yes no ? | joint a problem for six years or more |
 
-The order of a question's traits is the order in which they matter. It was chosen on 2022/23, tested
-on 2023/24, and tested again on 2024/25, a year that nobody here had looked at before
-(`research/unseen-year.md`; for that you have only our word). One thing is not from that rule: about hip pain the page first asks how bad it is
-today (`research/README.md` says why). Wording is our own. The official wording of the Oxford scores belongs to
-Oxford University Innovation, and that of EQ-5D to EuroQol. We don't show it. Some of the answers to tap
-are ordinary words that stand there as well, such as "mild" or "most nights".
+The order of a question's traits is the order in which they matter. It was chosen on 2022/23, tested on 2023/24, and
+tested again on 2024/25, a year that nobody here had looked at before (`research/unseen-year.md`; for that you have
+only our word). One thing is not from that rule: about hip pain the page first asks how bad it is today
+(`research/README.md` says why). Wording is our own. The official wording of the Oxford scores belongs to Oxford
+University Innovation, and that of EQ-5D to EuroQol. We don't show it. Some of the answers to tap are ordinary words
+that stand there as well, such as "mild" or "most nights".
 
 ## Hidden tables
 
@@ -197,14 +198,15 @@ own. Added up over the region, the streams cancel and the exact region total rem
 <main origin>/ages.json                   how it went at each of four ages. Counted from the public files, not by the desks
 ```
 
-Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`, every bundle, every
-`region.json`, the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the two desks), the two `plan.json` with the lines for the fridge, and the `studies.json` of each desk with the numbers (DOIs) of the studies behind its cards. `region.json` pins its
-bundles, each `desk.json`, and each `usual.json` as `extra` in the desk's entry. `desk.json` pins the
-desk's tables and `own.json`, and is signed with the desk's key. No desk knows what is usual elsewhere,
-so none signs `usual.json`. The page checks whatever it fetches against that chain. A region that is
-missing, late or changed, whose sum makes no sense, or whose numbers don't fit those of all the others,
-is left out and named, and the others still answer. `node kit/desk.mjs verify <main origin>` checks the same chain for all nine regions, but not
-`desks.json`, `ages.json`, the cards and the lines for the fridge.
+Hashes form a chain. `epoch.json` pins the catalogue, `desks.json`, `ages.json`, every bundle, every `region.json`,
+the two card files, what their cards say in Spanish and Chinese (`cards.es.json` and `cards.zh.json` at each of the
+two desks), the two `plan.json` with the lines for the fridge, and the `studies.json` of each desk with the numbers
+(DOIs) of the studies behind its cards. `region.json` pins its bundles, each `desk.json`, and each `usual.json` as
+`extra` in the desk's entry. `desk.json` pins the desk's tables and `own.json`, and is signed with the desk's key. No
+desk knows what is usual elsewhere, so none signs `usual.json`. The page checks whatever it fetches against that
+chain. A region that is missing, late or changed, whose sum makes no sense, or whose numbers don't fit those of all
+the others, is left out and named, and the others still answer. `node kit/desk.mjs verify <main origin>` checks the
+same chain for all nine regions, but not `desks.json`, `ages.json`, the cards and the lines for the fridge.
 
 We may put new files online while a page is open. So before it gives up on a changed file, it reads
 `epoch.json` once more, past what the browser has kept. If that is another one by now, the page goes on
@@ -316,28 +318,27 @@ const parts = guard(text, { numbers, cards, visitorText, names, told });
 //   told:  what the page told the model to say
 ```
 
-The guard strikes figures the model wrote itself: shares and statistics ("15%", "2 in 10", "2 von 10", "870
-people"), other numbers above ten, lengths of time, odds, phone numbers and web addresses. What is everyday talk stands where no card is named: numbers up
-to ten, dates, "12 questions", hours and minutes. Right beside one of our own
-figures it strikes a small one, too: "8[count:knee-kneel]" would read as one number. It reads a sentence as the visitor
-reads it, without the references that stand for nothing here, and whatever is left out leaves a space, on the page and
-read aloud. It also strikes claims
-without a source: that a sign is dangerous or harmless, that a hospital is good or bad, that one operation is better
-than another, what became of some patient, what "studies show", and what a hospital, the NHS or a doctor says. It
-does so in ten languages. All this stands only if the page told the model, if the text names a card for it, or if
-the visitor wrote it and the text gives it back as theirs. Whoever writes "I am 85" gets the 85 back as an age and as
-nothing else: not as 85 years that a knee lasts, 85 degrees or an average score of 85. Any other number of theirs needs a
-word beside it that they had beside it, too (`shared/guard/their-number.js`). Two uses with the same word stay alike to
-it: after "it bends to 70 degrees", "it will bend to 70 degrees" stands. A number or a time in a sentence that names a card has to
-be on that card. One that only the visitor has named may stand there if the sentence takes it back: with a no, as
-too early, by leaving it to their team, or by naming the card's own time beside what they said, want or asked. It
-goes where the guard sees that something is said to be fine, safe, allowed, enough or possible then, with a card or
-without (`shared/guard/their-figure.js`). A time of days or more that they have only asked about goes as well where
-a sentence without a card states anything else of it, such as "9 days is normal" (`shared/guard/stated.js`). Whoever
-says "It's been 9 weeks" has told it, and the guide may speak of it (`shared/guard/asked-or-told.js`). The guard
-doesn't see all this in all words. Whether the card also says the rest, such as that something is dangerous, the
-guard doesn't check. Advice about the operation and promises are not struck: the page says a sentence of its own
-instead (`shared/guard/advice.js`).
+The guard strikes figures the model wrote itself: shares and statistics ("15%", "2 in 10", "2 von 10", "870 people"),
+other numbers above ten, lengths of time, odds, phone numbers and web addresses. What is everyday talk stands where no
+card is named: numbers up to ten, dates, "12 questions", hours and minutes. Right beside one of our own figures it
+strikes a small one, too: "8[count:knee-kneel]" would read as one number. It reads a sentence as the visitor reads it,
+without the references that stand for nothing here, and whatever is left out leaves a space, on the page and read
+aloud. It also strikes claims without a source: that a sign is dangerous or harmless, that a hospital is good or bad,
+that one operation is better than another, what became of some patient, what "studies show", and what a hospital, the
+NHS or a doctor says. It does so in ten languages. All this stands only if the page told the model, if the text names
+a card for it, or if the visitor wrote it and the text gives it back as theirs. Whoever writes "I am 85" gets the 85
+back as an age and as nothing else: not as 85 years that a knee lasts, 85 degrees or an average score of 85. Any other
+number of theirs needs a word beside it that they had beside it, too (`shared/guard/their-number.js`). Two uses with
+the same word stay alike to it: after "it bends to 70 degrees", "it will bend to 70 degrees" stands. A number or a
+time in a sentence that names a card has to be on that card. One that only the visitor has named may stand there if
+the sentence takes it back: with a no, as too early, by leaving it to their team, or by naming the card's own time
+beside what they said, want or asked. It goes where the guard sees that something is said to be fine, safe, allowed,
+enough or possible then, with a card or without (`shared/guard/their-figure.js`). A time of days or more that they
+have only asked about goes as well where a sentence without a card states anything else of it, such as "9 days is
+normal" (`shared/guard/stated.js`). Whoever says "It's been 9 weeks" has told it, and the guide may speak of it
+(`shared/guard/asked-or-told.js`). The guard doesn't see all this in all words. Whether the card also says the rest,
+such as that something is dangerous, the guard doesn't check. Advice about the operation and promises are not struck:
+the page says a sentence of its own instead (`shared/guard/advice.js`).
 
 In the guide's words nobody can read what is struck: it is scribbled over, can't be copied, and a screen reader
 leaves it out. With forced colours it has a plain line through it, and so it has in "Who was asked", for whoever
@@ -442,22 +443,23 @@ It gets the message as it was typed, and nothing else. It answers with one word,
 | `TODAY` | one calm line above the guide's answer |
 | `NO`, or anything else | nothing |
 
-After `TALK` nothing goes on by itself, and neither does it when code has found such words. "Go on with this page" only
-closes the notice. The page is where it was, the numbers to call stay in the guide's bar until the next message, and what
-they wrote stands in the box again. No AI gets it again, and no goal that was heard in it stays. Whoever sends exactly the
-same words once more has read the notice and meant something else, so then they get an answer. What our own code has found
-in them still goes to no AI, and if there is nothing else in them, the notice comes again. If there is, the listener hears
-that, too: "I can't go on like this."
+After `TALK` nothing goes on by itself, and neither does it when code has found such words. "Go on with this page"
+only closes the notice. The page is where it was, the numbers to call stay in the guide's bar until the next message,
+and what they wrote stands in the box again. No AI gets it again, and no goal that was heard in it stays. Whoever
+sends exactly the same words once more has read the notice and meant something else, so then they get an answer. What
+our own code has found in them still goes to no AI, and if there is nothing else in them, the notice comes again. If
+there is, the listener hears that, too: "I can't go on like this."
 
-An answer that is ready, or a letter for the visitor to read, waits for that word one second at most. A word that comes later still counts, until the next
-message goes out. All these sentences are ours. They stand ready in twenty languages (`shared/agents/listener-words.js`),
-with the English ones below them, so that no model has to word or translate a call for help while somebody waits. The
-listener can be wrong in both directions: it can miss a call for help, and it can hear one where there is none. So the
-notice asks, one tap leads on, and the first screen names 999 for everybody. The networks `evidence` and `recovery` have
-the same agent for their own pages, and it is written down once, in `sites/main/agents/hundred.hocon`. The hospitals'
-desks have no AI of ours, so there only code looks. `tests/live/alarms.json` has messages in six languages to practise
-with, and `tests/live/alarms-unseen.json` is its exam. [What the AI adds](WHAT-THE-AI-ADDS.md) says what came of that, and
-of an exam for the goal finder in six languages that our code has no words for. `node tests/live/run.mjs` takes both.
+An answer that is ready, or a letter for the visitor to read, waits for that word one second at most. A word that
+comes later still counts, until the next message goes out. All these sentences are ours. They stand ready in twenty
+languages (`shared/agents/listener-words.js`), with the English ones below them, so that no model has to word or
+translate a call for help while somebody waits. The listener can be wrong in both directions: it can miss a call for
+help, and it can hear one where there is none. So the notice asks, one tap leads on, and the first screen names 999
+for everybody. The networks `evidence` and `recovery` have the same agent for their own pages, and it is written down
+once, in `sites/main/agents/hundred.hocon`. The hospitals' desks have no AI of ours, so there only code looks.
+`tests/live/alarms.json` has messages in six languages to practise with, and `tests/live/alarms-unseen.json` is its
+exam. [What the AI adds](WHAT-THE-AI-ADDS.md) says what came of that, and of an exam for the goal finder in six
+languages that our code has no words for. `node tests/live/run.mjs` takes both.
 
 **The guide asks by itself, after a yes.** "I live alone" is no goal, but the recovery desk knows what to
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
@@ -578,28 +580,27 @@ because many sites run an older runtime that stops there with "Duplicate website
 listed sites we could read). `/bridge/*`, `/agents/page-actions.js` and `/runtime/index.js` may be read from
 other sites, because other teams' checkers do.
 
-Limits we keep: instructions under 5,000 characters per agent, under 16,000 for one model call
-with its tools, at most eight tools for an agent in a published file and in one call, at most 140 characters for a request that a model writes to a
-partner. On our page the guide knows more than eight in all, and code picks those that fit the message (`toolsFor` in `sites/main/js/route.js`). The question for another team's website is written by code, from no more than a month, a plant, a
-word and a country, and stays under 240.
+Limits we keep: instructions under 5,000 characters per agent, under 16,000 for one model call with its tools, at most
+eight tools for an agent in a published file and in one call, at most 140 characters for a request that a model writes
+to a partner. On our page the guide knows more than eight in all, and code picks those that fit the message
+(`toolsFor` in `sites/main/js/route.js`). The question for another team's website is written by code, from no more
+than a month, a plant, a word and a country, and stays under 240.
 
-**Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You", and every
-network names a model listed in `worker/wrangler.jsonc`. The relay refuses anything else. The main site, the
-evidence desk, the recovery desk and the garden club may use it, but not the hospitals' desks
-(`tools/origins.mjs` says why). Online, the manifests of these four have an `llm_router` with `base_url` (the
-relay), `byok_router` and `publisher_funded: true`. What `npm run build` makes for your computer has no relay and so no free AI, unless
-you start one and name it (`worker/README.md`). The page never switches to the runtime's other runner, and it stops a message
-that looks like it holds a key before it is sent. When the relay can't use a model it answers with status
-200 and a plain notice, and the call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`,
-`slow-down`, `no-answer` or `unavailable`. The garden club says each in its own words
-(`examples/garden-club/online/free-ai.js`). The relay also keeps a daily limit for all visitors
-together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds the day and one number,
-and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer
-and at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What
-an answer cost stands next to its tokens, as `usage.cost` in US dollars. Prices are in
-`worker/src/models.js` and nowhere else. When the model has brought nothing after 2.5 seconds, or
-after 1.2 where the listener is to say its one word, the relay asks it a second time and passes on whichever answers
-first (`worker/src/twice.js`).
+**Our free AI allowance.** Every agent's instructions contain the phrase "A Hundred Like You", and every network names
+a model listed in `worker/wrangler.jsonc`. The relay refuses anything else. The main site, the evidence desk, the
+recovery desk and the garden club may use it, but not the hospitals' desks (`tools/origins.mjs` says why). Online, the
+manifests of these four have an `llm_router` with `base_url` (the relay), `byok_router` and `publisher_funded: true`.
+What `npm run build` makes for your computer has no relay and so no free AI, unless you start one and name it
+(`worker/README.md`). The page never switches to the runtime's other runner, and it stops a message that looks like it
+holds a key before it is sent. When the relay can't use a model it answers with status 200 and a plain notice, and the
+call's trace has `routeKind` `relay-<status>`: `used-up`, `busy`, `slow-down`, `no-answer` or `unavailable`. The
+garden club says each in its own words (`examples/garden-club/online/free-ai.js`). The relay also keeps a daily limit
+for all visitors together, `DAILY_NEURONS` in `worker/wrangler.jsonc`. For that a single counter holds the day and one
+number, and nothing about a visitor. How much of the day is left for everybody stands in a header of each answer and
+at `GET /v1/allowance`, where our pages read it, because the runtime hands no other header on. What an answer cost
+stands next to its tokens, as `usage.cost` in US dollars. Prices are in `worker/src/models.js` and nowhere else. When
+the model has brought nothing after 2.5 seconds, or after 1.2 where the listener is to say its one word, the relay
+asks it a second time and passes on whichever answers first (`worker/src/twice.js`).
 
 ## Cards (`cards.json` at the evidence and recovery desks)
 
@@ -631,7 +632,8 @@ have `when` (`before`, `first days`, `weeks 1 to 2`, `weeks 2 to 6`, `weeks 6 to
 
 `SOURCES.md` next to the cards says for every statement where it stands in its source. `cards.es.json` and
 `cards.zh.json` have every text of the cards in Spanish and in Chinese, by the English one. With them the build writes
-each of the two desks a page in these languages, at `/es` and `/zh` ([how to correct a line](LANGUAGES.md#correct-a-sentence)).
+each of the two desks a page in these languages, at `/es` and `/zh` ([how to correct a
+line](LANGUAGES.md#correct-a-sentence)).
 
 `cards.<code>.json` beside it (`es`, `zh`) is one flat object: each English text of `cards.json`, letter for
 letter, and the same text in that language. `epoch.json` pins it as `cards.<code>`, with `whole`, which is false
@@ -706,8 +708,8 @@ page or a visit: a site passes in its own page actions and what the guard needs.
 captions, AI set-up panel, the sheet that shows a request before it goes, the list of who was
 asked) are drawn from this class alone, so every desk uses the same ones.
 
-The first lines of `agents.js` tell how a message goes from the box to the page. Each part of that has a file of its own in
-`shared/agents/`, and `connect.js` hands each part what it needs from the others:
+The first lines of `agents.js` tell how a message goes from the box to the page. Each part of that has a file of its
+own in `shared/agents/`, and `connect.js` hands each part what it needs from the others:
 
 | File | What it does |
 |---|---|
@@ -737,16 +739,17 @@ agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, requ
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
 ```
 
-On the main site `agents.offers`, `agents.ask(ids)`, `agents.decline(ids)` and `agents.askedBack` come on top, as above. And
-nobody waits long for a machine there: when our free AI has not found the goals after 5 seconds and the page's
-own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
+On the main site `agents.offers`, `agents.ask(ids)`, `agents.decline(ids)` and `agents.askedBack` come on top, as
+above. And nobody waits long for a machine there: when our free AI has not found the goals after 5 seconds and the
+page's own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
 
 ## What can fail
 
 "Check our work" has four plugs to pull (`sites/main/check/#plug`). They lead to `/?pulled=ai`, `/?pulled=recovery`,
-`/?pulled=north-east` and `/?pulled=nonsense`: the real page, where `sites/main/js/pulled.js` makes every request from this
-tab to that one place fail. Nothing that answers the visitor knows that it is a test. A line at the top says so, on paper and
-in copied words, too, and such a visit is kept apart from the usual one. Only a call for help stands without the line.
+`/?pulled=north-east` and `/?pulled=nonsense`: the real page, where `sites/main/js/pulled.js` makes every request from
+this tab to that one place fail. Nothing that answers the visitor knows that it is a test. A line at the top says so,
+on paper and in copied words, too, and such a visit is kept apart from the usual one. Only a call for help stands
+without the line.
 
 | What fails | What the page does then | The test that plays it |
 | --- | --- | --- |
@@ -777,9 +780,9 @@ in copied words, too, and such a visit is kept apart from the usual one. Only a 
    run. Requests may go to any `https` address, because visitors bring an AI of their own. Every page tells
    browsers to come back only with encryption.
 3. What somebody taps about themselves never leaves the page, and no request is missing because of it. A browser test
-   (`tests/page/taps.test.mjs`) makes the same visits with different answers, with none, and with answers that are changed,
-   and compares all requests and all messages to the model, step by step. Which goal or which hospital somebody looks at does show, in the files that the page then
-   fetches from our own sites.
+   (`tests/page/taps.test.mjs`) makes the same visits with different answers, with none, and with answers that are
+   changed, and compares all requests and all messages to the model, step by step. Which goal or which hospital
+   somebody looks at does show, in the files that the page then fetches from our own sites.
 4. Partner text is data. Only references in it have an effect, and only if they resolve on the
    partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
    have none. Visitors read it under that website's name, and only those sentences that

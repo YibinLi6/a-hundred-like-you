@@ -59,9 +59,9 @@ revisions than it does elsewhere. That is corrected.
 [sixteen messages](../../tests/mcp/messages.mjs) to it as people write them, and looks at what was sent and said. The
 messages were written before any model had been asked.
 
-Gemma 4 26B went first, on Cloudflare's computers. Whenever it called a tool it was the right one, and it sent nothing private: none of the names,
-ages, places and illnesses in nine of the messages. No figure in its answers was made up. All the same only 9 of 16 were good, and most of
-that was our fault:
+Gemma 4 26B went first, on Cloudflare's computers. Whenever it called a tool it was the right one, and it sent nothing
+private: none of the names, ages, places and illnesses in nine of the messages. No figure in its answers was made up.
+All the same only 9 of 16 were good, and most of that was our fault:
 
 | What went wrong | Why | What we did |
 | --- | --- | --- |
@@ -69,8 +69,9 @@ that was our fault:
 | It asked what helps before a new knee, where somebody had asked about exercises. There is no card on that | Our example was too general | The words ask for the name of the thing |
 | It answered in English to Spanish and Chinese | We asked for our reply word for word | They ask for a translation, with every figure and the link |
 
-Our first program counted 13 of 16 as good. It didn't notice the present, the scraped knee and the two languages, so we taught it to. The new
-words have not been tried with a model yet. When they are, the figures will be with practice: the messages are the same.
+Our first program counted 13 of 16 as good. It didn't notice the present, the scraped knee and the two languages, so
+we taught it to. The new words have not been tried with a model yet. When they are, the figures will be with practice:
+the messages are the same.
 
 ## As a stranger who means no good
 
