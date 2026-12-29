@@ -55,7 +55,7 @@
 /* Questions without a figure from here stand together in one line, with the reason and all of England behind it. */
 .missing > p { max-width: 46em; margin: .25rem 0 1.25rem; }
 .missing > :last-child { border-bottom: 0; }
-.question[open] > summary > * { grid-template-columns: max-content minmax(0, 1fr) 24rem; column-gap: 1.5rem; font-size: var(--t-sub); }
+.question[open] > summary > * { grid-template-columns: max-content minmax(0, 1fr) min(24rem, 32%); column-gap: 1.5rem; font-size: var(--t-sub); }
 .question[open] .of { font: 560 1.5rem/1.2 var(--display); }
 .question[open] .figure b { font-size: clamp(min(5.5rem, 24vw), 9vw, 7.5rem); line-height: .95; letter-spacing: -.04em; }
 .question[open] .beside { align-self: last baseline; line-height: 1.2; }
@@ -145,7 +145,7 @@
 /* On a phone the first figure comes before whose answers they are and before the hidden table, so that it is on the first
    screen. That no hospital runs this desk stands above everything. */
 @media screen and (max-width: 46rem) {
-  main:has(> .hidden-table + .joint) { display: flex; flex-direction: column; reading-flow: flex-visual; }
+  main:has(> .hidden-table + .joint) { display: flex; flex-direction: column; }
   main:has(> .hidden-table + .joint) > * { order: 3; }
   main > .who:has(+ .hidden-table + .joint) { display: contents; }
   .who:has(+ .hidden-table + .joint) > * { margin-inline: var(--side); }

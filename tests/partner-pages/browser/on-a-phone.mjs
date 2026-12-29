@@ -128,3 +128,27 @@ test("the head of a page stays low on a phone, also when somebody has been asked
     );
   }
 });
+
+const HOSPITAL = "a large hospital's desk";
+test(
+  "a hospital's first figure is in the first window, below whose desk it is, and the Tab key gets there",
+  { skip: when.skip || !isBuilt(HOSPITAL) },
+  () =>
+    visit(HOSPITAL, PHONE, async (page) => {
+      await page.locator("#guide-box").waitFor();
+      const [notice, name, figure, lead, table, bar] = await Promise.all(
+        ["#notice", "h1", ".question[open] .figure", ".who .t-lead", ".hidden-table", "#guide"].map((part) =>
+          page.locator(part).first().boundingBox(),
+        ),
+      );
+      assert.ok(notice.y >= 0 && notice.y < name.y && name.y < figure.y, "whose desk it is comes first");
+      assert.ok(
+        figure.y + figure.height < bar.y,
+        `the figure ends at ${figure.y + figure.height}, the bar begins at ${bar.y}`,
+      );
+      assert.ok(figure.y < lead.y && lead.y < table.y);
+      const isThere = () => page.evaluate(() => document.activeElement.matches(".question[open] > summary"));
+      for (let keys = 0; keys < 12 && !(await isThere()); keys += 1) await page.keyboard.press("Tab");
+      assert.ok(await isThere());
+    }),
+);
