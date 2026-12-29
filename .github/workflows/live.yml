@@ -2,8 +2,8 @@
 # when we push a tag such as live-6.3. The newest of these tags names the version that is online, so all of this uses the
 # files of that version. What goes wrong here goes wrong for visitors, too, so GitHub writes to us then.
 #
-# The check and the visits ask our free AI a few real questions. They come out of the same share for the day as those of
-# the visitors, and are a small part of it.
+# The check, the visits and one of the other teams' websites ask our free AI a few real questions. These come out of the
+# same share for the day as those of the visitors, and are a small part of it.
 
 name: Live
 
@@ -126,5 +126,30 @@ jobs:
       - if: matrix.browser != 'chrome' # that one is there already
         run: npx playwright-core install --with-deps ${{ matrix.browser }}
       - run: ($VISIT $SITE || $VISIT $SITE) 2>&1 | tee said.txt
+      - if: failure()
+        uses: ./.github/actions/say-why
+
+  # Three websites of other teams answer on our page. Do they, and how fast? Each try is a line on the page of the run,
+  # which anybody can read, and node tools/strangers-log.mjs adds all of them up. We don't run these websites, so this
+  # fails only when our own page can't ask. There is no second try, because that would be a try more than we count.
+  strangers:
+    name: other teams' websites
+    needs: online
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.online.outputs.tag }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: node tests/live/strangers.mjs --url $SITE 2>&1 | tee said.txt
+      - if: always()
+        run: |
+          grep -E "^(Endpoint Primer|CiteGuard|Sow Clock) " said.txt > lines.txt
+          sed "s/^/    /" lines.txt >> "$GITHUB_STEP_SUMMARY"
+          sed "s/%/%25/g; s/^/::notice title=Other teams' websites::/" lines.txt
       - if: failure()
         uses: ./.github/actions/say-why

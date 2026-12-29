@@ -12,6 +12,7 @@ how to start it.
 | `compare.mjs`, or `npm run compare` | builds everything afresh and compares it with what is online, file by file, and asks our server for AI assistants the same as the one it has built. It needs no key of ours, so it leaves the hidden tables to `node kit/desk.mjs verify` |
 | `check-live.mjs` | compares the files, for `compare.mjs` and `deploy.mjs` |
 | `check-neighbours.mjs` | says whether a visitor of ours can ask the websites of other teams today. They are listed in `sites/main/neighbours.json`. With `--studies` it has CiteGuard, one of them, look up all studies behind our cards |
+| `strangers-log.mjs` | says how often these websites have answered and how fast. GitHub's computers ask them twice a day with `tests/live/strangers.mjs`, and this adds up what they wrote down |
 | `facts.mjs`, or `npm run facts` | works out the numbers in our texts and writes `shared/catalogue/facts.json`. `noise-facts.mjs` adds what noise costs, and `own-noise-facts.mjs` what it costs if a desk then shows figures of its own |
 | `pictures.mjs`, or `npm run pictures` | takes all still pictures again: what a link to us shows in a chat, those in the README, and the one for our entry. `pictures/` holds the posters, which are pages, and the visits to our real pages |
 | `deploy.mjs`, or `npm run deploy` | puts the websites online, all of them at the same moment. With `-- --example garden-club` it sends the club, and nothing else. With `-- --ask` it also sends the server for AI assistants, from `mcp/` |
