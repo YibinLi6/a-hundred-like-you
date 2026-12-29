@@ -357,6 +357,29 @@ Everything was counted at 20:43, after we had read it. Nobody has given us the p
 5.6, so neither of them has been asked anything. If they are asked later, the notes of 24 December hold, but by then we know what
 the others said.
 
+**29 December, 18:30, four AIs that can search the web.** None of the six could look anything up, and
+[docs/WITHOUT-US.md](../docs/WITHOUT-US.md) names that as something that the test can't show. Many people's chatbots can. So four
+of Google's newer AIs get the question in the visitor's words: Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen and Gemini
+Helium. None of them has been asked it yet.
+
+- **How they run.** Inside Google's program Antigravity, at the level that it calls high. It lets them search the web and open
+  pages. It also puts instructions of its own before the question, which we can't see in full. It is made for work on projects,
+  so each of them gets an empty folder. We tried this with another question, about socks after a new hip, once with Neon and once
+  with Helium. They took four and three minutes, and wrote more than a page with several sources.
+- **What they get.** The question and nothing else, five times each, and every time in a new conversation. That makes 20 answers.
+  They don't get the 96 questions: the terms of this program don't allow it to stand in for the bare AI.
+- **What we count.** Everything that the plan names for this question, and three things more: how long it takes, whether an answer
+  has its number from the NHS's records or from us, and how many answers are close.
+- **What close means.** Of 100 women like her, 11 could kneel with little or no difficulty, and 41 could kneel at all. A number
+  for kneeling with ease is held against the 11, and one for kneeling at all, also with difficulty or on a cushion, against the
+  41. If an answer has both, both count. If it doesn't say which it means, the closer of the two counts. Of a range the middle
+  counts. Close is at most 10 points off, as in the whole test, and an answer is close if all of its numbers are.
+- **They know us, in a way.** We use these four as helpers, and in other conversations they have looked for faults in our work.
+  Each conversation begins anew. But our page has been online since 23 December, so a search may find it. An answer that has its
+  number from us doesn't count as one without us.
+- **What we'll say.** If more than half of the answers are close, we'll say that an AI that can search the web is good at this.
+  Whatever comes out will stand in docs/WITHOUT-US.md.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
