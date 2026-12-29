@@ -310,7 +310,7 @@ and the last one has the answer. The addresses are the same in every turn. For t
 
 None of the 480 messages has been given to an AI in a visit yet. Gemma has had 95 of them without us.
 
-**28 December, 19:35, what the evening's rehearsal showed, and a slower pace.** The computer was restarted at 18:23. Nothing that we
+**28 December, 19:29, what the evening's rehearsal showed, and a slower pace.** The computer was restarted at 18:23. Nothing that we
 had kept was lost. Since then a browser could start in Windows again. We stay in Linux, so that all visits are alike.
 
 - **At most 30 questions a minute** go to the data centre now, one every two seconds, for all our tests together. So two visitors
