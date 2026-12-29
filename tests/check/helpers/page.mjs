@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import { after, before } from "node:test";
+import { atEnd } from "../../at-end.mjs";
 import { openChrome } from "../../chrome.mjs";
 import { tellLoops } from "../../loops.mjs";
 import { NEEDS_DATA } from "../../needs.mjs";
@@ -84,7 +85,7 @@ export async function openPage(
     if (/^(https?|wss?):/.test(request.url()) && !own.includes(new URL(request.url()).origin))
       strangers.add(request.url());
   });
-  t.after(async () => {
+  atEnd(t, async () => {
     await context.close();
     assert.deepEqual([...strangers], [], "the page asked a site that is not ours");
     assert.deepEqual(wrong, []);

@@ -7,6 +7,7 @@ import { parseCsv } from "../../kit/lib/csv.js";
 import { inTheirWords, parseWords } from "../../kit/lib/words.js";
 import { AGAIN } from "../../sites/main/kit/js/ask/json.js";
 import { answerFrom, layoutOf, rowsToCount, tally } from "../../sites/main/kit/js/kit.js";
+import { atEnd } from "../at-end.mjs";
 import { tellLoops } from "../loops.mjs";
 import { browser, openWorld, skip } from "./world.mjs";
 
@@ -37,7 +38,7 @@ async function open(t, { width = 1440, height = 900, still = true, expected = /$
     if (message.type() === "error" && !expected.test(message.text())) errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(error.stack));
-  t.after(async () => {
+  atEnd(t, async () => {
     await context.close();
     assert.deepEqual(errors, []);
   });
@@ -971,7 +972,7 @@ test(
 test("a part that can't load says so, and the others go on", { skip }, async (t) => {
   await ready();
   const context = await browser.newContext({ reducedMotion: "reduce" });
-  t.after(() => context.close());
+  atEnd(t, () => context.close());
   const page = await context.newPage();
   await page.route("**/catalogue/facts.json", (route) => route.fulfill({ status: 404 }));
   await page.route("**/epoch.json", (route) => route.abort());

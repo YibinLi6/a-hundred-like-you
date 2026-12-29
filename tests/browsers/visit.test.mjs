@@ -16,6 +16,7 @@ import { after, before, describe, test } from "node:test";
 import { parseArgs } from "node:util";
 import { firefox, webkit } from "playwright-core";
 import { inRoot, readJson } from "../../tools/files.mjs";
+import { atEnd } from "../at-end.mjs";
 import { faults } from "../check/helpers/layout.mjs";
 import { openChrome } from "../chrome.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
@@ -115,7 +116,7 @@ async function openWindow(t, { kind, browser }, screen) {
     const { errorText } = request.failure();
     if (!/abort|cancel/i.test(errorText)) note(`${errorText} from ${request.url()}`); // those are given up when the visitor goes on
   });
-  t.after(async () => {
+  atEnd(t, async () => {
     const all = [...complaints]; // from here on, files that are still loading are given up
     await context.close();
     assert.deepEqual(all, []);

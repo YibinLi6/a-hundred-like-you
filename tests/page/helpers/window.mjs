@@ -1,6 +1,7 @@
 // Windows of the installed Chrome on the main page.
 
 import assert from "node:assert/strict";
+import { atEnd } from "../../at-end.mjs";
 import { openChrome } from "../../chrome.mjs";
 import { tellLoops } from "../../loops.mjs";
 import { FOR_EARS } from "./ears.mjs";
@@ -79,7 +80,7 @@ export async function openPage(
     if (/^(https?|wss?):/.test(request.url()) && !known.includes(new URL(request.url()).origin))
       unknown.add(request.url());
   });
-  t.after(async () => {
+  atEnd(t, async () => {
     if (!t.passed) t.diagnostic(await state());
     await context.close();
     assert.deepEqual([...unknown], [], "the page asked a site that is not ours");

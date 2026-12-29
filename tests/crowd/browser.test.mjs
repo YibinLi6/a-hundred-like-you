@@ -9,6 +9,7 @@ import { headersFile } from "../../tools/headers.mjs";
 import { inRoot } from "../../tools/files.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { SCENES } from "../../shared/crowd/scenes.js";
+import { atEnd } from "../at-end.mjs";
 import { openChrome } from "../chrome.mjs";
 import { serveDemo } from "./demo.mjs";
 
@@ -47,7 +48,7 @@ async function open(t, { width = 1440, height = 900, still = false, options = ""
   page.on("console", (message) => {
     if (message.type() === "error" && !/favicon|404/.test(message.text())) wrong.push(message.text());
   });
-  t.after(async () => {
+  atEnd(t, async () => {
     await context.close();
     assert.deepEqual(wrong, []);
   });
@@ -1085,7 +1086,7 @@ test(
       address = `${addressOf(demo)}/`,
       page = await browser.newPage(),
       wrong = [];
-    t.after(async () => {
+    atEnd(t, async () => {
       await page.close();
       demo.closeAllConnections();
       demo.close();

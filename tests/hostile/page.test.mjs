@@ -4,6 +4,7 @@
 
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
+import { atEnd } from "../at-end.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 import { openSites } from "../page/helpers/sites.mjs";
 import { visitWith } from "../page/helpers/visits.mjs";
@@ -303,7 +304,7 @@ describe("a page of somebody else", { concurrency: 2, skip }, () => {
   async function stranger(t) {
     const context = await browser.newContext(),
       page = await context.newPage();
-    t.after(() => context.close());
+    atEnd(t, () => context.close());
     await page.goto(await strangePage(t));
     return page;
   }
@@ -579,7 +580,7 @@ test("no address of ours runs a script, brings an AI along or asks anybody else"
   );
   const context = await browser.newContext(),
     wrong = [];
-  t.after(() => context.close());
+  atEnd(t, () => context.close());
   context.on("request", (request) => {
     if (/^http/.test(request.url()) && !ours.includes(new URL(request.url()).origin))
       wrong.push(`asked ${request.url()}`);

@@ -13,6 +13,7 @@ import buildForHospitals from "../../sites/main/kit/for-hospitals/build.mjs";
 import { visibleText } from "../../tools/check-numbers.mjs";
 import { inRoot } from "../../tools/files.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
+import { atEnd } from "../at-end.mjs";
 import { faults, NONE } from "../check/helpers/layout.mjs";
 import { openChrome } from "../chrome.mjs";
 
@@ -52,7 +53,7 @@ async function open(t, options = {}) {
   });
   await page.goto(`${addressOf(server)}/kit/for-hospitals/`);
   await page.evaluate(() => document.fonts.ready);
-  t.after(async () => {
+  atEnd(t, async () => {
     await context.close();
     assert.deepEqual(wrong, []);
   });

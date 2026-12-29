@@ -8,6 +8,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import { after, before, describe, test } from "node:test";
 import { inRoot } from "../../tools/files.mjs";
+import { atEnd } from "../at-end.mjs";
 import { NEEDS_DATA } from "../needs.mjs";
 import { startModel } from "../page/helpers/model.mjs";
 import { openBrowser, openSites } from "./helpers/sites.mjs";
@@ -75,7 +76,7 @@ async function openPage(t, address, { before: prepare = async () => {}, step = s
   const wrong = [],
     sent = [],
     lines = [];
-  t.after(async () => {
+  atEnd(t, async () => {
     await context.close();
     await model.close();
     assert.deepEqual(wrong, []);
