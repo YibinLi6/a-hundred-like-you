@@ -1,10 +1,13 @@
 # What MCP clients got from our server
 
-On 28 December 2026 we tried the [server for AI assistants](../../mcp/README.md) with other people's programs. It ran
-on our own computer, in Cloudflare's own runtime (`npx wrangler@4.177.0 dev`), and fetched the tables and cards from
-our websites as they were online. It was not online itself yet.
+The [server for AI assistants](../../mcp/README.md) has been online since 28 December 2026, with version 6.3 of our
+websites: `https://ask.like-you.workers.dev/mcp`. On the same day [two AIs of other makers](#online-with-two-ais) used it
+there.
 
-We have not tried it with Claude itself yet.
+Before that we tried it with other people's programs. For those it ran on our own computer, in Cloudflare's own runtime
+(`npx wrangler@4.177.0 dev`), and fetched the tables and cards from our websites as they were online.
+
+Not yet with Claude: we have not tried it with Claude itself.
 
 ## Clients
 
@@ -53,10 +56,10 @@ What failed, and why it stays so:
 At first a fifth one failed in `server-stateless`: when a client asked for an unknown revision, our server named other
 revisions than it does elsewhere. That is corrected.
 
-## With a real model
+## With a real model, before it was online
 
 `tests/mcp/with-a-model.mjs` is a small assistant. It gives a model our three tools as the server describes them, puts
-[sixteen messages](../../tests/mcp/messages.mjs) to it as people write them, and looks at what was sent and said. The
+[sixteen messages](../../tests/mcp/messages.mjs) (`--set first`) to it as people write them, and looks at what was sent and said. The
 messages were written before any model had been asked.
 
 Gemma 4 26B went first, on Cloudflare's computers. Whenever it called a tool it was the right one, and it sent nothing
@@ -84,6 +87,52 @@ Both called the right tool each time, and neither made up a figure about people.
 - **Our code now takes a hot, swollen joint after the operation for a danger,** in ten languages and in the short form
   that we ask assistants for. Before that only the AI on our own page did.
 - **Each tool says that the reply is to be translated.** Until then only the words for the server as a whole did.
+
+## Online, with two AIs
+
+On 28 December 2026 both AIs asked the server that is online, with the same sixteen messages. Gemma 4 26B did well with
+14 of them and gpt-oss-120b with 10. This went wrong:
+
+| What went wrong | Who | What we did |
+| --- | --- | --- |
+| Somebody had asked about men. The figure counts women and men together, and our reply said so only at its end. The AI wrote "71 % of men" | gpt-oss | The sentence with the figure says it now: "of 100 people, women and men together". The same goes for an age and a disability |
+| Of a hot, swollen calf it sent us everything but the calf, and it wrote "call at once" without saying whom. The other one asked us for "danger" twice | both | The tools name the numbers themselves, 999 and 111, for an AI that never asks us. And they say "send it to our tools", because "call" was read as a telephone call |
+| An illness was sent, as if it were a disability | both | The example that we give shows somebody with diabetes, whose disability is "not said" |
+| Our link was missing, or the answer was in its own words. One of those said more about exercises than our cards do | gpt-oss | The words say what has to stay when an answer is to be short: whom the figure counts, what became of the others, and the link |
+| A figure that is the sum of two of ours, 42 for 12 and 30. That is correct, but we never said it | gpt-oss | Nothing |
+
+Some small AIs pack what they send twice, as text inside of text. The server now takes that apart, one layer of it, and
+only if the fields are those that the tool knows.
+
+### The new words
+
+The new words are not online yet. We tried them on our own computer, with Gemma 4 26B alone, in three rounds. For each
+we had written twelve new messages before any AI had seen them. Our program had also learnt to look more closely: it now sees whatever is wrong
+behind "Disability:". By that measure the sixteen above are 13 and 9.
+
+| Messages | Version 6.3, online | New words |
+| --- | --- | --- |
+| The first twelve | 8 of 12 | not counted, because we chose the words on them |
+| The second twelve | 9 of 12 | 9 of 12 |
+| The third twelve | not asked | 9 of 12, with a sentence changed since the round before |
+
+By the count the new words were no better, but other things went wrong. With the old ones Gemma sent us an illness twice
+in 24 conversations, and once it wrote "Disability: yes" where nobody had said so. With the new ones it sent no illness, but
+guessed a disability four times. Then the figure is that of people with a disability, and lower. Our reply names
+them, so it can be noticed. The other two: our own words had made it leave out the link when no card fits, which is
+corrected, and it answered "And if I did have a disability?" rightly from our last reply, but without asking us again.
+
+We then put a second example into the words, in the place of a rule. We asked again with five messages at which it had
+guessed or sent an illness, and now it did neither. In one it wrote "can't climb the stairs" behind "Disability:", which our
+code takes for "not said". These five are practice. **A count of the final words on messages that no AI has seen is still to be done, with both AIs.**
+The twelve messages for it are written. This asks them, with the address of your models behind `--url`:
+
+```sh
+node tests/mcp/with-a-model.mjs --set last --url http://127.0.0.1:8310/v1 --model gemma-4-26b-a4b --model gpt-oss-120b
+```
+
+All that time no reply of ours gave a figure to a sex, an age or a disability that it doesn't count, and Gemma said whom
+to call in each of the four dangers. In two of them it didn't ask us, and knew the number from our words.
 
 ## As a stranger who means no good
 
