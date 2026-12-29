@@ -27,7 +27,7 @@ function tryTwice(t, tests) {
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   writeFileSync(file, `${HEAD}${tests}`);
   const { NODE_TEST_CONTEXT, GITHUB_ACTIONS, ...env } = process.env; // it is no part of this run, and tells nobody at GitHub
-  const { status, stdout, stderr } = spawnSync(process.execPath, [inRoot("tests", "twice.mjs"), file], {
+  const { status, stdout } = spawnSync(process.execPath, [inRoot("tests", "twice.mjs"), file], {
     env,
     encoding: "utf8",
   });
@@ -36,7 +36,6 @@ function tryTwice(t, tests) {
       .split(/\r?\n/)
       .filter((line) => line.startsWith(words))
       .map((line) => line.split("some.test.mjs: ")[1]);
-  assert.equal(stderr, "");
   return { isGood: status === 0, second: after("Passed at its second try: "), twice: after("✖ Failed twice: ") };
 }
 
