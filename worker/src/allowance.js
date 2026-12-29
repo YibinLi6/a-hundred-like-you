@@ -45,7 +45,18 @@ const usedUp = () => new Error("The neurons of today are used up");
 // unconfirmed  what this copy has used and the counter has not confirmed yet
 // unsent       the part of that which still has to be sent
 // closedUntil  when to ask again after a no
-const newDay = () => ({ date: today(), used: 0, heardAt: 0, unconfirmed: 0, unsent: 0, closedUntil: 0 });
+// asked        how often this copy has asked the counter
+// heard        which of these questions the sum is the answer to
+const newDay = () => ({
+  date: today(),
+  used: 0,
+  heardAt: 0,
+  unconfirmed: 0,
+  unsent: 0,
+  closedUntil: 0,
+  asked: 0,
+  heard: 0,
+});
 
 function use(day, amount) {
   day.unconfirmed += amount;
@@ -54,7 +65,8 @@ function use(day, amount) {
 
 // Tells the counter what this copy has used, and asks whether a call that takes `wants` may begin.
 async function tell(day, counter, limit, wants = 0) {
-  const spent = day.unsent;
+  const spent = day.unsent,
+    turn = (day.asked += 1);
   day.unsent = 0;
   const ask = async () => {
     const body = JSON.stringify({ spent, date: day.date, wants, limit });
@@ -63,7 +75,8 @@ async function tell(day, counter, limit, wants = 0) {
   };
   try {
     const { used, fits } = await beforeDeadline(ask(), Date.now() + PATIENCE);
-    day.used = Math.max(day.used, used); // an answer may come after a later one
+    // An answer may come after a later one. The sum can also fall: a call that wasn't taken gives back its guess.
+    if (turn > day.heard) Object.assign(day, { used, heard: turn });
     day.heardAt = Date.now();
     day.unconfirmed -= spent;
     return fits;
@@ -129,8 +142,11 @@ export class Allowance {
     }
     // The counter is out of order. That is no reason to send a visitor away, but it can't go
     // on for ever, because nothing else would stop a bill.
-    if (fits === null && day.unconfirmed + wants > ALONE) throw new Error("No word from the counter");
-    if (fits === null) use(day, wants);
+    if (fits === null) {
+      if (day.used + day.unconfirmed + wants > limit) throw usedUp();
+      if (day.unconfirmed + wants > ALONE) throw new Error("No word from the counter");
+      use(day, wants);
+    }
     return this.#atTheEnd(day, chat, { counter, limit, later });
   }
 

@@ -171,6 +171,16 @@ test("a hospital's own figure counts only with the signature of its desk, even i
   assert.ok((await forged.own("SOUTH", "read")).ok);
 });
 
+test("a statement that a desk signed for another list counts for nothing here", async () => {
+  cpSync(exact.at("site"), exact.at("older"), { recursive: true });
+  await exact.resign("older", "north", { epoch: "last-year.0123456789abcdef0123456789abcdef" });
+  exact.repack("older");
+  const older = await open(exact, "older"),
+    { ok, reason } = await older.own("NORTH", "read");
+  assert.deepEqual([ok, reason], [false, "changed"]);
+  assert.ok((await older.own("SOUTH", "read")).ok);
+});
+
 test("a blurred figure is told with how far it can be off, and a missing one never as one of fewer than 30 people", async () => {
   const { read } = noisy.json("site/north/own.json").figures,
     asked = { ...noisy.json("catalogue.json").questions[0], joint: "knee" };

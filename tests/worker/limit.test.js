@@ -414,6 +414,16 @@ test("a copy that has heard nothing from the counter says nothing about what is 
   assert.equal((await look(env)).percent_left, null);
 });
 
+test("what refused calls were taken for comes back, and a copy sees that there is something left again", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-24T12:00:00Z") });
+  const { env, kept } = makeEnv(hi, { vars: { DAILY_NEURONS: 1000 } });
+  kept.set("day", at(1000));
+  assert.equal((await look(env)).percent_left, 0);
+  kept.set("day", at(400)); // another copy had begun calls that Workers AI did not take
+  t.mock.timers.setTime(Date.parse("2026-12-24T12:00:11Z"));
+  assert.equal((await look(env)).percent_left, 60);
+});
+
 // --- When the counter fails -------------------------------------------------------------------
 
 test("when the counter fails the answer still comes, but not for ever, and nothing is forgotten", async () => {
@@ -431,6 +441,21 @@ test("when the counter fails the answer still comes, but not for ever, and nothi
   isDown = false;
   assert.equal((await call(env, long(60_000))).status, "ok");
   assert.ok(near(usedToday(kept), 8 * took), "the counter hears of all that it has missed");
+});
+
+test("a counter that fails after the day is used up opens nothing again", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-24T12:00:00Z") });
+  const { env, seen, kept } = makeEnv(hi);
+  let isDown = false;
+  listen(env, async () => {
+    if (isDown) throw new Error("Durable Object is overloaded.");
+  });
+  kept.set("day", at(10_000));
+  assert.equal((await look(env)).percent_left, 0);
+  isDown = true;
+  t.mock.timers.setTime(Date.parse("2026-12-24T12:01:01Z"));
+  assert.equal((await call(env)).status, "used-up");
+  assert.equal(seen.length, 0);
 });
 
 test("whatever gets lost between a copy and the counter, the sum is never less than what was used", async (t) => {

@@ -29,6 +29,14 @@ const flip = (bytes, at) => bytes.map((byte, i) => (i === at ? byte ^ 1 : byte))
 const table = (site, clinic, question = "read") => `${site}/${clinic}/tables/${question}.bin`;
 const tableBytes = 6 * 3 * 5 * 2; // now has 6 bins, conditions 3, and there are 5 levels
 
+/** Runs a command that reads from a server of these tests. This process has to stay free to answer, so it can't wait for it. */
+const run = (...args) =>
+  new Promise((resolve) => {
+    execFile(process.execPath, ["kit/desk.mjs", ...args], { env: quiet() }, (error, stdout, stderr) =>
+      resolve({ status: error?.code ?? 0, stdout, stderr }),
+    );
+  });
+
 test("a sound region passes, from a folder and from the web", async () => {
   const { status, problems, out } = await tamper(() => {});
   assert.deepEqual([status, problems], [0, []]);
@@ -36,13 +44,6 @@ test("a sound region passes, from a folder and from the web", async () => {
 
   const server = await serveSite(clinics.at("site"), 0);
   try {
-    // This process has to stay free to answer the command's requests, so it can't wait for it.
-    const run = (...args) =>
-      new Promise((resolve) => {
-        execFile(process.execPath, ["kit/desk.mjs", ...args], { env: quiet() }, (error, stdout) =>
-          resolve({ status: error?.code ?? 0, stdout }),
-        );
-      });
     const verified = await run("verify", addressOf(server));
     assert.equal(verified.status, 0);
     assert.match(verified.stdout, /Eye clinics, edition/);
@@ -51,6 +52,56 @@ test("a sound region passes, from a folder and from the web", async () => {
   } finally {
     server.closeAllConnections();
     server.close();
+  }
+});
+
+// The page of such a site counts with what epoch.json says, and with the site's own catalogue. It never sees region.json.
+test("a site's own list has to say the same about a region as the region's, and its catalogue has to be the one", async () => {
+  const servers = [await serveSite(clinics.at("site"), 0)],
+    { id, name, noise, epoch, catalogue, bundles, desks } = clinics.json("site/region.json");
+  const listed = {
+    id,
+    name,
+    noise,
+    epoch,
+    origin: addressOf(servers[0]),
+    desks: desks.length,
+    sha256: sha256(clinics.read("site/region.json")),
+    bundles: Object.fromEntries(Object.entries(bundles).map(([question, { bin }]) => [question, bin])),
+  };
+  const texts = clinics.json("catalogue.json");
+  const verify = async (changes, questions = texts) => {
+    clinics.write("front/epoch.json", { format: "outcome-desk/1", catalogue, regions: [{ ...listed, ...changes }] });
+    clinics.write("front/catalogue/catalogue.json", questions);
+    return run("verify", addressOf(servers[1]));
+  };
+  clinics.write("front/epoch.json", {});
+  servers.push(await serveSite(clinics.at("front"), 0));
+  try {
+    const sound = await verify({});
+    assert.deepEqual(
+      [sound.status, /ok +The site's epoch\.json says the same/.test(sound.stdout)],
+      [0, true],
+      sound.stderr,
+    );
+    for (const [what, changes] of [
+      ["noise", { noise: 5 }],
+      ["desks", { desks: desks.length + 1 }],
+      ["read", { bundles: { ...listed.bundles, read: listed.bundles.infection } }],
+    ]) {
+      const { status, stdout } = await verify(changes);
+      assert.equal(status, 1, what);
+      assert.match(stdout, new RegExp(`PROBLEM .*epoch\\.json says something else .*: "${what}"`));
+    }
+    const [first, ...others] = texts.questions,
+      turned = { ...texts, questions: [{ ...first, counted: [first.levels[0]], others: undefined }, ...others] };
+    const { status, stderr } = await verify({}, turned);
+    assert.deepEqual([status, /is not the one that its epoch\.json names/.test(stderr)], [1, true], stderr);
+  } finally {
+    for (const server of servers) {
+      server.closeAllConnections();
+      server.close();
+    }
   }
 });
 

@@ -29,12 +29,13 @@ export function checkFigures({ noise = 0, figures, heldBack = {} }, agreed = 0) 
   const isShare = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
   const isExact = ({ of100, before }) => isShare(of100) && (before === undefined || isShare(before));
   const isBlurred = ({ people, of100, before, giveOrTake: off }) =>
-    isShare(of100) && before === undefined && off === giveOrTake({ people, of100 }, noise);
+    isShare(of100) && before === undefined && off === giveOrTake({ people, of100 }, noise) && off <= MOST_OFF;
   const isHeldBack = ({ few }, id) =>
     noise === 0 && (few === "counted" || few === "others") && !Object.hasOwn(figures, id);
   const areAll = (entries, isRight) =>
     typeof entries === "object" &&
     entries !== null &&
+    !Array.isArray(entries) &&
     Object.entries(entries).every(
       ([id, entry]) =>
         isId(id) && Number.isSafeInteger(entry?.people) && entry.people >= FEWEST_PEOPLE && isRight(entry, id),

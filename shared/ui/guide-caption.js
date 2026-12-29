@@ -230,6 +230,7 @@ export function guideCaption(element, { say, card, openAll }) {
     answering,
     /** Begins in a moment, unless something else stands there by then. */
     soon(begin) {
+      clearTimeout(slow);
       slow = setTimeout(begin, SOON);
     },
     /** The page's own way on, or null. */

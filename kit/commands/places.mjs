@@ -3,6 +3,7 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { toText } from "../lib/bytes.js";
+import { catalogueHash, parseCatalogue } from "../lib/catalogue.js";
 import { webReader } from "../lib/open.js";
 import { PlainError } from "../lib/plain-error.js";
 import { checkEpoch, parseFile } from "../lib/region.js";
@@ -24,7 +25,8 @@ const has = (read, file) =>
  * that holds one folder for each region.
  *
  * :return: a list of { place, read, options }, the last two for openRegion or checkRegion. A site's
- *   epoch.json vouches for its regions: it names the hash that each region.json must have
+ *   epoch.json vouches for its regions: it names the hash that each region.json must have, and what a page
+ *   needs of it, so that the page can count without reading that list
  */
 export async function regionsAt(place) {
   const read = isAddress(place) ? webReader(place) : folderReader(place);
@@ -40,10 +42,14 @@ async function regionsOfSite(place, read) {
   });
   const epoch = parseFile(toText(bytes), "epoch.json");
   await checkEpoch(epoch);
-  return epoch.regions.map(({ origin, sha256: pinned }) => ({
-    place: origin,
-    read: webReader(origin),
-    options: { pinned },
+  const { catalogue } = epoch;
+  // A site that counts by itself has the catalogue as well, and its page reads the tables with that one.
+  if (catalogue && (await catalogueHash(parseCatalogue(toText(await read("catalogue/catalogue.json"))))) !== catalogue)
+    throw new PlainError(`The catalogue at ${place} is not the one that its epoch.json names.`);
+  return epoch.regions.map((region) => ({
+    place: region.origin,
+    read: webReader(region.origin),
+    options: { pinned: region.sha256, named: { ...region, ...(catalogue && { catalogue }) } },
   }));
 }
 

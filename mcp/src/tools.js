@@ -214,11 +214,15 @@ function fits(schema, input) {
   }
 }
 
-/** A call for help from anywhere in a call that is refused. It may be far too long, so it is read piece by piece. */
+/**
+ * A call for help from anywhere in a call that is refused. It may be far too long, so it is read piece by piece, and of
+ * a very long one only the beginning and the end: that takes time, and nothing limits how often somebody is refused.
+ */
 async function callIn(input) {
-  const text = Object.values(Object(input))
+  const all = (typeof input === "string" ? [input] : Object.values(Object(input)))
     .filter((value) => typeof value === "string")
     .join(" ");
+  const text = all.length > 2 * AT_AN_END ? `${all.slice(0, AT_AN_END)} ${all.slice(-AT_AN_END)}` : all;
   for (let at = 0; at < text.length; at += MOST_CHARACTERS) {
     const call = await callFor(text.slice(Math.max(0, at - OVERLAP), at + MOST_CHARACTERS));
     if (call) return call;
@@ -226,6 +230,7 @@ async function callIn(input) {
   return null;
 }
 const OVERLAP = 200; // characters
+const AT_AN_END = 2 * MOST_CHARACTERS;
 
 /**
  * Runs a tool. What goes wrong is told to the assistant in a sentence, so that it can ask again or say so.

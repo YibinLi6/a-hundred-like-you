@@ -113,6 +113,8 @@ test("a key anywhere in the body is refused", async () => {
     ask(`${key.slice(0, 2)}\u200b${key.slice(2)}`),
     // At the start of a line. As the request is written, there is the n of "\n" in front of it.
     ask(`This is my key:\n${key}`),
+    // In two parts of one message. The model gets them as one text.
+    ask([key.slice(0, 6), key.slice(6)].map((text) => ({ type: "text", text }))),
     // In a field that is there twice. Whoever reads the request gets only the second one.
     JSON.stringify(ask("hi")).replace('"content":"hi"', `"content":"${key}","content":"hi"`),
     // In a body that is not JSON at all.
@@ -279,6 +281,9 @@ test("malformed requests", async () => {
     { messages: [SYSTEM, { role: "assistant", tool_calls: [{}] }] },
     { tools: {} },
     { tools: [{ type: "web_search" }] },
+    { tools: [{ type: "function" }] },
+    { tools: [{ type: "function", function: {} }] },
+    { tools: [{ type: "function", function: { name: 5 } }] },
     { tools: [{ type: "function", function: { name: "a b" } }] },
   ];
   for (const change of bad) await refused((env) => post(env, ask("hi", change)));

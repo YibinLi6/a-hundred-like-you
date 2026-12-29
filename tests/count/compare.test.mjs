@@ -267,6 +267,17 @@ test("a small group is offered only if no region stands out in it", { skip }, ()
   assert.ok(checked > 20);
 });
 
+test("noise that takes a sum below nobody doesn't put an honest region out", () => {
+  const layout = { levels: ["no", "yes"], counted: [1], others: [[0]], traits: [], size: 2 },
+    region = (...counts) => ({ counts, noise: 10 });
+  // Everybody at all six said yes, forty at each. The rest is noise, none of it more than one and a half times the usual.
+  const off = howFarOff(layout, [...Array.from({ length: 5 }, () => region(-15, 40)), region(15, 40)]);
+  assert.ok(
+    off.every((one) => one <= 1),
+    off.join(", "),
+  );
+});
+
 test("where the desks add noise, the range of chance is wider, so honest regions stay in", () => {
   const catalogue = { traits: { now: { bins: ["0", "1", "?"] } } },
     question = { id: "made-up", traits: ["now"], levels: ["0", "1"], counted: ["1"] };

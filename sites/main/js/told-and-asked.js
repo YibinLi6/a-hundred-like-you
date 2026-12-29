@@ -134,10 +134,12 @@ const ALL_OVER =
   /\b(?:healed|healing|heals|heal) (?:\w+ )?(?:up|well|nicely|beautifully|fine|lovely|completely|perfectly|great)\b|\b(?:has|have|had|is|are|it|all|fully|finally|now) healed\b|\b(?:took|taken) (?:\w+ ){1,6}to (?:heal|settle|go|clear|calm)\b|\b(?:went|gone|go|goes|cleared|settled|calmed|died|eased) (?:right |all |completely |now )?(?:away|down|up|off)\b|\b(?:gone|sorted|disappeared|vanished|stopped) (?:now|completely|by|after)\b|\b(?:used to|no longer|not any more)\b|\b(?:curad[ao]|cicatrizado|gueri[es]?|cicatrise\w*|verheilt|abgeheilt|guarit[ao]|sarad[ao]|zagoil\w*|vindecat\w*|iyilesti)\b|好了|愈合了|癒合了/;
 const NOT_YET =
   /\b(?:still|not|never|hasnt|havent|isnt|wont|doesnt|didnt|dont|cant|nor|now|today|tonight|yesterday|again|since|this (?:morning|afternoon|evening|week)|last night|at the moment|started|suddenly|todavia|aun|no|hoy|ahora|encore|toujours|pas|aujourdhui|maintenant|noch|nicht|heute|jetzt|ancora|non|oggi|adesso|ainda|nao|hoje|agora|nadal|wciaz|nie|dzis|dzisiaj|teraz|inca|nu|azi|acum|hala|bugun|simdi)\b|[还還没沒今现現]/;
+/** "In 2026" was not long ago while it is 2026 or 2027. */
+const isLately = (words) => Number(/\b\d{4}$/.exec(words)?.[0]) > new Date().getFullYear() - 2;
 /** Whether a sentence speaks of something that is over, as far as its words tell. "It healed, but now it weeps" does not. */
 const isOver = (sentence) => {
   const { text } = fold(sentence),
-    left = text.replace(YEARS_AGO, " ");
+    left = text.replace(YEARS_AGO, (words) => (isLately(words) ? words : " "));
   return (
     (left !== text || ALL_OVER.test(text)) &&
     !NOT_YET.test(

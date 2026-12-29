@@ -93,25 +93,29 @@ const add = (numbers) => numbers.reduce((sum, number) => sum + number, 0);
  */
 function compareIn(layout, regions, match, fewest = 0) {
   const each = regions.map(({ counts }) => levelsOf(layout, counts, match));
-  const all = layout.levels.map((_, level) => Math.max(0, add(each.map((levels) => levels[level])))); // noise can go below zero
-  const everybody = add(all);
+  const sums = layout.levels.map((_, level) => add(each.map((levels) => levels[level]))),
+    atLeastNobody = (levels) => levels.map((people) => Math.max(0, people)); // noise can go below zero
+  const all = atLeastNobody(sums),
+    everybody = add(all);
   if (everybody < fewest) return null;
   const noise = Math.hypot(...regions.map((region) => region.noise));
   const shares = [layout.counted, ...layout.others, ...layout.levels.map((_, level) => [level])].map((some) => ({
     some,
     ...shareOf(layout, all, some, match, noise),
   }));
-  return each.map((levels) => {
+  return each.map((own) => {
+    const levels = atLeastNobody(own),
+      others = atLeastNobody(sums.map((sum, level) => sum - own[level]));
     const people = add(levels),
-      rest = everybody - people;
-    if (rest <= 0) return { off: people > 0 ? Infinity : 0, headline: { off: 0 } };
-    const [headline, ...others] = shares.map(({ some, can, share, low, high }) => {
+      rest = add(others);
+    if (rest === 0) return { off: people > 0 ? Infinity : 0, headline: { off: 0 } };
+    const [headline, ...further] = shares.map(({ some, share, low, high }) => {
       const there = add(some.map((level) => levels[level])),
-        elsewhere = (can - there) / rest;
+        elsewhere = add(some.map((level) => others[level])) / rest;
       const off =
         elsewhere > share ? (elsewhere - share) / (high + APART - share) : (share - elsewhere) / (share - low + APART);
-      return { off, there: there / people, elsewhere };
+      return { off, there: people > 0 ? there / people : 0, elsewhere };
     });
-    return { off: Math.max(people / rest / TIMES, headline.off, ...others.map(({ off }) => off)), headline };
+    return { off: Math.max(people / rest / TIMES, headline.off, ...further.map(({ off }) => off)), headline };
   });
 }
