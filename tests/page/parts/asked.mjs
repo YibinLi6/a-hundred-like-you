@@ -95,10 +95,8 @@ export function asked(world) {
       await here.waitFor({ state: "detached" });
       const came = await idsIn(page, HELP);
       assert.ok(came.length > 0);
-      assert.equal(
-        await ways(page).innerText(),
-        came.length === 1 ? "What might help? 1 card" : `What might help? ${came.length} cards`,
-      );
+      const howMany = size.width > 640 && (came.length === 1 ? " 1 card" : ` ${came.length} cards`); // a phone has no room for it
+      assert.equal(await ways(page).innerText(), `What might help?${howMany || ""}`);
       assert.deepEqual(
         [await page.locator("#answer").isVisible(), await page.evaluate(() => history.length)],
         [true, before[0]],

@@ -321,7 +321,7 @@ export function secondTap(world) {
     assert.deepEqual(went, []);
     assert.match(
       await column(page, "evidence"),
-      /^The evidence desk It sent \d+ cards\. We sent only this: New knee: What helps me sleep/,
+      /^The evidence desk It sent 1 card\. We sent only this: New knee: What helps me sleep/,
     );
   });
 

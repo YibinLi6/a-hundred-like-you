@@ -273,7 +273,7 @@ export function studiesOnCards(world) {
     await settled(page);
     assert.equal(
       await says(page, "E01"),
-      "CiteGuard can't be reached right now. That says nothing about the studies. Ask CiteGuard, another team's website",
+      "CiteGuard can't be reached right now. That says nothing about the study. Ask CiteGuard, another team's website",
     );
     assert.equal(
       await says(page, "E02"),

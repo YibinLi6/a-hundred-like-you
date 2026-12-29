@@ -205,9 +205,9 @@ Then CiteGuard, by another team, checks the studies by number.* Two letters show
 desk and one for the evidence desk. Nothing goes without a yes. On a phone a button says what one gets and who
 would be asked (*Tips for living alone. Ask our two other websites*), and the tap on it shows the words first.
 Whoever reads on down the page finds the offer folded to one quiet line. When both have answered, the visitor
-sees them hand over their cards. Above these stand the names of all three websites side by side, with the words
-that each was sent, and what CiteGuard has found. Whoever has read on meanwhile isn't taken there, and finds a
-button.
+sees them hand over their cards. Above these stand the names of all three websites side by side, with how many cards
+each desk has sent, the words that it got for them, and what CiteGuard has found. Whoever has read on meanwhile
+isn't taken there, and finds a button.
 
 **And one of them asks something back.** The recovery desk has a card on stairs, but it can't know whether somebody
 has any: *Do you have stairs at home?* Our guide has read the visitor's words, so it passes the question on only
