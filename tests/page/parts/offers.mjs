@@ -353,6 +353,30 @@ export function offers(world) {
     assert.equal(await page.evaluate(() => document.activeElement.id), "guide");
   });
 
+  test("whoever opens it with a key keeps it, also where the page itself shows a letter", async (t) => {
+    const page = await open(t, { off: true }),
+      what = offer(page).locator(".what");
+    await offer(page).waitFor();
+    await page.evaluate(() => scrollTo({ top: innerHeight, behavior: "instant" }));
+    await what.waitFor();
+    await what.focus();
+    await page.evaluate(() => document.getElementById("help").scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(800);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(300);
+    assert.equal(
+      await page.getByRole("button", { name: "Ask both" }).isVisible(),
+      true,
+      "it has gone under their hands",
+    );
+    await page.keyboard.press("Tab");
+    assert.equal(
+      await page.evaluate(() => document.querySelector("#guide .offer").contains(document.activeElement)),
+      true,
+      "the next thing is not the letters",
+    );
+  });
+
   test("where the page itself shows a letter the bar has none, and it comes back further on", async (t) => {
     const page = await open(t, { off: true });
     await letter(page, "#help").waitFor();

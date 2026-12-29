@@ -83,7 +83,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
       from = performance.now() + (detail ? UNDER : FRESH); // now the yes stands right under the finger. A key presses nothing the second time, because the focus has gone
       fit();
       opened = scrollY;
-      element.parentElement.focus({ preventScroll: true });
+      (detail ? element.parentElement : element).focus({ preventScroll: true }); // whoever has opened it with a key is at its buttons
     },
   );
   const yes = button("", "btn small yes", send);
@@ -96,7 +96,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   });
   const element = el(
     "div",
-    { class: "offer", role: "group", "aria-labelledby": title.id, hidden: true },
+    { class: "offer", role: "group", "aria-labelledby": title.id, tabindex: "-1", hidden: true },
     el("div", {}, title, el("div", { class: "row" }, what, no, other)),
     el("div", { class: "slips" }, giver(), slips),
   );
@@ -257,7 +257,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
 
   /** Below the people the page goes on, and when `change` gives them another room it moves. Whoever reads there keeps their place. */
   function stay(change) {
-    const below = document.querySelector("main > :not([hidden]) .part"),
+    const below = document.querySelector("main > :not([hidden]) .part:not([hidden])"),
       topOf = () => below?.getBoundingClientRect().top ?? Infinity;
     const at = scrollY,
       top = topOf();
