@@ -96,7 +96,7 @@ export function sowing(world) {
       assert.match(
         straight(await textOf(page, HERS)),
         new RegExp(
-          `at the earliest\\. Ask Sow Clock Sow Clock has a list of what can be sown when\\. ${ABOUT.replaceAll(".", "\\.")} Nothing about you goes there, only the request for its list\\.$`,
+          `at the earliest\\. Ask Sow Clock Sow Clock has a list of what can be sown when\\. ${ABOUT.replaceAll(".", "\\.")} We only ask for its list, and send nothing about you\\.$`,
         ),
       );
       assert.deepEqual(asked, []);
