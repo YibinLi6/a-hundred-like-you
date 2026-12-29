@@ -18,14 +18,16 @@ club's assistant puts both into one answer:
 
 ## Make it yours
 
+You need Node 22.15 or later. Run every command in the project's main folder, on Windows in Git Bash.
 `SKILL_DIR` is the toolkit's folder, `skills/agentify-website`. In this project it is
 `vendor/skills/agentify-website`.
 
 ```sh
+SKILL_DIR=vendor/skills/agentify-website
 cp -R examples/garden-club/site my-site
-cp -R SKILL_DIR/runtime my-site/runtime
-node SKILL_DIR/scripts/build_network.mjs my-site/garden_club.hocon --manifest my-site/agent-manifest.json
-node SKILL_DIR/scripts/serve_site.mjs my-site --port 8200 --open-as 127.0.0.1
+cp -R "$SKILL_DIR/runtime" my-site/runtime
+node "$SKILL_DIR/scripts/build_network.mjs" my-site/garden_club.hocon --manifest my-site/agent-manifest.json
+node "$SKILL_DIR/scripts/serve_site.mjs" my-site --port 8200 --open-as 127.0.0.1
 ```
 
 The build warns that there is no "cruse" block. That is meant so: this assistant only writes, and needs no

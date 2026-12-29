@@ -109,13 +109,14 @@ need people. If one of these languages is yours, please correct us.
 
 1. Copy `sites/main/js/page/languages/es.js` and translate what stands behind each colon. Say in `madeBy` who
    made the translation and who has read it. `es-whose.js` next to it finds out for whom somebody asks
-   ("mi madre"). A language can begin without one.
+   ("mi madre"). A language can begin without one: then leave out the line that imports it, and `asked`.
 2. Offer it in `OFFERS` in `sites/main/js/early.js`.
-3. Say in `tests/page/languages.test.mjs` how the language says "12 of 100" and "you", and in
+3. Say in `tests/page/languages.test.mjs` how the language says "12 of 100", "you" and the rest of what is
+   asked there under `KNOWN`, and in
    `tests/page/parts/languages.mjs` what its first screens say.
 4. Add the language to every line in the two `plan.json` with the lines for the fridge, and translate the cards into
    a `cards.<code>.json` at the same two websites. Tell `tests/cards/translations.test.mjs` how the language says
-   "not" and "only". Until then the lines and the cards stand there in English.
+   "not", "only", a month, Scotland and the rest of what is asked there. Until then the lines and the cards stand there in English.
 5. To give these two websites a page in the language, translate the file `sites/evidence/js/page/build/words/es.js`
    as well. Then name the language in `OFFERS` in `languages.mjs` one folder up, in `sites/evidence/css/both.css`
    and in `tests/partner-pages/languages.test.mjs`.
