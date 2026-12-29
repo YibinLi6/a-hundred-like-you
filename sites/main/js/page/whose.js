@@ -41,6 +41,8 @@ export const PEOPLE = [
 ];
 /** Somebody else, for whom they have no such word: "Jo can't swing her leg over Biscuit any more." */
 export const THEM = "them";
+/** The woman of the example (../example.js): "12 of 100 people like her". */
+export const HER = "her";
 
 /** What the visitor wrote up to their first goal, and what else has a goal in it. A question to the guide can be about anything. */
 function aboutGoals({ words, goals }) {

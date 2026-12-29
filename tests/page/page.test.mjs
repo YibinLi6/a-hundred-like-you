@@ -15,6 +15,7 @@ import { closest } from "./parts/closest.mjs";
 import { comparePart } from "./parts/compare.mjs";
 import { down } from "./parts/down.mjs";
 import { ears } from "./parts/ears.mjs";
+import { example } from "./parts/example.mjs";
 import { figurePart } from "./parts/figure.mjs";
 import { first } from "./parts/first.mjs";
 import { fridge } from "./parts/fridge.mjs";
@@ -100,3 +101,4 @@ part("on paper", paper);
 part("the visitor's language", languages);
 part("when something is out of reach", down);
 part("with a plug pulled", pulled);
+part("the example", example); // after "what the guide offers": both send the same words to the same model, and that one counts them

@@ -6,6 +6,7 @@ import { sayAnswer } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, label } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
+import { isExample } from "../early.js";
 import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
 import { cardsFor, help, weeks } from "./cards.js";
@@ -57,7 +58,11 @@ export function answer(page) {
     { class: "words", type: "button", onClick: () => toPart("limits") },
     el("span", {}, t`How sure is this?`),
   );
-  const toCheck = el("a", { class: "words", href: "check/#count" }, el("span", {}, t`Check it yourself`)); // an address with the question would stay in the browser's history
+  const toCheck = el(
+    "a",
+    { class: "words", href: isExample ? "check/?example#count" : "check/#count" },
+    el("span", {}, t`Check it yourself`),
+  ); // an address with the question would stay in the browser's history
   const down = el("p", { class: "down" }); // to more about it, one beside the other
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong

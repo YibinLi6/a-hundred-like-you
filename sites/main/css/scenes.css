@@ -322,7 +322,7 @@
 .leaf-foot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0 2rem; margin-top: .75rem; line-height: 1.35; }
 .leaf-foot.brief { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .leaf-foot.brief > div { display: none; }
-.leaf-foot .by-ai { grid-column: 1 / -1; }
+.leaf-foot .by-ai, .leaf-foot > .studies { grid-column: 1 / -1; }
 .leaf-foot .words { margin-block: -.9rem; font-size: 1.25rem; }
 .leaf-foot p .words { font: inherit; } /* "and 3 more" */
 .leaf-usual { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 2rem; margin: .5rem 0 .75rem; }

@@ -34,7 +34,13 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
-  "After {1} operations, people told England's NHS how it went.": "Tras {1} operaciones, la gente contó al NHS inglés cómo le fue.", // not read yet
+  "An example: she can't kneel now": "Un ejemplo: ahora no puede arrodillarse", // not read yet
+  "{1} women like her could kneel again with little or no difficulty.": "{1} mujeres como ella pudieron volver a arrodillarse con poca o ninguna dificultad.", // not read yet
+  "Of all people {1} {2} could.": "De todas las personas {1} {2} pudieron hacerlo.", // not read yet
+  "with a new knee,": "con una rodilla nueva,", // not read yet
+  "What people told the NHS, added up from {1} websites{2}.": "Suma de lo que la gente contó al NHS, en {1} páginas web{2}.", // not read yet
+  ", one for each hospital": ", una por cada hospital", // not read yet
+  "See her answer": "Ver la respuesta para ella", // not read yet
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
   "Who made it?": "¿Quiénes somos?",
   "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
@@ -846,6 +852,7 @@ const sentences = {
   "No hospital here has that name. Try the town, or part of the name.": "Aquí no hay ningún hospital con ese nombre. Pruebe con la ciudad o con parte del nombre.",
   "The list of hospitals can't be loaded right now. Check your connection and type again.": "Ahora mismo no se puede cargar la lista de hospitales. Compruebe su conexión y vuelva a escribir.",
   "You wrote {1}.": "Usted ha escrito {1}.",
+  "She wrote {1}.": "Ella ha escrito {1}.", // not read yet
   "Not this one": "No es este",
   "Choose another hospital": "Elegir otro hospital",
   "Which hospital is yours?": "¿Cuál es su hospital?",
@@ -1678,6 +1685,7 @@ const sentences = {
   "sister-in-law": "cuñada",
   "brother-in-law": "cuñado",
   "them": "familiar", // not read yet
+  "her": "ella", // not read yet
 };
 
 // How a sentence changes with whoever speaks or is spoken of. On the left what stands in a sentence
@@ -1703,5 +1711,7 @@ const fromMe = {
   "en mi caso": "en el caso de mi {1}",
   "personas de mi edad": "personas de la edad de mi {1}",
 };
+/** And what of that becomes of "su ella" and "mi ella", in the example. */
+const hers = { "su ella": "ella", "mi ella": "ella", "Su ella": "Ella", "Mi ella": "Ella" };
 
-export default { region: "es-ES", madeBy, sentences, asked, forWhom, asMe, asTheirs, fromMe };
+export default { region: "es-ES", madeBy, sentences, asked, forWhom, asMe, asTheirs, fromMe, hers };

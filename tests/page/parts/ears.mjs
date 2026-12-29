@@ -25,7 +25,7 @@ const GOALS = [
 ];
 /** Where a phone has little room, some parts stand higher or lower than where they are read out. */
 const SCENES = {
-  "the first screen": { place: { scene: "arrive" }, elsewhere: ".brief" }, // the message box comes first
+  "the first screen": { place: { scene: "arrive" }, elsewhere: ".sign" }, // the message box comes first
   "the pictures": { place: { scene: "arrive", view: "pictures" }, elsewhere: ".foot" }, // always in sight
   "what was heard": { place: { scene: "heard" }, elsewhere: ".foot" },
   "a question about the visitor": { place: { scene: "about" }, elsewhere: ".ways" }, // the answers come first, and then the way back

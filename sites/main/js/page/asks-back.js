@@ -8,6 +8,7 @@ import { tell } from "../../ui/ears.js";
 import { SPACE, t } from "../../ui/translate.js";
 import { sayAskedBack } from "./asking.js";
 import { OUT_OF_REACH, wordsOf } from "./letters.js";
+import { smooth } from "./wording.js";
 
 /** The bubble of the one question of a visit: { element, draw() }. */
 export function bubble(page) {
@@ -52,7 +53,7 @@ export function bubble(page) {
           {},
           inTurn(
             isSilent && OUT_OF_REACH.recovery,
-            page.whose && t`Answer for your ${t(page.whose)}.`,
+            page.whose && smooth(t`Answer for your ${t(page.whose)}.`),
             sends("yes", t`Yes sends only these words: ${out(yes)}`),
             sends("no", no ? t`No sends only these: ${out(no)}` : t`No sends nothing.`),
           ),

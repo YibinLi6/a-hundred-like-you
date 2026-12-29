@@ -352,7 +352,7 @@ export function first(world) {
       const covered = (left, width) => page.evaluate((part) => window.peopleBehind(part), { ...question, left, width });
       assert.equal(await covered(question.left, question.width), 0, `somebody stands behind the question ${where}`);
       if (height > 624)
-        for (const beside of [question.left - 140, question.right + 40])
+        for (const beside of [question.left - 140, question.right + 40].filter((left) => left > 0))
           assert.ok((await covered(beside, 100)) > 0.3, `nobody stands beside the question ${where}`);
       if (!state || [641, 690, 703, 720, 730].includes(height))
         assert.ok(Math.max(...examples.map(({ bottom }) => bottom)) < height, `an example is out of sight ${where}`);

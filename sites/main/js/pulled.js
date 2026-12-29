@@ -6,6 +6,8 @@
 // a dead line. For "nonsense" it plays the AI itself, and nothing goes to a real one. Only the
 // address is known elsewhere, to start again with it: what the page does then, it would do in earnest, too.
 
+import { keepApart, sayAlways } from "./apart.js";
+
 /** What the played AI says, one after the other. Somebody could send such a link to a patient, so nothing in it may do harm. */
 export const NONSENSE = [
   { text: "For you the chance is 95%." },
@@ -62,11 +64,16 @@ const SAYS = {
   },
 };
 
+const wordsFor = (plug, language) => {
+  const { [plug]: what, back, swap, away } = SAYS[language] ?? SAYS.en;
+  return { what, back: plug === "nonsense" ? swap : back, away };
+};
+
 /** Pulls the plug with this name. From then on every page in this tab with that address says so, all the time. */
 export async function pull(plug) {
   if (!Object.hasOwn(PLUGS, plug)) return;
   keepApart(plug);
-  sayIt(plug); // before anything can go wrong
+  sayAlways("plug", (language) => wordsFor(plug, language)); // before anything can go wrong
   const isCut = PLUGS[plug](await import("../bridge/sites.js")); // written by build.mjs
   cut(isCut, plug === "nonsense" ? playTheAi : fail);
   if (plug === "nonsense") nameTheAi();
@@ -141,100 +148,5 @@ export async function playTheAi(request) {
   ].map((part) => JSON.stringify({ ...reply(part), object: "chat.completion.chunk" }));
   return new Response([...parts, "[DONE]"].map((part) => `data: ${part}\n\n`).join(""), {
     headers: { "Content-Type": "text/event-stream" },
-  });
-}
-
-// --- Nobody may take this page for the usual one -------------------------------------------------------
-
-/** What the page keeps of a visit in this tab (page/memory.js), and that somebody wants no AI (agents/card-desk.js). */
-const OF_THE_VISIT = /^hundred-(?:visit|shown|written|no-ai)$/;
-
-/** All of that has another name here. So the usual page finds nothing of this visit, however somebody gets there. */
-function keepApart(plug) {
-  for (const way of ["getItem", "setItem", "removeItem"]) {
-    const asEver = Storage.prototype[way];
-    Storage.prototype[way] = function (name, ...value) {
-      return asEver.call(this, OF_THE_VISIT.test(name) ? `${name} ${plug}` : name, ...value);
-    };
-  }
-}
-
-const words = (plug) => {
-  const { [plug]: what, back, swap, away } = SAYS[document.documentElement.lang] ?? SAYS.en;
-  return { what, back: plug === "nonsense" ? swap : back, away };
-};
-
-function sayIt(plug) {
-  const root = document.documentElement;
-  document.head.append(
-    Object.assign(document.createElement("link"), {
-      rel: "stylesheet",
-      href: new URL("../css/pulled.css", import.meta.url).href,
-    }),
-  );
-  const lines = new Set();
-  const write = () => {
-    const { what, back, away } = words(plug);
-    for (const line of lines) {
-      const [says, paper, link] = line.children;
-      says.textContent = what;
-      paper.textContent = away;
-      link.textContent = back;
-    }
-  };
-  const lineIn = (place) => {
-    const line = document.createElement("div"),
-      link = Object.assign(document.createElement("a"), { href: "./" });
-    line.className = "pulled";
-    line.role = "note";
-    line.append(document.createElement("b"), document.createElement("span"), link);
-    lines.add(line);
-    write();
-    place.prepend(line);
-    return line;
-  };
-
-  /** The line takes its height from what the first look at a scene can show, as the one about the language does. */
-  const keepRoom = (height) => {
-    root.style.removeProperty("--head");
-    const head = getComputedStyle(root).getPropertyValue("--head");
-    root.style.setProperty("--head", `calc(${head} + ${height}px)`);
-    root.style.setProperty("--pulled", `${height}px`);
-  };
-  const begin = () => {
-    const line = lineIn(document.body);
-    new ResizeObserver(() => keepRoom(line.offsetHeight)).observe(line);
-    addEventListener("resize", () => keepRoom(line.offsetHeight));
-  };
-  if (document.body) begin();
-  else document.addEventListener("DOMContentLoaded", begin);
-
-  new MutationObserver((changes) => {
-    for (const { target, attributeName } of changes) {
-      if (attributeName === "lang") write();
-      // A panel lies over the page, so it gets a line of its own. Only a call for help has none: nobody may read "only a
-      // test" above "Call 999 now".
-      else if (target.matches(".panel[open]:not(.urgent)") && !target.querySelector(":scope > .pulled")) lineIn(target);
-    }
-  }).observe(root, { attributeFilter: ["lang", "open"], subtree: true });
-  sayItInCopies(plug);
-}
-
-/** Words that leave the page by the clipboard or a phone's own menu begin with the line, too. */
-function sayItInCopies(plug) {
-  const marked = (text) => {
-    const { what, away } = words(plug);
-    return `${what} ${away}\n\n${text}`;
-  };
-  const { clipboard } = navigator,
-    write = clipboard?.writeText.bind(clipboard),
-    share = navigator.share?.bind(navigator);
-  if (write) clipboard.writeText = (text) => write(marked(text));
-  if (share) navigator.share = (what) => share({ ...what, text: marked(what.text ?? "") });
-  document.addEventListener("copy", (event) => {
-    const text = getSelection().toString();
-    if (!text || event.target.closest?.("input, textarea")) return;
-    event.clipboardData.setData("text/plain", marked(text));
-    event.preventDefault();
   });
 }

@@ -14,7 +14,7 @@ import { AGE, apart, WHY } from "../compare/groups.js";
 import { sayGroup } from "../compare/on-stage.js";
 import { firstTitle, isAnother, keepingPlace } from "./compare.js";
 import { addStyles } from "./styles.js";
-import { forWhom, fromMe } from "./wording.js";
+import { forWhom, fromMe, smooth } from "./wording.js";
 
 /** What the figure can be counted by: the title of these rows, and the words that lead there. */
 const COUNTED_BY = {
@@ -106,7 +106,7 @@ export async function compared(page, { part, title, body, stage }) {
           : isSingle
             ? forWhom(t`${who}, like you`, page.whose)
             : page.whose
-              ? t`Like your ${t(page.whose)}`
+              ? smooth(t`Like your ${t(page.whose)}`)
               : t`People like you`;
       return by === "now"
         ? t(question.answers[question.levels.indexOf(row.match.now)])

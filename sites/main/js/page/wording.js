@@ -1,7 +1,7 @@
 // The page's own short phrases. Results are never phrased here: they come from shared/count/sentences.js.
 
 import { everyText, list, Sentence, t } from "../../ui/translate.js";
-import { THEM } from "./whose.js";
+import { HER, THEM } from "./whose.js";
 
 /** "Kneel down and get up again" in the middle of a sentence. */
 export const lower = (sentence) =>
@@ -100,7 +100,9 @@ const reworded = (said, change, name, whose) =>
     text instanceof Sentence
       ? text.changed((words, i, language) =>
           language[name]
-            ? outsideQuotes(words, (rest) => exchanged(rest, language[name], whose && String(t(whose))))
+            ? outsideQuotes(words, (rest) =>
+                inHers(exchanged(rest, language[name], whose && String(t(whose))), language),
+              )
             : inTheir(change(words)),
         )
       : inTheir(change(text)),
@@ -177,28 +179,38 @@ const THEY = {
   ...Object.fromEntries(Object.entries(DOES).map(([many, one]) => [one, many])),
 };
 const CAN = "can|could|did|may|might|must|should|will|would";
+/** How the two of them are spoken of who have no word of their own, and what that makes of a verb. */
+const ALONE = {
+  [THEM]: { they: "they", their: "their", verb: (one) => THEY[one] ?? one },
+  [HER]: { they: "she", their: "her", verb: (one) => one },
+};
 const like = (one, other) => (/^[A-Z]/.test(one) ? other.charAt(0).toUpperCase() + other.slice(1) : other);
 /**
- * The rules here put "your" or "my" before every person. Of somebody without a word (THEM in whose.js) they would
+ * The rules here put "your" or "my" before every person. Of somebody without a word (THEM and HER in whose.js) they would
  * say "your them wants", "should my them" and "my them's knee": that is "they want", "should they" and "their knee".
  */
-const inTheir = (text) =>
+const inTheir = (text) => Object.entries(ALONE).reduce(alone, text);
+const alone = (text, [them, { they, their, verb: agreed }]) =>
   text
     .replace(
-      new RegExp(`\\b(is|has|does|${CAN}) (?:my|your) them\\b(?!')`, "gi"),
-      (_, verb) => `${like(verb, THEY[verb.toLowerCase()] ?? verb)} they`,
+      new RegExp(`\\b(is|has|does|${CAN}) (?:my|your) ${them}\\b(?!')`, "gi"),
+      (_, verb) => `${like(verb, agreed(verb.toLowerCase()))} ${they}`,
     )
     .replace(
       new RegExp(
-        `(?<!\\b(?:about|as|for|from|like|of|on|than|to|with) )\\b(my|your) them (most )?(${Object.keys(THEY).join("|")}|${CAN})\\b`,
+        `(?<!\\b(?:about|as|for|from|like|of|on|than|to|with) )\\b(my|your) ${them} (most )?(${Object.keys(THEY).join("|")}|${CAN})\\b`,
         "gi",
       ),
-      (_, my, most = "", verb) => `${like(my, "they")} ${most}${THEY[verb] ?? verb}`,
+      (_, my, most = "", verb) => `${like(my, they)} ${most}${agreed(verb)}`,
     )
-    .replace(/\b(if|once|that|when) (?:my|your) them\b(?!')/gi, "$1 they")
-    .replace(/\b(my|your) them('s)?/gi, (_, my, of) => like(my, of ? "their" : "them"));
+    .replace(new RegExp(`\\b(if|once|that|when) (?:my|your) ${them}\\b(?!')`, "gi"), `$1 ${they}`)
+    .replace(new RegExp(`\\b(my|your) ${them}('s)?`, "gi"), (_, my, of) => like(my, of ? their : them));
+/** Other languages say in their file what becomes of their "your" and "my" before the word for her: { "su ella": "ella" }. */
+const inHers = (text, { hers = {} }) =>
+  Object.entries(hers).reduce((all, [owned, her]) => all.replaceAll(owned, her), text);
 /** The same for a sentence with a gap for them: "Answer for your {1}." */
-export const smooth = (sentence) => sentence.changed(inTheir);
+export const smooth = (sentence) =>
+  sentence.changed((text, i, language) => (language.hers ? inHers(text, language) : inTheir(text)));
 
 /**
  * What the patient says or asks, on a sheet for somebody else: "What could make this more likely for
@@ -209,7 +221,7 @@ export const fromMe = (said, whose) =>
   whose ? reworded(said, (text) => aboutThem(text, whose), "fromMe", whose) : said;
 
 function aboutThem(text, whose) {
-  if (new RegExp(`\\b${whose === THEM ? "my " : ""}${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text))
+  if (new RegExp(`\\b${whose in ALONE ? "my " : ""}${whose}\\b`, "i").test(text) || /\bI will be helping\b/.test(text))
     return text;
   const them = `my ${whose}`;
   const said = (words) =>

@@ -72,6 +72,7 @@ const languages = await Promise.all(
     return { page, guide, ...language, sentences: { ...language.sentences, ...(await onCards(code)) } };
   }),
 );
+const { HER } = await load("sites/main/js/page/whose.js"); // the woman in the example, whom nobody asks for
 const said = await everySentence();
 const { neighbours } = await readJson(inRoot("sites", "main", "neighbours.json"));
 
@@ -101,7 +102,7 @@ for (const language of languages) {
       "these are not translated yet",
     );
     assert.deepEqual(
-      Object.keys(page.sentences).filter((english) => !said.has(english)),
+      Object.keys(page.sentences).filter((english) => !said.has(english) && english !== HER),
       [],
       "the page no longer says these",
     );
