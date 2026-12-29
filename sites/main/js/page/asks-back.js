@@ -54,8 +54,8 @@ export function bubble(page) {
           inTurn(
             isSilent && OUT_OF_REACH.recovery,
             page.whose && smooth(t`Answer for your ${t(page.whose)}.`),
-            sends("yes", t`Yes sends only these words: ${out(yes)}`),
-            sends("no", no ? t`No sends only these: ${out(no)}` : t`No sends nothing.`),
+            sends("yes", t`If you say yes, we send only this: ${out(yes)}`),
+            sends("no", no ? t`If you say no, we send only this: ${out(no)}` : t`If you say no, nothing is sent.`),
           ),
         ),
         el("div", { class: "row" }, button(t`Yes`, "btn small", "yes"), button(t`No`, "btn small line", "no")),

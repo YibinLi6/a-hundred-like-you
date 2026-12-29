@@ -52,8 +52,9 @@ function reminder(quote) {
  * What the guide says when it offers to send these requests: { say, more, about, brief, to(site) }. `say` holds its
  * sentences, and `more` what is good to know before a yes: whose websites they are, and in which language they may
  * answer. Where there is only room for two short lines, `about` is what they are about, in the visitor's words or as the
- * name of a goal, or null, and `brief` the question. to(site) has the name of a site and what to know about it. A low window leaves out what has the class "spare": there the slips say it. `isHers` is for the example, where
- * somebody else has written.
+ * name of a goal, or null, and `brief` the question. to(site) has the name of a site and what to know about it. A low
+ * window leaves out what has the class "spare": there the slips say it. `isHers` is for the example, where somebody else
+ * has written.
  */
 export function offerOf(offers, { isHers = false } = {}) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
@@ -63,10 +64,8 @@ export function offerOf(offers, { isHers = false } = {}) {
   const goal = offers.find((offer) => offer.goal)?.goal,
     about = quotes[0] ?? (goal ? capital(short(goal)) : null),
     ask = t`Shall I ask ${isOne ? inSentence(sites[0]) : t`two other websites`}?`;
-  const spare = (words) => el("span", { class: "spare" }, words);
   const whose =
-    areOurs &&
-    (isOne ? spare(t`It is another website of ours.`) : t`Both are ours${spare(t`, each with its own subject`)}.`);
+    areOurs && (isOne ? el("span", { class: "spare" }, t`It's one of our own websites.`) : t`Both are ours.`);
   return {
     say: [quotes.length && (isHers ? t`She wrote ${list(quotes)}.` : t`You wrote ${list(quotes)}.`), ask].filter(
       Boolean,
@@ -144,13 +143,13 @@ export function aboutDesks(regions, all) {
     el(
       "p",
       { class: "t-label" },
-      together(fetched, t`Each holds the hidden tables of all its desks, and your browser added them up.`),
+      together(fetched, t`Each holds the hidden tables of all its hospitals, and your browser added them up.`),
     ),
     el("p", {}, t`You can add up all ${all} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
     el(
       "p",
       {},
-      t`We built all ${all} desks ourselves, from public records. No hospital runs one yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`,
+      t`We built all ${all} websites ourselves, from public records. No hospital runs one yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`,
     ),
   ];
 }

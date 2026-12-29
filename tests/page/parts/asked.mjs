@@ -301,7 +301,7 @@ export function asked(world) {
       assert.deepEqual(await cardsOn(page), []);
       assert.match(
         await textOf(page, BAND),
-        /^Two other websites may know more to ask\. Both are ours, each with its own subject\. The questions they send come onto this page\. The evidence desk .+ The recovery desk .+ Ask both$/,
+        /^Two other websites may know more questions worth asking\. Both are ours\. The questions they send will be added here\. The evidence desk .+ The recovery desk .+ Ask both$/,
       );
       const words = await band.locator("q").allInnerTexts();
       assert.equal(words.length, 2);

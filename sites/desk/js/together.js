@@ -87,18 +87,18 @@ export function sayTogether({
   const rest = question.others.map(({ text }, i) =>
     text.replace("{n}", others[i] || "fewer than 1 of 100").replace(/\.$/, ""),
   );
-  const counted = missing ? `${desks} desks` : `All ${desks} desks`;
+  const counted = missing ? `${desks} hospitals` : `All ${desks} hospitals`;
   return {
     caption: [
-      `${counted} together: ${some(of100)} of 100 ${whom(group)} ${sayDid(question, group)}`,
+      `${counted} added up: ${some(of100)} of 100 ${whom(group)} ${sayDid(question, group)}`,
       capital(rest.map(lower).join("; ")),
-      `They counted it because this desk asked, for about six months after a new ${question.joint}`,
+      `Counted because this desk asked, for about six months after a new ${question.joint}`,
     ]
       .map((one) => `${one}.`)
       .join(" "),
     whom: capital(whom(group)),
     others: rest.map((one) => `${capital(one)}.`),
-    counted: `${counted} counted this together from ${people.toLocaleString("en-GB")} people, because this one asked. Counted in another year, the figure would most likely be between ${range[0]} and ${range[1]}.`,
+    counted: `That is out of ${people.toLocaleString("en-GB")} people, added up from ${missing ? desks : `all ${desks}`} hospitals. Counted in another year, the figure would most likely be between ${range[0]} and ${range[1]}.`,
     everyone: `Of everyone who had a new ${question.joint}, it was ${some(everyone)} of 100.`,
     wider: isWider
       ? "Even in all of England too few people were like that in everything, so this is a wider group."

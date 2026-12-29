@@ -141,17 +141,33 @@ test("a call for help needs no table, no quota and no English", async () => {
   server.world?.repair();
 });
 
-test("an assistant that only says there is a danger hears whom to call", async () => {
-  for (const [name, field] of [
-    ["people_like", "request"],
-    ["find_evidence", "about"],
-    ["first_weeks", "about"],
-  ])
-    for (const text of ["danger", "New knee: possible danger.", "It's urgent"]) {
-      const { content, structuredContent } = await server.call(name, { [field]: text });
-      assert.equal(structuredContent.call_for_help, content[0].text);
-      assert.match(content[0].text, /999 for chest pain.* 111 for a hot, swollen calf/, `${name}: ${text}`);
-    }
+test("an assistant that only says there is a danger hears whom to call, whatever else goes wrong", async () => {
+  const WEBSITES = ["http://main.test/epoch.json", "evidence.test", "recovery.test"];
+  const troubles = {
+    nothing: () => {},
+    "our websites can't be reached": () => WEBSITES.forEach((one) => server.world?.break(one, "no network")),
+    "too many questions": () => (server.limit.isReached = true),
+  };
+  for (const [trouble, begin] of Object.entries(troubles)) {
+    later(); // so that no table is at hand
+    begin();
+    for (const [name, field] of [
+      ["people_like", "request"],
+      ["find_evidence", "about"],
+      ["first_weeks", "about"],
+    ])
+      for (const text of ["danger", "New knee: possible danger.", "It's urgent"]) {
+        const { content, structuredContent } = await server.call(name, { [field]: text });
+        assert.equal(structuredContent?.call_for_help, content[0].text, `${trouble}: ${name}: ${text}`);
+        assert.match(
+          content[0].text,
+          /999 for chest pain.* 111 for a hot, swollen calf/,
+          `${trouble}: ${name}: ${text}`,
+        );
+      }
+  }
+  server.limit.isReached = false;
+  server.world?.repair();
 });
 
 test("whom to call stands in every description, and is what our own replies say", async () => {

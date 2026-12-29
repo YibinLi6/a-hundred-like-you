@@ -10,7 +10,7 @@ const DESK = { room: 109, board: [90, 54], person: 1.22, height: 212 };
  * On a phone the people stand above the squares, so that the words and buttons at its lower edge never hide one of them. All of
  * it is in sight there if squares this low leave the people enough room. If not, the page scrolls.
  */
-const PHONE = { square: { least: 13.75, most: 17 }, people: { least: 150, most: 230 } };
+const PHONE = { square: { least: 13.5, most: 17 }, people: { least: 146, most: 230 } };
 
 /**
  * :param width, height: the room there is. On a phone the height is what can be seen at once, and the picture may be higher

@@ -36,6 +36,7 @@ export default {
   usual: (n, alike) => (alike ? `${n} of 100 would be usual for people who started out alike` : `${n} of 100 is usual across England`),
   form: (usual) => `${usual}, but the difference may come from the form: many of this hospital's seem to have been collected in another way.`,
   noUsual: "This page can't say what would be usual there, so the figure alone tells you little.",
+  everybodyThere: "That figure is for all who answered there together. No hospital's website tells it for some of them alone, because that could give somebody away.",
 
   // Who "people like you" are.
   topics: { now: "how it was before the operation", disability: "having a disability or not", conditions: "other illnesses", sex: "being a woman or a man", long: "how long it had been a problem", anxious: "feeling anxious or low" },
@@ -88,7 +89,7 @@ export default {
   whoseIsIt: "This is not the NHS: it is an independent page, and no hospital runs it or has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
   whoAmI: "I am a computer program, an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
   whoSees: "When the AI is on, it reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
-  aboutDesks: "Each desk is a small website of ours that speaks for the people operated on at one hospital. When you look at a goal, they all count together.",
+  aboutDesks: "A desk is the small website that we made for one hospital. When you look at a goal, the tables of all of them are added up.",
   whoRuns: (all) => `No hospital runs one yet. We built all ${all ?? "of them"} from a public list, so we know what is in every table. When hospitals run their own, nobody can read a single one of them, and neither can we.`,
   slow: "The AI is slow right now, so I went by the words I know.",
   noAi: "No AI here, so I went by words I know.",

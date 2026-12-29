@@ -16,7 +16,8 @@ main:focus, #cards:focus { outline: none; }
 .picks span { display: block; padding: .3rem .5rem .45rem; border-radius: var(--cut-out); }
 .picks :checked + span { background: var(--ink); color: var(--ground); }
 .picks :focus-visible + span { outline: 4px solid var(--ink); outline-offset: 2px; }
-@media (pointer: coarse) { .picks span { padding-block: .9rem .95rem; } }
+.picks button { display: none; padding: .3rem .5rem .45rem; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; cursor: pointer; }
+@media (pointer: coarse) { .picks :is(span, button) { padding-block: .9rem .95rem; } }
 @media (hover: hover) { .picks label:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; } }
 
 /* --- A card ------------------------------------------------------------------------------------------- */
@@ -89,7 +90,7 @@ main:focus, #cards:focus { outline: none; }
   .opening { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding-bottom: .5rem; }
   .opening .t-lead { margin-top: 1rem; }
   .picks { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
-  .joints { margin: .75rem 0 0 -.5rem; }
+  .joints { gap: 0 .35rem; margin: .75rem 0 0 -.5rem; } /* all three in one line of a small phone */
   .goals { margin-inline-start: -.5rem; }
   .card > summary { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 5.75rem; padding: .8rem 2.25rem .8rem 0; }
   .sure { grid-column: 1; padding: 0; }
@@ -102,6 +103,11 @@ main:focus, #cards:focus { outline: none; }
   .card .source { display: block; }
   .ways .people { height: 14rem; }
 }
+/* Fifteen choices would fill a phone before the first card. */
+@media (max-width: 62rem) and (scripting: enabled) {
+  .goals:not(.open) label:not(:has(:checked)) { display: none; }
+  .goals:not(.open) button { display: block; }
+}
 /* Without scripts nobody is drawn, so nothing says that they are here. */
 @media (scripting: none) { .people, .here, #guide, #ai, .standing { display: none; } }
 
@@ -110,7 +116,7 @@ main:focus, #cards:focus { outline: none; }
   @page { margin: 12mm 4mm; }
   :root { --ground: #FFF; --side: 10mm; } /* the ends of a crowd reach into it */
   html { font-size: 13px; }
-  .skip, .top button, .picks label:not(:has(:checked)), .picks label:has(#both, #all), #guide, .ways { display: none !important; }
+  .skip, .top button, .picks button, .picks label:not(:has(:checked)), .picks label:has(#both, #all), #guide, .ways { display: none !important; }
   .picks :checked + span { padding: 0; background: none; color: inherit; }
   .card { break-inside: avoid; }
   .sheets span { border: var(--line) solid; }

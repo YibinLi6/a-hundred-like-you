@@ -72,6 +72,7 @@ export default {
   usual: (n, alike) => `${alike ? "la oamenii care au pornit la fel" : "în toată Anglia"} obișnuit este ${n} din 100`,
   form: (usual) => `${usual}, dar diferența poate veni de la formular: multe formulare ale acestui spital par să fi fost adunate altfel.`,
   noUsual: "Această pagină nu poate spune ce ar fi obișnuit acolo, așa că cifra singură spune puțin.",
+  everybodyThere: "Această cifră este pentru toți cei care au răspuns acolo. Pagina unui spital nu o dă niciodată doar pentru o parte dintre ei, pentru că cineva ar putea fi recunoscut.", // not read yet
 
   topics: { now: "cum era înainte de operație", disability: "dacă au sau nu un handicap", conditions: "alte boli", sex: "femeie sau bărbat", long: "de cât timp exista problema", anxious: "dacă erau neliniștiți sau abătuți" },
   sameAnswers: (n, topics) => `Sunt ${n} oameni care au dat aceleași răspunsuri ca dumneavoastră despre: ${topics}.`,

@@ -42,7 +42,7 @@ export function down(world) {
     const line = cutOff(Object.values(world.sites.origins.desks));
     const page = await opening(t, line);
     await page.getByRole("button", { name: "Ask them again" }).waitFor();
-    assert.match(await titleOf(page), /^0 desks can be used None of the regions can be reached right now\./);
+    assert.match(await titleOf(page), /^0 hospitals can be counted None of the regions can be reached right now\./);
     line.restore();
     await page.getByRole("button", { name: "Ask them again" }).click();
     await answered(page);
@@ -66,7 +66,7 @@ export function down(world) {
     await page.getByRole("button", { name: "Ask them again" }).waitFor();
     assert.equal(
       await titleOf(page),
-      "0 desks can be used Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.",
+      "0 hospitals can be counted Our numbers may be changing right now, so none of them is used. Ask again in a minute, or load the page again.",
     );
     isDone = true;
     await page.getByRole("button", { name: "Ask them again" }).click();
@@ -100,7 +100,7 @@ export function down(world) {
     );
     assert.match(
       await textOf(page, "dialog.asked"),
-      / your browser fetched eight files, one for each region that answered\. .* London \d+ desks, left out /,
+      / your browser fetched eight files, one for each region that answered\. .* London \d+ hospitals, left out /,
     );
   });
 
@@ -161,7 +161,7 @@ export function down(world) {
     await page.locator("#asked").click();
     assert.match(
       await textOf(page, "dialog.asked"),
-      / your browser fetched nine files, one for each region\. .* North East \d+ desks, left out /,
+      / your browser fetched nine files, one for each region\. .* North East \d+ hospitals, left out /,
     );
   });
 

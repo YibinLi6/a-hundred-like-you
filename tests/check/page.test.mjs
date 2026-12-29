@@ -106,9 +106,9 @@ test("while the page opens nothing speaks by itself", { skip }, async (t) => {
 /** Uses every experiment that has something to use on this page, so that everything they can show is on the page. */
 async function useEverything(page) {
   await page.click("#together [data-more]");
-  await untilText(page, "#together [data-aloud]", "11 of 12 desks");
+  await untilText(page, "#together [data-aloud]", "11 of 12 tables");
   await page.click("#together [data-next]");
-  await untilText(page, "#together [data-aloud]", "The last desk is in");
+  await untilText(page, "#together [data-aloud]", "The last table is in");
   await page.click("#blank [data-give]");
   await untilText(page, "#blank [data-aloud]", "With a desk of its own");
   await page.click("#change [data-change]");
@@ -235,7 +235,7 @@ test("a press before the scripts are there counts, in every experiment with a bu
   for (const button of buttons) await page.locator(button).click({ force: true });
   assert.equal(await page.locator(".kept").count(), buttons.length, "each of them shows that it counts");
   letGo();
-  await untilText(page, "#together [data-aloud]", "2 of 12 desks");
+  await untilText(page, "#together [data-aloud]", "2 of 12 tables");
   await untilText(page, "#blank [data-give]", "Back to the public file");
   await untilText(page, "#change [data-change]", "Put it back");
   await untilText(
@@ -423,9 +423,9 @@ test(
     const shows = () => page.locator("#together .heads").evaluate((heads) => getComputedStyle(heads).opacity);
     assert.equal(await shows(), "0");
     await page.click("#together [data-more]");
-    await untilText(page, "#together [data-aloud]", "11 of 12 desks");
+    await untilText(page, "#together [data-aloud]", "11 of 12 tables");
     await page.click("#together [data-next]");
-    await untilText(page, "#together [data-aloud]", "The last desk is in");
+    await untilText(page, "#together [data-aloud]", "The last table is in");
     assert.equal(await shows(), "1");
   },
 );

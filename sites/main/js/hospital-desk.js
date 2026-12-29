@@ -12,6 +12,18 @@ const latestWords = (visit) => visit.words.at(-1) ?? "";
 /** The place the visitor's last words name, such as "Epsom", or null. */
 export const placeNamed = (visit) => visit.partners?.placeIn?.(latestWords(visit)) ?? null;
 
+/**
+ * Whether words ask for a figure of one hospital, which they name in the same sentence: "How many could kneel at Wigan?" "And
+ * for women like me at Wigan?" But "I live in York. How many could kneel?" is about everyone.
+ */
+export function asksAtAPlace({ finder, partners, comparison }, words) {
+  const forAFigure = (one) =>
+    finder.asksForAFigure(one) ||
+    comparison?.asked(one) ||
+    ["went", "worse", "alike", "chances"].some((kind) => finder.asks(kind, one));
+  return finder.asking(words).some((one) => partners?.placeIn?.(one) && forAFigure(one));
+}
+
 /** What the visitor wrote that may be their hospital, the last mention first. */
 export function hospitalHint(visit, { notMeant = new Set() } = {}) {
   const place =

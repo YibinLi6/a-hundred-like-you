@@ -38,6 +38,7 @@
 .desks button { display: block; width: 100%; height: 100%; }
 .desks button:focus-visible { outline-offset: -4px; }
 
+.says { min-width: 6rem; } /* with letters far apart its longest word reaches into the gap */
 .together .do b { display: block; margin-top: .45rem; font-size: min(var(--t-sub), 1.8rem); opacity: var(--clear); } /* so large that "Of everyone in the North East," fits into a line */
 
 .together .says { flex: 1; }
@@ -55,7 +56,7 @@
      tables come, and then jump away from under a finger. */
   .scene { min-height: 0; height: clamp(31.5rem, 100svh - 21.5rem, 39.5rem); --strip: 2.5rem; }
   .legend { left: 0; right: auto; }
-  .legend .long { display: none; }
+  .together .long { display: none; }
   .heads [role="columnheader"] { padding-right: .5rem; font-size: min(1rem, 5.3vw); }
 }
 

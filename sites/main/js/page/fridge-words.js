@@ -56,23 +56,17 @@ export const CALLS = {
 /** Who says a line, as it stands at its end. */
 export const SOURCE = { recovery: t`Recovery desk`, evidence: t`Evidence desk` };
 export const OTHER_TEAM = t`another team's website`;
-export const desksOf = (count) => t`Desks of ${count} hospitals`;
+export const desksOf = (count) => t`${count} hospitals, added up`;
 /** The same in a sentence. */
 const IN_SENTENCE = { recovery: t`our recovery desk`, evidence: t`our evidence desk` };
 
 const FILLED = [null, t`One website filled it in.`, t`Two websites filled it in.`, t`Three websites filled it in.`];
-const WITH_DESKS = [
-  (desks) => t`${desks} hospital desks filled it in.`,
-  (desks) => t`One website and ${desks} hospital desks filled it in.`,
-  (desks) => t`Two websites and ${desks} hospital desks filled it in.`,
-  (desks) => t`Three websites and ${desks} hospital desks filled it in.`,
-];
 
-/** "Three websites and 256 hospital desks filled it in." `from` are the kinds of websites with a line on the page, "hospitals" for all their desks together. */
+/** "259 websites filled it in." `from` are the kinds of websites with a line on the page, "hospitals" for all of theirs together. */
 export function sayFilled({ from, desks }, clock) {
   const sites = from.filter((kind) => kind !== "hospitals").length;
   return together(
-    from.includes("hospitals") ? WITH_DESKS[sites](desks) : FILLED[sites],
+    from.includes("hospitals") ? t`${desks + sites} websites filled it in.` : FILLED[sites],
     from.includes("garden") && t`${clock} is another team's.`,
   );
 }
@@ -80,7 +74,7 @@ export function sayFilled({ from, desks }, clock) {
 /** The small type at the foot: who filled it in, that the hospital's own advice comes first, and the date. */
 export function smallType({ from, clock, desks }) {
   const names = from.map((kind) =>
-    kind === "garden" ? t`${clock}` : kind === "hospitals" ? t`the desks of ${desks} hospitals` : IN_SENTENCE[kind],
+    kind === "garden" ? t`${clock}` : kind === "hospitals" ? t`our websites for ${desks} hospitals` : IN_SENTENCE[kind],
   );
   return together(
     names.length > 0 && t`This page was filled in by ${list(names)}.`,

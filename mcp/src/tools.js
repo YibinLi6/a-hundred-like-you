@@ -246,6 +246,7 @@ function unpacked({ properties }, input) {
 
 /** "danger" and "emergency", and no word about what it is. Nobody's sign is in it, and no card is about it. */
 const ONLY_A_DANGER = /^\W*(?:\w+\W+){0,4}(?:danger|emergency|urgent)\W*$/i;
+const isOnlyADanger = async (text) => ONLY_A_DANGER.test(text) && !(await callFor(text));
 
 /**
  * A call for help from anywhere in a call that is refused. It may be far too long, so it is read piece by piece, and of
@@ -274,6 +275,8 @@ const AT_AN_END = 2 * MOST_CHARACTERS;
 export async function callTool(name, sent, { request, env }) {
   const { inputSchema, run } = ALL.find((tool) => tool.name === name);
   const input = unpacked(inputSchema, sent);
+  // Whom to call then needs none of our tables, and never waits for its turn.
+  if (await isOnlyADanger(input?.about ?? input?.request)) return told(urgent(MAYBE_DANGER));
   const refused = (await tooFast(request, env, 1)) ? TOO_FAST : fits(inputSchema, input) ? null : misfit(inputSchema);
   if (refused) {
     // Somebody may need help now, and that counts in a call that is too much or too long, too.
@@ -282,9 +285,7 @@ export async function callTool(name, sent, { request, env }) {
   }
   try {
     const { again, ...answer } = await run(input);
-    if (again) return failed(again);
-    const isVague = !answer.data.call_for_help && ONLY_A_DANGER.test(input.about ?? input.request);
-    return told(isVague ? urgent(MAYBE_DANGER) : answer);
+    return again ? failed(again) : told(answer);
   } catch {
     return failed(`${NO_ANSWER} Our websites can't be reached right now. Give no figure of your own.`);
   }

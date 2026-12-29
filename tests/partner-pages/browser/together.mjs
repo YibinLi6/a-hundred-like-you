@@ -73,9 +73,9 @@ describe("all desks together answer for people that one desk can't speak for", F
               "This desk",
               "on this page",
               KNEELING,
-              "Only these words go there.",
+              "We send these words and nothing else.",
               "A Hundred Like You",
-              "our own website, where all desks count together",
+              "our own website, which adds up all the hospitals",
               new URL(sites.addresses.main).host,
               "Send it",
               "Don't send",
@@ -88,7 +88,7 @@ describe("all desks together answer for people that one desk can't speak for", F
           assert.ok(urls.length > 0);
           const [, could] = /^Women with a disability (\d+) of 100 at all hospitals together /.exec(text) ?? [];
           const [, more, not] =
-            /(\d+) more could, but with more difficulty\. (\d+) could not\. All 256 desks counted this together from [\d,]+ people, because this one asked\./.exec(
+            /(\d+) more could, but with more difficulty\. (\d+) could not\. That is out of [\d,]+ people, added up from all 256 hospitals\./.exec(
               text,
             ) ?? [];
           assert.equal(Number(could) + Number(more) + Number(not), 100, text);
@@ -99,7 +99,7 @@ describe("all desks together answer for people that one desk can't speak for", F
           );
           await hear(
             page,
-            `All 256 desks together: ${could} of 100 women with a disability could kneel down and get up again with little or no difficulty.`,
+            `All 256 hospitals added up: ${could} of 100 women with a disability could kneel down and get up again with little or no difficulty.`,
           );
           assert.match(
             await page.locator("#guide .sub").innerText(),
@@ -219,7 +219,7 @@ describe("all desks together answer for people that one desk can't speak for", F
       await page.locator(".together h4", { hasText: "Men with a disability" }).waitFor();
       await page.click("#asked");
       const list = (await page.locator("dialog[open]").innerText()).replace(/\s+/g, " ");
-      assert.match(list, /1 other website .*A Hundred Like You, our own website, where all desks count together/);
+      assert.match(list, /1 other website .*A Hundred Like You, our own website, which adds up all the hospitals/);
       for (const words of [KNEELING, KNEELING.replace("women", "men")]) assert.ok(list.includes(words), list);
       assert.ok(list.includes("No AI took part."), list);
     }));
@@ -283,6 +283,8 @@ describe("all desks together answer for people that one desk can't speak for", F
       asked.length = 0;
       await page.goto(desk, { waitUntil: "networkidle" });
       assert.deepEqual([await page.locator(".to-begin").isVisible(), come()], [true, read]);
+      await page.evaluate(() => scrollTo({ top: 0.2 * innerHeight, behavior: "instant" }));
+      await page.locator(".to-begin").waitFor({ state: "hidden" }); // whoever reads on needs the room
     }));
 
   for (const part of ["js/about-some.js", "agents/words.js"]) {

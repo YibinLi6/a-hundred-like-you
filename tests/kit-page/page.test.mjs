@@ -48,6 +48,13 @@ async function open(t, { width = 1440, height = 900, still = true, expected = /$
   return page;
 }
 
+/** Goes to the part for a file of one's own. All fonts come then, whatever a file will hold. */
+async function everyFont(page) {
+  await page.locator("#your-file").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => [...document.fonts].every(({ status }) => /^(?:loaded|error)$/.test(status)));
+  await page.waitForLoadState("networkidle");
+}
+
 const text = (page, name) => page.locator(`[data-${name}]`).first().innerText();
 const until = (page, name, words) =>
   page.waitForFunction(
@@ -73,6 +80,52 @@ test("by keyboard alone: three presses, and the third brings the answer", { skip
   await page.keyboard.press("Enter");
   assert.equal(await text(page, "number"), "?", "started again");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Publish at North Clinic");
+});
+
+test("each part leads on to the next, and the last one doesn't", { skip }, async (t) => {
+  const page = await open(t);
+  const parts = await page
+    .locator(".top > span")
+    .evaluateAll((all) =>
+      all.map((one) => [one.innerText.trim(), one.querySelector("a")?.getAttribute("href") ?? null]),
+    );
+  for (const [says, to] of parts)
+    assert.equal(to, { 1: "#life", 2: "#ask", 3: null }[says[0]], `${says} leads to ${to}`);
+  assert.deepEqual(new Set(parts.map(([says]) => says[0])), new Set(["1", "2", "3"]));
+  await page.getByRole("link", { name: "Next" }).first().click();
+  await page.waitForFunction(() => Math.abs(document.getElementById("life").getBoundingClientRect().top) < 2);
+});
+
+test("of a clinic's file each field stands under its heading, whole, on every screen", { skip }, async (t) => {
+  const page = await open(t);
+  for (const [width, height] of [
+    [1440, 900],
+    [1366, 650],
+    [1290, 720],
+    [1024, 768],
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const lines = await page
+      .locator(".room .file > span")
+      .evaluateAll((all) =>
+        all
+          .filter((line) => line.checkVisibility())
+          .map((line) => ({
+            text: line.innerText,
+            rows: Math.round(line.offsetHeight / parseFloat(getComputedStyle(line).lineHeight)),
+            isWhole: line.scrollWidth <= line.clientWidth,
+          })),
+      );
+    assert.ok(lines.length >= 6);
+    const lengths = new Set(lines.map(({ text }) => text.split(",").length));
+    assert.equal(lengths.size, 1, `${width}: as many fields in each line`);
+    for (const { text, rows, isWhole } of lines) {
+      assert.match(text, /^(?:[^,]+,){2,3}…$/);
+      assert.ok(isWhole && rows === 1, `${width}: ${text} takes ${rows} rows`);
+    }
+  }
 });
 
 // A browser reports an error if a page begins to watch the size of an element while others hear of theirs, and
@@ -119,8 +172,7 @@ test("a drawing can begin at any moment without an error in the console", { skip
 
 test("a file is counted in the page, and from then on no request leaves it", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
-  await page.locator("#your-file").scrollIntoViewIfNeeded();
-  await page.waitForLoadState("networkidle");
+  await everyFont(page);
   const before = world.asked.length;
   await page.setInputFiles("[data-picker]", {
     name: "клиника.csv",
@@ -635,8 +687,7 @@ test("a file can be dropped anywhere, and what is no table is named for what it 
 
 test("everything but the call works without a connection", { skip }, async (t) => {
   const page = await open(t, { expected: /Content Security Policy|ERR_INTERNET_DISCONNECTED|Failed to load resource/ });
-  await page.locator("#your-file").scrollIntoViewIfNeeded();
-  await page.waitForLoadState("networkidle");
+  await everyFont(page);
   await page.context().setOffline(true);
   for (const door of await page.locator(".door").all()) await door.click();
   await until(page, "number", "76");

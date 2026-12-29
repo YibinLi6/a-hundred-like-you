@@ -38,7 +38,8 @@ const VERDICT =
 
 const NOT_USED =
   "because something seems to have gone wrong when they were recorded. This is about the records. It says nothing about care. Across England it was like this:";
-const TOO_FEW = "That is too few to say something fair. That is why the desks add up. Across England it was like this:";
+const TOO_FEW =
+  "That is too few to say something fair. That is why we add up all the hospitals. Across England it was like this:";
 
 /** As a page says it. */
 const said = (share) => (share <= 0 ? "Under 1" : share >= 100 ? "Over 99" : String(share));
@@ -225,7 +226,7 @@ test(
             ]
           : [
               "People operated on here told the NHS what they could do before the operation, and again about six months after.",
-              `The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} That is too few to say something fair. That is why the desks add up.`,
+              `The records hold fewer than 30 people with a new knee and fewer than 30 with a new hip, ${outOf} That is too few to say something fair. That is why we add up all the hospitals.`,
             ],
         code,
       );
@@ -690,14 +691,15 @@ test("no desk promises an AI on our main page when these sites are built without
 });
 
 test("no desk passes a verdict", when, () => {
-  for (const { code, page } of desks) assert.doesNotMatch(page.words.replace(NO_VERDICT, ""), VERDICT, code);
+  for (const { code, page } of desks)
+    assert.doesNotMatch(page.words.replace(NO_VERDICT, "").replace(" people. No ranking.", ""), VERDICT, code);
 });
 
 test("a region lists its desks by name, and never by a figure", when, () => {
   const byName = (name) => name.replace(/^The /, "");
   regions.forEach((page, i) => {
     const here = sources.desks.filter(({ region }) => region === sources.regions[i]);
-    assert.ok(page.h1.startsWith(`${here.length} desks in `), page.h1);
+    assert.ok(page.h1.startsWith(`${here.length} hospitals in `), page.h1);
     assert.match(page.notice, /The hospitals do not run them and have not checked them\.$/);
     assert.deepEqual(page.links.toSorted(), here.map(({ code }) => `${code.toLowerCase()}/`).toSorted());
     assert.deepEqual(
@@ -716,7 +718,7 @@ test("a region lists its desks by name, and never by a figure", when, () => {
 test("a region says what happens when one of its desks is missing", when, () => {
   regions.forEach((page, i) => {
     const count = sources.desks.filter(({ region }) => region === sources.regions[i]).length,
-      region = page.h1.replace(/^\d+ desks in /, "");
+      region = page.h1.replace(/^\d+ hospitals in /, "");
     assert.ok(
       page.without.includes(
         `The noise only goes away when all ${count} desks are in. With one missing, nobody can read the sum of ${region} from the others.`,

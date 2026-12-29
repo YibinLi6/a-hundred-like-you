@@ -21,6 +21,9 @@ export const isOnPhone = () => phone.matches;
 /** On a phone more buttons than these would push the answer, or each other, out of sight. */
 const mostWays = () => (!phone.matches ? Infinity : low.matches ? 2 : 3);
 
+/** Whoever has moved the page by this share of the window reads on. */
+const READS_ON = 0.12;
+
 const byId = (id) => document.getElementById(id);
 const button = (look, onClick, words) => el("button", { class: look, type: "button", onClick }, words);
 
@@ -72,9 +75,9 @@ export function speak({
   if (first) {
     agents.on("said", () => toBegin.remove());
     // On a phone it would cover too much of what comes further down.
-    new IntersectionObserver((changes) => toBegin.classList.toggle("passed", !changes.at(-1).isIntersecting)).observe(
-      document.querySelector("h1"),
-    );
+    const look = () => toBegin.classList.toggle("passed", scrollY > READS_ON * innerHeight);
+    addEventListener("scroll", look, { passive: true });
+    look();
   }
 
   // Who reads what somebody types stands above the box while they are at it.

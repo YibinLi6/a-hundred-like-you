@@ -5,7 +5,7 @@ import { sentencesOf } from "../../agents/caption.js";
 import { isPersonal } from "../../agents/personal.js";
 import { fold } from "../../agents/quotes.js";
 import { desksOn, topicsIn, TROUBLES } from "../../agents/topics.js";
-import { placeNamed } from "../hospital-desk.js";
+import { asksAtAPlace, placeNamed } from "../hospital-desk.js";
 import { inHalves } from "../told-and-asked.js";
 import { OTHER_JOINT, whatElse } from "../what-else.js";
 import {
@@ -37,10 +37,10 @@ export function plainlyWanted(visit, words) {
     .asksFor(words)
     .filter((what) => what in TOOL_FOR)
     .map((what) => TOOL_FOR[what]);
-  if (tools.includes("my_hospital_desk") || !["went", "worse"].some((kind) => visit.finder.asks(kind, words)))
-    return tools;
-  const meansThere = placeNamed(visit) !== null || (visit.hospital !== null && THERE.test(fold(words).text));
-  return meansThere ? ["my_hospital_desk", ...tools] : tools;
+  if (tools.includes("my_hospital_desk")) return tools;
+  const asksHowItWent = ["went", "worse"].some((kind) => visit.finder.asks(kind, words)),
+    meansThere = placeNamed(visit) !== null || (visit.hospital !== null && THERE.test(fold(words).text));
+  return (asksHowItWent && meansThere) || asksAtAPlace(visit, words) ? ["my_hospital_desk", ...tools] : tools;
 }
 
 // Whoever tells one of these asks for help, without a question. But a knee swells before the operation, too. And

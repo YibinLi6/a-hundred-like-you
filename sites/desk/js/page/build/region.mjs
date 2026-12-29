@@ -34,7 +34,7 @@ export function regionPage({ region, question, catalogue, facts, all, main }) {
   const byName = [...desks].sort((a, b) => sortName(a).localeCompare(sortName(b), "en"));
   return {
     main,
-    title: `${desks.length} desks ${where}`,
+    title: `${desks.length} hospitals ${where}`,
     operations: `${facts[`operations-${region.id}`].text} of the ${grouped(desks.reduce((all, { operated }) => all + operated, 0))}`,
     years: inTheseYears(facts),
     map: map(desks, all),

@@ -221,12 +221,27 @@ export function answer(world) {
     );
     const sure = await textOf(page, "#limits");
     for (const words of [
-      `We tried such ranges on a later year, and they held for ${facts["range-held"].text} people.`,
+      `We checked ranges like this against a later year, and they held for ${facts["range-held"].text} people.`,
       "About one in four who had the operation are counted.",
       `If the missing people did worse by as much, the number for everyone would be ${facts["knee-kneel-if-worse"].text}, not ${value("knee-kneel-everyone")}.`,
     ])
       assert.ok(sure.includes(words), words);
     assert.match(await textOf(page, "#help"), /^What might help\? Some people never try\. In a study of 122 people/);
+  });
+
+  test('beside "How sure is this?" a line shows the range where the sentence says it is, and on a phone the sentence is enough', async (t) => {
+    const page = await openPage(t, world.sites, EXAMPLE);
+    await wholeAnswer(page);
+    const line = page.locator("#limits .scale");
+    const drawn = await line.evaluate((one) => {
+      const [track, bar] = ["span", "i"].map((name) => one.querySelector(name).getBoundingClientRect());
+      return [bar.left, bar.right].map((at) => Math.round((100 * (at - track.left)) / track.width));
+    });
+    const said = (await page.locator("#limits .t-head").innerText()).match(/\d+/g).map(Number);
+    assert.equal(said.length, 2);
+    assert.deepEqual(drawn, said);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await line.isVisible(), false);
   });
 
   test("where the figure has gone down each year, and only there, the page says so and how often the range held", async (t) => {

@@ -244,5 +244,10 @@
   {
     "number": "39 women",
     "source": "The 10,068 women of the example, shared among 256 hospitals. The page counts it itself (sites/main/js/page/many-people.js)"
+  },
+  {
+    "number": "6,000 tests",
+    "source": "What npm test says when it is done: 6,263 tests in version 6.4, on 29 December 2026",
+    "in": ["README.md"]
   }
 ]

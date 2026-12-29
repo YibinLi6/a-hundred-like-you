@@ -5,8 +5,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
 import { saidAfterName } from "../helpers/ears.mjs";
+import { touching } from "../../partner-pages/helpers/reading.mjs";
 import { spaceOut } from "../helpers/looks.mjs";
-import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { gate } from "../helpers/model.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf, waitForGood } from "../helpers/window.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 
 const FIRST = "Before you say yes, meet a hundred people like you.";
@@ -288,6 +290,31 @@ export function first(world) {
     assert.equal(await titleOf(page), FIRST);
   });
 
+  test("a tap on How it works counts, too, when the guide gets ready in the very same moment", async (t) => {
+    const network = gate();
+    const page = await openPage(t, world.sites, {
+      before: async (page) => {
+        await page.addInitScript(waitForGood);
+        await page.route("**/hundred.network.json", async (route) => {
+          await network.step();
+          await route.continue();
+        });
+      },
+    });
+    await page.evaluate(() => {
+      // As on a computer that has a lot to do: what the page puts off after the tap waits until the test lets it go on.
+      const { setTimeout } = window;
+      const isTap = () => window.event?.type === "popstate";
+      window.setTimeout = (work, ...rest) => (isTap() ? (window.goOn = work) : setTimeout(work, ...rest));
+    });
+    await page.locator("#how-link").click();
+    network.open();
+    await page.waitForFunction(() => history.state?.place); // the guide is ready, and the page has put its own address back
+    await page.evaluate(() => window.goOn());
+    await page.waitForFunction(() => document.activeElement.textContent === "Where the numbers come from");
+    assert.equal(await page.evaluate(() => location.hash), "#how");
+  });
+
   test("the skip link goes to the text and leaves the place as it is", async (t) => {
     const page = await openPage(t, world.sites, {
       kept: visitWith(["knee-kneel"]),
@@ -377,14 +404,109 @@ export function first(world) {
           title = document.getElementById("arrive-title"),
           whose = document.querySelector(".maker").getBoundingClientRect();
         words.selectNodeContents(title);
+        if (whose.bottom < words.getBoundingClientRect().top) {
+          // It stands in the line at the top. How far is it to what stands beside it there?
+          const others = [...document.querySelectorAll(".top > *")].filter((one) => one.checkVisibility());
+          return Math.min(
+            ...others.map((one) => {
+              const { left, right } = one.getBoundingClientRect();
+              return Math.max(whose.left - right, left - whose.right);
+            }),
+          );
+        }
         const last = [...words.getClientRects()].at(-1); // three eighths of a letter's height hang below the line that it stands on
         return last.right > whose.left
           ? whose.top - last.bottom + 0.375 * parseFloat(getComputedStyle(title).fontSize)
           : Infinity;
       });
-      assert.ok(under > 10, `whose page this is stands ${Math.round(under)} pixels below the headline ${where}`);
+      assert.ok(under > 10, `whose page this is stands ${Math.round(under)} pixels from what is next to it ${where}`);
     }
   }
+
+  /** The first screen in a language, in a tab that has turned into it before. */
+  const spoken = (t, code, options) =>
+    openPage(t, world.sites, {
+      ...options,
+      before: async (page) => {
+        await watchPeople(page);
+        await page.addInitScript((code) => {
+          if (top === window && location.host) sessionStorage.setItem("hundred-language", code);
+        }, code);
+      },
+    }).then(async (page) => {
+      await page.waitForFunction((code) => document.documentElement.lang === code, code);
+      return page;
+    });
+
+  test("the empty box shows an example that everybody can read, and it is no name and gone with the first letter", async (t) => {
+    for (const [code, says] of [
+      ["en", "For example: kneel in my garden"],
+      ["es", "Ejemplo: arrodillarme en mi jardín"],
+      ["zh", "例如：在花园里跪下来种花"],
+    ])
+      for (const [width, height] of [
+        [1366, 641],
+        [390, 844],
+        [320, 568],
+      ]) {
+        const page = await spoken(t, code, { width, height }),
+          box = page.locator("#say"),
+          where = `at ${width} by ${height} in ${code}`;
+        const look = () =>
+          box.evaluate((one) => {
+            const drawn = getComputedStyle(one, "::placeholder"),
+              paint = document.createElement("canvas").getContext("2d");
+            const light = (colour) => {
+              paint.fillStyle = colour;
+              paint.fillRect(0, 0, 1, 1);
+              const [r, g, b] = [...paint.getImageData(0, 0, 1, 1).data].map((part) =>
+                part <= 10 ? part / 3294.6 : ((part / 255 + 0.055) / 1.055) ** 2.4,
+              );
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const [bright, dark] = [getComputedStyle(one).backgroundColor, drawn.color].map(light);
+            return {
+              isShown: one.matches(":placeholder-shown"),
+              contrast: drawn.opacity === "1" && (bright + 0.05) / (dark + 0.05),
+              isWhole: one.scrollHeight <= one.clientHeight + 1,
+            };
+          });
+        assert.equal(await box.getAttribute("placeholder"), says, where);
+        const { isShown, contrast, isWhole } = await look();
+        assert.ok(isShown && isWhole && contrast >= 4.5, `${JSON.stringify({ isShown, isWhole, contrast })} ${where}`);
+        assert.equal(await page.getByRole("textbox", { name: says }).count(), 0, `it is the name of the box ${where}`);
+        await box.pressSequentially("a");
+        assert.equal((await look()).isShown, false);
+      }
+  });
+
+  test("what the caret of the empty box does ends within five seconds, and is still for whoever wants less movement", async (t) => {
+    const moves = (page) =>
+      page
+        .locator("#say")
+        .evaluate((one) => one.getAnimations({ subtree: true }).map((each) => each.effect.getComputedTiming().endTime));
+    const page = await openPage(t, world.sites);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const [ends] = await moves(page);
+    assert.ok(ends > 0 && ends <= 5000, `it ends after ${ends}`);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.deepEqual(await moves(page), []);
+  });
+
+  test("the lines of a headline never touch, in any language", async (t) => {
+    for (const code of ["en", "es", "zh"]) {
+      const page = await spoken(t, code);
+      for (const [width, height] of [
+        [1440, 900],
+        [1280, 593],
+        [390, 844],
+        [320, 568],
+      ]) {
+        await page.setViewportSize({ width, height });
+        assert.deepEqual(await page.evaluate(touching), [], `at ${width} by ${height} in ${code}`);
+      }
+    }
+  });
 
   test("on a phone the lower edge of the first window cuts through no line and no button", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844 });
@@ -411,20 +533,6 @@ export function first(world) {
     }
   });
 
-  /** The first screen in a language, in a tab that has turned into it before. */
-  const spoken = (t, code, options) =>
-    openPage(t, world.sites, {
-      ...options,
-      before: async (page) => {
-        await watchPeople(page);
-        await page.addInitScript((code) => {
-          if (top === window && location.host) sessionStorage.setItem("hundred-language", code);
-        }, code);
-      },
-    }).then(async (page) => {
-      await page.waitForFunction((code) => document.documentElement.lang === code, code);
-      return page;
-    });
   /** Goes to the next screen and back. By then the line about the translation has been read, and is gone. */
   async function onAndBack(page) {
     await page.locator('#ask [data-joint="knee"]').click();

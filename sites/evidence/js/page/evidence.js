@@ -5,7 +5,7 @@
 import { countOnce } from "../../ui/once.js";
 import { openGuide } from "./early.js";
 import { unfoldOnPaper } from "./fold.js";
-import { countCards, followAddress } from "./goals.js";
+import { countCards, foldGoals, followAddress } from "./goals.js";
 import "./language.js";
 import { drawCrowd } from "./people.js";
 import { standing } from "./standing.js";
@@ -40,6 +40,7 @@ addEventListener("beforeprint", () => {
 });
 
 countCards();
+foldGoals();
 followAddress();
 const logWith = standing();
 openGuide(async () => {

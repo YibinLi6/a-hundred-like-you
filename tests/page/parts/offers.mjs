@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { offer, openSlips, readByDesks } from "../helpers/offers.mjs";
+import { letter, offer, openSlips, readByDesks } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
@@ -15,7 +15,7 @@ const KNEELING = { scene: "answer", question: "knee-kneel" };
 const ALONE = "What should somebody who lives alone get ready before a new knee?",
   KNEEL = "What helps people kneel after a new knee?",
   SHOP = "What helps people do their own shopping after a new knee?";
-const BOTH = /^You wrote “I live alone”\. Shall I ask two other websites\? Both are ours, each with its own subject\./;
+const BOTH = /^You wrote “I live alone”\. Shall I ask two other websites\? Both are ours\./;
 /** What the official checker presses while an answer is on its way, if it can see it. */
 const STOPPER = /^(no|cancel|decline|deny|don'?t|do not|not now|keep|back|close|stop|reject|dismiss|never mind)\b/i;
 
@@ -81,7 +81,7 @@ export function offers(world) {
     await scene(page, "found");
     assert.deepEqual([...new Set([...sent(ALONE), ...sent(KNEEL)])], [ALONE, KNEEL], "word for word, and nothing else");
     assert.equal(await titleOf(page), "Two other websites have answered.");
-    assert.equal(await textOf(page, "#asked"), "256 desks, 2 websites"); // the number at the top and the sentence below it agree
+    assert.equal(await textOf(page, "#asked"), "258 websites"); // the number at the top and the sentence below it agree
     assert.deepEqual(
       await page
         .locator("#found .sign")
@@ -130,7 +130,7 @@ export function offers(world) {
   });
 
   test("while they are asked the words stay in sight, and nothing jumps", async (t) => {
-    // With another language on offer there are four things at the top of a phone, and little room for "256 desks, 2 websites".
+    // With another language on offer there are four things at the top of a phone, and little room for "258 websites".
     for (const [width, height, locale] of [
       [1440, 900, "en-GB"],
       [1366, 650, "en-GB"],
@@ -257,6 +257,108 @@ export function offers(world) {
     assert.match(await caption(page), /^The recovery desk did not answer, so I don’t know what it would say\./);
   });
 
+  // Beside the number it shows what this website is about. On every other part of the page it would only be in the way.
+  test("whoever reads on finds the offer folded to one quiet line, nothing on the page moves, and one tap opens it", async (t) => {
+    for (const [width, height] of [
+      [1440, 900],
+      [1366, 650],
+      [1024, 768],
+      [390, 844],
+    ]) {
+      const page = await open(t, { off: true, width, height }),
+        at = `${width}x${height}`,
+        slips = page.locator(".slips"),
+        yes = page.getByRole("button", { name: "Ask both" });
+      await page.locator("#weeks .calls").waitFor(); // from now on the page doesn't grow any more
+      const empty = (await boxes(page, "#guide"))[0].height; // with nothing but the message box
+      await offer(page).waitFor();
+      await page.waitForTimeout(300);
+      if (width > 700) assert.equal(await slips.isVisible(), true, `${at}: beside the number it is whole`);
+      const place = () =>
+        page.evaluate(() =>
+          ["#limits h2", "#stage"].map((name) =>
+            Math.round(document.querySelector(name).getBoundingClientRect().top + scrollY),
+          ),
+        );
+      const look = () =>
+        page.evaluate(() => {
+          const what = document.querySelector("#guide .offer .what"),
+            paper = document.createElement("i");
+          paper.style.background = "var(--paper)";
+          what.after(paper);
+          const quiet = getComputedStyle(paper).backgroundColor;
+          paper.remove();
+          return {
+            bar: document.getElementById("guide").offsetHeight,
+            isQuiet: getComputedStyle(what).backgroundColor === quiet,
+          };
+        });
+      const said = await page.locator(".voice p").allInnerTexts(),
+        before = await place();
+      const scrolled = (top) =>
+        page.evaluate(async (top) => {
+          scrollTo({ top, behavior: "instant" });
+          for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
+        }, top);
+      await scrolled(0.2 * height);
+      const folded = await look();
+      assert.ok(
+        folded.isQuiet && folded.bar <= empty + 1,
+        `${at}: ${JSON.stringify(folded)}, and the box has ${empty}`,
+      );
+      assert.equal(await slips.isVisible(), false);
+      assert.deepEqual(await place(), before, `${at}: the page or its people have moved`);
+      assert.deepEqual(await page.locator(".voice p").allInnerTexts(), said, "a screen reader hears nothing new");
+      await scrolled(0);
+      assert.equal(await slips.isVisible(), false, `${at}: it folds once`);
+
+      await scrolled(height);
+      const words = () => page.evaluate(() => document.querySelector("#limits h2").getBoundingClientRect().top),
+        read = await words();
+      await page.waitForTimeout(800);
+      await offer(page).locator(".what").click();
+      assert.equal(await yes.isVisible(), true, at);
+      assert.ok(Math.abs((await words()) - read) < 1, `${at}: the page has moved under the finger`);
+      await scrolled(1.5 * height);
+      assert.equal(await yes.isVisible(), false, `${at}: whoever reads on once more finds it folded again`);
+    }
+  });
+
+  test("whoever is at a button of the offer with the keys keeps it, and it folds when they leave", async (t) => {
+    const page = await open(t, { off: true }),
+      yes = page.getByRole("button", { name: "Ask both" });
+    await offer(page).waitFor();
+    await yes.focus();
+    await page.evaluate(() => scrollTo({ top: innerHeight, behavior: "instant" }));
+    await page.waitForTimeout(200);
+    assert.equal(await yes.evaluate((button) => button === document.activeElement && button.offsetHeight > 0), true);
+    await page.evaluate(() => document.getElementById("guide").focus({ preventScroll: true }));
+    await page.waitForTimeout(200);
+    assert.equal(await yes.isVisible(), false);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "guide");
+  });
+
+  test("where the page itself shows a letter the bar has none, and it comes back further on", async (t) => {
+    const page = await open(t, { off: true });
+    await letter(page, "#help").waitFor();
+    await offer(page).waitFor();
+    const go = (id, block) =>
+      page.evaluate(
+        ([id, block]) => document.getElementById(id).scrollIntoView({ block, behavior: "instant" }),
+        [id, block],
+      );
+    await go("help", "center");
+    await box(page).waitFor();
+    assert.equal(await offer(page).isVisible(), false);
+    assert.equal(await page.locator(".letters q").isVisible(), true);
+    await go("compare", "start");
+    await offer(page).waitFor();
+    assert.equal(await page.locator(".slips").isVisible(), false);
+    await page.waitForTimeout(800);
+    await offer(page).getByRole("button", { name: "No", exact: true }).click();
+    await box(page).waitFor();
+  });
+
   test("an offer waits for an answer from goal to goal, and doesn't come back after a no", async (t) => {
     const page = await open(t, { goals: ["knee-kneel", "knee-shop"] });
     await offer(page).waitFor();
@@ -290,7 +392,7 @@ export function offers(world) {
     await offer(page).waitFor();
     assert.match(
       await textOf(page, "#guide .offer"),
-      /^Shall I ask the evidence desk\? It is another website of ours\./,
+      /^Shall I ask the evidence desk\? It's one of our own websites\./,
     ); // she wrote nothing that it could quote
     await page.waitForTimeout(800);
     await page.getByRole("button", { name: "Something else" }).click();

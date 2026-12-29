@@ -106,7 +106,7 @@ test("one press gives everybody back, the next one shows the public file again",
   await untilText(
     page,
     "#blank [data-aloud]",
-    /With a desk of its own, a hospital could count everyone.*Our 256 desks can't show that yet/,
+    /With a desk of its own, a hospital could count everyone.*Our 256 websites can't show that yet/,
   );
   await untilNumbers(page, NOBODY);
   assert.match(await textOf(page, "#blank .do"), /^With a desk of its own,.* Back to the public file$/);

@@ -18,6 +18,18 @@ export function countCards() {
   });
 }
 
+/** On a phone only the chosen goal shows, and a button for the others. So the first card is in sight. A tap on a goal folds them again; the arrow keys don't. */
+export function foldGoals() {
+  const goals = document.querySelector(".goals");
+  goals.querySelector("button").addEventListener("click", () => {
+    goals.classList.add("open");
+    goals.querySelector(":checked").focus();
+  });
+  goals.addEventListener("click", ({ target, detail }) => {
+    if (target.matches("input") && detail > 0) goals.classList.remove("open");
+  });
+}
+
 /** Shows only these cards, as the choice "Your question", and unfolds the one that fits best. */
 export function showFound(refs) {
   for (const card of document.querySelectorAll(".card")) card.classList.toggle("found", refs.includes(card.id));

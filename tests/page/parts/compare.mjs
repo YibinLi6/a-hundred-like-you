@@ -219,7 +219,7 @@ export function comparePart(world) {
     assert.ok(Math.max(...of100) - Math.min(...of100) <= 2, String(of100));
     assert.match(
       await textOf(same, "#compare .compared"),
-      /That is hardly a difference\. These four are counted from NHS England's files, not by the desks\./,
+      /That is hardly a difference\. These four come straight from NHS England's files\./,
     );
   });
 
@@ -256,7 +256,7 @@ export function comparePart(world) {
     const said = await textOf(page, "#compare .compared");
     assert.ok(
       said.includes(
-        "With few people, chance can change a number a lot. These four are counted from NHS England's files, not by the desks. For 12 of 100 people with a new knee, the files don't tell the age.",
+        "With few people, chance can change a number a lot. These four come straight from NHS England's files. For 12 of 100 people with a new knee, the files don't tell the age.",
       ),
       said,
     );

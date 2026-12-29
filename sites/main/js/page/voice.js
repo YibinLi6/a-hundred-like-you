@@ -32,7 +32,7 @@ const DOING = {
   guide: t`The guide is reading what you wrote`,
   goal_finder: t`The goal finder is looking for what you want to do again`,
   sheet_writer: t`The sheet writer is writing your questions`,
-  show_answer: t`Asking the desks how it went for others`,
+  show_answer: t`Adding up how it went for others`,
   compare: t`Counting it again for other people`,
   evidence_desk: t`The evidence desk is looking through its research`,
   recovery_desk: t`The recovery desk is looking through its advice`,
@@ -326,7 +326,6 @@ export function openVoice(page, { base, saved = null }) {
   /** For a part of the page with a button of its own. The guide only has one to stop it. */
   async function askHere(ids) {
     await ready;
-    offer.rest();
     return askSites(ids, { hasRoom: false, isInPlace: true });
   }
   for (const event of ["step", "ask-partner"])

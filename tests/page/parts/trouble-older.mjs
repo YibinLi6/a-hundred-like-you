@@ -301,7 +301,7 @@ export function troubleOlder(world) {
     await page.getByRole("button", { name: "Ask them again" }).waitFor();
     assert.match(
       await textOf(page, "#answer"),
-      /0 desks can be used None of the regions can be reached right now\. Check your connection and try again\./,
+      /0 hospitals can be counted None of the regions can be reached right now\. Check your connection and try again\./,
     );
     isClosed = false;
     await page.getByRole("button", { name: "Ask them again" }).click();

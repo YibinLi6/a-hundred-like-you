@@ -26,6 +26,7 @@ main { overflow-x: clip; }
 .split > .top h1 { font: inherit; letter-spacing: 0; padding: 1rem 0; }
 .split > .top a, .split > .top span { color: #1D1B2E; --ring: #1D1B2E; }
 .split > .top span { padding: 1rem 0; white-space: nowrap; }
+.top span a { margin: -1rem 0 -1rem .35em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 
 /* The pink side can stay in view while the dark side, which is longer, scrolls. */
 .split > .outside:has(> .in-view) { padding-top: 0; }
@@ -37,8 +38,9 @@ main { overflow-x: clip; }
   .top { gap: clamp(.5rem, 2.4vw, .75rem); }
   .split > .top { padding-top: .25rem; }
   .split > .top :first-child { width: auto; }
+  .top span a { display: block; margin: 0; padding: .3rem 0 1rem; } /* below "1 of 3" */
   .split > .top :is(a, span) { color: inherit; --ring: currentColor; }
-  .top:not(:has(a)) { white-space: nowrap; }
+  .top:not(:has(> a)) { white-space: nowrap; }
   .split > .inside { --head: 3.75rem; }
   .split > .outside { --head: 1.25rem; }
   .in-view { position: static; height: auto; min-height: 0; }

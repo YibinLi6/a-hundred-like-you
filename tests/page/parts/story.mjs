@@ -76,7 +76,7 @@ export function story(world) {
       at = (pattern) => all.findIndex((one) => pattern.test(one));
     const order = [
       /^You I live alone, two doors/,
-      /^This page .*Added up 256 hospital desks and found [\d,]+ people like you\. \d+ of 100 people like you could kneel/,
+      /^This page .*Added up 256 hospitals and found [\d,]+ people like you\. \d+ of 100 people like you could kneel/,
       /^You Let this page ask both websites\./,
       /^The recovery desk, an AI on another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./,
       /^The evidence desk, an AI on another website/,

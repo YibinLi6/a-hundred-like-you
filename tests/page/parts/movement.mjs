@@ -34,7 +34,7 @@ const watchPaints = (page) =>
   });
 
 /**
- * The stretches of time in which the crowd moved since the last call: { from, to }, in milliseconds. In the last picture of
+ * The stretches of time in which the crowd moved since the last call: { from, to, pictures }, in milliseconds. In the last picture of
  * each everybody is at rest, and a slow computer shows it late. So `to` is the one before it.
  */
 const movements = (page) =>
@@ -42,8 +42,10 @@ const movements = (page) =>
     const spans = [];
     let last = null;
     for (const paint of window.paints.splice(0)) {
-      if (last && !window.isStillAfter(last, paint)) spans.at(-1).to = last.at;
-      else spans.push({ from: paint.at, to: paint.at });
+      if (last && !window.isStillAfter(last, paint)) {
+        spans.at(-1).to = last.at;
+        spans.at(-1).pictures += 1;
+      } else spans.push({ from: paint.at, to: paint.at, pictures: 1 });
       last = paint;
     }
     return spans;
@@ -224,8 +226,11 @@ export function movement(world) {
     const page = await openPage(t, world.sites, { still: false, before: watchPaints });
     await untilStill(page);
     await page.waitForTimeout(7000);
-    const comingIn = await movements(page);
-    assert.equal(comingIn.length, 1, `they moved again without a reason: ${JSON.stringify(comingIn)}`);
+    const comingIn = await movements(page),
+      [{ from, pictures }, ...rest] = comingIn;
+    // A quick computer shows a hundred pictures of it. One that shows ten may come to the last of them only after a pause.
+    const isTheEnd = pictures < 40 && rest.length === 1 && (rest[0].pictures === 1 || rest[0].to - from <= 5000);
+    assert.ok(rest.length === 0 || isTheEnd, `they moved again without a reason: ${JSON.stringify(comingIn)}`);
     assert.ok(comingIn[0].to - comingIn[0].from > 1000, "nobody came in");
     assert.ok(
       comingIn[0].to - comingIn[0].from <= 5000,

@@ -350,8 +350,8 @@ export function answer(page) {
     memory.shown = null;
     freeRoom();
     first.classList.remove("loss");
-    result.write({ share: null, of: t`desks can be used`, what: said.regions });
-    result.tell(together(t`${0} desks can be used.`, said.regions));
+    result.write({ share: null, of: t`hospitals can be counted`, what: said.regions });
+    result.tell(together(t`${0} hospitals can be counted.`, said.regions));
     for (const part of [close, sure, regions]) fill(part);
     beside.hidden = pain.element.hidden = down.hidden = true;
     counted.draw(question, { from: "" });

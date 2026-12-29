@@ -26,9 +26,9 @@ main a[href^="tel:"]:not(.btn) { font-weight: 700; white-space: nowrap; }
 .weeks a { display: block; height: 100%; text-decoration: none; }
 .weeks svg { width: min(100%, 14.25rem); height: auto; }
 svg { overflow: visible; }
-.weeks b { display: block; padding: 1rem 1rem 0 0; border-top: var(--line) solid var(--ink); }
+.weeks b { display: block; padding: 1rem 1rem 0 0; border-top: var(--line) solid var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .weeks span { display: block; padding: .3rem 1rem 0 0; font: 400 var(--t-small)/1.3 var(--text); }
-@media (hover: hover) { .weeks a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .2em; } }
+@media (hover: hover) { .weeks a:hover b { text-decoration-thickness: 4px; } }
 
 /* --- A stage: the same person, further along the line, and what the stage is called under her -------- */
 
@@ -103,11 +103,12 @@ svg { overflow: visible; }
 @media (max-width: 62rem), (max-height: 34rem) {
   html { scroll-padding-top: 5.5rem; }
   .call { display: contents; }
-  .call p { padding: 0 var(--side) .75rem; font-size: 1.1875rem; }
+  .call p { padding: 0 var(--side) .5rem; font-size: 1.1875rem; line-height: 1.28; }
   .call .at-once { position: sticky; top: 0; z-index: 10; display: flex; align-items: baseline; gap: 0 1.25rem; padding-block: 0; border-bottom: var(--line) solid #14121F; }
-  .call .at-once + p { padding-top: .9rem; }
+  .call .at-once + p { padding-top: .6rem; }
+  .call p:last-child { padding-bottom: .7rem; }
   .at-once b { margin-inline-end: auto; padding-block: .35rem; font-size: 1.375rem; }
-  .at-once a, .at-once .back { display: block; margin: 0; padding: 1.05rem 0; font-weight: 600; }
+  .at-once a, .at-once .back { display: block; margin: 0; padding: 1rem 0; font-weight: 600; }
 }
 /* A small window at 400% is lower still. There the strip and the message box would leave less than half of it for the advice, so both scroll away, too. */
 @media (max-height: 20rem) {

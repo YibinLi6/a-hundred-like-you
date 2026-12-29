@@ -77,6 +77,7 @@ export default {
   "Show the cards for": "看哪种手术的卡片",
   "Both": "两种都看",
   "Show the cards about": "看哪方面的卡片",
+  "Other topics": "其他方面", // not read yet
   "Everything": "全部",
   "Kneeling": "跪下",
   "Pain": "疼痛",
@@ -121,7 +122,7 @@ export default {
   "It found none that has been withdrawn.": "其中没有发现被撤回的。",
   "This study has been withdrawn: {1}. Don't rely on it.": "这项研究已被撤回：{1}。请不要相信它。",
   "How did it go for people like you?": "和您相似的人，后来怎么样？",
-  "These cards say what was tried. {1} hospital desks can tell you together how it went for people who started out like you.": "这些卡片讲的是试过什么。我们为{1}家医院做的网页合在一起，可以告诉您，手术前情况和您相似的人后来怎么样。",
+  "These cards say what was tried. A Hundred Like You adds up {1} hospitals, and tells you how it went for people who started out like you.": "这些卡片讲的是试过什么。A Hundred Like You把{1}家医院加在一起，告诉您手术前情况和您相似的人后来怎么样。", // not read yet
 
   // --- The recovery desk --------------------------------------------------------------------------
 
@@ -169,5 +170,5 @@ export default {
   "We are not doctors, and this desk doesn't know you. If something worries you, ask your hospital or your GP, or {1}.": "我们不是医生，这个网页也不了解您。如果有什么事让您担心，请问您的医院或家庭医生（GP），或者{1}。",
   "call 111": "拨打111",
   "And after six months?": "六个月以后呢？",
-  "The NHS asked people again about six months after the operation. {1} hospital desks can tell you together how it went for people who started out like you.": "手术后大约六个月，NHS又问了大家一次。我们为{1}家医院做的网页合在一起，可以告诉您，手术前情况和您相似的人后来怎么样。",
+  "The NHS asked people again about six months after the operation. A Hundred Like You adds up {1} hospitals, and tells you how it went for people who started out like you.": "手术后大约六个月，NHS又问了大家一次。A Hundred Like You把{1}家医院加在一起，告诉您手术前情况和您相似的人后来怎么样。", // not read yet
 };

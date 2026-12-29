@@ -167,7 +167,9 @@ export const settled = (page) =>
 export async function firstTable(page) {
   await page.waitForFunction(
     () =>
-      document.querySelector("#together [data-status]").textContent.startsWith("1 of ") &&
+      document
+        .querySelector("#together [data-status]")
+        .textContent.includes("Here is the first hospital's hidden table.") &&
       !document.querySelector("#together .soon"),
     null,
     { polling: LOOK },

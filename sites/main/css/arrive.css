@@ -1,12 +1,15 @@
 /* The first screen. The hundred leave a place free among them, and there the page asks its question
    (data-gap, js/page/stage.js). On phones they stand between the headline and the question. */
 
-.arrive .first { --peek: 4.75rem; --poster: clamp(4.25rem, 17.5svh - 3.75rem, 6.125rem); grid-template: "kicker kicker" auto "title title" auto "lead maker" auto "stand stand" minmax(auto, 1fr) "yours yours" auto "shown shown" auto / minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: start; min-height: calc(min(100svh, 64rem) - var(--head) - var(--peek) + var(--more, 0px)); padding-top: .125rem; } /* so much of the next section shows */
+.arrive .first { --peek: 4.75rem; --poster: clamp(4.25rem, 17.5svh - 3.75rem, 6.125rem); grid-template: "kicker kicker" auto "title title" auto "lead maker" auto "stand stand" minmax(auto, 1fr) "yours yours" auto "shown shown" auto / minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: start; min-height: calc(min(100svh, 64rem) - var(--head) - var(--peek) + var(--more, 0px)); padding-top: .125rem; }
+/* So much of the next section shows: only its ground, because its title stands in the line at the top already. Somebody who
+   comes back has a strip there, which needs more. */
+#again[hidden] ~ .first { --peek: 1.5rem; }
 .kicker { grid-area: kicker; align-self: last baseline; margin-bottom: clamp(.25rem, 2.1svh - .6875rem, .5rem); }
 /* The longest line is 11.9 times as wide as its letters are high, or 8.4 times when the headline has
    three lines. Once the page has turned into another language, js/page/language.js says how wide they are
    (--two, --three). A little more room after the first word, and what hangs from one line passes the next. */
-.arrive h1 { --wide: var(--two, 11.9); grid-area: title; font-size: min(var(--poster), calc((100vw - 2 * var(--side)) / var(--wide))); line-height: .97; white-space: nowrap; }
+.arrive h1 { --wide: var(--two, 11.9); grid-area: title; font-size: min(var(--poster), calc((100vw - 2 * var(--side)) / var(--wide))); line-height: 1.04; white-space: nowrap; }
 .arrive h1 > span { display: inline; margin-inline-end: .08em; }
 .arrive h1 > span:lang(zh) { margin-inline-end: 0; } /* a comma follows, with room of its own */
 .arrive .three { display: none; }
@@ -15,11 +18,21 @@
 .arrive h1:lang(zh) .three { display: none; }
 .arrive h1:lang(zh) .two { display: inline; }
 .arrive .lead { grid-area: lead; max-width: none; font-size: clamp(1.25rem, 1.875vw - .25rem, 1.4375rem); text-wrap: balance; margin-top: clamp(.5rem, 7.5svh - 2.85rem, 1.4rem); }
-/* Whose page this is, and when to call 999: two lines beside the last one above the people. The upper one stands in the
-   room that the headline leaves. */
+/* Whose page this is, and when to call 999: beside the last line above the people, and in the line at the top where that
+   has the room. */
 .maker { grid-area: maker; align-self: last baseline; margin-top: -3rem; }
 .maker span { display: block; }
 .maker a { padding-block: 1rem; white-space: nowrap; }
+@media (min-width: 78rem) {
+  .arrive .first { position: relative; }
+  /* The line at the top is above the first screen, and lets a tap through beside its own links. */
+  body:has(#arrive:not([hidden])) .top { pointer-events: none; }
+  body:has(#arrive:not([hidden])) .top > * { pointer-events: auto; }
+  .arrive .maker { position: absolute; z-index: 4; inset: calc(2.45rem - var(--head)) calc(var(--side) + 22.5rem) auto calc(var(--side) + 13.75rem); grid-area: auto; margin: 0; line-height: 1.45; }
+  .top:has(#language:not([hidden])) ~ main .maker { right: calc(var(--side) + 31rem); }
+  .maker span { display: inline-block; }
+  .maker span + span { margin-inline-start: .35em; }
+}
 /* The crowd goes on below the edge by a share of its place, so the front row is cut off. */
 .arrive .stand { --cut: .3; grid-area: stand; align-self: stretch; min-height: 0; margin-block: clamp(.75rem, 4.2svh - .75rem, 1.625rem) var(--more, 0px); }
 
@@ -29,7 +42,14 @@
 #say-nothing, #say-long { margin-top: 0; padding: .25rem .9rem .35rem; border-radius: var(--cut-sheet); background: var(--ink); color: var(--ground); }
 /* The box has room for two lines and grows with the words, up to five. What stands above it keeps its place, and so
    do the hundred: only what comes below it moves down by so much (--more, js/page/arrive.js). */
-.arrive .ask textarea { --pad: .5rem; display: block; width: 100%; field-sizing: content; min-height: clamp(4.75rem, 16.7svh - 3.375rem, 6rem); max-height: calc(5lh + 2 * (var(--pad) + var(--line))); margin-top: .7rem; padding: var(--pad) .9rem; border: var(--line) solid var(--ink); background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.28 var(--text); resize: none; }
+.arrive .ask textarea { --pad: .5rem; --in: .9rem; display: block; width: 100%; field-sizing: content; min-height: clamp(4.75rem, 16.7svh - 3.375rem, 6rem); max-height: calc(5lh + 2 * (var(--pad) + 2px)); margin-top: .7rem; padding: var(--pad) var(--in); border: 2px solid #8C5E00; background: #FFF; color: #1D1B2E; font: 400 1.3125rem/1.28 var(--text); resize: none; }
+.arrive .ask textarea::placeholder { color: #55526B; opacity: 1; }
+/* A sheet that waits for words: until somebody writes, a caret stands before the example and blinks a few times. */
+.arrive .ask textarea:placeholder-shown:not(:focus) { background: linear-gradient(#1D1B2E 0 0) calc(var(--in) - 4px) calc(var(--pad) + .07em) / 2px 1.15em no-repeat #FFF; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrive .ask textarea:placeholder-shown:not(:focus) { animation: caret 1s step-end 4; }
+  @keyframes caret { 50% { background-size: 0 0; } }
+}
 .arrive .help { margin: .6rem 0 .8rem; font-size: var(--t-small); line-height: 1.35; }
 /* Who reads it: an AI, or only this page. */
 :root:not(.no-ai) #say-help > span + span, .no-ai #say-help > span:first-child { display: none; }
@@ -43,18 +63,18 @@
 .arrive .aloft { grid-area: stand; justify-self: end; align-self: stretch; width: var(--sign, 24rem); padding: 1.25rem 1.25rem 1rem; margin-block: clamp(.25rem, 4.2svh - 1.25rem, 1.125rem) var(--more, 0px); clip-path: inset(-1rem -1rem 0); }
 .held-up { position: relative; padding: .5rem .9rem .75rem; border-radius: var(--cut-sheet); background: #FFF6E0; color: #1D1B2E; font-size: 1.25rem; line-height: 1.2; rotate: -.8deg; }
 .held-up p { margin: 0; text-wrap: pretty; }
-.held-up p:nth-child(n + 4) { display: inline; }
 .held-up [data-fact] { white-space: nowrap; }
 .held-up .out { margin-block: .1rem .3rem; font: 640 1.25rem/1.2 var(--display); }
 .held-up .out b { display: block; font-size: 2.375rem; line-height: 1; letter-spacing: -.03em; }
-.held-up a { color: inherit; font: 640 1.0625em/1 var(--display); white-space: nowrap; } /* bold in the face of the text it would be the only words here that need its file of 17 KB */
+.held-up .btn { min-height: 0; margin-top: .5rem; padding: .55rem 1rem .65rem; background: #F9C22E; color: inherit; font-size: 1.1875rem; line-height: 1; white-space: nowrap; }
 .held-up a::after { content: ""; position: absolute; inset: 0; border-radius: var(--cut-sheet); }
+.held-up a:active { transform: none; } /* or the link would be no larger than the button while it is pressed */
 .held-up img { position: absolute; top: calc(100% - .9375rem); left: 50%; max-width: none; translate: -50% 0; pointer-events: none; }
 @media (hover: hover) { .held-up:hover { box-shadow: 0 0 0 4px #FFF6E0; } }
 @media (forced-colors: active) { .held-up { border: 1px solid; } }
 
 /* Whose figure it is has to be read before the figure. */
-.held-up .t-label { margin: -.5rem -.9rem .5rem; padding: .3rem .9rem .35rem; border-radius: var(--cut-sheet); border-end-start-radius: 0; border-end-end-radius: 0; background: #1D1B2E; color: #FFF6E0; font-size: 1.125rem; line-height: 1.25; }
+.held-up .t-label { margin: -.5rem -.9rem .5rem; padding: .3rem .9rem .35rem; border-radius: var(--cut-sheet); border-end-start-radius: 0; border-end-end-radius: 0; background: #F3DDA4; font-size: 1.125rem; line-height: 1.25; }
 
 /* What somebody could say, in full, on slips: the button sends just these words. */
 .arrive .first .examples { grid-area: yours; display: flex; flex-flow: row; align-items: center; justify-content: space-between; gap: .5rem .75rem; min-height: 0; padding: clamp(.5rem, 2.5svh - .6rem, .65rem) 0; }
@@ -98,8 +118,6 @@
   .arrive .examples [data-example] { height: 100%; padding-inline: .75rem; }
   .arrive .first .examples { padding-block: .4rem; }
 }
-/* Here the first line of the next part would be cut through, too. */
-@media (min-width: 84.01rem) and (min-height: 39.01rem) and (max-height: 42.9rem) { #again[hidden] ~ .first { --peek: 1.5rem; } }
 /* People stand right above it. In the colours of the band that comes next (.numbers, how.css) it is what they stand behind, and nobody ends in mid-air. */
 @media (min-width: 62.01rem) and (min-height: 30.01rem), (min-width: 40.01rem) and (min-aspect-ratio: 5/4) and (min-height: 30.01rem) {
   .arrive .first .examples { --ground: #1C2A5E; --ink: #FFE9B0; --paper: #AEB6DA; --pen: #101A3E; --ring: var(--ink); margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); background: var(--ground); color: var(--ink); }
@@ -115,7 +133,7 @@
 @media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4) {
   .arrive .first { grid-template: "kicker" auto "title" auto "maker" auto "stand" minmax(clamp(6rem, var(--band, 12svh), 14rem), 1fr) "ask" auto "shown" auto "yours" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
   .kicker { margin-bottom: .3rem; font-size: clamp(1.3125rem, 4vw, 1.75rem); }
-  .arrive h1 { --wide: var(--three, 8.4); --poster: 14svh; line-height: .98; }
+  .arrive h1 { --wide: var(--three, 8.4); --poster: 14svh; line-height: 1.06; }
   .arrive .three { display: inline; }
   .arrive .two { display: none; }
   /* Another language says more, and at the top who translated it. With as many people as here the button would be out of sight. */
@@ -129,12 +147,10 @@
   .held-up .t-label { margin: -.4rem -.75rem .25rem; padding: .2rem .75rem .25rem; font-size: 1.0625rem; }
   .held-up .out { margin-block: 0 .15rem; font-size: 1.0625rem; }
   .held-up .out b { display: inline; font-size: 1.625rem; }
-  .held-up p:nth-child(n + 3) { display: inline; }
-  .held-up .knee { display: none; }
   .held-up img { width: 5.75rem; height: auto; top: calc(100% - .6rem); }
   .arrive .ask { grid-area: ask; justify-self: stretch; width: auto; padding: .75rem 0 0; }
   .arrive .ask label { font-size: var(--t-label); }
-  .arrive .ask textarea { --pad: .4rem; min-height: 4rem; margin-top: .6rem; padding-inline: .75rem; font-size: 1.25rem; }
+  .arrive .ask textarea { --pad: .4rem; --in: .75rem; min-height: 4rem; margin-top: .6rem; font-size: 1.25rem; }
   .arrive .help { margin: .45rem 0 .6rem; }
   .arrive .joints { margin-top: .7rem; }
   .arrive .first .examples { display: block; padding: .5rem 0 0; }
@@ -155,8 +171,8 @@
   .arrive .ask { padding-top: .5rem; }
   .arrive .ask textarea { min-height: 3.5rem; margin-top: .4rem; }
   .arrive .help { margin-block: .3rem .45rem; }
-  .held-up .roomy { display: none; }
-  .arrive .aloft { margin-top: .25rem; padding-bottom: .75rem; }
+  .arrive .aloft { margin-top: .25rem; padding-bottom: .5rem; }
+  .held-up .btn { margin-top: .15rem; }
   .held-up { padding-block: .25rem .35rem; }
   .held-up .t-label { margin: -.25rem -.75rem .15rem; padding-block: .1rem .15rem; font-size: 1rem; }
   .held-up .out { margin-bottom: 0; }
@@ -175,16 +191,13 @@
   :root:not(:lang(en)) .arrive .aloft { grid-area: shown; margin-top: 1rem; }
   :root:not(:lang(en)) .held-up img { display: none; }
 }
+@media (max-width: 40rem) { .held-up .roomy { display: none; } }
 /* With letters twice as large a figure or the link is longer than a line. */
 @media (max-width: 16rem) { .held-up :is([data-fact], a) { white-space: normal; } }
-/* On paper the plate behind whose figure it is stays away, and its words are as dark as the others. */
-@media print { .held-up .t-label { background: none; color: inherit; } }
 @media (max-width: 40rem) {
   body:has(#arrive:not([hidden])) #how-link { display: none; } /* it begins right below */
   .arrive .ask .btn { min-height: var(--touch); padding-block: .95rem 1rem; }
 }
-/* In these windows the first line of the next part would be cut through. So only its ground is in sight, or the strip for somebody who comes back, which needs its room. */
-@media (min-width: 84.01rem) and (min-height: 47.41rem) and (max-height: 52.5rem), (min-width: 64rem) and (max-width: 84rem) and (min-height: 50.01rem) and (max-height: 56rem) { #again[hidden] ~ .first { --peek: 1.5rem; } }
 /* The window of a laptop is often this low. With all buttons in one row, what somebody could say is still
    in sight, and so is the beginning of the next part. */
 @media (min-width: 64rem) and (min-height: 39.01rem) and (max-height: 47.4rem), (min-width: 64rem) and (max-width: 84rem) and (min-height: 39.01rem) and (max-height: 50rem) {
@@ -221,16 +234,16 @@
 @media (min-width: 64rem) and (min-height: 39.01rem) {
   :root:lang(es) .held-up .out { margin-bottom: 0; font-size: 1.0625rem; }
   :root:lang(es) .held-up .out b { display: inline; font-size: 1.625rem; }
-  :root:lang(es) .held-up p:nth-child(n + 3) { display: inline; }
   :root:lang(es) .held-up .roomy { display: none; }
   :root:lang(es) .arrive .first .aloft { --sign: min(28rem, 100% - 47.5rem); }
 }
+/* What somebody could say, two or three lines each, would be cut through at the edge. So it begins right there. */
+@media (min-width: 78rem) and (min-height: 39.01rem) and (max-height: 41.5rem) { :root:lang(es) .arrive .lead { margin-bottom: 2rem; } }
 @media (min-width: 64rem) and (min-height: 39.01rem) and (max-height: 47.4rem) { :root:lang(es) .arrive .first { --poster: clamp(3.25rem, 17.5svh - 4.75rem, 6.125rem); } }
 @media (min-width: 64rem) and (max-width: 74rem) and (min-height: 39.01rem) {
   .held-up .t-label { font-size: 1rem; letter-spacing: -.01em; }
   .held-up .out { font-size: 1.0625rem; }
   .held-up .out b { font-size: 1.5rem; }
-  .held-up p:nth-child(n + 3) { display: inline; }
   .held-up .roomy { display: none; }
   :root:lang(es) .arrive .first .aloft { --sign: 38rem; grid-area: shown; justify-self: center; margin-block: 1.5rem; }
   :root:lang(es) .held-up img { display: none; }
@@ -241,6 +254,8 @@
   .arrive .aloft { --sign: calc(100% - 39.75rem); padding-bottom: 2.5rem; margin-top: 0; }
   .held-up { padding: .5rem .6rem; }
   .held-up .t-label { margin: -.5rem -.6rem .25rem; padding: .15rem .6rem .2rem; font-size: .9375rem; }
+  .held-up .out ~ p { font-size: 1.0625rem; } /* one line */
+  .held-up .btn { margin-top: .25rem; }
 }
 /* Beside so wide a box there is room for the paper on one side only. */
 @media (min-width: 84.01rem) and (max-width: 94rem) and (min-height: 39.01rem) {
@@ -260,14 +275,15 @@
   .held-up .out { display: inline; font-size: 1.125rem; }
   .held-up .out b { display: inline; font-size: 1.5rem; }
   .held-up p:nth-child(n + 3) { display: inline; }
+  .held-up .btn { margin: 0 0 0 .5rem; padding-block: .3rem .4rem; }
   .held-up .t-label + .out { line-height: 1; }
   .maker { margin-top: 0; }
   .maker span { display: inline-block; }
-  .arrive h1 { --wide: var(--three, 8.4); font-size: min(10.7svh, calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / var(--wide))); line-height: .92; }
+  .arrive h1 { --wide: var(--three, 8.4); font-size: min(10.7svh, calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / var(--wide))); line-height: 1.04; }
   .arrive .three { display: inline; }
   .arrive .two { display: none; }
   .arrive .ask { grid-area: ask; justify-self: stretch; align-self: start; width: auto; padding: 0; }
-  .arrive .ask textarea { --pad: .35rem; min-height: calc(3lh + 2 * (var(--pad) + var(--line))); margin-top: .5rem; line-height: 1.3; }
+  .arrive .ask textarea { --pad: .35rem; min-height: calc(3lh + 2 * (var(--pad) + 2px)); margin-top: .5rem; line-height: 1.3; }
   .arrive .help { margin: .45rem 0 .6rem; }
   .arrive .ask .btn { min-height: var(--touch); padding-block: .95rem 1rem; }
   .arrive .joints { margin-top: .625rem; }

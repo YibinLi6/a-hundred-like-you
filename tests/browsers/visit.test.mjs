@@ -245,7 +245,7 @@ function visit(visitor, screen) {
     });
     await step("who was asked", async () => {
       await page.locator("#asked").click();
-      await says(page, "dialog[open]", new RegExp(`${facts.desks.text}\\s*hospital desks`));
+      await says(page, "dialog[open]", new RegExp(`${facts.desks.text}\\s*websites, one for each hospital`));
     });
     await step("the sheet", async () => {
       await page.keyboard.press("Escape");
@@ -300,8 +300,8 @@ function visit(visitor, screen) {
       await says(page, "#together [data-status]", /^\s*1 of \d+ desks/);
       await page.mouse.up();
       await says(page, "#together [data-aloud]", "One is missing, and the sum is still noise.");
-      await page.getByRole("button", { name: "Add the last desk" }).click();
-      await says(page, "#together [data-aloud]", "The last desk is in and the noise is gone.");
+      await page.getByRole("button", { name: "Add the last one" }).click();
+      await says(page, "#together [data-aloud]", "The last table is in and the noise is gone.");
     });
     await step("turned", () => turn(page, screen));
     await step("count the files", async () => {

@@ -13,8 +13,8 @@ const GONE = t`This study has been withdrawn. Don't rely on it.`;
 
 const offer = (n) =>
   n === 1
-    ? t`CiteGuard, another team's website, can look it up. Only the number of the study goes there.`
-    : t`CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.`;
+    ? t`CiteGuard, another team's website, can look it up. We send it only the number of the study.`
+    : t`CiteGuard, another team's website, can look it up. We send it only the numbers of the studies.`;
 const askRest = (n) => (n === 1 ? t`Ask about the other one` : t`Ask about the other ${n}`);
 const noRest = (n) =>
   n === 1

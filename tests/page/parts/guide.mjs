@@ -258,7 +258,7 @@ export function guide(world) {
       await textOf(page, "dialog.request .to"),
       `The evidence desk our own website about what research has found ${at}`,
     );
-    assert.equal(await textOf(page, "dialog.request .slip > p"), "Only these words go there.");
+    assert.equal(await textOf(page, "dialog.request .slip > p"), "We send these words and nothing else.");
     assert.equal(await page.locator("#request-why").count(), 0, "a question needs no word about what can't wait");
     assert.deepEqual(
       await question.getByRole("button").allInnerTexts(),
@@ -288,7 +288,7 @@ export function guide(world) {
     );
     await question.getByRole("button", { name: "Send it" }).press("Enter"); // a click in this place would come too soon after the last one (once.js)
     await caption(page);
-    assert.equal(await textOf(page, "#asked"), `${facts.desks.text} desks, 1 website`);
+    assert.equal(await textOf(page, "#asked"), `${facts.desks.value + 1} websites`);
     await page.locator("#asked").click();
     const log = await textOf(page, "dialog.asked");
     assert.match(log, /1 other website /);
@@ -502,7 +502,7 @@ export function guide(world) {
     const said = await textOf(page, "dialog.asked");
     assert.match(
       said,
-      / 256 hospital desks For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its desks, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 desks ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ desks, added up /,
+      / 256 websites, one for each hospital For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its hospitals, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 websites ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ hospitals, added up /,
     );
     assert.equal([String(facts.desks.value), regions.length].join(), "256,9");
     assert.deepEqual(

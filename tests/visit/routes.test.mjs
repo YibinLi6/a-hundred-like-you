@@ -10,6 +10,7 @@ import { catalogue, DESKS, load, openVisit, tapAll } from "./helpers/world.mjs";
 const { toolNeeded, toolsFor } = await load("sites/main/js/route.js");
 const { findsGoals } = await load("sites/main/js/route/goals-first.js");
 const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
+const { prepareFigure } = await load("sites/main/js/route/figures.js");
 const { toolsWanted } = await load("sites/main/js/route/last-message.js");
 const { joined } = await load("shared/agents/caption.js");
 const { hospitalHint, hospitalMeant, requestForHospital } = await load("sites/main/js/hospital-desk.js");
@@ -89,6 +90,17 @@ async function standing({ words = MUM, question = "hip-socks", cards = ["E11", "
   await visit.answer(question);
   visit.go("answer", question);
   await visit.showCards(cards);
+  return visit;
+}
+
+// Somebody who has counted how it went with kneeling for people like them.
+async function kneeling() {
+  const { visit } = await openVisit({ words: ["I want to kneel in my garden again."] });
+  visit.matchWords();
+  for (const { id } of visit.goals) visit.keep(id);
+  tapAll(visit);
+  await visit.answer("knee-kneel");
+  visit.go("answer", "knee-kneel");
   return visit;
 }
 
@@ -429,6 +441,53 @@ test("a hospital's figure that is on the page is not asked for again, and its na
   assert.equal(route(visit, "How did walking go at Epsom?").known, null, "and that another question");
 });
 
+test("a question about one hospital's people never gets England's figure for an answer", async () => {
+  for (const words of [
+    "Can you ask Wigan's hospital how it went there for women with a disability who couldn't kneel before?",
+    "How many women with a disability could kneel at Wigan's hospital?",
+    "How many people like me could kneel at Wigan?",
+    "How many could kneel at Wigan?",
+    "And at Wigan, how was it for people like me?",
+    "What about men at Wigan?",
+    "And for women in Wigan?",
+    "What are my chances at Wigan?",
+  ]) {
+    const visit = await kneeling();
+    visit.say(words);
+    await prepareFigure(visit);
+    const { known, tools } = route(visit, words);
+    assert.equal(known, null, words);
+    assert.deepEqual(tools, ["my_hospital_desk"], words);
+  }
+  // Where they live is not where they ask about.
+  for (const words of ["I live in Wigan. How many people could kneel?", "And men?"]) {
+    const visit = await kneeling();
+    visit.say(words);
+    await prepareFigure(visit);
+    assert.ok(!route(visit, words).tools.includes("my_hospital_desk"), words);
+  }
+});
+
+test("a hospital's figure that is on the page says whom it is about when they ask about some of them", async () => {
+  const visit = await kneeling();
+  visit.setHospital("RRF");
+  await visit.showHospital("RRF:knee-kneel");
+  const said = async (words) => {
+    visit.say(words);
+    await prepareFigure(visit);
+    return route(visit, words, { askedAt: new Set(["RRF"]) }).known;
+  };
+  const all = await said("How did it go at Wigan?");
+  assert.match(all, /^\[RRF:knee-kneel\] of 100 people operated on at Wrightington, Wigan and Leigh/);
+  assert.ok(!all.includes(english.everybodyThere));
+  for (const words of [
+    "And for women in Wigan?",
+    "How was it in Wigan for people like me?",
+    "How many men could kneel in Wigan?",
+  ])
+    assert.equal(await said(words), `${all} ${english.everybodyThere}`, words);
+});
+
 test("a number the guide names without counting is counted", async () => {
   const visit = await standing();
   const { needed } = route(visit, "Tell me about the shopping.", {
@@ -525,6 +584,8 @@ test("a hospital or its town is found in what people write", () => {
     ["Manchester Royal", "Manchester"],
     ["at Saint Helier", "Saint Helier"],
     ["is wigan any good", "wigan"],
+    ["Can you ask Wigan's hospital about it?", "Wigan"],
+    ["Epsom’s patients, how did they get on?", "Epsom"],
     ["It is at Queen Elizabeth Hospital Birmingham.", "Birmingham"],
   ])
     assert.equal(placeIn(text, names), place, text);
@@ -538,6 +599,8 @@ test("ordinary words are no places", () => {
     "I want to walk in the park",
     "My hospital told me nothing",
     "The surgeon at the hospital said so",
+    "My brother's hospital wrote to him",
+    "a week's rest in bed",
     "I want to walk on the hill again",
     "How did it go for people?",
     MUM,
