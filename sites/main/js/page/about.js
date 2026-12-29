@@ -17,7 +17,7 @@ const CLOSE = 0.03;
 const STEP = 140;
 
 /** Why these questions and no others. How they were chosen, and what age would add, is in research/README.md. */
-const REASON = t`We ask what changes the number most. Age does less.`;
+const REASON = t`We ask what changes the number most. Age changes it less.`;
 const MORE = t`We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.`;
 
 export function about(page) {
@@ -114,7 +114,7 @@ export function about(page) {
     }
   }
 
-  let tapped = false; // whether this question has its answer
+  let tapped = false; // whether this question has its answer, until the next one comes
 
   async function tap(name, answer, button) {
     if (tapped) return;
@@ -130,7 +130,11 @@ export function about(page) {
       stepping.then((late) => {
         if (late) tell(late, () => !section.hidden);
       });
-    if (isStill()) page.nextAsk(); // not for somebody who has just gone back
+    // Not for somebody who has just gone back.
+    if (isStill()) {
+      page.nextAsk();
+      tapped = false;
+    }
     echo = null;
   }
 
@@ -228,8 +232,9 @@ export function about(page) {
       const goal = visit.questions.get(place.question ?? page.goals[0].question);
       if (!inside) {
         stage.worldOf(goal);
-        // Somebody who comes back finds those who said the same still in front.
-        const last = page.rounds[place.round][place.ask - 1],
+        // Somebody who comes back finds those who said the same still in front, and so does whoever had tapped just before
+        // the page turned into another language.
+        const last = page.rounds[place.round][place.ask - (tapped ? 0 : 1)],
           given = last?.answers.find(({ value }) => value === visit.tapped(last.name));
         fill(
           same,

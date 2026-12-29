@@ -17,9 +17,9 @@ import { DESKS, forWhom } from "./wording.js";
 
 const WHO = { you: t`You`, page: t`This page` };
 /** What each of the three does here, whatever happens in a visit. */
-const EACH_DOES = t`You write, tap and allow. An AI reads and answers. This page checks, counts and crosses out.`;
+const EACH_DOES = t`You write, tap and allow. An AI reads and answers. This page counts, and checks what the AI says.`;
 const NO_AI = { wrote: t`No AI took part. The page went by the words it knows.`, tapped: t`No AI took part.` };
-const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide`, listener: t`Listener` };
+const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide`, listener: t`Safety check` };
 /** What the listener has found. listener.js says what each of its words means. */
 const HEARD = {
   NO: t`There were none.`,
@@ -392,6 +392,9 @@ async function complete(page, steps) {
   );
 }
 
+/** Some open this to see who made the page. That stands at the foot of the first screen, and a window of its own leaves the visit as it is. */
+const toMaker = () => el("a", { href: "./#end", target: "_blank", rel: "noopener noreferrer" }, t`Who made this page?`);
+
 /** The whole story as one element, or null as long as nothing has happened. `card` says what a reference stands for. */
 export async function drawStory(page, { card }) {
   const nameOnly = (ref) => {
@@ -439,7 +442,7 @@ export async function drawStory(page, { card }) {
     );
   }
   if (steps.length > from) parts.push(listOf(steps.slice(from)));
-  return el("div", { class: "story rule" }, el("p", { class: "each" }, noAi || EACH_DOES), parts);
+  return el("div", { class: "story rule" }, el("p", { class: "each" }, noAi || EACH_DOES, SPACE, toMaker()), parts);
 }
 
 let coming = null;

@@ -47,6 +47,9 @@ function asText(says) {
 /** Phones have a menu of their own for this. On a computer it leads nowhere useful, so there the words are copied. */
 const hasMenu = () => Boolean(navigator.share) && matchMedia("(pointer: coarse)").matches;
 
+/** What stands below the buttons before anybody has pressed one. "Save" can sound as if it were we who keep it. */
+export const atFirst = () => hasMenu() && t`We don't get a copy.`;
+
 /**
  * The buttons that take the sheet along, the likeliest first.
  *

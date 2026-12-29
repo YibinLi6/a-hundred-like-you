@@ -177,9 +177,31 @@ export function story(world) {
     const all = (await steps(page)).join(" | ");
     assert.match(
       all,
-      /Listener, an AI, 0\.4 seconds Looked for signs that somebody needs a doctor right now\. There were none\./,
+      /Safety check, an AI, 0\.4 seconds Looked for signs that somebody needs a doctor right now\. There were none\./,
     );
     assert.match(all, /Some helper, an AI, 0\.4 seconds Was asked, and gave an answer\./);
+  });
+
+  test("whoever looks here for those who made the page finds them one tap away, and the visit stays as it is", async (t) => {
+    const page = await openPage(t, world.sites, { kept: kept("I want to kneel again."), place: KNEELING });
+    await answered(page);
+    await openStory(page);
+    const [made] = await Promise.all([
+      page.context().waitForEvent("page"),
+      page.locator(STORY).getByRole("link", { name: "Who made this page?" }).click(),
+    ]);
+    await made.waitForFunction(() => {
+      const { top, bottom } = document.getElementById("end-title")?.getBoundingClientRect() ?? {};
+      return bottom > 0 && top >= 0 && bottom <= innerHeight;
+    });
+    assert.match(await textOf(made, "#end .tell"), /^It is an independent project/);
+    assert.equal(
+      await made.evaluate(() => sessionStorage.getItem("hundred-visit")),
+      null,
+      "it is a visit of its own",
+    );
+    assert.ok(await page.locator(STORY).isVisible());
+    assert.match(page.url(), /#\/answer/);
   });
 
   for (const [width, height] of [

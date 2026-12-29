@@ -105,8 +105,8 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every word on a slip can be tapped and changed.
-- **How sure.** "Give or take a few: 10 to 15. About one in four told the NHS how it went." *What about the
-  others?* says what isn't known.
+- **How sure.** "Give or take a few: 10 to 15 of 100. About one in four told the NHS how it went." *What about
+  the others?* says what isn't known.
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** Nearly everybody had it before the operation, so it stands under the other answers, too: 88 of 100
   with a new knee had less than before.
@@ -174,9 +174,9 @@ If somebody writes of chest pain, a leaking wound or not wanting to live, no AI 
 to call fills the window, or there stand those of people to talk to, and a tap dials it.
 
 No list of words knows every way to say it, and ours are in ten languages. So every other message that somebody
-types goes to an agent with this one job, the listener, while the guide reads it. It reads whatever language they
-write in, and answers with one word. What the visitor sees then are sentences of ours, in twenty languages and always
-in English, too:
+types goes to an agent with this one job, the listener, while the guide reads it. (*Who did what* calls it the
+safety check.) It reads whatever language they write in, and answers with one word. What the visitor sees then are
+sentences of ours, in twenty languages and always in English, too:
 
 - *Does somebody need help now?* A notice with 999 and 111 comes in front of the page, while the guide goes on
   behind it. "It is not happening now. Go on" leads to the guide's answer.
@@ -194,7 +194,7 @@ none. So the first screen names 999 for everybody.
 | Guide | our page | talks with the visitor, moves the page, asks the other websites |
 | Goal finder | our page | finds the questions that people were asked in what somebody wrote |
 | Sheet writer | our page | writes the questions for the appointment |
-| Listener | our page, the evidence desk and the recovery desk | hears whether somebody needs help now, in whatever language they write |
+| Listener (on the page: "Safety check") | our page, the evidence desk and the recovery desk | hears whether somebody needs help now, in whatever language they write |
 | Evidence desk | its own website | picks research cards, and says whom each was tried on |
 | Recovery desk | its own website | picks advice from the NHS and some of its hospitals for the first weeks at home |
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |

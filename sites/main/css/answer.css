@@ -99,7 +99,10 @@
 .tries .ballot button { min-height: var(--touch); padding: .75rem 1.1rem .85rem; font-size: 1.4375rem; }
 /* The ways to more stand together at the end, and quieter than what can be changed. */
 .down { grid-area: down; display: flex; flex-wrap: wrap; gap: 0 2.25rem; margin-top: .375rem; }
-@media (max-width: 40rem) { .down { column-gap: 1.25rem; letter-spacing: -.02em; } } /* two beside each other */
+@media (max-width: 40rem) {
+  .down { column-gap: 1.25rem; letter-spacing: -.02em; } /* two beside each other */
+  .down .how-many { display: none; }
+}
 .down .words { margin-block: -.375rem; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 @media (hover: hover) { .down .words:hover { text-decoration-thickness: 3px; } }
 :is(.info, .down) .words { padding: .95rem 0; font: inherit; }
@@ -161,9 +164,10 @@
   .compared:empty:lang(es) { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 25.5rem - 26vw); } /* its names are longer */
   .compared:empty:lang(zh) { min-height: calc(var(--rows, 0) * (5.9rem + 7.3vw) + 19rem - 26vw); }
 }
-.unfold { display: none; }
+.unfold, .reason { display: none; }
 @media screen and (max-width: 40rem) {
-  .folded .unfold { display: block; }
+  .folded :is(.unfold, .reason:not([hidden])) { display: block; }
+  .reason { margin-top: .75rem; }
   .folded .compared, .why-many.folded { display: none; }
 }
 .part .t-lead { max-width: 34em; margin-top: 1rem; }
@@ -495,6 +499,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .part { padding-top: 1.5rem; }
   :is(#compare, #many) { scroll-margin-top: -1.5rem; }
   .part .t-lead { margin-top: .75rem; }
+  .to-check { display: none; } /* the same link stands right below the figure */
   .cards, .levels { margin-top: 1rem; }
   .levels li { padding-top: .5rem; }
   .levels + .t-head, .in-studies { margin-top: 1rem; }

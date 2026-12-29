@@ -36,6 +36,13 @@ export function pageOf({ url, languages = [] }) {
   return code !== ENGLISH.code && languages.includes(code) ? new URL(code, url).href : url;
 }
 
+/** Who would be asked when it is only one, for the phone's button. What it is about says more than that it is another one. */
+const ASK_ONE = {
+  evidence: t`Ask our research website`,
+  recovery: t`Ask our recovery website`,
+  partner: t`Ask another team's website`,
+};
+
 /** The websites that these offers go to, each of them once. */
 const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, site])).values()];
 
@@ -83,13 +90,7 @@ export function offerOf(offers, { isHers = false } = {}) {
       inWhichLanguage(sites),
     ].filter(Boolean),
     about,
-    brief: !areOurs
-      ? isOne
-        ? t`Ask another team's website`
-        : t`Ask two other websites`
-      : isOne
-        ? t`Ask our other website`
-        : t`Ask our two other websites`,
+    brief: isOne ? ASK_ONE[sites[0].kind] : areOurs ? t`Ask our two other websites` : t`Ask two other websites`,
     to: (site) => [nameOf(site), (!isOne && areOurs && SUBJECT[site.kind]) || WHOSE[site.kind]],
   };
 }

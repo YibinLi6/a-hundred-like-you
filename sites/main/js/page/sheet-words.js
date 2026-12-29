@@ -5,6 +5,7 @@ import { cardFor } from "../../agents/cards.js";
 import { PERIOD, sayAnswer, sayChange } from "../../count/sentences.js";
 import { canSay, capital, inEnglish, moment, ours, SPACE, spokenNow, t, together } from "../../ui/translate.js";
 import { forEveryone } from "./facts.js";
+import { aboutOnePoint } from "./notes.js";
 import { onPaper, sayGone } from "./studies-words.js";
 import { asMe, fromMe, lower, onlyClosest, SAY, short, wentWrong } from "./wording.js";
 
@@ -34,7 +35,7 @@ export function figure(visit, question, whose) {
   const all =
     answer.chosen === "everyone"
       ? ""
-      : mine.close || t`Of everyone, it was ${sayAnswer(question, { ...answer, chosen: "everyone" }).number}.`;
+      : mine.close || t`Everyone: ${sayAnswer(question, { ...answer, chosen: "everyone" }).number}.`;
   const hadPain = question.id.endsWith("-pain") && answer.about.now !== NO_PAIN;
   return {
     counted: Math.round(group.share * 100),
@@ -43,10 +44,13 @@ export function figure(visit, question, whose) {
     did: together(t`${mine.did}.`, ...mine.others.map(({ text }) => text)),
     some: together(t`${mine.did}.`, ...mine.others.slice(0, -1).map(({ text }) => text)), // without those who could not
     change: hadPain && changeOf(question, visit.count.change(question.id, answer.about)),
-    range: together(t`Give or take a few: ${Math.floor(group.low * 100)} to ${Math.ceil(group.high * 100)}.`, all),
+    range: together(
+      t`Give or take a few: ${Math.floor(group.low * 100)} to ${Math.ceil(group.high * 100)} of 100.`,
+      all,
+    ),
     // What became of those who could do it already is said above. Here it is enough that the visitor can.
     from: asMe(together(mine.from, mine.already), whose),
-    note: mine.note,
+    note: aboutOnePoint(question) ? "" : mine.note, // the range beside it is wider than that, and the page says it
   };
 }
 
@@ -188,7 +192,7 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     everyone: all && {
       title: EVERYONE[joint],
       pain: pain && changeOf(visit.questions.get(`${joint}-pain`), pain),
-      some: t`What people said went wrong, of 100:`,
+      some: t`What people said went wrong, of 100 (one person can have several):`,
       aside: t`It can be something small or something serious. Ask the surgeon which of these matter most.`,
       wrong: all.wrong.map(({ id, count }) => ({ count, what: lower(wentWrong(id)) })),
     },

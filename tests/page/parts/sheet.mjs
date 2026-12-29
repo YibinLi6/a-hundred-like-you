@@ -214,23 +214,26 @@ export function sheet(world) {
 
   test("the sheet carries the visitor's own figure first, what became of the others, and how sure it is", async (t) => {
     const page = await openPage(t, world.sites, {
-      kept: visitWith(["knee-kneel", "knee-walk", DANCING], { taps: HER }),
+      kept: visitWith(["knee-kneel", "knee-walk", "knee-shop", DANCING], { taps: HER }),
       place: SHEET,
     });
-    await whole(page, 2);
+    await whole(page, 3);
     const paper = await paperOf(page),
       { example, "example-next": next, "example-last": last, "example-low": low, "example-high": high } = facts;
     assert.match(paper, /^For my appointment About a new knee/);
     assert.ok(
       paper.includes(
-        `${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${next.value} more could, but with more difficulty. ${last.value} could not. Give or take a few: ${low.value} to ${high.value}. Of everyone, it was ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`,
+        `${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${next.value} more could, but with more difficulty. ${last.value} could not. Give or take a few: ${low.value} to ${high.value} of 100. Everyone: ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`,
       ),
       paper,
     );
     assert.ok(
-      paper.includes(questions.get("knee-walk").note),
+      paper.includes(questions.get("knee-shop").note),
       "what goes with a figure on the page is missing on paper",
     );
+    // A figure that is about one point too low is still inside the range beside it. The page says so, and the paper need not.
+    assert.match(questions.get("knee-walk").note, /about one point higher/);
+    assert.ok(!paper.includes("about one point higher"), paper);
     assert.match(paper, /dance at my granddaughter's wedding[”"]? Nobody has counted this, so I am asking you\./);
     assert.match(paper, /These are other people's results, not a forecast for me\./);
     // Here the visitor speaks. Only a question can say "you", to the surgeon.
@@ -280,7 +283,9 @@ export function sheet(world) {
     ]) {
       const [all] = await everyone([goal]);
       assert.ok(
-        all.startsWith(`Everyone with a new ${joint} ${lessPain(joint)} What people said went wrong, of 100:`),
+        all.startsWith(
+          `Everyone with a new ${joint} ${lessPain(joint)} What people said went wrong, of 100 (one person can have several):`,
+        ),
         all,
       );
       for (const [id, words] of Object.entries({
@@ -432,6 +437,10 @@ export function sheet(world) {
     });
     await whole(page, 1);
     assert.equal(await page.getByRole("button", { name: "Copy the words" }).count(), 0);
+    assert.match(
+      await textOf(page, "#sheet .takes"),
+      /^Take this with you\. Save or share it Print We don't get a copy\./,
+    );
     await page.getByRole("button", { name: "Save or share it" }).tap();
     const given = await page.evaluate(() => window.given);
     assert.deepEqual(Object.keys(given), ["text"]);

@@ -19,6 +19,16 @@ export function isAnother({ answer: { steps, everyone }, step }) {
   );
 }
 
+/** Whether the visitor started at the bottom and everyone's figure is higher. Then one reason is certain: nobody started lower, and others did higher. */
+function isFromTheBottom(shown) {
+  const {
+      answer: { steps, everyone },
+      step,
+    } = shown,
+    mine = steps[step];
+  return mine?.match.now === "0" && mine.share < everyone.share && isAnother(shown);
+}
+
 /** What this part begins with: why, or how it was at each age for whoever has told us nothing about themselves. */
 export function firstTitle(page, shown) {
   const {
@@ -88,7 +98,8 @@ export function compare(page, { draw, toPart }) {
   const title = el("h2", { class: "t-title", tabindex: "-1" }),
     body = el("div", { class: "compared" });
   const line = el("button", { class: "unfold", type: "button", onClick: goThere }); // what a phone shows of the rows at first
-  const element = el("section", { class: "part", id: "compare" }, title, line, body);
+  const reason = el("p", { class: "reason", hidden: true }, t`Everyone includes people who started out better.`); // a phone says it beside that line
+  const element = el("section", { class: "part", id: "compare" }, title, reason, line, body);
   const link = el("button", { class: "words", type: "button", onClick: goThere });
   const atAnyAge = el("button", { class: "words", type: "button", onClick: toAges });
   const opened = new Set(); // the questions whose rows somebody has opened there
@@ -293,9 +304,14 @@ export function compare(page, { draw, toPart }) {
       fold();
       const { answer, step } = visit.shown(question.id),
         facts = Object.keys(answer.steps[step]?.match ?? {}).length;
+      reason.hidden = !isFromTheBottom(visit.shown(question.id));
       fill(
         line,
-        facts ? forWhom(t`See people who have one thing in common with you`, page.whose) : t`See it at four ages`,
+        !facts
+          ? t`See it at four ages`
+          : facts > 1 && !reason.hidden
+            ? t`See what else changes it`
+            : forWhom(t`See what each thing about you changes`, page.whose),
       );
       body.style.setProperty("--rows", facts > 1 ? facts + 2 : facts ? 2 : 4.75); // everyone, each fact, and people like the visitor. Or the ages, with two lines more below them
       if (!rows) fill(title, firstTitle(page, visit.shown(question.id)));

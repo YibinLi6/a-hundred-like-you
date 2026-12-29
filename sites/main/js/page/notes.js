@@ -16,5 +16,8 @@ export const noteBelow = (trait, note, whose) =>
 /** Whether the note says that some of those who could not only never dared to. */
 export const aboutTrying = ({ note = "" }) => note.startsWith(THEIR_WORDS);
 
+/** Whether the note says that the figure is about one point too low. */
+export const aboutOnePoint = ({ note = "" }) => note.startsWith("The true figure is probably about one point higher.");
+
 /** Whether the note says what age changes for this goal. The page has the figures for that (ages.js). */
 export const aboutAge = ({ note = "" }) => /\b(?:under|over|aged) \d+/.test(note);

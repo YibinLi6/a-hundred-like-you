@@ -15,7 +15,7 @@ import {
   withoutAi,
 } from "../helpers/window.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { remember } from "./languages.mjs";
+import { remember, turned } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
 const LIST = { place: { scene: "heard" } };
@@ -269,7 +269,7 @@ export function asking(world) {
     await scene(page, "about");
     assert.equal(
       await textOf(page, "#about .promise"),
-      `We ask what changes the number most. Age does less. Why these? ${STAYS}`,
+      `We ask what changes the number most. Age changes it less. Why these? ${STAYS}`,
     );
     const why = page.getByRole("button", { name: "Why these?" }),
       more = page.locator("#because");
@@ -320,14 +320,38 @@ export function asking(world) {
           );
           await page.waitForFunction(() => /\d/.test(document.querySelector("#about .same").innerText)); // it is counted first
           const at = `${code}, question ${nth} at ${width} by ${height}`,
-            [[words], [bar], [answers]] = await Promise.all(
-              ["#about .same", "#guide", "#about .ballot"].map((one) => boxes(page, one)),
+            [words, bar, answers] = await page.evaluate(() =>
+              ["#about .same", "#guide", "#about .ballot"].map((one) => {
+                const { top, bottom } = document.querySelector(one).getBoundingClientRect();
+                return { top, bottom }; // all at once: letters that come late move everything
+              }),
             );
           assert.match(await textOf(page, "#about .same"), same, at);
           assert.ok(answers.bottom <= words.top + 1, `${at}: it lies on the answers`);
           assert.ok(words.bottom <= bar.top + 1, `${at}: it ends at ${words.bottom}, and the bar begins at ${bar.top}`);
         }
       }
+  });
+
+  test("whoever taps an answer just as the page turns into another language still reads what others said", async (t) => {
+    const page = await openPage(t, world.sites, {
+      kept: fresh(["hip-socks"]),
+      ...LIST,
+      before: (page) => remember(page, "es"),
+    });
+    await turned(page, "es");
+    await wayOn(page).click();
+    await scene(page, "about");
+    await page.evaluate(() => {
+      new MutationObserver((_, watch) => {
+        watch.disconnect();
+        document.getElementById("language").click(); // what others said is there now, and the next question not yet
+      }).observe(document.querySelector("#about .same"), { childList: true });
+      document.querySelector("#about .ballot button").click();
+    });
+    await turned(page, "en");
+    await page.waitForFunction(() => /^2 of /.test(document.querySelector("#about .nth").textContent));
+    assert.match(await textOf(page, "#about .same"), /^“.+” Before their new hip, \d+ of 100 people said the same\.$/);
   });
 
   test("whoever wonders whether they count as having a disability reads whose view counts", async (t) => {

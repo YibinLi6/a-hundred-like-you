@@ -19,7 +19,9 @@
 @media (min-width: 62.01rem) and (max-width: 78rem) { .ill li { grid-template-columns: minmax(0, 10rem) minmax(0, auto) minmax(2.5rem, 1fr); } }
 /* On a phone the people begin where the longest row of them has room, and the words get the rest. */
 @media (max-width: 40rem) {
-  .ill ul { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: .5rem; }
+  .both { margin-top: 1.5rem; }
+  .both > div { padding-top: 1.75rem; }
+  .ill ul { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: .5rem; padding-bottom: 1.5rem; }
   .ill li { grid-column: 1 / -1; grid-template-columns: subgrid; min-height: 0; }
   .ill a { align-items: center; min-height: var(--touch); padding: .4rem 0; font-size: var(--t-small); line-height: 1.25; }
   .ill img { width: auto; max-width: none; height: 2.875rem; }

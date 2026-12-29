@@ -445,10 +445,13 @@ export function comparePart(world) {
       return page;
     };
     const page = await openOnPhone(),
-      line = page.getByRole("button", { name: "See people who have one thing in common with you" });
+      line = page.getByRole("button", { name: "See what else changes it" });
     const why = `Why ${LIKE_HER.of100} and not ${EVERYONE.of100}?`,
       focus = () => page.evaluate(() => document.activeElement.textContent);
-    assert.equal(await textOf(page, "#compare"), `${why} See people who have one thing in common with you`);
+    assert.equal(
+      await textOf(page, "#compare"),
+      `${why} Everyone includes people who started out better. See what else changes it`,
+    );
     await line.click();
     assert.equal(await line.isVisible(), false);
     assert.equal(await focus(), why, "the line is gone, and here is what comes of it");
@@ -474,9 +477,13 @@ export function comparePart(world) {
     const ages = await openOnPhone(at(visitWith(["knee-kneel"], NOTHING)));
     assert.equal(await textOf(ages, "#compare"), "What was it at my age? See it at four ages");
     const mum = await openOnPhone(
-      at(visitWith([{ quote: "My mum wants to kneel in her garden", question: "knee-kneel" }], HERS)),
+      at(visitWith([{ quote: "My mum wants to kneel in her garden", question: "knee-kneel" }], { ...HERS, start: 1 })),
     );
-    assert.equal(await textOf(mum, "#compare .unfold"), "See people who have one thing in common with your mum");
+    assert.equal(
+      await textOf(mum, "#compare .unfold"),
+      "See what each thing about your mum changes",
+      "she could still kneel a little, and so nobody knows whether the others started out better",
+    );
   });
 
   // The guide goes there by itself, and its words stand over the foot of the window.

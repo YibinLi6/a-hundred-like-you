@@ -47,7 +47,7 @@ There are 259 agentic websites: ours, the evidence desk, the recovery desk and t
 | --- | --- | --- |
 | Guide | our page | talks with the visitor, moves the page, asks the others |
 | Goal finder | our page | finds the questions that patients were asked in what somebody wrote, and names what nobody asked |
-| Listener | our page | notices a call for help, and answers with one word. Then the page shows whom to call, in words written beforehand |
+| Listener (on the page: "Safety check") | our page | notices a call for help, and answers with one word. Then the page shows whom to call, in words written beforehand |
 | Sheet writer | our page | writes the questions for the appointment, each with its source |
 | `people_like` | our page, for other websites | hands our figures to their agents |
 | Evidence desk | its own website | knows the research, and whom each study was about |

@@ -380,7 +380,7 @@
   {
     "ref": "H12",
     "title": "Washing and getting dressed in the first weeks",
-    "says": "Sit down to dress: the operated leg goes in first and comes out last. With a new hip, don't bend down to your feet, but use a long grabber or ask for help. The NHS says you can usually shower after 48 hours, but one hospital's page asks for at least 14 days, so ask your hospital.",
+    "says": "Sit down to dress: the operated leg goes in first and comes out last. With a new hip, don't bend down to your feet: use a stocking aid, a long shoehorn or a grabber, or ask for help. The NHS says you can usually shower after 48 hours, but one hospital's page asks for at least 14 days, so ask your hospital.",
     "joints": ["knee", "hip"],
     "goals": ["knee-wash", "hip-wash", "hip-socks"],
     "situations": ["after", "alone"],

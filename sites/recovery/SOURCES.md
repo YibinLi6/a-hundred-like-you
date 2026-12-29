@@ -231,7 +231,7 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 |---|---|
 | Sit to dress, operated leg in first and out last | Royal National Orthopaedic Hospital, "Dressing" |
 | With a new hip, don't bend down to your feet | Recovering from a hip replacement, the list "Don't", third line |
-| A long grabber | North Tees, the list of things to bring: a helping hand, a long shoehorn and a sock aid |
+| A stocking aid, a long shoehorn or a grabber | North Tees, the list of things to bring: a helping hand, a long shoehorn and a sock aid |
 | Someone in the house for the first shower | Royal National Orthopaedic Hospital, "Washing" |
 | Shower usually after 48 hours, no bath until the wound has healed or the doctor agrees | Getting back to normal, "Washing after surgery": usually 48 hours after the operation |
 | One hospital asks for at least 14 days | North Tees, "How to care for your wound?": no shower for at least 14 days |

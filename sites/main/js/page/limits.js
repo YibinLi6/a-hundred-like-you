@@ -48,7 +48,7 @@ function sayFalling(known, { id }) {
   );
   return (
     held &&
-    t`This has gone down a little each year. Of everyone it was ${first} of 100, then ${second}, then ${third}. So here the range was right only ${held} times out of 100.`
+    t`For everyone it went down a little each year: ${first} of 100, then ${second}, then ${third}. So here the range was right only ${held} times out of 100.`
   );
 }
 
@@ -91,7 +91,11 @@ export function limits(page) {
       first,
       el("details", {}, el("summary", { class: "words" }, t`More about the limits`), rest),
       wider,
-      el("p", { class: "t-lead" }, t`Don't take our word for it. ${el("a", { href: "check/" }, t`Check our work`)}.`),
+      el(
+        "p",
+        { class: "t-lead to-check" },
+        t`Don't take our word for it. ${el("a", { href: "check/" }, t`Check our work`)}.`,
+      ),
     ),
   );
 

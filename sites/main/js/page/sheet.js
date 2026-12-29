@@ -13,7 +13,7 @@ import { askTheDesks } from "./sheet-desks.js";
 import { fitSheet } from "./sheet-fit.js";
 import { cardsOf, figure, forSurgeon, linesOf, NO_PAIN, saySheet } from "./sheet-words.js";
 import { stillStands } from "./still-stands.js";
-import { waysToTake } from "./take.js";
+import { atFirst, waysToTake } from "./take.js";
 
 /** Closing the page clears it, but a browser can bring back what it had open. So this promises no more than is true. */
 const STAYS = t`It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.`;
@@ -307,7 +307,7 @@ export function sheet(page) {
       stage.stand(stand);
       calm();
       studies.giveBack();
-      fill(taken);
+      fill(taken, atFirst());
       const { card } = voice.agents.askedBack.entry?.asks ?? {};
       if (card) visit.bringToSheet(card);
       settled = [];

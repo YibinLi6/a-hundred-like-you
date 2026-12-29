@@ -36,7 +36,7 @@ export function answer(world) {
     const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
     assert.ok(
       info.includes(
-        `Give or take a few: ${value("example-low")} to ${value("example-high")}. About one in four told the NHS how it went. What about the others? How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals? Check it yourself`,
+        `Give or take a few: ${value("example-low")} to ${value("example-high")} of 100. About one in four told the NHS how it went. What about the others? How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals? Check it yourself`,
       ),
       info,
     );
@@ -340,7 +340,7 @@ export function answer(world) {
       kept: visitWith(["knee-night", "knee-kneel", "knee-pain"]),
       place: { scene: "answer", question: "knee-night" },
     });
-    const falling = page.locator("#limits p", { hasText: "gone down" });
+    const falling = page.locator("#limits p", { hasText: "went down" });
     await answered(page);
     assert.equal(await falling.count(), 0);
     for (const id of ["knee-kneel", "knee-pain"]) {
@@ -351,7 +351,7 @@ export function answer(world) {
       );
       await falling
         .filter({
-          hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range was right only ${held} times out of 100.`,
+          hasText: `a little each year: ${first} of 100, then ${second}, then ${third}. So here the range was right only ${held} times out of 100.`,
         })
         .waitFor();
       await page

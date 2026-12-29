@@ -134,8 +134,8 @@ export function cards(world) {
   // What the people who are missing could change is not folded away, because it is part of an honest number. So it is nine,
   // and a little more where the fonts are drawn taller, as on GitHub's Windows computers.
   test("on a phone nobody has more than nine screens to go", async (t) => {
-    for (const id of ["knee-work", "knee-kneel"]) {
-      // the longest one, and the one with the question about sowing
+    for (const id of ["knee-work", "knee-pain", "knee-kneel"]) {
+      // the longest ones, the last with the question about sowing
       const page = await openPage(t, world.sites, { ...PHONE, ...at(id) });
       await withCards(page);
       await wholeAnswer(page);

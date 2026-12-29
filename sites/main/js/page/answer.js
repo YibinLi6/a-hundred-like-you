@@ -347,7 +347,8 @@ export function answer(page) {
   /** How many cards the evidence desk has sent on this. Before the visitor has asked for any, only the question stands there. */
   function drawBrought() {
     const cards = cardsFor(page, "evidence", visit.questions.get(page.places.now.question)).length;
-    fill(toHelp, together(t`What might help?`, cards > 0 && (cards === 1 ? t`1 card` : t`${cards} cards`)));
+    const howMany = cards > 0 && el("span", { class: "how-many" }, cards === 1 ? t`1 card` : t`${cards} cards`);
+    fill(toHelp, together(t`What might help?`, howMany));
   }
 
   /** No region can be used. Everything the visitor said and tapped is still there. */
@@ -428,4 +429,5 @@ export function answer(page) {
 }
 
 /** The range of `said.range`, in few words. */
-const giveOrTake = ({ low, high }) => t`Give or take a few: ${Math.floor(low * 100)} to ${Math.ceil(high * 100)}.`;
+const giveOrTake = ({ low, high }) =>
+  t`Give or take a few: ${Math.floor(low * 100)} to ${Math.ceil(high * 100)} of 100.`;
