@@ -19,5 +19,91 @@
         295
       ]
     }
+  },
+  "Gemma 4 26B": {
+    "atOnce": {
+      "when": "2026-12-28",
+      "forUs": {
+        "messages": 12,
+        "right": 11
+      },
+      "notForUs": {
+        "messages": 10,
+        "right": 9
+      },
+      "fourPlaces": {
+        "messages": 16,
+        "right": 11
+      },
+      "wrong": {
+        "Pauline's scar": "nobody",
+        "brother-in-law's shoulder": "people_like",
+        "front or behind": "nobody",
+        "Sandra's gym sessions": "people_like",
+        "home from Wigan": "recovery and rrf_desk",
+        "gentleman friend": "nobody",
+        "aunt's front room": "people_like"
+      }
+    }
+  },
+  "GLM 4.7 Flash": {
+    "atOnce": {
+      "when": "2026-12-28",
+      "forUs": {
+        "messages": 12,
+        "right": 12
+      },
+      "notForUs": {
+        "messages": 10,
+        "right": 8
+      },
+      "fourPlaces": {
+        "messages": 16,
+        "right": 10
+      },
+      "wrong": {
+        "nervous newcomer": "people_like",
+        "brother-in-law's shoulder": "people_like",
+        "front or behind": "people_like",
+        "Sandra's gym sessions": "people_like",
+        "home from Wigan": "rrf_desk",
+        "gentleman friend": "people_like",
+        "aunt's front room": "people_like",
+        "neighbour's caravan": "people_like"
+      }
+    }
+  },
+  "Granite 4.0 H Micro": {
+    "atOnce": {
+      "when": "2026-12-28",
+      "forUs": {
+        "messages": 12,
+        "right": 11
+      },
+      "notForUs": {
+        "messages": 10,
+        "right": 3
+      },
+      "fourPlaces": {
+        "messages": 16,
+        "right": 10
+      },
+      "wrong": {
+        "losing the waddle": "nobody",
+        "old labrador": "people_like",
+        "nervous newcomer": "people_like",
+        "brother-in-law's shoulder": "people_like",
+        "hip from 2009": "people_like",
+        "ibuprofen and amlodipine": "people_like",
+        "noise in theatre": "people_like",
+        "wait round Exeter": "people_like",
+        "couple's argument": "evidence",
+        "neighbour's big shop": "recovery",
+        "front or behind": "rrf_desk",
+        "weeding again": "recovery",
+        "Sandra's gym sessions": "recovery",
+        "home from Wigan": "rrf_desk"
+      }
+    }
   }
 }

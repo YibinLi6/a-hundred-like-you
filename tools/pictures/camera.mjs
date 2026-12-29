@@ -33,11 +33,12 @@ export async function openCamera(built = inRoot("dist", "local")) {
   const servers = [],
     sites = sitesOf(originsOf("local")),
     rules = [];
-  // Posters use the drawings, the fonts and the facts that the sites use, and what these publish.
+  // Posters use the drawings, the fonts and the facts that the sites use, what these publish, the built examples, and our results.
   const parts = [
     ["/shared/", inRoot("shared")],
     ["/built/", built],
     ["/examples/", inRoot("dist", "examples")],
+    ["/results/", inRoot("research", "results")],
     ["/", inRoot("tools", "pictures")],
   ];
   for (const name of Object.keys(sites))

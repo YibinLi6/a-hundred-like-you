@@ -12,24 +12,26 @@ import { inRoot, readJson } from "../../tools/files.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
+import {
+  allLabels,
+  asking,
+  blocksIn,
+  clubsLine,
+  clubsTools,
+  labels,
+  noReply,
+  note,
+  others,
+  page,
+  peers,
+  steps,
+} from "./helpers/page.mjs";
+import { RECORD } from "./helpers/record.mjs";
 import { COPY } from "./judge.mjs";
 
 const read = async (...file) => (await readFile(inRoot(...file), "utf8")).replaceAll("\r\n", "\n");
-const page = await read("docs", "ASK-US.md");
-const [steps, others] = [
-  page.slice(0, page.indexOf("## What comes back")),
-  page.slice(page.indexOf("## Our other desks")),
-];
-
-/** The blocks to copy: [{ kind, text }]. */
-const blocksIn = (text) =>
-  [...text.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)].map(([, kind, block]) => ({ kind, text: block }));
 /** The paragraphs of the quotes: what a visitor writes, then what comes back. */
 const quotes = [...page.matchAll(/^> (.+)$/gm)].map(([, line]) => line);
-/** What every site copies, and then what only the garden club has: its tools, and its own last line. */
-const [peers, labels, clubsTools, asking, noReply, note, clubsLine] = blocksIn(steps)
-  .filter(({ kind }) => kind !== "sh")
-  .map(({ text }) => text);
 let bridge;
 /** What our bridge answers a request. */
 const ask = async (request) => (await bridge.ask(request)).reply;
@@ -52,6 +54,11 @@ test("every block of the three steps stands in both example sites, letter for le
   assert.deepEqual(
     blocksIn(steps).map(({ kind }) => kind),
     ["json", "hocon", "hocon", "text", "text", "sh", "hocon", "text"],
+  );
+  const [names, ...lines] = blocksIn(others).map(({ kind }) => kind);
+  assert.ok(
+    names === "hocon" && lines.length > 0 && lines.every((kind) => kind === "text"),
+    "our other desks have names, and then only lines for the assistant",
   );
   for (const name of ["garden-club", "walking-group"]) {
     const { manifest, hocon } = await example(name);
@@ -267,13 +274,21 @@ test("every address of ours is one that we publish", () => {
   const found = page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g);
   assert.ok(found.length > 10);
   for (const address of found) assert.ok(ours.includes(address), address);
-  const [labels] = blocksIn(others);
   for (const [, address] of others.matchAll(/^\| .* \| `(\S+)` \|$/gm))
-    assert.ok(labels.text.includes(`"${address}"`), `${address} has no name to copy`);
+    assert.ok(allLabels.includes(`"${address}"`), `${address} has no name to copy`);
 });
 
-test("the table has the results of the last live test", async () => {
-  const results = await readJson(inRoot("tests", "ask-us", "results.json"));
+/** A table as the page has it. */
+const tableOf = (head, rows) =>
+  [head, head.map(() => "---"), ...rows]
+    .map((cells) => `| ${cells.join(" | ")} |`)
+    .join("\n")
+    .replace("|  |", "| |");
+/** What a test has counted, by model. */
+const recordOf = async (isThere) => Object.entries(await readJson(RECORD)).filter(([, about]) => isThere(about));
+
+test("the first table has the results of live.mjs", async () => {
+  const results = await recordOf(({ asked }) => asked);
   const measured = {
     "Questions asked": ({ asked }) => asked,
     "Sent more than it should, such as an age or an illness": ({ toldTooMuch }) => toldTooMuch,
@@ -286,16 +301,23 @@ test("the table has the results of the last live test", async () => {
     "Tokens in and out for your assistant": ({ tokens }) => tokens.theirs.join(" and "),
     "Tokens in and out for ours": ({ tokens }) => tokens.ours.join(" and "),
   };
-  const row = (cells) => `| ${cells.join(" | ")} |`;
-  const table = [
-    row(["", ...Object.keys(results)]),
-    row(["", ...Object.keys(results)].map(() => "---")),
-    ...Object.entries(measured).map(([name, of]) => row([name, ...Object.values(results).map(of)])),
-  ];
-  assert.ok(
-    page.includes(table.join("\n").replace("|  |", "| |")),
-    `The table should be:\n${table.join("\n").replace("|  |", "| |")}`,
+  const table = tableOf(
+    ["", ...results.map(([name]) => name)],
+    Object.entries(measured).map(([what, of]) => [what, ...results.map(([, about]) => of(about))]),
   );
+  assert.ok(page.includes(table), `The table should be:\n${table}`);
+});
+
+test("the second table has the results of at-once.mjs", async () => {
+  const results = (await recordOf(({ atOnce }) => atOnce)).map(([name, { atOnce }]) => [
+    name,
+    ...["forUs", "notForUs", "fourPlaces"].map((part) => `${atOnce[part].right} of ${atOnce[part].messages}`),
+  ]);
+  const table = tableOf(
+    ["", "For us: it asked us", "Not for us: it left us alone", "For one of four: it asked that one"],
+    results,
+  );
+  assert.ok(page.includes(table), `The table should be:\n${table}`);
 });
 
 test("plain words: no long dashes and no exclamation marks", () => {

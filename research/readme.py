@@ -10,6 +10,7 @@ from common import (CATALOGUE, CHOSEN_ON, COUNTED, DRAWS, LAST, MINIMUM, OFFERED
 from find_faults import SURE
 from hospital_spread import LIMITS
 from rule import MOST_TRAITS, WORTH_IT
+from without_us import asking_helped, closest_first, far, off, pairs, some_of, verdict, whole
 
 JOINTS = ("knee", "hip")
 
@@ -32,6 +33,11 @@ def in_short():
                 for year in both_years for key, share in year["official"].items() if key != "people")
     left_out = f"The page still counts {spelled(len(waiting))} of them." if waiting else "The page leaves all of them out."
     typical = result("unseen_year")["typical_goal"]
+    alone, asking = result("ai_alone"), result("ai_asks_us")
+    known, ais, ask = alone["compared_with"], closest_first(alone), [about for _, about in pairs(alone, asking)]
+    with_us = f"""
+  When {listed([ai["name"] for ai in ask])} could ask us, {"it was" if len(ask) == 1 else "they were"} {whole(off(ask, "asks_us"))}
+  off.""" if ask else ""
     return f"""## In short
 
 - **We tested the figures twice, the second time on a year that nobody here had looked at.** For a typical goal the page
@@ -41,6 +47,9 @@ def in_short():
   of its own](recount/), and they were the same. One that had worked on this folder did so for "Why 12 and not 30?", where the
   page counts other people, too: [every row was the same](recount/compared.py). [Their
   review](../review/statistician.md) says what stays open.
+- **We put such questions to {spelled(len(ais))} AIs, too.** On their own, they were {whole(off(ais))} points off on average.
+  The page was {known["like_them"]["off_by"]:.0f} off.{with_us}
+  [Why not ask a chatbot?](#why-not-ask-a-chatbot)
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one person.
 - **We see {100 - unseen} of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But
   how the others did, nobody can tell from these records.
@@ -170,6 +179,38 @@ chance, and a typical one could stand on any of {places:.0f} places out of 100. 
 answered, how they were asked, and what we don't know about the patients. So a hospital's own page shows its figure next to the
 one we would expect for its patients. It says so when chance alone hardly explains the difference, and it never says better or
 worse."""
+
+
+def asked_without_us():
+    alone, asking = result("ai_alone"), result("ai_asks_us")
+    known, ais, ask = alone["compared_with"], closest_first(alone), [about for _, about in pairs(alone, asking)]
+    here = sum(ai["ran_here"] for ai in ais)
+    who = listed([f"{spelled(n)} {where}" for n, where in (
+        (here, "AIs that run on one desktop computer"), (len(ais) - here, "in a data centre")) if n])
+    of_them = lambda key: f"{min(ai['first'][key] for ai in ais)} to {max(ai['first'][key] for ai in ais)}"
+    fewer = "".join(f", {ai['name']} with {ai['first']['questions']} of the questions" for ai in ais if some_of(ai["first"], alone))
+    rows = [["The page: people like them", known["like_them"]["off_by"], far(known["like_them"])],
+            ["One figure for everyone", known["everyone"]["off_by"], far(known["everyone"])],
+            [f"The {spelled(len(ais))} AIs, on their own{fewer}", of_them("off_by"), f"{of_them('more_than_10_off')} of 100"]]
+    rows += [[f"{ai['name']}, thinking at length first{some_of(ai['thinking'], alone)}", ai["thinking"]["off_by"],
+              far(ai["thinking"])] for ai in ais if off([ai], "thinking")]
+    rows += [[f"{about['name']}, when it asks us{some_of(about['asks_us'], alone)}", about["asks_us"]["off_by"],
+              far(about["asks_us"])] for about in ask]
+    then_asked = f" Then we let {listed([about['name'] for about in ask])} ask us." if ask else ""
+    plans = ("Both tests, and what we would say for each result, were written down before: [on its own](ai-alone.md), and [when it "
+             "asks us](ai-asks-us.md).") if ask else (
+        "[The test](ai-alone.md), and what we would say for each result, were written down before. [A second one](ai-asks-us.md), "
+        "with an AI that may ask us, is planned in the same way, and nobody has made its visits yet.")
+    return f"""## Why not ask a chatbot?
+
+You can, so we tested how good its answer is. We put {len(alone["questions"])} questions about people operated on in {UNSEEN} to
+{who}, and compared their numbers with what these people reported.{then_asked} Our own figures were counted from the two years before.
+
+{table(["", "Off by, on average", "More than 10 points off"], rows)}
+
+{verdict(alone)}{" " + asking_helped(alone, asking) if ask else ""}
+
+[What we found, in plain words](../docs/WITHOUT-US.md), says more. {plans}"""
 
 
 def who_is_in_it():
@@ -405,6 +446,8 @@ def run_it():
         ("alone", "how many people like you one hospital has"),
         ("hospitals", "how much hospitals differ once patients are matched"),
         ("hospital_limits", "for each hospital, what is expected for its patients and when a figure is unusual"),
+        ("ai_alone", "what AIs say when they are asked such numbers without us, next to what people reported"),
+        ("ai_asks_us", "what the same AIs say when they may ask us"),
         ("way_of_asking", "hospitals that seem to collect the second form in another way, and what that does"),
         ("quality", "what is in the records, what is missing, what looks wrong and what was misread"),
         ("who_answers", "what can be said about people who did not answer"),
@@ -433,9 +476,12 @@ Only two are not made again. `late_forms.json` needs two older files, and `late_
 {table(["In `results/`", "What it says"], [[f"`{name}.json`", what] for name, what in files])}
 
 Each is made by the script of the same name. `hospital_spread.py` makes the two about hospitals. The questions, their order and
-what is left out come from `{catalogue}`. Change that file, run the last line again, and you see what follows. The two tests are
-not touched by that. They use the catalogue they were made with, which is kept in `data/`. The two files that begin
-with `ai_` don't come from the records. They say what AI agents heard: see [what the AI adds](../docs/WHAT-THE-AI-ADDS.md).
+what is left out come from `{catalogue}`. Change that file, run the last line again, and you see what follows. The tests are not
+touched by that. They use the catalogue they were made with, which is kept in `data/`.
+
+`data/ai-alone/` and `data/ai-asks-us/` hold what the AIs were asked, and every answer, word for word. `run_all.py` only counts
+them again. To ask another AI, see [ai-alone.md](ai-alone.md#ask-another-ai). `ai_languages.json` and `ai_alarms.json` don't come
+from the records either. They say what our own AI agents heard: see [what the AI adds](../docs/WHAT-THE-AI-ADDS.md).
 
 Also in `data/` are five small files from NHS England. Participation, unchanged, for
 [2022/23]({nhs}/7C/32DD9D/PartLink%20Hip%20and%20Knee%20Replacements%202223.csv),
@@ -455,8 +501,9 @@ A Hundred Like You tells people how many of a hundred people like them could do 
 folder tests those figures and shows where they are weak. Everything is counted from records that NHS England publishes.
 [A few lines](#run-it-yourself) make it all again, this page included."""
     return write_page("README.md", "\n\n".join([
-        start, in_short(), how_it_was_tested(), goal_by_goal(), how_it_is_made(), what_people_ask(), who_is_in_it(),
-        answers_that_look_wrong(), what_could_mislead(), if_one_hospital_lies(), what_it_cannot_tell(), for_statisticians(), run_it()]))
+        start, in_short(), how_it_was_tested(), goal_by_goal(), how_it_is_made(), what_people_ask(), asked_without_us(),
+        who_is_in_it(), answers_that_look_wrong(), what_could_mislead(), if_one_hospital_lies(), what_it_cannot_tell(),
+        for_statisticians(), run_it()]))
 
 
 if __name__ == "__main__":
