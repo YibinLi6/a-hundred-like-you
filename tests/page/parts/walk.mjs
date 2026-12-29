@@ -11,7 +11,7 @@ const KNEELING = { scene: "answer", question: "knee-kneel" };
 
 /** Waits until the desks have answered and the result stands. */
 export const answered = (page) => page.locator("#answer:not([hidden]):not(.asking) .whom:not(:empty)").waitFor();
-/** Waits for what comes a moment after the number, too: the line about the pain, what the missing people could change, and the page's own letters. */
+/** Waits for what comes a moment after the number, too: the line about the pain, what the missing people could change, why there are so many hospitals, and the page's own letters. */
 export async function wholeAnswer(page) {
   await answered(page);
   const {
@@ -20,8 +20,13 @@ export async function wholeAnswer(page) {
   await page.waitForFunction(
     (hasMissing) => {
       const pain = document.querySelector("#answer .pain"),
-        missing = document.querySelector("#limits .points li[hidden]");
-      return (pain.hidden || !pain.classList.contains("later")) && !(hasMissing && missing);
+        missing = document.querySelector("#limits .points li[hidden]"),
+        many = document.getElementById("many");
+      return (
+        (pain.hidden || !pain.classList.contains("later")) &&
+        !(hasMissing && missing) &&
+        (many.hidden || many.children.length > 1)
+      );
     },
     `${question}-if-worse` in facts,
   );
@@ -367,7 +372,7 @@ export function walk(world) {
     const page = await openPage(t, world.sites);
     const titles = [];
     const again = async (id) => {
-      const whole = id === "answer" ? () => answered(page) : () => scene(page, id);
+      const whole = id === "answer" ? () => wholeAnswer(page) : () => scene(page, id);
       await whole();
       await page.waitForFunction(() => !document.querySelector("main").innerText.includes("One moment."));
       titles.push(await titleOf(page));

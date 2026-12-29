@@ -309,6 +309,7 @@ export function asking(world) {
           height,
           before: (page) => (code === "en" ? null : remember(page, code)),
         });
+        if (code !== "en") await turned(page, code); // or the title changes because of that
         await wayOn(page).click();
         await scene(page, "about");
         for (const nth of [2, 3, 4]) {

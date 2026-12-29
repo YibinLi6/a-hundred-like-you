@@ -8,7 +8,7 @@ import { letter, offer, openSlips, readByDesks, threeAnswered } from "../helpers
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
-import { remember } from "./languages.mjs";
+import { remember, turned } from "./languages.mjs";
 import { answered } from "./walk.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
@@ -475,6 +475,7 @@ export function offers(world) {
         height: 664, // the browser has its own bars above and below
         before: (page) => (code === "en" ? null : remember(page, code)),
       });
+      if (code !== "en") await turned(page, code);
       await answered(page);
       await page.locator("#weeks .calls").waitFor(); // from now on the page doesn't grow any more
       await wait(page);

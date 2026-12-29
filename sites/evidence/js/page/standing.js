@@ -104,7 +104,10 @@ export function standing() {
       half = looked.filter((one) => of(one).isHalf).length;
     button.hidden = all > 0 && open === 0;
     if (looked.length === 0)
-      return fill(says, el("p", {}, t`CiteGuard can't be reached right now. That says nothing about the studies.`));
+      return fill(
+        says,
+        el("p", {}, together(t`CiteGuard can't be reached right now.`, t`That says nothing about the studies.`)),
+      );
     fill(button, open === 1 ? t`Ask about the other one` : t`Ask about the other ${open}`);
     fill(
       says,
