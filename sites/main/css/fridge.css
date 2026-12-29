@@ -70,7 +70,7 @@
   .fridge-side .do .btn { line-height: 1; }
   .fridge-side .do + .goes-out + p { margin-top: 1.1rem; }
   .which-month { max-width: 22rem; margin-bottom: 1.1rem; }
-  .which-month select { width: 100%; height: var(--touch); padding: 0 .8rem; border: var(--line) solid var(--ink); background: transparent; color: var(--ink); border-radius: var(--cut-out); font: 640 1.375rem/1.2 var(--display); }
+  .which-month select { width: 100%; height: var(--touch); padding: 0 2.25rem 0 var(--in, .8rem); border: var(--line) solid var(--ink); background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) right calc(var(--in, .8rem) + .49rem) center / .5rem .5rem no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right var(--in, .8rem) center / .5rem .5rem no-repeat; color: var(--ink); border-radius: var(--cut-out); font: 640 1.375rem/1.2 var(--display); -webkit-appearance: none; appearance: none; cursor: pointer; }
   .which-month option { background: #FFF; color: #1D1B2E; font: 400 1.25rem/1.4 var(--text); }
   .spot { display: none; }
   .fridge-below { padding: 1.5rem var(--side) 2rem; }
@@ -156,7 +156,7 @@
   .fridge-door li i, .fridge-door li.told i { float: inline-start; margin-inline-end: .6rem; }
   .fridge-door small { display: block; }
   .fridge-door .fridge-calls p { padding-top: 0; }
-  .which-month select { padding: 0 .5rem; font-size: min(1.375rem, 10vw); }
+  .which-month select { --in: .5rem; font-size: min(1.375rem, 10vw); }
   .fridge-door h2 { font-size: 14vw; }
   .fridge-door h3 { font-size: 12vw; }
   .fridge-words h1 { font-size: 13vw; }

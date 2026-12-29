@@ -6,6 +6,7 @@ import { asksBack } from "./parts/asks-back.mjs";
 import { citeGuardItself } from "./parts/citeguard-itself.mjs";
 import { guide } from "./parts/guide.mjs";
 import { handed } from "./parts/handed.mjs";
+import { handsOnPaper } from "./parts/hands-on-paper.mjs";
 import { listenerPart } from "./parts/listener.mjs";
 import { offers } from "./parts/offers.mjs";
 import { secondTap } from "./parts/second-tap.mjs";
@@ -23,6 +24,7 @@ testParts({
   "letters to our two desks": asked,
   "who did what": story,
   "what other websites sent back": handed,
+  "hands and papers": handsOnPaper,
   "what a desk asks back": asksBack,
   "our two desks without an AI": withoutAi,
 });
