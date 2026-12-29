@@ -170,6 +170,14 @@ export function manyPeople(page, { part }) {
     { rootMargin: "50%" },
   ).observe(part);
   onResize(all.canvas, () => isNear && picture());
+  // Paper shows them also to whoever has not come near, and to whoever has left them folded on a phone.
+  addEventListener("beforeprint", () => {
+    if (isNear) return;
+    const isFolded = part.classList.contains("folded");
+    part.classList.remove("folded"); // only to measure: no screen shows it before the class is back
+    picture();
+    part.classList.toggle("folded", isFolded);
+  });
 
   return {
     draw({ question, answer: { desks }, counted: { people, share, low, high }, chosen }) {

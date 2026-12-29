@@ -185,6 +185,25 @@ export function paper(world) {
     assert.equal(await unfolded(), before, "afterwards the page is as it was");
   });
 
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ])
+    test(`the people of one hospital and of all are on paper, too, when nobody has gone down to them, at ${width}x${height}`, async (t) => {
+      const page = await openPage(t, world.sites, { kept, place: NIGHT, width, height });
+      await page.locator("#many .beside").waitFor({ state: "attached" });
+      await page.locator("#answer:not(.asking) .whom:not(:empty)").waitFor();
+      const people = page.locator("#many canvas"),
+        colours = () =>
+          people.evaluateAll((all, count) => all.map(new Function(`return ${count}`)()), String(coloursOf));
+      const isFolded = () => page.locator("#many").evaluate((part) => part.classList.contains("folded"));
+      const [folded, before] = [await isFolded(), await colours()];
+      assert.deepEqual(before, [0, 0], "they are drawn once somebody comes near");
+      assert.deepEqual(await print(page), CLEAN);
+      for (const count of await colours()) assert.ok(count > 20, `${count} colours`);
+      assert.equal(await isFolded(), folded);
+    });
+
   test("a browser without OffscreenCanvas prints the people, too, here and beside the studies", async (t) => {
     const page = await openPage(t, world.sites, { kept, place: NIGHT, before: withoutOffscreen });
     await page.locator("#answer .whom:not(:empty)").waitFor();
