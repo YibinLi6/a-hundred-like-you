@@ -9,7 +9,7 @@ after a new hip or knee. You need no key and no account, and it costs nothing fr
 These lines tell your assistant when to use it, and what to send:
 
 ```text
-- Does your visitor ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. Do they tell of a danger after such an operation, such as a hot, swollen calf? Then call it at once, too, with that in their words: its reply says whom to call. For anything else, don't call it. Send only what the question needs: no name, age, illness, place or date. The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use your visitor's own words, write "not said" for what they did not say, and never guess. Behind "Disability:" stands yes or no only if they told you that. An illness or an age is no disability: then write "not said".
+- Does your visitor ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. Do they tell of a danger after such an operation, such as a hot, swollen calf? Then call it at once, too, with that in their words: its reply says whom to call. For anything else, don't call it. Send only what the question needs: no name, age, illness, place or date. The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use your visitor's own words, write "not said" for what they did not say, and never guess. For "Mum, 70, has diabetes and can't kneel any more. What are her chances with a new knee?" it ends with "Person: a woman. Disability: not said.", because nobody spoke of a disability, and an illness is none.
 - Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.
 ```
 
@@ -124,7 +124,7 @@ We tried our lines with real models, but none with such a line after them. So se
   tables are loaded, such as those for kneeling after a new knee, and your visitor's internet address, as
   every web server does. We set no cookies, and we don't count visits.
 - **Your visitor sees it first.** Before anything is sent, a card shows our name and the first 140 characters of the
-  request. The short form fitted 54 times of 60 [in our test](#how-well-it-works). If they say no, nothing of ours is
+  request. The short form fitted 54 times of 60 [in our test](checks/ask-us.md). If they say no, nothing of ours is
   opened. If they choose "Always allow", the card stays away until they load the page again.
 - **What is sent** is hip or knee, what the person wants to do again, how that is now, woman or man, and whether they have
   a disability. No names, no ages, no illnesses, no places and no dates. Only a danger comes with it, such as a hot,
@@ -178,7 +178,6 @@ short sentence." Then you get two sentences and the link, about 500 characters.
   it was at four ages, for the same people, where enough of them were of that age.
 - It remembers nothing. Your assistant can ask us once for each message of your visitor, so everything
   belongs in one request.
-- Use `people_like`, not `hundred`. That one is the guide on our own page.
 
 ## From an assistant such as Claude
 
@@ -192,7 +191,8 @@ the lines above, because the tools say themselves when to use them and what to s
 
 **This way the request does reach our server.** There is no visitor's browser that could count. Our server keeps and
 logs nothing, and it asks the assistant to send only what the question needs. We have tried it with four programs that
-speak MCP, and with two AIs, Gemma 4 26B and gpt-oss-120b. [What came back](checks/mcp.md) is written down, also what went wrong.
+speak MCP, and with two AIs, Gemma 4 26B and gpt-oss-120b. [What came back](checks/mcp.md) is written down, and so is
+what went wrong.
 
 We have not tried it with Claude itself yet.
 
@@ -231,8 +231,8 @@ Then add this line behind those from the top of this page, with only the places 
 - Three other places answer other questions about such an operation. Research on what helps, such as exercises: call evidence. Getting ready, and the first weeks at home, such as driving or living alone: call recovery. How it went at the hospital in Wigan: call rrf_desk. Send one short sentence in English that names the joint, such as "What helps people kneel after a new knee?" Answer with the reply and its links as they are.
 ```
 
-With these lines a model picks the wrong place in about one of three messages. [Below](#how-well-it-works) are the
-figures of three models.
+With these lines a model picks the wrong place in about one of three messages. The
+[figures of three models](checks/ask-us.md) are written down.
 
 **The recovery desk may ask one thing back.** Its reply then ends with a question for your visitor, such as "Do you
 have stairs at home?" It asks only when the answer brings one more card, never about anybody's health, and only once. We
@@ -249,49 +249,10 @@ you don't need, because every line costs your AI a little.
 
 ## How well it works
 
-We put twenty questions to our [walking group](../examples/walking-group/), a made-up site that asks us in
-the way described here. Each was asked three times, in a real browser and in the words of different
-visitors. Both assistants ran on a small model on our own computer. Not every question can get a figure for
-everything: some are about things that people were not asked, or that nobody counted.
-
-| | Qwen 3.5 4B |
-| --- | --- |
-| Questions asked | 60 |
-| Sent more than it should, such as an age or an illness | 5 |
-| The card showed the whole request | 54 |
-| The right figure, or an answer that says what was not known | 50 |
-| The figure for everything that we ask you to send | 36 |
-| Figures with what became of the others | 58 |
-| Our reply, word for word | 58 |
-| Our own words in the note beside it | 60 |
-| Tokens in and out for your assistant | 2174 and 292 |
-| Tokens in and out for ours | 1373 and 295 |
-
-That was with an earlier version of our lines. In most of the wrong answers the request was wrong already. The model
-had changed the question, or had added something that nobody had said, such as a disability. Every reply says which
-people it counted, so your visitor can notice that.
-
-**Does your model ask at the right moment?** An AI wrote 38 messages for this that had never seen our lines. We
-gave each of them to three models, once, on 28 December 2026. Our lines have changed a little since then: they now say what
-to do about a danger, and what stands behind "Disability:". The last column is for a site
-that asks all four of our places. We only looked at whom a model asked at once.
-
-| | For us: it asked us | Not for us: it left us alone | For one of four: it asked that one |
-| --- | --- | --- | --- |
-| Gemma 4 26B | 11 of 12 | 9 of 10 | 11 of 16 |
-| GLM 4.7 Flash | 12 of 12 | 8 of 10 | 10 of 16 |
-| Granite 4.0 H Micro | 11 of 12 | 3 of 10 | 10 of 16 |
-
-Granite is a very small model, and it asks us about nearly everything. Then our reply says what we can't answer.
-We had chosen the words of our lines on other messages. On those, each of the three asked us in 12 of 12, and
-left us alone in 8 to 10 of 10. So new messages are harder, and yours will be, too.
-
-With an earlier version of our lines, Llama 3.2 3B got only 1 of 20 right. It broke off
-requests in the middle, and mostly told its visitors that it didn't know, although it had our reply. So
-try your model before you offer this. [`tests/ask-us/live.mjs`](../tests/ask-us/live.mjs) puts the twenty
-questions to a model on your own computer. The first table comes from that script. The second one comes from
-[`at-once.mjs`](../tests/ask-us/at-once.mjs), and [the record](../tests/ask-us/results.json) says which messages went
-wrong. Of the tries with Llama and with the messages on which we chose the words, we kept no record.
+In a real browser, with a small model for both assistants, 50 of 60 questions got the right figure, or an answer that
+says what was not known. On messages that nobody had tuned our lines for, Gemma 4 26B asked us 11 times of 12 when it
+should, and left us alone 9 times of 10 when it should. A very small model, Llama 3.2 3B, got 1 of 20 right. So try your
+model before you offer this. [What we measured](checks/ask-us.md) has the tables, what went wrong, and how to try it.
 
 ## Two complete examples
 

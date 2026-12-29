@@ -6,7 +6,7 @@
 //
 //   --parallel 2        how many messages wait for a reply at the same time
 //   --show              prints what the model did with each message
-//   --save name         keeps what docs/ASK-US.md shows under this name in results.json
+//   --save name         keeps what docs/checks/ask-us.md shows under this name in results.json
 //
 // Any server that speaks the OpenAI protocol will do. No key is sent.
 

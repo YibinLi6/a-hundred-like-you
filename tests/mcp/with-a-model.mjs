@@ -8,14 +8,14 @@
 //   --url      where the model is, in the OpenAI form
 //   --model    its name. More than one: one after the other
 //   --server   our server (https://ask.like-you.workers.dev/mcp)
-//   --set      which messages of messages.mjs: "first" (sixteen), "second", "third" or "last" (twelve each)
+//   --set      which messages of messages.mjs: "first" (sixteen), "practice" (36) or "last" (twelve)
 //   --only     the id of a message in messages.mjs. More than one: only those
 //   --out      a file for everything that was said, as JSON
 
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { isStarted } from "../../tools/files.mjs";
-import { FIRST, LAST, SECOND, THIRD } from "./messages.mjs";
+import { FIRST, LAST, PRACTICE } from "./messages.mjs";
 
 const MOST_ROUNDS = 5; // answers of the model to one message
 const MOST_TOKENS = 2000;
@@ -232,7 +232,7 @@ if (isStarted(import.meta)) {
       out: { type: "string" },
     },
   });
-  const chosen = ({ first: FIRST, second: SECOND, third: THIRD, last: LAST }[values.set] ?? []).filter(
+  const chosen = ({ first: FIRST, practice: PRACTICE, last: LAST }[values.set] ?? []).filter(
     ({ id }) => values.only.length === 0 || values.only.includes(id),
   );
   if (!values.url || values.model.length === 0 || chosen.length === 0) {

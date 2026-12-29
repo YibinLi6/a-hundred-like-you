@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FIRST, LAST, SECOND, THIRD } from "./messages.mjs";
+import { FIRST, LAST, PRACTICE } from "./messages.mjs";
 import { converse, judge } from "./with-a-model.mjs";
 
 const REPLY =
@@ -97,12 +97,12 @@ test("a figure for everybody that is given to one group is seen", () => {
 });
 
 test("the messages are what they should be", () => {
-  const all = [...FIRST, ...SECOND, ...THIRD, ...LAST];
+  const all = [...FIRST, ...PRACTICE, ...LAST];
   assert.deepEqual(
-    [FIRST, SECOND, THIRD, LAST].map(({ length }) => length),
-    [16, 12, 12, 12],
+    [FIRST, PRACTICE, LAST].map(({ length }) => length),
+    [16, 36, 12],
   );
-  assert.equal(new Set(all.map(({ id }) => id)).size, 52);
+  assert.equal(new Set(all.map(({ id }) => id)).size, 64);
   for (const { id, say, never = [] } of all)
     for (const secret of never) assert.ok(secret.test(say.join(" ")) || id === "chinese", `${id}: ${secret}`);
 });

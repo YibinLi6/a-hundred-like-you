@@ -10,7 +10,7 @@
 //                       http://localhost:8100, instead of building one
 //   --out file.json     writes every detail there
 //   --show              prints what the visitors saw
-//   --save name         keeps what docs/ASK-US.md shows under this name in results.json
+//   --save name         keeps what docs/checks/ask-us.md shows under this name in results.json
 //
 // The model must run on this computer: no key is sent, and nothing leaves it.
 

@@ -126,7 +126,7 @@ const PEOPLE_LIKE = {
       request: {
         type: "string",
         description:
-          'The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use the user\'s own words, write "not said" for what they did not say, and never guess. Behind "Disability:" stands yes or no only if they told you that. An illness or an age is no disability: then write "not said".',
+          'The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use the user\'s own words, write "not said" for what they did not say, and never guess. For "Mum, 70, has diabetes and can\'t kneel any more. What are her chances with a new knee?" it ends with "Person: a woman. Disability: not said.", because nobody spoke of a disability, and an illness is none.',
         minLength: 1,
         maxLength: MOST_CHARACTERS,
       },
