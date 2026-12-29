@@ -28,6 +28,10 @@ const { values: options } = parseArgs({
   options: { url: { type: "string" }, in: { type: "string" }, pictures: { type: "string" } },
 });
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
+/** Websites of other teams that our page asks by itself after a yes. Whether they work says nothing about ours. */
+const { byCode } = await readJson(inRoot("sites", "main", "neighbours.json")),
+  STRANGERS = byCode.map(({ url }) => new URL(url).origin),
+  isTheirs = (address) => STRANGERS.some((origin) => address.startsWith(origin));
 
 const BROWSERS = {
   chrome: { name: "Chrome", launch: () => openChrome({ online: Boolean(options.url) }) },
@@ -99,6 +103,7 @@ async function openWindow(t, { kind, browser }, screen) {
   const context = await browser.newContext({ viewport: { width, height }, ...phone }),
     page = await context.newPage(),
     complaints = new Set();
+  if (!options.url) for (const origin of STRANGERS) await context.route(`${origin}/**`, (route) => route.abort());
   let now;
   const note = (what) => {
     const complaint = `${now} (${new URL(page.url()).pathname}): ${what}`;
@@ -107,14 +112,14 @@ async function openWindow(t, { kind, browser }, screen) {
   page.setDefaultTimeout(PATIENCE);
   page.on("pageerror", ({ message }) => note(message));
   page.on("console", (message) => {
-    if (["error", "warning"].includes(message.type())) note(message.text());
+    if (["error", "warning"].includes(message.type()) && !isTheirs(message.location().url)) note(message.text());
   });
   page.on("response", (response) => {
-    if (response.status() >= 400) note(`${response.status()} from ${response.url()}`);
+    if (response.status() >= 400 && !isTheirs(response.url())) note(`${response.status()} from ${response.url()}`);
   });
   page.on("requestfailed", (request) => {
     const { errorText } = request.failure();
-    if (!/abort|cancel/i.test(errorText)) note(`${errorText} from ${request.url()}`); // those are given up when the visitor goes on
+    if (!/abort|cancel/i.test(errorText) && !isTheirs(request.url())) note(`${errorText} from ${request.url()}`); // those are given up when the visitor goes on
   });
   atEnd(t, async () => {
     const all = [...complaints]; // from here on, files that are still loading are given up
@@ -233,6 +238,10 @@ function visit(visitor, screen) {
         .getByRole("button", { name: /^Ask( both)?$/ })
         .click();
       await says(page, "#found:not([hidden]) .leaf", "Ask:"); // it opens by itself
+      if (options.url) {
+        const found = page.locator('#found .answered [data-kind="partner"] b', { hasText: /withdrawn|reached/ });
+        t.diagnostic(`CiteGuard: ${await found.innerText({ timeout: 40_000 }).catch(() => "nobody asked it")}`);
+      }
       await page.locator("#found").getByRole("button", { name: "Go back" }).first().click();
       await page.locator("#answer:not([hidden])").waitFor();
     });

@@ -753,7 +753,7 @@ export function first(world) {
     const page = await opening(t, world.sites, before, undefined, { width: 390, height: 844 });
     const send = page.getByRole("button", { name: "Find people like me" }),
       box = page.locator("#say");
-    const usual = page.getByText("Write in any language. An AI reads what you type. We keep none of it."),
+    const usual = page.getByText("In any language. An AI reads it. We keep nothing."),
       hint = page.getByText("Write it here, or tap My knee or My hip.");
     const sendNothing = async (when) => {
       const [{ top }] = await boxes(page, "#ask [type=submit]");
@@ -770,7 +770,7 @@ export function first(world) {
     await sendNothing("before the scripts are there");
     await box.fill("k");
     assert.deepEqual([await hint.isVisible(), await usual.isVisible()], [false, true]);
-    assert.match(await saidAfterName(page), /^Write in any language\./);
+    assert.match(await saidAfterName(page), /^In any language\./);
     await box.fill("");
     letGo();
     await ready(page);

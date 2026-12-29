@@ -205,7 +205,7 @@ export function movement(world) {
 
   test("who reads what is typed is said with the first picture, and the line does not change", async (t) => {
     for (const [kept, words] of [
-      [undefined, "Write in any language. An AI reads what you type. We keep none of it."],
+      [undefined, "In any language. An AI reads it. We keep nothing."],
       [visitWith([], { off: true }), "No AI here: the page goes by words it knows. What you type stays here."],
     ]) {
       const page = await openPage(t, world.sites, {
