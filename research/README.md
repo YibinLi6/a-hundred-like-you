@@ -12,6 +12,8 @@ lines](#run-it-yourself) make it all again, this page included.
   them. An AI that had not seen the project counted the figures again with [programs of its own](recount/), and they were the
   same. One that had worked on this folder did so for "Why 12 and not 30?", where the page counts other people, too: [every row
   was the same](recount/compared.py). [Their review](../review/statistician.md) says what stays open.
+- **We put such questions to six AIs, too.** On their own, they were 12 to 35 points off on average. The page was 1 off. When
+  Gemma 4 26B and Granite 4.0 H Micro could ask us, they were 2 to 4 off. [Why not ask a chatbot?](#why-not-ask-a-chatbot)
 - **They describe a group, not you.** For pain, knowing how somebody starts out hardly helps to tell how it will go for one
   person.
 - **We see 24 of 100 people who had the operation.** At hospitals where we see more, the figures are no lower. But how the
@@ -127,6 +129,29 @@ points of what we would expect for their patients. Where you start matters more.
 typical one could stand on any of 69 places out of 100. The rest is not only care. It is also who answered, how they were asked,
 and what we don't know about the patients. So a hospital's own page shows its figure next to the one we would expect for its
 patients. It says so when chance alone hardly explains the difference, and it never says better or worse.
+
+## Why not ask a chatbot?
+
+You can, so we tested how good its answer is. We put 96 questions about people operated on in 2024/25 to three AIs that run on
+one desktop computer and three in a data centre, and compared their numbers with what these people reported. Then we let Gemma 4
+26B and Granite 4.0 H Micro ask us. Our own figures were counted from the two years before.
+
+|  | Off by, on average | More than 10 points off |
+| --- | --- | --- |
+| The page: people like them | 1.3 | 0 of 100 |
+| One figure for everyone | 8.7 | 33 of 100 |
+| The six AIs, on their own | 11.6 to 34.7 | 39 to 92 of 100 |
+| Gemma 4 26B, thinking at length first (24 of the 96 questions) | 10.2 | 27 of 100 |
+| Qwen3.5 4B, thinking at length first | 13.2 | 54 of 100 |
+| Gemma 4 26B, when it asks us | 1.6 | 0 of 100 |
+| Granite 4.0 H Micro, when it asks us | 4.4 | 12 of 100 |
+
+For all of them, one published figure for everyone would have been a better answer. Asking us took Gemma 4 26B and Granite 4.0 H
+Micro from worse than one published figure for everyone to better than that. In 1 to 3 of 100 visits, depending on the AI, the
+visitor got no figure, or another one than ours.
+
+[What we found, in plain words](../docs/WITHOUT-US.md), says more. Both tests, and what we would say for each result, were
+written down before: [on its own](ai-alone.md), and [when it asks us](ai-asks-us.md).
 
 ## Who is in the records, and who is not
 
@@ -389,6 +414,8 @@ run `python research/languages.py`, which asks the Office for National Statistic
 | `alone.json` | how many people like you one hospital has |
 | `hospitals.json` | how much hospitals differ once patients are matched |
 | `hospital_limits.json` | for each hospital, what is expected for its patients and when a figure is unusual |
+| `ai_alone.json` | what AIs say when they are asked such numbers without us, next to what people reported |
+| `ai_asks_us.json` | what the same AIs say when they may ask us |
 | `way_of_asking.json` | hospitals that seem to collect the second form in another way, and what that does |
 | `quality.json` | what is in the records, what is missing, what looks wrong and what was misread |
 | `who_answers.json` | what can be said about people who did not answer |
@@ -399,9 +426,11 @@ run `python research/languages.py`, which asks the Office for National Statistic
 
 Each is made by the script of the same name. `hospital_spread.py` makes the two about hospitals. The questions, their order and
 what is left out come from `shared/catalogue/catalogue.json`. Change that file, run the last line again, and you see what
-follows. The two tests are not touched by that. They use the catalogue they were made with, which is kept in `data/`. The two
-files that begin with `ai_` don't come from the records. They say what AI agents heard: see [what the AI
-adds](../docs/WHAT-THE-AI-ADDS.md).
+follows. The tests are not touched by that. They use the catalogue they were made with, which is kept in `data/`.
+
+`data/ai-alone/` and `data/ai-asks-us/` hold what the AIs were asked, and every answer, word for word. `run_all.py` only counts
+them again. To ask another AI, see [ai-alone.md](ai-alone.md#ask-another-ai). `ai_languages.json` and `ai_alarms.json` don't
+come from the records either. They say what our own AI agents heard: see [what the AI adds](../docs/WHAT-THE-AI-ADDS.md).
 
 Also in `data/` are five small files from NHS England. Participation, unchanged, for
 [2022/23](https://files.digital.nhs.uk/7C/32DD9D/PartLink%20Hip%20and%20Knee%20Replacements%202223.csv),

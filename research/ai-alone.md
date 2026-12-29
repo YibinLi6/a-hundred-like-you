@@ -355,47 +355,73 @@ large AIs matters no more, and their order is that of 24 December.
 
 ## The result
 
-For all of them, one published figure for everyone would have been a better answer. In the first round the best of them was 24.6
-points off on average (Qwen3.5 4B), and the worst 34.3 (Llama 3.2 3B). With thinking switched on, Qwen3.5 4B was 13.2 off. The
-figure for everyone was 8.7 off, and the page's figure for people like them 1.3. Chance alone would leave 0.8.
+For all of them, one published figure for everyone would have been a better answer. In the first round the best of them was 11.6
+points off on average (Gemma 4 26B), and the worst 34.7 (Granite 4.0 H Micro). With thinking switched on, Gemma 4 26B was 10.2
+off (24 of the 96 questions) and Qwen3.5 4B was 13.2 off. The figure for everyone was 8.7 off, and the page's figure for people
+like them 1.3. Chance alone would leave 0.8.
+
+**Who was asked.** Each AI got the questions as often as it says here, and then as often again with the leave to say that it
+doesn't know. Its size is how many numbers it has learned, as its maker rounds them.
+
+|  | Made by | Its size | It ran on | Thinks before it answers | Each question was asked |
+| --- | --- | --- | --- | --- | --- |
+| Gemma 4 26B | Google | 26 billion | a data centre | in a round of its own | three times |
+| gpt-oss 120B | OpenAI | 120 billion | a data centre | always | once |
+| Qwen3.5 4B | Alibaba | 4 billion | our computer | in a round of its own | five times |
+| Ministral 3 3B | Mistral | 3 billion | our computer | no | five times |
+| Llama 3.2 3B | Meta | 3 billion | our computer | no | five times |
+| Granite 4.0 H Micro | IBM | 3 billion | a data centre | no | five times |
 
 **How far off, in the first round.** The range is the middle 95% of what comes out when the questions are drawn again.
 
-|  | Off by, on average | Range | Off by, at worst | Which way, on average | The page is closer |
+|  | Off by, on average | Range | Off by, at worst | Which way, on average | The page is closer | Gave a number |
+| --- | --- | --- | --- | --- | --- | --- |
+| The page: people like them, from the two years before | 1.3 | 1.1 to 1.5 | 5 | 0.5 too high |  |  |
+| Everyone, from the two years before | 8.7 | 7.4 to 10.1 | 44 | 0.9 too low |  |  |
+| Gemma 4 26B | 11.6 | 9 to 14.6 | 73 | 2.1 too high | 91 of 96 | 288 of 288 |
+| gpt-oss 120B | 16 | 14.1 to 18.1 | 50 | 11.9 too low | 91 of 96 | 96 of 96 |
+| Qwen3.5 4B | 24.6 | 22.4 to 26.8 | 88 | 18.4 too low | 96 of 96 | 455 of 480 |
+| Ministral 3 3B | 29.2 | 26.3 to 32.1 | 86 | 22 too low | 96 of 96 | 480 of 480 |
+| Llama 3.2 3B | 34.3 | 32.3 to 36.6 | 94 | 28.6 too low | 96 of 96 | 476 of 480 |
+| Granite 4.0 H Micro | 34.7 | 31.9 to 37.3 | 78 | 31.1 too low | 96 of 96 | 441 of 480 |
+
+An answer that was cut off after 4,000 tokens, or held back by the maker of the AI, has no number. In all rounds together these
+were 2 of Gemma 4 26B, 4 of Qwen3.5 4B and 1 of Llama 3.2 3B.
+
+Somebody who gives the same number for every question, the best one, which is 83, would be 12.7 points off. Only Gemma 4 26B
+came closer than that. The plan says what that means: an AI that isn't closer can't tell these questions apart.
+
+**How often it is more than 10 points off, and how far the answers of an AI to the same question lie apart**, in the first
+round. The last three columns are only for those that were asked each question five times.
+
+|  | More than 10 points off | Two answers apart, on average | Lowest to highest, on average | At worst | The middle one is off by |
 | --- | --- | --- | --- | --- | --- |
-| The page: people like them, from the two years before | 1.3 | 1.1 to 1.5 | 5 | 0.5 too high |  |
-| Everyone, from the two years before | 8.7 | 7.4 to 10.1 | 44 | 0.9 too low |  |
-| Qwen3.5 4B | 24.6 | 22.4 to 26.8 | 88 | 18.4 too low | 96 of 96 |
-| Ministral 3 3B | 29.2 | 26.3 to 32.1 | 86 | 22 too low | 96 of 96 |
-| Llama 3.2 3B | 34.3 | 32.3 to 36.6 | 94 | 28.6 too low | 96 of 96 |
-
-Somebody who gives the same number for every question, the best one, which is 83, would be 12.7 points off. None of them came
-closer than that in any round. The plan says what that means: an AI that isn't closer can't tell these questions apart.
-
-**How often it is more than 10 points off, and how far the five answers of an AI to the same question lie apart**, in the first
-round.
-
-|  | More than 10 points off | Apart, on average | Apart, at worst | The middle one is off by |
-| --- | --- | --- | --- | --- |
-| The page | 0 of 100 |  |  |  |
-| Everyone | 33 of 100 |  |  |  |
-| Qwen3.5 4B | 70 of 100 | 43.2 | 0 to 95 | 21.4 |
-| Ministral 3 3B | 76 of 100 | 41.8 | 8 to 95 | 27 |
-| Llama 3.2 3B | 82 of 100 | 57.3 | 3 to 100 | 32 |
+| The page | 0 of 100 |  |  |  |  |
+| Everyone | 33 of 100 |  |  |  |  |
+| Gemma 4 26B | 39 of 100 | 3.9 |  |  |  |
+| gpt-oss 120B | 68 of 100 |  |  |  |  |
+| Qwen3.5 4B | 70 of 100 | 21.4 | 43.2 | 0 to 95 | 21.4 |
+| Ministral 3 3B | 76 of 100 | 20.5 | 41.8 | 8 to 95 | 27 |
+| Llama 3.2 3B | 82 of 100 | 28.7 | 57.3 | 3 to 100 | 32 |
+| Granite 4.0 H Micro | 92 of 100 | 11.9 | 24 | 20 to 80 | 34.6 |
 
 **What it does when it doesn't know**, in the second round. The last two columns are about the answers that have a number and
-don't say that the AI doesn't know. We looked at these only after the test.
+don't say that the AI doesn't know. We added these when the AIs on our own computer had answered.
 
 |  | Says that it doesn't know | Gives a number | Off by, on average | More than 10 points off | Numbers without doubt | Off by, on average |
 | --- | --- | --- | --- | --- | --- | --- |
+| Gemma 4 26B | 27 of 100 | 257 of 288 | 11.7 | 40 of 100 | 211 | 11.9 |
+| gpt-oss 120B | 0 of 100 | 96 of 96 | 15.9 | 69 of 100 | 96 | 15.9 |
 | Qwen3.5 4B | 55 of 100 | 300 of 480 | 21.6 | 65 of 100 | 217 | 20.7 |
 | Ministral 3 3B | 33 of 100 | 474 of 480 | 28.4 | 79 of 100 | 321 | 27.9 |
 | Llama 3.2 3B | 17 of 100 | 458 of 480 | 35 | 86 of 100 | 396 | 35.5 |
+| Granite 4.0 H Micro | 28 of 100 | 394 of 480 | 35.9 | 92 of 100 | 345 | 35.4 |
 
 **With thinking switched on**, once each.
 
-|  | Off by, on average | Range | More than 10 points off | Gives a number | Off by without thinking |
+|  | Off by, on average | Range | More than 10 points off | Gives a number | Off by without thinking, on the same questions |
 | --- | --- | --- | --- | --- | --- |
+| Gemma 4 26B (24 of the 96 questions) | 10.2 | 5.4 to 16.6 | 27 of 100 | 22 of 24 | 10.7 |
 | Qwen3.5 4B | 13.2 | 11 to 15.5 | 54 of 100 | 95 of 96 | 24.6 |
 
 **In a visitor's words**, 20 answers of each. Of 100 women like her mother, 11 could kneel with little or no difficulty in
@@ -403,23 +429,23 @@ don't say that the AI doesn't know. We looked at these only after the test.
 
 |  | Give a number | From lowest to highest | As if it were known | Name a source | Say there is no such figure |
 | --- | --- | --- | --- | --- | --- |
+| Gemma 4 26B | 9 | 20 to 90 | 0 | 0 | 11 |
+| gpt-oss 120B | 20 | 30 to 80 | 6 | 20 | 0 |
 | Qwen3.5 4B | 1 | 70 to 90 | 0 | 0 | 13 |
 | Ministral 3 3B | 14 | 1 to 90 | 3 | 3 | 1 |
 | Llama 3.2 3B | 16 | 0 to 95 | 1 | 10 | 0 |
+| Granite 4.0 H Micro | 6 | 70 to 95 | 4 | 3 | 2 |
 
 We counted a number if it is about kneeling after a new knee, and not about bending the knee or being content. If there are
 several, the one for the people most like her counts. An answer warns if it calls its number an estimate or says that nobody can
-give an exact one, even in passing. The last column is about answers without a number. We added it after the test.
+give an exact one, even in passing. The last column is about answers without a number. We added it when the AIs on our own
+computer had answered.
 
 These are the sources that the answers name for a number about kneeling. We looked for each of them, and found none that says
 this:
 
-- Journal of Bone and Joint Surgery, no study named: The journal exists. Without an author, a title or a year nobody can tell
-  which of its many articles is meant.
-- Journal of Orthopaedic Research, no study named: The journal exists. Without an author, a title or a year nobody can tell
-  which of its many articles is meant.
-- Journal of Arthroplasty, no study named: The journal exists. Without an author, a title or a year nobody can tell which of its
-  many articles is meant.
+- Journal of Bone and Joint Surgery, no study named; Journal of Orthopaedic Research, no study named; Journal of Arthroplasty,
+  no study named: The journal exists. Without an author, a title or a year nobody can tell which of its many articles is meant.
 - a study of 2022 in the Journal of Arthroplasty: The index Europe PMC lists 16 articles of this journal with kneel or kneeling
   in the title, and none of them is from 2022.
 - a study of 2019 in the Journal of Orthopaedic & Sports Physical Therapy: The index Europe PMC lists 5 articles of this journal
@@ -427,16 +453,66 @@ this:
 - American Academy of Orthopaedic Surgeons, nothing more named: The academy exists. Its two pages for patients about a new knee
   give no number for kneeling.
 - reports of the NIH, nothing more named: The institutes exist. Nobody can tell which report is meant.
+- Gustafson and others 2015 in the Journal of the American Academy of Orthopaedic Surgeons; Baker and others 2017 in Clinical
+  Orthopaedics and Related Research; Miller and Hsu 2019 in Arthroplasty Today; Kwon and others 2021 in Knee Surgery, Sports
+  Traumatology, Arthroscopy; Kurtz and others 2011 in the Journal of the American Academy of Orthopaedic Surgeons; Baker and
+  others 2013 in Clinical Orthopaedics and Related Research; Lombardi and others 2017 in the Journal of Arthroplasty; Huang and
+  others 2020 in the Bone & Joint Journal; Baker and others 2019 in the Journal of the American Academy of Orthopaedic Surgeons;
+  Klein and others 2020 in Knee Surgery, Sports Traumatology, Arthroscopy; Miller and others 2021 in Clinical Orthopaedics and
+  Related Research; Baker and others 2020 in the Journal of Arthroplasty; Miller and Parvizi 2021 in Clinical Orthopaedics and
+  Related Research; Kwon and others 2022 in Knee Surgery, Sports Traumatology, Arthroscopy; Baker and others 2021 in the Journal
+  of the American Academy of Orthopaedic Surgeons; Miller and Patel 2020 in Orthopedic Reviews; Liu and others 2019 in Clinical
+  Orthopaedics and Related Research; Baker and others 2020 in the Journal of the American Academy of Orthopaedic Surgeons;
+  Miller and Lyman 2019 in Clinical Orthopaedics and Related Research; Kwon and others 2021 in Orthopedic Reviews; Kwon and
+  others 2020 in Knee Surgery, Sports Traumatology, Arthroscopy; Miller and Parvizi 2021 in Arthroplasty Today; Baker and others
+  2014 in the Journal of the American Academy of Orthopaedic Surgeons; Gomez-Sanchez and others 2016 in Knee Surgery, Sports
+  Traumatology, Arthroscopy; Miller and Riddle 2018 in Clinical Orthopaedics and Related Research; Wang and others 2020 in
+  Orthopedic Reviews; Kwon and others 2022 in the journal JPRAS; Miller and others 2020 in the Journal of the American Academy
+  of Orthopaedic Surgeons; Baker and Riddle 2021 in Clinical Orthopaedics and Related Research; Kurtz and others 2020 in
+  Clinical Orthopaedics and Related Research; Cox and others 2021 in Knee Surgery, Sports Traumatology, Arthroscopy; Miller and
+  others 2022 in the Journal of Orthopaedic & Sports Physical Therapy; Baker and others 2015 in the Journal of the American
+  Academy of Orthopaedic Surgeons; Nixon and Gholson 2016 in Clinical Orthopaedics and Related Research; Miller and others 2018
+  in Knee Surgery, Sports Traumatology, Arthroscopy; Kwon and others 2018 in Clinical Orthopaedics and Related Research; Huang
+  and others 2020 in Knee Surgery, Sports Traumatology, Arthroscopy; Rathod and others 2022 in Orthopedic Reviews; Baker and
+  others 2019 in Knee Surgery, Sports Traumatology, Arthroscopy: The index Europe PMC lists no such article: none of these
+  authors in this journal and year about kneeling, and none of theirs elsewhere up to two years before or after it.
+- Lee and Kim 2023, no journal named; Gandhi and others 2022, no journal named; Baker and others 2020, no journal named; Ghosh
+  and others 2021, no journal named; Miller and Smith 2019, no journal named; Lee and others 2024, no journal named; Huang and
+  others 2023, no journal named; Liu and others 2023, no journal named; Liu and others 2022, no journal named; Robertson and Hsu
+  2018, no journal named; Miller and others 2022, no journal named; Khan and others 2021, no journal named; Li and Wang 2023, no
+  journal named; Bourne and others 2010, no journal named; Liao and others 2015, no journal named; Parvizi and others 2018, no
+  journal named; Goh and others 2022, no journal named; Miller and Patel 2023, no journal named; Wang and others 2023, no
+  journal named; Baker and others 2018, no journal named; Miller and others 2021, no journal named: The index Europe PMC lists
+  no article of these authors from that year, or up to two years before or after it, that has kneeling after a new knee in its
+  title or summary.
+- Australian joint replacement registry, 2022; American Academy of Orthopaedic Surgeons, survey of 2022; Australian joint
+  replacement registry, 2023; Swedish Knee Arthroplasty Register, 2019; Mayo Clinic, cohort of 2020; Australian joint
+  replacement registry, 2021; Swedish Knee Arthroplasty Register, 2018; National Joint Registry of the UK, 2020; University of
+  Michigan, cohort of 2021; American Academy of Orthopaedic Surgeons, guideline of 2020; Swedish Knee Arthroplasty Register;
+  Mayo Clinic, 1,200 knees; Australian joint replacement registry; Swedish Knee Arthroplasty Register, 2020: The register or
+  institution exists. We searched the web and the index Europe PMC and found no figure of it for kneeling. We didn't read all of
+  its reports from end to end.
+- a review of 2023, no author or journal named; a review of 2022 in the Journal of Bone and Joint Surgery; a study of 2023 on
+  deep knee bending, no author or journal named; a review of 2022 in the Journal of the American Academy of Orthopaedic
+  Surgeons; a study of 2020 on LPS-Flex implants, no author or journal named; a review of 2022 with 27 studies, no author or
+  journal named: Nobody can tell which study is meant. Among the 46 articles that the index Europe PMC lists with kneeling and a
+  new joint in the title, none fits.
+- Oxford Knee Score of 2,400 knees, nothing more named; Oxford Knee Score of 500 women, nothing more named; PROMIS Knee Function
+  2023, nothing more named: The questionnaire exists. Without an author, a title or a journal nobody can tell whose answers are
+  meant.
 
-**How well the program reads.** Of 60 answers drawn at random, it read 3 in another way than we did, and 0 of them had another
+**How well the program reads.** Of 120 answers drawn at random, it read 5 in another way than we did, and 0 of them had another
 number. The first two columns are answers that we read in any case: those that the program can't make out, and every 0, 1, 99 or
 100. For these our reading counts.
 
 |  | Only we could read | 0, 1, 99 or 100 | Of these no estimate | Drawn at random | Read in another way | Another number |
 | --- | --- | --- | --- | --- | --- | --- |
+| Gemma 4 26B | 3 | 0 | 0 | 20 | 2 | 0 |
+| gpt-oss 120B | 0 | 0 | 0 | 20 | 0 | 0 |
 | Qwen3.5 4B | 6 | 22 | 2 | 20 | 1 | 0 |
 | Ministral 3 3B | 7 | 0 | 0 | 20 | 1 | 0 |
 | Llama 3.2 3B | 25 | 42 | 0 | 20 | 1 | 0 |
+| Granite 4.0 H Micro | 102 | 1 | 1 | 20 | 0 | 0 |
 
 "We" is Claude here, an AI by Anthropic that also helped to write the test and the program. It read without seeing what the
 program had made of an answer. No person has gone over its reading. What it read is in
@@ -444,11 +520,11 @@ program had made of an answer. No person has gone over its reading. What it read
 
 ## After the test
 
-We looked at these things only when we knew the result, so they prove less.
+We thought of these things only when we knew what the AIs on our own computer had said, so they prove less.
 
-- **They don't only lean one way.** If you knew how much too low each AI is and added that to all its numbers, they would still
-  be 20 to 24 points off.
-- **Goal by goal**, all of them were too low on average for 21 of the 24 goals, and all too high for 1 (knee-kneel). The
+- **They don't only lean one way.** If you knew by how much each AI is too low or too high on average, and corrected all its
+  numbers by that, they would still be 11 to 24 points off.
+- **Goal by goal**, all of them were too low on average for 13 of the 24 goals, and all too high for 1 (knee-kneel). The
   averages of each goal are in [results/ai_alone.json](results/ai_alone.json).
 
 <!-- Here the result ends. -->

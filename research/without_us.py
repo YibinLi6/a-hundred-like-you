@@ -11,6 +11,7 @@ from ai_questions import MAY_NOT_KNOW, VISITOR
 from common import HERE, ROOT, listed, question, result, spelled, table, write_page
 
 ALONE, ASKS_US = "../research/ai-alone.md", "../research/ai-asks-us.md"  # the plans, and everything that happened
+ENOUGH = 10  # numbers. From fewer than that, an average says little
 SMALL = 10  # billion learned numbers. AIs up to this size run on an ordinary computer
 TRIED_WITH = ("gemma-4-26b-a4b", "granite-4.0-h-micro")  # our lines for other websites were changed until these AIs asked us
 
@@ -219,11 +220,19 @@ def in_the_same_words(ais):
     counted = [ai["same_words_alone"] for ai in ais if "same_words_alone" in ai]
     if not counted:
         return ""
-    by = [some["off_by"] for some in counted if "off_by" in some]
     silent = [round(100 * (some["answers"] - some["with_a_number"]) / some["answers"]) for some in counted]
-    came = f"{'it was' if len(ais) == 1 else 'they were'} {whole(by)} points off" if by else "none of the answers had a number"
-    without = f", and {from_to(silent)} of 100 answers had no number" if by and max(silent) else ""
-    return f" With the visitors' words and nobody to ask, {came}{without}."
+    by = [some["off_by"] for some in counted if some["with_a_number"] >= ENOUGH]
+    came = f" Where {'an AI' if len(by) < len(counted) else 'they'} gave more than a handful, these were {whole(by)} points off." if by else ""
+    return (f" With the visitors' words and nobody to ask, {from_to(silent)} of 100 answers had no number for what the visitor "
+            f"wanted to know.{came}")
+
+
+def left_out(ais):
+    """Why an AI doesn't come closer when it asks us: what the visitor says about today doesn't always reach us."""
+    seen = [(ai["name"], ai["after_the_test"]["how_it_is_today"]) for ai in ais]
+    return "".join(f" {name} often left out how the person is today. This reached us in {it['reached_us']} of the "
+                   f"{it['was_said']} visits in which the visitor had said it. The numbers were {it['off_by_then']:.0f} points off "
+                   f"then, and {it['off_by_otherwise']:.0f} otherwise." for name, it in seen if it["reached_us"] < 0.75 * it["was_said"])
 
 
 def visit_by_visit(ais, found):
@@ -241,7 +250,7 @@ def visit_by_visit(ais, found):
 once. "In the end" is the last number that each visitor read.""" if yes else ""
     return f"""{table(head, rows)}
 
-Each line is about the same people, on its own and when it asks us.{unpacked(ais)}{say_yes} The seconds are those of the middle one of all
+Each line is about the same people, on its own and when it asks us.{left_out(ais)}{unpacked(ais)}{say_yes} The seconds are those of the middle one of all
 visits."""
 
 

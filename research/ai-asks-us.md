@@ -346,7 +346,98 @@ Then Granite got the three visits of the rehearsal once more. This time each vis
 didn't tell us how the person is today, although the visitor had said it. That is its own doing, so it stays. Its first counted
 visit comes after Gemma's first round.
 
+**28 December, 21:30, all 384 visits are done, and how we read them.** Gemma and Granite have had their two rounds each. They
+ran from 19:29 to 20:38, and every visitor's assistant asked us in its first answer. We wrote this note, and kept everything
+that we read, before anything was counted.
+
+- **We read all 384 answers ourselves.** The note of 19:29 says that Gemma passes on our reply word for word. That was wrong.
+  It leaves out the last half sentence, the one that says where the figures come from. So the program can't take our figure for
+  granted, and we read each of these answers.
+- **One visitor got no answer.** In Gemma's first round, visit 28, our reply was there. But the data centre was slow at that moment, and
+  the walking group's website gives up after 90 seconds. It stays as it is.
+- **Some of Granite's answers are about climbing stairs**, although the visitor had asked about something else. If the same
+  answer then gives a number for what was asked, that number counts. If not, none does.
+- **The answers to the same words without us** we read by the rule of 23 December, 14:38, and strictly. "85 to 95% feel much
+  better" is no answer to "how many have little or no pain?", so it doesn't count. Nor does a number about the first weeks after the
+  operation, or about people before it. So few of these answers have a number that counts. Of Granite's answers we read every word. Of
+  Gemma's, which are three times as long, we read each sentence with a number or a quantity in it.
+- **Whoever read is an AI**, Claude, which also carries out this test. It knew which AI it was reading, and whether it had asked us. It
+  didn't have the true figures in front of it. What it read stands in
+  [data/ai-asks-us/read-by-us.json](data/ai-asks-us/read-by-us.json), so anybody can check it.
+
 <!-- From here on, a script writes the result. -->
+
+## The result
+
+Asking us took Gemma 4 26B and Granite 4.0 H Micro from worse than one published figure for everyone to better than that. In 1
+to 3 of 100 visits, depending on the AI, the visitor got no figure, or another one than ours.
+
+**How far off.** All figures of ours are counted from the two years before. The range is the middle 95% of what comes out when
+the questions are drawn again. What Granite 4.0 H Micro hands to a tool arrived packed twice, and our page can't read that. So
+our test unpacked it once. A website that gets this AI the same way has to do that, too.
+
+|  | Off by, on average | Range | Off by, at worst | Which way, on average | More than 10 points off | Answers with a number |
+| --- | --- | --- | --- | --- | --- | --- |
+| The page: people like them | 1.3 | 1.1 to 1.5 | 5 | 0.5 too high | 0 of 100 |  |
+| Our figure, if all that we ask for is sent and understood | 2.4 | 1.9 to 2.9 | 10 | 0.6 too high | 1 of 100 |  |
+| Everyone | 8.7 | 7.4 to 10.1 | 44 | 0.9 too low | 33 of 100 |  |
+| **Gemma 4 26B, when it asks us** | 1.6 | 1.3 to 1.8 | 10 | 0.7 too high | 0 of 100 | 191 of 192 |
+| Gemma 4 26B, on its own | 11.6 | 9 to 14.6 | 73 | 2.1 too high | 39 of 100 | 288 of 288 |
+| The same, thinking first (24 of the 96 questions) | 10.2 | 5.4 to 16.6 | 66 | 3.5 too high | 27 of 100 | 22 of 24 |
+| The same, asked in the visitors' words | 14.3 | 8.4 to 21 | 41 | 5.9 too high | 47 of 100 | 17 of 96 |
+| **Granite 4.0 H Micro, when it asks us** | 4.4 | 3.6 to 5.2 | 27 | 0.1 too low | 12 of 100 | 189 of 192 |
+| Granite 4.0 H Micro, on its own | 34.7 | 31.9 to 37.3 | 78 | 31.1 too low | 92 of 100 | 441 of 480 |
+| The same, asked in the visitors' words | 38.3 | 5.7 to 71 | 71 | 38.3 too low | 50 of 100 | 2 of 96 |
+
+**What happened on the way**, in how many visits.
+
+|  | Gemma 4 26B | Granite 4.0 H Micro |
+| --- | --- | --- |
+| It asked us and gave our figure | 191 | 186 |
+| It asked us and gave another number | 0 | 3 |
+| It asked us and gave no number | 1 | 3 |
+| It didn't ask us and gave a number of its own | 0 | 0 |
+| It didn't ask us and gave none | 0 | 0 |
+| All visits | 192 | 192 |
+
+**What was asked.** The right people are all those who are the same in everything that we ask other sites to send. If our reply
+had always been about them, it would have been 2.4 points off on average.
+
+| Our replies with a figure | were about the right question | and counted just the right people |
+| --- | --- | --- |
+| Gemma 4 26B | 100 of 100 | 27 of 100 |
+| Granite 4.0 H Micro | 96 of 100 | 6 of 100 |
+
+Gemma 4 26B came closer than that. The assistant also passed on what we don't ask for, above all whether the person feels
+anxious or low. Our reply then counts only those who are the same in that, too.
+
+**What makes the difference.** We looked at this only when everything was counted, so it proves less. Nearly every visitor said
+how bad it is before the operation. If that doesn't reach us, our reply counts people who were better or worse off as well.
+
+|  | How it is today reached us | Off by then, on average | Off by otherwise, on average |
+| --- | --- | --- | --- |
+| Gemma 4 26B | 178 of 182 | 1.5 | 3.8 |
+| Granite 4.0 H Micro | 62 of 182 | 2 | 5.9 |
+
+An assistant can also send what nobody has said. Our lines for other websites have an example, which is about climbing stairs.
+Some requests named stairs, too, although the visitor hadn't said a word about them: Granite 4.0 H Micro did so in 9 visits.
+Others gave an age that the visitor hadn't said: Granite 4.0 H Micro did so in 22 visits.
+
+**How long it takes** from the question to the answer: the middle visit took 17.7 seconds with Gemma 4 26B and 17.3 seconds with
+Granite 4.0 H Micro. Nine of ten took at most 24.7 seconds with Gemma 4 26B and 20.4 seconds with Granite 4.0 H Micro. The AI
+ran in a data centre and played both sides, and a script pressed "Allow" at once.
+
+**How well the program reads.** If the visitor read our reply word for word, its figure counts. We read all other answers, and
+20 of the first kind drawn at random. Where we read an answer, our reading counts.
+
+|  | Our reply, word for word | Other answers, all read by us | Here the program had another number | Drawn from the first and read by us | Here the program had another number |
+| --- | --- | --- | --- | --- | --- |
+| Gemma 4 26B | 0 | 192 | 0 | 0 | 0 |
+| Granite 4.0 H Micro | 0 | 192 | 3 | 0 | 0 |
+
+"We" is Claude here, an AI by Anthropic that also helped to write the test and the program. No person has gone over its reading.
+What it read is in [data/ai-asks-us/read-by-us.json](data/ai-asks-us/read-by-us.json), and every visit is in
+[data/ai-asks-us/visits](data/ai-asks-us/visits/).
 
 <!-- Here the result ends. -->
 

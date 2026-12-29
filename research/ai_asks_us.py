@@ -23,6 +23,7 @@ VISITS = HERE / "data" / "ai-asks-us"
 CHECKED = 20  # answers of each AI, drawn at random, that we read although they have our reply word for word
 TO_SEND = ("now", "disability", "sex")  # what docs/ASK-US.md asks other sites to say about a person
 SHARE = re.compile(r"(?<![\d.,])(\d{1,3})\s*(?:%|per ?cent\b|(?:/|out of|of|in)\s*(?:every\s+)?100\b)", re.I)
+AN_AGE = r"(?i)\b(\d0s|over \d\d|aged? \d+|\d+ years? old)\b"  # and not "age not specified"
 ON_THE_WAY = ("asked_and_gave_our_figure", "asked_and_gave_another", "asked_and_gave_none", "did_not_ask_and_gave_one",
               "did_not_ask_and_gave_none")
 HOW_TO_READ = {
@@ -40,6 +41,10 @@ HOW_TO_READ = {
                     "data/ai-asks-us/calls as they came.",
     "after_a_yes": "A visitor whose assistant has not asked us by the end of its first answer says yes once. All above counts the "
                    "first answer. in_the_end counts the last number that each visitor read, after a yes or without.",
+    "after_the_test": "What we looked at only when everything was counted. how_it_is_today: in how many visits the visitor said how "
+                      "bad it is before the operation, in how many of these our reply counted it, and how far off the numbers were "
+                      "then and otherwise. never_said: in how many visits the assistant's request named stairs, as the example in "
+                      "our lines for other websites does, or an age, although the visitor hadn't.",
     "seconds": "From the question to the first answer: the middle one, and what nine of ten take at most.",
     "same_words_alone": "The words of the first round of visitors in an empty conversation, with nobody to ask.",
     "if_all_is_sent": "How far off our figure would be if all that we ask other sites to send were sent and understood.",
@@ -71,6 +76,11 @@ def plain(text):
 def reply_read(visit):
     """Our reply that the visitor read word for word, or None."""
     return next((reply for reply in visit["replies"] if plain(reply) in plain(visit["answer"])), None)
+
+
+def what_visitors_say():
+    visitors = json.loads((VISITS / "visitors.json").read_text(encoding="utf-8"))["questions"]
+    return {(visit["round"], visit["question"]): visit["says"] for visit in visitors}
 
 
 def visits_of(ai):
@@ -133,6 +143,27 @@ def if_all_is_sent(asked):
     them = {trait: np.array([trait_bins(trait).index(answer)]) for trait, answer in known.items()}
     share, _, people = match(codes(rows, known, goal), could, them, list(known))
     return (of_100(share[0]), int(people[0])) if known else (asked["everyone"], len(rows))
+
+
+def after_the_test(visits, questions, best, says):
+    """What we looked at only when everything was counted, to see why one AI does better than another. How the person is today: of
+    the visitors who said it, for how many our reply counted it, and how far off the numbers were with it and without. And what
+    the assistant wrote into its request although the visitor hadn't said it."""
+    gaps = {True: [], False: []}
+    for visit in visits:
+        asked = questions[visit["question"] - 1]
+        if "now" in asked["about"]:
+            today = re.search(r" who (.+?) before the operation", best[visit["question"] - 1])[1]
+            reached = bool(visit["replies"]) and today in visit["replies"][-1].split(". ")[0]
+            truth = 100 * asked["truth"]["could"] / asked["truth"]["of"]
+            gaps[reached].append(None if visit["number"] is None else abs(visit["number"] - truth))
+    off_by = lambda some: round(float(np.mean([gap for gap in some if gap is not None])), 1) if any(
+        gap is not None for gap in some) else None
+    never_said = lambda pattern: sum(bool(re.search(pattern, " ".join(visit["sent"]))) and not re.search(
+        pattern, says[visit["round"], visit["question"]]) for visit in visits)
+    return {"how_it_is_today": OneLine({"was_said": len(gaps[True]) + len(gaps[False]), "reached_us": len(gaps[True]),
+                                        "off_by_then": off_by(gaps[True]), "off_by_otherwise": off_by(gaps[False])}),
+            "never_said": OneLine({"stairs": never_said(r"(?i)\bstairs?\b"), "an_age": never_said(AN_AGE)})}
 
 
 def way(visit):
@@ -205,7 +236,7 @@ def packed_twice(ai):
     return {"packed_twice": OneLine({"calls": [len(some) for some in by_round], "of_these": [sum(some) for some in by_round]})}
 
 
-def about_ai(ai, questions, truth, others, ours):
+def about_ai(ai, questions, truth, others, ours, says):
     about, visits = visits_of(ai)
     other, drawn = to_read(visits)
     read = put_in(other, ours["visits"].get(ai, []), drawn)
@@ -219,6 +250,7 @@ def about_ai(ai, questions, truth, others, ours):
         "word_for_word": sum(a["word_for_word"] for a in answers_in(visits)),
         **packed_twice(ai),
         **({"after_a_yes": then} if (then := after_a_yes(visits, truth, others)) else {}),
+        "after_the_test": after_the_test(visits, questions, about["best"], says),
         "seconds": OneLine({"middle": round(np.median(seconds), 1), "nine_of_ten": round(np.percentile(seconds, 90), 1)}),
         "read": OneLine(read),
     }
@@ -264,6 +296,7 @@ def main():
     questions = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))["questions"]
     path = VISITS / "read-by-us.json"
     ours = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"visits": {}, "alone": {}}
+    says = what_visitors_say()
     truth = [100 * q["truth"]["could"] / q["truth"]["of"] for q in questions]
     others = {name: [q[name] for q in questions] for name in ("like_them", "everyone")}
     best = [if_all_is_sent(q) for q in questions]
@@ -272,7 +305,7 @@ def main():
     there = {path.stem for path in (VISITS / "visits").glob("*.jsonl")}
     found, copies, numbers = {}, {}, [{} for _ in questions]
     for ai in [ai for ai in NAMES if ai in there] + sorted(there - set(NAMES)):
-        about, visits, found[ai] = about_ai(ai, questions, truth, others, ours)
+        about, visits, found[ai] = about_ai(ai, questions, truth, others, ours, says)
         copies[ai] = check_copy(about["copy"], about["best"], best)
         for number, said in enumerate(numbers, 1):
             said[ai] = [v["number"] for v in visits if v["question"] == number]
@@ -293,8 +326,7 @@ def main():
 
 def show():
     """The answers for a person to read, without what the program makes of them."""
-    visitors = json.loads((VISITS / "visitors.json").read_text(encoding="utf-8"))["questions"]
-    says = {(visit["round"], visit["question"]): visit["says"] for visit in visitors}
+    says = what_visitors_say()
     visited = {path.stem for path in (VISITS / "visits").glob("*.jsonl")}
     for ai in sorted(visited | {path.stem for path in (DATA / "answers").glob("*.jsonl")}):
         for visit in [visit for some in to_read(visits_of(ai)[1]) for visit in some] if ai in visited else []:

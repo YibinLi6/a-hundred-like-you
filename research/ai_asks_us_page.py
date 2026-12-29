@@ -57,6 +57,9 @@ def on_the_way(ais, asking):
     lost = [f"{about['asks_us']['not_complete']} with {about['name']}" for about in ais if about["asks_us"]["not_complete"]]
     incomplete = ("\n\nIn some visits a reply of the AI was cut off because it was too long, or didn't come, for example because "
                   f"its maker held it back: {listed(lost)}." if lost else "")
+    nearer = [about["name"] for about in ais if about["asks_us"]["off_by"] < best]
+    more = ("\n\n" + f"{listed(nearer)} came closer than that. The assistant also passed on what we don't ask for, above all whether "
+            "the person feels anxious or low. Our reply then counts only those who are the same in that, too." if nearer else "")
     return f"""**What happened on the way**, in how many visits.
 
 {table(["", *(about["name"] for about in ais)], rows)}{incomplete}
@@ -64,7 +67,7 @@ def on_the_way(ais, asking):
 **What was asked.** The right people are all those who are the same in everything that we ask other sites to send. If our reply
 had always been about them, it would have been {best} points off on average.
 
-{table(head, replies)}"""
+{table(head, replies)}{more}"""
 
 
 def with_a_yes(ais):
@@ -87,6 +90,27 @@ def how_long(ais):
     return f"""**How long it takes** from the question to the answer: the middle visit took {in_seconds(times("middle"), ais)}.
 Nine of ten took at most {in_seconds(times("nine_of_ten"), ais)}. The AI ran in a data centre and played both sides, and a
 script pressed "Allow" at once."""
+
+
+def why_not_closer(ais):
+    """What we looked at only when everything was counted. An assistant can send too little, and also what nobody has said."""
+    today = [[about["name"], f"{seen['reached_us']} of {seen['was_said']}", seen["off_by_then"], seen["off_by_otherwise"]]
+             for about in ais for seen in [about["after_the_test"]["how_it_is_today"]]]
+    added = [(about["name"], about["after_the_test"]["never_said"]) for about in ais]
+    stairs = [f"{name} did so in {what['stairs']} visits" for name, what in added if what["stairs"]]
+    ages = [f"{name} did so in {what['an_age']} visits" for name, what in added if what["an_age"]]
+    made_up = "".join([
+        "\n\nAn assistant can also send what nobody has said. Our lines for other websites have an example, which is about climbing "
+        f"stairs. Some requests named stairs, too, although the visitor hadn't said a word about them: {listed(stairs)}."
+        if stairs else "",
+        f"{' Others' if stairs else chr(10) * 2 + 'Some requests'} gave an age that the visitor hadn't said: {listed(ages)}."
+        if ages else ""])
+    head = ["", "How it is today reached us", "Off by then, on average", "Off by otherwise, on average"]
+    return f"""**What makes the difference.** We looked at this only when everything was counted, so it proves less. Nearly every
+visitor said how bad it is before the operation. If that doesn't reach us, our reply counts people who were better or worse off
+as well.
+
+{table(head, today)}{made_up}"""
 
 
 def in_seconds(times, ais):
@@ -113,7 +137,7 @@ def main():
     ais = [about for _, about in pairs(alone, asking)]
     if not ais:
         return write_result("ai-asks-us.md", "Nobody has made the visits yet.")
-    parts = [how_far(alone, asking), on_the_way(ais, asking), with_a_yes(ais), how_long(ais), how_well_read(ais)]
+    parts = [how_far(alone, asking), on_the_way(ais, asking), with_a_yes(ais), why_not_closer(ais), how_long(ais), how_well_read(ais)]
     return write_result("ai-asks-us.md", "\n\n".join(filter(None, parts)))
 
 
