@@ -977,7 +977,7 @@ const sentences = {
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 
-  "The evidence desk is our own website about the research. It can tell you what has been tested, and what kind of people took part.": "Nuestra página sobre la investigación médica puede decirle qué se ha estudiado y qué personas participaron.", // not read yet
+  "The evidence desk is our own website about the research: what has been tested, and who took part.": "Nuestra página sobre la investigación médica puede decirle qué se ha estudiado y qué personas participaron.", // not read yet
   "Ask the evidence desk": "Preguntar a nuestra página sobre la investigación médica", // not read yet
   "Ask the recovery desk": "Preguntar a nuestra página sobre la recuperación", // not read yet
   "Our other websites can't be reached right now.": "Ahora mismo no se puede conectar con nuestras otras páginas web.", // not read yet
@@ -999,7 +999,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "Nuestra página sobre la investigación médica todavía no ha encontrado buenos estudios sobre esto. También vale la pena preguntarlo.",
   "The evidence desk can't be reached right now.": "Ahora mismo no se puede conectar con nuestra página sobre la investigación médica.",
   "The first weeks at home": "Las primeras semanas en casa",
-  "The recovery desk is our own website about the first weeks. It knows what the NHS and some of its hospitals advise. Your hospital's own instructions come first.": "Nuestra página sobre la recuperación trata de las primeras semanas. Sabe qué aconsejan el NHS y algunos de sus hospitales. Las instrucciones de su hospital van primero.", // not read yet
+  "The recovery desk is our own website. It knows what the NHS and some of its hospitals advise. Your hospital's own instructions come first.": "Nuestra página sobre la recuperación trata de las primeras semanas. Sabe qué aconsejan el NHS y algunos de sus hospitales. Las instrucciones de su hospital van primero.", // not read yet
   "before": "antes de la operación",
   "first days": "los primeros días",
   "weeks 1 to 2": "semanas 1 y 2",

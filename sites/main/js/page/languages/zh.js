@@ -929,7 +929,7 @@ const sentences = {
 
   // --- What might help, and the first weeks at home ------------------------------------------------
 
-  "The evidence desk is our own website about the research. It can tell you what has been tested, and what kind of people took part.": "我们的医学研究网页能告诉您：研究过哪些办法，参加研究的是哪些人。", // not read yet
+  "The evidence desk is our own website about the research: what has been tested, and who took part.": "我们的医学研究网页能告诉您：研究过哪些办法，参加研究的是哪些人。", // not read yet
   "Ask the evidence desk": "去问我们的医学研究网页", // not read yet
   "Ask the recovery desk": "去问我们的康复网页", // not read yet
   "Our other websites can't be reached right now.": "现在连接不上我们的其他网站。", // not read yet
@@ -951,7 +951,7 @@ const sentences = {
   "The evidence desk has found no good research on this yet. That is worth asking about too.": "我们的医学研究网页还没有找到这方面的好研究。这一点也值得问一问。",
   "The evidence desk can't be reached right now.": "现在连接不上我们的医学研究网页。",
   "The first weeks at home": "回家后的头几周",
-  "The recovery desk is our own website about the first weeks. It knows what the NHS and some of its hospitals advise. Your hospital's own instructions come first.": "我们的康复网页讲的是手术后头几周。它知道NHS和它的一些医院有什么建议。请以您自己医院的说明为准。", // not read yet
+  "The recovery desk is our own website. It knows what the NHS and some of its hospitals advise. Your hospital's own instructions come first.": "我们的康复网页讲的是手术后头几周。它知道NHS和它的一些医院有什么建议。请以您自己医院的说明为准。", // not read yet
   "before": "手术前",
   "first days": "头几天",
   "weeks 1 to 2": "第1到2周",

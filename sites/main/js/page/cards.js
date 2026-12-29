@@ -289,7 +289,7 @@ export function help(page) {
     el(
       "p",
       { class: "t-lead" },
-      t`The evidence desk is our own website about the research. It can tell you what has been tested, and what kind of people took part.`,
+      t`The evidence desk is our own website about the research: what has been tested, and who took part.`,
     ),
     list,
   );
@@ -357,7 +357,7 @@ export function weeks(page) {
     el(
       "p",
       { class: "t-lead" },
-      t`The recovery desk is our own website about the first weeks. It knows what the NHS and some of its hospitals advise. Your hospital's own instructions come first.`,
+      t`The recovery desk is our own website. It knows what the NHS and some of its hospitals advise. Your hospital's own instructions come first.`,
     ),
     list,
   );
