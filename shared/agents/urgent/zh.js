@@ -221,18 +221,18 @@ const names = {
   headOnThinners: "服用抗凝药时撞到头", bleeding: "需要处理的出血", coughingBlood: "咳血", clot: "可能有血栓", leg: "一条腿肿胀、抽痛或发热", wound: "伤口渗液、红肿或裂开",
   hotJoint: "关节肿胀发热", chills: "发烧并且发抖", fever: "手术后发烧", newHipPain: "换过的髋关节突然剧痛", suddenPain: "髋部突然剧痛", worse: "手术后疼痛或肿胀加重", cantPee: "小便解不出来", knee: "膝关节卡住或撑不住身体",
   hurtInFall: "手术后摔倒", unsure: "不确定要不要拨打999",
-  legCantStand: "一条腿突然撑不住身体", // not read yet
-  coldLeg: "腿或脚突然发冷、苍白或麻木", // not read yet
+  legCantStand: "一条腿突然撑不住身体",
+  coldLeg: "腿或脚突然发冷、苍白或麻木",
 };
 const say = {
   between: "", // no space between two sentences
   start: "您提到了{sign}。如果现在就有这种情况，",
   999: "请拨打999。", "999 or A&E": "请拨打999或去急诊（A&E）。不要自己开车。",
-  111: "请拨打111，白天夜里都可以。如果感觉很不舒服，请拨打999。", "111 or GP": "请向家庭医生（GP）要求紧急看诊，或拨打111。如果感觉很不舒服，请拨打999。",
+  111: "请拨打111，白天夜里都可以。如果感觉很不舒服，请拨打999。", "111 or GP": "请向家庭医生（GP）要求紧急就诊，或拨打111。如果感觉很不舒服，请拨打999。",
   overdose: "请拨打999或去急诊（A&E）。不要自己开车。如果您感觉良好，只想咨询一下，请拨打111。",
-  suddenPain: "而且是换过的髋关节，请拨打999或去急诊（A&E）。如果没有换过，请向家庭医生（GP）要求紧急看诊，或拨打111。",
+  suddenPain: "而且是换过的髋关节，请拨打999或去急诊（A&E）。如果没有换过，请向家庭医生（GP）要求紧急就诊，或拨打111。",
   end: "这个网页可以稍后再看。如果您不在英国，请拨打当地的紧急求助电话。", // written by an AI, checked by another one, no person has read it
   alone: "您提到了{sign}。请不要一个人扛着。如果现在可能会出事，请马上拨打999。您也可以拨打Samaritans的电话116 123，免费，白天夜里都有人接听；或拨打111，选择心理健康（mental health）选项。", // written by an AI, checked by another one, no person has read it
-  legCantStand: "而且是换过的髋关节，请拨打999或去急诊（A&E）。如果是膝盖，请拨打111。", // not read yet
+  legCantStand: "而且是换过的髋关节，请拨打999或去急诊（A&E）。如果是膝盖，请拨打111。",
 };
 export default { words, names, say };

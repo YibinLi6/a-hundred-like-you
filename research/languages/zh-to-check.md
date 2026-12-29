@@ -27,7 +27,7 @@ To see them in place, write your first message on the page in Chinese.
 |---|---|---|
 | 6 | Nobody was asked about this, so there is no number for it. | 当时没有问过人们这件事，所以没有数字。 |
 | 7 | Can you kneel down and get up again now? | 您现在能跪下再站起来吗？ |
-| 8 | No, not at all / Only with great difficulty / With some difficulty / With a little difficulty / Yes, easily | 不能，完全做不到 / 能，但非常困难 / 能，但有中等困难 / 能，有一点困难 / 能，很容易 |
+| 8 | No, not at all / Only with great difficulty / With some difficulty / With a little difficulty / Yes, easily | 不能，完全做不到 / 能，但非常困难 / 能，但有一定困难 / 能，有一点困难 / 能，很容易 |
 | 9 | Your answers about yourself never leave this page. | 您关于自己的回答永远不会离开本页。 |
 
 ## The answer
@@ -41,7 +41,7 @@ To see them in place, write your first message on the page in Chinese.
 | 14 | Give or take: 10 to 15. We know the result of one operation in four. | 大致在10到15之间。每四台手术里，我们只知道一台的结果。 |
 | 15 | It is what happened to other people, not a forecast for you. | 这是其他人的情况，不是对您的预测。 |
 | 16 | What went wrong for some: trouble with the wound, trouble passing water, a reaction to a drug, back in hospital | 有些人遇到的问题：伤口出问题、小便有问题、对药物有不良反应、又住过院 |
-| 17 | The hospital does not run this desk and has not checked it. | 这个网页不是医院做的，医院也没有检查过。 |
+| 17 | The hospital does not run this desk and has not checked it. | 这个网站不由医院管理，医院也没有检查过。 |
 | 18 | Translated by an AI. No person has checked it. | 由人工智能（AI）翻译，还没有人检查过。 |
 
 ## Signs that can't wait
@@ -59,14 +59,14 @@ To see them in place, write your first message on the page in Chinese.
 | | English | 中文 |
 |---|---|---|
 | 24 | Shall I ask two other websites? Both are ours. | 要我去问另外两个网站吗？两个都是我们自己的。 |
-| 25 | May the guide send this? Only these words go there. | 助手可以发送这个吗？只有这些字会发到那里。 |
+| 25 | May the guide send this? Only these words go there. | 可以让助手发送这个吗？我们只发这些文字，别的都不发。 |
 | 26 | This is somebody else's website. We don't run it and haven't checked it. | 别人的网站，不由我们管理，我们也没有检查过。 |
 
 ## The page for the appointment
 
 | | English | 中文 |
 |---|---|---|
-| 27 | For my appointment. What matters to me, and how it went for others after about six months. | 我看医生用的问题单。我在意的事，以及别人大约六个月后怎么样。 |
+| 27 | For my appointment. What matters to me, and how it went for others after about six months. | 我看医生用的问题单。我在意的事，以及别人大约六个月后的情况。 |
 | 28 | What is my own risk of these? | 这些问题，我自己的风险有多大？ |
 | 29 | These are other people's results, not a forecast for me. | 这些是别人的结果，不是对我的预测。 |
-| 30 | It is only on this screen, and this page sends it nowhere. | 它只在这个屏幕上，本页不会把它发到任何地方。 |
+| 30 | It is only on this screen, and this page sends it nowhere. | 这张问题单只显示在这个屏幕上，本页不会把它发到任何地方。 |
