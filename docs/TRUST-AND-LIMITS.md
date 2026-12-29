@@ -19,6 +19,7 @@ NHS England publishes some of the same figures itself, and ours are within 1 poi
 - We see about one in four of the people who were operated on: those who answered both times and could be matched. Nobody can tell from these records how the others did. If they did as much worse as people who needed help with the form, a typical figure would be about 6 of 100 lower.
 - It is about six months after the operation. The records say nothing about later.
 - Nobody here was left without an operation, so it can't say what waiting would do.
+- One AI wrote the cards of advice, and another read them against their sources ([the first weeks at home](../sites/recovery/SOURCES.md), [what research found](../sites/evidence/SOURCES.md)). No doctor has read them yet.
 - It gives no advice on whether to have the operation. When an AI does so all the same, the page takes out what it recognises.
 
 ## The hidden tables
