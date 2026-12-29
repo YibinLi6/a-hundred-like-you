@@ -768,7 +768,9 @@ export function languages(world) {
       await withCards(page);
       await page.locator("#language").click();
       await turned(page, code);
-      const title = page.locator(CARDS).last().locator("h3");
+      // Not the last one: the page gets lower, and where it ends below what somebody reads it can't move along.
+      const all = page.locator(CARDS),
+        title = all.nth((await all.count()) - 3).locator("h3");
       await title.evaluate((one) =>
         scrollBy({ top: one.getBoundingClientRect().top - innerHeight / 3, behavior: "instant" }),
       );

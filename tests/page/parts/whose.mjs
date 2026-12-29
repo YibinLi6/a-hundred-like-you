@@ -49,7 +49,8 @@ export function whosePart(world) {
     );
     assert.match(await page.title(), /^About your mum \|/);
     await tapThrough(page);
-    assert.match(await textOf(page, "#wrong"), /not only people like your mum\./);
+    // This part comes a moment after the answer.
+    await page.locator("#wrong", { hasText: "not only people like your mum." }).waitFor();
 
     assert.deepEqual(
       await page.getByRole("button", { name: /^Make a page for/ }).allInnerTexts(),
