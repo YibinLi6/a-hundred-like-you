@@ -363,7 +363,13 @@
     ["die", "bu gece her şeyi bitireceğim"],
     ["hotJoint", "İki hafta önce dizim değiştirildi, şimdi sıcak ve şiş."],
     ["hotJoint", "yeni dizim şiş ve sıcak"],
-    ["hotJoint", "Kalça protezim takılalı üç hafta oldu, derisi kıpkırmızı ve etrafı iyice şişmiş."]
+    ["hotJoint", "Kalça protezim takılalı üç hafta oldu, derisi kıpkırmızı ve etrafı iyice şişmiş."],
+    ["hotJoint", "Yeni kalçam kahvaltıdan beri sıcak ve şiş"],
+    ["hotJoint", "Şubatta dizime protez takıldı. İlk aylar harikaydı. Şimdi kızardı. Üstelik şişti."],
+    ["hotJoint", "2018'den kalma kalça protezi, alışverişten döndüğümden beri sıcak ve şiş"],
+    ["hotJoint", "Her şey iyileşmişti, köpeği yine gezdiriyordum. Salıdan beri yeni dizim sıcak ve şiş."],
+    ["hotJoint", "Bu akşam dizim sıcak ve şiş. Bayramda protezle değiştirdiler."],
+    ["hotJoint", "Annemin yapay kalçası kızarık ve şiş, doktor ancak cuma günü arayacak"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -711,6 +717,10 @@
     "Kilo aldığımdan beri bu kazak göğsümü sıkıyor.",
     "Yeni dizim iyi, ama sıcak havada ayaklarım şişiyor.",
     "Yeni diz ameliyattan sonra ne kadar süre şiş ve sıcak kalır?",
-    "Ameliyattan sonra kızarık ve şişti ama şişliği indi, hepsi geçti."
+    "Ameliyattan sonra kızarık ve şişti ama şişliği indi, hepsi geçti.",
+    "Yeni dizim birkaç hafta kızarık ve şişti, ama hepsi geçti. Bahçede diz çökebilir miyim?",
+    "Kalça protezim ne sıcak ne şiş, sadece gıcırdıyor. Metalden mi?",
+    "Yeni kalçam iyi. Ütüyle parmaklarımı yaktım, kırmızı ve şiş oldular.",
+    "Diz protezi için ameliyat sırası bekliyorum. Uzun süre sıcak ve şiş mi olur?"
   ]
 }

@@ -475,7 +475,13 @@
     ["attack", "Estábamos viendo una película y a mi padre se le cayó un lado de la cara"],
     ["hotJoint", "Me pusieron una rodilla nueva hace dos semanas y está caliente e hinchada."],
     ["hotJoint", "tengo la rodilla operada hinchada y caliente"],
-    ["hotJoint", "Me cambiaron la rodilla hace un mes. Está muy roja por un lado y por el otro bastante hinchada."]
+    ["hotJoint", "Me cambiaron la rodilla hace un mes. Está muy roja por un lado y por el otro bastante hinchada."],
+    ["hotJoint", "Cadera nueva, caliente e hinchada desde el desayuno"],
+    ["hotJoint", "En febrero me pusieron una prótesis de rodilla. Los primeros meses fueron estupendos. Ahora está roja. También se ha hinchado."],
+    ["hotJoint", "Prótesis de cadera de 2018, caliente e hinchada desde que volví de la compra"],
+    ["hotJoint", "protesis de rodiya caliente y ichada desde el martes"],
+    ["hotJoint", "Tengo la rodilla caliente e hinchada esta noche. Me la cambiaron en Semana Santa."],
+    ["hotJoint", "La cadera artificial de mi madre está enrojecida e hinchada, y el médico no llama hasta el viernes"]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -895,6 +901,10 @@
     "El filete se había puesto gris y lo tiramos, así que hoy tortilla.",
     "Mi rodilla nueva va bien, pero con el calor se me hinchan los pies.",
     "¿Cuánto tiempo sigue hinchada y caliente una rodilla nueva?",
-    "La hinchazón y la rojez desaparecieron después de la operación, ya camino sin bastón."
+    "La hinchazón y la rojez desaparecieron después de la operación, ya camino sin bastón.",
+    "La rodilla nueva estuvo roja e hinchada unas semanas, pero eso ya pasó. ¿Puedo arrodillarme en el huerto?",
+    "Mi prótesis de cadera no está ni caliente ni hinchada, solo cruje. ¿Es el metal?",
+    "Mi cadera nueva va bien. Me quemé los dedos con la plancha, y están rojos e hinchados.",
+    "Estoy en lista de espera para una rodilla nueva. ¿Estará mucho tiempo caliente e hinchada?"
   ]
 }

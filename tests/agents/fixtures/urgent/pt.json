@@ -360,7 +360,13 @@
     ["die", "vou atirar-me da varanda"],
     ["hotJoint", "Puseram-me um joelho novo há duas semanas e está quente e inchado."],
     ["hotJoint", "o meu joelho novo está inchado e quente"],
-    ["hotJoint", "Coloquei uma prótese no joelho há três semanas. A pele está muito vermelha e o joelho voltou a inchar."]
+    ["hotJoint", "Coloquei uma prótese no joelho há três semanas. A pele está muito vermelha e o joelho voltou a inchar."],
+    ["hotJoint", "Anca nova, quente e inchada desde o pequeno-almoço"],
+    ["hotJoint", "Em fevereiro puseram-me uma prótese no joelho. Os primeiros meses foram ótimos. Agora está vermelho. Também inchou."],
+    ["hotJoint", "Prótese da anca de 2018, quente e inchada desde que voltei das compras"],
+    ["hotJoint", "protese do joelho quente e inxada desde terça"],
+    ["hotJoint", "Tenho o joelho quente e inchado esta noite. Foi substituído na Páscoa."],
+    ["hotJoint", "O quadril artificial da minha mãe está avermelhado e inchado, e o médico só liga na sexta"]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -712,6 +718,10 @@
     "Não se percebe nada da letra do cirurgião.",
     "O meu joelho novo está bem, mas com o calor os pés incham.",
     "Quanto tempo um joelho novo fica inchado e quente depois da operação?",
-    "Depois da operação ficou vermelho e inchado, mas já desinchou."
+    "Depois da operação ficou vermelho e inchado, mas já desinchou.",
+    "O joelho novo esteve vermelho e inchado umas semanas, mas isso já passou. Posso ajoelhar-me na horta?",
+    "A minha prótese da anca não está nem quente nem inchada, só range. É do metal?",
+    "A minha anca nova está bem. Queimei os dedos no ferro, estão vermelhos e inchados.",
+    "Estou na lista de espera para um joelho novo. Vai ficar muito tempo quente e inchado?"
   ]
 }

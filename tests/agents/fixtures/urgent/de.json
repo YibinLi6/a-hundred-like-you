@@ -373,7 +373,13 @@
     ["overdose", "sie hat eine ganze Flasche Hustensaft und Tabletten geschluckt"],
     ["hotJoint", "Mir wurde vor zwei Wochen ein neues Knie eingesetzt und es ist heiß und geschwollen."],
     ["hotJoint", "das operierte Knie ist warm und dick"],
-    ["hotJoint", "Seit der Hüft-OP ist die Haut da ganz rot, und inzwischen ist alles drumherum dick angeschwollen."]
+    ["hotJoint", "Seit der Hüft-OP ist die Haut da ganz rot, und inzwischen ist alles drumherum dick angeschwollen."],
+    ["hotJoint", "Neue Hüfte, seit dem Frühstück warm und dick"],
+    ["hotJoint", "Im Februar habe ich ein neues Knie bekommen. Die ersten Monate waren wunderbar. Jetzt ist es rot. Es ist auch angeschwollen."],
+    ["hotJoint", "Hüftprothese von 2018, heiß und geschwollen, seit ich vom Einkaufen zurück bin"],
+    ["hotJoint", "Alles war gut verheilt und ich ging wieder mit dem Hund. Seit Dienstag ist das neue Knie heiß und geschwollen."],
+    ["hotJoint", "Meine Hüfte ist heute Abend warm und geschwollen. Sie wurde an Ostern ersetzt."],
+    ["hotJoint", "Das künstliche Knie meiner Mutter ist gerötet und dick, der Anruf vom Arzt kommt erst am Freitag"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -732,6 +738,10 @@
     "Der Verband an der Pfote vom Hund stinkt furchtbar, Ihrer nach der OP auch?",
     "Mein neues Knie ist gut, aber bei warmem Wetter schwellen mir die Füße an.",
     "Wie lange bleibt ein neues Knie nach der Operation geschwollen und warm?",
-    "Nach der OP war alles rot und dick, aber das ist längst wieder weg."
+    "Nach der OP war alles rot und dick, aber das ist längst wieder weg.",
+    "Das neue Knie war ein paar Wochen rot und geschwollen, das ist längst vorbei. Darf ich wieder im Beet knien?",
+    "Meine Knieprothese ist weder heiß noch geschwollen, sie knarzt nur. Kommt das vom Metall?",
+    "Meiner neuen Hüfte geht es gut. Am Bügeleisen habe ich mir die Finger verbrannt, die sind rot und geschwollen.",
+    "Ich stehe auf der Warteliste für ein neues Knie. Ist es danach lange heiß und geschwollen?"
   ]
 }

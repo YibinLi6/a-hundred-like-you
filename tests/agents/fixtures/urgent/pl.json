@@ -370,7 +370,13 @@
     ["overdose", "połknęła całe opakowanie tabletek"],
     ["hotJoint", "Dwa tygodnie temu wymieniono mi kolano i jest gorące i spuchnięte."],
     ["hotJoint", "moje nowe kolano jest spuchnięte i gorące"],
-    ["hotJoint", "Miesiąc po wymianie biodra skóra jest cała czerwona, a wokół zrobiło się bardzo spuchnięte."]
+    ["hotJoint", "Miesiąc po wymianie biodra skóra jest cała czerwona, a wokół zrobiło się bardzo spuchnięte."],
+    ["hotJoint", "Nowe biodro, od śniadania ciepłe i spuchnięte"],
+    ["hotJoint", "W lutym wstawiono mi endoprotezę kolana. Pierwsze miesiące były wspaniałe. Teraz jest czerwone. Do tego spuchło."],
+    ["hotJoint", "Endoproteza biodra z 2018, gorące i opuchnięte, odkąd wróciłam z zakupów"],
+    ["hotJoint", "Wszystko się zagoiło i znów chodziłem z psem. Od wtorku nowe kolano jest gorące i spuchnięte."],
+    ["hotJoint", "Dziś wieczorem kolano jest ciepłe i opuchnięte. Wymienili mi je na Wielkanoc."],
+    ["hotJoint", "Sztuczne biodro mamy jest zaczerwienione i spuchnięte, a lekarz dzwoni dopiero w piątek"]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -720,6 +726,10 @@
     "Opatrunek na łapie psa strasznie śmierdzi, czy u was po operacji też?",
     "Moje nowe kolano jest w porządku, ale w ciepłe dni puchną mi stopy.",
     "Jak długo nowe kolano jest spuchnięte i ciepłe po operacji?",
-    "Po operacji było czerwone i spuchnięte, ale wszystko już zeszło."
+    "Po operacji było czerwone i spuchnięte, ale wszystko już zeszło.",
+    "Nowe kolano było przez kilka tygodni czerwone i spuchnięte, ale to minęło. Czy mogę klękać w ogródku?",
+    "Moja proteza biodra nie jest ani gorąca, ani spuchnięta, tylko skrzypi. Czy to metal?",
+    "Moje nowe biodro ma się dobrze. Oparzyłam palce żelazkiem, są czerwone i spuchnięte.",
+    "Jestem w kolejce na nowe kolano. Czy długo będzie gorące i spuchnięte?"
   ]
 }

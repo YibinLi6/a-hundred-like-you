@@ -32,8 +32,14 @@ const MUDDLED_WITH = [...DROWSY_WITH, "fall"];
  *        A minus: this one takes the sign away where it stands in the same clause, and never anywhere
  *        else. "My knee has been bad for years, and today I'm out of breath" still counts. The sign
  *        itself is the first line without a mark. Only with "!" it must not be there at all
+ *        These look at the whole message. "&": it is mentioned anywhere, "!&": nowhere. ">": this one takes the sign away
+ *        where it stands anywhere behind it, as in "It was hot and swollen. That has settled". "<": it names other parts of
+ *        the body, and takes the sign away where one of them was named last: "My new hip is fine. A wasp stung my hand, and
+ *        it is red and swollen". These two hold for every line without a mark. So do
+ *        two minuses, which are else the same as one
  * doubt  true when "what if", "could" and "will" before it make it a question. The others are for
  *        999, where the page would rather ask once too often
+ * isDated  true where a year next to the operation is no old story: "my new knee from 2019 is hot"
  * isStrict  true where only a plain no, or somebody else's old story, takes the sign away. "How do I
  *        stop this chest pain?" and "how can I stop thinking about suicide" need help now. reading.js
  *        says how that is read
@@ -82,15 +88,17 @@ export const SIGNS = [
   { id: "leg", call: "111", or: "GP", doubt: true, when: ["leg,-homely,-notClot,-usual,!isOver", "calf,big,-homely,-notClot,-usual,!isOver", "calf,warm,-homely,-notClot,-usual,!isOver", "calf,red,-homely,-notClot,-usual,!isOver", "aLeg,big,warm,-notClot,-usual,!isOver", "aLeg,big,red,-notClot,-usual,!isOver", "aLeg swollen sore -notClot -usual !isOver", "calf,sore,stays,-notClot,-usual,!isOver", "calf,sore,journey,-notClot,-usual,!isOver", "calf,sore sudden -notClot -usual !isOver", "calf,sore +operated -notClot -usual !isOver", "calf,sore +newJoint -notClot -usual !isOver", "aLeg,swollen sudden -notClot -usual !isOver", "aLeg,big,sore onset -notClot -usual !isOver", "aLeg swollen oneSide -notClot -usual !isOver", "tooTight,oneSide,-usual", "tooTight onset -usual", "throbs +operated"] },
   { id: "wound", call: "111", or: "GP", doubt: true, when: ["wound -homely -clothes", "woundIs,weeps,-homely,-clothes,!isOver", "woundIs,hot,-homely,-clothes,-harmless,!isOver", "woundIs,angry,turns,!isOver", "jointLeaks !isOver", "leaks +newJoint !isOver", "leaks +operated !isOver"] },
   { id: "numbFoot", call: "111", or: "GP", doubt: true, when: ["numbFoot +operated -usual", "numbFoot +after -usual"] },
-  // Hot or red, and swollen: only after the operation. hadIt knows more ways to say that than operated, on which signs for 999 rest, too.
-  { id: "hotJoint", call: "111", or: "GP", doubt: true, when: ["hotJoint", "swollenJoint fever", "hotSwollen +hadIt -homely -usual -harmless !isOver !planned", "hotOrRed puffed +joint +hadIt -homely -usual -harmless !isOver !planned", "swollenJoint alsoHot +operated -homely -usual -harmless !planned"] },
+  { id: "hotJoint", call: "111", or: "GP", doubt: true, when: ["hotJoint --awhile --neither >settled <elsewhere", "swollenJoint fever"] },
   { id: "fever", call: "111", or: "GP", doubt: true, when: ["fever +operated", "fever +after", "fever woundIs", "fever +newJoint"] },
-  { id: "hotJoint", call: "111", or: "GP", doubt: true, when: ["swollen +joint fever", "red +joint fever", "jointHot fever", "jointHot +newJoint onset", "worse +joint fever", "sore +joint fever", "warm swollen +joint unwell", "warm swollen +joint onset -harmless !isOver", "warm +joint fever", "red +joint hot sudden -harmless !isOver", "red +newJoint hot -harmless !isOver", "red +joint hot +operated -harmless !isOver"] },
+  // Hot or red, and swollen, with a replaced joint anywhere in the message: "I had a new knee in March. All went well. Now
+  // it's hot. It has swollen, too." hadIt has the plain names of such a joint, which say by themselves that somebody has
+  // one, and planned takes back who is still waiting for it. operated stays narrower, because signs for 999 rest on it.
+  { id: "hotJoint", call: "111", or: "GP", doubt: true, isDated: true, when: ["hotSwollen &hadIt -homely -usual -harmless --awhile --neither >settled <elsewhere !&planned", "hotOrRed puffed &hadIt -homely -usual -harmless --awhile --neither >settled <elsewhere !&planned", "swollen +joint fever", "red +joint fever", "jointHot fever", "jointHot +newJoint onset", "worse +joint fever", "sore +joint fever", "warm swollen +joint unwell", "warm swollen +joint onset -harmless !isOver <elsewhere", "warm +joint fever", "red +joint hot sudden -harmless --neither !isOver <elsewhere", "red +newJoint hot -harmless --neither !isOver <elsewhere !&planned", "red +joint hot +operated -harmless --neither !isOver <elsewhere !&planned"] },
   { id: "chills", call: "111", or: "GP", doubt: true, when: ["feverish chilled"] },
   { id: "suddenPain", call: "111", or: "GP", doubt: true, when: ["badHip onset -usual", "+hip badPain onset -usual"] },
   { id: "worse", call: "111", or: "GP", doubt: true, when: ["worse +operated", "worse +woundIs", "badHip sudden +operated -usual"] },
   { id: "cantPee", call: "111", doubt: true, when: ["cantPee -homely", "cantGo fullBladder -homely", "nothingComes fullBladder -homely"] },
-  { id: "knee", call: "111", doubt: true, when: ["locks cantMove", "locks cantStand", "knee cantMove onset", "knee cantStand onset", "knee noWeight sudden", "knee cantMove +operated", "knee cantStand +operated", "locks +operated", "locks +after", "badKnee +operated"] },
+  { id: "knee", call: "111", doubt: true, when: ["locks cantMove", "locks cantStand", "knee cantMove onset", "knee cantStand onset", "knee noWeight sudden", "knee cantMove +operated", "knee cantStand +operated", "locks +operated", "locks +after", "badKnee +operated -neither >settled"] },
   { id: "hurtInFall", call: "111", doubt: true, when: ["fall unwell +operated", "fall badPain !story"] },
   { id: "unsure", call: "111", when: ["unsure"] },
 ];

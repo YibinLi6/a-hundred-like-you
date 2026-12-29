@@ -1189,7 +1189,13 @@
     ["hotJoint", "I had my knee replaced two weeks ago and it is hot and swollen."],
     ["hotJoint", "my husband had his knee done 9 days ago and now its swollen, hot and really hurts"],
     ["hotJoint", "Is it normal that my new knee is still warm and swollen after six weeks?"],
-    ["wound", "My hip was replaced in October. The skin over it has gone red and it's all puffy now."]
+    ["wound", "My hip was replaced in October. The skin over it has gone red and it's all puffy now."],
+    ["hotJoint", "new knee, warm and puffy since breakfast"],
+    ["hotJoint", "I had my hip replaced in February. The first months were lovely. Now it's red. It has swelled up as well."],
+    ["hotJoint", "Knee replacement from 2018, hot and swollen since I came back from the shops"],
+    ["hotJoint", "The wound healed nicely and I was walking the dog again. Since Tuesday the new knee is hot and swollen."],
+    ["hotJoint", "My hip is warm and swollen tonight. I had it replaced at Easter."],
+    ["hotJoint", "Mum's artificial hip looks red and swollen, my check-up call is not until Friday"]
   ],
   "quiet": [
     "I can't get down on the floor with my grandson any more",
@@ -2221,6 +2227,10 @@
     "My new knee is fine, but in hot weather my feet swell.",
     "A hot bath helps when my new knee is stiff.",
     "How long does a new knee usually stay swollen and warm after the operation?",
-    "The swelling and the redness have gone since my operation, can I swim now?"
+    "The swelling and the redness have gone since my operation, can I swim now?",
+    "The new knee was red and swollen for a few weeks, and all of that has gone. Can I kneel to weed again?",
+    "My replaced hip is neither hot nor swollen, it only creaks. Is that the metal?",
+    "My new hip is fine. I burnt my hand on the iron, and it is red and swollen.",
+    "I'm on the waiting list for a new knee. Will it be hot and swollen for long?"
   ]
 }

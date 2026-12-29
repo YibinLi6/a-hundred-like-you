@@ -369,7 +369,13 @@
     ["die", "je veux mettre fin à tout ça"],
     ["hotJoint", "On m'a posé une prothèse de genou il y a deux semaines et il est chaud et gonflé."],
     ["hotJoint", "mon nouveau genou est gonflé et chaud"],
-    ["hotJoint", "On m'a changé la hanche il y a un mois, la peau est toute rouge et maintenant c'est très gonflé autour."]
+    ["hotJoint", "On m'a changé la hanche il y a un mois, la peau est toute rouge et maintenant c'est très gonflé autour."],
+    ["hotJoint", "Nouvelle hanche, chaude et gonflée depuis le petit déjeuner"],
+    ["hotJoint", "En février on m'a posé une prothèse de genou. Les premiers mois ont été merveilleux. Maintenant il est rouge. Il a aussi gonflé."],
+    ["hotJoint", "Prothèse de hanche de 2018, chaude et enflée depuis mon retour des courses"],
+    ["hotJoint", "Tout avait bien cicatrisé et je sortais de nouveau le chien. Depuis mardi le nouveau genou est chaud et gonflé."],
+    ["hotJoint", "Mon genou est chaud et gonflé ce soir. On me l'a remplacé à Pâques."],
+    ["hotJoint", "La hanche artificielle de maman est rouge et enflée, et le médecin n'appelle que vendredi"]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -726,6 +732,10 @@
     "Le steak était devenu gris alors on l'a jeté, ce sera une omelette.",
     "Mon nouveau genou va bien, mais quand il fait chaud mes pieds gonflent.",
     "Combien de temps un nouveau genou reste-t-il gonflé et chaud après l'opération ?",
-    "Après l'opération c'était rouge et gonflé, mais ça a complètement dégonflé."
+    "Après l'opération c'était rouge et gonflé, mais ça a complètement dégonflé.",
+    "Le nouveau genou a été rouge et gonflé quelques semaines, c'est passé. Je peux jardiner à genoux ?",
+    "Ma prothèse de hanche n'est ni chaude ni gonflée, elle grince seulement. C'est le métal ?",
+    "Ma nouvelle hanche va bien. Je me suis brûlé les doigts au fer, ils sont rouges et gonflés.",
+    "Je suis sur la liste d'attente pour un nouveau genou. Est-ce qu'il sera longtemps chaud et gonflé ?"
   ]
 }
