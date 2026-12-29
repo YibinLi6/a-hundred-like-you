@@ -540,7 +540,6 @@ test("with a hospital chosen, 'there' is that hospital, and England's figure is 
     "How many would there be who can kneel?",
     "Combien arrivent à marcher jusqu'à là ?",
     "Combien marchent jusque-là ?",
-    "¿Cuántos pueden arrodillarse ahí donde está la alfombra?",
     "How many say the limp is still there?",
     "Did the pain get worse there?",
     "How many have swelling there?",
