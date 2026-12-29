@@ -38,7 +38,7 @@
 .desks button { display: block; width: 100%; height: 100%; }
 .desks button:focus-visible { outline-offset: -4px; }
 
-.says { min-width: 6rem; } /* with letters far apart its longest word reaches into the gap */
+.together .do { column-gap: 1.25rem; } /* with letters far apart the longest word needs the room */
 .together .do b { display: block; margin-top: .45rem; font-size: min(var(--t-sub), 1.8rem); opacity: var(--clear); } /* so large that "Of everyone in the North East," fits into a line */
 
 .together .says { flex: 1; }
