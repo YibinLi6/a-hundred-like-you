@@ -28,13 +28,15 @@ export function askTheDesks(page, { section, paper }) {
       const isOne = open.length === 1;
       fill(
         theirs,
-        isOne ? t`${nameOf(open[0].site)} may know more to ask.` : t`Two other websites may know more to ask.`,
+        isOne
+          ? t`${nameOf(open[0].site)} may know more questions worth asking.`
+          : t`Two other websites may know more questions worth asking.`,
       );
       fill(
         whose,
         isOne
-          ? t`It is another website of ours. The questions it sends come onto this page.`
-          : t`Both are ours, each with its own subject. The questions they send come onto this page.`,
+          ? t`It's one of our own websites. The questions it sends will be added here.`
+          : t`Both are ours. The questions they send will be added here.`,
       );
       letter.draw(open, FLOOR);
     }

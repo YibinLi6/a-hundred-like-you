@@ -7,7 +7,8 @@ import { gzipSync } from "node:zlib";
 import { saidAfterName } from "../helpers/ears.mjs";
 import { touching } from "../../partner-pages/helpers/reading.mjs";
 import { spaceOut } from "../helpers/looks.mjs";
-import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { gate } from "../helpers/model.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf, waitForGood } from "../helpers/window.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
 
 const FIRST = "Before you say yes, meet a hundred people like you.";
@@ -287,6 +288,31 @@ export function first(world) {
     await page.goBack();
     await page.waitForFunction(() => scrollY === 0);
     assert.equal(await titleOf(page), FIRST);
+  });
+
+  test("a tap on How it works counts, too, when the guide gets ready in the very same moment", async (t) => {
+    const network = gate();
+    const page = await openPage(t, world.sites, {
+      before: async (page) => {
+        await page.addInitScript(waitForGood);
+        await page.route("**/hundred.network.json", async (route) => {
+          await network.step();
+          await route.continue();
+        });
+      },
+    });
+    await page.evaluate(() => {
+      // As on a computer that has a lot to do: what the page puts off after the tap waits until the test lets it go on.
+      const { setTimeout } = window;
+      const isTap = () => window.event?.type === "popstate";
+      window.setTimeout = (work, ...rest) => (isTap() ? (window.goOn = work) : setTimeout(work, ...rest));
+    });
+    await page.locator("#how-link").click();
+    network.open();
+    await page.waitForFunction(() => history.state?.place); // the guide is ready, and the page has put its own address back
+    await page.evaluate(() => window.goOn());
+    await page.waitForFunction(() => document.activeElement.textContent === "Where the numbers come from");
+    assert.equal(await page.evaluate(() => location.hash), "#how");
   });
 
   test("the skip link goes to the text and leaves the place as it is", async (t) => {

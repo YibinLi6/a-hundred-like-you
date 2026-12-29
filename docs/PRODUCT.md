@@ -38,8 +38,9 @@ them, too. But no cryptographer has reviewed it yet, and that has to happen firs
 
 England shows what such answers can do, because NHS England publishes them record by record. In the
 United States hospitals have had to collect the same kind of answers from Medicare patients since July
-2024, before and about a year after a new hip or knee. The first results go public in 2027, as one
-figure for each hospital. A patient will then see how many people gained enough points on a score, and
+2024, before and about a year after a new hip or knee. The first results go public in 2027
+([American Academy of Orthopaedic Surgeons](https://www.aaos.org/registries/quality-collaborations/iqr-resources)),
+as one figure for each hospital. A patient will then see how many people gained enough points on a score, and
 still not know whether people like them managed the stairs. The answers will sit in thousands of
 hospitals that can't simply hand them over. That is the gap the kit is made for. Its questions are a
 file, so another questionnaire, another country or another operation needs a new list and no new code.
@@ -140,7 +141,7 @@ another language get each question in that language and in English. If our two d
 these goals, one part of the page offers it, and their questions come onto the sheet. That part isn't printed.
 
 Behind those questions stand studies. *Ask CiteGuard* has another team's website look up whether one of them has
-been withdrawn. Only the numbers of the studies go there. The page says what came back, and the question of a
+been withdrawn. We send it only the numbers of the studies. The page says what came back, and the question of a
 withdrawn study leaves the sheet.
 
 ### A page for the fridge
@@ -152,8 +153,9 @@ the website that said it.
 Several websites fill it in together. The visitor reads the words that would go out and taps once. Then our
 recovery desk and our evidence desk answer, the desks of 256 hospitals say how it went for people like the
 visitor, and whoever gardens and wants to kneel also gets a line from Sow Clock, a website of another team.
-Its name has a frame, because we don't run that website and haven't checked it. No AI is needed: code words
-the request, and code answers it.
+It stands at the first April, May or June in which they may kneel again. For a new knee in May, the next April
+says: *Before the last frost, sow peas, carrots and lettuce.* Its name has a frame, because we don't run that
+website and haven't checked it. No AI is needed: code words the request, and code answers it.
 
 When to call 999 and 111 stands at the foot of the page before anybody has been asked. A website that does not
 answer is left out, the page says so, and it is good without it. Somebody who tells the month of the operation
@@ -200,7 +202,7 @@ none. So the first screen names 999 for everybody.
 **The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to
 the answer the guide says: *You wrote "I live alone". Shall I ask two other websites? Both are ours.* Two
 letters show the words that would go, one for the recovery desk and one for the evidence desk. Nothing goes
-without a yes. When both have answered, the visitor sees them hand over their cards. Whoever has read on
+without a yes. Whoever reads on down the page finds the offer folded to one quiet line. When both have answered, the visitor sees them hand over their cards. Whoever has read on
 meanwhile isn't taken there, and finds a button.
 
 **And one of them asks something back.** The recovery desk has a card on stairs, but it can't know whether somebody

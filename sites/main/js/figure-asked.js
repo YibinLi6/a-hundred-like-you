@@ -60,7 +60,7 @@ export function figureAsked({ finder, joint, partners, scene }, words) {
   if (
     ["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) ||
     ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) ||
-    partners?.placeIn?.(words)
+    finder.asking(words).some((one) => partners?.placeIn?.(one)) // "I live in York. How many can kneel?" is about everyone
   )
     return null;
   const theirs = finder.jointIn(words) ?? joint ?? undefined,

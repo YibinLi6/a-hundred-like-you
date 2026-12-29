@@ -51,7 +51,7 @@ export function sowing(page) {
     then = () => kneelingFrom(advice, month());
   const when = () =>
     t`After an operation in ${nameOf(month())}, people can try kneeling in ${nameOf(then())} at the earliest.`;
-  const THEIRS = t`It is a website of another team in this challenge. We don't run it and haven't checked it.`;
+  const THEIRS = t`It belongs to another team in this challenge. We don't run it and haven't checked it.`;
 
   async function ask() {
     const now = then(),
@@ -96,7 +96,7 @@ export function sowing(page) {
                   together(
                     t`${link()} has a list of what can be sown when.`,
                     THEIRS,
-                    t`Nothing about you goes there, only the request for its list.`,
+                    t`We only ask for its list, and send nothing about you.`,
                   ),
                 ),
             ],

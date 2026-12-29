@@ -72,6 +72,7 @@ export default {
   usual: (n, alike) => `${alike ? "fra chi partiva allo stesso modo" : "in tutta l'Inghilterra"} il valore abituale è ${n} su 100`,
   form: (usual) => `${usual}, ma la differenza può venire dal modulo: molti moduli di questo ospedale sembrano essere stati raccolti in un altro modo.`,
   noUsual: "Questa pagina non può dire che cosa sarebbe abituale lì, quindi la cifra da sola dice poco.",
+  everybodyThere: "Questa cifra vale per tutte le persone che hanno risposto lì. La pagina di un ospedale non la dà mai solo per una parte di loro, perché si potrebbe riconoscere qualcuno.", // not read yet
 
   topics: { now: "com'era prima dell'operazione", disability: "avere o no una disabilità", conditions: "altre malattie", sex: "essere donna o uomo", long: "da quanto tempo durava il problema", anxious: "sentirsi in ansia o giù" },
   sameAnswers: (n, topics) => `Sono ${n} persone che hanno risposto come lei su questi punti: ${topics}.`,

@@ -67,8 +67,9 @@ export class Places {
     this.#mayGo = mayGo;
     addEventListener("popstate", ({ state }) => {
       for (const over of document.querySelectorAll("dialog[open]")) over.close(); // or it would lie over another scene
-      if (state?.place) this.#show(this.#fit(this.#placeOf(state)));
-      else setTimeout(() => this.#open()); // after the browser has moved the focus in its own way
+      if (state?.place) return this.#show(this.#fit(this.#placeOf(state)));
+      const { hash } = location; // read now, because markAgain() may put the page's own address back before the timer
+      setTimeout(() => this.#open(hash)); // after the browser has moved the focus in its own way
     });
     // The guide can move the visit too. Then the page goes after it.
     visit.on("change", ({ what }) => {
@@ -125,8 +126,8 @@ export class Places {
   }
 
   /** Somebody followed a link to an address on this page. One that leads nowhere changes nothing. */
-  #open() {
-    const place = this.#named(location.hash.slice(1));
+  #open(hash) {
+    const place = this.#named(hash.slice(1));
     this.#write(this.#now);
     if (place) this.go(place, { replace: true });
   }

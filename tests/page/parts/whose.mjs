@@ -85,7 +85,7 @@ export function whosePart(world) {
     );
     await answered(page);
     assert.match(await titleOf(page), /^\d+ of 100 people like your mum could put on/);
-    assert.match(await textOf(page, "#answer .switch"), /^Like your mum \d+ Everyone \d+$/);
+    assert.match(await textOf(page, "#answer .switch"), /^Like your mum \d+ of 100 Everyone \d+ of 100$/);
     // All but the cards: their advice is in the words of their desks.
     const whole = await page.locator("#answer").evaluate((all) => {
       const page = all.cloneNode(true);

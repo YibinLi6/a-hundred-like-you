@@ -121,9 +121,21 @@ export function hospitalsIn(text, byCode) {
   return [...new Set(inAll.length ? inAll : meant.flat())];
 }
 
+const OWNS = /[’']s$/;
+
+// "Wigan's hospital" names Wigan. "King's Lynn" is a name as it stands.
+function withoutOwning(word, text, names) {
+  const { start, end, plain: whole } = word,
+    bare = text.slice(start, end).replace(OWNS, "");
+  if (start + bare.length === end || names.some((name) => name.has(whole))) return word;
+  return names.some((name) => name.has(plain(bare)))
+    ? { ...word, end: start + bare.length, plain: plain(bare), owns: true }
+    : word;
+}
+
 // Every place in a text: { run, next, text }, where run are its words and next is the word after them.
 function placesIn(text, names) {
-  const words = wordsOf(text);
+  const words = wordsOf(text).map((word) => withoutOwning(word, text, names));
   const telling = ({ plain: word, capital }) =>
     !COMMON.has(word) && (capital || !WORDS_TOO.has(word)) && names.some((name) => name.has(word));
   // "Manor Hospital" has no word of its own, but as a whole it is a name.
@@ -143,7 +155,10 @@ function placesIn(text, names) {
     // "Manchester Royal" and "Hospital Birmingham" are names, and so is a place that is all they wrote.
     const isPart =
       run[0].capital &&
-      ((next?.capital && COMMON.has(next.plain)) || AFTER.has(before?.plain) || IN_CHINESE.test(text));
+      ((next?.capital && COMMON.has(next.plain)) ||
+        run.at(-1).owns ||
+        AFTER.has(before?.plain) ||
+        IN_CHINESE.test(text));
     if (!BEFORE.has(before?.plain) && !AFTER.has(next?.plain) && !isPart && run.length < words.length) continue;
     places.push({ run, next, text: text.slice(run[0].start, run.at(-1).end) });
     from = to - 1;

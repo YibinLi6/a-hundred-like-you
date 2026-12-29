@@ -4,6 +4,7 @@ import { breathe } from "../../agents/language-files.js";
 import { fold } from "../../agents/quotes.js";
 import { readReference } from "../../guard/references.js";
 import { countWhatIsAsked, figureAsked, sayWhatIsAsked } from "../figure-asked.js";
+import { asksAtAPlace } from "../hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "../sentences.js";
 import { learnWhatElse, OTHER_JOINT, sayWhoAnswered, whatElse, withWhatElse } from "../what-else.js";
 import { plainlyWanted } from "./desks.js";
@@ -32,6 +33,7 @@ export function comparisonAsked(visit, named) {
   if (
     !asked ||
     startsWithGoals(visit) ||
+    asksAtAPlace(visit, words) || // "And for men at Wigan?" No figure of the page is about Wigan's men, and England's would look like it
     ["asksADoctor", "asksAboutDying", "asksWhetherToOperate"].some((kind) => visit.finder[kind](words))
   )
     return null;
@@ -97,6 +99,7 @@ const LASTING = "how long it lasts";
 const HOLDS_ON = /\bhold(?:s|ing)? on\b(?! (?:for|another|till|until|a bit|a while|longer|off)\b)/; // to a rail
 
 export function sayFigure(visit, words) {
+  if (asksAtAPlace(visit, words)) return null;
   const { finder } = visit,
     asked = figureAsked(visit, words),
     { ids = [], never } = asked ?? {},

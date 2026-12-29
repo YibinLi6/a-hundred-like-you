@@ -15,7 +15,7 @@ const [ALONE, STAIRS] = await readJson(inRoot("sites", "recovery", "cards.json")
   ["H04", "H08"].map((ref) => cards.find((card) => card.ref === ref).title),
 );
 const ASKED =
-  "Do you have stairs at home? Yes sends only these words: There are stairs at home. No sends nothing. Yes No";
+  "Do you have stairs at home? If you say yes, we send only this: There are stairs at home. If you say no, nothing is sent. Yes No";
 
 export function asksBack(world) {
   /**
@@ -227,7 +227,7 @@ export function asksBack(world) {
     await page.locator("#found .bubble.asked").waitFor({ timeout: 25_000 }); // the frame of a bridge has ten seconds to answer
     assert.match(
       await textOf(page, "#found .bubble"),
-      /^Do you have stairs at home\? .*recovery desk.* Yes sends only these words/,
+      /^Do you have stairs at home\? .*recovery desk.* If you say yes, we send only this/,
     );
     assert.deepEqual(await titles(page), had);
     await page.context().unroute(`${recovery}/bridge/**`);
@@ -250,11 +250,11 @@ export function asksBack(world) {
       said.join("\n"),
     );
     await tabTo(page, "No");
-    assert.equal(await saidAfterName(page), "No sends nothing.");
+    assert.equal(await saidAfterName(page), "If you say no, nothing is sent.");
     await page.keyboard.press("Shift+Tab");
     assert.equal(
       await saidAfterName(page),
-      "Yes sends only these words: There are stairs at home.",
+      "If you say yes, we send only this: There are stairs at home.",
       "what goes out is said before anybody presses",
     );
     await page.evaluate(() => globalThis.said.splice(0));

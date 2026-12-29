@@ -211,7 +211,7 @@ export function guide(world) {
     assert.match(await titleOf(page), new RegExp(`^${facts["knee-kneel-everyone"].value} of 100 people could kneel`));
     assert.equal(
       await textOf(page, '#answer .switch [aria-pressed="true"]'),
-      `Everyone ${facts["knee-kneel-everyone"].value}`,
+      `Everyone ${facts["knee-kneel-everyone"].value} of 100`,
     );
   });
 
@@ -258,7 +258,7 @@ export function guide(world) {
       await textOf(page, "dialog.request .to"),
       `The evidence desk our own website about what research has found ${at}`,
     );
-    assert.equal(await textOf(page, "dialog.request .slip > p"), "Only these words go there.");
+    assert.equal(await textOf(page, "dialog.request .slip > p"), "We send these words and nothing else.");
     assert.equal(await page.locator("#request-why").count(), 0, "a question needs no word about what can't wait");
     assert.deepEqual(
       await question.getByRole("button").allInnerTexts(),

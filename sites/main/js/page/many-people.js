@@ -3,21 +3,36 @@
 
 import { ofHundred } from "../../kit/lib/answer.js";
 import { cast, drawPerson, SCENES } from "../../crowd/draw.js";
+import { random } from "../../crowd/people.js";
 import { el, fill, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
+import { scale } from "./scale.js";
 import { forWhom } from "./wording.js";
 
 /** More people than this are not drawn one by one: each figure stands for ten of them. */
 const MOST = 15000;
 /** The hundred of the first screen, over and over. So many of them are enough to look like a crowd. */
 const FACES = 25;
-/** How high somebody is and how far the rows are apart, in steps from one person to the next. */
-const TALL = 2.2,
-  ROW = 2.1;
+/** How high somebody is, how far the rows are apart, and how far somebody may stand beside their place, in steps from one person to the next. */
+const TALL = 5.5,
+  ROW = 1.6,
+  STRAY = 0.5;
+/** Nobody looks quite like the one beside them, or they would run together: so much fainter some of them are. */
+const FAINTER = 0.35;
+/** The line around somebody: how thick it is, as a share of their height, and where it is drawn. */
+const LINE = 0.05,
+  AROUND = [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [-0.7, -0.7],
+    [0.7, -0.7],
+  ];
 /** The most that two people stand apart, in pixels. */
 const STEP = 9;
-/** The hospital's few stand in rows of so many. */
-const IN_A_ROW = 10;
+/** The hospital's few have so much more room beside each other that they can be counted, in rows of so many. */
+const LOOSE = 2.2,
+  FEW = 20;
 
 /**
  * From how many to how many of `people` chance alone makes of a share, 19 times in 20: the few at one hospital, if it went for
@@ -37,57 +52,67 @@ export function byChance(share, people) {
   return [low ?? people, people];
 }
 
-/** Everybody once, `size` pixels high and all in one colour, to be stamped as often as needed. */
-const stamps = (colour, size) =>
+/** Everybody once, `size` pixels high and all in one colour, to be stamped as often as needed. A thin line of ground sets them off from those behind them. */
+const stamps = (colour, ground, size) =>
   Array.from({ length: FACES }, (_, i) => {
     const one = document.createElement("canvas"),
       pen = one.getContext("2d");
     one.width = Math.ceil(size * 0.7);
     one.height = Math.ceil(size * 1.08);
-    drawPerson(pen, {
-      who: cast()[i * 4],
-      x: one.width / 2,
-      y: size * 1.04,
-      size,
-      quiet: true,
-      colours: { ...SCENES.arrive, shade: null, quiet: colour },
-    });
+    const draw = (quiet) =>
+      drawPerson(pen, {
+        who: cast()[i * 4],
+        x: one.width / 2,
+        y: size * 1.04,
+        size,
+        quiet: true,
+        colours: { ...SCENES.arrive, shade: null, quiet },
+      });
+    for (const [x, y] of AROUND) {
+      pen.setTransform(1, 0, 0, 1, x * LINE * size, y * LINE * size);
+      draw(ground);
+    }
+    pen.resetTransform();
+    draw(colour);
     return one;
   });
 
 /** From one row to the next, in whole pixels of the screen. Otherwise some rows would look closer than others. */
 const pitch = (step) => Math.floor(step * ROW * devicePixelRatio);
 
-/** Stands `count` people on a canvas, `step` pixels apart and `most` in a row, those in front last. */
-function stand(canvas, { count, step, faces, most = Infinity }) {
+/**
+ * Stands `count` people on the lower edge of a canvas, `apart` pixels from each other, those in front last. Every row is full
+ * but the one at the back, where those who are left have more room. `step` is what their size and the rows go by.
+ */
+function stand(canvas, { count, step, faces, apart = step, most = Infinity }) {
   const { clientWidth: width, clientHeight: height } = canvas,
     dots = devicePixelRatio,
-    across = Math.max(1, Math.min(most, Math.floor(width / step - 1)));
+    across = Math.max(1, Math.min(count, most, Math.floor(width / apart - 1))),
+    rnd = random(count);
   canvas.width = width * dots;
   canvas.height = height * dots;
   const pen = canvas.getContext("2d");
-  for (let i = 0; i < count; i += 1) {
-    const row = Math.floor(i / across),
-      face = faces[(i * 7 + row * 3) % faces.length];
-    const x = 0.75 + (i % across) + (row % 2) / 2;
-    pen.drawImage(face, x * step * dots - face.width / 2, row * pitch(step));
+  for (let row = Math.ceil(count / across) - 1; row >= 0; row -= 1) {
+    const here = Math.min(across, count - row * across);
+    for (let i = 0; i < here; i += 1) {
+      const face = faces[Math.floor(rnd() * faces.length)],
+        x = 0.4 + (row % 2) / 2 + ((i + 0.5) * across) / here + (rnd() - 0.5) * STRAY,
+        y = row * pitch(step) + rnd() * STRAY * step * dots;
+      pen.globalAlpha = 1 - rnd() * FAINTER;
+      pen.drawImage(face, x * apart * dots - face.width / 2, canvas.height - face.height - y);
+    }
   }
 }
 
 /** How far apart so many may stand for all of them to have room. */
 function stepFor({ clientWidth: width, clientHeight: height }, count) {
   const isRoom = (step) =>
-    (Math.ceil(count / Math.floor(width / step - 1)) - 1) * pitch(step) + TALL * step * devicePixelRatio * 1.08 <=
+    (Math.ceil(count / Math.floor(width / step - 1)) - 1) * pitch(step) +
+      (TALL * 1.08 + STRAY) * step * devicePixelRatio <=
     height * devicePixelRatio;
   let step = STEP;
   while (step > 1 && !isRoom(step)) step *= 0.98;
   return step;
-}
-
-/** Where a figure would lie between 0 and 100. */
-function drawRange(place, [low, high]) {
-  place.style.setProperty("--low", low);
-  place.style.setProperty("--high", Math.max(high, low + 1));
 }
 
 /** Puts it into `part`, below its title. */
@@ -95,9 +120,8 @@ export function manyPeople(page, { part }) {
   const place = () => {
     const [name, who, says] = [el("h3", { class: "t-head" }), el("p", { class: "t-label" }), el("p")];
     const canvas = el("canvas", { "aria-hidden": "true" }),
-      bar = el("i"),
-      range = el("div", { class: "range", "aria-hidden": "true" }, "0", el("span", {}, bar), "100");
-    return { name, who, says, canvas, range, element: el("div", {}, name, who, canvas, range, says) };
+      range = scale();
+    return { name, who, says, canvas, range, element: el("div", {}, name, who, canvas, range.element, says) };
   };
   const [one, all] = [place(), place()];
   const therefore = el("p", { class: "t-label" }),
@@ -119,9 +143,10 @@ export function manyPeople(page, { part }) {
     const each = now.people > MOST ? 10 : 1,
       count = Math.round(now.people / each),
       step = stepFor(all.canvas, count),
-      faces = stamps(SCENES[now.scene].ink, TALL * step * devicePixelRatio);
+      { ink, ground } = SCENES[now.scene],
+      faces = stamps(ink, ground, TALL * step * devicePixelRatio);
     stand(all.canvas, { count, step, faces });
-    stand(one.canvas, { count: Math.round(now.few / each), step, faces, most: IN_A_ROW });
+    stand(one.canvas, { count: Math.round(now.few / each), step, faces, apart: LOOSE * step, most: FEW });
     fill(ten, each > 1 && t`Each figure stands for ${each} people.`);
   }
   let isNear = false;
@@ -143,7 +168,7 @@ export function manyPeople(page, { part }) {
       fill(
         therefore,
         isLike
-          ? said(t`One hospital has too few people like you to tell. Added up, they are enough.`)
+          ? said(t`Most hospitals have too few people like you to tell. Added up, they are enough.`)
           : t`One hospital alone leaves more to chance than all of them together.`,
       );
       fill(one.name, t`At one hospital`);
@@ -156,12 +181,12 @@ export function manyPeople(page, { part }) {
         : t`about ${few} people`;
       fill(one.who, few < 1 ? said(t`mostly nobody like you`) : said(about));
       const [least, most] = byChance(share, few).map((count) => ofHundred(count / Math.max(1, few)));
-      one.range.hidden = one.says.hidden = few < 1 || least === most;
+      one.range.element.hidden = one.says.hidden = few < 1 || least === most;
       fill(one.says, t`Chance could make it ${least} of 100, or ${most}.`);
-      drawRange(one.range, [least, most]);
+      one.range.show([least, most]);
       const together = [Math.floor(low * 100), Math.ceil(high * 100)];
       fill(all.says, t`Added up, it is ${together[0]} to ${together[1]} of 100.`);
-      drawRange(all.range, together);
+      all.range.show(together);
       now = { scene: question.scene, few, people };
       if (isNear) picture();
     },

@@ -244,7 +244,13 @@ test("when the stage moves under people everybody stays where they are seen, wha
 
 test("when only their room changes nobody gets up: they go on with what they do, and glide there from where they are seen", () => {
   const lower = (state) =>
-    arrange({ name: "kneel", joint: "knee", ...state }, people, order, { x: 40, y: 60, w: 1360, h: 330 }, 7);
+    arrange(
+      { name: "kneel", joint: "knee", ...state, cols: asked.cols }, // they keep to their rows
+      people,
+      order,
+      { x: 40, y: 60, w: 1360, h: 330 },
+      7,
+    );
   const [ask, like, all] = [
     { mode: "ask", share: 1 },
     { mode: "show", front: 12, partly: 30 },

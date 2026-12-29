@@ -29,8 +29,8 @@ Below that it answers what everybody asks next: **why 12 and not 30?** It counts
 2. Tap **Yes, go on** and answer four short questions. A hundred people show how it went. Under *How sure is this?* press **Ask Endpoint Primer**: the agent of another team's website then explains on our page what a confidence interval is.
 3. The guide has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both**. One of them asks something back.
 4. Ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for women.
-5. Open **256 desks** at the top. It tells the story of your visit: what you wrote, what each AI made of it and how long that took, and what the page checked, counted and crossed out.
-6. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the desks of a region one by one until the noise is gone. Let one hospital lie, and see its region left out. Play the AI, and try to get a made-up figure past the page.
+5. Open the link at the top that counts the websites, such as **256 websites**. It tells the story of your visit: what you wrote, what each AI made of it and how long that took, and what the page checked, counted and crossed out.
+6. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the tables of a region's hospitals one by one until the noise is gone. Let one hospital lie, and see its region left out. Play the AI, and try to get a made-up figure past the page.
 7. Pull a plug, and go through the same visit without [the AI](https://a-hundred.like-you.workers.dev/?pulled=ai), without [the recovery desk](https://a-hundred.like-you.workers.dev/?pulled=recovery), without [twelve hospitals](https://a-hundred.like-you.workers.dev/?pulled=north-east), or with [an AI that writes nonsense](https://a-hundred.like-you.workers.dev/?pulled=nonsense). [What else can fail](docs/ARCHITECTURE.md#what-can-fail), and which test plays it.
 
 We pay for a small amount of AI every day, for all visitors together. When that is used up, the page says so, and code does the agents' part: it matches your words, and at our two other websites code finds the answer. Only Endpoint Primer needs an AI. A key of your own or a model on your computer brings the agents back.
@@ -60,7 +60,7 @@ The hospital desks are not in the guide's network when the page loads. The visit
 
 **Three other teams' websites have asked ours.** We gave Shop Around, OPC Fleet Studio and MeshWeave Studio our address, as any visitor can. What they received [matched what we had sent](docs/checks/other-teams.md). Any agentic website can do that without a key: [docs/ASK-US.md](docs/ASK-US.md). An AI assistant that can use an MCP server can ask at `https://ask.like-you.workers.dev/mcp`. Then the request does reach our server, which [keeps and logs nothing](mcp/README.md).
 
-**A website that is asked may ask back.** Our recovery desk has a card on stairs, and it can't know whether somebody has any. So it asks: *Do you have stairs at home?* The guide has read the visitor's words and the desk hasn't, so the guide passes the question on only when the answer isn't there already. "Yes" sends one short sentence and brings the card. "No" sends nothing.
+**A website that is asked may ask back.** Our recovery desk has a card on stairs, and it can't know whether somebody has any. So it asks: *Do you have stairs at home?* The guide has read the visitor's words and the desk hasn't, so the guide passes the question on only when the answer isn't there already. "Yes" sends one short sentence and brings the card. "No" sends nothing. [One visit, word for word](docs/checks/one-visit.md) has all that the agents sent each other.
 
 **What several websites say becomes one thing**: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
 
@@ -124,7 +124,7 @@ python3 tests/second-look/second_look.py  # opens the tables of two hospitals an
 npm run check                             # the challenge's own check, at all twelve addresses: needs Chrome and the internet, 15 minutes
 npm run compare                           # is this the code that runs online? builds it afresh and compares every file: a minute or two
 npm ci                                    # one package, with which the tests open Chrome
-npm test                                  # everything: 45 to 75 minutes on GitHub's computers
+npm test                                  # everything, more than 6,000 tests: 45 to 75 minutes on GitHub's computers
 ```
 
 [On GitHub](.github/workflows/check.yml) a test that fails is run once more, alone, because those computers may stand still for seconds. A mistake of ours fails twice. The page of the run names each test that needed its second try.
@@ -133,7 +133,7 @@ npm test                                  # everything: 45 to 75 minutes on GitH
 
 | Folder | |
 | --- | --- |
-| [`kit/`](kit/) | the outcome desk kit: a CSV goes in, a desk comes out. It works on its own, for other questionnaires, too |
+| [`kit/`](kit/) | the outcome desk kit: a CSV goes in, and a hidden table comes out, ready to be added up with those of others. It works on its own, for other questionnaires, too |
 | [`sites/`](sites/) | the main site, the evidence desk, the recovery desk and the template of the hospital desks |
 | [`shared/`](shared/) | the list of questions, the counting, the guard, the drawn people, the agents |
 | [`research/`](research/) | how the matching was chosen and tested, the faults we found in the records, and [the second count](research/recount/) |

@@ -54,8 +54,8 @@ export async function inStudies(page, element) {
         {},
         together(
           t`In studies, a range like this is called a “confidence interval”.`,
-          !known && t`${link()} explains such words.`,
-          !known && t`It is a website of another team in this challenge. We don't run it and haven't checked it.`,
+          !known && t`${link()} explains words like that.`,
+          !known && t`It belongs to another team in this challenge. We don't run it and haven't checked it.`,
         ),
       ),
       isSilent &&
@@ -69,7 +69,7 @@ export async function inStudies(page, element) {
           {},
           wordsOf({ request, says: SAYS }),
           SPACE,
-          together(t`Only these words go there.`, inWhichLanguage([site])),
+          together(t`We send these words and nothing else.`, inWhichLanguage([site])),
         ),
       !isAsked && button,
     );

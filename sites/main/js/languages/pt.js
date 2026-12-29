@@ -72,6 +72,7 @@ export default {
   usual: (n, alike) => `${alike ? "entre quem começou da mesma forma" : "em toda a Inglaterra"} o habitual é ${n} em 100`,
   form: (usual) => `${usual}, mas a diferença pode vir do formulário: muitos deste hospital parecem ter sido recolhidos de outra forma.`,
   noUsual: "Esta página não pode dizer o que seria habitual ali, por isso o número sozinho diz pouco.",
+  everybodyThere: "Esse número é de todas as pessoas que responderam ali. A página de um hospital nunca o dá só para uma parte delas, porque se poderia reconhecer alguém.", // not read yet
 
   topics: { now: "como era antes da operação", disability: "ter ou não uma deficiência", conditions: "outras doenças", sex: "ser mulher ou homem", long: "há quanto tempo tinham o problema", anxious: "sentir ansiedade ou desânimo" },
   sameAnswers: (n, topics) => `São ${n} pessoas que deram as mesmas respostas sobre isto: ${topics}.`,

@@ -23,7 +23,7 @@ import { t } from "./translate.js";
 export const askingFor = (whom, request) => (request.length > 140 ? t`Asking ${whom}` : t`Asking ${whom}: ${request}`);
 
 const GUIDE_WORDS = {
-  box: t`Ask the guide, such as “When can I drive again?”`,
+  box: t`Ask the guide, for example “When can I drive again?”`,
   boxNarrow: t`Ask the guide`,
   send: t`Send`,
   stop: t`Please stop`,

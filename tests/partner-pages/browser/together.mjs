@@ -73,7 +73,7 @@ describe("all desks together answer for people that one desk can't speak for", F
               "This desk",
               "on this page",
               KNEELING,
-              "Only these words go there.",
+              "We send these words and nothing else.",
               "A Hundred Like You",
               "our own website, which adds up all the hospitals",
               new URL(sites.addresses.main).host,
@@ -283,6 +283,8 @@ describe("all desks together answer for people that one desk can't speak for", F
       asked.length = 0;
       await page.goto(desk, { waitUntil: "networkidle" });
       assert.deepEqual([await page.locator(".to-begin").isVisible(), come()], [true, read]);
+      await page.evaluate(() => scrollTo({ top: 0.2 * innerHeight, behavior: "instant" }));
+      await page.locator(".to-begin").waitFor({ state: "hidden" }); // whoever reads on needs the room
     }));
 
   for (const part of ["js/about-some.js", "agents/words.js"]) {

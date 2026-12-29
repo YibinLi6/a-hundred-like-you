@@ -31,6 +31,21 @@ function slowly(share, count) {
   return [upTo(0.025), upTo(0.975)];
 }
 
+/** Keeps where each figure was put on a canvas, and how large, since it was last drawn afresh. */
+const keepFigures = (page) =>
+  page.addInitScript(() => {
+    const { getContext } = HTMLCanvasElement.prototype,
+      { drawImage } = CanvasRenderingContext2D.prototype;
+    HTMLCanvasElement.prototype.getContext = function (...options) {
+      this.figures = [];
+      return getContext.apply(this, options);
+    };
+    CanvasRenderingContext2D.prototype.drawImage = function (picture, x, y, ...more) {
+      this.canvas.figures?.push({ x, y, size: picture.height });
+      return drawImage.call(this, picture, x, y, ...more);
+    };
+  });
+
 export function manyPart(world) {
   const open = async (t, options) => {
     const page = await openPage(t, world.sites, { ...HERS, ...options });
@@ -80,20 +95,50 @@ export function manyPart(world) {
     [1440, 900],
   ])
     test(`at ${width} by ${height} the few stand level with the many, in one look`, async (t) => {
-      const page = await open(t, { viewport: { width, height } });
+      const page = await open(t, { viewport: { width, height }, before: keepFigures });
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll("#many canvas")].every(({ figures }) => figures?.length),
+      );
       const [few, many] = await boxes(page, "#many canvas"),
         [bar] = await boxes(page, "#guide");
       assert.ok(Math.abs(few.top - many.top) < 1);
       assert.ok(many.bottom <= bar.top, `${many.bottom} is behind the bar at ${bar.top}`);
       const drawn = await page.locator("#many canvas").evaluateAll((all) =>
         all.map((canvas) => {
-          const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+          const { width, height, figures } = canvas,
+            { data } = canvas.getContext("2d").getImageData(0, 0, width, height),
+            isDrawn = (x, y) => data[4 * (y * width + x) + 3] > 0;
           let count = 0;
-          for (let i = 3; i < data.length; i += 4) count += data[i] > 0;
-          return count;
+          const tops = Array.from({ length: width }, (_, x) => {
+            let top = height;
+            for (let y = height - 1; y >= 0; y -= 1)
+              if (isDrawn(x, y)) {
+                count += 1;
+                top = y;
+              }
+            return top;
+          });
+          const feet = Array.from({ length: height }, (_, y) => y).findLast((y) =>
+            Array.from({ length: width }, (__, x) => x).some((x) => isDrawn(x, y)),
+          );
+          return { figures, share: count / (width * height), tops, feet, height };
         }),
       );
-      assert.ok(drawn[0] > 0 && drawn[1] > 100 * drawn[0], String(drawn));
+      const [alone, crowd] = drawn;
+      // Everybody is there once and equally large. The few stand apart from each other, and the many fill their ground.
+      assert.deepEqual([alone.figures.length, crowd.figures.length], [Math.round(people / 256), people]);
+      assert.equal(new Set([...alone.figures, ...crowd.figures].map(({ size }) => size)).size, 1);
+      const [{ size }] = alone.figures,
+        ways = alone.figures.flatMap((a, i) => alone.figures.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y)));
+      assert.ok(Math.min(...ways) > 0.15 * size, `two of the few are ${Math.min(...ways)} pixels apart`);
+      assert.ok(crowd.share > 0.85, `the many cover ${crowd.share} of their ground`);
+      // Both stand on the ground, right above their bars, and in the crowd nobody is missing in a corner.
+      for (const { feet, height: deep } of drawn) assert.ok(deep - feet <= 4, `${feet} of ${deep}`);
+      const whole = crowd.tops.slice(12, -12),
+        parts = Array.from({ length: 12 }, (_, i) =>
+          Math.min(...whole.slice((i * whole.length) / 12, ((i + 1) * whole.length) / 12)),
+        );
+      assert.ok(Math.max(...parts) - Math.min(...parts) < 12, `it is as high everywhere: ${parts}`);
     });
 
   test("on a phone it comes when somebody taps the link, and until then nobody has to pass it", async (t) => {

@@ -6,9 +6,9 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { filesIn, inRoot } from "../../tools/files.mjs";
 
-/** What came in 2023 and 2024. Chrome 109 lacks most of it, the last one for Windows 7 and 8, and Safari 16 and 17.3 lack the rest. */
+/** What came in 2023 and 2024. Chrome 109 lacks most of it, the last one for Windows 7 and 8, and Safari 16 and 17.3 lack the rest. Safari has an OffscreenCanvas since March 2023, so a page asks for it first. */
 const TOO_NEW =
-  /\.(toSorted|toReversed|toSpliced)\(|\.with\((-?\d|at\b|i\b)|\b(Object|Map)\.groupBy\(|\bPromise\.(withResolvers|try)\(|\bArray\.fromAsync\(|\.checkVisibility\(/;
+  /\.(toSorted|toReversed|toSpliced)\(|\.with\((-?\d|at\b|i\b)|\b(Object|Map)\.groupBy\(|\bPromise\.(withResolvers|try)\(|\bArray\.fromAsync\(|\.checkVisibility\(|(?<!typeof OffscreenCanvas === "function".*)\bnew OffscreenCanvas\(/;
 
 test("no page needs a browser of the last two years", async () => {
   const found = [];

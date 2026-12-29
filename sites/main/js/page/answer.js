@@ -248,8 +248,10 @@ export function answer(page) {
         [everyone, t`Everyone`, "everyone"],
       ]) {
         const number = lower(said(side).number);
-        fill(button, el("span", {}, name, " "), el("b", {}, number));
-        label(button, "aria-label", t`${name}: ${number} of 100`); // "Everyone 30" could be thirty of them
+        // "Everyone 30" could be thirty of them, or the thirty in "30 more could".
+        const share = t`${{ text: number }} of 100`.with(({ text }) => el("b", {}, text));
+        fill(button, el("span", {}, name, " "), el("span", {}, share));
+        label(button, "aria-label", t`${name}: ${number} of 100`);
         button.setAttribute("aria-pressed", String(side === chosen));
       }
     }

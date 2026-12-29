@@ -6,7 +6,7 @@
 import { joined } from "../../agents/caption.js";
 import { topicsIn } from "../../agents/topics.js";
 import { fridgeAnswer } from "../fridge-asks.js";
-import { placeNamed, questionForHospital } from "../hospital-desk.js";
+import { asksAtAPlace, placeNamed, questionForHospital } from "../hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "../sentences.js";
 import { whatElse, withWhatElse } from "../what-else.js";
 import { byTopic, plainlyWanted } from "./desks.js";
@@ -41,6 +41,13 @@ function hospitalFigure(visit, askedAt) {
 // The hospital's figure that the guide has just named.
 const hospitalNamed = ({ visit, named }) => visit.figures.find(({ ref }) => named.includes(ref));
 const sayHospital = ({ visit, say }, figure) => say.atHospital(visit.questions.get(figure.question), figure);
+
+// "And for women at Wigan?" No desk tells that, and the figure must not look as if it did.
+const sayHospitalToAll = (message, figure) => {
+  const { visit, words, say, asks } = message,
+    isAboutSome = asks("alike") || Boolean(visit.comparison?.asked(words)?.by);
+  return joined([sayHospital(message, figure), isAboutSome ? say.everybodyThere : ""]);
+};
 
 const sayRisks = (visit, say) =>
   worriesOf(visit.joint).every((id) => `everyone:${id}` in visit.numbers())
@@ -197,8 +204,11 @@ const ANSWERS = {
   "their goals come first": { when: ({ isFirst }) => isFirst },
   // "Are they from my hospital, too?" is no question for its desk.
   "who the hundred people are": {
-    when: ({ visit, named, asks }) =>
-      asks("alike") && !["compare", "desks", "whoRuns"].some(asks) && figureMeant(visit, "", named),
+    when: ({ visit, words, named, asks }) =>
+      asks("alike") &&
+      !["compare", "desks", "whoRuns"].some(asks) &&
+      !asksAtAPlace(visit, words) &&
+      figureMeant(visit, "", named),
     says: ({ visit, say }, question) => say.alike(question, visit.hasAges(question.id)),
   },
   "a desk has a card on what it is about": {
@@ -224,7 +234,7 @@ const ANSWERS = {
   "how it went at their hospital, when its figure is on the page": {
     when: ({ visit, askedAt, wanted }) =>
       wanted.length === 1 && wanted[0] === "my_hospital_desk" && hospitalFigure(visit, askedAt),
-    says: sayHospital,
+    says: sayHospitalToAll,
   },
   "a desk or the sheet": { when: ({ wanted }) => wanted.length > 0 },
   // The page knows how it went for everyone, and not for somebody with their illness.

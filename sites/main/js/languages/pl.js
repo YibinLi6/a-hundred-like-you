@@ -78,6 +78,7 @@ export default {
   usual: (n, alike) => `${alike ? "u osób, które zaczynały tak samo," : "w całej Anglii"} zwykle jest to ${n} na 100`,
   form: (usual) => `${usual}, ale różnica może wynikać z formularza: wiele z tego szpitala zebrano chyba w inny sposób.`,
   noUsual: "Ta strona nie może powiedzieć, co byłoby tam zwykłe, więc sama liczba mówi niewiele.",
+  everybodyThere: "Ta liczba dotyczy wszystkich, którzy tam odpowiedzieli. Strona szpitala nigdy nie podaje jej tylko dla części z nich, bo można by kogoś rozpoznać.", // not read yet
 
   topics: { now: "jak było przed operacją", disability: "niepełnosprawność lub jej brak", conditions: "inne choroby", sex: "płeć", long: "jak długo trwał ten problem", anxious: "niepokój lub przygnębienie" },
   sameAnswers: (n, topics) => `To ${n} osób, które tak samo odpowiedziały na te pytania: ${topics}.`,

@@ -496,6 +496,7 @@
    after the people, so that these are in sight. */
 @media (max-width: 78rem), (max-height: 44rem) {
   .own-figure:has(.stand) { grid-template-rows: auto minmax(12rem, 1fr) auto; padding-bottom: 2rem; }
+  .own-figure .rest { font-size: 1.625rem; } /* on two lines, for people to have their room */
   .own-figure:has(.stand) .besides { display: contents; }
   .own-figure:has(.stand) .besides > p { max-width: 34em; margin-top: 0; }
   .own-figure:has(.stand) .range { align-self: end; }

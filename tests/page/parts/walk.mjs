@@ -83,7 +83,7 @@ export function walk(world) {
       assert.ok(info.includes(facts[id].text), `${id} is not in: ${info}`);
     assert.equal(
       await textOf(page, "#answer .switch"),
-      `People like you ${facts.example.value} Everyone ${facts["knee-kneel-everyone"].value}`,
+      `People like you ${facts.example.value} of 100 Everyone ${facts["knee-kneel-everyone"].value} of 100`,
     );
     await page
       .locator("#answer .switch")

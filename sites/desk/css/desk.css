@@ -109,7 +109,7 @@
 }
 @media (max-width: 62rem) {
   .guide:has(.to-begin) { display: block; }
-  .to-begin { margin-top: .875rem; }
+  .btn.to-begin { min-height: var(--touch); margin-top: .625rem; padding-block: .375rem .4375rem; }
   .to-begin.passed:not(:focus) { display: none; }
 }
 @media (max-width: 46rem) {
