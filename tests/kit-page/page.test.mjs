@@ -88,14 +88,58 @@ test("each part leads on to the next, and the last one doesn't", { skip }, async
   const parts = await page
     .locator(".top > span")
     .evaluateAll((all) =>
-      all.map((one) => [one.innerText.trim(), one.querySelector("a")?.getAttribute("href") ?? null]),
+      all.map((one) => [
+        one.innerText.trim(),
+        one.querySelector("a")?.getAttribute("href") ?? null,
+        one.querySelector("a")?.textContent ?? null,
+      ]),
     );
-  for (const [says, to] of parts)
+  for (const [says, to, name] of parts) {
     assert.equal(to, { 1: "#life", 2: "#ask", 3: null }[says[0]], `${says} leads to ${to}`);
+    const heading = to && (await page.locator(`${to} h2`).first().innerText());
+    assert.equal(name, to && `Next: ${heading}`, "whoever listens hears where it leads");
+  }
   assert.deepEqual(new Set(parts.map(([says]) => says[0])), new Set(["1", "2", "3"]));
   await page.getByRole("link", { name: "Next" }).first().click();
   await page.waitForFunction(() => Math.abs(document.getElementById("life").getBoundingClientRect().top) < 2);
 });
+
+test(
+  "the head of a part lies on nothing, however narrow the window is and however large the letters are",
+  { skip },
+  async (t) => {
+    const page = await open(t);
+    for (const width of [1440, 900, 600, 414, 390, 360, 320, 260, 195, 180]) {
+      await page.setViewportSize({ width, height: 844 });
+      const faults = await page.evaluate(() => {
+        const wordsIn = (node) => {
+          const all = [],
+            texts = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+          while (texts.nextNode()) {
+            const { currentNode: text } = texts,
+              range = document.createRange();
+            if (text.parentElement.closest(".ears")) continue;
+            range.selectNodeContents(text);
+            // The letters fill about the middle half of the height that a line has here.
+            for (const { left, right, top, bottom, height } of range.getClientRects())
+              all.push({ says: text.data.trim(), left, right, top: top + height / 4, bottom: bottom - height / 4 });
+          }
+          return all;
+        };
+        const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return [...document.querySelectorAll(".top")].flatMap((head) => {
+          const heading = head.parentElement.querySelector("h2"),
+            near = [heading, heading.nextElementSibling].flatMap(wordsIn);
+          return wordsIn(head).flatMap((one) => [
+            ...near.filter((other) => meet(one, other)).map(({ says }) => `${one.says} on ${says}`),
+            ...(one.right > innerWidth ? [`${one.says} is outside`] : []),
+          ]);
+        });
+      });
+      assert.deepEqual(faults, [], `${width} wide`);
+    }
+  },
+);
 
 test("of a clinic's file each field stands under its heading, whole, on every screen", { skip }, async (t) => {
   const page = await open(t);

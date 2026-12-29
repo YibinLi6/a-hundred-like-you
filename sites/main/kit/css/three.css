@@ -45,9 +45,6 @@
   .three .foot { padding-block: .5rem 1rem; gap: .25rem; }
 }
 
-@media (max-width: 40rem) {
-  .three > .inside { --head: 5rem; } /* the head has two short lines here */
-}
 @media (max-width: 62rem) {
   .three { --room: 4.5rem; --between: 1.75rem; }
   .three .t-lead { margin-top: .5rem; min-height: 0; }

@@ -22,10 +22,10 @@ main { overflow-x: clip; }
 .split > .outside { grid-area: 1 / 2 / span 2; }
 .split > .foot { grid-area: 2 / 1; }
 .split > .top { position: absolute; inset: 0 0 auto; z-index: 3; }
-.split > .top :first-child { width: calc(var(--wall) + 1rem - .17 * var(--side)); }
+.split > .top > :first-child { width: calc(var(--wall) + 1rem - .17 * var(--side)); }
 .split > .top h1 { font: inherit; letter-spacing: 0; padding: 1rem 0; }
 .split > .top a, .split > .top span { color: #1D1B2E; --ring: #1D1B2E; }
-.split > .top span { padding: 1rem 0; white-space: nowrap; }
+.split > .top > span { padding: 1rem 0; white-space: nowrap; }
 .top span a { margin: -1rem 0 -1rem .35em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
 
 /* The pink side can stay in view while the dark side, which is longer, scrolls. */
@@ -36,12 +36,13 @@ main { overflow-x: clip; }
   .split { grid-template: none / minmax(0, 1fr); min-height: 0; }
   .split > .outside, .split > .foot { grid-area: auto; }
   .top { gap: clamp(.5rem, 2.4vw, .75rem); }
-  .split > .top { padding-top: .25rem; }
-  .split > .top :first-child { width: auto; }
-  .top span a { display: block; margin: 0; padding: .3rem 0 1rem; } /* below "1 of 3" */
+  .split > .top { position: relative; padding-top: .25rem; } /* as high as its words, however large they are */
+  .split > .top > :first-child { width: auto; }
+  .top span a { display: block; margin: 0 0 -1.5rem; padding: .3rem 0 1rem; } /* below "1 of 3", and the heading comes close to it */
   .split > .top :is(a, span) { color: inherit; --ring: currentColor; }
   .top:not(:has(> a)) { white-space: nowrap; }
-  .split > .inside { --head: 3.75rem; }
+  .split > .inside { --head: 0rem; }
   .split > .outside { --head: 1.25rem; }
   .in-view { position: static; height: auto; min-height: 0; }
 }
+@media (max-width: 14rem) { .top { flex-wrap: wrap; } }

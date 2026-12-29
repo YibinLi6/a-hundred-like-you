@@ -30,7 +30,7 @@
 /* What it does not protect: no wall here, everything is outside. */
 .limits { position: relative; }
 .limits .top { position: absolute; inset: 0 0 auto; }
-.limits .top span { padding: 1rem 0; }
+.limits .top > span { padding: 1rem 0; }
 .limits > .outside { padding-block: 5.375rem 1.75rem; }
 .limits ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 2.5rem; margin-top: .75rem; }
 .limits li { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: .625rem; align-content: start; }
@@ -41,8 +41,8 @@
 .limits > .inside h3 + p { margin-top: .625rem; }
 
 @media (max-width: 62rem) {
-  .limits .top { padding-top: .25rem; }
-  .limits > .outside { padding-top: 3.75rem; }
+  .limits .top { position: relative; padding: .25rem 0 0; }
+  .limits > .outside { padding-top: 0; }
   .limits ul { grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
   .picture { height: 12rem; }
   .limits > .inside { grid-template-columns: minmax(0, 1fr); }
