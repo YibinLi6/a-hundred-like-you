@@ -505,6 +505,7 @@ svg, canvas, img { display: block; }
 .regions-list li { padding: .25rem 0; }
 .asked h3 .t-poster { display: block; margin-bottom: .1em; }
 .asked .stack .stack { gap: .7rem; }
+.asked .stack > * { overflow-wrap: anywhere; } /* the number of a study is one long word in Firefox */
 .asked-call { width: 100%; }
 .asked-call h4 { margin: 1rem 0 .5rem; font-size: 1.25rem; }
 .asked-call pre { max-height: 24rem; margin: 0; padding: 1rem 1.25rem; overflow: auto; border-radius: var(--cut-sheet); background: #26233A; font: 400 1.125rem/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

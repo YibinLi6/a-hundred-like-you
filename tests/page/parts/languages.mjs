@@ -365,6 +365,33 @@ export function languages(world) {
       assert.deepEqual(await names(), ["EN", "EN, English"]);
     });
 
+    test(`${code}: on a phone no word at the top of the page in English lies on the number below it`, async (t) => {
+      for (const off of [false, true]) {
+        const page = await openPage(t, world.sites, {
+          ...PHONE,
+          locale,
+          kept: visitWith(["knee-kneel"], { off }),
+          place: { scene: "answer", question: "knee-kneel" },
+        });
+        await answered(page);
+        for (const width of [430, 390, 360, 344]) {
+          await page.setViewportSize({ width, height: PHONE.height });
+          const [end, number] = await page.evaluate(() => {
+            const words = [...document.querySelectorAll(".top > :not(#name)")].flatMap((one) => {
+              const range = document.createRange();
+              range.selectNodeContents(one);
+              return [...range.getClientRects()].filter((box) => box.width > 1).map(({ bottom }) => bottom);
+            });
+            return [Math.max(...words), document.querySelector("#answer h1").getBoundingClientRect().top];
+          });
+          assert.ok(
+            end <= number,
+            `at ${width}, ${off ? "without" : "with"} an AI: they end at ${end}, and it begins at ${number}`,
+          );
+        }
+      }
+    });
+
     test(`${code}: on narrow phones the line at the top ends at the margin`, async (t) => {
       const page = await inside(t, language, {
         kept: visitWith(GOALS),
