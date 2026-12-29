@@ -772,6 +772,10 @@ const sentences = {
   "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。", // not read yet
   "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "我们用后来的一年检验过这样的范围，每100人中有96人符合。对没有回答的人，它说明不了什么。", // not read yet
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "这个数字每年都下降一点。所有人里，每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，符合这个范围的人比较少：每100人中有{4}人。", // not read yet
+  "In studies, a range like this is called a “confidence interval”.": "在研究论文里，这样的范围叫“置信区间”。", // not read yet
+  "{1} explains such words.": "{1}能解释这类词。", // not read yet
+  "What does “confidence interval” mean in medical research?": "在医学研究里，“置信区间”是什么意思？", // not read yet
+  "Ask {1}": "问{1}", // not read yet
   "It is what happened to other people, not a forecast for you.": "这是其他人的情况，不是对您的预测。",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.": "做过手术的人中，大约每四个有一个被统计在内。其他人没有两次都回答，或者他们的回答对不上医院的记录。没有人知道他们恢复得怎么样。", // not read yet
   "People who needed help with the form did worse than others who started out alike. If the missing people did worse by as much, the number for everyone would be {1} of 100, not {2}.": "填表时需要别人帮忙的人，恢复得比手术前情况相似的人差一些。如果没有统计到的人也差这么多，那么所有人的数字就是每100人中有{1}人，而不是{2}人。", // not read yet

@@ -54,6 +54,7 @@ export function limits(page) {
   const range = el("p", { class: "t-head" });
   const falling = el("p", { hidden: true }),
     missing = el("li", { hidden: true });
+  const inStudies = el("div", { class: "in-studies", tabindex: "-1", hidden: true });
   const first = el("ul", { class: "ruled" });
   const rest = el("ul", { class: "ruled" });
   const groups = el("ul", { class: "groups" });
@@ -82,6 +83,7 @@ export function limits(page) {
         t`We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.`,
       ),
       falling,
+      inStudies,
       first,
       el("details", {}, el("summary", { class: "words" }, t`More about the limits`), rest),
       wider,
@@ -115,6 +117,15 @@ export function limits(page) {
     );
   }
 
+  /** It is one thing more, so it comes after the answer. Where it can't be loaded, nothing else is missing. */
+  let naming = null;
+  const nameIt = () =>
+    (naming ??= import("./in-studies.js")
+      .then((late) => late.inStudies(page, inStudies))
+      .catch(() => {
+        naming = null;
+      }));
+
   let drawn = null;
   /** Shows what needs a number of its own as soon as the numbers are there, unless another question is on stage by then. */
   async function showNumbers(question) {
@@ -137,6 +148,7 @@ export function limits(page) {
     draw({ question, answer, chosen, said }) {
       fill(range, said.range);
       showNumbers(question).catch(() => {}); // without them there is nothing to say
+      nameIt();
       const about = !aboutTrying(question) && !aboutAge(question) && said.note; // about the figure itself
       fill(
         first,

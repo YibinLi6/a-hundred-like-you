@@ -31,7 +31,7 @@ test("Stop ends the wait for a website that says nothing", async () => {
   const turn = await said(ASK);
   assert.equal(turn.stopped, true);
   assert.equal(agents.isOut, false, "that somebody pressed Stop says nothing about the AI");
-  assert.ok(performance.now() - stoppedAt < 2000, "it waited for the website all the same"); // it has 8 seconds
+  assert.ok(performance.now() - stoppedAt < 2000, "it waited for the website all the same"); // it has 20 seconds
 });
 
 test("after 20 seconds without a sign of the AI, the page answers without it", async (t) => {

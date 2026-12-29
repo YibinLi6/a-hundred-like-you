@@ -153,7 +153,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     await sendsIt(page);
     const started = Date.now();
     assert.match((await answerOn(page)).seen, /^Sow Clock did not answer, so I don't know what it would say\./);
-    assert.ok(Date.now() - started < 12_000, "eight seconds, and a little for a busy computer");
+    assert.ok(Date.now() - started < 25_000, "20 seconds, and a little for a busy computer");
     assert.equal(
       await page.locator("#guide .caption a").first().getAttribute("href"),
       "https://wbavon.github.io/sow-clock/",

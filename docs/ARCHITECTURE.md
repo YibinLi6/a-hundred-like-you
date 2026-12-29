@@ -778,7 +778,7 @@ and the two other websites are asked when somebody says yes, as for everybody.
 | somebody has chest pain, and there is no AI | our own code hears the words that it knows, and shows whom to call | `tests/page/parts/pulled.mjs`, `tests/agents/urgent.test.mjs` |
 | the recovery or evidence desk can't be reached | brings what the other one sent, and says which one did not answer | `tests/page/parts/pulled.mjs`, `offers.mjs`, `down.mjs` |
 | it hangs | waits up to 12 seconds for its agent, then asks it without an AI, over its bridge. If that doesn't open within 10 seconds, or opens and has no answer after 12, the same as above | `tests/agents/offers-without-ai.test.mjs` |
-| another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 8 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
+| another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 20 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
 | it answers with something else than it should | shows only what fits its trade, under its name | `tests/hostile/words.test.mjs`, `sow-clock.test.mjs` |
 | a region can't be reached | counts without it, and names it beside the figure | `tests/page/parts/pulled.mjs`, `down.mjs` |
 | it hangs | gives it 8 seconds, then counts without it | `tests/count/browser.test.mjs`, `count.test.mjs` |
