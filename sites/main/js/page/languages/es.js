@@ -35,10 +35,10 @@ const sentences = {
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
   "An example: she can't kneel now": "Un ejemplo: ahora no puede arrodillarse", // not read yet
-  "{1} women like her could kneel again with little or no difficulty.": "{1} mujeres como ella pudieron volver a arrodillarse con poca o ninguna dificultad.", // not read yet
+  "{1} women like her, with a disability, could kneel again with little or no difficulty.": "{1} mujeres como ella, con una discapacidad, pudieron volver a arrodillarse con poca o ninguna dificultad.", // not read yet
   "Of all people {1} {2} could.": "De todas las personas {1} {2} pudieron hacerlo.", // not read yet
   "with a new knee,": "con una rodilla nueva,", // not read yet
-  "What people told the NHS, added up from {1} websites{2}.": "Suma de lo que la gente contó al NHS, en {1} páginas web{2}.", // not read yet
+  "Added up from {1} websites{2}.": "Suma de {1} páginas web{2}.", // not read yet
   ", one for each hospital": ", una por cada hospital", // not read yet
   "See her answer": "Ver la respuesta para ella", // not read yet
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
