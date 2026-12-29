@@ -166,6 +166,16 @@ export function sheet(world) {
     });
   }
 
+  test("a sheet that gets its figures while the printer has it fits on one page, too", async (t) => {
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(["knee-kneel", "knee-night"]),
+      place: SHEET,
+      before: (page) => page.emulateMedia({ media: "print" }),
+    });
+    await whole(page, 2);
+    for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
+  });
+
   test("the longest sheet fits on one page, and one that needs a second says so before it is printed", async (t) => {
     // Six things somebody can do already: every one of them has more to say about it.
     const page = await openPage(t, world.sites, {

@@ -20,7 +20,8 @@
     "layout": "npx --yes prettier@3.10.3 --write --log-level warn \"**/*.{js,mjs}\"",
     "pretest": "node tests/needs.mjs",
     "test": "node --test \"tests/**/*.test.{js,mjs}\"",
-    "posttest": "node tests/needs.mjs"
+    "posttest": "node tests/needs.mjs",
+    "test:quick": "node tests/quick.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1"

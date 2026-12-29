@@ -11,24 +11,40 @@ import { answered } from "./walk.mjs";
 const HER = { sex: "woman", disability: "yes" };
 const EXAMPLE = { kept: visitWith(["knee-kneel"], { taps: HER }), place: { scene: "answer", question: "knee-kneel" } };
 
-/** Remembers when the crowd paints. It begins every picture with its ground. */
+/**
+ * Remembers when the crowd paints, and how many frames the browser had by then. It begins every picture with its ground. Two
+ * pictures belong to different movements when a second and several frames without one lie between them. In a second
+ * without frames it was the computer that stood still.
+ */
 const watchPaints = (page) =>
   page.addInitScript(() => {
     window.paints = [];
+    let frame = 0;
+    requestAnimationFrame(function count() {
+      frame += 1;
+      requestAnimationFrame(count);
+    });
+    window.now = () => ({ at: performance.now(), frame });
+    window.isStillAfter = (last, now) => now.at - last.at > 1000 && now.frame - last.frame > 5;
     const real = CanvasRenderingContext2D.prototype.fillRect;
     CanvasRenderingContext2D.prototype.fillRect = function (x, y, ...size) {
-      if (x === 0 && y === 0 && this.canvas.isConnected) window.paints.push(performance.now());
+      if (x === 0 && y === 0 && this.canvas.isConnected) window.paints.push(window.now());
       return real.call(this, x, y, ...size);
     };
   });
 
-/** The stretches of time in which the crowd moved since the last call: { from, to }, in milliseconds. */
+/**
+ * The stretches of time in which the crowd moved since the last call: { from, to }, in milliseconds. In the last picture of
+ * each everybody is at rest, and a slow computer shows it late. So `to` is the one before it.
+ */
 const movements = (page) =>
   page.evaluate(() => {
     const spans = [];
-    for (const at of window.paints.splice(0)) {
-      if (at - spans.at(-1)?.to < 1000) spans.at(-1).to = at;
-      else spans.push({ from: at, to: at });
+    let last = null;
+    for (const paint of window.paints.splice(0)) {
+      if (last && !window.isStillAfter(last, paint)) spans.at(-1).to = last.at;
+      else spans.push({ from: paint.at, to: paint.at });
+      last = paint;
     }
     return spans;
   });
@@ -47,7 +63,7 @@ const lightIn = (page) =>
 
 /** Waits until nobody has moved for a second. */
 const untilStill = (page) =>
-  page.waitForFunction(() => window.paints.length > 0 && performance.now() - window.paints.at(-1) > 1000);
+  page.waitForFunction(() => window.paints.length > 0 && window.isStillAfter(window.paints.at(-1), window.now()));
 
 /** Waits until the words of a scene have come. They take so many milliseconds at most, by the clock of their own movement: a slow computer may show it late. */
 async function wordsAreThere(page, scene, most) {
@@ -206,9 +222,10 @@ export function movement(world) {
 
   test("people come in within five seconds, then stand still until somebody does something", async (t) => {
     const page = await openPage(t, world.sites, { still: false, before: watchPaints });
-    await page.waitForTimeout(12_000);
+    await untilStill(page);
+    await page.waitForTimeout(7000);
     const comingIn = await movements(page);
-    assert.equal(comingIn.length, 1, "they moved again without a reason");
+    assert.equal(comingIn.length, 1, `they moved again without a reason: ${JSON.stringify(comingIn)}`);
     assert.ok(comingIn[0].to - comingIn[0].from > 1000, "nobody came in");
     assert.ok(
       comingIn[0].to - comingIn[0].from <= 5000,
@@ -219,7 +236,8 @@ export function movement(world) {
     await page.waitForTimeout(2000);
     assert.deepEqual(await movements(page), []);
     await page.mouse.click(250, 700); // they look up, and one of them waves
-    await page.waitForTimeout(8000);
+    await untilStill(page);
+    await page.waitForTimeout(5000);
     const after = await movements(page);
     assert.ok(after.length > 0, "nobody looked up");
     assert.ok(after.at(-1).to - after[0].from <= 5000);
@@ -233,7 +251,7 @@ export function movement(world) {
       still: false,
       before: watchPaints,
     });
-    await page.waitForTimeout(6000);
+    await untilStill(page);
     await movements(page);
     const crowd = await page.locator("#arrive .stand").boundingBox();
     for (const act of [

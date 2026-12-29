@@ -5,5 +5,7 @@ runs:
   steps:
     - shell: bash
       run: |
+        # Where there was a second try, what failed in that one says more.
+        if grep -q "^✖ Failed twice:" said.txt; then sed -i '1,/^A second try, alone,/d' said.txt; fi
         if grep -q "failing tests:" said.txt; then sed '1,/failing tests:/d' said.txt | head -n 100; else tail -n 15 said.txt; fi |
           cut -c 1-300 | awk 'BEGIN { printf "::error::" } { gsub(/%/, "%25"); printf "%s%%0A", $0 } END { print "" }'

@@ -86,7 +86,7 @@
 @media (min-width: 58.01rem) { .other-sites { --side: 3.5rem; } } /* the paper has edges of its own there */
 @media screen { .other-sites + footer { border-color: transparent; } } /* what is dark needs no line below it */
 
-/* As large as a printed page. */
+/* As large as a printed page while something is measured in it, also in print. */
 .trial { position: fixed; left: 0; top: 0; z-index: -1; overflow: hidden; visibility: hidden; contain: strict; }
 .trial .paper { --u: var(--type); position: absolute; width: 100%; padding: 0; }
 .tight .trial .paper { --close: 1; }
@@ -148,7 +148,7 @@
 
 @media print {
   @page { margin: 11mm; }
-  body:has(.sheet:not([hidden])) .top, .sheet .stand, .trial, .sheet .side, .other-sites, .paper button, .paper details { display: none !important; }
+  body:has(.sheet:not([hidden])) .top, .sheet .stand, .sheet .side, .other-sites, .paper button, .paper details { display: none !important; }
   .table { display: block; padding: 0; }
   .copy { break-before: page; }
   .copy > h2 { display: none; }

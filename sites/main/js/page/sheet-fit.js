@@ -98,5 +98,6 @@ export function fitSheet({ wanted, visit, sheets, settled, section, frame }) {
   const rooms = Object.entries(PAGES).map(([name, size]) => [name, room + (left(size) - 1) / asks / unit]);
   if (fits) for (const [name, all] of rooms) set(name, Math.min(all, ROOM.most).toFixed(2));
   fill(frame);
+  Object.assign(frame.style, { width: "", height: "" }); // nothing of it on paper
   return { wait: [...wait], fits };
 }

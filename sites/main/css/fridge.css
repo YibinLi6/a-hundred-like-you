@@ -42,7 +42,7 @@
 .origin span { white-space: nowrap; } /* there are hyphens in our address, and no line ends behind one */
 .fridge-paper { --fine: calc(.875 * var(--u)); }
 
-/* As large as a printed page. */
+/* As large as a printed page while something is measured in it, also in print. */
 .fridge-trial { position: fixed; left: 0; top: 0; z-index: -1; overflow: hidden; visibility: hidden; contain: strict; }
 .fridge-trial .fridge-paper { --u: var(--type); position: absolute; width: 100%; padding: 0; min-height: 0; }
 
@@ -176,7 +176,7 @@
 
 @media print {
   @page { margin: 11mm; }
-  body:has(.fridge:not([hidden])) .top, .fridge-words, .fridge-below, .fridge-trial, .magnet { display: none !important; }
+  body:has(.fridge:not([hidden])) .top, .fridge-words, .fridge-below, .magnet { display: none !important; }
   .kitchen { display: block; padding: 0 !important; }
   .fridge-paper { --u: var(--type-letter, 9pt); min-height: 256mm; }
   .fridge-paper a { color: inherit; text-decoration: none; }

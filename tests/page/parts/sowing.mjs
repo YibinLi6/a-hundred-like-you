@@ -119,9 +119,14 @@ export function sowing(world) {
         await page.evaluate((bed) => document.activeElement === document.querySelector(`${bed} h3`), BED),
         "whoever listens is where the answer begins",
       );
+      // The drawings come after the words. One that can't be loaded is "complete" as well, but has no size.
+      await page.waitForFunction(
+        (bed) => [...document.querySelectorAll(`${bed} img`)].every((one) => one.complete),
+        BED,
+      );
       for (const drawing of await page
         .locator(`${BED} img`)
-        .evaluateAll((all) => all.map(({ complete, naturalWidth, alt }) => [complete && naturalWidth > 0, alt])))
+        .evaluateAll((all) => all.map(({ naturalWidth, alt }) => [naturalWidth > 0, alt])))
         assert.deepEqual(drawing, [true, ""]);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "nothing sticks out");
 
