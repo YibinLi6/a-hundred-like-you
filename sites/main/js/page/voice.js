@@ -176,6 +176,7 @@ export function openVoice(page, { base, saved = null }) {
     },
     desks: {
       count: () => desksIn(page.asked()),
+      areAdded: () => page.asked().every(({ ok }) => ok),
       regions: () => page.asked({ withNames: true }),
       about: (regions) => aboutDesks(regions, desksIn(visit.count.regions)),
     },

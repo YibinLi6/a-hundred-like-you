@@ -5,9 +5,10 @@
 //   asked.update();      when more desks have been asked
 //
 // `card(ref)` says what a reference in a reply stands for, as for the guide (guide.js).
-// `desks` is for a site that counts with hospital desks: { count(), regions(), about(regions) }. There
-// regions() resolves to [{ name, desks, state, list: [{ name, town, url }] }], and about() returns what
-// is to be said about them. Other sites leave it out.
+// `desks` is for a site that counts with hospital desks: { count(), areAdded(), regions(), about(regions) }. There
+// areAdded() says whether all that count() counts are in the sum, regions() resolves to
+// [{ name, desks, state, list: [{ name, town, url }] }], and about() returns what is to be said about them. Other sites
+// leave it out.
 // `story` is for a site that tells who did what in the visit: { draw(), length, load() }. draw() resolves to what
 // stands above the lists, or null, and `length` grows with whatever happens. load() fetches what draw() needs.
 
@@ -106,7 +107,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     // Where there is no room to say what so many websites are, the number is a riddle (ui.css). Where there is, it says what they
     // are. With somebody else's among them that would be wrong.
     const whole = hospitals > 1 && sites === 0 && say.desks.title(hospitals, hospitals),
-      added = whole && say.desks.added;
+      added = whole && desks.areAdded() && say.desks.added;
     fill(
       button,
       tally

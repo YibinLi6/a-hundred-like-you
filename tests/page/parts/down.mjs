@@ -110,10 +110,13 @@ export function down(world) {
     await answered(page);
     assert.match(await titleOf(page), /^\d+ of 100 people like you could kneel/);
     assert.match(await textOf(page, "#answer .info"), /North East/);
+    const websites = `${facts.desks.text} websites, one for each hospital`;
+    assert.equal(await textOf(page, "#asked"), websites, "not all of them are in the sum");
     line.restore();
     await page.getByRole("button", { name: "Ask them again" }).click();
     await page.waitForFunction(() => !document.querySelector("#answer .info").innerText.includes("North East"));
     await answered(page);
+    assert.equal(await textOf(page, "#asked"), `Your browser has just added up the answers from ${websites}`);
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${facts["example-people"].text} women`));
   });
 
@@ -158,6 +161,7 @@ export function down(world) {
       ),
     );
     assert.equal(await page.getByRole("button", { name: "Ask them again" }).count(), 0, "it would say the same again");
+    assert.doesNotMatch(await textOf(page, "#asked"), /added up/, "nor are all of them in the sum");
     await page.locator("#asked").click();
     assert.match(
       await textOf(page, "dialog.asked"),
