@@ -326,7 +326,7 @@ export class Together {
       const inside = this.#inside;
       this.#grid.tell(null, (cell) => ({
         big: number(this.#sum.of(cell, inside)),
-        lines: ["is all this square says so far. Until every desk is in, it means nothing."],
+        lines: ["is all this square says so far. Until every table is in, it means nothing."],
       }));
     }
     if (!moving && this.#isAsked && aloud.textContent !== status.textContent) aloud.textContent = status.textContent; // not once more after every change of the window
@@ -381,9 +381,12 @@ export class Together {
     }
     if (this.#without.size > 0) return [`${settled} of ${all} tables are in. ${this.#sayWithout()}`];
     if (settled === 0)
-      return [`We made a website for each hospital in ${where}. Their hidden tables are on their way.`];
+      return [`We made a website for each of the ${all} hospitals in ${where}. Their hidden tables are on their way.`];
     if (settled === 1)
-      return [`We made a website for each hospital in ${where}. Here is the first hidden table. Alone, it is noise.`];
+      return [
+        el("span", { class: "long" }, `We made a website for each of the ${all} hospitals in ${where}. `), // a phone has no room for it (FOOT)
+        "Here is the first hospital's hidden table. On its own, it is noise.",
+      ];
     if (settled === all - 1) return [`${settled} of ${all} tables are in. One is missing, and the sum is still noise.`];
     return [`${settled} of ${all} tables are in. Added up, they are still noise.`];
   }
@@ -407,7 +410,8 @@ export class Together {
       [words, link] = asked.children,
       desk = this.#joined.findLast((one) => this.#sum.wants(one)) ?? 0;
     asked.hidden = settled === 0;
-    words.textContent = `${settled === 1 ? "It" : `Each of the ${settled}`} came from its own website.`;
+    words.textContent =
+      settled === 1 ? "It is from a website that we made." : `Each of the ${settled} came from its own website.`;
     link.textContent = settled === 1 ? "Open its page" : "Open the page of the last one";
     link.href = this.#desks[desk].page;
   }

@@ -163,7 +163,7 @@ test("any desk can be taken out, and the noise is back until it returns", { skip
   await pressed(page, "next");
   await says(page, "One table is out");
   await pressed(page, "more");
-  await says(page, "Here is the first hidden table.");
+  await says(page, "Here is the first hospital's hidden table.");
 });
 
 test("by keyboard: every desk in, a square read as a sentence, and a desk out again", { skip }, async (t) => {
@@ -578,7 +578,9 @@ test("it works with every region", { skip }, async (t) => {
     await untilText(
       page,
       "#together [data-status]",
-      new RegExp(`each hospital in (the )?${name}\\. Here is the first hidden table\\.`),
+      new RegExp(
+        `We made a website for each of the \\d+ hospitals in (the )?${name}\\. Here is the first hospital's hidden table\\.`,
+      ),
     );
     await pressed(page, "more");
     await says(page, "One is missing");
@@ -631,7 +633,7 @@ test(
     );
     assert.deepEqual(
       [await where(page), await last(page)],
-      ["It came from its own website. Open its page", desks[0].page],
+      ["It is from a website that we made. Open its page", desks[0].page],
     );
     await pressed(page, "next");
     await says(page, "2 of 12 tables");
@@ -762,7 +764,11 @@ test("a file that was changed on its way is not added up, and the page says so",
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.name), "region", "the link leads to the choice");
   await choose(page, "london");
-  await untilText(page, "#together [data-status]", "each hospital in London. Here is the first hidden table.");
+  await untilText(
+    page,
+    "#together [data-status]",
+    "27 hospitals in London. Here is the first hospital's hidden table.",
+  );
   await choose(page, REGION);
   await untilText(page, "#together [data-status]", refused);
   await pressed(page, "more");

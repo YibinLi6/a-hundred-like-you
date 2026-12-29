@@ -89,7 +89,7 @@ export default {
   whoseIsIt: "This is not the NHS: it is an independent page, and no hospital runs it or has checked it. It counts answers that patients gave the NHS, and it sells nothing.",
   whoAmI: "I am a computer program, an AI, not a person and not a doctor. I can show you how it went for others, and help you write the questions for your surgeon.",
   whoSees: "When the AI is on, it reads what you type and the goals on your list. Your answers about yourself never leave this page, and I ask you before anything goes to another website.",
-  aboutDesks: "For each hospital we made a small website, its desk. It speaks for the people operated on there. When you look at a goal, all of them are added up.",
+  aboutDesks: "A desk is the small website that we made for one hospital. When you look at a goal, the tables of all of them are added up.",
   whoRuns: (all) => `No hospital runs one yet. We built all ${all ?? "of them"} from a public list, so we know what is in every table. When hospitals run their own, nobody can read a single one of them, and neither can we.`,
   slow: "The AI is slow right now, so I went by the words I know.",
   noAi: "No AI here, so I went by words I know.",

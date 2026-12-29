@@ -55,7 +55,7 @@
      tables come, and then jump away from under a finger. */
   .scene { min-height: 0; height: clamp(31.5rem, 100svh - 21.5rem, 39.5rem); --strip: 2.5rem; }
   .legend { left: 0; right: auto; }
-  .legend .long { display: none; }
+  .together .long { display: none; }
   .heads [role="columnheader"] { padding-right: .5rem; font-size: min(1rem, 5.3vw); }
 }
 
