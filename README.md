@@ -39,7 +39,7 @@ Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el
 
 ## Who asks whom
 
-![Four parts. At the top, 256 hospital desks in nine regions, each with a table that looks like noise. Below them, "12 of 100 people like you": your browser fetches nine files and adds them up, no agent is asked and no AI counts. In the middle our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, the recovery desk, the visitor's hospital and Endpoint Primer, by another team. At the foot another website asks ours, and the agent people_like answers.](docs/pictures/who-asks-whom.png)
+![Four parts. At the top, 256 hospital websites in nine regions, each with a table that looks like noise. Below them, "12 of 100 people like you": your browser fetches nine files and adds them up, no agent is asked and no AI counts. In the middle our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, the recovery desk, the visitor's hospital and Endpoint Primer, by another team. At the foot another website asks ours, and the agent people_like answers.](docs/pictures/who-asks-whom.png)
 
 There are 259 agentic websites: ours, the evidence desk, the recovery desk and the 256 hospital desks. They stand at 12 web addresses, because the desks of a region share one. All of them run on the official browser runtime of the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web), unmodified.
 
