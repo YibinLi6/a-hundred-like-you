@@ -282,12 +282,15 @@ export function offers(world) {
         );
       const look = () =>
         page.evaluate(() => {
-          const what = document.querySelector("#guide .offer .what");
+          const what = document.querySelector("#guide .offer .what"),
+            paper = document.createElement("i");
+          paper.style.background = "var(--paper)";
+          what.after(paper);
+          const quiet = getComputedStyle(paper).backgroundColor;
+          paper.remove();
           return {
             bar: document.getElementById("guide").offsetHeight,
-            isQuiet:
-              getComputedStyle(what).backgroundColor ===
-              getComputedStyle(what.parentElement.querySelector(".line")).backgroundColor,
+            isQuiet: getComputedStyle(what).backgroundColor === quiet,
           };
         });
       const said = await page.locator(".voice p").allInnerTexts(),
