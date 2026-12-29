@@ -197,8 +197,9 @@ export class Agents extends Emitter {
    * It never throws.
    *
    * :param byButton: true for words that a button of the page has written, and not the visitor
+   * :param again: true for words that they have said already, and that nobody has answered yet
    */
-  async send(text, { onCaption = () => {}, signal, goOn = false, byButton = false } = {}) {
+  async send(text, { onCaption = () => {}, signal, goOn = false, byButton = false, again = false } = {}) {
     const typed = String(text ?? "").trim();
     const over = this.isEnding && (await this.untilFree());
     if (over) return over;
@@ -208,7 +209,7 @@ export class Agents extends Emitter {
     const isWarned = goOn || this.isAskedAgain(typed);
     this.#help.nextMessage({ isWarned });
     this.#language = languageOf(typed) ?? this.#language;
-    if (!goOn) this.#said.heard(typed);
+    if (!goOn && !again) this.#said.heard(typed);
 
     return this.#inTurn(
       { words: typed, onCaption, signal, isWarned, isToBeHeard: !isWarned && !byButton },

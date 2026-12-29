@@ -413,7 +413,7 @@ export class VisitAgents extends Agents {
     if (this.busy) return super.send(text, options);
     const visit = this.#visit;
     const isWarned = options.goOn || this.isAskedAgain(text);
-    const isNew = (!isWarned || !visit.isSaid) && this.#say(text);
+    const isNew = (!(isWarned || options.again) || !visit.isSaid) && this.#say(text);
     const things = () => visit.goals.length + visit.references().length;
     const before = things();
     this.#isCalm = isWarned;

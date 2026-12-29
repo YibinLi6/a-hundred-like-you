@@ -203,10 +203,11 @@ export function openVoice(page, { base, saved = null }) {
 
   function onTurn(turn) {
     // Whoever switches the AI off while it reads their first words has said them all the same. Now the page looks for words it
-    // knows. The signs that need help now were looked for before the AI began.
+    // knows.
     const unread = isLeft && turn.stopped && !agents.busy && page.hearing;
     isLeft = false;
-    if (unread) return guide.send(unread, { with: (words, options) => agents.send(words, { ...options, goOn: true }) });
+    if (unread)
+      return guide.send(unread, { with: (words, options) => agents.send(words, { ...options, again: true }) });
     turning = true;
     const { now } = page.places;
     follow(turn);

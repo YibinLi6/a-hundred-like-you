@@ -407,6 +407,30 @@ export function setup(world) {
       assert.equal(model.askedAbout(words).length, 1);
     });
 
+  // The same words went off once more as if a notice about them had been read, and so this was left out.
+  test("whoever switches the AI off while it reads of a trouble hears whom to call all the same", async (t) => {
+    const words = "I had my knee done in May and I want to go dancing. It clicks whenever I stand up.",
+      reading = gate();
+    t.after(reading.open);
+    world.sites.model.when(words, reading.step);
+    const { page } = await open(t, world, { company: answering(world.sites) });
+    const isAsked = page.waitForRequest(
+      (request) => request.method() === "POST" && request.url().endsWith("/chat/completions"),
+    );
+    await page.locator("#say").fill(words);
+    await page.keyboard.press("Enter");
+    await isAsked;
+    await scene(page, "listening");
+    await page.locator("#ai").click();
+    await page.getByRole("button", { name: "Go on without an AI" }).click();
+    await scene(page, "heard");
+    await page.waitForFunction(() => /111/.test(document.querySelector("#guide").innerText));
+    // They have said it once, and so it stands there once.
+    await page.getByRole("button", { name: "Everything said so far" }).click();
+    const said = await page.locator("dialog[open]").innerText();
+    assert.equal(said.split("It clicks whenever I stand up.").length - 1, 1, said);
+  });
+
   // The guide's AI reads nothing while a desk is at work. First the page of the desk opens, and then its own AI asks for its
   // cards. The desk's answer once took the place of these words, or nothing stood there any more.
   for (const [moment, file] of [
