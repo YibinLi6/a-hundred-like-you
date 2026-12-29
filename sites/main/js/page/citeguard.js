@@ -9,7 +9,8 @@ const NO_ANSWER = "The site did not answer.",
 
 export function citeGuard(page) {
   const { visit } = page;
-  const silent = new Set(); // the links of the studies that it gave no answer about when it was asked last
+  const silent = new Set(), // the links of the studies that it gave no answer about when it was asked last
+    sent = new Set(); // and of those whose numbers have gone out
   const listeners = new Set();
   let round = null, // a promise, as long as it looks something up
     owed = 0; // how many rounds that nobody has pressed a button for wait until it is through with another
@@ -45,6 +46,7 @@ export function citeGuard(page) {
           if (entry) entry.what += `, ${doi}`;
           else entry = agents.notes(site, doi);
           entry.size = entry.what.length;
+          sent.add(links.get(doi));
           asked.update();
           now.doi = doi;
           changed();
@@ -90,6 +92,10 @@ export function citeGuard(page) {
     get goesOn() {
       return owed > 0;
     },
+    /** The numbers of how many of these studies it has got, those that it is about to get included. */
+    sentOf: (studies) =>
+      studies.filter(({ url }) => sent.has(url) || visit.saidOf(url) || now?.studies.some((one) => one.url === url))
+        .length,
     /** Whether it was asked about one of these studies and gave no answer. That says nothing about the study. */
     isSilentOn: (studies) => studies.some(({ url }) => silent.has(url)),
     /** Calls `listener` whenever one more study has been looked up, and when it begins and ends. Returns a function that ends that. */

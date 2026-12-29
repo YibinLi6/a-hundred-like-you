@@ -28,14 +28,9 @@ export function answered(page) {
   const element = el("ul", { class: "answered" });
   let found = null; // what CiteGuard has found, for whoever listens
 
-  /** The words that have brought these cards, each once. A yes to what a desk asks back sends some more. */
-  const wordsFor = (refs) => [
-    ...new Set(
-      voice.agents.log
-        .filter(({ kind, reply }) => kind === "partner" && reply?.shown?.some((ref) => refs.includes(ref)))
-        .map(({ what }) => what),
-    ),
-  ];
+  /** The requests that have brought these cards. A yes to what a desk asks back sends one more. */
+  const requestsFor = (refs) =>
+    voice.agents.log.filter(({ kind, reply }) => kind === "partner" && reply?.shown?.some((ref) => refs.includes(ref)));
 
   const column = (kind, name, onClick, ...content) =>
     el(
@@ -51,10 +46,12 @@ export function answered(page) {
     return asks && reply?.shown?.some((ref) => refs.includes(ref)) ? QUESTIONS[asks.question].yes.says : null;
   }
 
-  function ofDesk({ kind, name, refs }, cards, deskNow) {
-    const words = wordsFor(refs),
-      later = maybeLater(refs),
-      sent = cards.filter(({ ref }) => refs.includes(ref)).length; // a hospital's desk sends figures instead
+  function ofDesk({ kind, name, refs }, deskNow) {
+    const requests = requestsFor(refs),
+      words = [...new Set(requests.map(({ what }) => what))],
+      later = maybeLater(refs);
+    // All that came, also when the page shows only one of them. A hospital's desk sends figures instead.
+    const sent = kind === "hospital" ? 0 : new Set(requests.flatMap(({ reply }) => reply.shown)).size;
     return column(
       kind,
       name,
@@ -91,7 +88,7 @@ export function answered(page) {
     found = null;
     if (!isAtIt && !isSilent && !hasAnswered) return null;
     const gone = visit.withdrawnBehind(cards),
-      isOne = studies.length === 1;
+      isOne = citeGuard.sentOf(studies) === 1; // of several, only one may have gone out
     const says =
       gone.length === 1
         ? t`One study has been withdrawn. Its card says so.`
@@ -103,7 +100,7 @@ export function answered(page) {
               ? t`CiteGuard is looking.`
               : t`CiteGuard can't be reached right now.`;
     const more = isSilent
-      ? isOne
+      ? studies.length === 1
         ? t`That says nothing about the study.`
         : t`That says nothing about the studies.`
       : hasAnswered
@@ -142,10 +139,9 @@ export function answered(page) {
      */
     draw(senders, cards, over) {
       const deskAt = (i) => () => over.querySelectorAll(":scope > .from-site")[i];
-      const columns = [
-        ...senders.map((sender, i) => ofDesk(sender, cards, deskAt(i))),
-        ofCiteGuard(cards, over),
-      ].filter(Boolean);
+      const columns = [...senders.map((sender, i) => ofDesk(sender, deskAt(i))), ofCiteGuard(cards, over)].filter(
+        Boolean,
+      );
       columns.forEach((column, i) => {
         const known = element.children[i],
           [name, ...rest] = column.children;

@@ -6,11 +6,11 @@ import test from "node:test";
 import { CITEGUARD, NOT_THERE } from "../../agents/helpers/citeguard.mjs";
 import { listen } from "../helpers/ears.mjs";
 import { openSlips, sayYes } from "../helpers/offers.mjs";
-import { numbersOf } from "../helpers/studies.mjs";
+import { numbersOf, studiesOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { print } from "./paper.mjs";
-import { afterYes, BAND, checked, column, refsOn, speaks } from "./second-tap.mjs";
+import { afterYes, BAND, checked, column, goTo, refsOn, speaks } from "./second-tap.mjs";
 import { logOf } from "./studies.mjs";
 
 const { origin } = new URL(CITEGUARD.url),
@@ -38,12 +38,6 @@ const isThrough = (page, n) =>
     },
     [CITEGUARD.name, n],
   );
-/** Goes to another place of the visit without a load, as with the buttons of the browser. */
-const goTo = (page, place) =>
-  page.evaluate((place) => {
-    history.pushState({ place }, "");
-    dispatchEvent(new PopStateEvent("popstate", { state: { place } }));
-  }, place);
 
 export function citeGuardItself(world) {
   const { open, asked } = afterYes(world);
@@ -108,6 +102,36 @@ export function citeGuardItself(world) {
     assert.deepEqual([await column(page, "partner"), await titleOf(page)], [says, title]);
     await page.waitForTimeout(1000);
     assert.deepEqual([await column(page, "partner"), await titleOf(page)], [says, title]);
+  });
+
+  test("when the page shows one card of several, their desk has still sent all of them", async (t) => {
+    const { page } = await asked(t, LAPTOP),
+      [first, ...others] = await refsOn(page, "evidence"),
+      says = await column(page, "evidence");
+    assert.match(says, new RegExp(`It sent ${others.length + 1} cards\\.`));
+    await goTo(page, { scene: "answer", view: "found", refs: [first], question: "knee-kneel" });
+    await page.waitForFunction(() => document.querySelectorAll("#found .leaf").length === 1);
+    assert.equal(await column(page, "evidence"), says);
+  });
+
+  test("when it was asked about one of several studies, only that one's number has gone out", async (t) => {
+    const refs = ["E01", "E02", "E03"],
+      { page } = await open(t, {
+        ...LAPTOP,
+        kept: visitWith(["knee-kneel"], { off: true, cards: refs }),
+        strangers: [origin],
+      });
+    await goTo(page, { scene: "answer", view: "found", refs, question: "knee-kneel" });
+    const button = page
+      .locator("#found .leaf")
+      .first()
+      .getByRole("button", { name: /^Ask CiteGuard/ });
+    await button.press("Enter");
+    await checked(page);
+    assert.equal(
+      await column(page, "partner"),
+      `CiteGuard, another team's website 1 of the ${studiesOf(...refs).length} studies was looked up, and it has not been withdrawn. We sent only its number.`,
+    );
   });
 
   test("the names stay the same buttons while it looks: nobody hears one again, and a slow click counts", async (t) => {

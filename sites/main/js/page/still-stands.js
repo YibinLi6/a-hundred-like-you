@@ -139,7 +139,7 @@ export function stillStands(page) {
 let cardsSoFar = 0; // so that the words of each one have an id of their own
 
 /**
- * For a card with studies behind it: { first, last }. A card of the recovery desk only has the first. `last` belongs below its
+ * For a card with studies behind it: { first, last }, and nothing for one without. A card of the recovery desk only has the first. `last` belongs below its
  * source, with one quiet button and then what CiteGuard has found. `first` belongs above everything else. It has words in it once a study has been withdrawn.
  *
  * :param question: the element with what the card says to ask, if there is one. Nobody should ask what comes from a withdrawn study
@@ -148,6 +148,7 @@ export function onCard(page, card, question) {
   const { visit, citeGuard } = page,
     studies = studiesBehind([card]),
     isMine = ({ url }) => studies.some((one) => one.url === url);
+  if (studies.length === 0) return { first: null, last: null }; // some cards only name rules or a search
   const first = el("div", { class: "withdrawn", tabindex: "-1" }),
     last = el("p", { class: "studies", tabindex: "-1" });
   const words = el("span", { id: `studies-${(cardsSoFar += 1)}` }); // whoever comes with the Tab key hears them at the button
@@ -172,7 +173,7 @@ export function onCard(page, card, question) {
       { open, says, who, more, citesBad } = sayStudies(visit, [card], CARD),
       isSilent = citeGuard.isSilentOn(open);
     first.hidden = gone.length === 0;
-    last.hidden = studies.length === 0 || !first.hidden; // some cards only name rules or a search
+    last.hidden = !first.hidden;
     if (question) question.hidden = !first.hidden;
     fill(
       first,

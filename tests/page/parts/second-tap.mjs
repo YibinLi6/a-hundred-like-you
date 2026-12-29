@@ -40,6 +40,13 @@ const inWindow = async (page, selector, room = 0) => {
   assert.ok(one.top >= 0 && one.top <= bar.top - room, `${selector} begins at ${one.top}, and the bar at ${bar.top}`);
 };
 
+/** Goes to another place of the visit without a load, as with the buttons of the browser. */
+export const goTo = (page, place) =>
+  page.evaluate((place) => {
+    history.pushState({ place }, "");
+    dispatchEvent(new PopStateEvent("popstate", { state: { place } }));
+  }, place);
+
 /** The page comes in this language. */
 export const speaks = (page, code) =>
   page.addInitScript((code) => {
