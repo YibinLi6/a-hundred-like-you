@@ -66,7 +66,8 @@ export function loose(box, cols, seed) {
 }
 
 /** So many people may stand beside each other. Those who are too many for one row stand behind it. */
-const FILES = [10, 13, 17, 20, 25, 34, 50];
+const FILES = [10, 13, 17, 20, 25, 34, 50],
+  IN_FIVES = [10, 15, 20, 25, 35, 50]; // for a scene in which five belong together, or one of the five would be a stub
 const PITCH = 35, // the least room for one person to the side, in body units,
   LAPPED = 0.42, // or so much of what a wide pose takes: two rows of beds show every face
   DEPTH = 0.41, // and to the row behind, in heights: a head looks over the shoulders in front of it
@@ -85,7 +86,7 @@ const standings = new Map();
  * How a hundred people stand who came by themselves, for any place and size: in parties of one to four who stand close, with
  * gaps between these, on uneven ground, and no two of them equally large. `cols` of them are in a row. Place 0 is the left end
  * of the front row, and the next ones follow slantwise: whoever does the same stands together as a group, and in no line.
- * With `straight` place after place follows along the rows, and all in one row are equally large: a bus is one, too.
+ * With `straight` place after place follows along the rows, and all in one row are equally large: a bus is one, too, for five.
  *
  * Each is { row, col, across, even, up, size }: `across` goes from 0 to 1, `even` is the same in equal steps, `up` is
  * how far they stand behind their row, as a share of the way to the next one, and `size` is measured against the front row.
@@ -156,7 +157,7 @@ export function rows(
 ) {
   const top = FAR * TALLEST + gap,
     uneven = HILL + STRAY;
-  const fits = FILES.map((cols) => {
+  const fits = (straight ? IN_FIVES : FILES).map((cols) => {
     const n = ceil(COUNT / cols),
       fit = (spare) =>
         min(box.w / cols / max(PITCH, need * LAPPED), box.h / ((n - 1 + uneven + spare) * depth + top) / 100);

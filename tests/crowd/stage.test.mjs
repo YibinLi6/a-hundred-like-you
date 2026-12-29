@@ -214,6 +214,22 @@ test("those who do it stand in front, those with more trouble behind them, and t
       }
 });
 
+test("no flight of stairs and no bus is cut short at the end of a row: they are for five", () => {
+  for (const box of [...BOXES, [390, 230], [1366, 230]])
+    for (const [name, joint] of [
+      ["stairs", "knee"],
+      ["stairs", "hip"],
+      ["bus", "hip"],
+    ]) {
+      const goals = stand({ name, joint, front: 72, partly: 27 }, box),
+        inRow = goals.reduce((counts, { row }) => counts.with(row, counts[row] + 1), Array(20).fill(0));
+      assert.ok(
+        inRow.every((count) => count % 5 === 0),
+        `${name} in ${box}: ${inRow.filter(Boolean)} beside each other`,
+      );
+    }
+});
+
 test("no row of buses hides the windows of the next one", () => {
   for (const box of [
     [390, 230],
