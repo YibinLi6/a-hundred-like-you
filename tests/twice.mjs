@@ -2,7 +2,7 @@
 // computers sometimes stand still for seconds, and among thousands of tests one always loses against that. A mistake of
 // ours fails twice, and then the run has failed. It says which tests needed their second try.
 //
-//   node tests/twice.mjs --test-shard=1/2     with what `node --test` takes
+//   node tests/twice.mjs --test-shard=1/2     with what `node --test` takes. Without a file it is all of them
 
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -19,24 +19,33 @@ const MOST = 20;
  * For `node --test --test-reporter`: a line of JSON for every test, [its file, its whole name, whether it passed]. A test knows
  * only where it is written, and that can be a file that others import. Which file was started is told after its tests. For
  * one that broke off there is no name, and for tests that nobody can say the file of there is no file.
+ *
+ * Where a part of a test has failed (t.test), the line is about the whole test: Node finds no part by its name.
  */
 export default async function* reporter(source) {
   const above = [];
-  let tests = [];
-  const linesOf = (file, all) => all.map((one) => `${JSON.stringify([path.relative(ROOT, file), ...one])}\n`).join("");
+  let tests = []; // [[the names of what it stands in, and its own], whether it passed]
+  const lineOf = (file, names, passed) => `${JSON.stringify([file, names?.join(" ") ?? null, passed])}\n`;
+  const linesOf = (file, all) => all.map((one) => lineOf(path.relative(ROOT, file), ...one)).join("");
   for await (const { type, data } of source) {
     if (type === "test:start") above[data.nesting] = data.name;
     if (type === "test:summary" && data.file) yield linesOf(data.file, tests.splice(0));
     if (type !== "test:pass" && type !== "test:fail") continue;
     if (data.skip !== undefined || data.todo !== undefined) continue; // neither of them makes a run fail
-    if (data.details?.error?.failureType === "subtestsFailed") continue; // whoever failed in it has a line already
-    const passed = type === "test:pass";
+    const passed = type === "test:pass",
+      isGroup = data.details?.type === "suite";
+    if (isGroup && data.details.error?.failureType === "subtestsFailed") continue; // whoever failed in it has a line already
     if (!passed && data.nesting === 0 && path.resolve(ROOT, data.name) === data.file) {
       tests = [];
       yield linesOf(data.file, [[null, false]]);
-    } else tests.push([[...above.slice(0, data.nesting), data.name].join(" "), passed]);
+      continue;
+    }
+    const names = [...above.slice(0, data.nesting), data.name];
+    const isPart = ([one]) => one.length > names.length && names.every((name, i) => one[i] === name);
+    if (!isGroup) tests = tests.filter((one) => !isPart(one)); // its parts have come before it
+    tests.push([names, passed]);
   }
-  for (const one of tests) yield `${JSON.stringify([null, ...one])}\n`;
+  for (const one of tests) yield lineOf(null, ...one);
 }
 
 /** :return: { isGood, results }, with the lines of the reporter in `results` */
@@ -56,16 +65,21 @@ function runTests(...what) {
 
 const exactly = (name) => `--test-name-pattern=^${name.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}$`;
 
-/** Whether everything that failed in a file passes now. A name that nobody finds any more has not passed, nor has a file without a test. */
-function passesAlone(file, names) {
+/** Which of a file's tests fail again. So does a name that nobody finds any more, and a file without a test. */
+function failAgain(file, names) {
   const isWhole = names.includes(null),
     { isGood, results } = runTests(...(isWhole ? [] : names.map(exactly)), file);
-  const hasPassed = (name) => results.some(([, other, passed]) => passed && (name === null || other === name));
-  return isGood && names.every(hasPassed);
+  const isRed = results.some(([, , passed]) => !passed);
+  const says = (name, whether) => results.some(([, other, passed]) => other === name && passed === whether);
+  return names.filter((name) => {
+    if (name === null || (!isGood && !isRed)) return !isGood || results.length === 0; // or something beside the tests is broken
+    return says(name, false) || !says(name, true);
+  });
 }
 
-function main() {
-  const { isGood, results } = runTests(...process.argv.slice(2), ALL);
+/** `what` is what `node --test` takes. Returns whether all is well in the end. */
+function main(what) {
+  const { isGood, results } = runTests(...what);
   if (isGood) return true;
   const failed = results.filter(([, , passed]) => !passed);
   if (failed.length === 0 || failed.length > MOST || failed.some(([file]) => file === null)) return false;
@@ -74,10 +88,10 @@ function main() {
   const twice = [];
   for (const [file, tests] of files) {
     const names = tests.map(([, name]) => name),
-      passed = passesAlone(file, names);
+      again = failAgain(file, names);
     for (const name of names) {
       const says = `${file}: ${name ?? "the whole file"}`;
-      if (!passed) twice.push(says);
+      if (again.includes(name)) twice.push(says);
       else if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Passed at its second try::${says}`);
       else console.log(`Passed at its second try: ${says}`);
     }
@@ -86,4 +100,8 @@ function main() {
   return twice.length === 0;
 }
 
-if (isStarted(import.meta) && !main()) process.exitCode = 1;
+if (isStarted(import.meta)) {
+  const what = process.argv.slice(2);
+  if (what.every((one) => one.startsWith("-"))) what.push(ALL);
+  if (!main(what)) process.exitCode = 1;
+}

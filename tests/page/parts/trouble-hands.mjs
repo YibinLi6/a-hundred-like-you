@@ -263,8 +263,8 @@ export function troubleHands(world) {
     const spoken = page.locator("#guide .caption");
     await spoken.waitFor();
     await page.evaluate(sendAtOnce, ["What does that mean?", "Who made this page?"]);
-    await page.waitForTimeout(1500);
-    assert.match(await textOf(page, "#guide"), /You: “?Who made this page/);
+    await page.locator("#guide:not(.busy)", { hasText: /You: “?Who made this page/ }).waitFor();
+    await page.waitForTimeout(700); // the end of the first one comes late
     assert.deepEqual([await spoken.isVisible(), /is reading/.test(await textOf(page, "#guide"))], [true, false]);
   });
 
@@ -352,6 +352,8 @@ export function troubleHands(world) {
     }
     await answered(page);
     await page.getByRole("button", { name: "Make a page for my appointment" }).first().click();
+    await scene(page, "sheet");
+    await page.locator("#sheet .paper", { hasText: /\d+ of 100 people/ }).waitFor();
     assert.match(
       await textOf(page, "#sheet .paper"),
       /About a new hip .* Put on my own socks or tights \d+ of 100 people/,

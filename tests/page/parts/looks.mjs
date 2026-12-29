@@ -469,15 +469,15 @@ export function looks(world) {
     await answered(page);
     for (const [words, reply, says] of [
       [
-        "Thank you, that is good to know.",
+        "Thank you, that is really good to know.",
         {
           text: `Take your time with it, ${"and read it again tomorrow with somebody who knows you well, ".repeat(5)}because two see more than one.`,
         },
         "Take your time",
       ],
-      ["Thank you, that is kind.", { status: 429, says: "3040: no capacity" }, "busy just now"],
+      ["Thank you, that is really kind.", { status: 429, says: "3040: no capacity" }, "busy just now"],
       [
-        "Thank you, that is kind of you.",
+        "Thank you, that is really kind of you.",
         { status: 429, says: "3036: daily free allocation" },
         "allowance for today is used up",
       ],

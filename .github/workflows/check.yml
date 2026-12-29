@@ -1,6 +1,6 @@
 # Builds everything from the public files of NHS England on computers that have never seen this
 # project, and runs all our tests there: with the oldest version of Node that package.json allows and
-# with a newer one, on Linux and on Windows. Each of these has two jobs, with half of the test files each,
+# with a newer one, on Linux and on Windows. Each of these has four jobs, with a quarter of the test files each,
 # so that the answer comes sooner. "npm test" runs the same tests in one go. What failed is run once more,
 # alone (tests/twice.mjs), because these computers may stand still for seconds. A mistake of ours fails
 # twice, and the page of the run names every test that needed its second try. Then it puts one agentic
@@ -37,10 +37,10 @@ jobs:
           - { os: ubuntu-latest, node: "22.15" }
           - { os: ubuntu-latest, node: "24", everything: true }
           - { os: windows-latest, node: "24" }
-        half: [1, 2]
-    name: ${{ matrix.computer.os }}, Node ${{ matrix.computer.node }}, half ${{ matrix.half }}
+        quarter: [1, 2, 3, 4]
+    name: ${{ matrix.computer.os }}, Node ${{ matrix.computer.node }}, ${{ matrix.quarter }} of 4
     runs-on: ${{ matrix.computer.os }}
-    timeout-minutes: 180 # all tests in one go took up to 73 minutes here, and these computers are not all alike
+    timeout-minutes: 120 # these computers are not all alike
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,15 +59,15 @@ jobs:
 
       - run: npm run build -- --strict
       - run: npm run pretest # says what is missing here, because the tests that need it are skipped
-      - run: node tests/twice.mjs --test-shard=${{ matrix.half }}/2 2>&1 | tee said.txt
+      - run: node tests/twice.mjs --test-shard=${{ matrix.quarter }}/4 2>&1 | tee said.txt
       - if: failure()
         uses: ./.github/actions/say-why
 
       # The last two look at what was built. That is the same on every computer, so once is enough.
       # This one opens tables of our desks with code that shares nothing with the kit, and counts again.
-      - if: matrix.computer.everything && matrix.half == 1
+      - if: matrix.computer.everything && matrix.quarter == 1
         run: python3 -I tests/second-look/second_look.py
-      - if: matrix.computer.everything && matrix.half == 1
+      - if: matrix.computer.everything && matrix.quarter == 1
         run: npm run check
 
   # A computer that can't get the files or the browser skips the visit and says why. The visit has a

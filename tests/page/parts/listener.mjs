@@ -117,7 +117,8 @@ export function listenerPart(world) {
               [await notice.getAttribute("lang"), await notice.getAttribute("dir")],
               [code, onRight ? "rtl" : "ltr"],
             );
-            assert.deepEqual(await notice.locator("p").evaluateAll((all) => all.map((one) => [one.lang, one.dir])), [
+            const says = notice.locator(".panel-body p"); // what a screen reader is told in between stands beside it
+            assert.deepEqual(await says.evaluateAll((all) => all.map((one) => [one.lang, one.dir])), [
               ...(code === "en" ? [] : [[code, onRight ? "rtl" : "ltr"]]),
               ["en", "ltr"],
             ]);
