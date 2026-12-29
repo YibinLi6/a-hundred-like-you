@@ -11,7 +11,7 @@ import { pageIn, speakLikeThePage, wordsIn } from "./language.js";
 import { isOnPhone, speak } from "./speak.js";
 
 const WORDS = {
-  box: t`Ask about the first weeks, in any language`,
+  box: t`Ask about the first weeks, such as “When can I drive?”`,
   boxNarrow: t`Ask about these weeks`,
   who: { guide: t`The recovery desk` },
   doing: {

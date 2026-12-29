@@ -34,12 +34,12 @@ export default {
   // --- The guide ----------------------------------------------------------------------------------
 
   "The evidence desk": "我们的医学研究网页",
-  "Ask what might help, in any language": "问问什么可能有帮助，用哪种语言都可以",
+  "Ask what might help, such as “Do exercises help?”": "问问什么可能有帮助，例如“锻炼有用吗？”", // not read yet
   "Ask what might help": "问问什么可能有帮助",
   "The evidence desk is reading what you wrote": "这个网页正在读您写的话",
   "The evidence desk is looking through its cards": "这个网页正在查它的卡片",
   "The recovery desk": "我们的康复网页",
-  "Ask about the first weeks, in any language": "问问头几周的事，用哪种语言都可以",
+  "Ask about the first weeks, such as “When can I drive?”": "问问头几周的事，例如“什么时候能开车？”", // not read yet
   "Ask about these weeks": "问问这几周的事",
   "The recovery desk is reading what you wrote": "这个网页正在读您写的话",
   "The recovery desk is looking through its cards": "这个网页正在查它的卡片",

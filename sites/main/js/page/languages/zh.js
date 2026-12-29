@@ -806,6 +806,7 @@ const sentences = {
   "Open this desk": "打开这个网页（英文）",
   "the {1}": "{1}",
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "{1}约六个月后，在{3}做手术的每100人中，有{2}人{4}。",
+  "{1} of 100 people operated on at {2}": "在{2}做手术的每100人中，有{1}人", // not read yet
   "Before the operation it was {1} of 100.": "手术前，每100人中有{1}人。",
   "About {1} people answered there.": "那里约有{1}人回答了。",
   "Give or take {1}. This hospital blurs its figures a little, so that nobody can be picked out.": "上下可能相差{1}人。这家医院把数字稍微模糊了一点，这样谁也不会被认出来。", // not read yet
@@ -816,11 +817,11 @@ const sentences = {
   "under 1": "不到1",
   "over 99": "超过99",
   "{1} to {2}": "{1}到{2}",
-  "usual for people who started out alike": "情况相似的人通常有这么多",
-  "usual across England": "整个英格兰通常有这么多",
+  "would be usual for people who were much the same before the operation": "是手术前情况差不多的人通常的结果", // not read yet
+  "is usual across England": "是整个英格兰通常的结果", // not read yet
   "{1} would be usual": "通常是{1}",
   "{1} is usual across England": "整个英格兰通常是{1}",
-  "{1}. By chance alone, most hospitals with this many answers would get {2} to {3}, so {4} is nothing unusual.": "{1}。有这么多人回答时，单凭偶然，大多数医院的数字就会在{2}到{3}之间，所以{4}并不奇怪。", // not read yet
+  "{1} is nothing unusual. Chance alone makes hospitals with this many answers differ by that much.": "{1}并不奇怪。有这么多人回答时，单凭偶然，各家医院就会有这么大的差别。", // not read yet
   "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答时，单凭偶然，大多数医院的数字会在{3}到{4}之间。这{5}家医院里，超出偶然范围的比单凭偶然会出现的还要多。", // not read yet
   "These figures can't say why.": "为什么会这样，这些数字说不出来。", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "仅靠偶然很难解释这个差别：{1}，而有这么多人回答的医院，因为偶然，大多数会在{2}到{3}之间。",
@@ -1163,7 +1164,7 @@ const sentences = {
   "You": "您",
   "You: {1}": "您：{1}", // not read yet
   "This page": "本页",
-  "Ask the guide, in any language": "问助手，什么语言都可以",
+  "Ask the guide, such as “When can I drive again?”": "问助手，例如“我什么时候能再开车？”", // not read yet
   "Ask the guide": "问助手",
   "Send": "发送",
   "Please stop": "请停止",
@@ -1253,10 +1254,7 @@ const sentences = {
   // --- Who did what --------------------------------------------------------------------------------
 
   "Who did what": "谁做了什么", // not read yet
-  "An AI": "AI", // not read yet
-  "write, tap and allow": "写、点、同意", // not read yet
-  "reads and answers": "读和回答", // not read yet
-  "checks, counts and crosses out": "核对、计算、划掉", // not read yet
+  "You write, tap and allow. An AI reads and answers. This page checks, counts and crosses out.": "您写、点、同意。人工智能（AI）读和回答。本页面核对、计算、划掉。", // not read yet
   "the desk for your hospital": "您医院的网页", // not read yet
   "the goal finder": "找目标的助手", // not read yet
   "the sheet writer": "写问题单的助手", // not read yet
@@ -1281,7 +1279,7 @@ const sentences = {
   "Heard a sign that may need help now.": "听出了可能需要马上求助的迹象。", // not read yet
   "Heard no wish in it.": "没有从中听出愿望。", // not read yet
   "Listener": "留意求助的助手", // not read yet
-  "Listened for a call for help, in any language.": "留意有没有人求助，不管用什么语言。", // not read yet
+  "Listened for a call for help.": "留意有没有人求助。", // not read yet
   "It heard one.": "听到了求助。", // not read yet
   "It heard none.": "没有听到求助。", // not read yet
   "Was asked, and gave an answer.": "被问到，并作了回答。", // not read yet

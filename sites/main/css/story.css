@@ -1,65 +1,69 @@
 /* Who did what (js/page/story.js): the first part of "Who was asked". It comes while
    the page is in use, so everything here stays inside .story. */
 
-.story { --gap: clamp(1.5rem, 3.5vw, 3.5rem); container-type: inline-size; }
-.story .hands { display: none; }
-.story .no-ai { margin-top: .5rem; }
+.story .each { margin-top: .5rem; font-size: var(--t-lead); }
 .story > details { margin-top: .5rem; }
-
-/* What tells the three apart is what a step is made of: a slip of paper, somebody who stands there, or type alone. */
 .story .relay { margin-top: 1.5rem; }
-.story .step { position: relative; padding-block: 0 1.75rem; font-size: var(--t-small); line-height: 1.35; }
+
+/* Every step hangs on one line, from the first to the last. What tells the three apart is what a step is made of: a slip of
+   paper, somebody who stands on a stage of their own, or type alone. */
+.story .step { --hang: 1.75rem; position: relative; padding-block: .25rem 1.5rem; padding-inline-start: var(--hang); font-size: var(--t-small); line-height: 1.35; }
+.story .step::before { content: ""; position: absolute; inset: 0 auto 0 .375rem; width: 3px; background: var(--floor-line); }
+.story .step:first-child::before { top: 1rem; }
+.story .step:last-child::before { bottom: auto; height: 1rem; }
+.story .step::after { content: ""; position: absolute; top: .75rem; inset-inline-start: 0; width: .9rem; height: .9rem; border-radius: 50%; background: var(--floor-accent); }
 .story .step p + p { margin-top: .4rem; }
 .story .hand b { font: 640 var(--t-label)/1.12 var(--display); letter-spacing: -.01em; }
 .story .step .t-sub { line-height: 1.15; }
 .story .step .t-sub:not(.tally) + p { margin-top: .25rem; }
-.story .hand + .note { margin-top: .4rem; }
-.story .note { padding: .85rem 1.25rem 1rem; border-radius: var(--cut-sheet); background: var(--floor-paper); color: var(--floor-pen); }
+.story .deed { margin-top: .4rem; }
+.story .tally { font-size: var(--t-head); }
+.story .note { width: fit-content; max-width: 100%; padding: .75rem 1.25rem .9rem; border-radius: var(--cut-sheet); background: var(--floor-paper); color: var(--floor-pen); }
 .story .note:has(.wrote) { background: #FFF; }
+.story .note .wrote { font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
 .story .note q { quotes: none; }
-.story .by-ai { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 1rem; }
-.story .by-ai .proof { grid-column: 1 / -1; }
-.story .by-ai img { width: 100%; height: auto; }
-.story .by-ai .giver { width: 4.75rem; margin-inline-start: auto; }
+.story .by-ai { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); column-gap: .85rem; margin-block: .25rem 1.75rem; padding: 1rem 1rem .35rem 0; border-radius: var(--cut-sheet); background: linear-gradient(#26233A 0 0) var(--hang) 0 no-repeat; }
+.story .by-ai > * { grid-column: 2; min-width: 0; }
+.story .by-ai::before { top: -.25rem; bottom: -1.75rem; }
+.story .by-ai::after { top: 1.4rem; }
+.story .by-ai img { grid-area: 1 / 1 / span 3; align-self: start; justify-self: end; width: 3.5rem; height: auto; }
+.story .by-ai .giver { width: 3rem; }
+.story .by-ai .proof[open] { grid-column: 1 / -1; padding-inline-start: 1rem; }
 .story .by-ai .hand b, .story .tally b { color: var(--floor-accent); }
 .story .step s { text-decoration-color: #E8604C; text-decoration-thickness: max(2px, .07em); }
 
 /* Word for word: what went through the wires. */
 .story .proof h4 { margin: .75rem 0 .35rem; font-size: 1.125rem; }
-.story .proof pre { max-height: 18rem; margin: 0; padding: .7rem .9rem; overflow: auto; border-radius: var(--cut-sheet); background: #26233A; font: 400 1rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.story .proof pre { max-height: 18rem; margin: 0; padding: .7rem .9rem; overflow: auto; border-radius: var(--cut-sheet); background: var(--floor); font: 400 1rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.story .by-page .proof pre { background: #26233A; }
 .story .proof a { overflow-wrap: anywhere; }
-.story .proof > p { margin-top: .6rem; }
+.story .exact > p { margin-top: .6rem; }
 .story .proof[open]:not(:last-child) { margin-bottom: 1.5rem; }
 
-/* One below the other, a line runs through all of them, and each hangs on it. */
-@media (max-width: 62rem) {
-  .story .step { padding-inline-start: 1.5rem; }
-  .story .step::before { content: ""; position: absolute; inset: .7rem auto -.7rem .375rem; width: 3px; background: var(--floor-line); }
-  .story .step:last-child::before { display: none; }
-  .story .step::after { content: ""; position: absolute; top: .4rem; inset-inline-start: 0; width: .9rem; height: .9rem; border-radius: 50%; background: var(--floor-accent); }
-}
-
-/* Side by side each has a column. The line that hands on comes from the one before. */
+/* A wide window shows a step as one row: who it was, what they did, and at the end the way to the exact words. */
 @media (min-width: 62.01rem) {
-  .story .hands, .story .relay { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); }
-  .story .hands { margin-top: 1.5rem; }
-  .story .hands span { display: block; margin-top: .25rem; font-size: var(--t-small); }
-  .story .step { --column: calc((100cqi - 2 * var(--gap)) / 3); padding-top: 1.25rem; }
-  .story .step::before { content: ""; position: absolute; top: 0; inset-inline: 0; height: 3px; background: var(--floor-line); }
-  .story .step.from-right::before { inset-inline-end: .75rem; } /* where the words of the other column begin */
-  .story .step.from-left { margin-inline-start: calc(-1 * var(--gap)); padding-inline-start: calc(100% + var(--gap) - var(--column)); }
-  .story .step.from-right { margin-inline-end: calc(-1 * var(--gap)); padding-inline-end: calc(100% + var(--gap) - var(--column)); }
-  .story .step::after { content: ""; position: absolute; top: -.375rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--floor-accent); }
-  .story .step.from-left::after { inset-inline-start: calc(100% - var(--column) - .45rem); }
-  .story .step.from-right::after { inset-inline-start: calc(var(--column) - .45rem); }
-  .story .step:not(.from-left, .from-right)::after { inset-inline-start: 0; }
-  .story .ears-wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .story .ears-wide + * { margin-top: 0; }
-  .story .by-you { padding-top: .9rem; }
-}
-
-/* Whose column it is stays in sight while the steps go by. */
-@media (min-width: 62.01rem) and (min-height: 40rem) {
-  .story .hands { position: sticky; top: -1.625rem; z-index: 1; margin-top: .75rem; padding-block: .75rem .625rem; background: var(--floor); } /* the panel itself begins so much lower */
-  .story :is(summary, a, pre) { scroll-margin-top: 7rem; }
+  .story .relay { margin-top: 2rem; }
+  .story .step { --hang: 7.5rem; display: grid; grid-template-columns: 17rem minmax(0, 1fr); column-gap: 1.5rem; align-items: start; padding-block: .75rem 1.5rem; font-size: var(--t-body); }
+  .story .step::before { inset-inline-start: calc(var(--hang) - 4.25rem); }
+  .story .relay:not(:has(.by-ai)) .step { --hang: 4.625rem; } /* nobody stands there */
+  .story .step:first-child::before { top: 1.75rem; }
+  .story .step:last-child::before { height: 1.5rem; }
+  .story .step::after { top: 1.15rem; inset-inline-start: calc(var(--hang) - 4.625rem); }
+  .story .deed { margin-top: 0; padding-top: .15rem; }
+  .story .deed > p { max-width: 46em; }
+  .story .by-you .deed { padding-top: 0; }
+  .story .by-you, .story .by-ai { align-items: center; }
+  .story .by-you::after { top: calc(50% - .8rem); }
+  .story .tally { font-size: var(--t-say); }
+  .story .by-ai { grid-template-columns: 17rem minmax(0, 1fr) auto; min-height: 6.25rem; margin-block: .5rem 1rem; padding: 0; padding-inline-start: 7.5rem; background: #26233A; }
+  .story .by-ai::before { top: -.5rem; bottom: -1rem; }
+  .story .by-ai::after { display: none; }
+  .story .by-ai > * { grid-column: auto; }
+  .story .by-ai :is(.hand, .deed) { padding-block: 1.1rem; }
+  .story .by-ai img { grid-area: auto; position: absolute; bottom: 0; inset-inline-start: 1rem; width: 5.25rem; }
+  .story .by-ai .giver { width: 3.9rem; inset-inline-start: 1.5rem; }
+  .story .by-ai .proof { padding-inline-end: 1.5rem; }
+  .story .by-ai .proof[open] { grid-column: 1 / -1; padding: 0 1.5rem 1.5rem 0; }
+  .story .exact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; }
+  .story .exact > :not(div) { grid-column: 1 / -1; }
 }

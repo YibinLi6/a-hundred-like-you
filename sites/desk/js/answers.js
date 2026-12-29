@@ -300,7 +300,7 @@ function howToRead(desk, typed) {
     return null;
   const beside = isBlurred
     ? `${BLURRED} “Give or take” says how far off the number can be.`
-    : "Next to it stands what is usual for people who started out alike.";
+    : "Next to it stands what would be usual for people who were much the same before the operation.";
   return {
     say: `The large number is how many of 100 people operated on here could do it with little or no difficulty. ${beside}`,
     ways: [LIMITS],

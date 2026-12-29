@@ -117,15 +117,13 @@ test("the words say what chance can do, and never more than that", () => {
     say = (question, of100, beside) => sayChance(question, of100, beside, 256);
   assert.deepEqual(say(goal, 23, { usual: 28, low: 22, high: 34, where: "inside" }), {
     range: "22 to 34",
-    label: "usual for people who started out alike",
-    sentence:
-      "28 would be usual. By chance alone, most hospitals with this many answers would get 22 to 34, so 23 is nothing unusual.",
+    label: "would be usual for people who were much the same before the operation",
+    sentence: "23 is nothing unusual. Chance alone makes hospitals with this many answers differ by that much.",
   });
   assert.deepEqual(say(worry, 0, { usual: 2, low: 0, high: 4, where: "inside" }), {
     range: "0 to 4",
-    label: "usual across England",
-    sentence:
-      "2 is usual across England. By chance alone, most hospitals with this many answers would get 0 to 4, so under 1 is nothing unusual.",
+    label: "is usual across England",
+    sentence: "Under 1 is nothing unusual. Chance alone makes hospitals with this many answers differ by that much.",
   });
   assert.match(
     say(goal, 20, { usual: 28, low: 22, high: 34, where: "outside" }).sentence,

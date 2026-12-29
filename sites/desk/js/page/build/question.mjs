@@ -128,7 +128,8 @@ function ownPart({ question, figure, beside, facts, heading, first, open }) {
   const { id, can, kind, traits, note } = question,
     england = facts[`${id}-everyone`].value;
   const chance = beside && sayChance(question, figure.of100, beside, facts.desks.text),
-    alike = traits.length > 0;
+    alike = traits.length > 0,
+    short = chance?.label.indexOf("usual") + "usual".length; // "would be usual"
   return line(
     {
       question,
@@ -140,7 +141,7 @@ function ownPart({ question, figure, beside, facts, heading, first, open }) {
       range: beside,
       beside: chance
         ? html`<b class="range">${chance.range}</b>
-            <span>usual<span class="more">${chance.label.replace("usual", "")}</span></span>`
+            <span>${chance.label.slice(0, short)}<span class="more">${chance.label.slice(short)}</span></span>`
         : html`<b>${sayShare(england)}</b> <span><span class="more">${OF_100} </span>across England</span>`,
     },
     html`${hundred(
@@ -163,8 +164,9 @@ function ownPart({ question, figure, beside, facts, heading, first, open }) {
             ${sentences(
               chance?.sentence,
               figure.giveOrTake && BLURRED,
-              // Where England's figure stands above already, only the note needs it: it is about people from everywhere.
-              (note || (beside && alike)) && `Across England it was ${inside(england)} of 100.`,
+              // Where the words about chance name England's figure already, only the note needs it: it is about people from everywhere.
+              (note || (beside && (alike || beside.where === "inside"))) &&
+                `Across England it was ${inside(england)} of 100.`,
               note,
             )}
           </p>`

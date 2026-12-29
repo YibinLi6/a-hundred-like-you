@@ -51,8 +51,8 @@ const JUMPS = 260,
   COMES = 140,
   GOES = 110;
 
-/** `id` is the id of the heading. */
-export function headline(id) {
+/** `id` is the id of the heading, and `level` its rank. */
+export function headline(id, level = "h1") {
   const hundred = el("span", { class: "among t-say" });
   const small = el("span", { class: "than t-sub" });
   const figure = el("span", { class: "t-number" });
@@ -63,7 +63,7 @@ export function headline(id) {
   const others = el("span", { class: "others" });
   const still = el("span", { class: "still" });
   const element = el(
-    "h1",
+    level,
     { class: "result", id, tabindex: "-1" },
     hundred,
     " ",

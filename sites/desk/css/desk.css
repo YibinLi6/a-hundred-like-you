@@ -7,20 +7,21 @@
    The table floats at the side, and the words run past it. The first line of people clears it. */
 
 .who { float: left; padding-left: var(--side); }
-.who, .own-desk.early { width: calc(100% - 26.6rem - var(--side)); }
-.who h1 { margin: .5rem 0 1rem; }
+.who, .own-desk.early { width: calc(100% - 30rem - var(--side)); }
+.who h1 { margin: .35rem 0 .75rem; }
 .who .t-label { text-wrap: balance; }
 .who p { max-width: 36em; }
-.who p + p { margin-top: .75rem; }
+.who p + p { margin-top: .5rem; }
 
-.hidden-table { float: right; width: 22.5rem; margin: .5rem var(--side) .5rem 4rem; font-size: var(--t-small); }
-.hidden-table h2 { margin: .75rem 0 .3rem; font-size: 1.5rem; line-height: 1.1; letter-spacing: -.01em; }
+.hidden-table { float: right; display: grid; grid-template: auto 1fr / 11rem minmax(0, 1fr); gap: .3rem 1.25rem; align-items: start; width: 27.5rem; margin: .5rem var(--side) .5rem 2.5rem; font-size: 1.125rem; line-height: 1.35; }
+.hidden-table h2 { margin: 0; font-size: 1.375rem; line-height: 1.1; letter-spacing: -.01em; }
+.hidden-table .cloth { grid-row: 1 / 3; }
 
 /* --- What it says, for a knee and for a hip -------------------------------------------------------- */
 
 .joint { clear: left; padding: var(--above) var(--side) 0; }
 /* The first figures follow at once, so that they are on the first screen. */
-.hidden-table + .joint { padding-top: 2.75rem; }
+.hidden-table + .joint { padding-top: 1.5rem; }
 .joint > p { max-width: 46em; margin-top: .75rem; }
 .joint > :is(h2, h3, p) + .fold { margin-top: 1rem; }
 .hidden-table + .joint > .fold:first-of-type { clear: both; }
@@ -50,8 +51,10 @@
 /* Questions without a figure from here stand together in one line, with the reason and all of England behind it. */
 .missing > p { max-width: 46em; margin: .25rem 0 1.25rem; }
 .missing > :last-child { border-bottom: 0; }
-.question[open] > summary > * { column-gap: 1.5rem; font-size: var(--t-sub); }
-.question[open] summary b { font-size: 2.75rem; line-height: 1; letter-spacing: -.03em; }
+.question[open] > summary > * { grid-template-columns: max-content minmax(0, 1fr) 24rem; column-gap: 1.5rem; font-size: var(--t-sub); }
+.question[open] .of { font: 560 1.5rem/1.2 var(--display); }
+.question[open] .figure b { font-size: clamp(5.5rem, 9vw, 7.5rem); line-height: .95; letter-spacing: -.04em; }
+.question[open] .beside b { display: table; font-size: var(--t-sub); line-height: 1.1; letter-spacing: -.02em; }
 
 /* The one an answer is about gets the solid bar that marks a choice everywhere on our sites. */
 .question:target > summary .name, h3:target > span { display: block; width: fit-content; margin-left: -.3em; padding: .15em .3em .25em; border-radius: var(--cut-sheet); background: var(--ink); color: var(--ground); }

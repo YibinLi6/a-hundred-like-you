@@ -854,6 +854,7 @@ const sentences = {
   "Open this desk": "Abrir esta página (en inglés)",
   "the {1}": "{1}", // "the Royal Wolverhampton"
   "About six months after {1}, {2} of 100 people operated on at {3} {4}.": "Unos seis meses después de recibir {1}, {2} de cada 100 personas operadas en {3} {4}.",
+  "{1} of 100 people operated on at {2}": "{1} de cada 100 personas operadas en {2}", // not read yet
   "Before the operation it was {1} of 100.": { one: "Antes de la operación era {1} de cada 100.", other: "Antes de la operación eran {1} de cada 100." },
   "About {1} people answered there.": "Allí respondieron unas {1} personas.",
   "Give or take {1}. This hospital blurs its figures a little, so that nobody can be picked out.": "Con un margen de {1} arriba o abajo. Este hospital difumina un poco sus cifras para que no se pueda reconocer a nadie.", // not read yet
@@ -864,11 +865,11 @@ const sentences = {
   "under 1": "menos de 1",
   "over 99": "más de 99",
   "{1} to {2}": "de {1} a {2}",
-  "usual for people who started out alike": "lo habitual entre quienes empezaron igual",
-  "usual across England": "lo habitual en toda Inglaterra",
+  "would be usual for people who were much the same before the operation": "es lo habitual entre personas que estaban más o menos igual antes de la operación", // not read yet
+  "is usual across England": "es lo habitual en toda Inglaterra", // not read yet
   "{1} would be usual": "lo habitual sería {1}",
   "{1} is usual across England": "lo habitual en toda Inglaterra es {1}",
-  "{1}. By chance alone, most hospitals with this many answers would get {2} to {3}, so {4} is nothing unusual.": "{1}. Solo por azar, la mayoría de los hospitales con este número de respuestas quedarían entre {2} y {3}, así que {4} no es nada raro.", // not read yet
+  "{1} is nothing unusual. Chance alone makes hospitals with this many answers differ by that much.": "{1} no es nada raro. El azar por sí solo hace que los hospitales con este número de respuestas se diferencien así.", // not read yet
   "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1} queda fuera de lo que suele hacer el azar: {2}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre {3} y {4}. De los {5} hospitales, quedan fuera más de los que explica el azar.", // not read yet
   "These figures can't say why.": "Estas cifras no pueden decir por qué.", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "El azar por sí solo casi no explica la diferencia: {1}, y por azar la mayoría de los hospitales con este número de respuestas quedan entre {2} y {3}.",
@@ -1211,7 +1212,7 @@ const sentences = {
   "You": "Usted",
   "You: {1}": "Usted: {1}", // not read yet
   "This page": "Esta página",
-  "Ask the guide, in any language": "Pregunte a la guía, en cualquier idioma",
+  "Ask the guide, such as “When can I drive again?”": "Pregunte a la guía, por ejemplo “¿Cuándo podré conducir?”", // not read yet
   "Ask the guide": "Pregunte a la guía",
   "Send": "Enviar",
   "Please stop": "Pare, por favor",
@@ -1301,10 +1302,7 @@ const sentences = {
   // --- Who did what --------------------------------------------------------------------------------
 
   "Who did what": "Quién hizo qué", // not read yet
-  "An AI": "Una IA", // not read yet
-  "write, tap and allow": "escribe, toca y permite", // not read yet
-  "reads and answers": "lee y responde", // not read yet
-  "checks, counts and crosses out": "comprueba, cuenta y tacha", // not read yet
+  "You write, tap and allow. An AI reads and answers. This page checks, counts and crosses out.": "Usted escribe, toca y permite. Una IA lee y responde. Esta página comprueba, cuenta y tacha.", // not read yet
   "the desk for your hospital": "la página de su hospital", // not read yet
   "the goal finder": "el buscador de objetivos", // not read yet
   "the sheet writer": "el redactor de la hoja", // not read yet
@@ -1329,7 +1327,7 @@ const sentences = {
   "Heard a sign that may need help now.": "Detectó una señal de que quizá haga falta ayuda ahora.", // not read yet
   "Heard no wish in it.": "No encontró ningún deseo.", // not read yet
   "Listener": "Oyente", // not read yet
-  "Listened for a call for help, in any language.": "Escuchó por si alguien pedía ayuda, en cualquier idioma.", // not read yet
+  "Listened for a call for help.": "Escuchó por si alguien pedía ayuda.", // not read yet
   "It heard one.": "Oyó una petición de ayuda.", // not read yet
   "It heard none.": "No oyó ninguna petición de ayuda.", // not read yet
   "Was asked, and gave an answer.": "Se le preguntó y respondió.", // not read yet

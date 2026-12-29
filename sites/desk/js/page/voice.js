@@ -11,7 +11,7 @@ import { isOnPhone, speak } from "./speak.js";
 import { showTogether } from "./together.js";
 
 const WORDS = {
-  box: "Ask this desk, in any language",
+  box: "Ask this desk, such as “How many could kneel?”",
   boxNarrow: "Ask this desk",
   who: { guide: "This desk", page: "This desk" },
   doing: {

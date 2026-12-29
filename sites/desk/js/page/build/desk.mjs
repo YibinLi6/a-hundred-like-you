@@ -51,7 +51,7 @@ export function deskPage({ desk, region, catalogue, facts, all, main, source }) 
     name,
     main,
     title,
-    size: title.length <= 28 ? "t-poster" : title.length <= 48 ? "t-title" : "t-say",
+    size: title.length <= 28 ? "t-title" : title.length <= 48 ? "t-say" : "t-head",
     notice: desk.statement,
     tell: tellUs(source),
     all: `all ${region.desks.length} desks in ${called(region.name)}`,

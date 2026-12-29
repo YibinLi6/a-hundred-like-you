@@ -54,7 +54,7 @@ const NO_VERDICT =
 const NOT_OURS =
   "That is for you and your surgeon to decide. This desk only shows how it went for people operated on here.";
 const KNEELING =
-  "63 of 100 people operated on here could kneel down and get up again with little or no difficulty, about six months after a new knee. 54 to 66 is usual for people who started out alike.";
+  "63 of 100 people operated on here could kneel down and get up again with little or no difficulty, about six months after a new knee. 54 to 66 would be usual for people who were much the same before the operation.";
 
 test("what can go wrong is answered from the problems that people reported", async () => {
   for (const typed of [
@@ -152,7 +152,7 @@ test("nobody hears how it will go for them, but how it went for others", async (
     const { text, ways } = await ask(typed);
     assert.equal(
       text,
-      "Nobody can say that for one person. This is how it went as a whole: 63 of 100 people operated on here said their knee problems were much better than before, about six months after a new knee. 54 to 66 is usual for people who started out alike.",
+      "Nobody can say that for one person. This is how it went as a whole: 63 of 100 people operated on here said their knee problems were much better than before, about six months after a new knee. 54 to 66 would be usual for people who were much the same before the operation.",
       typed,
     );
     assert.deepEqual(ways, [{ label: "People like you", people: "" }], typed);

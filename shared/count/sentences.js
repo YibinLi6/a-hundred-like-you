@@ -339,7 +339,9 @@ export const placeName = (name) => (/^the /i.test(name) ? t`the ${name.slice(4)}
  * What one hospital's desk says on its own.
  *
  * :param own: what Count.own returned
- * :return: { number, sentence, before, from, aloud }. Without a figure only `sentence` and `aloud`.
+ * :return: { number, among, what, blurred, sentence, before, from, aloud }. Without a figure only `sentence` and `aloud`.
+ *     `among` and `what` are the sentence in two parts, with the number first: "28 of 100 people operated on at ..." and
+ *     "could kneel down and get up again, about six months after a new knee." The number in `among` is as in sayAmong()
  */
 export function sayOwn(question, own) {
   const hospital = placeName(own.name);
@@ -365,14 +367,26 @@ export function sayOwn(question, own) {
   const blurred =
     figure.giveOrTake &&
     t`Give or take ${figure.giveOrTake}. This hospital blurs its figures a little, so that nobody can be picked out.`;
+  const did = t(question.can, number),
+    joint = NEW_JOINT[question.joint],
+    when = question.kind === "worry" ? t`asked about six months after ${joint}` : t`about six months after ${joint}`;
   const sentence = together(
-    t`About six months after ${NEW_JOINT[question.joint]}, ${number} of 100 people operated on at ${hospital} ${t(question.can, number)}.`,
+    t`About six months after ${joint}, ${number} of 100 people operated on at ${hospital} ${did}.`,
     blurred,
   );
   const before =
     figure.before === undefined ? "" : t`Before the operation it was ${sayNumber(figure.before / 100)} of 100.`;
   const from = t`About ${figure.people} people answered there.`;
-  return { number: capital(t`${number}`), sentence, before, from, aloud: together(sentence, before, from) };
+  return {
+    number: capital(t`${number}`),
+    among: t`${{ text: capital(t`${number}`) }} of 100 people operated on at ${hospital}`,
+    what: t`${did}, ${when}.`,
+    blurred,
+    sentence,
+    before,
+    from,
+    aloud: together(sentence, before, from),
+  };
 }
 
 const only = (sentence) => ({ sentence, aloud: sentence });

@@ -461,7 +461,7 @@ test(
     assert.deepEqual(await count.usual("RRF", KNEEL), { ok: true, figure: here });
     assert.match(
       sayChance(count.catalogue.questions[0], figure.of100, here, DESKS).sentence,
-      /^28 would be usual\. By chance alone, .+, so \d+ is nothing unusual\.$/,
+      /^\d+ is nothing unusual\. Chance alone makes hospitals with this many answers differ by that much\.$/,
     );
     assert.deepEqual(
       await count.usual("RRF", "knee-stairs"),

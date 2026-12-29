@@ -1,7 +1,7 @@
 // Says how one hospital's figure lies next to what is usual, and what chance alone can do. The page of
 // the hospital's desk and the main page both take their words from here, so that they say the same.
 
-import { capital, inEnglish, t, together } from "../ui/translate.js";
+import { inEnglish, t, together } from "../ui/translate.js";
 
 /** Goes once with the first range, where it is about people who started out alike. */
 export const WHAT_IS_USUAL =
@@ -17,11 +17,15 @@ export const shareOf = (of100) => (of100 <= 0 ? t`Under 1` : of100 >= 100 ? t`Ov
 /** The same in the middle of a sentence. */
 const inside = (of100) => (of100 <= 0 ? t`under 1` : of100 >= 100 ? t`over 99` : of100);
 
-/** What is usual, in few words: { range, label }, such as "24 to 36" and "usual for people who started out alike". */
+/** What is usual, in few words: { range, label }, such as "24 to 36" and "would be usual for people who were much the same before the
+ * operation". */
 export const rangeOf = ({ traits }, { low, high }) => ({
   range: t`${low} to ${high}`,
   // Some worries have nothing to do with how people started out. There England's figure is what is usual.
-  label: traits.length > 0 ? t`usual for people who started out alike` : t`usual across England`,
+  label:
+    traits.length > 0
+      ? t`would be usual for people who were much the same before the operation`
+      : t`is usual across England`,
 });
 
 /**
@@ -33,8 +37,8 @@ export const rangeOf = ({ traits }, { low, high }) => ({
  * :param beside: what usual.json in the desk's folder has for this question: { usual, low, high,
  *     where, maybeTheForm? }
  * :param desks: how many hospitals there are
- * :return: { range, label, sentence }, as in rangeOf, with a sentence such as "29 would be usual. By
- *     chance alone, most hospitals with this many answers would get 24 to 36, so 30 is nothing unusual."
+ * :return: { range, label, sentence }, as in rangeOf, with a sentence such as "30 is nothing
+ *     unusual. Chance alone makes hospitals with this many answers differ by that much."
  */
 export function chanceOf(question, of100, { usual, low, high, where, maybeTheForm = false }, desks) {
   const here = shareOf(of100),
@@ -43,7 +47,7 @@ export function chanceOf(question, of100, { usual, low, high, where, maybeTheFor
   return {
     ...rangeOf(question, { low, high }),
     sentence: {
-      inside: t`${capital(middle)}. By chance alone, most hospitals with this many answers would get ${low} to ${high}, so ${inside(of100)} is nothing unusual.`,
+      inside: t`${here} is nothing unusual. Chance alone makes hospitals with this many answers differ by that much.`,
       outside: together(
         t`${here} is outside what chance usually does: ${middle}, and chance alone puts most hospitals with this many answers between ${low} and ${high}. More of the ${desks} hospitals lie outside than chance explains.`,
         maybeTheForm ? THE_FORM : t`These figures can't say why.`,
