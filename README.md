@@ -143,7 +143,13 @@ npm run serve  # http://localhost:8100 and eleven more addresses, and the garden
 
 With a model on your own computer, what you type goes to no company: start Ollama or LM Studio, open **Set up the AI guide** at the top of the page, and pick one under **A model on this computer**.
 
-To check our work, once the data and the build are there:
+To check our work in about a minute, right after you have cloned it:
+
+```sh
+npm run test:quick  # every test that needs neither Chrome nor the files from NHS England
+```
+
+And once the data and the build are there:
 
 ```sh
 python3 tests/second-look/second_look.py  # opens the tables of two hospitals and counts again, with none of our code: seconds
@@ -152,6 +158,8 @@ npm run compare                           # is this the code that runs online? b
 npm ci                                    # one package, with which the tests open Chrome
 npm test                                  # everything: 45 to 75 minutes on GitHub's computers
 ```
+
+[On GitHub](.github/workflows/check.yml) a test that fails is run once more, alone, because those computers may stand still for seconds. A mistake of ours fails twice. The page of the run names each test that needed its second try.
 
 ## Seven files worth opening
 

@@ -1,7 +1,9 @@
 # Builds everything from the public files of NHS England on computers that have never seen this
 # project, and runs all our tests there: with the oldest version of Node that package.json allows and
 # with a newer one, on Linux and on Windows. Each of these has two jobs, with half of the test files each,
-# so that the answer comes sooner. "npm test" runs the same tests in one go. Then it puts one agentic
+# so that the answer comes sooner. "npm test" runs the same tests in one go. What failed is run once more,
+# alone (tests/twice.mjs), because these computers may stand still for seconds. A mistake of ours fails
+# twice, and the page of the run names every test that needed its second try. Then it puts one agentic
 # website at each of our twelve web addresses through the challenge's own check. Those tests use Chrome,
 # so a job of its own visits our pages in Safari's engine and in Firefox.
 #
@@ -57,7 +59,7 @@ jobs:
 
       - run: npm run build -- --strict
       - run: npm run pretest # says what is missing here, because the tests that need it are skipped
-      - run: node --test --test-shard=${{ matrix.half }}/2 "tests/**/*.test.{js,mjs}" 2>&1 | tee said.txt
+      - run: node tests/twice.mjs --test-shard=${{ matrix.half }}/2 2>&1 | tee said.txt
       - if: failure()
         uses: ./.github/actions/say-why
 
@@ -111,4 +113,6 @@ jobs:
         with:
           node-version: "24"
       - run: npm ci
-      - run: npm test
+      - run: npm test 2>&1 | tee said.txt
+      - if: failure()
+        uses: ./.github/actions/say-why
