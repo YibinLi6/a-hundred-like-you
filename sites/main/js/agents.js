@@ -10,7 +10,6 @@ import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { AskedBack, settled } from "./asked-back.js";
 import { HospitalAsked, requestForHospital } from "./hospital-desk.js";
-import { insteadOf } from "./instead.js";
 import { getReady, learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
@@ -22,12 +21,20 @@ import { deskAskedFor } from "./route/desks.js";
 import { comparisonAsked, figureSaid, prepareFigure } from "./route/figures.js";
 import { findsGoals, isAWish, isForADesk } from "./route/goals-first.js";
 import { WHERE_IT_ASKS } from "./route/kinds.js";
-import { knownAnswer } from "./route/known-answer.js";
 import { latestWords, questionBesides, questionIn, toolsWanted, wishIn } from "./route/last-message.js";
 import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
 import { listIn } from "./sow-clock.js";
 import { StudiesAsked } from "./studies-asks.js";
 import { isInTrouble } from "./told-and-asked.js";
+
+let knownAnswer = null,
+  insteadOf = null;
+/** Fetches what only an answer needs. Like the guard (../agents/checks.js) it comes when somebody begins to write, or with the first message. */
+async function fetchAnswers() {
+  const [known, instead] = await Promise.all([import("./route/known-answer.js"), import("./instead.js")]);
+  ({ knownAnswer } = known);
+  ({ insteadOf } = instead);
+}
 
 // Without an example to copy: a small model sends the example.
 const TOOL_NOTES = {
@@ -312,12 +319,17 @@ export class VisitAgents extends Agents {
     return name && code !== "en" ? `The visitor writes in ${name}. Answer in ${name}.` : "";
   }
 
+  getReady() {
+    fetchAnswers().catch(() => {}); // if it doesn't come now, it does with the message
+    return super.getReady();
+  }
+
   // Fetches what code needs to understand these words, and to answer them if it can.
   async #learn(words) {
     const visit = this.#visit,
       { finder } = visit,
       { stopping } = this;
-    await Promise.all([learn(finder.language), finder.learn(words), learnLife(finder, words)]);
+    await Promise.all([fetchAnswers(), learn(finder.language), finder.learn(words), learnLife(finder, words)]);
     await goesFirst(async () => {
       await getReady(finder);
       stopping?.throwIfAborted();
