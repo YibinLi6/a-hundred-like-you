@@ -11,6 +11,7 @@ canvas, .door, .tables, .equals, .readers, .three:not(.is-done) .adding, .drop, 
 .split .t-lead, .split .t-body, .hides { min-height: 0; }
 .split > .top, .limits > .outside > .top { display: flex; position: static; padding: 0; break-after: avoid; }
 .top > :is(h1, p, span) { padding: 0; }
+.top span a { margin-bottom: 0; }
 .split > .inside { margin-top: .75rem; }
 .split > .outside { margin-top: 1.75rem; }
 .split > .foot { margin-top: 1.25rem; padding: 0; }

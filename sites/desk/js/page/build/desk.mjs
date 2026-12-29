@@ -54,7 +54,7 @@ export function deskPage({ desk, region, catalogue, facts, all, main, source }) 
     size: title.length <= 28 ? "t-title" : title.length <= 48 ? "t-say" : "t-head",
     notice: desk.statement,
     tell: tellUs(source),
-    count: facts.desks.text,
+    count: facts["agentic-websites"].text,
     all: `all ${region.desks.length} hospitals in ${called(region.name)}`,
     lead: lead(desk, facts),
     cloth: cloth(desk.table, 18),
@@ -89,7 +89,7 @@ function limits({ desk, all, speaks, compared, facts, main, source }) {
         ${speaks && say("Hospitals can also differ in how the forms were filled in, and in things about people that the forms don't ask.")}
         ${speaks && say(desk.noise ? `Every number about the people from here is blurred a little, so that nobody can be picked out. Most figures are no further from the exact one than their “give or take”. A figure that can be off by more than ${MOST_OFF} of 100 is not shown.` : "The number of people is rounded to the nearest five. A figure from fewer than 30 people is not shown.")}
         ${compared && say(`${WHAT_THE_RANGE_IS} We say that chance hardly explains a difference only where it would put no more than 2 of 1,000 hospitals so far out. Statisticians take such a wide limit when they look at many hospitals together, because chance puts some outside a narrow one.`)}
-        ${compared && say(`Of the ${grouped(all.figures)} figures we compare on all our desks, ${grouped(all.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(all.byChance))} there. So some differences are real, and these figures can't say what they come from.`)}
+        ${compared && say(`Of the ${grouped(all.figures)} figures we compare on all our hospital websites, ${grouped(all.outside)} lie outside the range. Chance alone would put about ${grouped(Math.round(all.byChance))} there. So some differences are real, and these figures can't say what they come from.`)}
         <li>
           Anyone can read what this desk publishes: ${speaks && html`<a href="own.json">its figures</a> and `}<a
             href="desk.json"

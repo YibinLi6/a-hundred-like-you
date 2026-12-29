@@ -1401,7 +1401,7 @@ const sentences = {
   "Not sent to it: {1}.": "No se le envió: {1}.", // not read yet
   "Where the figures come from": "De dónde salen las cifras", // not read yet
   "{1}, all hospitals in one file:": "{1}, todos los hospitales en un archivo:", // not read yet
-  "Adding them up needs no AI. Each hospital's website has agents, too, for questions in words.": "Para sumarlos no hace falta IA. La página de cada hospital también tiene agentes, que responden a preguntas escritas.", // not read yet
+  "Adding them up needs no AI. Each hospital's website has an agent, too, for questions in words.": "Para sumarlos no hace falta IA. La página de cada hospital también tiene un agente, que responde a preguntas escritas.", // not read yet
   "No AI took part. The page went by the words it knows.": "No participó ninguna IA. La página se guio por las palabras que conoce.", // not read yet
   "And {1} more steps": "Y {1} pasos más", // not read yet
   "And 1 more question": "Y 1 pregunta más", // not read yet
@@ -1617,6 +1617,7 @@ const sentences = {
   "{1} only gets asked for its list of plants. It is another team's website.": "A {1} solo se le pide su lista de plantas. Es una página web de otro equipo.", // not read yet
   "Nobody answered. Ask again, or print the page and write on it yourself.": "No ha llegado ninguna respuesta. Puede volver a preguntar, o imprimir la página y escribir en ella.", // not read yet
   "No answer came from {1}. The page is good without it.": "No ha respondido: {1}. La página también sirve así.", // not read yet
+  "No answer came from {1}. The page is good without them.": "No han respondido: {1}. La página también sirve así.", // not read yet
   "Ask again": "Volver a preguntar", // not read yet
   "Before it": "Antes", // not read yet
   "before it": "antes", // not read yet

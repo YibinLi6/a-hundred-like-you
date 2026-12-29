@@ -287,6 +287,20 @@ describe("all desks together answer for people that one desk can't speak for", F
       await page.locator(".to-begin").waitFor({ state: "hidden" }); // whoever reads on needs the room
     }));
 
+  test("the first question is gone with the first message, and nothing goes on moving it", () =>
+    visit(LARGE, PHONE, async (page) => {
+      const start = await page.locator(".to-begin").elementHandle();
+      await ask(page, "How many could kneel?");
+      await page.waitForFunction((one) => !one.isConnected, start);
+      const isMoved = await start.evaluate(async (one) => {
+        one.classList.remove("passed");
+        scrollTo({ top: innerHeight, behavior: "instant" });
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+        return [scrollY > 0.5 * innerHeight, one.classList.contains("passed")];
+      });
+      assert.deepEqual(isMoved, [true, false]);
+    }));
+
   for (const part of ["js/about-some.js", "agents/words.js"]) {
     test(`a desk without its ${part} says so, instead of giving everybody's figure as the answer`, () =>
       visit(LARGE, WIDE, async (page) => {

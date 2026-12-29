@@ -73,11 +73,15 @@ export function speak({
     guide.send(first, { byButton: true });
   }
   if (first) {
-    agents.on("said", () => toBegin.remove());
     // On a phone it would cover too much of what comes further down.
     const look = () => toBegin.classList.toggle("passed", scrollY > READS_ON * innerHeight);
     addEventListener("scroll", look, { passive: true });
     look();
+    const end = agents.on("said", () => {
+      end();
+      removeEventListener("scroll", look);
+      toBegin.remove();
+    });
   }
 
   // Who reads what somebody types stands above the box while they are at it.

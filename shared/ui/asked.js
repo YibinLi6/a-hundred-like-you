@@ -57,15 +57,15 @@ export const ASKED_WORDS = {
   },
 };
 
-/** "256 websites" as the number and what it counts. On a phone one stands below the other (ui.css). */
+/** "256 websites" as the number, in one piece, and what it counts. On a phone one stands below the other (ui.css). */
 const inTwo = (tally) =>
   [0, 1].map((at) =>
     el(
       "span",
       {},
       tally.changed((text) => {
-        const parts = text.split(/(?<=\d) (?=\D+$)/).map((part) => part.replaceAll(" ", "\u00A0"));
-        return at === 0 && parts.length > 1 ? `${parts[0]} ` : (parts[at] ?? "");
+        const [number, what] = text.split(/(?<=\d) (?=\D+$)/);
+        return at === 1 ? (what ?? "") : `${number.replaceAll(" ", "\u00A0")}${what ? " " : ""}`;
       }),
     ),
   );
@@ -106,8 +106,8 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
 
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
   function update({ isNew = true } = {}) {
-    // A hospital's website is one like the others. They count when the words went out. Of those that sent nothing back it
-    // says so: "257 of 258 sites".
+    // A website counts when the words went out. Of the others that sent nothing back it says so: "257 of 258 sites". A
+    // hospital's website that `desks` counts has sent its table, so it was not silent, even if a question in words got no answer.
     const hospitals = desks?.count() ?? 0,
       sites = addressesOf(others()),
       silent = sites - addressesOf(others().filter(({ failed }) => !failed));

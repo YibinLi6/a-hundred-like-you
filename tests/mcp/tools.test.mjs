@@ -293,6 +293,8 @@ test("a call that lacks something, or has too much, hears what is wrong", async 
     ["people_like", {}],
     ["people_like", { request: "" }],
     ["people_like", { request: 7 }],
+    ["people_like", { request: ["urgent"] }],
+    ["find_evidence", { about: ["urgent"] }],
     ["people_like", { request: "How many can kneel?", age: 71 }],
     ["people_like", { request: "a".repeat(MOST_CHARACTERS + 1) }],
     ["find_evidence", { about: "What helps?", joint: "elbow" }],

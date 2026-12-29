@@ -246,7 +246,7 @@ function unpacked({ properties }, input) {
 
 /** "danger" and "emergency", and no word about what it is. Nobody's sign is in it, and no card is about it. */
 const ONLY_A_DANGER = /^\W*(?:\w+\W+){0,4}(?:danger|emergency|urgent)\W*$/i;
-const isOnlyADanger = async (text) => ONLY_A_DANGER.test(text) && !(await callFor(text));
+const isOnlyADanger = async (text) => typeof text === "string" && ONLY_A_DANGER.test(text) && !(await callFor(text));
 
 /**
  * A call for help from anywhere in a call that is refused. It may be far too long, so it is read piece by piece, and of

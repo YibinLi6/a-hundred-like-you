@@ -305,7 +305,7 @@ function fileOf({ question, region: known, desks }, page) {
         SPACE,
         link(new URL(`bundles/${question}.bin`, `${region.origin}/`).href),
       ),
-      line(t`Adding them up needs no AI. Each hospital's website has agents, too, for questions in words.`),
+      line(t`Adding them up needs no AI. Each hospital's website has an agent, too, for questions in words.`),
       line(t`You can add up all ${desks} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
     )
   );

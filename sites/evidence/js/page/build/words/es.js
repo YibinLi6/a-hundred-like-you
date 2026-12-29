@@ -78,6 +78,7 @@ export default {
   "Both": "Las dos",
   "Show the cards about": "Mostrar las fichas sobre",
   "Other topics": "Otros temas", // not read yet
+  "Fewer topics": "Menos temas", // not read yet
   "Everything": "Todo",
   "Kneeling": "Arrodillarse",
   "Pain": "Dolor",

@@ -1353,7 +1353,7 @@ const sentences = {
   "Not sent to it: {1}.": "没有发给它的有：{1}。", // not read yet
   "Where the figures come from": "数字从哪里来", // not read yet
   "{1}, all hospitals in one file:": "{1}，所有医院都在一个文件里：", // not read yet
-  "Adding them up needs no AI. Each hospital's website has agents, too, for questions in words.": "把它们加起来不需要AI。每家医院对应的网站也有AI助手，用来回答文字提问。", // not read yet
+  "Adding them up needs no AI. Each hospital's website has an agent, too, for questions in words.": "把它们加起来不需要AI。每家医院对应的网站也有一个AI助手，用来回答文字提问。", // not read yet
   "No AI took part. The page went by the words it knows.": "没有用到AI。本页是按它认识的词来做的。", // not read yet
   "And {1} more steps": "还有{1}步", // not read yet
   "And 1 more question": "还有1个问题", // not read yet
@@ -1603,6 +1603,7 @@ const sentences = {
   "{1} only gets asked for its list of plants. It is another team's website.": "只向{1}要它的植物清单。它是另一个团队的网站。", // not read yet
   "Nobody answered. Ask again, or print the page and write on it yourself.": "没有收到任何回答。可以再问一次，也可以把这一页打印出来自己写。", // not read yet
   "No answer came from {1}. The page is good without it.": "没有收到回答：{1}。没有它，这一页也能用。", // not read yet
+  "No answer came from {1}. The page is good without them.": "没有收到回答：{1}。没有它们，这一页也能用。", // not read yet
   "Ask again": "再问一次", // not read yet
   "Before it": "手术前", // not read yet
   "before it": "手术前", // not read yet

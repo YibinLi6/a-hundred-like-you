@@ -109,7 +109,7 @@ test("on a phone the first finding is on the first screen, and a tap opens the o
         assert.deepEqual(await topics.allTextContents(), ["Everything"]);
         await others.tap();
         assert.ok((await topics.count()) > 10);
-        assert.equal(await others.isVisible(), false);
+        assert.equal(await others.count(), 0);
         assert.equal(await page.evaluate(() => document.activeElement.id), "all", "a keyboard goes on from there");
         await page.keyboard.press("ArrowRight");
         assert.ok((await topics.count()) > 10, "the arrow keys go through them, so they stay");
@@ -121,6 +121,42 @@ test("on a phone the first finding is on the first screen, and a tap opens the o
       FINGER,
     );
 });
+
+test("by keyboard and with a screen reader the other topics open and fold, too", when, () =>
+  visit("the evidence desk", PHONE, async (page) => {
+    const { keyboard } = page,
+      topics = page.locator(".goals label:visible"),
+      button = page.locator(".goals button");
+    const state = async () => [await button.innerText(), await button.getAttribute("aria-expanded")];
+    const [FOLDED, OPEN] = [
+      ["Other topics", "false"],
+      ["Fewer topics", "true"],
+    ];
+    assert.deepEqual(await state(), FOLDED);
+    await page.locator("#all").focus();
+    await keyboard.press("Tab");
+    await keyboard.press("Enter");
+    assert.deepEqual(await state(), OPEN);
+    await keyboard.press("ArrowRight");
+    await keyboard.press("ArrowRight");
+    assert.deepEqual(await state(), OPEN, "the arrow keys go through them");
+    const chosen = await page.evaluate(() => document.activeElement.labels[0].textContent);
+    for (const key of ["Enter", "Space"]) {
+      await keyboard.press(key);
+      assert.deepEqual([await state(), await topics.allTextContents()], [FOLDED, [chosen]], key);
+      await keyboard.press("Tab");
+      await keyboard.press("Enter");
+      assert.deepEqual(await state(), OPEN);
+    }
+    await button.focus();
+    await keyboard.press("Enter");
+    assert.deepEqual(await state(), FOLDED);
+    assert.ok(await button.evaluate((one) => one === document.activeElement));
+    await keyboard.press("Enter");
+    await page.evaluate(() => document.getElementById("sleeping").click()); // as a screen reader does it
+    assert.deepEqual([await state(), await topics.allTextContents()], [FOLDED, ["Sleeping"]]);
+  }),
+);
 
 test("the numbers to call come first and leave a phone most of its first screen", when, () =>
   visit("the recovery desk", PHONE, async (page) => {

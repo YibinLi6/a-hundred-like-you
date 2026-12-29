@@ -78,6 +78,7 @@ export default {
   "Both": "两种都看",
   "Show the cards about": "看哪方面的卡片",
   "Other topics": "其他方面", // not read yet
+  "Fewer topics": "收起", // not read yet
   "Everything": "全部",
   "Kneeling": "跪下",
   "Pain": "疼痛",
