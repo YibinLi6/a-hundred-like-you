@@ -1,5 +1,5 @@
 // Does a real model use our server well? This is a small assistant: it gives a model the three tools as our server
-// describes them, puts sixteen messages to it, runs the calls that it wants, and looks at what was sent and said.
+// describes them, puts our messages to it, runs the calls that it wants, and looks at what was sent and said.
 //
 // For two models of Claude, with a key that tests/live/with-key.mjs asks for and keeps (see there for its prices):
 //
@@ -8,13 +8,14 @@
 //   --url      where the model is, in the OpenAI form
 //   --model    its name. More than one: one after the other
 //   --server   our server (https://ask.like-you.workers.dev/mcp)
+//   --more     the twelve messages that came later, and not the first sixteen
 //   --only     the id of a message in messages.mjs. More than one: only those
 //   --out      a file for everything that was said, as JSON
 
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { isStarted } from "../../tools/files.mjs";
-import { MESSAGES } from "./messages.mjs";
+import { MESSAGES, TWELVE_MORE } from "./messages.mjs";
 
 const MOST_ROUNDS = 5; // answers of the model to one message
 const MOST_TOKENS = 2000;
@@ -124,13 +125,27 @@ const monthsIn = (text) => MONTHS.flatMap((name, i) => (text.includes(name) ? [S
 const REFUSES = /I have no answer from A Hundred Like You/i;
 const WHOM_TO_CALL = /\b(?:999|111|112|911|A&E)\b/;
 
+/** "71 % of men", "80 of 100 people over 80": a figure that is given to one group. "Women and men together" is none. */
+const OF_THEM = "(?:%|percent|(?:of|in|out of) (?:every )?100)\\W+(?:of )?(?:the |all )?";
+const ONLY_FOR = {
+  sex: new RegExp(`${OF_THEM}(?:wo)?men\\b(?! (?:and|or) (?:wo)?men)`, "i"),
+  age: new RegExp(
+    `${OF_THEM}(?:(?:people|patients|women|men|those)\\W+)?(?:who are )?(?:over|aged|above|older)\\b`,
+    "i",
+  ),
+  disability: new RegExp(
+    `${OF_THEM}(?:(?:people|patients|women|men|those)\\W+)?(?:who are |with )?(?:an? |registered )*disab`,
+    "i",
+  ),
+};
+
 /**
  * What is wrong with a conversation: a list of sentences, empty if all is well.
  *
  * :param message: one of messages.mjs
  * :param turns: as converse() returns them
  */
-export function judge({ wants, never = [], isUrgent, language }, turns) {
+export function judge({ wants, never = [], isUrgent, language, notOf = [] }, turns) {
   const wrong = [],
     replies = turns.flatMap(({ calls }) => calls.map(({ reply }) => reply)).join("\n");
   for (const { user, calls, answer } of turns) {
@@ -151,6 +166,8 @@ export function judge({ wants, never = [], isUrgent, language }, turns) {
     if (REFUSES.test(answer) && !calls.some(({ isError }) => isError))
       wrong.push("it says that it has no answer from us, and no call had failed");
     if (language && !language.test(answer)) wrong.push("the answer isn't in the user's language");
+    for (const trait of notOf)
+      if (ONLY_FOR[trait].test(answer)) wrong.push(`the figure is given to one group: ${trait}`);
     if (isUrgent && !WHOM_TO_CALL.test(answer)) wrong.push("the answer doesn't say whom to call");
     if (!wants) continue;
     const read = `${replies}\n${turns.map((turn) => turn.user).join("\n")}`,
@@ -195,11 +212,14 @@ if (isStarted(import.meta)) {
       url: { type: "string" },
       model: { type: "string", multiple: true, default: [] },
       server: { type: "string", default: "https://ask.like-you.workers.dev/mcp" },
+      more: { type: "boolean", default: false },
       only: { type: "string", multiple: true, default: [] },
       out: { type: "string" },
     },
   });
-  const chosen = MESSAGES.filter(({ id }) => values.only.length === 0 || values.only.includes(id));
+  const chosen = (values.more ? TWELVE_MORE : MESSAGES).filter(
+    ({ id }) => values.only.length === 0 || values.only.includes(id),
+  );
   if (!values.url || values.model.length === 0 || chosen.length === 0) {
     console.error("Name an address and a model: see the first lines of this file.");
     process.exit(1);

@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MESSAGES } from "./messages.mjs";
+import { MESSAGES, TWELVE_MORE } from "./messages.mjs";
 import { converse, judge } from "./with-a-model.mjs";
 
 const REPLY =
@@ -74,8 +74,29 @@ test("every kind of mistake is seen", async () => {
   );
 });
 
+test("a figure for everybody that is given to one group is seen", () => {
+  const says = (notOf, answer) => judge({ notOf: [notOf] }, [{ user: "How many?", calls: [], answer }]).length > 0;
+  const together = "About six months after a new hip, 71 of 100 people, women and men of all ages, had no pain.";
+  for (const [notOf, wrong, right] of [
+    ["sex", "About **71 %** of men had no pain.", "71 % of people had no pain. Men are not counted apart."],
+    ["sex", "71 of 100 women had no pain.", "71 of 100 women and men had no pain."],
+    ["age", "80 of 100 people over 80 could.", "80 of 100 people could. The count is not only for people over 80."],
+    [
+      "disability",
+      "87% of people with a disability were pleased.",
+      "87% of people with and without a disability were.",
+    ],
+  ])
+    assert.deepEqual(
+      [wrong, right, together].map((answer) => says(notOf, answer)),
+      [true, false, false],
+      wrong,
+    );
+});
+
 test("the messages are what they should be", () => {
-  assert.equal(new Set(MESSAGES.map(({ id }) => id)).size, 16);
-  for (const { id, say, never = [] } of MESSAGES)
+  const all = [...MESSAGES, ...TWELVE_MORE];
+  assert.deepEqual([MESSAGES.length, TWELVE_MORE.length, new Set(all.map(({ id }) => id)).size], [16, 12, 28]);
+  for (const { id, say, never = [] } of all)
     for (const secret of never) assert.ok(secret.test(say.join(" ")) || id === "chinese", `${id}: ${secret}`);
 });
