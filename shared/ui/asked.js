@@ -102,7 +102,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const all = hospitals + sites,
       tally = all > 0 && saySites(all, silent);
     // Where there is no room to say what so many websites are, the number is a riddle (ui.css).
-    fill(button, tally ? [el("span", { class: "brief" }, say.title), el("span", { class: "long" }, tally)] : say.title);
+    fill(button, tally ? [el("span", { class: "called" }, say.title), el("span", { class: "long" }, tally)] : say.title);
     label(button, "aria-label", tally ? t`${say.title}: ${tally}` : say.title);
     button.hidden = !tally && entriesOf("model").length === 0; // what an AI was sent stands in the list
     if (!button.hidden) story?.load();

@@ -200,7 +200,7 @@ svg, canvas, img { display: block; }
 .top :is(a, button)::before { content: ""; display: block; width: 48px; } /* some names are short in Chinese. A min-width would let the long ones be torn */
 /* "AI guide: on" can become "AI guide: off". The room for the longer one is kept, see ai-button.js. */
 .top #asked .long { display: none; } /* how many websites */
-@media (min-width: 64rem) { .top #asked .brief { display: none; } .top #asked .long { display: inline; } }
+@media (min-width: 64rem) { .top #asked .called { display: none; } .top #asked .long { display: inline; } }
 .top > button[data-on] { text-align: end; }
 .top > button[data-on]::after { content: attr(data-room); content: attr(data-room) / ""; display: block; height: 0; overflow: hidden; visibility: hidden; white-space: pre-line; }
 @media (hover: hover) { .top a:hover, .top button:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .28em; } }
