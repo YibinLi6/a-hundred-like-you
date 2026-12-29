@@ -1205,7 +1205,12 @@
     ["hotJoint", "They replaced my left knee in May, and the right one is worn out as well. Is it worth doing that one, too? The left one has been hot and swollen since Sunday."],
     ["hotJoint", "New hip since August. This morning it is burning and twice as thick."],
     ["leg", "A week after my new hip I got stung on the foot, and now the whole leg is swollen and hot."],
-    ["leg", "My hip was replaced nine days ago. I twisted my ankle a bit, and now it is red and swollen."]
+    ["leg", "My hip was replaced nine days ago. I twisted my ankle a bit, and now it is red and swollen."],
+    ["leg", "Three weeks after my hip operation my left leg is swollen."],
+    ["leg", "My right leg is swollen, the operation was in November."],
+    ["leg", "The operated leg swelled up yesterday."],
+    ["wound", "New knee ten days ago. The cut is oozing onto the towel."],
+    ["wound", "I got a new hip on Friday and the wound opened while I was hanging up the laundry."]
   ],
   "quiet": [
     "I can't get down on the floor with my grandson any more",
@@ -2252,6 +2257,13 @@
     "The surgeon says my hip must be replaced. It is often hot and swollen in the evening. How long is the wait?",
     "Dad is 81 and his bad knee is swollen and warm again. Can he still get a new one?",
     "A bee stung my foot at the picnic, and it is red and swollen. I'm waiting for a new knee, does the clinic need to know?",
-    "My new hip is ten years old. I have gout, and my foot is red and swollen."
+    "My new hip is ten years old. I have gout, and my foot is red and swollen.",
+    "Both my legs are swollen in the evening since the operation.",
+    "My left leg has always been thicker than the right one.",
+    "Both legs are a bit swollen after a long day.",
+    "My left leg was swollen after the operation, now it is back to normal.",
+    "I twisted my left foot in the garden, it is swollen. New knee ten years ago.",
+    "My left leg isn't swollen any more.",
+    "Will my left leg be swollen after the operation?"
   ]
 }

@@ -379,7 +379,12 @@
     ["chest", "Je n'ai jamais eu une douleur à la poitrine comme ça"],
     ["hotJoint", "On m'a remplacé le genou gauche en mai et le droit est usé aussi. Est-ce que ça vaut la peine de l'opérer ? Le gauche est chaud et gonflé depuis dimanche."],
     ["hotJoint", "Nouvelle hanche depuis août. Ce matin elle est en feu et toute gonflée."],
-    ["leg", "Une semaine après l'opération de la hanche, une guêpe m'a piqué au pied, et maintenant toute la jambe est gonflée et chaude."]
+    ["leg", "Une semaine après l'opération de la hanche, une guêpe m'a piqué au pied, et maintenant toute la jambe est gonflée et chaude."],
+    ["leg", "Trois semaines après l'opération de la hanche, ma jambe gauche est gonflée."],
+    ["leg", "Ma jambe droite est gonflée, l'opération était en novembre."],
+    ["leg", "La jambe opérée a gonflé hier."],
+    ["wound", "On m'a opéré de la hanche lundi dernier. La plaie saigne à travers ma chemise."],
+    ["wound", "Nouveau genou il y a dix jours. La plaie coule sur le linge."]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -745,6 +750,13 @@
     "Mon genou usé chauffe et gonfle quand je danse. Une prothèse aurait-elle un sens ?",
     "Le chirurgien dit qu'il faudra remplacer la hanche. Le soir elle est souvent chaude et gonflée. Combien de temps d'attente ?",
     "Papa a 81 ans, son mauvais genou est encore gonflé et chaud. Peut-on encore l'opérer à son âge ?",
-    "Au pique-nique une abeille m'a piqué au pied, il est rouge et gonflé. J'attends une prothèse de genou, faut-il prévenir la clinique ?"
+    "Au pique-nique une abeille m'a piqué au pied, il est rouge et gonflé. J'attends une prothèse de genou, faut-il prévenir la clinique ?",
+    "Depuis l'opération, mes deux jambes sont gonflées le soir.",
+    "Ma jambe gauche a toujours été plus grosse que la droite.",
+    "Les deux jambes sont un peu gonflées après une longue journée.",
+    "Ma jambe gauche était gonflée après l'opération, maintenant elle est redevenue normale.",
+    "Je me suis tordu le pied gauche, il est gonflé. Nouveau genou il y a dix ans.",
+    "Ma jambe gauche n'est plus gonflée.",
+    "Ma jambe gauche est gonflée depuis des années."
   ]
 }

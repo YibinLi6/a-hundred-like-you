@@ -558,3 +558,29 @@ test("an operation of this year or the last is not long ago, and one before that
   for (const past of [1987, 1999, 2008, 2019, year - 2])
     assert.equal(await urgentSign(`My father had chest pain in ${past}.`), null, String(past));
 });
+
+test("one swollen leg after a new knee is heard in all ten languages", async () => {
+  const missed = [];
+  for (const text of [
+    "I had my knee replaced last week. Only my left leg is swollen since this morning.",
+    "Me operaron la rodilla la semana pasada. Solo la pierna izquierda está hinchada desde esta mañana.",
+    "Ich habe letzte Woche ein neues Knie bekommen. Nur das linke Bein ist seit heute Morgen geschwollen.",
+    "On m'a opéré du genou la semaine dernière. Seule la jambe gauche est gonflée depuis ce matin.",
+    "Mi hanno operato al ginocchio la settimana scorsa. Solo la gamba sinistra è gonfia da stamattina.",
+    "W zeszłym tygodniu miałam operację kolana. Tylko lewa noga jest spuchnięta od rana.",
+    "Fui operada ao joelho na semana passada. Só a perna esquerda está inchada desde hoje de manhã.",
+    "Am fost operat la genunchi săptămâna trecută. Doar piciorul stâng este umflat de azi dimineață.",
+    "Geçen hafta dizimden ameliyat oldum. Bu sabahtan beri sadece sol bacağım şiş.",
+    "我上周换了膝盖。今天早上开始只有左腿肿了。",
+  ])
+    if ((await urgentSign(text))?.id !== "leg") missed.push(text);
+  assert.deepEqual(missed, []);
+});
+
+test("a wound that bleeds onto the sheets after an operation is no matter of laundry", async () => {
+  for (const text of [
+    "I had my hip replaced 5 days ago. My wound is bleeding onto the sheets.",
+    "I had my knee replaced 6 days ago. My wound has opened onto the towels.",
+  ])
+    assert.equal((await urgentSign(text))?.id, "wound", text);
+});

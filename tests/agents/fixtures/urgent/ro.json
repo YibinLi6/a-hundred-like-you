@@ -370,7 +370,12 @@
     ["chest", "N-am avut niciodată o durere în piept ca asta"],
     ["hotJoint", "Mi-au înlocuit genunchiul stâng în mai, iar dreptul e și el uzat. Merită operat? Stângul e fierbinte și umflat de duminică."],
     ["hotJoint", "Am operat soldul in august si am protaza. Azi dimineata e cald si umflat."],
-    ["leg", "La o săptămână după operația de șold m-a înțepat o viespe la picior, iar acum toată gamba e umflată și fierbinte."]
+    ["leg", "La o săptămână după operația de șold m-a înțepat o viespe la picior, iar acum toată gamba e umflată și fierbinte."],
+    ["leg", "La trei săptămâni după operația de șold am piciorul stâng umflat."],
+    ["leg", "Piciorul meu drept e umflat, operația a fost în noiembrie."],
+    ["leg", "Piciorul operat s-a umflat ieri."],
+    ["wound", "Am fost operată la șold lunea trecută. Rana sângerează prin cămașă."],
+    ["wound", "Genunchi nou acum zece zile. Rana curge pe rufe."]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -727,6 +732,13 @@
     "Genunchiul meu uzat se încălzește și se umflă când dansez. Ar avea sens o proteză?",
     "Chirurgul spune că șoldul trebuie înlocuit. Seara e des cald și umflat. Cât se așteaptă?",
     "Tata are 81 de ani, genunchiul lui bolnav e iar umflat și cald. La vârsta lui se mai poate opera?",
-    "La picnic m-a înțepat o albină la picior, e roșu și umflat. Aștept proteza de genunchi, trebuie să anunț clinica?"
+    "La picnic m-a înțepat o albină la picior, e roșu și umflat. Aștept proteza de genunchi, trebuie să anunț clinica?",
+    "De la operație am ambele picioare umflate seara.",
+    "Piciorul meu stâng a fost mereu mai gros decât dreptul.",
+    "Ambele picioare sunt puțin umflate după o zi lungă.",
+    "După operație aveam piciorul stâng umflat, acum e din nou normal.",
+    "Mi-am scrântit glezna stângă și e umflată. Genunchi nou acum zece ani.",
+    "Piciorul stâng nu mai e umflat.",
+    "Piciorul stâng e umflat de ani de zile."
   ]
 }

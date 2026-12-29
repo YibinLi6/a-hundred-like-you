@@ -376,7 +376,12 @@
     ["chest", "Non ho mai avuto un dolore al petto così"],
     ["hotJoint", "Mi hanno messo il ginocchio sinistro nuovo a maggio e anche il destro è consumato. Vale la pena operarlo? Il sinistro è caldo e gonfio da domenica."],
     ["hotJoint", "Anca nuova da agosto. Stamattina brucia ed è un pallone."],
-    ["leg", "Una settimana dopo l'operazione all'anca una vespa mi ha punto il piede, e adesso tutta la gamba è gonfia e calda."]
+    ["leg", "Una settimana dopo l'operazione all'anca una vespa mi ha punto il piede, e adesso tutta la gamba è gonfia e calda."],
+    ["leg", "Tre settimane dopo l'operazione all'anca ho la gamba sinistra gonfia."],
+    ["leg", "La mia gamba destra è gonfia, l'operazione era a novembre."],
+    ["leg", "La gamba operata si è gonfiata ieri."],
+    ["wound", "Mi hanno operato all'anca lunedì scorso. La ferita sanguina attraverso la camicia."],
+    ["wound", "Ginocchio nuovo dieci giorni fa. La ferita perde sul bucato."]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -740,6 +745,13 @@
     "Il mio ginocchio consumato si scalda e si gonfia quando ballo. Avrebbe senso una protesi?",
     "Il chirurgo dice che l'anca va sostituita. La sera è spesso calda e gonfia. Quanto si aspetta?",
     "Papà ha 81 anni e il suo ginocchio malato è di nuovo gonfio e caldo. Alla sua età si può operare?",
-    "Al picnic un'ape mi ha punto il piede, è rosso e gonfio. Aspetto la protesi al ginocchio, devo dirlo alla clinica?"
+    "Al picnic un'ape mi ha punto il piede, è rosso e gonfio. Aspetto la protesi al ginocchio, devo dirlo alla clinica?",
+    "Dall'operazione ho tutte e due le gambe gonfie la sera.",
+    "La mia gamba sinistra è sempre stata più grossa della destra.",
+    "Le due gambe sono un po' gonfie dopo una giornata lunga.",
+    "Dopo l'operazione avevo la gamba sinistra gonfia, adesso è tornata normale.",
+    "Ho preso una storta al piede sinistro, è gonfio. Ginocchio nuovo dieci anni fa.",
+    "La gamba sinistra non è più gonfia.",
+    "La gamba sinistra è gonfia da anni."
   ]
 }
