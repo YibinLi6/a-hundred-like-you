@@ -80,7 +80,7 @@ test("facts given: the right figure with its group, limits, source and link", wh
   );
   assert.match(
     text,
-    /^About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel/,
+    /^About six months after a new knee, 12 of 100 women of all ages with a disability who could not kneel down and get up again before the operation could kneel/,
   );
   assert.match(text, /not a forecast and not advice/);
   assert.ok(
@@ -92,7 +92,7 @@ test("facts given: the right figure with its group, limits, source and link", wh
   assert.deepEqual(links, [`${ours.origins.main}/#knee-kneel`], "a link to click, to our page with this question");
   assert.match(
     note,
-    /^This copy went around the assistant [^.]+, so you can compare\. About six months after a new knee, 12 of 100 women with a disability .* not a forecast and not advice\. A Hundred Like You: http:\/\/localhost:\d+\/#knee-kneel$/,
+    /^This copy went around the assistant [^.]+, so you can compare\. About six months after a new knee, 12 of 100 women of all ages with a disability .* not a forecast and not advice\. A Hundred Like You: http:\/\/localhost:\d+\/#knee-kneel$/,
     "the core of it, in a note that no model has touched",
   );
   assert.equal(cards.length, 1);
@@ -126,7 +126,7 @@ test("a model that fills in facts of its own changes nothing", when, async () =>
   const { text, calls } = await visit(DOREEN, { script: { fill: (request) => ({ request, disability: "no" }) } });
   const [, refused] = calls.filter(({ site }) => site === "ours");
   assert.match(refused.messages.at(-1).content, /disability/, "the tool has no such field and says so");
-  assert.match(text, /^About six months after a new knee, 12 of 100 women with a disability/);
+  assert.match(text, /^About six months after a new knee, 12 of 100 women of all ages with a disability/);
 });
 
 test("something nobody was asked about: the closest question, and it says so", when, async () => {
@@ -155,7 +155,7 @@ test("when a model changes the figure, our own words still reach the visitor", w
   assert.match(text, /Nearly all women/);
   assert.match(
     note,
-    /^This copy went around the assistant [^.]+, so you can compare\. About six months after a new knee, 12 of 100 women with a disability/,
+    /^This copy went around the assistant [^.]+, so you can compare\. About six months after a new knee, 12 of 100 women of all ages with a disability/,
   );
 });
 
@@ -163,7 +163,7 @@ test("a region that does not answer is named", when, async () => {
   await ours.stop("desks-london");
   try {
     const { text } = await visit(DOREEN);
-    assert.match(text, /^About six months after a new knee, \d+ of 100 women with a disability/);
+    assert.match(text, /^About six months after a new knee, \d+ of 100 women of all ages with a disability/);
     assert.match(text, /London is left out: it could not be reached\. The other eight regions answered\./);
   } finally {
     await ours.start("desks-london");
