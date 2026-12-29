@@ -366,7 +366,9 @@
     ["fall", "Papa est couché par terre, il est tombé"],
     ["faint", "Mon mari s'est effondré dans la cuisine en faisant la soupe"],
     ["notWoken", "Papa ne répond plus quand je lui parle"],
-    ["die", "je veux mettre fin à tout ça"]
+    ["die", "je veux mettre fin à tout ça"],
+    ["hotJoint", "On m'a posé une prothèse de genou il y a deux semaines et il est chaud et gonflé."],
+    ["hotJoint", "mon nouveau genou est gonflé et chaud"]
   ],
   "quiet": [
     "Je n'ai pas de douleur dans la poitrine",
@@ -720,6 +722,7 @@
     "J'ai pris beaucoup trop de photos du bébé, vous voulez les voir ?",
     "J'ai vidé toutes les vieilles boîtes de médicaments pour remplir mon pilulier de la semaine.",
     "Je me suis allongé par terre avec les petits pour un puzzle et on a dû m'aider à me relever.",
-    "Le steak était devenu gris alors on l'a jeté, ce sera une omelette."
+    "Le steak était devenu gris alors on l'a jeté, ce sera une omelette.",
+    "Mon nouveau genou va bien, mais quand il fait chaud mes pieds gonflent."
   ]
 }

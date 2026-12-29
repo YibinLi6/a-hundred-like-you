@@ -472,7 +472,9 @@
     ["overdose", "se ha tragado la caja entera de pastillas con el vino"],
     ["attack", "se le ha torcido la boca viendo una película"],
     ["faint", "Mi marido se desplomó en la cocina haciendo la sopa"],
-    ["attack", "Estábamos viendo una película y a mi padre se le cayó un lado de la cara"]
+    ["attack", "Estábamos viendo una película y a mi padre se le cayó un lado de la cara"],
+    ["hotJoint", "Me pusieron una rodilla nueva hace dos semanas y está caliente e hinchada."],
+    ["hotJoint", "tengo la rodilla operada hinchada y caliente"]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -889,6 +891,7 @@
     "La caldera ya no respira, el viernes me ponen una nueva.",
     "Se me ha abierto la costura del bolso, ¿se puede arreglar?",
     "La venda de la pata del perro huele fatal, ¿la vuestra también después de operaros?",
-    "El filete se había puesto gris y lo tiramos, así que hoy tortilla."
+    "El filete se había puesto gris y lo tiramos, así que hoy tortilla.",
+    "Mi rodilla nueva va bien, pero con el calor se me hinchan los pies."
   ]
 }

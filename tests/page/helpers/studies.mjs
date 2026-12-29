@@ -25,11 +25,17 @@ export function studiesOf(...refs) {
 }
 export const numbersOf = (...refs) => studiesOf(...refs).map(({ doi }) => doi);
 
-/** The cards with a question on the visitor's paper, by their references, in its order. */
-export const cardsOn = (page) =>
+const cardsIn = (page, questions) =>
   page
     .locator("#sheet .table .paper")
     .first()
-    .locator(".asks > ul > li")
+    .locator(questions)
     .evaluateAll((all) => all.map(({ dataset }) => dataset.id))
     .then((ids) => ids.filter((id) => CARDS.has(id)));
+/** The cards with a question on the visitor's paper, by their references, in its order. */
+export const cardsOn = (page) => cardsIn(page, ".asks > ul > li");
+/**
+ * The same with those that wait below it, under "more you could ask", in the order of their references. The page asks about the
+ * studies behind all of them: which ones fit on the paper depends on what somebody has tapped, and that is nobody's business.
+ */
+export const cardsFor = (page) => cardsIn(page, ":is(.asks > ul, details) li").then((refs) => refs.sort());

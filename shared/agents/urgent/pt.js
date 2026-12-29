@@ -181,6 +181,7 @@ const words = {
   throbs: "cãibra*/câimbra*/latej* … perna/panturrilha/gémeos | perna/panturrilha/gémeos … cãibra*/câimbra*/latej*",
   hotJoint: "anca/quadril … inchad* … quente/vermelh* | anca/quadril … quente/vermelh* … inchad*",
   swollenJoint: "joelho/anca/quadril … inchad*/vermelh*/quente | joelho/anca/quadril … inch*/bola/balão/fervendo/ferver",
+  hotSwollen: "quente/ferver … inchad* | inchad* … quente/ferver",
   woundIs: "ferida/cicatriz/costura/pontos/agrafos/incisão/corte | curativo/pontos/agrafos/grampos/operatória",
   numbFoot: "não … sinto/sente/sentir … pé/pés/perna | pé/pés … dormente*/insensíve*/morto | não … mexer/mexo/mexe/levantar/levanto … pé/pés",
   wound: "@woundIs … deita/abriu/aberta/abertos/sangr*/cheira/infe*tad*/líquido/vaza*/escorr*/amarel* | abriu/abriram se a/os pontos/ferida | aguadilha/líquido … cheira | @woundIs … encarnad*/ferver | com/tem/deita/deitar/sai/sair/saindo/de/há/muito pus | @woundIs … rebent*/rompe*/soltar* | @woundIs … inflam*/cheir*/fed*/vaz*/secreção/abriu/aberta/abert*/abrir/matéria/amarel*/verde*/pingar/líquido/deitar/podre | @woundIs … com/deita/deitar/tem/sai/sair/soltando/solta pus | sai/sair/saindo/deita pus … @woundIs | cheiro/secreção/líquido … @woundIs | @woundIs … muito vermelh*/quente",

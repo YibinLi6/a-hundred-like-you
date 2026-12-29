@@ -9,12 +9,8 @@ import { moment, t, together } from "../../ui/translate.js";
 export const source = (one) =>
   el("a", { href: one.url, target: "_blank", rel: "noopener noreferrer", lang: "en" }, nameOf(one));
 
-/** What stands on the studies: the questions on the page for the appointment, or a card. */
-export const QUESTIONS = {
-  ask: (n) =>
-    n === 1
-      ? t`Has the study behind these questions been withdrawn?`
-      : t`Has one of the ${n} studies behind these questions been withdrawn?`,
+/** What stands on the studies: the questions on the paper, all of the visitor's questions, those that wait below it, too, or a card. */
+const ON_PAPER = {
   none: (n) =>
     n === 1
       ? t`The study behind these questions has not been withdrawn.`
@@ -25,6 +21,22 @@ export const QUESTIONS = {
     looked === 1
       ? t`${looked} of the ${n} studies behind these questions was looked up, and it has not been withdrawn.`
       : t`${looked} of the ${n} studies behind these questions were looked up, and none of them has been withdrawn.`,
+};
+export const QUESTIONS = {
+  ask: (n) =>
+    n === 1
+      ? t`Has the study behind your questions been withdrawn?`
+      : t`Has one of the ${n} studies behind your questions been withdrawn?`,
+  none: (n) =>
+    n === 1
+      ? t`The study behind your questions has not been withdrawn.`
+      : n === 2
+        ? t`Neither of the ${n} studies behind your questions has been withdrawn.`
+        : t`None of the ${n} studies behind your questions has been withdrawn.`,
+  some: (looked, n) =>
+    looked === 1
+      ? t`${looked} of the ${n} studies behind your questions was looked up, and it has not been withdrawn.`
+      : t`${looked} of the ${n} studies behind your questions were looked up, and none of them has been withdrawn.`,
 };
 export const CARD = {
   ask: (n) =>
@@ -63,12 +75,12 @@ function sayHalf(studies, all) {
  * What is known about the studies behind some cards:
  *   studies      all of them, as studiesBehind() has them
  *   open         those that nobody has looked up yet, or that got no answer
- *   says         the main sentence: "None of the 3 studies behind these questions has been withdrawn." Null while nothing is known
+ *   says         the main sentence: "None of the 3 studies behind your questions has been withdrawn." Null while nothing is known
  *   who, more    what goes with it, one sentence and a list of some
  *   citesBad     whether one of them cites a work that has been withdrawn
  * It is not made for cards with a withdrawn study behind them: see Visit.withdrawnBehind().
  *
- * :param words: what stands on the studies, QUESTIONS or CARD
+ * :param words: what stands on the studies: ON_PAPER, QUESTIONS or CARD
  */
 export function sayStudies(visit, cards, words = QUESTIONS) {
   const studies = studiesBehind(cards),
@@ -92,7 +104,7 @@ export function sayStudies(visit, cards, words = QUESTIONS) {
 
 /** The same for the paper, as one text, or "". */
 export function onPaper(visit, cards) {
-  const { says, who, more } = sayStudies(visit, cards);
+  const { says, who, more } = sayStudies(visit, cards, ON_PAPER);
   return says ? together(says, who, ...more) : "";
 }
 

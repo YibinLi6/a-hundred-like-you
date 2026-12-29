@@ -185,6 +185,7 @@ const words = {
   throbs: "crampe* … mollet/jambe | mollet/jambe … crampe*/lance/bat",
   hotJoint: "hanche … gonfl*/enfl* … chaude/rouge | hanche … chaude/rouge … gonfl*/enfl*",
   swollenJoint: "genou/hanche … gonfl*/enfl*/rouge/chaud* | genou/hanche … gonfl*/enfl*/brûl*/bouillant*",
+  hotSwollen: "chaud/chaude/brûlant* … gonflé/gonflée/enflé/enflée | gonflé/gonflée/enflé/enflée … chaud/chaude/brûlant*",
   woundIs: "plaie/cicatrice/points/pansement/incision/agrafes/suture/bandage",
   numbFoot: "sens/sent plus/pas … pied/pieds/orteils/jambe/jambes | pied/pieds/orteils … engourdi*/insensible*/endormi*/mort/morts | peux/peut/arrive plus/pas … bouger/lever/plier … pied/pieds/orteils",
   wound: "@woundIs … coule/suinte/suppure/pus/ouvert*/rouvert*/saigne/mauvais/infecté*/pue/jaune | du pus | coule … plaie/cicatrice | jus/liquide … pue/mauvais | @woundIs … lâché/sauté/craqué | @woundIs … coul*/suint*/suppur*/pus/ouvr*/ouvert*/odeur/pue/puer/puent/infect*/jaune*/vert*/brûl*/liquide/écoulement/sale/lâch*/moisi* | @woundIs … rouge vif/feu/écarlate | @woundIs … toute/tout/très rouge | du/de pus … @woundIs | écoulement/liquide/odeur/infection … @woundIs | opér* … pus/pue/infect*/suint*/coule | @joint … suint*/coule/pus/pue | écoulement/liquide … sale/jaune/épais/nauséabond/puant",

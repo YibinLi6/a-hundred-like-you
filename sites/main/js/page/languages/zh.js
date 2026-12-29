@@ -1112,18 +1112,23 @@ const sentences = {
   "Both are ours, each with its own subject. The questions they send come onto this page.": "两个都是我们自己的，各讲一个主题。它们发来的问题会加到这张单子上。", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
-  "Has the study behind these questions been withdrawn?": "这些问题依据的那项研究被撤回了吗？", // not read yet
-  "Has one of the {1} studies behind these questions been withdrawn?": "这些问题依据的{1}项研究中，有被撤回的吗？", // not read yet
+  "Has the study behind your questions been withdrawn?": "您的问题依据的那项研究被撤回了吗？", // not read yet
+  "Has one of the {1} studies behind your questions been withdrawn?": "您的问题依据的{1}项研究中，有被撤回的吗？", // not read yet
   "CiteGuard, another team's website, can look it up. Only the number of the study goes there.": "另一个团队的网站CiteGuard可以查。发给它的只有这项研究的编号。", // not read yet
   "CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.": "另一个团队的网站CiteGuard可以查。发给它的只有这些研究的编号。", // not read yet
   "Ask CiteGuard": "问CiteGuard", // not read yet
   "CiteGuard is looking.": "CiteGuard正在查。", // not read yet
   "CiteGuard has looked up {1} of {2}.": "{2}项中，CiteGuard已经查了{1}项。", // not read yet
   "The study behind these questions has not been withdrawn.": "这些问题依据的那项研究没有被撤回。", // not read yet
+  "The study behind your questions has not been withdrawn.": "您的问题依据的那项研究没有被撤回。", // not read yet
   "Neither of the {1} studies behind these questions has been withdrawn.": "这些问题依据的{1}项研究都没有被撤回。", // not read yet
+  "Neither of the {1} studies behind your questions has been withdrawn.": "您的问题依据的{1}项研究都没有被撤回。", // not read yet
   "None of the {1} studies behind these questions has been withdrawn.": "这些问题依据的{1}项研究都没有被撤回。", // not read yet
+  "None of the {1} studies behind your questions has been withdrawn.": "您的问题依据的{1}项研究都没有被撤回。", // not read yet
   "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
+  "{1} of the {2} studies behind your questions was looked up, and it has not been withdrawn.": "您的问题依据的{2}项研究中，查了{1}项，它没有被撤回。", // not read yet
   "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "这些问题依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
+  "{1} of the {2} studies behind your questions were looked up, and none of them has been withdrawn.": "您的问题依据的{2}项研究中，查了{1}项，都没有被撤回。", // not read yet
   "CiteGuard, another team's website, looked on {1}.": "CiteGuard是另一个团队的网站，它在{1}查过。", // not read yet
   "The page says so, too.": "问题单上也写了这一点。", // not read yet
   "{1}: one of the {2} works that it cites has been withdrawn.": "{1}：它引用的{2}篇论文中，有一篇已被撤回。", // not read yet

@@ -1160,18 +1160,23 @@ const sentences = {
   "Both are ours, each with its own subject. The questions they send come onto this page.": "Las dos son nuestras, y cada una trata un tema. Las preguntas que envíen se añaden a esta hoja.", // not read yet
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
-  "Has the study behind these questions been withdrawn?": "¿Se ha retirado el estudio en el que se basan estas preguntas?", // not read yet
-  "Has one of the {1} studies behind these questions been withdrawn?": "¿Se ha retirado alguno de los {1} estudios en los que se basan estas preguntas?", // not read yet
+  "Has the study behind your questions been withdrawn?": "¿Se ha retirado el estudio en el que se basan sus preguntas?", // not read yet
+  "Has one of the {1} studies behind your questions been withdrawn?": "¿Se ha retirado alguno de los {1} estudios en los que se basan sus preguntas?", // not read yet
   "CiteGuard, another team's website, can look it up. Only the number of the study goes there.": "CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envía el número del estudio.", // not read yet
   "CiteGuard, another team's website, can look it up. Only the numbers of the studies go there.": "CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envían los números de los estudios.", // not read yet
   "Ask CiteGuard": "Preguntar a CiteGuard", // not read yet
   "CiteGuard is looking.": "CiteGuard lo está consultando.", // not read yet
   "CiteGuard has looked up {1} of {2}.": "CiteGuard ha consultado {1} de {2}.", // not read yet
   "The study behind these questions has not been withdrawn.": "El estudio en el que se basan estas preguntas no ha sido retirado.", // not read yet
+  "The study behind your questions has not been withdrawn.": "El estudio en el que se basan sus preguntas no ha sido retirado.", // not read yet
   "Neither of the {1} studies behind these questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan estas preguntas ha sido retirado.", // not read yet
+  "Neither of the {1} studies behind your questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan sus preguntas ha sido retirado.", // not read yet
   "None of the {1} studies behind these questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan estas preguntas ha sido retirado.", // not read yet
+  "None of the {1} studies behind your questions has been withdrawn.": "Ninguno de los {1} estudios en los que se basan sus preguntas ha sido retirado.", // not read yet
   "{1} of the {2} studies behind these questions was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basan estas preguntas, y no ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind your questions was looked up, and it has not been withdrawn.": "Se ha consultado {1} de los {2} estudios en los que se basan sus preguntas, y no ha sido retirado.", // not read yet
   "{1} of the {2} studies behind these questions were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basan estas preguntas, y ninguno ha sido retirado.", // not read yet
+  "{1} of the {2} studies behind your questions were looked up, and none of them has been withdrawn.": "Se han consultado {1} de los {2} estudios en los que se basan sus preguntas, y ninguno ha sido retirado.", // not read yet
   "CiteGuard, another team's website, looked on {1}.": "CiteGuard, la página web de otro equipo, lo consultó el {1}.", // not read yet
   "The page says so, too.": "La hoja también lo dice.", // not read yet
   "{1}: one of the {2} works that it cites has been withdrawn.": "{1}: uno de los {2} trabajos que cita ha sido retirado.", // not read yet

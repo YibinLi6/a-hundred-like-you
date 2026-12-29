@@ -187,6 +187,7 @@ const words = {
   throbs: "crampi/crampo/pulsa … polpaccio/gamba | polpaccio/gamba … crampi/crampo/pulsa",
   hotJoint: "anca … gonfi* … calda/rossa | anca … calda/rossa … gonfi*",
   swollenJoint: "ginocchio/anca … gonfi*/rosso/rossa/caldo/calda | ginocchio/anca … gonfi*/pallone/scott*",
+  hotSwollen: "caldo/calda/bollente … gonfio/gonfia | gonfio/gonfia … caldo/calda/bollente",
   woundIs: "ferita/cicatrice/punti/medicazione/cerotto/garza/fasciatura/incisione/taglio/sutura",
   numbFoot: "non … sento/sente … piede/piedi/gamba | piede/piedi … addormentat*/intorpidit*/insensibil*/morto | non … muovere/muovo/muove/alzare/alzo … piede/piedi",
   wound: "@woundIs … perde/spurga/pus/apert*/sanguina/puzza/infett*/liquido/gialla | liquido … ferita/cicatrice | aperto/aperta/aperti … taglio/ferita/punti | @woundIs … infiammat*/scotta | robaccia/roba/liquido … puzza | esce/uscito/uscire/con/c'è/del/di/ha/perde pus | @woundIs … salta*/scoppia*/giallo | @woundIs … cola/colano/colava/colato/colare/pus/puzza*/odore/apert*/aperto/infett*/giall*/verd*/liquido/sier*/marci*/spurga/scott*/secern*/fetid*/materia/roba | @woundIs … ross* fuoco/acceso | pus/liquido/odore/puzza/roba … @woundIs",

@@ -193,6 +193,7 @@ const words = {
   throbs: "skurcz*/pulsuje … łydk*/łydce/nog* | łyd*/nog* … skurcz*/pulsuje",
   hotJoint: "biodro … spuch*/opuch* … gorąc*/czerwon* | biodro … gorąc*/czerwon* … spuch*/opuch*",
   swollenJoint: "kolano/biodro … spuch*/opuch*/czerwone/zaczerwien*/gorące | kolano/biodro … spuch*/balon/rozpalon*/puchnie",
+  hotSwollen: "gorąc*/ciepł*/rozpalon* … spuch*/opuch* | spuch*/opuch* … gorąc*/ciepł*/rozpalon*",
   woundIs: "rana/ranie/rany/ranę/blizna/szwy/szwów/opatrunek/opatrunku/blizny/bliznę/nacięcie/nacięcia/cięcie | cięcie/cięcia/szew/szwu/szwach/szwami/ranka/rankę/blizną/bliźnie",
   numbFoot: "nie … czuję/czuje … stopy/stóp/nogi/palców | stopa/stopy/stopę/palce … zdrętwia*/drętw* | zdrętwia*/drętw* … stopa/stopy/stopę/palce | nie … ruszyć/ruszać/ruszam/rusza/podnieść … stopą/stopy/stopę",
   wound: "@woundIs … płyn/sączy/cieknie/ropa/ropieje/otworzył*/otwart*/krwawi/śmierdzi/rozesz*/zakażon*/zakaził* | rozesz* … szwy/rana | cieknie ropa | @woundIs … gorące/śmierdząc* | sączy/cieknie … śmierdząc* | leci/wypływa/wychodzi/wycieka/sączy … ropa | ropa … leci/wypływa/wychodzi/wycieka/z | zropia* | puściły/pękły/pękł szwy/szew | @woundIs … ropie*/ropa/ropę/ropi/śmierdz*/zapach/cuchn*/sączy*/cieknie/wycieka*/płyn/otworzył*/rozesz*/rozlaz*/zainfekow*/zakażon*/żółt*/ziel*/wydziel* | ropa/płyn/wydzielina/smród … @woundIs | @woundIs … spuch* … piecze/pali/gorąc*",

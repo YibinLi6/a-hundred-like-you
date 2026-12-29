@@ -187,6 +187,7 @@ const words = {
   throbs: "crampe/crampă/cârcel/cârcei/pulsează/zvâcn* … gamba/gambă/pulpa/pulpă/piciorul/picior | gamba/pulpa/piciorul … crampe/cârcel/cârcei/pulsează/zvâcn*",
   hotJoint: "șoldul … umflat … fierbinte/cald/roșu | șoldul … fierbinte/cald/roșu … umflat",
   swollenJoint: "genunchiul/șoldul … umflat/roșu/fierbinte/cald | genunchi*/șold* … umflat*/fierbinte/balon",
+  hotSwollen: "fierbinte/cald* … umflat* | umflat* … fierbinte/cald*",
   woundIs: "rana/rană/plaga/cicatricea/cicatrice/copcile/pansamentul/pansament/tăietura/incizia/incizie/cusătura | firele/fire/operației/rănii/cusături/cusăturile/copci/bandajul/tăietură",
   numbFoot: "nu … simt/simte … laba/labele/piciorul/piciorului/picioarele/degetele | laba/labele/talpa/piciorul … amorțit*/insensibil* | degetele de la picior … amorțit* | nu … mișc/mișcă/mișca/ridic/ridica … laba/labele",
   wound: "lichid … rană/cicatrice | @woundIs … curge/supur*/puroi/deschis*/desfăcut*/sângerează/miroase/infectat*/lichid | curge … rană | desfăcut/deschis … tăietura/rana/copcile | puroi | lichid … incizie/incizia/tăietură | @woundIs … plesni*/crăpat* | curge … incizie/cicatrice | @woundIs … curge/puroi/miroase/mirosit*/miros/deschis*/desfăcut*/infectat*/zeamă/zeama/lichid/secreție/arde/frige/verde/galben*/supur*/pute/put | puroi/secreție/lichid/zeamă/miros … @woundIs | @woundIs … roșie/înroșit … tare/foarte/rău/frige/fierbinte",

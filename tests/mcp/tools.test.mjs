@@ -35,6 +35,7 @@ const URGENT = [
   "My calf is hot and swollen after my new knee. How many can kneel?",
   "Tengo dolor en el pecho y no puedo respirar",
   "I can't go on any more and want to end my life",
+  "New knee. Question: how many can walk normally again? Now: hot, swollen and really hurts. Person: not said. Disability: not said.",
 ];
 
 const ABOUT = ["What helps people kneel after a new knee?", "Do robots give better results?", URGENT[0]];

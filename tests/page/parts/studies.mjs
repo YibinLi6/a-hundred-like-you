@@ -6,7 +6,7 @@ import test from "node:test";
 import { CITEGUARD, citeGuard, NOT_THERE, THEIRS } from "../../agents/helpers/citeguard.mjs";
 import { openIn } from "../../agents/helpers/neighbour.mjs";
 import { hears, listen, saidAfterName, tabTo } from "../helpers/ears.mjs";
-import { CARDS, cardsOn, numbersOf, studiesOf } from "../helpers/studies.mjs";
+import { CARDS, cardsFor, cardsOn, numbersOf, studiesOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { openPage, ready, scene, textOf } from "../helpers/window.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -64,13 +64,16 @@ export const logOf = (page) =>
     CITEGUARD.name,
   );
 
-/** What it says when there are `n` studies behind the questions. */
+/**
+ * What it says when there are `n` studies behind the questions. Beside the paper it speaks of all of the visitor's questions,
+ * with those that wait below. On the paper it speaks of the ones on it.
+ */
 const SAYS = {
   en: {
     offer: (n) =>
       n === 1
-        ? "Has the study behind these questions been withdrawn? CiteGuard, another team's website, can look it up. Only the number of the study goes there. Ask CiteGuard"
-        : `Has one of the ${n} studies behind these questions been withdrawn? CiteGuard, another team's website, can look it up. Only the numbers of the studies go there. Ask CiteGuard`,
+        ? "Has the study behind your questions been withdrawn? CiteGuard, another team's website, can look it up. Only the number of the study goes there. Ask CiteGuard"
+        : `Has one of the ${n} studies behind your questions been withdrawn? CiteGuard, another team's website, can look it up. Only the numbers of the studies go there. Ask CiteGuard`,
     found: (n) =>
       `${n === 1 ? "The study behind these questions has not" : `${n === 2 ? "Neither" : "None"} of the ${n} studies behind these questions has`} been withdrawn. ${LOOKED}`,
     more: " The page says so, too.",
@@ -79,8 +82,8 @@ const SAYS = {
   es: {
     offer: (n) =>
       n === 1
-        ? "¿Se ha retirado el estudio en el que se basan estas preguntas? CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envía el número del estudio. Preguntar a CiteGuard"
-        : `¿Se ha retirado alguno de los ${n} estudios en los que se basan estas preguntas? CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envían los números de los estudios. Preguntar a CiteGuard`,
+        ? "¿Se ha retirado el estudio en el que se basan sus preguntas? CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envía el número del estudio. Preguntar a CiteGuard"
+        : `¿Se ha retirado alguno de los ${n} estudios en los que se basan sus preguntas? CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envían los números de los estudios. Preguntar a CiteGuard`,
     found: (n) =>
       `${n === 1 ? "El estudio en el que se basan estas preguntas no" : `Ninguno de los ${n} estudios en los que se basan estas preguntas`} ha sido retirado. CiteGuard, la página web de otro equipo, lo consultó el ${day("es-ES")}.`,
     more: " La hoja también lo dice.",
@@ -88,13 +91,21 @@ const SAYS = {
   zh: {
     offer: (n) =>
       n === 1
-        ? "这些问题依据的那项研究被撤回了吗？ 另一个团队的网站CiteGuard可以查。发给它的只有这项研究的编号。 问CiteGuard"
-        : `这些问题依据的${n}项研究中，有被撤回的吗？ 另一个团队的网站CiteGuard可以查。发给它的只有这些研究的编号。 问CiteGuard`,
+        ? "您的问题依据的那项研究被撤回了吗？ 另一个团队的网站CiteGuard可以查。发给它的只有这项研究的编号。 问CiteGuard"
+        : `您的问题依据的${n}项研究中，有被撤回的吗？ 另一个团队的网站CiteGuard可以查。发给它的只有这些研究的编号。 问CiteGuard`,
     found: (n) =>
       `这些问题依据的${n === 1 ? "那项研究" : `${n}项研究都`}没有被撤回。CiteGuard是另一个团队的网站，它在${day("zh-CN")}查过。`,
     more: "问题单上也写了这一点。",
   },
 };
+
+/** The same sentence, but on all of the visitor's questions. */
+const beside = (code, n) =>
+  SAYS[code]
+    .found(n)
+    .replace("these questions", "your questions")
+    .replace("estas preguntas", "sus preguntas")
+    .replace("这些问题", "您的问题");
 
 const part = (page) => page.locator("#sheet .still-stands"),
   says = (page) => textOf(page, "#sheet .still-stands");
@@ -141,9 +152,11 @@ const controlsIn = (page, { x, y, width, height }) =>
 export function studies(world) {
   /**
    * The page for the appointment, before anybody asks. `cards` are the cards with a question on it that rests on a study, and
-   * `behind` are all the studies behind them.
+   * `behind` are all the studies behind them. `asked` are those that CiteGuard is asked about: also the ones behind the
+   * questions that wait below the paper.
    *
-   * :param about: takes the numbers of these studies, and returns what CiteGuard says that is different about some of them
+   * :param about: takes the numbers of these studies, first those on the paper, and returns what CiteGuard says that is
+   *   different about some of them
    */
   async function open(
     t,
@@ -158,9 +171,10 @@ export function studies(world) {
     const { page, went } = await openWith(t, world, { code, kept, place: { scene: "sheet" }, ...options });
     await scene(page, "sheet");
     await ask(page).waitFor();
-    const cards = (await cardsOn(page)).filter((ref) => numbersOf(ref).length > 0);
-    if (about) await comesBack(page, { about: about(...numbersOf(...cards)) });
-    return { page, went, cards, behind: studiesOf(...cards) };
+    const cards = (await cardsOn(page)).filter((ref) => numbersOf(ref).length > 0),
+      all = await cardsFor(page);
+    if (about) await comesBack(page, { about: about(...new Set(numbersOf(...cards, ...all))) });
+    return { page, went, cards, behind: studiesOf(...cards), asked: studiesOf(...all) };
   }
   /** The same with its answers. */
   async function looked(t, options) {
@@ -180,7 +194,8 @@ export function studies(world) {
           {
             page,
             went,
-            behind: { length: n },
+            behind: { length: onIt },
+            asked: { length: n },
           } = await open(t, { code, ...size }),
           before = await cardsOn(page);
         assert.equal(await says(page), offer(n));
@@ -191,14 +206,14 @@ export function studies(world) {
         );
         await ask(page).click();
         await settled(page);
-        assert.equal((await says(page)).replaceAll(" ", ""), `${found(n)}${more}`.replaceAll(" ", ""));
-        assert.equal(await onPaper(page), found(n));
+        assert.equal((await says(page)).replaceAll(" ", ""), `${beside(code, n)}${more}`.replaceAll(" ", ""));
+        assert.equal(await onPaper(page), found(onIt));
         assert.deepEqual(
           [await sheetsIn(page), await ask(page).count(), await cardsOn(page)],
           [Array(n).fill("stands"), 0, before],
         );
         if (code !== "en")
-          assert.equal(await onPaper(page, 1), SAYS.en.found(n), "the surgeon's copy says it in English");
+          assert.equal(await onPaper(page, 1), SAYS.en.found(onIt), "the surgeon's copy says it in English");
         for (const format of ["A4", "Letter"])
           assert.equal(pagesOf(await page.pdf({ format })), code === "en" ? 1 : 2, format);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
@@ -218,8 +233,8 @@ export function studies(world) {
     }
 
   test("only the numbers of the studies go out, and Who was asked has each of them", async (t) => {
-    const { page, cards } = await looked(t),
-      sent = numbersOf(...cards);
+    const { page, asked } = await looked(t),
+      sent = asked.map(({ doi }) => doi);
     assert.deepEqual(await logOf(page), [[sent.join(", "), sent.map((doi) => `${doi}: not withdrawn.`).join(" ")]]);
     assert.equal(await textOf(page, "#asked"), "256 desks, 1 website");
     await page.locator("#asked").click();
@@ -248,7 +263,7 @@ export function studies(world) {
     ["a phone", PHONE, tapTwice],
   ])
     test(`while it looks, on ${name}, one study after the other gets its tick, and nothing below moves up under a second tap`, async (t) => {
-      const { page, behind } = await open(t, { ...size, site: { wait: 900 } }),
+      const { page, asked } = await open(t, { ...size, site: { wait: 900 } }),
         change = page.getByRole("button", { name: "Change something" });
       await page.waitForLoadState("networkidle");
       await part(page).scrollIntoViewIfNeeded();
@@ -269,7 +284,7 @@ export function studies(world) {
         assert.ok((await at()) >= before - 1, "what stands below has moved up");
         await page.waitForTimeout(100);
       }
-      for (const [text, ticks] of seen) assert.equal(text, `CiteGuard has looked up ${ticks} of ${behind.length}.`);
+      for (const [text, ticks] of seen) assert.equal(text, `CiteGuard has looked up ${ticks} of ${asked.length}.`);
       assert.ok(new Set(seen.map(([text]) => text)).size >= 2, "it counts up");
       await settled(page);
       assert.equal((await logOf(page)).length, 1, "a second tap asks nobody again");
@@ -321,7 +336,7 @@ export function studies(world) {
     );
     assert.equal((await footer(page)).split(name).length, 2, "nothing on the page comes from it any more");
     for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
-    assert.ok((await logOf(page))[0][1].startsWith(`${doi}: withdrawn. `));
+    assert.ok((await logOf(page))[0][1].includes(`${doi}: withdrawn. `));
     await page.reload();
     await ready(page);
     await page.waitForFunction(
@@ -331,9 +346,9 @@ export function studies(world) {
     assert.deepEqual(await hasIt(), [false, false], "and it doesn't come back with a reload");
   });
 
-  test("the studies behind the question that takes its place can be asked about, too", async (t) => {
+  test("the studies behind the question that takes its place have been looked up, too", async (t) => {
     // For one goal there is room for the next question. For two the paper can be too full, and then it waits below.
-    const { page, behind } = await looked(t, {
+    const { page, behind, asked } = await looked(t, {
       goals: BOTH.slice(0, 1),
       about: (first) => ({ [first]: { isRetracted: true } }),
     });
@@ -343,49 +358,59 @@ export function studies(world) {
       now.length > 0 && now.every(({ url }) => !behind.some((one) => one.url === url)),
       "another question on kneeling is in its place",
     );
-    assert.ok((await says(page)).endsWith(`${gone} ${SAYS.en.offer(now.length)}`), await says(page));
-    await ask(page).click();
-    await allStand(page, now.length);
-    assert.ok((await says(page)).endsWith(`${gone} ${SAYS.en.found(now.length)}${SAYS.en.more}`), await says(page));
-    assert.equal((await logOf(page))[1][0], now.map(({ doi }) => doi).join(", "));
+    assert.ok(
+      (await says(page)).endsWith(`${gone} ${beside("en", asked.length - 1)}${SAYS.en.more}`),
+      await says(page),
+    );
+    assert.ok((await onPaper(page)).endsWith(SAYS.en.found(now.length)), await onPaper(page));
+    assert.deepEqual([await ask(page).count(), (await logOf(page)).length], [0, 1], "nobody is asked again");
   });
 
   test("a study that cites a withdrawn work says so, and so does half an answer", async (t) => {
-    const { page, behind } = await looked(t, {
+    const { page, behind, asked } = await looked(t, {
       about: (first, second) => ({
         [first]: { crossrefChecked: false },
         [second]: { referencesScanned: 85, retractedReferences: [{ title: THEIRS }] },
       }),
     });
-    const text = `${SAYS.en.found(behind.length)} ${behind[1].name}: one of the 85 works that it cites has been withdrawn. For 1 of them it could only look in one of two registers of research.`;
-    assert.equal(await onPaper(page), text);
-    assert.equal(await says(page), `${text} That alone does not make a study wrong. The page says so, too.`);
-    assert.match(
-      (await logOf(page))[0][1],
-      /not withdrawn, by one of two registers\. .+not withdrawn, but 1 of the 85 works that it cites\./,
+    const more = `${behind[1].name}: one of the 85 works that it cites has been withdrawn. For 1 of them it could only look in one of two registers of research.`;
+    assert.equal(await onPaper(page), `${SAYS.en.found(behind.length)} ${more}`);
+    assert.equal(
+      await says(page),
+      `${beside("en", asked.length)} ${more} That alone does not make a study wrong. The page says so, too.`,
     );
+    const [[, reply]] = await logOf(page);
+    for (const words of [
+      `${behind[0].doi}: not withdrawn, by one of two registers.`,
+      `${behind[1].doi}: not withdrawn, but 1 of the 85 works that it cites`,
+    ])
+      assert.ok(reply.includes(words), `${words} is not in ${reply}`);
   });
 
   test("with an answer about one of them only, the page speaks of no other, and it can be asked again", async (t) => {
-    const { page, cards } = await looked(t, {
+    const { page, behind, asked } = await looked(t, {
       about: (first, second, ...others) => ({
         [second]: { doi: "10.1/another" },
         ...Object.fromEntries(others.map((doi) => [doi, NOT_THERE])),
       }),
     });
-    const sent = numbersOf(...cards),
-      others = sent.slice(1),
-      one = `1 of the ${sent.length} studies behind these questions was looked up, and it has not been withdrawn. ${LOOKED}`;
+    const sent = asked.map(({ doi }) => doi),
+      others = sent.filter((doi) => doi !== behind[0].doi),
+      one = (n, whose) =>
+        `1 of the ${n} studies behind ${whose} questions was looked up, and it has not been withdrawn. ${LOOKED}`;
     assert.equal(
       await says(page),
-      `${one} The page says so, too. It gave no answer about the other ${others.length}. That says nothing about them. Ask about the other ${others.length}`,
+      `${one(sent.length, "your")} The page says so, too. It gave no answer about the other ${others.length}. That says nothing about them. Ask about the other ${others.length}`,
     );
-    assert.equal(await onPaper(page), one);
-    assert.deepEqual(await sheetsIn(page), ["stands", ...others.map(() => "")]);
+    assert.equal(await onPaper(page), one(behind.length, "these"));
+    assert.deepEqual(
+      await sheetsIn(page),
+      sent.map((doi) => (doi === behind[0].doi ? "stands" : "")),
+    );
     await comesBack(page);
     await ask(page, `Ask about the other ${others.length}`).click();
     await allStand(page, sent.length);
-    assert.equal(await onPaper(page), SAYS.en.found(sent.length));
+    assert.equal(await onPaper(page), SAYS.en.found(behind.length));
     assert.deepEqual(
       (await logOf(page)).map(([what]) => what),
       [sent.join(", "), others.join(", ")],
@@ -396,7 +421,8 @@ export function studies(world) {
   test("when CiteGuard doesn't answer, the page says that this means nothing, and its button is there again", async (t) => {
     const {
         page,
-        behind: { length: n },
+        behind,
+        asked: { length: n },
       } = await open(t, { isSilent: true }),
       from = Date.now();
     await ask(page).click();
@@ -404,14 +430,14 @@ export function studies(world) {
     assert.ok(Date.now() - from < 8000, "six seconds are enough");
     assert.equal(
       await says(page),
-      `Has one of the ${n} studies behind these questions been withdrawn? CiteGuard can't be reached right now. That says nothing about the studies. Ask CiteGuard`,
+      `Has one of the ${n} studies behind your questions been withdrawn? CiteGuard can't be reached right now. That says nothing about the studies. Ask CiteGuard`,
     );
     assert.equal(await onPaper(page), "");
     assert.deepEqual(await logOf(page), [], "its bridge never opened, so no number has gone out");
     await comesBack(page);
     await ask(page).click();
     await allStand(page, n);
-    assert.equal(await onPaper(page), SAYS.en.found(n));
+    assert.equal(await onPaper(page), SAYS.en.found(behind.length));
   });
 
   test("what comes after the page has changed says only what is true of the page as it is", async (t) => {
@@ -430,7 +456,8 @@ export function studies(world) {
   test("somebody who goes on while it looks finds the answer when they come back", async (t) => {
     const {
       page,
-      behind: { length: n },
+      behind,
+      asked: { length: n },
     } = await open(t, { site: { wait: 500 } });
     await ask(page).click();
     await page.getByRole("button", { name: "Change something" }).click();
@@ -442,7 +469,10 @@ export function studies(world) {
     await page.goBack();
     await scene(page, "sheet");
     await page.waitForFunction(() => document.querySelector("#sheet .looked").textContent);
-    assert.deepEqual([await onPaper(page), await says(page)], [SAYS.en.found(n), `${SAYS.en.found(n)}${SAYS.en.more}`]);
+    assert.deepEqual(
+      [await onPaper(page), await says(page)],
+      [SAYS.en.found(behind.length), `${beside("en", n)}${SAYS.en.more}`],
+    );
   });
 
   test("in a low window it comes into sight for whoever goes there by keys, before and after", async (t) => {
@@ -472,12 +502,12 @@ export function studies(world) {
   });
 
   test("by ear and by keys: the button says whom it asks, and what was found is said once", async (t) => {
-    const { page, behind } = await open(t, { site: { wait: 400 }, before: listen });
+    const { page, asked } = await open(t, { site: { wait: 400 }, before: listen });
     await page.evaluate(() => {
       globalThis.said.length = 0;
     });
     await ask(page).focus();
-    assert.equal(`${await saidAfterName(page)} Ask CiteGuard`, SAYS.en.offer(behind.length));
+    assert.equal(`${await saidAfterName(page)} Ask CiteGuard`, SAYS.en.offer(asked.length));
     await page.keyboard.press("Enter");
     await settled(page);
     await hears(
@@ -485,7 +515,7 @@ export function studies(world) {
       "button: Ask CiteGuard",
       "generic: …",
       "says: CiteGuard is looking.",
-      `says: ${SAYS.en.found(behind.length)}${SAYS.en.more}`,
+      `says: ${beside("en", asked.length)}${SAYS.en.more}`,
     );
     assert.equal(
       await page.evaluate(() => document.activeElement.closest(".still-stands") !== null),

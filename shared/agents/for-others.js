@@ -69,6 +69,18 @@ export function askedAboutUs(text, words) {
 /** What the agent is to do with a call for help. */
 export const PASS_ON = "Answer with this, word for word. Leave nothing out: somebody may need help now.";
 
+/** The short form that we ask agents for: "New knee. Question: how many can walk? Now: hot and swollen." */
+const JOINT_NOW = /\bnew (hip|knee)\b.*\bnow:\s*([^.;?!]+)/is;
+
+/** The sign in a question. In the short form nobody says any more that it is the new knee that is hot. */
+async function signIn(question) {
+  const sign = await urgentSign(question),
+    [, joint, now] = JOINT_NOW.exec(question) ?? [];
+  if (sign || !now) return sign;
+  const ofJoint = await urgentSign(`My new ${joint} is ${now}.`);
+  return ofJoint?.id === "hotJoint" ? ofJoint : null;
+}
+
 /**
  * Our own pages look for a sign that needs a call before any agent reads a question. On another site
  * nobody has. Resolves to null, or to the call in the language of the question and in English.
@@ -76,7 +88,7 @@ export const PASS_ON = "Answer with this, word for word. Leave nothing out: some
  * :param links: Markdown links to more about such signs. Whoever wants to die gets none of them
  */
 export async function callFor(question, links = []) {
-  const sign = await urgentSign(question);
+  const sign = await signIn(question);
   if (!sign) return null;
   return [
     ...sign.lines.map(({ text }) => text),

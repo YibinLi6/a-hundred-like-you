@@ -302,6 +302,7 @@ const words = {
   wound: `@woundIs … leak*/ooz*/weep*/pus/open/opened/smell*/infected/bleed*/soaked | yellow/green/smelly/brown/bloody/nasty/horrible discharge | pus is/coming/from`,
   joint: "knee/knees/hip/hips/joint/replacement/groin",
   swollenJoint: "knee/hip … hot/red/swollen | hot/red/swollen … knee/hip",
+  hotSwollen: "hot/warm/burning … swollen/swelling/puffy | swollen/swelling/puffy … hot/warm/burning",
   newJoint: "new/replaced/replacement/operated/op … knee/hip/joint | knee/hip/joint …so replacement | knee/hip/joint they …so replaced/did | knee/hip …so done/replaced",
   jointHot: "@joint …so @warm | @joint …so @red | @warm …so @joint | @red …so @joint",
   hotJoint: "hip … swollen … hot | hip … hot … swollen",

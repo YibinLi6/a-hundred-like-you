@@ -56,7 +56,9 @@ function desk({ register, name, title, when, example, needs = "", after = "" }) 
   return {
     name,
     title,
-    description: [description, when, toSend, DANGER, AS_THEY_ARE, after, WHERE_IT_GOES].filter(Boolean).join(" "),
+    description: [description, when, toSend, DANGER, AS_THEY_ARE, TRANSLATE, after, WHERE_IT_GOES]
+      .filter(Boolean)
+      .join(" "),
     inputSchema: { ...inputSchema, properties: { joint, about: { ...about, description: toSend } } },
     outputSchema: {
       type: "object",
@@ -106,6 +108,7 @@ const PEOPLE_LIKE = {
     DANGER,
     EACH_ALONE,
     "Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.",
+    TRANSLATE,
     WHERE_IT_GOES,
   ].join(" "),
   inputSchema: {

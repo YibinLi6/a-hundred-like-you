@@ -37,6 +37,19 @@ test("it says how many studies there are, in good English for one, two and more"
   );
 });
 
+test("beside the paper it speaks of all the visitor's questions, because more of them wait below", () => {
+  const says = (cards, said) => inEnglish(sayStudies(knowing(said), cards).says);
+  assert.equal(says([card(1)], { 1: fine }), "The study behind your questions has not been withdrawn.");
+  assert.equal(
+    says([card(1, 3), card(2)], { 1: fine, 2: fine, 3: fine }),
+    "None of the 3 studies behind your questions has been withdrawn.",
+  );
+  assert.equal(
+    says([card(1), card(2, 3)], { 1: fine }),
+    "1 of the 3 studies behind your questions was looked up, and it has not been withdrawn.",
+  );
+});
+
 test("as long as nobody has asked, and where no study is, the paper says nothing about it", () => {
   assert.equal(paper([card(1), card(2)], {}), "");
   assert.equal(paper([NHS], { 1: fine }), "");

@@ -6,7 +6,7 @@ import test from "node:test";
 import { THEIRS } from "../../agents/helpers/citeguard.mjs";
 import { hears, listen, saidAfterName } from "../helpers/ears.mjs";
 import { goTo } from "../helpers/looks.mjs";
-import { CARDS, cardsOn, numbersOf, studiesOf } from "../helpers/studies.mjs";
+import { CARDS, cardsFor, cardsOn, numbersOf, studiesOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { ready, scene, textOf } from "../helpers/window.mjs";
 import { BOTH, comesBack, day, logOf, LOOKED, openWith } from "./studies.mjs";
@@ -133,7 +133,8 @@ export function studiesOnCards(world) {
     await box.getByRole("button").waitFor();
     // The two cards with a question on that page: the one on kneeling, and the one on sleep.
     const cards = (await cardsOn(page)).filter((ref) => numbersOf(ref).length > 0),
-      n = studiesOf(...cards).length,
+      asked = numbersOf(...(await cardsFor(page))),
+      n = asked.length,
       refs = BOTH.map((id) => cards.find((ref) => CARDS.get(ref).goals.includes(id)));
     const goToCard = async (i) => {
       await goTo(page, { scene: "answer", question: BOTH[i] });
@@ -149,7 +150,7 @@ export function studiesOnCards(world) {
       words = await textOf(page, "#sheet .still-stands");
     assert.ok(
       words.startsWith(
-        `${known} of the ${n} studies behind these questions ${known === 1 ? "was looked up, and it has not" : "were looked up, and none of them has"} been withdrawn. ${LOOKED} The page says so, too. Ask about the other `,
+        `${known} of the ${n} studies behind your questions ${known === 1 ? "was looked up, and it has not" : "were looked up, and none of them has"} been withdrawn. ${LOOKED} The page says so, too. Ask about the other `,
       ),
       words,
     );
@@ -164,10 +165,10 @@ export function studiesOnCards(world) {
       await goToCard(i);
       assert.equal(await says(page, ref), foundOn(ref), "a reload keeps it");
     }
-    const numbers = (await logOf(page)).flatMap(([what]) => what.split(", "));
+    const first = numbersOf(refs[0]);
     assert.deepEqual(
-      numbers,
-      refs.flatMap((ref) => numbersOf(ref)),
+      (await logOf(page)).map(([what]) => what),
+      [first.join(", "), asked.filter((doi) => !first.includes(doi)).join(", ")],
       "nobody asks twice about the same study",
     );
   });
