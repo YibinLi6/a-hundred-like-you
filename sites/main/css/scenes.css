@@ -441,7 +441,7 @@
   .answered { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin-bottom: -.25rem; padding: 0 calc(var(--side) - .75rem); }
   .answered li, .answered [data-kind="partner"] { padding: 0; background: none; color: inherit; --ring: var(--ink); }
   .answered .words { margin-block: -.5rem; }
-  .answered p, .took { display: none; }
+  .answered p, .sign .took { display: none; }
   .answered:not(:has(li + li)) { display: none; } /* the title names the only one, and its sign stands right below */
 }
 /* Room for what CiteGuard has found. */

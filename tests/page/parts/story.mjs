@@ -133,6 +133,7 @@ export function story(world) {
         (step) => step.getBoundingClientRect().left + parseFloat(getComputedStyle(step).backgroundPositionX),
       );
       assert.ok(exact.left - ground > 12, `${width}: the words begin at ${exact.left} and their ground at ${ground}`);
+      assert.match(await byGuide.locator(".hand").innerText(), /^Guide, an AI, \d+\.\d seconds$/, `${width}`);
     }
     const files = await page.locator(`${STORY} .proof a`).evaluateAll((links) => links.map(({ href }) => href));
     assert.ok(
