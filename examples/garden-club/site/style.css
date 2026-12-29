@@ -9,7 +9,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 h1, a { color: var(--brick); }
 h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
 h3 { margin-top: 1rem; }
-.made-up { margin: 0; padding: .6rem 1rem; text-align: center; color: #fff; background: var(--brick); }
+header .made-up { margin: -1.6rem -1rem 1.6rem; padding: .6rem 1rem; font-style: normal; color: #fff; background: var(--brick); }
 header { padding: 1.6rem 1rem 11rem; text-align: center; background: var(--fence) bottom / auto 5rem repeat-x, var(--flowers) bottom / auto 9.5rem repeat-x, var(--sky); border-bottom: .6rem solid var(--grass); }
 header p { margin: .4rem 0 1.4rem; font-style: italic; }
 main { display: grid; gap: 2.5rem; max-width: 76rem; margin: 2rem auto 4rem; padding: 0 1rem; }
