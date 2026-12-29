@@ -2,7 +2,7 @@
 // Whatever the visitor taps in between, js/early.js keeps until the rest is there.
 
 import { countOnce } from "../ui/once.js";
-import { giveUp, pulled, release, report } from "./early.js";
+import { apart, giveUp, isExample, release, report } from "./early.js";
 import { arrive } from "./page/arrive.js";
 import { hospitalIn } from "./page/from-hospital.js";
 import { ownLanguage } from "./page/language.js";
@@ -32,14 +32,14 @@ const IN_A_ROW = 3;
 let onTime = 0,
   last = 0;
 requestAnimationFrame(function look(now) {
-  if (page) return;
+  if (page || isExample) return;
   onTime = now - last < 34 ? onTime + 1 : 0;
   last = now;
   if (onTime < IN_A_ROW) requestAnimationFrame(look);
   else stage.stand(first.stand);
 });
 document.getElementById("name").addEventListener("click", (event) => {
-  if (!page || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!page || isExample || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   page.places.go({ scene: "arrive" });
 });
@@ -56,12 +56,13 @@ new IntersectionObserver(
 ).observe(below);
 
 try {
-  await pulled;
+  const kept = (await apart) || null;
   const base = new URL("../", import.meta.url).href;
   const { start } = await import("./page/start.js");
-  page = await start({ stage, arrive: first, base, hospital });
+  page = await start({ stage, arrive: first, base, hospital, kept });
   await openLanguage(page);
   first.open(page);
+  delete document.documentElement.dataset.example;
   release();
 } catch (error) {
   report(error);

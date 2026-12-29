@@ -146,6 +146,7 @@ export const POSES = {
   give: side({ yaw: 8, lean: 3, curl: 2, nod: 5, thighR: 5, shinR: -1, thighL: -7, shinL: -12, armR: 63, foreR: 86, armL: -6, foreL: 8 }), // holds something out
   holdBoard: front({ armR: 14, foreR: 62, outR: 16, inR: -4, armL: 14, foreL: 62, outL: 16, inL: -4 }),
   liftBoard: front({ outR: 152, inR: 176, outL: 152, inL: 176 }),
+  holdUp: front({ yaw: 90, armR: 150, outR: 44, foreR: 172, inR: 6, armL: 150, outL: 44, foreL: 172, inL: 6 }), // a sheet of paper over the head, with both hands
 };
 
 for (const [name, found] of Object.entries(POSES)) { found.name = name; if (found.via) found.via = POSES[found.via].pose; }

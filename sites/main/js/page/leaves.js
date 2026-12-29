@@ -25,7 +25,8 @@ export function leafOf(page, card, { among = [card], brief = false, onUnfold = (
     );
   const isStudy = card.desk === "evidence",
     nth = among.length > 1 && among.indexOf(card) + 1,
-    next = nth && among[nth];
+    next = nth && among[nth],
+    isFirst = !nth || nth === 1;
   let isBrief = brief;
   return inTheirLanguage(
     card,
@@ -64,7 +65,8 @@ export function leafOf(page, card, { among = [card], brief = false, onUnfold = (
             : adviceFrom(card, say),
         ),
         more,
-        el("div", {}, limits, isStudy && [el("p", {}, source(card)), studies.last]),
+        el("div", {}, limits, isStudy && [el("p", {}, source(card)), !isFirst && studies.last]),
+        isStudy && isFirst && studies.last, // another team can check it, and on the first card one sees that without "Read more"
         last,
       );
       return el(

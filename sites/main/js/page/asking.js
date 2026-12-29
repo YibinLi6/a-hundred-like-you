@@ -15,7 +15,7 @@ export const WHOSE = {
   partner: t`somebody else's website. We don't run it and haven't checked it.`,
 };
 
-/** What ours know about, for a low window. There the question says whose they are. */
+/** What ours know about, where the question says whose they are. */
 const SUBJECT = { evidence: t`what research has found`, recovery: t`the first weeks at home` };
 
 /** A website in the middle of a sentence. The one of a hospital has its `place`. */
@@ -52,10 +52,10 @@ function reminder(quote) {
  * What the guide says when it offers to send these requests: { say, more, about, brief, to(site) }. `say` holds its
  * sentences, and `more` what is good to know before a yes: whose websites they are, and in which language they may
  * answer. Where there is only room for two short lines, `about` is what they are about, in the visitor's words or as the
- * name of a goal, or null, and `brief` the question. to(site) has the name of a site, whose website it is, and only what it knows
- * about. A low window leaves out what has the class "spare": there the slips say it.
+ * name of a goal, or null, and `brief` the question. to(site) has the name of a site and what to know about it. A low window leaves out what has the class "spare": there the slips say it. `isHers` is for the example, where
+ * somebody else has written.
  */
-export function offerOf(offers) {
+export function offerOf(offers, { isHers = false } = {}) {
   const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
   const sites = sitesOf(offers),
     isOne = sites.length === 1,
@@ -68,11 +68,13 @@ export function offerOf(offers) {
     areOurs &&
     (isOne ? spare(t`It is another website of ours.`) : t`Both are ours${spare(t`, each with its own subject`)}.`);
   return {
-    say: [quotes.length && t`You wrote ${list(quotes)}.`, ask].filter(Boolean),
+    say: [quotes.length && (isHers ? t`She wrote ${list(quotes)}.` : t`You wrote ${list(quotes)}.`), ask].filter(
+      Boolean,
+    ),
     more: [whose, inWhichLanguage(sites)].filter(Boolean),
     about,
     brief: about ? t`Shall I ask about it?` : ask,
-    to: (site) => [nameOf(site), WHOSE[site.kind], SUBJECT[site.kind]],
+    to: (site) => [nameOf(site), (!isOne && areOurs && SUBJECT[site.kind]) || WHOSE[site.kind]],
   };
 }
 

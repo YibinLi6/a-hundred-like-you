@@ -1,7 +1,7 @@
 /* The first screen. The hundred leave a place free among them, and there the page asks its question
    (data-gap, js/page/stage.js). On phones they stand between the headline and the question. */
 
-.arrive .first { --peek: 4.75rem; --poster: clamp(4.25rem, 17.5svh - 3.75rem, 6.125rem); grid-template: "kicker kicker" auto "title title" auto "lead maker" auto "stand stand" minmax(auto, 1fr) "yours yours" auto / minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: start; min-height: calc(min(100svh, 64rem) - var(--head) - var(--peek) + var(--more, 0px)); padding-top: .125rem; } /* so much of the next section shows */
+.arrive .first { --peek: 4.75rem; --poster: clamp(4.25rem, 17.5svh - 3.75rem, 6.125rem); grid-template: "kicker kicker" auto "title title" auto "lead maker" auto "stand stand" minmax(auto, 1fr) "yours yours" auto "shown shown" auto / minmax(0, 1fr) auto; column-gap: 1.5rem; align-items: start; min-height: calc(min(100svh, 64rem) - var(--head) - var(--peek) + var(--more, 0px)); padding-top: .125rem; } /* so much of the next section shows */
 .kicker { grid-area: kicker; align-self: last baseline; margin-bottom: clamp(.25rem, 2.1svh - .6875rem, .5rem); }
 /* The longest line is 11.9 times as wide as its letters are high, or 8.4 times when the headline has
    three lines. Once the page has turned into another language, js/page/language.js says how wide they are
@@ -15,8 +15,6 @@
 .arrive h1:lang(zh) .three { display: none; }
 .arrive h1:lang(zh) .two { display: inline; }
 .arrive .lead { grid-area: lead; max-width: none; font-size: clamp(1.25rem, 1.875vw - .25rem, 1.4375rem); text-wrap: balance; margin-top: clamp(.5rem, 7.5svh - 2.85rem, 1.4rem); }
-/* The same in short, for a phone: there it stands where the page says that it isn't the NHS. */
-.arrive .brief { display: none; grid-area: brief; margin-top: .4rem; }
 /* Whose page this is, and when to call 999: two lines beside the last one above the people. The upper one stands in the
    room that the headline leaves. */
 .maker { grid-area: maker; align-self: last baseline; margin-top: -3rem; }
@@ -39,6 +37,24 @@
 .arrive .joints + .help { margin-block: .9rem 0; } /* when to call 999 or 111: above the button it would push that out of a phone's window */
 .arrive .joints span { margin-inline-end: .25rem; font-size: var(--t-small); white-space: nowrap; }
 .arrive .joints .btn { min-height: var(--touch); padding: .9rem 1.125rem 1rem; white-space: nowrap; }
+
+/* One of the hundred holds up a finished answer, for whoever wants to see one before they write. The paper takes its room,
+   and she stands behind the edge below with whatever is left. The whole paper is the link (js/example.js). */
+.arrive .sign { grid-area: stand; justify-self: end; align-self: stretch; width: var(--sign, 24rem); margin-block: clamp(.25rem, 4.2svh - 1.25rem, 1.125rem) var(--more, 0px); clip-path: inset(-1rem -1rem 0); }
+.held-up { position: relative; padding: .5rem .9rem .75rem; border-radius: var(--cut-sheet); background: #FFF6E0; color: #1D1B2E; font-size: 1rem; line-height: 1.3; rotate: -.8deg; }
+.held-up p { margin: 0; text-wrap: pretty; }
+.held-up p:nth-child(n + 4) { display: inline; }
+.held-up [data-fact] { white-space: nowrap; }
+.held-up .out { margin-block: .1rem .3rem; font: 640 1.25rem/1.2 var(--display); }
+.held-up .out b { display: block; font-size: 2.375rem; line-height: 1; letter-spacing: -.03em; }
+.held-up a { color: inherit; font-weight: 700; white-space: nowrap; }
+.held-up a::after { content: ""; position: absolute; inset: 0; border-radius: var(--cut-sheet); }
+.held-up img { position: absolute; top: calc(100% - .9375rem); left: 50%; max-width: none; translate: -50% 0; pointer-events: none; }
+@media (hover: hover) { .held-up:hover { box-shadow: 0 0 0 4px #FFF6E0; } }
+@media (forced-colors: active) { .held-up { border: 1px solid; } }
+
+/* Whose figure it is has to be read before the figure. */
+.held-up .t-label { margin: -.5rem -.9rem .5rem; padding: .3rem .9rem .35rem; border-radius: var(--cut-sheet); border-end-start-radius: 0; border-end-end-radius: 0; background: #1D1B2E; color: #FFF6E0; font-size: 1.125rem; line-height: 1.25; }
 
 /* What somebody could say, in full, on slips: the button sends just these words. */
 .arrive .first .examples { grid-area: yours; display: flex; flex-flow: row; align-items: center; justify-content: space-between; gap: .5rem .75rem; min-height: 0; padding: clamp(.5rem, 2.5svh - .6rem, .65rem) 0; }
@@ -70,6 +86,8 @@
 /* If js/early.js itself never comes, no script can say that. So these words show themselves after a while. */
 :root:not([data-awake]) body::after { content: "The page could not load all of its parts. Please check your connection and load it again."; position: fixed; inset: auto 0 0; z-index: 3; padding: .875rem var(--side); background: var(--ink); color: var(--ground); font: 400 1.25rem/1.45 var(--text); visibility: hidden; animation: late 0s 15s forwards !important; }
 @keyframes late { to { visibility: visible; } }
+/* Whoever opens the example is only passing through here. If it stays away, this screen shows after all. */
+:root[data-example] #arrive { visibility: hidden; animation: late 0s 5s forwards !important; }
 @media (scripting: none) { body::after { content: none !important; } }
 /* And without any scripts, why nothing happens. */
 @media (scripting: none) { noscript { display: block; position: sticky; bottom: 0; z-index: 3; } #ai { display: none; } }
@@ -86,13 +104,16 @@
 @media (min-width: 62.01rem) and (min-height: 30.01rem), (min-width: 40.01rem) and (min-aspect-ratio: 5/4) and (min-height: 30.01rem) {
   .arrive .first .examples { --ground: #1C2A5E; --ink: #FFE9B0; --paper: #AEB6DA; --pen: #101A3E; --ring: var(--ink); margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); background: var(--ground); color: var(--ink); }
 }
+@media (max-width: 88rem) { .arrive .sign { --sign: 22.5rem; } }
 @media (max-width: 84rem) {
+  .arrive .ask { justify-self: start; }
+  .arrive .sign { --sign: min(24rem, 100% - 40.5rem); }
   .arrive .first .examples { display: grid; grid-template-columns: 1.55fr 1fr 1fr; align-items: stretch; row-gap: .125rem; }
   .arrive .first .examples h2 { grid-column: 1 / -1; }
 }
 /* Phones, and tablets held upright: one column. */
 @media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4) {
-  .arrive .first { grid-template: "kicker" auto "title" auto "brief" auto "maker" auto "stand" minmax(clamp(6rem, var(--band, 12svh), 14rem), 1fr) "ask" auto "yours" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
+  .arrive .first { grid-template: "kicker" auto "title" auto "maker" auto "stand" minmax(clamp(6rem, var(--band, 12svh), 14rem), 1fr) "ask" auto "shown" auto "yours" auto / minmax(0, 1fr); padding-bottom: 1.5rem; }
   .kicker { margin-bottom: .3rem; font-size: clamp(1.3125rem, 4vw, 1.75rem); }
   .arrive h1 { --wide: var(--three, 8.4); --poster: 14svh; line-height: .98; }
   .arrive .three { display: inline; }
@@ -100,11 +121,17 @@
   /* Another language says more, and at the top who translated it. With as many people as here the button would be out of sight. */
   :root:not(:lang(en)) .arrive .first { --band: 9svh; }
   .arrive .lead { display: none; }
-  .arrive .brief { display: block; }
-  .arrive .brief, .maker { line-height: 1.3; }
-  .maker { margin-top: 0; }
+  .maker { margin-top: .4rem; line-height: 1.3; }
   .maker span { display: inline-block; }
   .arrive .stand { --cut: .25; margin-block: .1rem 0; }
+  .arrive .sign { justify-self: center; width: min(100%, 25rem); margin-block: .5rem 0; padding-bottom: clamp(.5rem, 22svh - 9.5rem, 4rem); } /* on a high phone she shows her face */
+  .held-up { padding: .4rem .75rem .5rem; font-size: 1rem; }
+  .held-up .t-label { margin: -.4rem -.75rem .25rem; padding: .2rem .75rem .25rem; font-size: 1.0625rem; }
+  .held-up .out { margin-block: 0 .15rem; font-size: 1.0625rem; }
+  .held-up .out b { display: inline; font-size: 1.625rem; }
+  .held-up p:nth-child(n + 3) { display: inline; }
+  .held-up .knee { display: none; }
+  .held-up img { width: 5.75rem; height: auto; top: calc(100% - .6rem); }
   .arrive .ask { grid-area: ask; justify-self: stretch; width: auto; padding: .75rem 0 0; }
   .arrive .ask label { font-size: var(--t-label); }
   .arrive .ask textarea { --pad: .4rem; min-height: 4rem; margin-top: .6rem; padding-inline: .75rem; font-size: 1.25rem; }
@@ -121,6 +148,33 @@
   #again > p { padding-top: .75rem; }
   #again > p:not([id]) { display: none; }
   #again .do { margin-block: .5rem; }
+}
+/* The window that the bars of a browser leave of a phone: the button that sends the words stays in it. */
+@media (max-width: 40rem) and (max-height: 45rem) {
+  .arrive h1 { --wide: 9.8; }
+  .arrive .ask { padding-top: .5rem; }
+  .arrive .ask textarea { min-height: 3.5rem; margin-top: .4rem; }
+  .arrive .help { margin-block: .3rem .45rem; }
+  .held-up .roomy { display: none; }
+  .arrive .sign { margin-top: .25rem; padding-bottom: 0; }
+  .held-up { padding-block: .25rem .35rem; line-height: 1.25; }
+  .held-up .t-label { margin: -.25rem -.75rem .15rem; padding-block: .1rem .15rem; font-size: 1rem; }
+  .held-up .out { margin-bottom: 0; }
+  .held-up .out b { font-size: 1.375rem; }
+  .held-up img { display: none; }
+}
+@media (max-width: 23.5rem) and (max-height: 45rem) {
+  .arrive .sign { width: calc(100% + 1rem); margin-inline: -.5rem; }
+  .held-up { padding-inline: .6rem; font-size: .9375rem; }
+  .held-up .t-label { margin-inline: -.6rem; }
+  .held-up .out { font-size: 1rem; letter-spacing: -.01em; }
+  .held-up .out b { font-size: 1.25rem; }
+}
+/* Spanish needs so many words that the button would be out of sight. There she comes below it. */
+@media (max-width: 40rem) {
+  :root:lang(es) .arrive .sign { grid-area: shown; margin-top: 1rem; }
+  :root:lang(es) .held-up img { display: none; }
+  :root:lang(zh) .arrive .sign { padding-bottom: .75rem; }
 }
 @media (max-width: 40rem) {
   body:has(#arrive:not([hidden])) #how-link { display: none; } /* it begins right below */
@@ -156,11 +210,55 @@
   #turned { padding-block: .4375rem; }
   :root:not(:lang(en)) #again { position: static; } /* no room for it at the edge without covering a button */
 }
+/* The paper may not push the button out of sight: in low windows and in Spanish, which says more, its lines follow each other. */
+@media (min-width: 64rem) and (min-height: 39.01rem) and (max-height: 50rem) {
+  .held-up .out { margin-bottom: .1rem; font-size: 1.125rem; }
+  .held-up .out b { display: inline; font-size: 1.75rem; }
+}
+@media (min-width: 64rem) and (min-height: 39.01rem) {
+  :root:lang(es) .held-up .out { margin-bottom: 0; font-size: 1.0625rem; }
+  :root:lang(es) .held-up .out b { display: inline; font-size: 1.625rem; }
+  :root:lang(es) .held-up p:nth-child(n + 3) { display: inline; }
+  :root:lang(es) .held-up .roomy { display: none; }
+  :root:lang(es) .arrive .first .sign { --sign: min(28rem, 100% - 47.5rem); }
+}
+@media (min-width: 64rem) and (min-height: 39.01rem) and (max-height: 47.4rem) { :root:lang(es) .arrive .first { --poster: clamp(3.25rem, 17.5svh - 4.75rem, 6.125rem); } }
+@media (min-width: 64rem) and (max-width: 74rem) and (min-height: 39.01rem) {
+  .held-up { font-size: .9375rem; line-height: 1.25; }
+  .held-up .t-label { font-size: 1rem; letter-spacing: -.01em; }
+  .held-up .out { font-size: 1.0625rem; }
+  .held-up .out b { font-size: 1.5rem; }
+  .held-up p:nth-child(n + 3) { display: inline; }
+  .held-up .roomy { display: none; }
+  :root:lang(es) .arrive .first .sign { --sign: 38rem; grid-area: shown; justify-self: center; margin-block: 1.5rem; }
+  :root:lang(es) .held-up img { display: none; }
+}
+/* A tablet on its side, with the bars of its browser: what one could say stays in sight, too. */
+@media (min-width: 64rem) and (max-width: 74rem) and (min-height: 39.01rem) and (max-height: 50rem) {
+  .arrive .first { --poster: 3.25rem; }
+  .arrive .sign { --sign: calc(100% - 39.75rem); margin-top: 0; }
+  .held-up { padding: .5rem .6rem; line-height: 1.2; }
+  .held-up .t-label { margin: -.5rem -.6rem .25rem; padding: .15rem .6rem .2rem; font-size: .9375rem; }
+}
+/* Beside so wide a box there is room for the paper on one side only. */
+@media (min-width: 84.01rem) and (max-width: 94rem) and (min-height: 39.01rem) {
+  :root:not(:lang(en)) .arrive .ask { justify-self: start; }
+  :root:not(:lang(en)) .arrive .sign { --sign: 24rem; }
+}
+@media (min-width: 84.01rem) and (max-width: 94rem) and (min-height: 39.01rem) and (max-height: 47.4rem) { .arrive .ask { justify-self: start; } .arrive .sign { --sign: 24rem; } }
 /* Even less height: the question stands beside the headline, and shows three lines from the beginning.
    Whatever it needs more goes into the row of the last words beside it, so that the headline stays. */
 @media (min-width: 40.01rem) and (max-height: 39rem) and (min-aspect-ratio: 5/4) {
-  .arrive .first { --ask: clamp(20.5rem, 36vw, 27.5rem); --peek: 2rem; grid-template: "kicker ask" minmax(min-content, 0) "title ask" minmax(min-content, 0) "lead ask" minmax(min-content, 0) "maker ask" auto "stand stand" minmax(6.5rem, 1fr) "yours yours" auto / minmax(0, 1fr) var(--ask); column-gap: 2.5rem; padding-top: 0; }
+  .arrive .first { --ask: clamp(20.5rem, 36vw, 27.5rem); --peek: 2rem; grid-template: "kicker ask" minmax(min-content, 0) "title ask" minmax(min-content, 0) "lead ask" minmax(min-content, 0) "maker ask" auto "stand stand" minmax(6.125rem, 1fr) "yours yours" auto / minmax(0, 1fr) var(--ask); column-gap: 2.5rem; padding-top: 0; }
   .arrive .stand { margin-bottom: 0; }
+  .arrive .sign { width: min(100%, 73rem); margin-top: 0; }
+  .held-up { padding: .3rem 1rem .35rem; line-height: 1.25; }
+  .held-up img { display: none; }
+  .held-up .t-label { display: inline-block; margin: -.3rem 0 .1rem -1rem; padding: .1rem 1rem; border-end-end-radius: .75rem; }
+  .held-up .out { display: inline; font-size: 1.125rem; }
+  .held-up .out b { display: inline; font-size: 1.5rem; }
+  .held-up p:nth-child(n + 3) { display: inline; }
+  .held-up .t-label + .out { line-height: 1; }
   .maker { margin-top: 0; }
   .maker span { display: inline-block; }
   .arrive h1 { --wide: var(--three, 8.4); font-size: min(10.7svh, calc((100vw - 2 * var(--side) - 2.5rem - var(--ask)) / var(--wide))); line-height: .92; }

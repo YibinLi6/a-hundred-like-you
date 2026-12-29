@@ -59,8 +59,8 @@ export function pulled(world) {
   /** The line stands over everything else, at the very top and over the whole width. */
   async function hasTheLine(page, says, where) {
     const place = (await page.locator("dialog.panel[open]:not(.half)").count())
-      ? "dialog[open] > .pulled"
-      : "body > .pulled";
+      ? "dialog[open] > .apart"
+      : "body > .apart";
     // A panel slides in. The line comes with it.
     await page
       .waitForFunction((place) => document.querySelector(place)?.getBoundingClientRect().top === 0, place, {
@@ -165,13 +165,13 @@ export function pulled(world) {
       const pdf = await page.pdf({ format: "A4" });
       assert.equal(pagesOf(pdf), 1, "the sheet still fits on one page");
       await page.emulateMedia({ media: "print" });
-      assert.equal(await textOf(page, "body > .pulled"), `${SAYS[plug]} Not for your appointment.`);
+      assert.equal(await textOf(page, "body > .apart"), `${SAYS[plug]} Not for your appointment.`);
       await page.emulateMedia({ media: "screen" });
 
       await page.getByRole("link", { name: backFrom(plug) }).click();
       await page.waitForURL(`${world.sites.origins.main}/`);
       await scene(page, "arrive");
-      assert.equal(await page.locator(".pulled").count(), 0);
+      assert.equal(await page.locator(".apart").count(), 0);
     });
 
   test("whoever comes in the usual way, or with another word there, loads nothing of this", async (t) => {
@@ -182,8 +182,8 @@ export function pulled(world) {
         before: async (page) => page.context().on("request", (request) => went.push(new URL(request.url()).pathname)),
       });
       await scene(page, "arrive");
-      assert.equal(await page.locator(".pulled").count(), 0, path);
-      assert.ok(!went.includes("/css/pulled.css"), path);
+      assert.equal(await page.locator(".apart").count(), 0, path);
+      assert.ok(!went.includes("/css/apart.css"), path);
       if (!/\bpulled=\w/.test(path)) assert.ok(!went.includes("/js/pulled.js"), path);
       await page.close();
     }
@@ -197,7 +197,7 @@ export function pulled(world) {
       const notice = page.locator("dialog.urgent[open]");
       await notice.waitFor({ timeout: 5000 });
       assert.match(await textOf(page, "dialog.urgent"), /^Call 999 now/);
-      assert.equal(await notice.locator(".pulled").count(), 0);
+      assert.equal(await notice.locator(".apart").count(), 0);
       nothingWent(went, plug);
     });
 
@@ -212,7 +212,7 @@ export function pulled(world) {
     assert.equal(await says(), "AI guide: off");
     await page.locator("#ai").click();
     await page.locator("dialog[open]").getByText("It gives no answer just now.").waitFor();
-    await page.locator("dialog[open] > .pulled").getByRole("link", { name: "Plug it back in" }).click();
+    await page.locator("dialog[open] > .apart").getByRole("link", { name: "Plug it back in" }).click();
     await page.waitForURL(`${world.sites.origins.main}/`);
     await page.locator("#ai", { hasText: "AI guide: on" }).waitFor();
   });
@@ -279,7 +279,8 @@ export function pulled(world) {
       await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Clear it" }).press("Enter")]);
       await scene(page, "arrive");
       assert.equal(page.url(), `${world.sites.origins.main}/${then}`);
-      assert.equal(await page.locator(".pulled").count(), then ? 1 : 0);
+      if (then) await page.locator(".apart").waitFor();
+      else assert.equal(await page.locator(".apart").count(), 0);
       await page.close();
     }
   });
@@ -293,7 +294,7 @@ export function pulled(world) {
     await hasTheLine(page, SAYS.ai, "after a reload");
     await page.goto(`${world.sites.origins.main}/`);
     await scene(page, "arrive");
-    assert.equal(await page.locator(".pulled").count(), 0);
+    assert.equal(await page.locator(".apart").count(), 0);
     await page.goBack();
     await scene(page, "pictures");
     await hasTheLine(page, SAYS.ai, "after going back");
@@ -349,7 +350,7 @@ export function pulled(world) {
     test(`the line speaks the visitor's language: ${language}`, async (t) => {
       const { page } = await open(t, "ai", { locale: language === "es" ? "es-ES" : "zh-CN", width: 320, height: 568 });
       await page.getByRole("button", { name }).first().click();
-      await page.locator("body > .pulled b", { hasText: says }).waitFor();
+      await page.locator("body > .apart b", { hasText: says }).waitFor();
       await hasTheLine(page, says, language);
       await page.getByRole("link", { name: back }).waitFor();
     });

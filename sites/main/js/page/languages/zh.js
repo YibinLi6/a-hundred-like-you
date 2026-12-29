@@ -36,7 +36,13 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
-  "After {1} operations, people told England's NHS how it went.": "英格兰{1}例手术之后，人们告诉了NHS恢复得怎么样。", // not read yet
+  "An example: she can't kneel now": "举个例子：她现在跪不下来", // not read yet
+  "{1} women like her could kneel again with little or no difficulty.": "像她这样的女士，{1}又能跪下，不费劲或只费一点劲。", // not read yet
+  "Of all people {1} {2} could.": "所有{1}的人里，{2}又能跪下。", // not read yet
+  "with a new knee,": "换了膝关节", // not read yet
+  "What people told the NHS, added up from {1} websites{2}.": "这是人们告诉NHS的结果，由{1}个网站的数字加在一起{2}。", // not read yet
+  ", one for each hospital": "，每家医院对应一个", // not read yet
+  "See her answer": "看看给她的答案", // not read yet
   "This isn't the NHS. {1}": "我们不是NHS。{1}",
   "Who made it?": "我们是谁？",
   "In an emergency, call 999.": "紧急情况请拨打999。", // not read yet
@@ -371,6 +377,20 @@ const sentences = {
 
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "为什么是{1}，不是{2}？", // not read yet
+  "Why {1} hospitals?": "为什么要看{1}家医院？", // not read yet
+  "One hospital has too few people like you to tell. Added up, they are enough.": "一家医院里像您这样的人太少，看不出来。加在一起就够了。", // not read yet
+  "One hospital alone leaves more to chance than all of them together.": "只看一家医院，数字比所有医院加在一起更容易碰巧偏高或偏低。", // not read yet
+  "At one hospital": "在一家医院", // not read yet
+  "All {1} together": "{1}家加在一起", // not read yet
+  "{1} people like you": "{1}个像您这样的人", // not read yet
+  "about one person like you": "大约一个像您这样的人", // not read yet
+  "about {1} people like you": "大约{1}个像您这样的人", // not read yet
+  "about {1} people": "大约{1}人", // not read yet
+  "mostly nobody like you": "多半没有像您这样的人", // not read yet
+  "Chance could make it {1} of 100, or {2}.": "碰巧的话，可能每100人中有{1}人，也可能多到{2}人。", // not read yet
+  "Added up, it is {1} to {2} of 100.": "加在一起看，每100人中有{1}到{2}人。", // not read yet
+  "Each figure stands for {1} people.": "图中每个小人代表{1}人。", // not read yet
+  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "单独一家医院的表格里，有些行人数很少，可能让人认出是谁。所以对应的网页不显示这张表，只能看到整个地区的总数。", // not read yet
   "Why {1} for you?": "为什么像您这样的人是{1}？", // not read yet
   "How was it for others?": "其他人怎么样？", // not read yet
   "See people who have one thing in common with you": "看看和您有一个共同点的人", // not read yet
@@ -752,6 +772,10 @@ const sentences = {
   "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。", // not read yet
   "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "我们用后来的一年检验过这样的范围，每100人中有96人符合。对没有回答的人，它说明不了什么。", // not read yet
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "这个数字每年都下降一点。所有人里，每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，符合这个范围的人比较少：每100人中有{4}人。", // not read yet
+  "In studies, a range like this is called a “confidence interval”.": "在研究论文里，这样的范围叫“置信区间”。", // not read yet
+  "{1} explains such words.": "{1}能解释这类词。", // not read yet
+  "What does “confidence interval” mean in medical research?": "在医学研究里，“置信区间”是什么意思？", // not read yet
+  "Ask {1}": "问{1}", // not read yet
   "It is what happened to other people, not a forecast for you.": "这是其他人的情况，不是对您的预测。",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.": "做过手术的人中，大约每四个有一个被统计在内。其他人没有两次都回答，或者他们的回答对不上医院的记录。没有人知道他们恢复得怎么样。", // not read yet
   "People who needed help with the form did worse than others who started out alike. If the missing people did worse by as much, the number for everyone would be {1} of 100, not {2}.": "填表时需要别人帮忙的人，恢复得比手术前情况相似的人差一些。如果没有统计到的人也差这么多，那么所有人的数字就是每100人中有{1}人，而不是{2}人。", // not read yet
@@ -798,6 +822,7 @@ const sentences = {
   "No hospital here has that name. Try the town, or part of the name.": "这里没有叫这个名字的医院。请试试城镇的名字，或名称的一部分。",
   "The list of hospitals can't be loaded right now. Check your connection and type again.": "现在无法加载医院列表。请检查网络连接，然后重新输入。",
   "You wrote {1}.": "您写的是{1}。",
+  "She wrote {1}.": "她写的是{1}。", // not read yet
   "Not this one": "不是这一家",
   "Choose another hospital": "选另一家医院",
   "Which hospital is yours?": "您的医院是哪一家？",
@@ -1516,6 +1541,7 @@ const sentences = {
   "sister-in-law": "家人",
   "brother-in-law": "家人",
   "them": "家人", // not read yet
+  "her": "她", // not read yet
 
   // --- The page for the fridge -------------------------------------------------------------------
 
@@ -1656,5 +1682,7 @@ const fromMe = {
   "为看医生": "为我{1}看医生",
   "我": "我{1}",
 };
+/** And what of that becomes of the two before "她", in the example. */
+const hers = { "您她": "她", "我她": "她" };
 
-export default { region: "zh-CN", madeBy, sentences, between: "", atWords, asked, forWhom, asMe, asTheirs, fromMe };
+export default { region: "zh-CN", madeBy, sentences, between: "", atWords, asked, forWhom, asMe, asTheirs, fromMe, hers };

@@ -5,6 +5,7 @@
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { spokenNow, t } from "../../ui/translate.js";
+import { isExample } from "../early.js";
 import { startingAgain } from "./again.js";
 import { facts } from "./facts.js";
 import { drawPaper, HUNDREDS } from "./paper.js";
@@ -66,7 +67,7 @@ export function sheet(page) {
   const long = el("p");
   const taken = el("p");
   const again = el("div", { class: "again", id: "sheet-again" });
-  const calm = startingAgain(again, page, () => el("p", {}, STAYS));
+  const calm = isExample ? () => {} : startingAgain(again, page, () => el("p", {}, STAYS)); // the line at the top leads out of the example
   const desks = askTheDesks(page, { section, paper });
   const studies = stillStands(page);
   let lines = []; // every question there is

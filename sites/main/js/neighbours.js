@@ -64,7 +64,7 @@ export class Neighbours {
 
   /** What a yes on the page sends for these ids, as far as they are questions of the list: [{ tool, host, request }]. */
   async agreed(ids) {
-    const list = await this.#load(),
+    const list = (this.#list = await this.#load()), // so that the page can say who is asked, also before the first message
       taken = list.filter(({ id }) => ids.includes(id));
     for (const { request } of taken) this.#errands.in(request, list); // so that "And in July?" is understood after it
     return taken.map((one) => ({ tool: slotOf(one), host: one.site.host, request: one.request }));

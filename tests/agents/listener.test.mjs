@@ -225,6 +225,17 @@ test("the guide asks first, and the listener right after it", async () => {
   assert.equal((await turn).text, "It is grey.");
 });
 
+test("it does so, too, when somebody wants to know besides which AI this is", async () => {
+  const words = "I want to kneel in my garden again. Which AI is this?",
+    { said, agents } = await open();
+  const { text } = await said(words);
+  assert.deepEqual(
+    agents.log.map(({ agent }) => agent),
+    ["goal_finder", "listener"],
+  );
+  assert.match(text, /It is Gemma 4 26B/);
+});
+
 test("when code answers by itself, the listener hears the words all the same, and nobody waits long for it", async () => {
   const words = "Are you a real person?",
     { said, agents, asked } = await open(),

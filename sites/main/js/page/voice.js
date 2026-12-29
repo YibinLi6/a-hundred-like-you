@@ -26,6 +26,7 @@ import { offers } from "./offers.js";
 import { askGarden } from "./sowing-asked.js";
 import { byGuide } from "./still-stands.js";
 import { toFigure } from "./to-figure.js";
+import { HER } from "./whose.js";
 
 const DOING = {
   guide: t`The guide is reading what you wrote`,
@@ -121,6 +122,7 @@ export function openVoice(page, { base, saved = null }) {
     write: () => guide.focus(),
     read: (words) => tell(words),
     keepRoom: () => guide.keepRoom(),
+    isHers: () => page.whose === HER,
   });
   const guide = mountGuide(document.getElementById("guide"), {
     agents,

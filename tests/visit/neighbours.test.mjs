@@ -123,6 +123,15 @@ test("a tap sends the question as it stands there, to its own host, and nothing 
   assert.deepEqual(sent, [[{ tool: "sow_clock", host: "wbavon.github.io", request: garden.question }], []]);
 });
 
+test("whoever is asked by a tap has a name, also when nobody has written anything yet", async () => {
+  const { visit } = await openVisit();
+  const neighbours = new Neighbours(visit, { base: "http://localhost/" });
+  for (const one of LIST) {
+    const [{ host }] = await neighbours.agreed([one.id]);
+    assert.equal(neighbours.siteOf(host)?.name, one.site.name);
+  }
+});
+
 // --- What goes to them --------------------------------------------------------------------------------
 
 // What our code looks up in a list, a month, is in sow-clock.test.mjs.

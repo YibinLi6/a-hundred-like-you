@@ -67,6 +67,11 @@ One page, and the same hundred people on it all the time.
 *My knee* or *My hip* and then pictures. Below, the page says where the numbers come from, why it takes
 256 desks, and that it isn't the NHS.
 
+One woman in the crowd holds up an example: she can't kneel now, and 12 of 100 women like her could kneel again.
+*See her answer* (`/?example`) opens it finished, without a question first and without an AI, counted from the desks as
+every other. It is a visit in her words, so everything works in it, and the page says "her" where it would say "you".
+A white line at the top says the whole time whose it is, and leads back to one's own words.
+
 While somebody writes, a few people near the box act out what they read there: they kneel and plant tulips, or
 lift a foot for the stairs. The page finds these wishes itself, as it does without an AI, and nothing is sent for it.
 
@@ -108,6 +113,9 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
   can say what caused it. Compare each row with the first one." Sorted by size, the rows would look like
   steps that add up, so they stand in the order in which the visitor was asked. On a phone they wait
   behind one line.
+- **Why 256 hospitals?** About 39 women like her had their operation at one hospital. They stand beside all 10,068, drawn
+  equally large. With so few, chance alone could make her figure 3 of 100, or 23. Added up, it is 10 to 15. Some
+  lines of one hospital's table have very few people, so each desk hides its table, and only a region's sum can be read.
 - **And for men? Over 80?** The guide counts again for whomever somebody asks about, with an AI or without,
   and goes there with them.
 - **Your age.** We don't ask about it. The same part shows the same people at each of four ages, and

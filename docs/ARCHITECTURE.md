@@ -763,6 +763,10 @@ this tab to that one place fail. Nothing that answers the visitor knows that it 
 on paper and in copied words, too, and such a visit is kept apart from the usual one. Only a call for help stands
 without the line.
 
+The first screen's example, `/?example`, is kept apart in the same way (`sites/main/js/apart.js`). `sites/main/js/example.js`
+holds no result, only what a visit with that woman's words and taps would have kept. Her figure is counted from the desks,
+and the two other websites are asked when somebody says yes, as for everybody.
+
 | What fails | What the page does then | The test that plays it |
 | --- | --- | --- |
 | our free AI can't be reached | looks for the words it knows, says so, and asks the visitor to check. The figure, both desks and the sheet are there without an AI. The button at the top says "AI guide: off" until an AI has answered again | `tests/page/parts/pulled.mjs`, `without-ai.mjs`, `guide.mjs` |
@@ -774,7 +778,7 @@ without the line.
 | somebody has chest pain, and there is no AI | our own code hears the words that it knows, and shows whom to call | `tests/page/parts/pulled.mjs`, `tests/agents/urgent.test.mjs` |
 | the recovery or evidence desk can't be reached | brings what the other one sent, and says which one did not answer | `tests/page/parts/pulled.mjs`, `offers.mjs`, `down.mjs` |
 | it hangs | waits up to 12 seconds for its agent, then asks it without an AI, over its bridge. If that doesn't open within 10 seconds, or opens and has no answer after 12, the same as above | `tests/agents/offers-without-ai.test.mjs` |
-| another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 8 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
+| another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 20 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
 | it answers with something else than it should | shows only what fits its trade, under its name | `tests/hostile/words.test.mjs`, `sow-clock.test.mjs` |
 | a region can't be reached | counts without it, and names it beside the figure | `tests/page/parts/pulled.mjs`, `down.mjs` |
 | it hangs | gives it 8 seconds, then counts without it | `tests/count/browser.test.mjs`, `count.test.mjs` |

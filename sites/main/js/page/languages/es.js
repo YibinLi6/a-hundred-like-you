@@ -34,7 +34,13 @@ const sentences = {
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
-  "After {1} operations, people told England's NHS how it went.": "Tras {1} operaciones, la gente contó al NHS inglés cómo le fue.", // not read yet
+  "An example: she can't kneel now": "Un ejemplo: ahora no puede arrodillarse", // not read yet
+  "{1} women like her could kneel again with little or no difficulty.": "{1} mujeres como ella pudieron volver a arrodillarse con poca o ninguna dificultad.", // not read yet
+  "Of all people {1} {2} could.": "De todas las personas {1} {2} pudieron hacerlo.", // not read yet
+  "with a new knee,": "con una rodilla nueva,", // not read yet
+  "What people told the NHS, added up from {1} websites{2}.": "Suma de lo que la gente contó al NHS, en {1} páginas web{2}.", // not read yet
+  ", one for each hospital": ", una por cada hospital", // not read yet
+  "See her answer": "Ver la respuesta para ella", // not read yet
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
   "Who made it?": "¿Quiénes somos?",
   "In an emergency, call 999.": "En una emergencia, llame al 999.", // not read yet
@@ -373,6 +379,20 @@ const sentences = {
 
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "¿Por qué {1} y no {2}?", // not read yet
+  "Why {1} hospitals?": "¿Por qué {1} hospitales?", // not read yet
+  "One hospital has too few people like you to tell. Added up, they are enough.": "En un solo hospital hay muy pocas personas como usted para saberlo. Sumadas todas, son suficientes.", // not read yet
+  "One hospital alone leaves more to chance than all of them together.": "Con un solo hospital, la cifra depende más del azar que con todos juntos.", // not read yet
+  "At one hospital": "En un solo hospital", // not read yet
+  "All {1} together": "Los {1} juntos", // not read yet
+  "{1} people like you": "{1} personas como usted", // not read yet
+  "about one person like you": "más o menos una persona como usted", // not read yet
+  "about {1} people like you": "unas {1} personas como usted", // not read yet
+  "about {1} people": "unas {1} personas", // not read yet
+  "mostly nobody like you": "lo normal es que no haya nadie como usted", // not read yet
+  "Chance could make it {1} of 100, or {2}.": "Por azar podrían salir {1} de cada 100, o bien {2}.", // not read yet
+  "Added up, it is {1} to {2} of 100.": "Sumando todos, salen de {1} a {2} de cada 100.", // not read yet
+  "Each figure stands for {1} people.": "Cada figura representa a {1} personas.", // not read yet
+  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "En la tabla de un solo hospital hay filas con muy pocas personas, y se podría reconocer a alguien. Por eso esa tabla no se muestra, y solo se ve la suma de toda una región.", // not read yet
   "Why {1} for you?": "¿Por qué {1} para usted?", // not read yet
   "How was it for others?": "¿Cómo les fue a otras personas?", // not read yet
   "See people who have one thing in common with you": "Vea a personas que tienen una cosa en común con usted", // not read yet
@@ -800,6 +820,10 @@ const sentences = {
   "Counted in another year, the figure would most likely be between {1} and {2}.": "Si se contara en otro año, lo más probable es que la cifra quedara entre {1} y {2}.", // not read yet
   "We tried such ranges on a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "Probamos márgenes así con un año posterior, y se cumplieron para 96 de cada 100 personas. No pueden decir nada sobre quienes no respondieron.", // not read yet
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "Esta cifra ha bajado un poco cada año. Entre todas las personas fueron {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen se cumplió solo para {4} de cada 100 personas.", // not read yet
+  "In studies, a range like this is called a “confidence interval”.": "En los estudios, un margen así se llama «intervalo de confianza».", // not read yet
+  "{1} explains such words.": "{1} explica términos como ese.", // not read yet
+  "What does “confidence interval” mean in medical research?": "¿Qué significa “intervalo de confianza” en la investigación médica?", // not read yet
+  "Ask {1}": "Preguntar a {1}", // not read yet
   "It is what happened to other people, not a forecast for you.": "Es lo que les pasó a otras personas, no un pronóstico para usted.",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.": "Se cuenta más o menos a una de cada cuatro personas operadas. Las demás no respondieron las dos veces, o no se pudieron unir sus respuestas con su historial del hospital. Nadie sabe cómo les fue.", // not read yet
   "People who needed help with the form did worse than others who started out alike. If the missing people did worse by as much, the number for everyone would be {1} of 100, not {2}.": "A quienes necesitaron ayuda con el formulario les fue peor que a otras personas que partían de una situación parecida. Si a las personas que faltan les hubiera ido peor en la misma medida, la cifra de todos sería {1} de cada 100, y no {2}.", // not read yet
@@ -846,6 +870,7 @@ const sentences = {
   "No hospital here has that name. Try the town, or part of the name.": "Aquí no hay ningún hospital con ese nombre. Pruebe con la ciudad o con parte del nombre.",
   "The list of hospitals can't be loaded right now. Check your connection and type again.": "Ahora mismo no se puede cargar la lista de hospitales. Compruebe su conexión y vuelva a escribir.",
   "You wrote {1}.": "Usted ha escrito {1}.",
+  "She wrote {1}.": "Ella ha escrito {1}.", // not read yet
   "Not this one": "No es este",
   "Choose another hospital": "Elegir otro hospital",
   "Which hospital is yours?": "¿Cuál es su hospital?",
@@ -1678,6 +1703,7 @@ const sentences = {
   "sister-in-law": "cuñada",
   "brother-in-law": "cuñado",
   "them": "familiar", // not read yet
+  "her": "ella", // not read yet
 };
 
 // How a sentence changes with whoever speaks or is spoken of. On the left what stands in a sentence
@@ -1703,5 +1729,7 @@ const fromMe = {
   "en mi caso": "en el caso de mi {1}",
   "personas de mi edad": "personas de la edad de mi {1}",
 };
+/** And what of that becomes of "su ella" and "mi ella", in the example. */
+const hers = { "su ella": "ella", "mi ella": "ella", "Su ella": "Ella", "Mi ella": "Ella" };
 
-export default { region: "es-ES", madeBy, sentences, asked, forWhom, asMe, asTheirs, fromMe };
+export default { region: "es-ES", madeBy, sentences, asked, forWhom, asMe, asTheirs, fromMe, hers };

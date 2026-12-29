@@ -41,7 +41,7 @@ const KNOWN = {
   },
   zh: {
     ai: /人工智能|AI/,
-    ofHundred: /每100(?:人|个\{\d\}|个像您这样的人)中，?有\{(\d)\}人/g,
+    ofHundred: /每100(?:人|个\{\d\}|个像您这样的人)中，?有(?:\{\d\}到)?\{(\d)\}人/g,
     amongHundred: /^每100个做过\{1\}手术的人中，有\{2\}人/,
     you: /您/,
     saidByYou: "您说的",
@@ -72,6 +72,7 @@ const languages = await Promise.all(
     return { page, guide, ...language, sentences: { ...language.sentences, ...(await onCards(code)) } };
   }),
 );
+const { HER } = await load("sites/main/js/page/whose.js"); // the woman in the example, whom nobody asks for
 const said = await everySentence();
 const { neighbours } = await readJson(inRoot("sites", "main", "neighbours.json"));
 
@@ -101,7 +102,7 @@ for (const language of languages) {
       "these are not translated yet",
     );
     assert.deepEqual(
-      Object.keys(page.sentences).filter((english) => !said.has(english)),
+      Object.keys(page.sentences).filter((english) => !said.has(english) && english !== HER),
       [],
       "the page no longer says these",
     );

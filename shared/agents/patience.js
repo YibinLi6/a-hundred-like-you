@@ -8,8 +8,9 @@ const MESSAGE = 90_000,
 const SILENCE = 20_000,
   SILENCE_ON_THIS_COMPUTER = 90_000;
 // How long somebody else's website may take before it counts as one that didn't answer, and one of ours before the
-// page asks it without an AI.
-const SITES = { theirs: { toLoad: 8_000, toAnswer: 8_000 }, ours: { toLoad: 12_000, toAnswer: 12_000 } };
+// page asks it without an AI. For one answer an agent mostly asks the AI twice, and code can't answer in its place
+// when the website is somebody else's.
+const SITES = { theirs: { toLoad: 8_000, toAnswer: 20_000 }, ours: { toLoad: 12_000, toAnswer: 12_000 } };
 const SITES_ON_THIS_COMPUTER = {
   theirs: { toLoad: 8_000, toAnswer: 90_000 },
   ours: { toLoad: 12_000, toAnswer: 90_000 },

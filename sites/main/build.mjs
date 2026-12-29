@@ -8,6 +8,7 @@ import { questionList } from "../../shared/agents/build/network.mjs";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
 import { aiButton } from "../desk/js/page/build/ai.mjs";
 import buildCheck from "./check/build.mjs";
+import { cast, drawPerson, SCENES, SvgPen } from "../../shared/crowd/person.js";
 import { IN_THE_NETWORK } from "./js/action-list.js";
 import buildForHospitals from "./kit/for-hospitals/build.mjs";
 
@@ -64,6 +65,14 @@ export const DESKS = ${JSON.stringify(origins.desks)};\n`,
   );
 }
 
+/** One of the hundred on the first screen, who holds up an example of an answer. As a picture she is there before any script. */
+export function drawHer() {
+  const pen = new SvgPen(1, 1);
+  drawPerson(pen, { who: cast()[95], pose: "holdUp", size: 310, colours: SCENES.arrive, edge: true });
+  pen.crop();
+  return pen.toString();
+}
+
 export default async function buildMain({ env, origins, out, catalogue }) {
   await buildCheck({ out: path.join(out, "check") });
   await buildForHospitals({
@@ -72,6 +81,7 @@ export default async function buildMain({ env, origins, out, catalogue }) {
   });
   await publishMain({ origins, out, catalogue });
   await dropBuildFiles(out);
+  await writeFile(path.join(out, "her.svg"), drawHer());
   // Where our free AI answers, the button in the header says so from the start, as on the pages of our desks.
   const page = path.join(out, "index.html"),
     html = await readFile(page, "utf8");
