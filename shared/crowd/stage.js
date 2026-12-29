@@ -4,6 +4,7 @@ import { K } from "./body.js";
 import { dressed } from "./people.js";
 import { POSES, RISE, stance } from "./poses.js";
 import { loose, rows } from "./layout.js";
+import { sight } from "./sight.js";
 import { PLAYS, SCENES, sceneOf } from "./scenes.js";
 
 export const COUNT = 100;
@@ -11,6 +12,8 @@ const FRONT = 1e4,
   MIDDLE = 5e3; // the counted are always painted last, those in the middle after the others
 const FLIGHT = 5; // steps in a flight, windows in a bus
 const APART = 0.2; // so far behind their place the middle group stands, in heights of a person: a strip of ground sets off the counted ones
+
+const SHOULDERS = 0.26; // as long as the row behind stays so far behind them. Otherwise they would hide it
 
 const choose = (list, who, i) => list[Math.floor(who.temper * 89 + i) % list.length];
 
@@ -132,6 +135,26 @@ function onBus(place, goal, i, [from, to], wide) {
   goal.joined = true;
 }
 
+/** Who belongs to whom: the groups, couples, and on the stairs the flights. `doing` is how many do it, the first `front` of them easily. */
+function together(places, { scene, isStairs, front, doing }) {
+  const groupOf = (i) => (i < front ? 0 : i < doing ? 1 : 2);
+  /** The place of whoever dances with the one in place `i`, the other one of two in a row, if they do the same. Otherwise null. */
+  const partnerOf = (i) => {
+    const { row, col } = places[i],
+      at = col % 2 ? i - 1 : i + 1,
+      other = places[at];
+    return scene.pairs && i < doing && other?.row === row && other.col >> 1 === col >> 1 && groupOf(at) === groupOf(i)
+      ? at
+      : null;
+  };
+  const beginOf = (i) => i - (places[i].col % FLIGHT), // a whole flight belongs to whoever stands at its foot
+    climbs = (i) => isStairs && beginOf(i) < doing;
+  return { groupOf, partnerOf, beginOf, climbs };
+}
+
+/** Where somebody dances with a partner: at arm's length, wherever the two of them stand. */
+const inArms = (place, partner, side) => ({ x: (place.x + partner.x) / 2 + 18.5 * side, y: (place.y + partner.y) / 2 });
+
 /**
  * What a hundred `people` should be doing, and where. `mode` is "arrive" (a loose crowd), "ask"
  * (`share` of them known by their colours), "show" (the first `front` do it, the next `partly` do it
@@ -152,6 +175,7 @@ export function arrange(
   if (mode === "arrive") return arriving(people, box, files ?? rows(inner).cols, seed);
   const known = Math.round(share * COUNT),
     rank = new Map(order.map((i, n) => [i, n]));
+  const straight = Boolean(scene.joined || name === "stairs"); // a flight of stairs and a bus are as wide as five people
   const places = rows(inner, {
       gap: mode === "among" ? 0.16 : 0,
       split: front,
@@ -159,75 +183,78 @@ export function arrange(
       reach: scene.reach,
       over: margin * 0.8,
       above: scene.above,
+      straight,
       seed,
       files,
     }),
-    { wide, step, cols } = places;
+    { wide, step, cols, deep, k: size } = places;
   const can = scene.can[joint] ?? scene.can,
     some = scene.partly[joint] ?? scene.partly,
     cannot = scene.cannot[joint] ?? scene.cannot;
   const showing = mode === "show",
     doing = showing ? front + partly : 0;
-  return Object.assign(
-    places.map((place, i) => {
-      place.cols = cols;
-      const who = people[i],
-        ahead = i < front,
-        counted = showing && ahead,
-        does = i < doing,
-        middle = does && !counted;
-      const begins = i - (place.col % FLIGHT),
-        climbs = name === "stairs" && begins < doing; // on the stairs a whole flight belongs to whoever stands at its foot
-      const last = place.row === places.rows - 1; // there is no room behind them
-      if (!last && (climbs ? begins >= front : middle)) {
-        place.y -= APART * 100 * place.k;
-        place.at.y -= APART * 100 * place.k;
-      }
-      const alone = scene.pairs && place.col % 2 === 0 && (place.col === cols - 1 || i === front - 1); // no partner left
-      const back = does && step > 0 && (scene.pairs ? place.col >> 1 : place.col) % 2; // half a row behind the neighbours
-      let pose = showing
-        ? counted && alone
-          ? "danceAlone"
-          : choose(counted ? can : middle ? some : cannot, who, i)
-        : "about";
-      if ((back || place.col === cols - 1) && POSES[pose]?.clear) pose = can.find((name) => !POSES[name].clear);
-      const pair = scene.pairs && place.col % 2,
-        turned = does && i !== front && scene.turns && !POSES[pose].clear && isTurned(place),
-        goal = { x: place.x, y: place.y, k: place.k, row: place.row, col: place.col };
-      goal.tone = (mode === "ask" ? rank.get(i) < known : ahead) ? 1 : 0;
-      goal.pale = middle ? 1 : 0;
-      Object.assign(
-        goal,
-        pose === "about"
-          ? about(who)
-          : stance(
-              pose,
-              (does && name === "stairs") || pair || turned || (showing && !does && who.left) ? "left" : "right",
-            ),
-      );
-      if (does) {
-        Object.assign(goal, loosened(goal, who));
-        goal.x += goal.shift * (turned ? -1 : 1) * place.k;
-        // Somebody who turns to the one beside them has the same bed of flowers before them.
-        if (
-          turned &&
-          goal.hold?.before &&
-          !isTurned({ ...place, col: place.col - 1 }) &&
-          goal.hold.before === "flowers"
-        )
-          goal.hold = { ...goal.hold, before: null };
-        // Partners dance at arm's length, however wide the places are.
-        if (scene.pairs) goal.x += ((wide - 37 * place.k) / 2) * (pair ? -1 : 1);
-        if (step) goal.y = place.at.y - (back ? step * (middle && last ? 0.85 : 1) : 0);
-      }
-      goal.z =
-        goal.y +
-        (ahead || middle ? (ahead ? FRONT : MIDDLE) + place.col * (scene.can.includes?.("sleep") ? 0.01 : -0.01) : 0);
-      if (climbs) onStairs(place, goal, joint === "knee", { does, bright: begins < front }, wide);
-      if (does && scene.joined) onBus(place, goal, i, counted ? [0, front - 1] : [front, doing - 1], wide);
-      if (showing && name === "bus" && i === doing) goal.hold = { ...goal.hold, behind: "busStop" };
-      return goal;
-    }),
-    { cols },
-  );
+  const { groupOf, partnerOf, beginOf, climbs } = together(places, {
+    scene,
+    isStairs: name === "stairs",
+    front,
+    doing,
+  });
+  const apart = 100 * Math.min(APART * size, Math.max(0, deep / 100 - SHOULDERS * size));
+  places.forEach((place, i) => {
+    const hasRoom = place.row < places.rows - 1; // behind the last ones there is none
+    if (!hasRoom || (climbs(i) ? beginOf(i) < front : groupOf(i) !== 1)) return;
+    place.y -= apart;
+    place.at.y -= apart;
+  });
+  const goals = places.map((place, i) => {
+    place.cols = cols;
+    const who = people[i],
+      ahead = i < front,
+      counted = showing && ahead,
+      does = i < doing,
+      middle = does && !counted;
+    const last = place.row === places.rows - 1;
+    const partner = places[partnerOf(i)];
+    const back = does && step > 0 && (scene.pairs ? place.col >> 1 : place.col) % 2; // half a row behind the neighbours
+    let pose = showing
+      ? counted && scene.pairs && !partner
+        ? "danceAlone"
+        : choose(counted ? can : middle ? some : cannot, who, i)
+      : "about";
+    if ((back || place.col === cols - 1) && POSES[pose]?.clear) pose = can.find((name) => !POSES[name].clear);
+    const pair = scene.pairs && place.col % 2,
+      turned = does && i !== front && scene.turns && !POSES[pose].clear && isTurned(place),
+      goal = { x: place.x, y: place.y, k: place.k, row: place.row, col: place.col };
+    goal.tone = (mode === "ask" ? rank.get(i) < known : ahead) ? 1 : 0;
+    goal.pale = middle ? 1 : 0;
+    Object.assign(
+      goal,
+      pose === "about"
+        ? about(who)
+        : stance(
+            pose,
+            (does && name === "stairs") || pair || turned || (showing && !does && who.left) ? "left" : "right",
+          ),
+    );
+    if (does) {
+      Object.assign(goal, loosened(goal, who));
+      goal.x += goal.shift * (turned ? -1 : 1) * place.k;
+      // Somebody who turns to the one beside them has the same bed of flowers before them.
+      if (turned && goal.hold?.before === "flowers" && !isTurned({ ...place, col: place.col - 1 }))
+        goal.hold = { ...goal.hold, before: null };
+      if (partner) Object.assign(goal, inArms(place, partner, goal.k * (pair ? 1 : -1)));
+      if (back) goal.y -= step * (middle && last ? 0.85 : 1);
+      const reach = scene.reach ?? ELSE;
+      goal.reach = goal.name.endsWith("left") ? [...reach].reverse() : reach;
+    }
+    goal.z =
+      goal.y +
+      (ahead || middle ? (ahead ? FRONT : MIDDLE) + place.col * (scene.can.includes?.("sleep") ? 0.01 : -0.01) : 0);
+    if (climbs(i)) onStairs(place, goal, joint === "knee", { does, bright: beginOf(i) < front }, wide);
+    if (does && scene.joined) onBus(place, goal, i, counted ? [0, front - 1] : [front, doing - 1], wide);
+    if (showing && name === "bus" && i === doing) goal.hold = { ...goal.hold, behind: "busStop" };
+    return goal;
+  });
+  const isFixed = (i) => Boolean(goals[i].under || goals[i].joined);
+  return Object.assign(sight(goals, people, box).clear({ isFixed, partnerOf }), { cols });
 }

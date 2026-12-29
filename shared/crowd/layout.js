@@ -2,7 +2,8 @@
 // scale `k` is pixels per body unit, so a person of average height is 100 k tall.
 import { random } from "./people.js";
 
-const { min, max, round, floor, sqrt } = Math;
+const { min, max, round, floor, ceil, sqrt, sin, PI } = Math;
+const COUNT = 100;
 const ELBOW = 0.17; // from the middle of somebody who stands about to their elbow, in heights
 
 /**
@@ -46,13 +47,14 @@ export function loose(box, cols, seed) {
       }),
     );
   }
-  const places = Array(100);
-  let next = 0,
-    waiting = [];
+  const later = standing(cols, seed, false),
+    order = later.map((_, who) => who).sort((a, b) => later[a].row - later[b].row),
+    places = Array(COUNT);
+  let waiting = [];
   for (const row of all.reverse()) {
     // the front row first
-    while (waiting.length < row.length) for (let c = 0; c < cols; c++) waiting.push(next++);
-    waiting.sort((a, b) => (a % cols) - (b % cols));
+    while (waiting.length < row.length) waiting.push(...order.splice(0, cols));
+    waiting.sort((a, b) => later[a].across - later[b].across);
     // Those who are too many for this row stand in the next one: some from every part of it.
     const stay = new Set(row.map((_, i) => waiting[floor(((i + 0.5) * waiting.length) / row.length)]));
     [...stay].forEach((who, i) => {
@@ -63,22 +65,75 @@ export function loose(box, cols, seed) {
   return places;
 }
 
-const SHAPES = [
-  [25, 4],
-  [20, 5],
-  [10, 10],
-  [50, 2],
-];
-const LOW = 1.25; // two long rows are for a place that is wide and low: only there are people in them so much larger than in any others
-const PITCH = 36,
-  DEPTH = 0.74; // room for one person: units to the side, and heights to the row behind
-const TALLEST = 1.16; // somebody tall with a hat, against the average, and a little air
+/** So many people may stand beside each other. Those who are too many for one row stand behind it. */
+const FILES = [10, 13, 17, 20, 25, 34, 50];
+const PITCH = 32, // the least room for one person to the side, in body units,
+  LAPPED = 0.42, // or so much of what a wide pose takes: two rows of beds show every face
+  DEPTH = 0.38, // and to the row behind, in heights: a head looks over the shoulders in front of it
+  DEEPEST = 0.6;
+const FAR = 0.84; // so tall people in the last row are, against those in the first
+const TALLEST = 1.2; // somebody tall with a hat, against the average, and a little air
+const TWO = 1.15; // two long rows look like a parade: only where people are so much larger in them
 const MUCH = 0.75; // people keep to their rows as long as they are no smaller than this share of what they could be
+const HILL = 0.3, // the ground goes up and down by so much of the way to the row behind,
+  STRAY = 0.2, // and everybody stands up to so much of it further back
+  UNLIKE = 0.05; // and is larger or smaller than the one beside them by up to so much
+const SLANT = 0.42; // a place in the next row comes after those that are so much of the width further to the left
+
+const standings = new Map();
+/**
+ * How a hundred people stand who came by themselves, for any place and size: in parties of one to four who stand close, with
+ * gaps between these, on uneven ground, and no two of them equally large. `cols` of them are in a row. Place 0 is the left end
+ * of the front row, and the next ones follow slantwise: whoever does the same stands together as a group, and in no line.
+ * With `straight` place after place follows along the rows, and all in one row are equally large: a bus is one, too.
+ *
+ * Each is { row, col, across, even, up, size }: `across` goes from 0 to 1, `even` is the same in equal steps, `up` is
+ * how far they stand behind their row, as a share of the way to the next one, and `size` is measured against the front row.
+ */
+function standing(cols, seed, straight) {
+  const key = `${cols} ${seed} ${straight}`;
+  if (standings.has(key)) return standings.get(key);
+  const rnd = random(seed + 2),
+    rows = ceil(COUNT / cols),
+    turn = rnd() * 2 * PI,
+    all = [];
+  for (let row = 0; row < rows; row++) {
+    const steps = [];
+    while (steps.length < min(cols, COUNT - row * cols)) {
+      const party = 1 + floor(rnd() * 4);
+      for (let i = 0; i < party; i++) steps.push(i ? 0.78 + rnd() * 0.14 : 1.15 + rnd() * 0.45);
+    }
+    steps.length = min(cols, COUNT - row * cols);
+    steps[0] = row ? rnd() * 0.7 : 0;
+    const wide = steps.reduce((a, b) => a + b) + (row ? rnd() * 0.7 : 0),
+      far = 1 - ((1 - FAR) * row) / max(1, rows - 1);
+    let way = 0;
+    steps.forEach((step, col) => {
+      way += step;
+      const across = way / wide,
+        hill = 0.5 + 0.5 * sin(turn + row * 0.7 + across * 4.4 * PI),
+        size = far * (straight ? 1 : 1 + (2 * rnd() - 1) * UNLIKE);
+      all.push({
+        row,
+        col,
+        across,
+        even: (col + 0.5 + (row % 2 ? 0.2 : -0.2)) / cols,
+        up: hill * HILL + rnd() * STRAY,
+        size,
+      });
+    });
+  }
+  // Two who dance with each other stay side by side.
+  const turnOf = ({ row, col }) => all[row * cols + (col & ~1)].across + row * SLANT + (col % 2) * 1e-6;
+  const line = straight ? all : [...all].sort((a, b) => turnOf(a) - turnOf(b));
+  standings.set(key, line);
+  return line;
+}
 
 /**
- * Rows that can be counted. Place 0 is the left end of the front row. `gap` is kept free behind the
- * first `split` places, so that they stand apart as a group. `need` is the room a wide pose takes, in
- * body units: where the places are narrower, `places.step` says how far every second person steps
+ * Where they stand in `box`, as large as it allows. They can be counted: whose head is hidden all the same steps aside (sight.js).
+ * `gap` is kept free behind the first `split` places, so that they stand apart as a group. `need` is the room a wide pose takes,
+ * in body units: where the places are narrower, `places.step` says how far every second person steps
  * back. `reach` is how far people and their things go to the left and right of their place, in body
  * units: at most `over` pixels beyond the box. `above` is room, in rows, for people in the last row
  * who step back, or up. Whoever already stands in rows of `files` people keeps to them, unless the
@@ -86,33 +141,39 @@ const MUCH = 0.75; // people keep to their rows as long as they are no smaller t
  */
 export function rows(
   box,
-  { gap = 0, split = 100, need = 0, reach = [27, 27], over = 0, above = 0, seed = 7, files } = {},
+  { gap = 0, split = COUNT, need = 0, reach = [27, 27], over = 0, above = 0, seed = 7, files, straight = false } = {},
 ) {
-  const fits = SHAPES.map(([cols, n]) => {
-    const fit = (spare) => min(box.w / cols / PITCH, box.h / ((n - 1 + spare) * DEPTH + TALLEST + gap) / 100);
+  const top = FAR * TALLEST + gap,
+    uneven = HILL + STRAY;
+  const fits = FILES.map((cols) => {
+    const n = ceil(COUNT / cols),
+      fit = (spare) =>
+        min(box.w / cols / max(PITCH, need * LAPPED), box.h / ((n - 1 + uneven + spare) * DEPTH + top) / 100);
     const steps = box.w / cols / fit(0) < need,
       spare = steps || !need ? above : 0;
     return { cols, n, k: fit(spare), steps, spare };
   });
-  const best = fits.reduce((a, b) => (b.k > a.k * (b.n === 2 ? LOW : 1) ? b : a)),
+  const best = fits.reduce((a, b) => (b.k > a.k * (b.n === 2 ? TWO : 1) ? b : a)),
     same = fits.find(({ cols }) => cols === files);
   const { cols, n, k, steps, spare } = same?.k > best.k * MUCH ? same : best,
-    rnd = random(seed + 2),
     size = 100 * k;
-  const deep = min((box.h - size * (TALLEST + gap)) / (n - 1 + spare), size * 0.86);
-  // The first place is a quarter of the width in from the left, the last one as far from the right.
-  const [before, after] = reach.map((units) => units * k - over),
-    wide = min(box.w / cols, size * 0.84, (box.w - before - after) / (cols - 0.46));
-  const left = box.x + min(max((box.w - wide * cols) / 2, before - wide * 0.23), box.w - after - wide * (cols - 0.23)),
+  const deep = min((box.h - size * top) / (n - 1 + uneven + spare), size * DEEPEST);
+  const [before, after] = reach.map((units) => max(0, units * k * (1 + UNLIKE) - over)),
+    left = box.x + before,
+    wide = box.w - before - after,
     base = box.y + box.h - size * 0.03;
-  const places = Array.from({ length: 100 }, (_, i) => {
-    const row = floor(i / cols),
-      col = i % cols,
-      half = row % 2 ? 0.2 : -0.2;
-    const at = { x: left + (col + 0.5 + half) * wide, y: base - row * deep - (i >= split ? gap * size : 0) }; // the exact place
-    return { x: at.x + (rnd() - 0.5) * 0.14 * wide, y: at.y - rnd() * size * 0.03, k, row, col, at };
+  const places = standing(cols, seed, straight).map(({ row, col, across, even, up, size: own }, i) => {
+    const y = base - row * deep - (i >= split ? gap * size : 0);
+    return {
+      x: left + across * wide,
+      y: y - up * deep,
+      k: k * own,
+      row,
+      col,
+      at: { x: left + even * wide, y }, // the same without any disorder
+    };
   });
-  return Object.assign(places, { cols, rows: n, k, wide, deep, step: steps ? deep / 2 : 0 });
+  return Object.assign(places, { cols, rows: n, k, wide: wide / cols, deep, step: steps ? deep * 0.6 : 0 });
 }
 
 /** `count` people in plain rows that fill the box: for pictures beside a text. */
