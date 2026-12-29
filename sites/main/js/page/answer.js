@@ -16,6 +16,7 @@ import { heights } from "./heights.js";
 import { hospital } from "./hospital.js";
 import { levels } from "./levels.js";
 import { limits } from "./limits.js";
+import { many } from "./many.js";
 import { memory } from "./memory.js";
 import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
@@ -67,7 +68,18 @@ export function answer(page) {
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
   const others = compare(page, { draw, toPart }); // why 12 and not 30
-  const parts = [others, levels(page), limits(page), both, help(page), hospital(page), weeks(page), onward(page)];
+  const hospitals = many(page); // why 256 of them
+  const parts = [
+    others,
+    hospitals,
+    levels(page),
+    limits(page),
+    both,
+    help(page),
+    hospital(page),
+    weeks(page),
+    onward(page),
+  ];
   const below = el(
     "div",
     { class: "below" },
@@ -245,7 +257,15 @@ export function answer(page) {
     pain.draw(question);
     fill(next, ways(question));
     const instead = onlyClosest(visit.standsFor(question.id))?.whole;
-    fill(down, toLimits, others.linkFor(question), toCheck, toHelp, reader.button(together(mine.aloud, instead)));
+    fill(
+      down,
+      toLimits,
+      others.linkFor(question),
+      hospitals.linkFor({ answer }, () => toPart("many")),
+      toCheck,
+      toHelp,
+      reader.button(together(mine.aloud, instead)),
+    );
     drawBrought();
     const both = sides.hidden ? [chosen] : [chosen === "everyone" ? step : "everyone", chosen];
     first.classList.toggle(

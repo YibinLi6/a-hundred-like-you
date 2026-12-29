@@ -377,6 +377,20 @@ const sentences = {
 
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "为什么是{1}，不是{2}？", // not read yet
+  "Why {1} hospitals?": "为什么要看{1}家医院？", // not read yet
+  "One hospital has too few people like you to tell. Added up, they are enough.": "一家医院里像您这样的人太少，看不出来。加在一起就够了。", // not read yet
+  "One hospital alone leaves more to chance than all of them together.": "只看一家医院，数字比所有医院加在一起更容易碰巧偏高或偏低。", // not read yet
+  "At one hospital": "在一家医院", // not read yet
+  "All {1} together": "{1}家加在一起", // not read yet
+  "{1} people like you": "{1}个像您这样的人", // not read yet
+  "about one person like you": "大约一个像您这样的人", // not read yet
+  "about {1} people like you": "大约{1}个像您这样的人", // not read yet
+  "about {1} people": "大约{1}人", // not read yet
+  "mostly nobody like you": "多半没有像您这样的人", // not read yet
+  "Chance could make it {1} of 100, or {2}.": "碰巧的话，可能每100人中有{1}人，也可能多到{2}人。", // not read yet
+  "Added up, it is {1} to {2} of 100.": "加在一起看，每100人中有{1}到{2}人。", // not read yet
+  "Each figure stands for {1} people.": "图中每个小人代表{1}人。", // not read yet
+  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "单独一家医院的表格里，有些行人数很少，可能让人认出是谁。所以对应的网页不显示这张表，只能看到整个地区的总数。", // not read yet
   "Why {1} for you?": "为什么像您这样的人是{1}？", // not read yet
   "How was it for others?": "其他人怎么样？", // not read yet
   "See people who have one thing in common with you": "看看和您有一个共同点的人", // not read yet

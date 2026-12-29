@@ -379,6 +379,20 @@ const sentences = {
 
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "¿Por qué {1} y no {2}?", // not read yet
+  "Why {1} hospitals?": "¿Por qué {1} hospitales?", // not read yet
+  "One hospital has too few people like you to tell. Added up, they are enough.": "En un solo hospital hay muy pocas personas como usted para saberlo. Sumadas todas, son suficientes.", // not read yet
+  "One hospital alone leaves more to chance than all of them together.": "Con un solo hospital, la cifra depende más del azar que con todos juntos.", // not read yet
+  "At one hospital": "En un solo hospital", // not read yet
+  "All {1} together": "Los {1} juntos", // not read yet
+  "{1} people like you": "{1} personas como usted", // not read yet
+  "about one person like you": "más o menos una persona como usted", // not read yet
+  "about {1} people like you": "unas {1} personas como usted", // not read yet
+  "about {1} people": "unas {1} personas", // not read yet
+  "mostly nobody like you": "lo normal es que no haya nadie como usted", // not read yet
+  "Chance could make it {1} of 100, or {2}.": "Por azar podrían salir {1} de cada 100, o bien {2}.", // not read yet
+  "Added up, it is {1} to {2} of 100.": "Sumando todos, salen de {1} a {2} de cada 100.", // not read yet
+  "Each figure stands for {1} people.": "Cada figura representa a {1} personas.", // not read yet
+  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "En la tabla de un solo hospital hay filas con muy pocas personas, y se podría reconocer a alguien. Por eso esa tabla no se muestra, y solo se ve la suma de toda una región.", // not read yet
   "Why {1} for you?": "¿Por qué {1} para usted?", // not read yet
   "How was it for others?": "¿Cómo les fue a otras personas?", // not read yet
   "See people who have one thing in common with you": "Vea a personas que tienen una cosa en común con usted", // not read yet

@@ -1,0 +1,109 @@
+// "Why 256 hospitals?", below the figure: how few people like the visitor one hospital has, and what so few could tell.
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { inRoot, readJson } from "../../../tools/files.mjs";
+import { load } from "../../agents/helpers/source.mjs";
+import { faultsByEar } from "../helpers/ears.mjs";
+import { visitWith } from "../helpers/visits.mjs";
+import { boxes, openPage, textOf, titleOf } from "../helpers/window.mjs";
+import { answered } from "./walk.mjs";
+
+const { byChance } = await load("sites/main/js/page/many.js");
+const HERS = {
+  kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }),
+  place: { scene: "answer", question: "knee-kneel" },
+};
+/** From the count that shares no code with ours. */
+const [people, could] = (await readJson(inRoot("research", "recount", "results", "groups.json")))["knee-kneel"][
+  "0 yes woman"
+];
+
+/** The range again, from every way it could go, added up one by one. */
+function slowly(share, count) {
+  const ways = [1];
+  for (let person = 0; person < count; person += 1)
+    for (let k = person + 1; k >= 0; k -= 1) ways[k] = (ways[k] ?? 0) * (1 - share) + (ways[k - 1] ?? 0) * share;
+  const upTo = (part) => {
+    let sum = 0;
+    return ways.findIndex((one) => (sum += one) >= part);
+  };
+  return [upTo(0.025), upTo(0.975)];
+}
+
+export function manyPart(world) {
+  const open = async (t, options) => {
+    const page = await openPage(t, world.sites, { ...HERS, ...options });
+    await answered(page);
+    await page.getByRole("button", { name: "Why 256 hospitals?" }).press("Enter");
+    await page.waitForFunction(() => document.activeElement?.matches("#many h2"));
+    return page;
+  };
+
+  test("what chance alone does is the binomial range, for few people and for many, for rare things and for usual ones", () => {
+    for (const count of [1, 5, 39, 400])
+      for (const share of [0.01, 0.12, 0.5, 0.88, 0.99])
+        assert.deepEqual(byChance(share, count), slowly(share, count), `${share} of ${count}`);
+    assert.deepEqual(
+      [byChance(0, 39), byChance(1, 39)],
+      [
+        [0, 0],
+        [39, 39],
+      ],
+    );
+  });
+
+  test("it says how many like the visitor one hospital has, and what they and all together could tell", async (t) => {
+    const page = await open(t),
+      few = Math.round(people / 256),
+      [low, high] = slowly(could / people, few).map((count) => Math.round((100 * count) / few));
+    const [one, all] = await Promise.all([1, 2].map((nth) => textOf(page, `#many .beside > :nth-child(${nth})`)));
+    assert.equal(
+      one,
+      `At one hospital about ${few} people like you 0 100 Chance could make it ${low} of 100, or ${high}.`,
+    );
+    const [, from, to] = /Give or take a few: (\d+) to (\d+)/.exec(await textOf(page, "#answer"));
+    assert.equal(
+      all,
+      `All 256 together ${people.toLocaleString("en-GB")} people like you 0 100 Added up, it is ${from} to ${to} of 100.`,
+    );
+    const faults = await faultsByEar(page);
+    assert.deepEqual(
+      faults.filter(({ fault }) => fault !== "order"),
+      [],
+      "what stands above what is a question of phones only",
+    );
+  });
+
+  for (const [width, height] of [
+    [1366, 650],
+    [1440, 900],
+  ])
+    test(`at ${width} by ${height} the few stand level with the many, in one look`, async (t) => {
+      const page = await open(t, { viewport: { width, height } });
+      const [few, many] = await boxes(page, "#many canvas"),
+        [bar] = await boxes(page, "#guide");
+      assert.ok(Math.abs(few.top - many.top) < 1);
+      assert.ok(many.bottom <= bar.top, `${many.bottom} is behind the bar at ${bar.top}`);
+      const drawn = await page.locator("#many canvas").evaluateAll((all) =>
+        all.map((canvas) => {
+          const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+          let count = 0;
+          for (let i = 3; i < data.length; i += 4) count += data[i] > 0;
+          return count;
+        }),
+      );
+      assert.ok(drawn[0] > 0 && drawn[1] > 100 * drawn[0], String(drawn));
+    });
+
+  test("for everyone it speaks of everyone, and claims less", async (t) => {
+    const page = await openPage(t, world.sites, HERS);
+    await answered(page);
+    await page.locator("#answer .switch button").last().click();
+    await page.waitForFunction(() =>
+      document.querySelector("#many .t-label").textContent.startsWith("One hospital alone"),
+    );
+    assert.doesNotMatch(await textOf(page, "#many .beside"), /like you/);
+    assert.match(await titleOf(page), /^\d+ of 100 people could kneel/);
+  });
+}

@@ -230,5 +230,9 @@
     "number": "151 wishes and worries",
     "source": "What Gemini heard in 80 English messages, which are not in this repository. The text says so. Counted on 27 December 2026",
     "in": ["docs/WHAT-THE-AI-ADDS.md"]
+  },
+  {
+    "number": "39 women",
+    "source": "The 10,068 women of the example, shared among 256 hospitals. The page counts it itself (sites/main/js/page/many.js)"
   }
 ]
