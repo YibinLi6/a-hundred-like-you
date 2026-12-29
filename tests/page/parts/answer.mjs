@@ -257,6 +257,8 @@ export function answer(world) {
     async function leadsThere(page, code, { withTitle, at }) {
       const [name, point] = others[code];
       await page.locator("#answer .info").getByRole("button", { name, exact: true }).click();
+      await page.waitForFunction(() => document.activeElement.closest("#limits li"));
+      await page.waitForTimeout(500); // a slow computer has not drawn all parts yet, and the page follows them
       const seen = await look(page);
       assert.match(seen.text, point, at);
       assert.ok(seen.isInSight, `${at}: it is not in sight`);
@@ -307,7 +309,7 @@ export function answer(world) {
     const slow = await openPage(t, world.sites, {
       ...EXAMPLE,
       before: (page) =>
-        page.context().route(/\/(?:facts\.json|in-studies\.js)$/, async (route) => {
+        page.context().route(/\/(?:facts\.json|in-studies\.js|many-people\.js|compared\.js)$/, async (route) => {
           await late;
           await route.continue();
         }),
@@ -316,7 +318,8 @@ export function answer(world) {
     await leadsThere(slow, "en", { at: "on a slow line" });
     letCome();
     await slow.locator("#limits .in-studies").waitFor();
-    await slow.waitForTimeout(300);
+    await slow.locator("#compare .set").first().waitFor();
+    await slow.waitForTimeout(500);
     assert.ok((await look(slow)).isInSight, "what came late has pushed it out of sight");
   });
 

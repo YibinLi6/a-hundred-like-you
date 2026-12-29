@@ -4,6 +4,8 @@
 //
 // Beside the number the offer stands there whole. Whoever goes on down the page has seen it, so then it folds to one
 // quiet line, as high as the message box, and nothing on the page moves.
+//
+// On a phone the way to the next number stands below the people. Until that button has been in sight nothing is offered.
 
 import { calm, el, fill, isShown, onResize } from "../../ui/dom.js";
 import { CLERKS, giver, taker } from "../../ui/handover.js";
@@ -28,6 +30,8 @@ const PHONE = matchMedia("(max-width: 40rem)"),
   ON_PHONE = 0.9;
 /** but, if they had as much, no less than this, in pixels. */
 const CROWD = 88;
+/** In such a window the bar is a part of the page (ui.css). */
+const LOW = matchMedia("(max-height: 26rem)");
 /** Whoever has moved the page by this share of the window reads something else. */
 const GONE_ON = 0.12;
 /** So long the bar takes to sink when the offer folds, in milliseconds. */
@@ -112,6 +116,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   let isPlace = false,
     isTime = false;
   let isCounted = false; // the number is there. While it is still added up, the guide asks nothing
+  let isNextFirst = false; // another number comes next, and she has not had the button to it in sight
   let isLater = false; // she would rather write something now
   let isWhole = false; // she wants to see the slips, whatever they cover
   let isSlim = false; // she has read on, and it has folded
@@ -128,7 +133,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
 
   function draw() {
     const all = agents.offers ?? [],
-      isReady = isTime && isCounted && !isLater && all.length > 0;
+      isDue = isTime && isCounted && !isLater && all.length > 0;
+    if (isDue && isNextFirst) isNextFirst = !isNextReached();
+    const isReady = isDue && !isNextFirst;
     isWaiting = isReady && isReading() && !isInUse();
     const hidden = !(isPlace && (isGoing || (isReady && !isWaiting)));
     if ((hidden || isGoing) && element.contains(document.activeElement))
@@ -210,11 +217,21 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     const { top, bottom } = document.getElementById("help").getBoundingClientRect();
     return top < 0.75 * innerHeight && bottom > 0.25 * innerHeight;
   }
+  /** Whether all of the button to the next number has come up above the bar. */
+  function isNextReached() {
+    const { bottom, height } = document.querySelector("#answer .next").getBoundingClientRect();
+    return height > 0 && bottom <= element.parentElement.getBoundingClientRect().top;
+  }
   const hasGoneOn = () => Math.abs(scrollY - opened) > GONE_ON * innerHeight;
   /** Whoever is at one of its buttons with the keys keeps it. */
   const isInUse = () => element.contains(document.activeElement);
 
   function follow() {
+    if (isNextFirst && isCounted && isNextReached()) {
+      isNextFirst = false;
+      isSlim = true;
+      draw();
+    }
     if ((isWaiting || !element.hidden) && isReading() !== isWaiting) draw();
     if (!isSlim && !isGoing && hasGoneOn() && !isInUse()) foldUp();
   }
@@ -303,7 +320,11 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   }
   let wide = innerWidth; // a phone's window grows and shrinks while somebody scrolls, and that changes nothing here
   addEventListener("resize", () => {
-    if (wide !== innerWidth) freeFirst();
+    if (wide !== innerWidth) {
+      freeFirst();
+      isNextFirst = false;
+      draw();
+    }
     wide = innerWidth;
     fit();
   });
@@ -337,11 +358,15 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     element,
     /** A number stands on the stage. */
     stands,
-    /** The page went to another place. `isKnown` says that its number has been counted before, so it is there at once. */
-    moved(place, { isKnown }) {
+    /**
+     * The page went to another place. `isKnown` says that its number has been counted before, so it is there at once, and
+     * `hasNew` that the next step is a number that has not.
+     */
+    moved(place, { isKnown, hasNew }) {
       timer = clearTimeout(timer);
       isPlace = isPlaceFor(place);
       isCounted = isKnown;
+      isNextFirst = hasNew && PHONE.matches && !LOW.matches;
       isLater = isWhole = isSlim = false;
       opened = 0;
       letGo();

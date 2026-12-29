@@ -436,7 +436,12 @@ export function openVoice(page, { base, saved = null }) {
       }
       if (before?.view === "listening" && place.scene === "arrive" && !place.view) agents.stop(); // they went back to change their words
       guide.box(place.scene !== "arrive" || Boolean(place.view));
-      offer.moved(place, { isKnown: Boolean(visit.shown(place.question)) });
+      const next =
+        place.scene === "answer" && !place.view && !place.everyone && page.after(place.question).place.question;
+      offer.moved(place, {
+        isKnown: Boolean(visit.shown(place.question)),
+        hasNew: Boolean(next && !visit.shown(next)),
+      });
       // When the visitor goes on by tapping, the last caption is old news.
       if (before && !isAtWork && !turning) {
         guide.hush();

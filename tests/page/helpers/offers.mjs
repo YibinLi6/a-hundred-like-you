@@ -3,6 +3,16 @@
 /** The offer in the guide's bar. */
 export const offer = (page) => page.locator("#guide .offer");
 
+/** On a phone nothing is offered at a number before the button to the next one has been in sight. So this goes down there, as a visitor does. */
+export async function downToNext(page) {
+  await page.locator("#answer:not(.asking) .next .btn").waitFor();
+  await page.evaluate(() => {
+    const { bottom } = document.querySelector("#answer .next").getBoundingClientRect(),
+      { top } = document.getElementById("guide").getBoundingClientRect();
+    scrollBy({ top: Math.max(0, Math.ceil(bottom - top)) + 8, behavior: "instant" });
+  });
+}
+
 /**
  * Waits for an offer and brings its slips, and with them the button that sends them. Where they would have
  * covered the people, they come with one more tap. A tap sooner than this was meant for something else.
