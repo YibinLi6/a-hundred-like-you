@@ -66,12 +66,12 @@ function linesIn(element) {
   return lines;
 }
 
-/** The shortest way for the page, forward or back, on which `edge` cuts none of these lines in two. 0 when there is none. */
+/** The shortest way for the page, forward or back, on which `edge` cuts none of these lines in two. 0 when there is none. In whole pixels, as a page scrolls. */
 function toWholeLine(lines, edge, { forward, back }) {
   const AIR = 8,
     isCut = (by) => lines.some(({ top, bottom }) => top - by < edge && bottom - by + AIR > edge);
   return (
-    [0, ...lines.flatMap(({ top, bottom }) => [bottom + AIR - edge, top - edge])]
+    [0, ...lines.flatMap(({ top, bottom }) => [Math.ceil(bottom + AIR - edge), Math.floor(top - edge)])]
       .sort((one, other) => Math.abs(one) - Math.abs(other))
       .find((by) => by <= forward && by >= -back && !isCut(by)) ?? 0
   );
@@ -218,7 +218,7 @@ export function compare(page, { draw, toPart }) {
     const end = (body.querySelector(".sets") ?? title).getBoundingClientRect().bottom - foot,
       own = body.querySelector('.set[aria-pressed="true"]');
     const goal = Math.max(start, Math.min(end, own ? own.getBoundingClientRect().top : end)),
-      least = isFirst ? goal : Math.max(0, goal);
+      least = Math.ceil(isFirst ? goal : Math.max(0, goal));
     const behind = [...body.querySelectorAll(":scope > .sets ~ *")].filter(isShown),
       room = { forward: title.getBoundingClientRect().top - least - 1, back: least - end };
     const by = least + toWholeLine(behind.flatMap(linesIn), least + foot + air, room);
