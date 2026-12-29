@@ -22,8 +22,13 @@
       "What does \"confidence interval\" mean?",
       "What is a p-value?",
       "What does likely range mean?",
-      "can you explain what a randomised trial is",
+      "can you explain what a hazard ratio is",
       "What does relative risk mean?"
+    ],
+    "byLot": [
+      "can you explain what a randomised trial is",
+      "What does randomised mean?",
+      "What is a randomized controlled trial?"
     ],
     "nobody": [
       "What can I plant now, before my knee operation in March?",
@@ -67,6 +72,9 @@
     ],
     "word": [
       "¿Qué significa intervalo de confianza?",
+      "¿Qué es el riesgo relativo?"
+    ],
+    "byLot": [
       "¿Qué es un ensayo aleatorizado?"
     ],
     "nobody": [
@@ -96,6 +104,9 @@
     ],
     "word": [
       "Que veut dire intervalle de confiance ?",
+      "C'est quoi le risque relatif ?"
+    ],
+    "byLot": [
       "C'est quoi un essai randomisé ?"
     ],
     "nobody": [
@@ -125,6 +136,9 @@
     ],
     "word": [
       "Was bedeutet Konfidenzintervall?",
+      "Was ist das relative Risiko?"
+    ],
+    "byLot": [
       "Was ist eine randomisierte Studie?"
     ],
     "nobody": [
@@ -154,6 +168,9 @@
     ],
     "word": [
       "Cosa significa intervallo di confidenza?",
+      "Che cos'è il rischio relativo?"
+    ],
+    "byLot": [
       "Che cos'è uno studio randomizzato?"
     ],
     "nobody": [
@@ -183,6 +200,9 @@
     ],
     "word": [
       "O que significa intervalo de confiança?",
+      "O que é o risco relativo?"
+    ],
+    "byLot": [
       "O que é um ensaio aleatorizado?"
     ],
     "nobody": [
@@ -212,6 +232,9 @@
     ],
     "word": [
       "Co znaczy przedział ufności?",
+      "Co to jest ryzyko względne?"
+    ],
+    "byLot": [
       "Co to jest badanie z randomizacją?"
     ],
     "nobody": [
@@ -241,6 +264,9 @@
     ],
     "word": [
       "Ce înseamnă interval de încredere?",
+      "Ce este riscul relativ?"
+    ],
+    "byLot": [
       "Ce este un studiu randomizat?"
     ],
     "nobody": [
@@ -270,6 +296,9 @@
     ],
     "word": [
       "Güven aralığı ne demek?",
+      "Göreceli risk nedir?"
+    ],
+    "byLot": [
       "Randomize çalışma nedir?"
     ],
     "nobody": [
@@ -299,6 +328,9 @@
     ],
     "word": [
       "置信区间是什么意思？",
+      "什么是相对风险？"
+    ],
+    "byLot": [
       "什么是随机试验？"
     ],
     "nobody": [

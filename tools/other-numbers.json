@@ -185,6 +185,11 @@
     "in": ["docs/checks/other-teams.md"]
   },
   {
+    "number": "40%",
+    "source": "The words of Endpoint Primer's agent, as our page showed them on 28 December 2026. Its glossary has the example",
+    "in": ["docs/checks/other-teams.md"]
+  },
+  {
     "number": "72 of 100",
     "source": "What our agent answered a visitor of OPC Fleet Studio. tests/ask-us/other-teams.test.mjs asks again and compares",
     "in": ["docs/checks/other-teams.md"]

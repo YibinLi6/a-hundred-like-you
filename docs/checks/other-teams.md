@@ -8,7 +8,9 @@ anything with the teams. Words in quotation marks are theirs.
 
 - Three other sites asked ours, and the figures arrived as we had sent them. None of the three needs a key:
   two pay for their visitors' AI, and one uses no AI.
-- One site looked up our studies on 24 December, and showed us a withdrawn trial that we hadn't known of.
+- Three sites answer on ours, after a yes from the visitor. One of them does it with an agent of its own, on the
+  AI that we pay for.
+- One of these three looked up our studies on 24 December, and showed us a withdrawn trial that we hadn't known of.
 - 32 tools looked at our sites, one of them the organisers' own. Below is what each one said, the bad marks
   too, with our answer.
 - We changed ten things: nine because of them, and one that we found ourselves with the program that one of
@@ -95,9 +97,43 @@ no AI at all.
 It said "PASSED" in less than a second and showed our reply in full: 12 of 100 could kneel with little or
 no difficulty, 30 more could with more difficulty, and 58 could not.
 
+## Three sites answer on ours
+
+### Endpoint Primer, with an agent of its own
+
+[Endpoint Primer](https://endpoint-primer.pages.dev/) explains the words in reports about trials. Its agent has
+its own instructions and its own tools. When a visitor of ours says yes, both are loaded from its website into the
+visitor's browser. The AI behind it is then the one that our page uses, so nobody needs a key for it.
+
+1. On our [main page](https://a-hundred.like-you.workers.dev/) write "What does confidence interval mean?"
+2. A card shows what would be sent: 'What does "confidence interval" mean in medical research?' Press "Send it".
+
+We tried it on 28 December 2026. The answer came after twelve seconds:
+
+> A confidence interval is a range of values around a trial's estimate that are compatible with its data. For
+> example, a hazard ratio of 0.75 with a 95% confidence interval of 0.60 to 0.94 means the data fit a reduction in
+> the event rate of anywhere from 6% to 40%. A common misreading is thinking there is a 95% probability that the
+> true value lies in that specific range; a wide interval simply indicates an imprecise estimate. ...
+
+![Our page. Large in the middle stands the answer of Endpoint Primer. Above it: "is somebody else's website. We don't run it and haven't checked it." Below it stands what the guide asked.](endpoint-primer.png)
+
+Where the dots stand, our page left something out. It shows only sentences about research, and none that names a
+medicine, a hospital or an appointment. [Our test with a website that lies](../../review/red-team.md) says why.
+
+Then we asked what a randomised trial is. The agent answered that its glossary doesn't have the word. So our guide
+now says that itself, and asks nobody.
+
+### Sow Clock, without an AI
+
+[Sow Clock](https://wbavon.github.io/sow-clock/) knows what can be sown in which week. Ask our guide "What could I
+sow once I may kneel again?", and tell it the month of the operation. Then our code asks Sow Clock's website for its
+list and picks what fits. Only the request for the list goes there.
+
+The third is CiteGuard.
+
 ## What CiteGuard found in our studies
 
-[CiteGuard](https://citeguard-desk.netlify.app/) is a site that ours can ask. It looks up whether a study has
+[CiteGuard](https://citeguard-desk.netlify.app/) looks up whether a study has
 been withdrawn, which a journal does when the results can't be relied on. It uses two public registers of
 research, OpenAlex and Crossref, and no AI. Only the numbers of the studies go there.
 

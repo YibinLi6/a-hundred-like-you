@@ -127,7 +127,7 @@ test("a tap sends the question as it stands there, to its own host, and nothing 
 
 // What our code looks up in a list, a month, is in sow-clock.test.mjs.
 const GOES_TO = { when: "sow_clock", word: "endpoint_primer", no: undefined };
-for (const [code, { nobody, ...kinds }] of Object.entries(TABLE)) {
+for (const [code, { nobody, byLot, ...kinds }] of Object.entries(TABLE)) {
   test(`${code}: every question for an agent finds its way, and the others none`, async () => {
     for (const [kind, tool] of Object.entries(GOES_TO)) {
       for (const sentence of kinds[kind]) {
@@ -150,6 +150,15 @@ for (const [code, { nobody, ...kinds }] of Object.entries(TABLE)) {
       said.add(says);
     }
     assert.equal(said.size, 2, "one sentence for another month and one for another plant");
+  });
+
+  // Tried on 28 December 2026: "I can only explain terms found in this site's glossary."
+  test(`${code}: what "randomised" means the guide says itself, because Endpoint Primer's glossary has no such word`, async () => {
+    for (const sentence of byLot) {
+      const { steps, says, names } = await typing(sentence);
+      assert.deepEqual([steps, names], [[], WORDS.site], sentence);
+      assert.match(says, /Endpoint Primer/, sentence);
+    }
   });
 }
 

@@ -206,7 +206,7 @@ and no day. On a sheet in another language than English, a question for a card c
 beside it is checked.
 
 **Nobody has read our word lists in the nine other languages.** An AI wrote them, and an AI wrote most of the sentences
-that we tried them with. No real answer of Endpoint Primer has been recorded.
+that we tried them with. Of Endpoint Primer's real answers we have [recorded two](../docs/checks/other-teams.md).
 
 **One hospital that lies can change a total.** It makes up patients before it publishes, and signs them. In our small
 example its region then had nearly every patient in the best answer, and nothing on the page showed it. That is the
