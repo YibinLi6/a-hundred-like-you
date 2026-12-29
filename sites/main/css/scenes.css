@@ -238,8 +238,8 @@
 /* On a low one the question and its answers are smaller, so that this sentence has its room above the bar, too. */
 @media (min-width: 21.01rem) and (max-width: 40rem) and (max-height: 45rem) {
   .about h1 { font-size: min(1.5rem, (100vw - 2 * var(--side)) / var(--widest)); }
-  .about .ballot { gap: .375rem; margin-top: .5rem; }
-  .about .ballot button { min-height: 3.25rem; padding: .5rem .6rem .65rem; font-size: 1.1875rem; }
+  .about .ballot { gap: .25rem; margin-top: .5rem; }
+  .about .ballot button { min-height: var(--touch); padding: .5rem .6rem .65rem; font-size: 1.1875rem; }
   .about .same { margin-top: .375rem; font-size: var(--t-small); line-height: 1.3; }
 }
 /* The names of the illnesses are longest in Spanish. */
