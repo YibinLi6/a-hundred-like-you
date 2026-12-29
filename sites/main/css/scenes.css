@@ -289,7 +289,7 @@
 .from-site:last-child .leaves { align-content: safe center; }
 .clerk { grid-area: 1 / 2; align-self: end; position: sticky; bottom: var(--bar, 0px); margin-inline-end: calc(-1 * var(--side)); }
 .clerk img { position: relative; width: auto; height: 13rem; margin-inline-start: -.625rem; } /* the paper covers their fingers */
-.sign { padding: .75rem 1.25rem 1rem; margin-inline-start: 1.25rem; border-end-start-radius: .25rem; background: var(--desk); color: var(--words); }
+.sign { padding: .75rem 1.25rem 1rem; margin-inline-start: 1.25rem; border-end-start-radius: .25rem; background: var(--desk); color: var(--words); --ring: var(--words); }
 .sign::before { content: ""; display: block; height: 1rem; margin: -.75rem -1.25rem .75rem -2rem; border-bottom: .25rem solid var(--ground); border-start-start-radius: .3125rem .25rem; background: var(--desk); }
 .sign p { margin-top: .25rem; font-size: 1.25rem; line-height: 1.2; }
 [data-kind="hospital"] .sign h2 { font-size: 1.375rem; } /* a name can be long */

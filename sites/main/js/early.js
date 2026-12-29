@@ -98,6 +98,7 @@ export function nothingToSend() {
   const isEmpty = (empty) => {
     usual.hidden = empty;
     instead.hidden = !empty;
+    box.setAttribute("aria-describedby", `${(empty ? instead : usual).id} say-urgent`);
   };
   isEmpty(true);
   box.addEventListener("input", () => isEmpty(false), { once: true });

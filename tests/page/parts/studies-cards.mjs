@@ -302,6 +302,24 @@ export function studiesOnCards(world) {
     assert.equal(await says(page, "E01"), SAYS.en.found, "below the answer it says the same");
   });
 
+  test("on a phone the link to a withdrawn study can be tapped while its card is folded", async (t) => {
+    const { page } = await open(t, {
+      ...KNEELING,
+      ...PHONE,
+      site: { about: { [numbersOf("E01")[0]]: { isRetracted: true } } },
+    });
+    await page.locator("#card-E01 summary").press("Enter");
+    await ask(page, "E01").click();
+    await page.locator("#card-E01 .withdrawn a").waitFor();
+    await page.locator("#card-E01 summary").press("Enter");
+    const isOnTop = await page.locator("#card-E01 .withdrawn a").evaluate((link) => {
+      link.scrollIntoView({ block: "center", behavior: "instant" });
+      const { left, top, width, height } = link.getClientRects()[0];
+      return link.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    });
+    assert.ok(isOnTop);
+  });
+
   test("on paper a card has no button, and says what was found", async (t) => {
     const { page } = await open(t);
     await ask(page, "E01").click();

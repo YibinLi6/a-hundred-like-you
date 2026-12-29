@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { openIn } from "../../agents/helpers/neighbour.mjs";
 import { sowClockWith } from "../../agents/helpers/sow-clock.mjs";
-import { hears, listen } from "../helpers/ears.mjs";
+import { atFocus, hears, listen } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf, waitForGood, write } from "../helpers/window.mjs";
 import { LARGE, lookAround, lookCloser, WINDOWS } from "./looks.mjs";
@@ -203,6 +203,16 @@ export function fridge(world) {
     await settled(page, options.code);
     return { page, asked };
   }
+
+  test("both numbers to call show that they have the focus", async (t) => {
+    const { page } = await open(t);
+    for (const link of await page.locator(".fridge-calls a:visible").all()) {
+      await link.scrollIntoViewIfNeeded();
+      await page.keyboard.press("Tab"); // so that the page knows that somebody goes by keys
+      await link.focus();
+      assert.deepEqual((await atFocus(page)).faults, []);
+    }
+  });
 
   test("below the last answer, and only there, the way to it stands beside the one to the page for the appointment", async (t) => {
     const { page } = await open(t, { place: { scene: "answer", question: "knee-kneel" } }),

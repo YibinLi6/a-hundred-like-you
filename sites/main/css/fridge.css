@@ -32,9 +32,10 @@
 .fridge-row .blank p { min-height: calc(1.4 * var(--u)); border-bottom: max(1px, calc(.09 * var(--u))) solid #999; color: transparent; }
 .fridge-row .blank small { visibility: hidden; }
 
-.fridge-calls { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1px; background: #000; color: #FFF; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.fridge-calls { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1px; background: #000; color: #FFF; --ring: #FFF; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .fridge-calls > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(1 * var(--u)); align-items: center; padding: 0 calc(1 * var(--u)); }
 .fridge-calls a { align-self: stretch; display: grid; align-items: center; color: inherit; font: 700 calc(2.9 * var(--u))/1 var(--display); text-decoration: none; }
+.fridge-calls a:focus-visible { outline-offset: -4px; }
 .fridge-calls p { padding: calc(.8 * var(--u)) 0; font-size: calc(1.05 * var(--u)); line-height: 1.25; }
 .fridge-calls > div + div { box-shadow: -1px 0 #FFF; }
 .fridge-paper .origin { margin-top: calc(.6 * var(--u)); font-size: calc(var(--fine) - .0625 * var(--u)); line-height: 1.35; }

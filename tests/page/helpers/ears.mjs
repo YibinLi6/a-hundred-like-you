@@ -78,12 +78,28 @@ const lookAtFocus = (page) =>
     const one = document.activeElement,
       bar = document.getElementById("guide");
     if (one === document.body) return null;
-    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(one),
+    const { outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(one),
       box = one.getBoundingClientRect(),
       lines = [];
     const reach = parseFloat(outlineOffset) + parseFloat(outlineWidth);
     const isAround =
       box.left - reach < 0 && box.top - reach < 0 && box.right + reach > innerWidth && box.bottom + reach > innerHeight;
+    // How light a colour is, or null for one that lets through what is behind it.
+    const pen = new OffscreenCanvas(1, 1).getContext("2d");
+    const lightOf = (color) => {
+      pen.clearRect(0, 0, 1, 1);
+      pen.fillStyle = color;
+      pen.fillRect(0, 0, 1, 1);
+      const [red, green, blue, alpha] = pen.getImageData(0, 0, 1, 1).data,
+        linear = (part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4);
+      return alpha < 255 ? null : 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+    };
+    // A ring inside a control lies on its own ground, and one around it on what holds it.
+    let ground = null;
+    for (let at = parseFloat(outlineOffset) < 0 ? one : one.parentElement; at && ground === null; at = at.parentElement)
+      ground = lightOf(getComputedStyle(at).backgroundColor);
+    const [darker, lighter] = [ground ?? 1, lightOf(outlineColor) ?? 0].sort((a, b) => a - b),
+      contrast = (lighter + 0.05) / (darker + 0.05);
     const texts = document.createTreeWalker(one, NodeFilter.SHOW_TEXT),
       range = new Range();
     while (texts.nextNode()) {
@@ -106,6 +122,7 @@ const lookAtFocus = (page) =>
         .trim(), // only Chrome knows the first
       faults: [
         (outlineStyle === "none" || parseFloat(outlineWidth) < 3 || isAround) && "has no ring in sight",
+        contrast < 3 && `has a ring of ${contrast.toFixed(2)} to 1 against what is behind it`,
         !(lines.length > 0 ? lines : [box]).every(isSeen) && "is covered or out of sight",
         isUnder && "is under the guide's bar",
       ].filter(Boolean),

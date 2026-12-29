@@ -151,7 +151,7 @@ export async function compared(page, { part, title, body, stage }) {
           el("span", { class: "ears" }, together(t`${said}.`, size)),
           el("div", { "aria-hidden": "true" }, looks),
         );
-    if (tap) label(set, "aria-label", said);
+    if (tap) label(set, "aria-label", size ? together(t`${said}.`, size) : said);
     return el(
       "li",
       { style: { "--i": i, "--n": of100, ...(match.sex && { "--people": `var(--${match.sex})` }) } },

@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { cpSync } from "node:fs";
+import { cpSync, mkdirSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { fromTableFile, toTableFile } from "../../kit/lib/bytes.js";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
@@ -57,6 +57,7 @@ test("a sound region passes, from a folder and from the web", async () => {
 
 // The page of such a site counts with what epoch.json says, and with the site's own catalogue. It never sees region.json.
 test("a site's own list has to say the same about a region as the region's, and its catalogue has to be the one", async () => {
+  mkdirSync(clinics.at("front/catalogue"), { recursive: true });
   const servers = [await serveSite(clinics.at("site"), 0)],
     { id, name, noise, epoch, catalogue, bundles, desks } = clinics.json("site/region.json");
   const listed = {
@@ -75,7 +76,6 @@ test("a site's own list has to say the same about a region as the region's, and 
     clinics.write("front/catalogue/catalogue.json", questions);
     return run("verify", addressOf(servers[1]));
   };
-  clinics.write("front/epoch.json", {});
   servers.push(await serveSite(clinics.at("front"), 0));
   try {
     const sound = await verify({});
