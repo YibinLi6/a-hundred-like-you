@@ -66,14 +66,14 @@ Then add the address to the `tools` of the agent that talks to them, next to its
 work":
 
 ```text
-- Does your visitor ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. For anything else, don't call it. Send only what the question needs: no name, age, illness, place or date, and nothing else from the message. The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use your visitor's own words, write "not said" for what they did not say, and never guess.
+- Does your visitor ask how it goes for people after a new hip or knee, what the chances are, or how often a second operation is needed? Then call people_like at once, before you write anything. It is a look-up of what happened to other people, not medical advice. Do they tell of a danger after such an operation, such as a hot, swollen calf? Then call it at once, too, with that in their words: its reply says whom to call. For anything else, don't call it. Send only what the question needs: no name, age, illness, place or date. The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use your visitor's own words, write "not said" for what they did not say, and never guess. Behind "Disability:" stands only yes, no or not said, and never an illness.
 - Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.
 ```
 
 And this one, for when your visitor says no, or we can't be reached:
 
 ```text
-- No reply? Then say: "I have no answer from A Hundred Like You." Give no figure of your own.
+- No reply? Then say: "I have no answer from A Hundred Like You." Give no figure of your own. If they told of a danger, say whom to call: in the UK 999 for chest pain or trouble breathing and 111 for the rest, elsewhere the emergency number there.
 ```
 
 Below them has to stand `{partner_rules}`, the toolkit's own rules for asking another website. They tell
@@ -131,8 +131,8 @@ We tried our lines with real models, but none with such a line after them. So se
 ## What to send, and what happens to it
 
 **Only what the question needs:** hip or knee, what the person wants to do again, how that is now,
-woman or man, and whether they have a disability. No names, no ages, no illnesses, no places, no
-dates, and nothing else from the message.
+woman or man, and whether they have a disability. No names, no ages, no illnesses, no places and no
+dates. Only a danger comes with it, such as a hot, swollen calf, so that we can say whom to call.
 
 **Your visitor sees it first.** Before anything is sent, a card shows our name and the first 140
 characters of the request. The short form fitted 54 times of 60 [in our test](#how-well-it-works), so most of
@@ -232,7 +232,7 @@ tried:
 Then add this line after the first two of step 3, with only the places you use:
 
 ```text
-- Three other places answer other questions about such an operation. Research on what helps, such as exercises: call evidence. Getting ready, and the first weeks at home, such as driving or living alone: call recovery. How it went at the hospital in Wigan: call rrf_desk. Send one short sentence that names the joint, such as "What helps people kneel after a new knee?" Answer with the reply and its links as they are.
+- Three other places answer other questions about such an operation. Research on what helps, such as exercises: call evidence. Getting ready, and the first weeks at home, such as driving or living alone: call recovery. How it went at the hospital in Wigan: call rrf_desk. Send one short sentence in English that names the joint, such as "What helps people kneel after a new knee?" Answer with the reply and its links as they are.
 ```
 
 With these lines a model picks the wrong place in about one of three messages. [Below](#how-well-it-works) are the

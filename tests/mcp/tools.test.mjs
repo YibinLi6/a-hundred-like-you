@@ -141,6 +141,64 @@ test("a call for help needs no table, no quota and no English", async () => {
   server.world?.repair();
 });
 
+test("an assistant that only says there is a danger hears whom to call", async () => {
+  for (const [name, field] of [
+    ["people_like", "request"],
+    ["find_evidence", "about"],
+    ["first_weeks", "about"],
+  ])
+    for (const text of ["danger", "New knee: possible danger.", "It's urgent"]) {
+      const { content, structuredContent } = await server.call(name, { [field]: text });
+      assert.equal(structuredContent.call_for_help, content[0].text);
+      assert.match(content[0].text, /999 for chest pain.* 111 for a hot, swollen calf/, `${name}: ${text}`);
+    }
+});
+
+test("whom to call stands in every description, and is what our own replies say", async () => {
+  for (const { name, description } of tools) assert.match(description, /999 for chest pain[^.]* and 111 for/, name);
+  const { callFor } = await load("shared/agents/for-others.js");
+  for (const sign of ["He has chest pain", "She can't breathe properly"]) assert.match(await callFor(sign), /call 999/);
+  for (const sign of ["My calf is hot and swollen", "The wound is leaking"]) {
+    assert.match(await callFor(sign), /call 111\. If you feel very ill, call 999\./);
+    assert.match(await callFor(sign), /Outside the UK, call the emergency number there\./);
+  }
+});
+
+test(
+  "a question that goes on from an earlier one is sent back to the assistant, and not to the user",
+  when,
+  async () => {
+    for (const text of ["And for men?", "New knee. Question: And for men? Now: not said. Person: a man."]) {
+      const { isError, content } = await server.call("people_like", { request: text });
+      assert.ok(isError, text);
+      assert.match(content[0].text, /^We remember nothing of earlier questions\. Use the tool again now/);
+    }
+  },
+);
+
+test("a call that was packed twice is taken apart once, and only when nothing else is in it", async () => {
+  const about = "When can people drive again after a new hip?",
+    fields = { about, joint: "hip" };
+  const wanted = (await server.call("first_weeks", fields)).content[0].text;
+  for (const packed of [{ arguments: JSON.stringify(fields) }, { arguments: fields }, JSON.stringify(fields)]) {
+    const { isError, content } = await server.call("first_weeks", packed);
+    assert.deepEqual([isError, content[0].text], [false, wanted], JSON.stringify(packed));
+  }
+  for (const packed of [
+    { arguments: JSON.stringify({ ...fields, age: 71 }) },
+    { arguments: JSON.stringify(fields), joint: "hip" },
+    { arguments: JSON.stringify({ arguments: JSON.stringify(fields) }) },
+    { arguments: "{}" },
+    { arguments: "[]" },
+    { arguments: 7 },
+    JSON.stringify(about),
+    "null",
+  ])
+    assert.ok((await server.call("first_weeks", packed)).isError, JSON.stringify(packed));
+  for (const packed of ["My calf is hot and swollen", { arguments: "My calf is hot and swollen" }])
+    assert.match((await server.call("first_weeks", packed)).content[0].text, /111/);
+});
+
 test("too many questions are refused in a sentence that an assistant can pass on", async () => {
   server.limit.isReached = true;
   const { isError, content } = await server.call("first_weeks", { about: "When can I drive after a new hip?" });
@@ -244,12 +302,15 @@ test("the newest revision gets the same answer", when, async () => {
 
 /** What stands in no other text of ours, because only an assistant needs it. Real models showed that they do. */
 const ONLY_HERE = [
-  /^Send one short sentence .* such as "What should somebody who lives alone get ready before a new knee\?"$/,
+  /^Send one short sentence in English .* such as "When can people drive again after a new hip\?"$/,
   /^Living alone, stairs, driving and work belong in it/,
-  /^Name what they ask about, such as exercises\.$/,
-  /^Does somebody tell of a danger|^Then call at once and send that, too/,
-  /^We remember nothing\.$|^Does the user go on with a question|^Then call again, and send the whole question\.$/,
-  /^Does the user write in another language than English\?$|^Then translate the whole reply, with every figure and the link\.$/,
+  /^Name what they ask about, such as exercises, and say whether/,
+  /^Does somebody tell of a danger|^That comes before every|^Send it at once|^If you have no such reply|^(?:In|Outside) the UK /,
+  /^We remember nothing\.$|^Does the user go on from an earlier question|^Then send the whole question again/,
+  /^Did they ask about one age|^Then add behind it that no figure|^Do they want it short|^Then keep whom the figure counts/,
+  /^Research on what helps before or after it/,
+  /^Often several cards come back\.$|^Give those that answer|^If none does, say/,
+  /^Does the user write in another language than English\?$|^Then translate the whole reply, and keep every figure/,
 ];
 
 test("the tools only read, and say when to call them and what never to send, in the words of docs/ASK-US.md", () => {

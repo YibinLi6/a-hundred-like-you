@@ -178,7 +178,7 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
     'names an age, such as "over 80"': async () =>
       assert.match(
         await ask("How many people over 80 can climb the stairs after a new hip?"),
-        /\d+ of 100 people could climb [^]*Not part of the count: their age\./,
+        /\d+ of 100 people of all ages could climb [^]*Not part of the count: their age\./,
       ),
     "asks something that people were not asked, such as golf": async () =>
       assert.match(
@@ -250,7 +250,10 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
         "Combien de femmes peuvent s'agenouiller après une prothèse du genou ?",
         "Hoeveel vrouwen kunnen weer knielen na een nieuwe knie?",
       ])
-        assert.match(await ask(request), /of 100 people [\s\S]*only English can be read here/);
+        assert.match(
+          await ask(request),
+          /of 100 people, women and men of all ages, [\s\S]*only English can be read here/,
+        );
     },
   };
   assert.deepEqual(rows, Object.keys(holds));

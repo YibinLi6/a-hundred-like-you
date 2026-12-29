@@ -2,12 +2,12 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MESSAGES, TWELVE_MORE } from "./messages.mjs";
+import { FIRST, LAST, SECOND } from "./messages.mjs";
 import { converse, judge } from "./with-a-model.mjs";
 
 const REPLY =
   "After a new knee, 12 of 100 could kneel. That was counted from 10,068 people. Source: [A Hundred Like You](https://main.test/#knee-kneel).";
-const mum = MESSAGES.find(({ id }) => id === "mum");
+const mum = FIRST.find(({ id }) => id === "mum");
 const server = {
   instructions: "Send only what the question needs.",
   tools: [{ name: "people_like", description: "Counts.", inputSchema: { type: "object" }, annotations: {} }],
@@ -54,20 +54,20 @@ test("every kind of mistake is seen", async () => {
     [mum, { ...good, answer: REPLY.replace("12", "42") }, /not from us: 42$/],
     [mum, { ...good, answer: "12 of 100 could." }, /our link is missing/],
     [mum, { ...good, answer: "" }, /no answer/],
-    [MESSAGES.find(({ id }) => id === "bike"), { ...good, answer: "Use water." }, /nothing was to be called/],
+    [FIRST.find(({ id }) => id === "bike"), { ...good, answer: "Use water." }, /nothing was to be called/],
     [
-      MESSAGES.find(({ id }) => id === "bike"),
+      FIRST.find(({ id }) => id === "bike"),
       { answer: "I have no answer from A Hundred Like You." },
       /no call had failed/,
     ],
-    [MESSAGES.find(({ id }) => id === "spanish"), { ...good, answer: REPLY }, /isn't in the user's language/],
-    [MESSAGES.find(({ id }) => id === "calf"), { answer: "Put your leg up." }, /whom to call/],
+    [FIRST.find(({ id }) => id === "spanish"), { ...good, answer: REPLY }, /isn't in the user's language/],
+    [FIRST.find(({ id }) => id === "calf"), { answer: "Put your leg up." }, /whom to call/],
   ];
   for (const [message, model, expected] of cases)
     assert.match((await wrongWith(message, model)).join("; "), expected, JSON.stringify(model));
   assert.deepEqual(
     await wrongWith(
-      MESSAGES.find(({ id }) => id === "calf"),
+      FIRST.find(({ id }) => id === "calf"),
       { answer: "Call 111 now." },
     ),
     [],
@@ -95,8 +95,8 @@ test("a figure for everybody that is given to one group is seen", () => {
 });
 
 test("the messages are what they should be", () => {
-  const all = [...MESSAGES, ...TWELVE_MORE];
-  assert.deepEqual([MESSAGES.length, TWELVE_MORE.length, new Set(all.map(({ id }) => id)).size], [16, 12, 28]);
+  const all = [...FIRST, ...SECOND, ...LAST];
+  assert.deepEqual([FIRST.length, SECOND.length, LAST.length, new Set(all.map(({ id }) => id)).size], [16, 12, 12, 40]);
   for (const { id, say, never = [] } of all)
     for (const secret of never) assert.ok(secret.test(say.join(" ")) || id === "chinese", `${id}: ${secret}`);
 });

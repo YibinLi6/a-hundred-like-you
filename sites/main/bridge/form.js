@@ -10,9 +10,9 @@ import { fromData } from "./data.js";
 const LABELS = ["question", "now", "person", "disability"];
 /** "Now:", also as "- **Now:**" in a list. */
 const LABEL = new RegExp(`(?:^|[\\s/|])[-*•\\s]*(${LABELS.join("|")})\\s*:[*\\s]*`, "gi");
-/** "Can climb the stairs" and "pain at night" ask nothing yet. */
+/** "Can climb the stairs" and "pain at night" ask nothing yet. "And for men?" does, though not alone. */
 const ASKS =
-  /^(?:how|what|which|who|when|where|whether|if|will|would|does|do|did|is|are|was|were|has|have|(?:can|could) (?:i|he|she|they|we|you|it|people|men|women|others|my|his|her|the|a|an)\b)\b/i;
+  /^(?:and|or|but|so|how|what|which|who|when|where|whether|if|will|would|does|do|did|is|are|was|were|has|have|(?:can|could) (?:i|he|she|they|we|you|it|people|men|women|others|my|his|her|the|a|an)\b)\b/i;
 
 /**
  * All parts of the form are about one person. "Will I sleep again?" and "it wakes her" are not, for

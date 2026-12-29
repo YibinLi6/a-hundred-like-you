@@ -49,7 +49,10 @@ const ONLY_WHOM =
 /** Where no joint is named, these begin nothing new, either. */
 const NOTHING_NAMED =
   /^\W*(?:and|but|or|also|so|then|why|how come|go on|continue|really|are you sure)\b|\b(?:what|how) about\b|\b(?:tell me|say) more\b/i;
+/** "New knee. Question: and for men? Person: a man.": the form is there, and the question still goes on from another. */
+const asksOnlyWhom = (request) =>
+  request.split(/(?<=[.?!])\s+/).some((sentence) => sentence.endsWith("?") && ONLY_WHOM.test(sentence));
 export const goesOn = (request, joint) =>
-  THE_SAME.test(request) || ONLY_WHOM.test(request) || (!joint && NOTHING_NAMED.test(request));
+  THE_SAME.test(request) || ONLY_WHOM.test(request) || asksOnlyWhom(request) || (!joint && NOTHING_NAMED.test(request));
 export const STANDS_ALONE =
   "Every request stands alone here. Name the joint and the goal again, for example how many people could climb the stairs after a new hip.";

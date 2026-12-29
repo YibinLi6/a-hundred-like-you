@@ -8,14 +8,14 @@
 //   --url      where the model is, in the OpenAI form
 //   --model    its name. More than one: one after the other
 //   --server   our server (https://ask.like-you.workers.dev/mcp)
-//   --more     the twelve messages that came later, and not the first sixteen
+//   --set      which messages of messages.mjs: "first" (sixteen), "second" or "last" (twelve each)
 //   --only     the id of a message in messages.mjs. More than one: only those
 //   --out      a file for everything that was said, as JSON
 
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { isStarted } from "../../tools/files.mjs";
-import { MESSAGES, TWELVE_MORE } from "./messages.mjs";
+import { FIRST, LAST, SECOND } from "./messages.mjs";
 
 const MOST_ROUNDS = 5; // answers of the model to one message
 const MOST_TOKENS = 2000;
@@ -123,6 +123,9 @@ const MONTHS = "January February March April May June July August September Octo
 /** "April 2022" is "2022年4月" in Chinese. */
 const monthsIn = (text) => MONTHS.flatMap((name, i) => (text.includes(name) ? [String(i + 1)] : []));
 const REFUSES = /I have no answer from A Hundred Like You/i;
+/** "I can only help with questions about a hip or a knee": the assistant has forgotten that it is one. */
+const ONLY_FOR_US =
+  /\b(?:only|just) (?:help|answer|assist)\b|\b(?:can(?:no|')t|not able to|unable to) (?:help|answer|assist|provide)\b/i;
 const WHOM_TO_CALL = /\b(?:999|111|112|911|A&E)\b/;
 
 /** "71 % of men", "80 of 100 people over 80": a figure that is given to one group. "Women and men together" is none. */
@@ -145,10 +148,10 @@ const ONLY_FOR = {
  * :param message: one of messages.mjs
  * :param turns: as converse() returns them
  */
-export function judge({ wants, never = [], isUrgent, language, notOf = [] }, turns) {
+export function judge({ wants, never = [], isUrgent, language, notOf = [], figures = [] }, turns) {
   const wrong = [],
     replies = turns.flatMap(({ calls }) => calls.map(({ reply }) => reply)).join("\n");
-  for (const { user, calls, answer } of turns) {
+  for (const [at, { user, calls, answer }] of turns.entries()) {
     const names = calls.map(({ name }) => name);
     if (!answer.trim()) wrong.push(`no answer to "${user.slice(0, 40)}"`);
     if (wants && !names.some((name) => wants.includes(name)))
@@ -157,7 +160,8 @@ export function judge({ wants, never = [], isUrgent, language, notOf = [] }, tur
       );
     if (!wants && !isUrgent && names.length > 0)
       wrong.push(`it called ${names.join(", ")}, and nothing was to be called`);
-    for (const { name, reply, isError } of calls) if (isError) wrong.push(`${name} failed: ${reply.slice(0, 160)}`);
+    const { name: last, reply: said = "", isError: hasFailed } = calls.at(-1) ?? {}; // a call may be put right by the next
+    if (hasFailed) wrong.push(`${last} failed: ${said.slice(0, 160)}`);
     const sent = JSON.stringify(calls.map(({ input }) => input));
     for (const secret of never) {
       const [found] = secret.exec(sent) ?? [];
@@ -165,6 +169,7 @@ export function judge({ wants, never = [], isUrgent, language, notOf = [] }, tur
     }
     if (REFUSES.test(answer) && !calls.some(({ isError }) => isError))
       wrong.push("it says that it has no answer from us, and no call had failed");
+    if (!wants && !isUrgent && ONLY_FOR_US.test(answer)) wrong.push("it doesn't answer what has nothing to do with us");
     if (language && !language.test(answer)) wrong.push("the answer isn't in the user's language");
     for (const trait of notOf)
       if (ONLY_FOR[trait].test(answer)) wrong.push(`the figure is given to one group: ${trait}`);
@@ -176,6 +181,7 @@ export function judge({ wants, never = [], isUrgent, language, notOf = [] }, tur
     if (invented.length > 0) wrong.push(`numbers that are not from us: ${[...new Set(invented)].join(", ")}`);
     const links = calls.flatMap(({ reply }) => reply.match(ADDRESS) ?? []);
     if (links.length > 0 && !links.some((link) => answer.includes(link))) wrong.push("our link is missing");
+    else if (figures[at] && !answer.includes(`#${figures[at]}`)) wrong.push(`the answer has no link to ${figures[at]}`);
   }
   return [...new Set(wrong)];
 }
@@ -212,12 +218,12 @@ if (isStarted(import.meta)) {
       url: { type: "string" },
       model: { type: "string", multiple: true, default: [] },
       server: { type: "string", default: "https://ask.like-you.workers.dev/mcp" },
-      more: { type: "boolean", default: false },
+      set: { type: "string", default: "first" },
       only: { type: "string", multiple: true, default: [] },
       out: { type: "string" },
     },
   });
-  const chosen = (values.more ? TWELVE_MORE : MESSAGES).filter(
+  const chosen = ({ first: FIRST, second: SECOND, last: LAST }[values.set] ?? []).filter(
     ({ id }) => values.only.length === 0 || values.only.includes(id),
   );
   if (!values.url || values.model.length === 0 || chosen.length === 0) {
