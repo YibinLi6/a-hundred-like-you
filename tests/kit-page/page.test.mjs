@@ -48,6 +48,13 @@ async function open(t, { width = 1440, height = 900, still = true, expected = /$
   return page;
 }
 
+/** Goes to the part for a file of one's own. All fonts come then, whatever a file will hold. */
+async function everyFont(page) {
+  await page.locator("#your-file").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => [...document.fonts].every(({ status }) => /^(?:loaded|error)$/.test(status)));
+  await page.waitForLoadState("networkidle");
+}
+
 const text = (page, name) => page.locator(`[data-${name}]`).first().innerText();
 const until = (page, name, words) =>
   page.waitForFunction(
@@ -165,8 +172,7 @@ test("a drawing can begin at any moment without an error in the console", { skip
 
 test("a file is counted in the page, and from then on no request leaves it", { skip }, async (t) => {
   const page = await open(t, { expected: REFUSED });
-  await page.locator("#your-file").scrollIntoViewIfNeeded();
-  await page.waitForLoadState("networkidle");
+  await everyFont(page);
   const before = world.asked.length;
   await page.setInputFiles("[data-picker]", {
     name: "клиника.csv",
@@ -681,8 +687,7 @@ test("a file can be dropped anywhere, and what is no table is named for what it 
 
 test("everything but the call works without a connection", { skip }, async (t) => {
   const page = await open(t, { expected: /Content Security Policy|ERR_INTERNET_DISCONNECTED|Failed to load resource/ });
-  await page.locator("#your-file").scrollIntoViewIfNeeded();
-  await page.waitForLoadState("networkidle");
+  await everyFont(page);
   await page.context().setOffline(true);
   for (const door of await page.locator(".door").all()) await door.click();
   await until(page, "number", "76");
