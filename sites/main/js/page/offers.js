@@ -223,7 +223,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   function keepFirst() {
     if (kept || !element.offsetHeight) return;
     kept = document.querySelector("main > :not([hidden]) .first");
-    kept?.style.setProperty("--bar", `${element.parentElement.offsetHeight}px`);
+    kept?.style.setProperty("--bar", getComputedStyle(kept).getPropertyValue("--bar")); // in a low window that is less than the bar's height (ui.css)
   }
   function freeFirst() {
     if (!kept) return;
