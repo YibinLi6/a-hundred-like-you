@@ -22,7 +22,7 @@ after(() => {
 });
 
 const send = (path, options) =>
-  request({ host: "127.0.0.1", port: relay.address().port, path, signal: AbortSignal.timeout(5000), ...options });
+  request({ host: "localhost", port: relay.address().port, path, signal: AbortSignal.timeout(5000), ...options });
 
 test("a request that no browser can send is refused, and the relay goes on", async () => {
   const statusOf = (path, method) =>
