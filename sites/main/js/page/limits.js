@@ -7,6 +7,7 @@ import { t, together } from "../../ui/translate.js";
 import { NARROW } from "./narrow.js";
 import { facts } from "./facts.js";
 import { aboutAge, aboutTrying } from "./notes.js";
+import { scale } from "./scale.js";
 import { forWhom } from "./wording.js";
 
 const FORECAST = t`It is what happened to other people, not a forecast for you.`;
@@ -51,7 +52,8 @@ function sayFalling(known, { id }) {
 }
 
 export function limits(page) {
-  const range = el("p", { class: "t-head" });
+  const range = el("p", { class: "t-head" }),
+    line = scale();
   const falling = el("p", { hidden: true }),
     missing = el("li", { hidden: true });
   const inStudies = el("div", { class: "in-studies", tabindex: "-1", hidden: true });
@@ -72,7 +74,7 @@ export function limits(page) {
   const element = el(
     "section",
     { class: "part pair", id: "limits" },
-    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`How sure is this?`), range),
+    el("div", {}, el("h2", { class: "t-title", tabindex: "-1" }, t`How sure is this?`), range, line.element),
     el(
       "div",
       {},
@@ -151,6 +153,8 @@ export function limits(page) {
     element,
     draw({ question, answer, chosen, said }) {
       fill(range, said.range);
+      const { low, high } = chosen === "everyone" ? answer.everyone : answer.steps[chosen];
+      line.show([Math.floor(low * 100), Math.ceil(high * 100)]);
       showNumbers(question).catch(() => {}); // without them there is nothing to say
       nameIt();
       const about = !aboutTrying(question) && !aboutAge(question) && said.note; // about the figure itself

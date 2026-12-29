@@ -6,6 +6,7 @@ import { cast, drawPerson, SCENES } from "../../crowd/draw.js";
 import { random } from "../../crowd/people.js";
 import { el, fill, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
+import { scale } from "./scale.js";
 import { forWhom } from "./wording.js";
 
 /** More people than this are not drawn one by one: each figure stands for ten of them. */
@@ -114,20 +115,13 @@ function stepFor({ clientWidth: width, clientHeight: height }, count) {
   return step;
 }
 
-/** Where a figure would lie between 0 and 100. */
-function drawRange(place, [low, high]) {
-  place.style.setProperty("--low", low);
-  place.style.setProperty("--high", Math.max(high, low + 1));
-}
-
 /** Puts it into `part`, below its title. */
 export function manyPeople(page, { part }) {
   const place = () => {
     const [name, who, says] = [el("h3", { class: "t-head" }), el("p", { class: "t-label" }), el("p")];
     const canvas = el("canvas", { "aria-hidden": "true" }),
-      bar = el("i"),
-      range = el("div", { class: "range", "aria-hidden": "true" }, "0", el("span", {}, bar), "100");
-    return { name, who, says, canvas, range, element: el("div", {}, name, who, canvas, range, says) };
+      range = scale();
+    return { name, who, says, canvas, range, element: el("div", {}, name, who, canvas, range.element, says) };
   };
   const [one, all] = [place(), place()];
   const therefore = el("p", { class: "t-label" }),
@@ -187,12 +181,12 @@ export function manyPeople(page, { part }) {
         : t`about ${few} people`;
       fill(one.who, few < 1 ? said(t`mostly nobody like you`) : said(about));
       const [least, most] = byChance(share, few).map((count) => ofHundred(count / Math.max(1, few)));
-      one.range.hidden = one.says.hidden = few < 1 || least === most;
+      one.range.element.hidden = one.says.hidden = few < 1 || least === most;
       fill(one.says, t`Chance could make it ${least} of 100, or ${most}.`);
-      drawRange(one.range, [least, most]);
+      one.range.show([least, most]);
       const together = [Math.floor(low * 100), Math.ceil(high * 100)];
       fill(all.says, t`Added up, it is ${together[0]} to ${together[1]} of 100.`);
-      drawRange(all.range, together);
+      all.range.show(together);
       now = { scene: question.scene, few, people };
       if (isNear) picture();
     },
