@@ -744,6 +744,20 @@ export function fridge(world) {
     assert.deepEqual(beside, []);
   });
 
+  test("a page that is filled while the printer has it is as large as on the screen", async (t) => {
+    const { page } = await filled(t, { kept: FULL() });
+    const onScreen = await page
+      .locator("#fridge")
+      .evaluate(({ style }) => ["--type-a4", "--type-letter"].map((name) => [name, style.getPropertyValue(name)]));
+    await page.emulateMedia({ media: "print" });
+    await page.reload();
+    await page.waitForFunction(
+      (sizes) => sizes.every(([name, size]) => document.getElementById("fridge").style.getPropertyValue(name) === size),
+      onScreen,
+    );
+    for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
+  });
+
   for (const code of Object.keys(SAYS)) {
     test(`${code}: a new hip has more signs that can't wait, and the page still fits on a laptop and on paper`, async (t) => {
       const kept = visitWith(["hip-socks", "hip-walk"], {

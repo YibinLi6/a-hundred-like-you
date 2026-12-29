@@ -161,6 +161,7 @@ export function fridgePaper({ kitchen, section, sexOf }) {
       section.style.setProperty(name, `${fits.toFixed(2)}pt`);
     }
     fill(trial);
+    Object.assign(trial.style, { width: "", height: "" }); // nothing of it on paper
   }
 
   return {
