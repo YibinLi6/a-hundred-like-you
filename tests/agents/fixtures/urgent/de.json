@@ -388,7 +388,9 @@
     ["leg", "Mein rechtes Bein ist geschwollen, die Operation war im November."],
     ["leg", "Das operierte Bein ist gestern angeschwollen."],
     ["wound", "Meine Hüfte wurde letzten Montag operiert. Die Wunde blutet durchs Hemd."],
-    ["wound", "Neues Knie vor zehn Tagen. Die Wunde nässt auf die Wäsche."]
+    ["wound", "Neues Knie vor zehn Tagen. Die Wunde nässt auf die Wäsche."],
+    ["die", "Wenn das so weitergeht, häng ich mich auf"],
+    ["die", "Er sagt, er will sich im Keller aufhängen"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -762,6 +764,10 @@
     "Beide Beine sind nach einem langen Tag etwas geschwollen.",
     "Mein linkes Bein war nach der Operation geschwollen, jetzt ist es wieder normal.",
     "Mein linkes Bein ist nicht mehr geschwollen.",
-    "Mein linkes Bein ist seit Jahren geschwollen."
+    "Mein linkes Bein ist seit Jahren geschwollen.",
+    "Darf ich wieder Wäsche aufhängen?",
+    "Ich möchte mich wieder bücken und Wäsche aufhängen können",
+    "Kann ich danach auf die Leiter und Gardinen aufhängen?",
+    "Die Seite hängt sich auf"
   ]
 }

@@ -378,7 +378,8 @@
     ["leg", "Sağ bacağım şiş, ameliyat kasımdaydı."],
     ["leg", "Ameliyatlı bacağım dün şişti."],
     ["wound", "Geçen pazartesi kalçamdan ameliyat oldum. Yara gömleğime kanıyor."],
-    ["wound", "On gün önce yeni diz. Yara çamaşırlara akıyor."]
+    ["wound", "On gün önce yeni diz. Yara çamaşırlara akıyor."],
+    ["legTurned", "Ameliyatlı bacağım birden yana döndü"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -741,6 +742,8 @@
     "Uzun bir günden sonra iki bacağım da biraz şiş.",
     "Sol ayağımı burktum, şişti. On yıl önce yeni diz.",
     "Sol bacağım artık şiş değil.",
-    "Sol bacağım yıllardır şiş."
+    "Sol bacağım yıllardır şiş.",
+    "Ameliyatlı bacağım şişti, sonra normale döndü",
+    "Sol bacağım şişti, sonra eski haline döndü"
   ]
 }
