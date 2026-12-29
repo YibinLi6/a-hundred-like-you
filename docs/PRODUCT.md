@@ -108,8 +108,8 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 - **How sure.** "Give or take a few: 10 to 15. We know the result of one operation in four." *What about the
   others?* says what isn't known.
 - **Everyone.** One tap, and 30 kneel. Then back.
-- **The pain.** Nearly everybody had it before the operation, so it stands under every answer: 88 of 100
-  had less than before.
+- **The pain.** Nearly everybody had it before the operation, so it stands under the other answers, too: 88 of 100
+  with a new knee had less than before.
 - **Why 12 and not 30?** Below the hundred, the figure is counted again: for everyone, for people who
   could not kneel before either, for people with a disability, for women, and last for people like the
   visitor. A tap puts one of these groups on the stage. The page calls nothing a cause. It says: "Nobody
@@ -171,7 +171,7 @@ ten languages. An AI translated the page, and no person has read it yet. The pag
 ### When it can't wait
 
 If somebody writes of chest pain, a leaking wound or not wanting to live, no AI is asked first. The number
-to call fills the window, and a tap dials it.
+to call fills the window, or there stand those of people to talk to, and a tap dials it.
 
 No list of words knows every way to say it, and ours are in ten languages. So every other message that somebody
 types goes to an agent with this one job, the listener, while the guide reads it. It reads whatever language they
@@ -217,8 +217,8 @@ could I sow once I may kneel again?* One tap asks Sow Clock, a website of anothe
 can be sown when. Then the plants for that month stand there, drawn, with the days until the first harvest and
 the months in which they would be ready. Those months are our own sum, and the page says so. Nothing about the
 visitor goes there, and nothing of that website is loaded before the tap. It needs no AI, and the guide answers
-the same question when it is typed. The list is about spring, so for an operation from April to December the page
-says that there is nothing on it for the month in question.
+the same question when it is typed. The list is about spring. So for an operation from April to December the page
+says that there is nothing on it for the month in question, and whoever types the question hears about the next April.
 
 The guide can also ask the agents of other teams' websites: Sow Clock's when a single plant can be sown, and
 Endpoint Primer's what a term from research means. Such an answer stands under that website's name, and code
@@ -232,8 +232,8 @@ at [three other teams' sites](checks/other-teams.md).
 ## Without an AI
 
 There is a small amount of AI for every day, for all visitors together, so nobody needs a key to begin. When it is
-used up, the page says so. Then the page works by tapping, and typed English is matched by the words the page
-knows. The figures are the same, because no AI ever counts.
+used up, the page says so. Then the page works by tapping, and what somebody types, in English or in plain words in nine
+other languages, is matched by the words the page knows. The figures are the same, because no AI ever counts.
 
 The guide still offers to ask our evidence desk and our recovery desk, in the same words and only after a
 yes. A question typed for one of them goes there, too. But no agent takes part then: code on our page
@@ -254,8 +254,8 @@ crowd is the same from the first screen to the last. Every goal has a colour tha
 
 - Large type: Jost. Text: Atkinson Hyperlegible, made for people who see badly. Both are free, and
   they come from our own address.
-- Text is 20 px or more with a contrast of 7:1, and buttons are 56 px or more. Only the small print on the
-  page for the appointment is 18 px.
+- Nearly all text is 20 px or more, with a contrast of 7:1. Notes on the two pages to print, the card on the first
+  screen and the scale of a range are smaller. Buttons are 56 px high or more, apart from some inside a sentence.
 - Everything works by keyboard, and stands still for those who ask their computer for less movement. It is
   written for screen readers, too, but no person has tried it with one yet.
 - The guide speaks in captions under the picture, like subtitles. What it said before is one tap away.
