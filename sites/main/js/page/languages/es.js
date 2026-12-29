@@ -828,7 +828,7 @@ const sentences = {
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "Si se contara en otro año, lo más probable es que la cifra quedara entre {1} y {2}.",
   "We made such ranges from two years of answers, and tried them on the year after. They were right 96 times out of 100. They can't cover people who did not answer.": "Calculamos márgenes así con las respuestas de dos años y los probamos con las del año siguiente. Acertaron 96 de cada 100 veces. No pueden decir nada sobre quienes no respondieron.",
-  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So here the range was right only {4} times out of 100.": "Entre todas las personas ha bajado un poco cada año: {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen acertó solo {4} de cada 100 veces.",
+  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So here the range was right only {4} times out of 100.": "Entre todas las personas ha bajado un poco cada año: {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen solo acertó {4} veces de 100.",
   "In studies, a range like this is called a “confidence interval”.": "En los estudios, un margen así se llama «intervalo de confianza».",
   "{1} explains words like that.": "{1} explica términos como ese.",
   "What does “confidence interval” mean in medical research?": "¿Qué significa «intervalo de confianza» en la investigación médica?",
@@ -1175,7 +1175,6 @@ const sentences = {
   "About a new joint": "Sobre una prótesis",
   "What matters to me": "Lo que me importa",
   "What matters to me, and how it went for others after about six months": "Lo que me importa, y cómo les fue a otras personas unos seis meses después",
-  "Of everyone, it was {1}.": "Entre todas las personas, fueron {1}.",
   "Nobody has counted this, so I am asking you.": "Nadie ha contado esto, así que se lo pregunto a usted.",
   "“{1}”": "«{1}»",
   "Everyone with a new knee": "Todas las personas con una prótesis de rodilla",

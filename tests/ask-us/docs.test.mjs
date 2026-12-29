@@ -216,16 +216,20 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
         await ask("My daughter is 12. How many children can run after a new hip?"),
         /^Children are not counted here\. (?!.*\d of 100)/,
       ),
-    "asks about one hospital, such as Wigan": async () =>
-      assert.match(
-        await ask("How many people could kneel after a new knee at Wigan?"),
-        /^People who had a first new knee at Wrightington, (?!.*\d of 100).+: \[A Hundred Like You\]\(http:\/\/north-west\.test\/rrf\/#knee-kneel\)\.$/,
-      ),
-    "asks which hospital is best": async () =>
-      assert.match(
-        await ask("Which hospital is best for a new hip?"),
-        /^Hospitals and surgeons are not ranked here\. (?!.*\d of 100)/,
-      ),
+    'asks about one hospital, such as "at Wigan hospital"': async () => {
+      for (const where of ["at Wigan hospital", "at Wigan"])
+        assert.match(
+          await ask(`How many people could kneel after a new knee ${where}?`),
+          /^People who had a first new knee at Wrightington, (?!.*\d of 100).+: \[A Hundred Like You\]\(http:\/\/north-west\.test\/rrf\/#knee-kneel\)\.$/,
+        );
+    },
+    "asks which hospital is best for a new knee": async () => {
+      for (const joint of ["knee", "hip"])
+        assert.match(
+          await ask(`Which hospital is best for a new ${joint}?`),
+          /^Hospitals and surgeons are not ranked here\. (?!.*\d of 100)/,
+        );
+    },
     'goes on from an earlier one, such as "And for women?"': async () =>
       assert.match(await ask("And for women?"), /^Every request stands alone here\. (?!.*\d of 100)/),
     "asks something else, such as the cost, or whether to have the operation": async () => {
@@ -266,7 +270,7 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
 
 test("a short reply is as short as the page says, and has the same figure", { skip: NEEDS_DATA }, async () => {
   const [, wish] = /has to be short, begin the request with "([^"]+)"/.exec(page.replace(/\s+/g, " "));
-  const [, about] = /two sentences and the link, about (\d+) characters/.exec(page);
+  const [, about] = /two or three sentences and the link, about (\d+) characters/.exec(page);
   const form = "New knee. Question: how many can kneel? Now: with great difficulty. Person: a woman. Disability: yes.";
   const reply = await ask(`${wish} ${form}`);
   assert.ok(Math.abs(reply.length - Number(about)) < 80, `${reply.length} characters`);

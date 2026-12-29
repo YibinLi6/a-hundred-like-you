@@ -516,7 +516,7 @@ const sentences = {
   "What about the others?": "其他人呢？",
   "How sure is this?": "这个数字有多可靠？",
   "Check it yourself": "自己核对（英文）",
-  "Give or take a few: {1} to {2} of 100.": "大致是每100人中{1}到{2}人。",
+  "Give or take a few: {1} to {2} of 100.": "大致是每100人中有{1}到{2}人。",
   "Read this aloud": "读给我听",
   "Stop reading": "停止朗读",
 
@@ -1127,7 +1127,6 @@ const sentences = {
   "About a new joint": "关于换关节",
   "What matters to me": "我在意的事",
   "What matters to me, and how it went for others after about six months": "我在意的事，以及别人大约六个月后的情况",
-  "Of everyone, it was {1}.": "如果算上所有人，是{1}。",
   "Nobody has counted this, so I am asking you.": "没有人统计过这个，所以我想问您。",
   "“{1}”": "“{1}”",
   "Everyone with a new knee": "所有换过膝关节的人",

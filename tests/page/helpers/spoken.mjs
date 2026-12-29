@@ -128,11 +128,13 @@ export async function everySentence() {
       note.toLowerCase(),
     ),
   );
+  const [, called] = /const OURS = \{([^}]+)\}/.exec(read("sites/main/js/page/story.js")); // these have words of their own there
   add(
     "the agents",
-    [...read("sites/main/agents/hundred.hocon").matchAll(/"name": "(\w+)"/g)].map(
-      ([, name]) => name.charAt(0).toUpperCase() + name.slice(1).replaceAll("_", " "),
-    ),
+    [...read("sites/main/agents/hundred.hocon").matchAll(/"name": "(\w+)"/g)]
+      .map(([, name]) => name)
+      .filter((name) => !called.includes(` ${name}: `))
+      .map((name) => name.charAt(0).toUpperCase() + name.slice(1).replaceAll("_", " ")),
   );
   add("whose.js", PEOPLE, THEM, ["mother-in-law", "father-in-law", "sister-in-law", "brother-in-law"]);
   return all;
