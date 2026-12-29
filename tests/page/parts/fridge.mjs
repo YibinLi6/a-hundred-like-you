@@ -765,7 +765,8 @@ export function fridge(world) {
     await page.emulateMedia({ media: "print" });
     await page.reload();
     await page.waitForFunction(
-      (sizes) => sizes.every(([name, size]) => document.getElementById("fridge").style.getPropertyValue(name) === size),
+      (sizes) =>
+        sizes.every(([name, size]) => document.getElementById("fridge")?.style.getPropertyValue(name) === size),
       onScreen,
     );
     for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
