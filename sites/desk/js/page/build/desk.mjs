@@ -54,7 +54,8 @@ export function deskPage({ desk, region, catalogue, facts, all, main, source }) 
     size: title.length <= 28 ? "t-title" : title.length <= 48 ? "t-say" : "t-head",
     notice: desk.statement,
     tell: tellUs(source),
-    all: `all ${region.desks.length} desks in ${called(region.name)}`,
+    count: facts.desks.text,
+    all: `all ${region.desks.length} hospitals in ${called(region.name)}`,
     lead: lead(desk, facts),
     cloth: cloth(desk.table, 18),
     // Where the hospital has no figures of its own, there is little else to say about it.
@@ -148,6 +149,7 @@ function jointPart({ joint, desk, catalogue, facts, opens }) {
   const speaks = peopleWith(joint, desk) > 0,
     alone = !speaks && Object.keys(desk.figures).length > 0; // else the page has said so at the top
   return html`<section class="joint" id="${joint}" aria-labelledby="${joint}-title">
+    ${opens && speaks && html`<p class="in-short">${bound(`About ${grouped(peopleWith(joint, desk))} people. No ranking.`)}</p>`}
     <h2 class="t-head" id="${joint}-title" tabindex="-1">After a new ${joint}${speaks ? "" : ", across England"}</h2>
     ${alone && html`<p class="t-lead">The records hold fewer than ${fewerThan(desk.noise)} people with a new ${joint} from here. ${TOO_FEW}</p>`}
     ${opens && speaks && desk.usual.notCompared && html`<p>${desk.usual.notCompared}</p>`}

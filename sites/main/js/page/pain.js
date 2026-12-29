@@ -114,8 +114,8 @@ export function pain(page) {
     const { answer, change, less, said, likeYou } = told(page, about);
     fill(back, t`Back to ${short(goal)}`);
     if (!answer.everyone.people) {
-      title.write({ share: null, of: t`desks can be reached`, what: said.regions });
-      title.tell(together(t`${0} desks can be reached.`, said.regions));
+      title.write({ share: null, of: t`hospitals can be counted`, what: said.regions });
+      title.tell(together(t`${0} hospitals can be counted.`, said.regions));
       question.hidden = true;
       return;
     }

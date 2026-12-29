@@ -62,7 +62,7 @@ const SAYS = {
     print: "Print",
     first: "Which month?",
     unknown: "I don't know yet",
-    filled: "Three websites and 256 hospital desks filled it in. Sow Clock is another team's.",
+    filled: "259 websites filled it in. Sow Clock is another team's.",
     out: "Only this goes to them: “What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” Sow Clock only gets asked for its list of plants. It is another team's website.",
     rows: [
       ["February before it", "Ask someone to stay the first night or longer."],
@@ -95,7 +95,7 @@ const SAYS = {
     ask: "Preguntar a tres páginas web",
     again: "Volver a preguntar",
     print: "Imprimir",
-    filled: "La han rellenado tres páginas web y nuestras páginas sobre 256 hospitales. Sow Clock es de otro equipo.",
+    filled: "La han rellenado 259 páginas web. Sow Clock es de otro equipo.",
     out: "Solo se les envía esto: «¿Qué debe hacer una persona antes y después de una prótesis de rodilla, mes a mes? Esta persona vive sola y tiene que usar escaleras. Quiere arrodillarse y dormir por la noche.» Se envía en inglés: “What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” A Sow Clock solo se le pide su lista de plantas. Es una página web de otro equipo.",
     rows: [
       ["Febrero antes"],
@@ -116,7 +116,7 @@ const SAYS = {
     ask: "问三个网站",
     again: "再问一次",
     print: "打印",
-    filled: "由三个网站和256家医院的网页填写。Sow Clock是另一个团队的。",
+    filled: "由259个网站填写。Sow Clock是另一个团队的。",
     out: "发给它们的只有这些：“换膝关节之前和之后，每个月应该做什么？这个人的情况：一个人住和要走楼梯。这个人希望：跪下和夜里睡好觉。” 发出去的是英文：“What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” 只向Sow Clock要它的植物清单。它是另一个团队的网站。",
     rows: [
       ["二月 手术前"],
@@ -394,7 +394,7 @@ export function fridge(world) {
     assert.ok(Date.now() - begun < 16_000);
     assert.equal(
       await lead(page),
-      "Two websites and 256 hospital desks filled it in. No answer came from Sow Clock. The page is good without it.",
+      "258 websites filled it in. No answer came from Sow Clock. The page is good without it.",
     );
     assert.ok(!(await sources(page)).includes("Sow Clock"));
     assert.doesNotMatch(await textOf(page, ".fridge-door .origin"), /Sow Clock/);
@@ -523,7 +523,7 @@ export function fridge(world) {
       said = [...new Set(turns.map(([words]) => words))];
     const writing = said.filter((words) => / writing\./.test(words));
     assert.deepEqual(writing.toSorted(), [
-      "256 hospital desks are writing.",
+      "256 websites, one for each hospital, are writing.",
       "Sow Clock is writing. It is another team's website.",
       "The evidence desk is writing.",
       "The recovery desk is writing.",
@@ -872,7 +872,7 @@ export function fridge(world) {
     );
     assert.match(
       text,
-      /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(Desks of 256 hospitals\)\n\n999: Chest pain, trouble breathing/,
+      /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(256 hospitals, added up\)\n\n999: Chest pain, trouble breathing/,
     );
   });
 }

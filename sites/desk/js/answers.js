@@ -153,7 +153,7 @@ function forOnePerson(desk, typed) {
     whole = "Nobody can say that for one person.";
   if (!desk.figures[id])
     return {
-      say: `${whole} But all desks together can say how it went for people like you.`,
+      say: `${whole} But all the hospitals added up can say how it went for people like you.`,
       ways: [peopleWay("People like you")],
     };
   return {
@@ -273,7 +273,7 @@ function howManyOperations(desk, typed) {
 }
 
 const LIMITS = { label: "What these figures can't say", place: "limits-title" };
-const THE_REST = "This desk can't say what became of the others. All desks together can.";
+const THE_REST = "This desk can't say what became of the others. All the hospitals added up can.";
 const isAboutAGoal = (desk, typed) => {
   const { asked, unasked } = desk.words.readRequest(typed, jointIn(desk, typed));
   return unasked.length > 0 || asked.some((id) => desk.words.byId.get(id).kind !== "overall");
@@ -284,7 +284,7 @@ function howToRead(desk, typed) {
   const { words } = desk;
   if (NO_FIGURE.test(fold(typed).text))
     return {
-      say: "A figure from here needs at least 30 answers. With fewer, it would say more about chance than about how people got on. That is why the desks add up.",
+      say: "A figure from here needs at least 30 answers. With fewer, it would say more about chance than about how people got on. That is why we add up all the hospitals.",
       ways: [LIMITS],
     };
   const isBlurred = Object.values(desk.figures).some(({ giveOrTake }) => giveOrTake),

@@ -360,7 +360,7 @@ export function sayOwn(question, own) {
     );
   if (!own.figure)
     return only(
-      t`Fewer than ${own.fewerThan ?? FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why the desks add up.`,
+      t`Fewer than ${own.fewerThan ?? FEWEST_PEOPLE} people operated on at ${hospital} answered this. That is too few to say something fair. It is why we add up all the hospitals.`,
     );
   const { figure } = own;
   const number = sayNumber(figure.of100 / 100);

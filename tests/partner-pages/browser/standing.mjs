@@ -185,7 +185,7 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
     at("the evidence desk", WIDE, async (page) => {
       await ask(page, "Ask CiteGuard").click();
       await settled(page);
-      assert.equal(await page.locator("#asked").innerText(), "1\u00a0website");
+      assert.equal(await page.locator("#asked").innerText(), "1 website");
       await page.locator("#asked").click();
       const list = await page.locator("dialog.asked[open]").innerText();
       for (const words of ["CiteGuard", "somebody else's website", new URL(origin).host, "No AI took part."])

@@ -37,7 +37,7 @@ const pause = (time) =>
 
 const ASK = [null, t`Ask one website`, t`Ask two websites`, t`Ask three websites`];
 const ON_IT = [
-  t`The hospital desks are still counting.`,
+  t`The hospitals are still being added up.`,
   t`One website is on it.`,
   t`Two websites are on it.`,
   t`Three websites are on it.`,
@@ -191,7 +191,7 @@ export function fridgePage(page, { section, kitchen, words }) {
       look,
     );
   const nameOf = ({ who, site }) =>
-    who === "hospitals" ? t`the desks of the hospitals` : (DESKS[who] ?? t`${site.name}`);
+    who === "hospitals" ? t`our websites for the hospitals` : (DESKS[who] ?? t`${site.name}`);
 
   function drawSide(it) {
     const { now, clock } = asks,
@@ -207,7 +207,7 @@ export function fridgePage(page, { section, kitchen, words }) {
       else
         fill(
           lead,
-          one ? t`${capital(nameOf(one))} is writing.` : t`${it.desks} hospital desks are writing.`,
+          one ? t`${capital(nameOf(one))} is writing.` : t`${it.desks} websites, one for each hospital, are writing.`,
           writing === "garden" && together(SPACE, t`It is another team's website.`),
         );
       fill(doing);

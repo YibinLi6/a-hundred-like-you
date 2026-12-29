@@ -159,7 +159,7 @@ test("nobody hears how it will go for them, but how it went for others", async (
   }
   assert.equal(
     (await ask("What are my chances?", { none: true })).text,
-    "Nobody can say that for one person. But all desks together can say how it went for people like you.",
+    "Nobody can say that for one person. But all the hospitals added up can say how it went for people like you.",
   );
   for (const typed of ["What are my chances of kneeling?", "How likely is it that I can kneel?"])
     assert.equal((await ask(typed)).text, KNEELING, typed);
@@ -283,7 +283,10 @@ test("a figure stands with what is usual, and never where something else was ask
     /^Nobody was asked about that\. This comes closest: 63 of 100 people operated on here could walk for more than a quarter of an hour /,
   );
   const others = await ask("How many could not kneel?");
-  assert.equal(others.text, `${KNEELING} This desk can't say what became of the others. All desks together can.`);
+  assert.equal(
+    others.text,
+    `${KNEELING} This desk can't say what became of the others. All the hospitals added up can.`,
+  );
   assert.equal(others.ways[0].people, "#knee-kneel");
   assert.match(
     (await ask("How many could kneel?", { notCompared: true })).text,

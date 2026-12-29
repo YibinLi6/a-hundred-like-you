@@ -38,8 +38,6 @@ const sentences = {
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
   "An example: she can't kneel now": "举个例子：她现在跪不下来", // not read yet
   "{1} women like her, with a disability, could kneel again with little or no difficulty.": "像她这样有残疾的女士，{1}又能跪下来，而且不费劲或只费一点劲。", // not read yet
-  "Of all people {1} {2} could.": "所有{1}的人里，{2}又能跪下。", // not read yet
-  "with a new knee,": "换了膝关节", // not read yet
   "Added up from {1} websites{2}.": "数字从{1}个网站汇总而来{2}。", // not read yet
   ", one for each hospital": "，每家医院对应一个", // not read yet
   "See her answer": "看看给她的答案", // not read yet
@@ -47,6 +45,7 @@ const sentences = {
   "Who made it?": "我们是谁？",
   "In an emergency, call 999.": "紧急情况请拨打999。", // not read yet
   "What do you want to do again?": "您希望能重新做什么？",
+  "For example: kneel in my garden": "例如：在花园里跪下来种花", // not read yet
   "Write in any language. An AI reads what you type.": "用哪种语言写都行。您写的内容由人工智能（AI）来读。",
   "No AI here: the page goes by words it knows. What you type stays here.": "这里没有AI，本页只找它认识的词。您写的内容留在这里。", // not read yet
   "Write it here, or tap My knee or My hip.": "请写在这里，或直接点“我的膝关节”或“我的髋关节”。", // not read yet
@@ -74,7 +73,7 @@ const sentences = {
   "One hospital knows too few people like you": "一家医院里，像您这样的人太少",
   "A typical patient finds {1} people like them at their own hospital. In all of England there are {2}.": "通常，一位患者在自己的医院里能找到{1}个和自己相似的人。整个英格兰则有{2}个。",
   "about {1}": "约{1}",
-  "So we made a desk for each of {1} hospitals: a small website that speaks for one hospital. When you ask, your browser adds up the answers from all of them.": "所以我们为{1}家医院各做了一个小网页，每个网页只讲一家医院的情况。您提问时，您的浏览器会把所有网页的答案加在一起。", // not read yet
+  "So we made {1} small websites, one for each hospital. When you ask, your browser adds up the answers from all of them.": "所以我们做了{1}个小网站，每家医院对应一个。您提问时，您的浏览器会把所有网站的答案加在一起。", // not read yet
   "A few people wait at one desk. Behind them a crowd stands as far as the horizon.": "几个人在一个柜台前等候。他们身后站着一大群人，一直到天边。",
   "Why not one public list?": "为什么不用一份公开的总表？",
   "There is one. But where somebody could be recognised, NHS England has to blank out their age and sex. That is {1} of {2} people.": "其实有一份。但只要有可能认出某个人，NHS England就必须把年龄和性别留空。{2}人中有{1}人是这样。",
@@ -82,11 +81,11 @@ const sentences = {
   "{1} Hospitals with fewer than 30 people": "{1} 患者不到30人的医院",
   "{1} 100 to 299 people": "{1} 100到299人",
   "{1} 1,000 people or more": "{1} 1,000人或更多",
-  "A desk needs no blanks": "我们的网页不用留空",
+  "A website of its own needs no blanks": "有了自己的网站，就不用留空", // not read yet
   "It hides its table under random numbers, and only the sum of a whole region can be read. Real hospitals would also blur that sum a little. Then nobody has to be left out.": "每个网页都用随机数把自己的表格藏起来，只有整个地区的总和能读出来。真正的医院还会让这个总和稍微不那么精确。这样就不用漏掉任何人。",
   "Check our work": "核对我们的计算（英文）",
   "This is a rehearsal": "这是一次演练",
-  "We made all {1} desks ourselves, from the public list, blanks and all. So anyone can check the sums. No hospital runs its own desk yet. Any hospital can try it.": "这{1}个网页都是我们自己做的，用的是那份公开的总表，留空的地方也照原样留空。所以谁都可以核对计算结果。现在还没有医院自己管理这样的网页。任何医院都可以试一试。", // not read yet
+  "We made all {1} websites ourselves, from the public list, blanks and all. So anyone can check the sums. No hospital runs one yet. Any hospital can try it.": "这{1}个网站都是我们自己做的，用的是那份公开的总表，留空的地方也照原样留空。所以谁都可以核对计算结果。现在还没有医院自己管理这样的网站。任何医院都可以试一试。", // not read yet
   "Run a desk of your own": "自己管理一个这样的网页（英文）",
   "An AI finds the words.": "AI只管文字。",
   "It never counts.": "它从不计数。",
@@ -105,7 +104,7 @@ const sentences = {
   "A woman at home in her armchair, with the newspaper and a cup of tea.": "一位女士坐在家里的扶手椅上，拿着报纸，旁边有一杯茶。",
   "We had good teachers.": "我们有好老师。",
   "Two websites showed us how to learn from the patients before you: {1}, by the University of York, and the {2}, by the Universities of Sheffield and Bristol.": "有两个网站教会了我们怎样向之前的患者学习：约克大学的{1}，以及谢菲尔德大学和布里斯托大学的{2}。",
-  "We add three things. You say in your own words what you want to do again, and the answer is about that one thing. The desks count together, and none shows a person's record. And other websites can ask, too.": "我们增加了三点。您用自己的话说出希望能重新做什么，答案就讲这一件事。我们为各家医院做的网页一起统计，没有一个会显示某个人的记录。别的网站也可以来问。",
+  "We add three things. You say in your own words what you want to do again, and the answer is about that one thing. All the hospitals are added up, and nobody's record is shown. And other websites can ask, too.": "我们增加了三点。您用自己的话说出希望能重新做什么，答案就讲这一件事。所有医院的数字加在一起，不会显示任何人的记录。别的网站也可以来问。", // not read yet
   "A class of grown-ups puts its hands up. Two teachers stand in front.": "一班成年人举起了手。前面站着两位老师。",
   "This is not the NHS.": "这里不是NHS。",
   "It is an independent project for the Open Agentic Web Challenge, and not part of any hospital or company.": "这是为Open Agentic Web Challenge比赛做的独立项目，不属于任何医院或公司。",
@@ -436,7 +435,7 @@ const sentences = {
   "70 to 79": "70至79岁", // not read yet
   "80 or over": "80岁及以上", // not read yet
   "Fewer than {1} people": "不到{1}人", // not read yet
-  "These four are counted from NHS England's files, not by the desks.": "这四个数字是直接从NHS England的文件里数出来的，不是由各家医院的网页算出来的。", // not read yet
+  "These four come straight from NHS England's files.": "这四个数字是直接从NHS England的文件里数出来的。", // not read yet
   "For {1} of 100 people with {2}, the files don't tell the age.": "{2}的人，每100人中有{1}人的年龄在文件里查不到。", // not read yet
   "These figures can't be loaded right now. Check your connection.": "现在无法加载这些数字。请检查网络连接。", // not read yet
 
@@ -522,10 +521,8 @@ const sentences = {
   "One hospital alone has about {1} people like you. Too few.": "单独一家医院里，像您这样的人大约有{1}个。太少了。",
   "Most hospitals have nobody like you.": "大多数医院里，没有一个像您这样的人。",
   "Together {1}.": "加在一起：{1}。",
-  "desks can be used": "个网页可以用",
-  "{1} desks can be used.": "有{1}个网页可以用。",
-  "desks can be reached": "个网页能连上",
-  "{1} desks can be reached.": "有{1}个网页能连上。",
+  "hospitals can be counted": "家医院可以统计", // not read yet
+  "{1} hospitals can be counted.": "有{1}家医院可以统计。", // not read yet
   "Ask them again": "再问一次",
   "{1} So there is nothing to count at the moment.": "{1}所以现在没有可以统计的内容。",
   "{1} has answered.": "{1}已经回答。",
@@ -859,7 +856,7 @@ const sentences = {
   "The desk for {1} could not be reached, so its figure is not shown.": "我们为{1}做的网页连接不上，所以不显示它的数字。",
   "The desk for {1} sent something else than it published, so its figure is not shown.": "我们为{1}做的网页发来的内容和它公布的不一样，所以不显示它的数字。",
   "The answers to this question from {1} are not used, because something seems to have gone wrong when they were recorded.": "没有采用{1}对这个问题的回答，因为记录时似乎出了差错。",
-  "Fewer than {1} people operated on at {2} answered this. That is too few to say something fair. It is why the desks add up.": "在{2}做过手术的人中，回答这个问题的不到{1}人。人数太少，得不出可靠的数字。所以我们把各家医院的数字加在一起算。",
+  "Fewer than {1} people operated on at {2} answered this. That is too few to say something fair. It is why we add up all the hospitals.": "在{2}做过手术的人中，回答这个问题的不到{1}人。人数太少，得不出可靠的数字。所以我们把所有医院的数字加在一起算。", // not read yet
 
   // --- What the guide offers to ask our other websites ---------------------------------------------
 
@@ -1132,8 +1129,8 @@ const sentences = {
   "Put it on": "加到问题单上",
   "This may need a second page. Leave something out to get it back on one.": "这样可能需要第二页。去掉一些内容，就能回到一页。",
   "The numbers are here now.": "数字出来了。",
-  "One moment. The desks are still counting.": "请稍等。各个网页还在统计。",
-  "Some numbers are missing, because the desks can't be reached right now.": "缺少一些数字，因为现在连接不上我们的网页。",
+  "One moment. The hospitals are still being added up.": "请稍等。各家医院的数字还在相加。", // not read yet
+  "Some numbers are missing, because some of our websites can't be reached right now.": "缺少一些数字，因为现在连接不上我们的一些网站。", // not read yet
   "{1} may know more to ask.": "{1}也许还知道可以问什么。", // not read yet
   "Two other websites may know more to ask.": "另外两个网站也许还知道可以问什么。", // not read yet
   "It is another website of ours. The questions it sends come onto this page.": "它是我们自己的另一个网站。它发来的问题会加到这张单子上。", // not read yet
@@ -1207,7 +1204,7 @@ const sentences = {
   "The guide is reading what you wrote: “{1}”": "助手正在读您写的话：“{1}”",
   "The goal finder is looking for what you want to do again": "找目标的助手正在看您想重新做什么",
   "The sheet writer is writing your questions": "写问题单的助手正在写您的问题",
-  "Asking the desks how it went for others": "正在问各个网页，别人后来怎么样",
+  "Adding up how it went for others": "正在汇总别人后来怎么样", // not read yet
   "Counting it again for other people": "正在换一群人，重新数一遍", // not read yet
   "The evidence desk is looking through its research": "我们的医学研究网页正在查它的研究资料",
   "The recovery desk is looking through its advice": "我们的康复网页正在查它的建议",
@@ -1325,8 +1322,8 @@ const sentences = {
   "It fits one of the questions that patients were asked.": "这对应患者被问过的一个问题。", // not read yet
   "It fits {1} of the questions that patients were asked.": "这对应患者被问过的{1}个问题。", // not read yet
   "Nobody was asked about {1}.": "关于{1}，当时没有问过任何人。", // not read yet
-  "Added up {1} hospital desks and found {2} people like you.": "把{1}家医院的网页加在一起，找到了{2}个像您这样的人。", // not read yet
-  "Added up {1} hospital desks, with the answers of {2} people.": "把{1}家医院的网页加在一起，里面有{2}人的回答。", // not read yet
+  "Added up {1} hospitals and found {2} people like you.": "把{1}家医院加在一起，找到了{2}个像您这样的人。", // not read yet
+  "Added up {1} hospitals, with the answers of {2} people.": "把{1}家医院加在一起，里面有{2}人的回答。", // not read yet
   "Saw {1} and offered to ask {2}.": "看到{1}，提出可以去问{2}。", // not read yet
   "Offered to ask {1}.": "提出可以去问{1}。", // not read yet
   "Asked {1}, without an AI.": "问了{1}，没有用AI。", // not read yet
@@ -1354,8 +1351,8 @@ const sentences = {
   "the rest of what you wrote": "您写的其他内容", // not read yet
   "Not sent to it: {1}.": "没有发给它的有：{1}。", // not read yet
   "Where the figures come from": "数字从哪里来", // not read yet
-  "The desks of {1}, all in one file:": "{1}的所有网页，都在一个文件里：", // not read yet
-  "Adding them up needs no AI. The desks have agents, too, for questions in words.": "把它们加起来不需要AI。这些网页也有AI助手，用来回答文字提问。", // not read yet
+  "{1}, all hospitals in one file:": "{1}，所有医院都在一个文件里：", // not read yet
+  "Adding them up needs no AI. Each hospital's website has agents, too, for questions in words.": "把它们加起来不需要AI。每家医院对应的网站也有AI助手，用来回答文字提问。", // not read yet
   "No AI took part. The page went by the words it knows.": "没有用到AI。本页是按它认识的词来做的。", // not read yet
   "And {1} more steps": "还有{1}步", // not read yet
   "And 1 more question": "还有1个问题", // not read yet
@@ -1364,23 +1361,21 @@ const sentences = {
   // --- Who was asked ------------------------------------------------------------------------------
 
   "Who was asked": "问了谁",
-  "1 desk": "1家医院", // not read yet
-  "{1} desks": "{1}家医院", // not read yet
   "1 website": "1个网站",
   "1 silent website": "1个没有回答的网站", // not read yet
   "{1} of {2} sites": "{2}个网站中的{1}个", // not read yet
   "{1} websites": "{1}个网站",
-  "{1} hospital desks": "{1}家医院的网页",
-  "{1} desks, {2}": "{1}家医院，{2}", // not read yet
+  "{1} websites, one for each hospital": "{1}个网站，每家医院对应一个", // not read yet
+  "{1} hospitals, {2}": "{1}家医院，{2}", // not read yet
   "added up": "已加在一起",
   "left out": "没有算进去",
   "For each question, your browser fetched one file, one for each region that answered.": "对于每个问题，您的浏览器取了一个文件，每个回答了的地区一个。",
   "For each question, your browser fetched {1} files, one for each region that answered.": "对于每个问题，您的浏览器取了{1}个文件，每个回答了的地区一个。",
   "For each question, your browser fetched one file, one for each region.": "对于每个问题，您的浏览器取了一个文件，每个地区一个。",
   "For each question, your browser fetched {1} files, one for each region.": "对于每个问题，您的浏览器取了{1}个文件，每个地区一个。",
-  "Each holds the hidden tables of all its desks, and your browser added them up.": "每个文件里是那个地区所有网页的隐藏表格，由您的浏览器加在一起。", // not read yet
+  "Each holds the hidden tables of all its hospitals, and your browser added them up.": "每个文件里是那个地区所有医院的隐藏表格，由您的浏览器加在一起。", // not read yet
   "You can add up all {1} yourself on {2}.": "您可以在{2}那一页，自己把全部{1}个加起来。",
-  "We built all {1} desks ourselves, from public records. No hospital runs one yet. {2}.": "全部{1}个网页都是我们根据公开的记录自己做的。现在还没有医院自己管理这样的网页。{2}。", // not read yet
+  "We built all {1} websites ourselves, from public records. No hospital runs one yet. {2}.": "全部{1}个网站都是我们根据公开的记录自己做的。现在还没有医院自己管理这样的网站。{2}。", // not read yet
   "Any hospital can try it": "任何医院都可以试一试", // not read yet
   "{1} other website": "另外{1}个网站",
   "{1} other websites": "另外{1}个网站",
@@ -1589,7 +1584,7 @@ const sentences = {
   "Ask one website": "问一个网站", // not read yet
   "Ask two websites": "问两个网站", // not read yet
   "Ask three websites": "问三个网站", // not read yet
-  "The hospital desks are still counting.": "各家医院的网页还在统计。", // not read yet
+  "The hospitals are still being added up.": "各家医院的数字还在相加。", // not read yet
   "One website is on it.": "一个网站正在准备回答。", // not read yet
   "Two websites are on it.": "两个网站正在准备回答。", // not read yet
   "Three websites are on it.": "三个网站正在准备回答。", // not read yet
@@ -1597,9 +1592,9 @@ const sentences = {
   "For my fridge": "贴在我的冰箱上", // not read yet
   "Which month?": "哪个月？", // not read yet
   "I don't know yet": "还不知道", // not read yet
-  "the desks of the hospitals": "各家医院的网页", // not read yet
+  "our websites for the hospitals": "我们为各家医院做的网站", // not read yet
   "{1} is writing.": "{1}正在填写。", // not read yet
-  "{1} hospital desks are writing.": "{1}家医院的网页正在填写。", // not read yet
+  "{1} websites, one for each hospital, are writing.": "{1}个网站正在填写，每家医院对应一个。", // not read yet
   "It is another team's website.": "它是另一个团队的网站。", // not read yet
   "What to do before and after, month by month.": "手术前后，每个月该做什么。", // not read yet
   "What to do before and after, month by month. Which joint is it?": "手术前后，每个月该做什么。是哪个关节？", // not read yet
@@ -1640,13 +1635,10 @@ const sentences = {
   "One website filled it in.": "由一个网站填写。", // not read yet
   "Two websites filled it in.": "由两个网站填写。", // not read yet
   "Three websites filled it in.": "由三个网站填写。", // not read yet
-  "{1} hospital desks filled it in.": "由{1}家医院的网页填写。", // not read yet
-  "One website and {1} hospital desks filled it in.": "由一个网站和{1}家医院的网页填写。", // not read yet
-  "Two websites and {1} hospital desks filled it in.": "由两个网站和{1}家医院的网页填写。", // not read yet
-  "Three websites and {1} hospital desks filled it in.": "由三个网站和{1}家医院的网页填写。", // not read yet
+  "{1} websites filled it in.": "由{1}个网站填写。", // not read yet
   "{1} is another team's.": "{1}是另一个团队的。", // not read yet
-  "Desks of {1} hospitals": "{1}家医院", // not read yet
-  "the desks of {1} hospitals": "{1}家医院的网页", // not read yet
+  "{1} hospitals, added up": "{1}家医院相加", // not read yet
+  "our websites for {1} hospitals": "我们为{1}家医院做的网站", // not read yet
   "This page was filled in by {1}.": "填写这一页的有：{1}。", // not read yet
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。", // not read yet
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。", // not read yet

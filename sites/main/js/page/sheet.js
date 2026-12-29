@@ -19,8 +19,8 @@ import { waysToTake } from "./take.js";
 const STAYS = t`It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.`;
 
 const TOO_LONG = t`This may need a second page. Leave something out to get it back on one.`;
-const WAIT = t`One moment. The desks are still counting.`;
-const MISSING = t`Some numbers are missing, because the desks can't be reached right now.`;
+const WAIT = t`One moment. The hospitals are still being added up.`;
+const MISSING = t`Some numbers are missing, because some of our websites can't be reached right now.`;
 
 /**
  * Draws the small people of the papers for every answer that comes, one picture whenever the browser has nothing else

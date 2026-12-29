@@ -118,7 +118,7 @@ test("a desk gets the numbers of the count, and they are those of what is said",
       report.startsWith(`About six months after a new ${question(id).joint}, ${counted.of100} of 100 `),
       report,
     );
-    assert.ok(report.endsWith(` That was counted by ${desks} hospital desks together.`), report);
+    assert.ok(report.endsWith(` That was added up from ${desks} websites, one for each hospital.`), report);
     assert.deepEqual(
       [...new Set(next.flatMap(({ group }) => Object.keys(group).filter((trait) => !facts[trait])))],
       nextTrait ? [nextTrait] : [],

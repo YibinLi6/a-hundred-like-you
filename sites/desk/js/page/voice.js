@@ -22,7 +22,7 @@ const WORDS = {
 };
 /** Whose website it is that this desk asks, by its kind. An address alone tells nobody that. */
 const WHOSE = {
-  people: "our own website, where all desks count together",
+  people: "our own website, which adds up all the hospitals",
   recovery: "our own website, for the first weeks",
   evidence: "our own website, with what research found",
 };

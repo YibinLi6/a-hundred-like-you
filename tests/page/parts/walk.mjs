@@ -91,7 +91,7 @@ export function walk(world) {
       .click();
     assert.match(await titleOf(page), new RegExp(`^${facts["knee-kneel-everyone"].value} of 100 people`));
     assert.ok((await textOf(page, "#answer .info")).includes(facts["knee-kneel-people"].text));
-    assert.match(await textOf(page, "#asked"), new RegExp(`^${facts.desks.text}.desks`));
+    assert.match(await textOf(page, "#asked"), new RegExp(`^${facts.desks.text}.websites`));
   });
 
   test("an answer about the visitor can be tried differently right in the sentence", async (t) => {
