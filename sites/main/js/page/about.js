@@ -6,6 +6,7 @@ import { el, fill, label } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
 import { since } from "../since.js";
+import { HER } from "./whose.js";
 import { widestWord } from "./widest.js";
 import { forWhom, inTwo, SAY, smooth } from "./wording.js";
 
@@ -24,26 +25,21 @@ export function about(page) {
   const count = el("p", { class: "nth" });
   // "Answer for your mum." The question itself stays as people were asked it.
   const whom = el("b");
-  const theirs = el(
-    "p",
-    { class: "theirs" },
-    whom,
-    " ",
-    el(
-      "button",
-      {
-        class: "words",
-        type: "button",
-        onClick: () => {
-          page.itIsFor(null);
-          drawWhom();
-          say();
-          title.focus();
-        },
+  const itsMe = el(
+    "button",
+    {
+      class: "words",
+      type: "button",
+      onClick: () => {
+        page.itIsFor(null);
+        drawWhom();
+        say();
+        title.focus();
       },
-      t`It's for me`,
-    ),
+    },
+    t`It's for me`,
   );
+  const theirs = el("p", { class: "theirs" }, whom, " ", itsMe);
   const title = el("h1", { class: "t-say", id: "about-title", tabindex: "-1" });
   const more = el("div", { class: "more", id: "about-more" });
   const ballot = el("div", {
@@ -163,6 +159,7 @@ export function about(page) {
   function drawWhom() {
     fill(whom, page.whose && smooth(t`Answer for your ${t(page.whose)}.`));
     theirs.hidden = !page.whose;
+    itsMe.hidden = page.whose === HER; // whoever wants to see their own begins with their own words
   }
 
   function draw(place) {

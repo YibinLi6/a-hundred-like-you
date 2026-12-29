@@ -1,6 +1,7 @@
 // Starts the experiments of "Check our work". Each one stands alone: if one fails, the others work.
 
 import { Count } from "../../count/count.js";
+import { keepApart } from "../../js/apart.js";
 import { memory } from "../../js/page/memory.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
 import { el, fill, number } from "../../ui/dom.js";
@@ -31,6 +32,7 @@ import { sayError, sayNobody } from "./words.js";
 import { figureSeen } from "./your-figure.js";
 
 const REGION = "north-east";
+if (/[?&]example\b/.test(location.search)) keepApart("example"); // whoever comes from there counts her figure
 const find = (selector) => document.querySelector(selector);
 
 const started = [];

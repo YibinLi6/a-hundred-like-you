@@ -56,14 +56,8 @@ export function offers(world) {
     assert.ok(waited > 2500 && waited < 5000, `it came ${waited} ms after the number`); // three seconds, but a busy computer notices the number late
     assert.match(await textOf(page, "#guide .offer"), BOTH);
     assert.deepEqual(await page.locator(".slips q").allInnerTexts(), [ALONE, KNEEL]);
-    assert.match(
-      await textOf(page, ".slips li:nth-child(1)"),
-      /The recovery desk our own website about the first weeks at home$/,
-    );
-    assert.match(
-      await textOf(page, ".slips li:nth-child(2)"),
-      /The evidence desk our own website about what research has found$/,
-    );
+    assert.match(await textOf(page, ".slips li:nth-child(1)"), /The recovery desk the first weeks at home$/);
+    assert.match(await textOf(page, ".slips li:nth-child(2)"), /The evidence desk what research has found$/);
     assert.equal(await box(page).isVisible(), false); // either the guide asks, or it can be asked
     await page.locator(".voice p", { hasText: `The recovery desk: ${ALONE}` }).waitFor(); // a screen reader has the words, too
     assert.deepEqual(sent(ALONE), []);

@@ -19,9 +19,15 @@ const isTooOld = (() => {
     return true;
   }
 })();
-/** Whoever has pulled a plug on "Check our work" gets the page without that one thing. js/main.js waits for this before it asks for anything. */
+/** Whoever has pulled a plug on "Check our work" gets the page without that one thing, and /?example opens somebody else's answer. */
 export const [, plug] = /[?&]pulled=([\w-]+)/.exec(location.search) ?? [];
-export const pulled = plug && import("./pulled.js").then(({ pull }) => pull(plug));
+export const isExample = !plug && /[?&]example\b/.test(location.search);
+if (plug || isExample) import("./apart.js").catch(() => {}); // both need it, and so it comes at the same time as they do
+/** js/main.js waits for this before it asks for anything. It is the visit that the example opens, or nothing. */
+export const apart = plug
+  ? import("./pulled.js").then(({ pull }) => pull(plug))
+  : isExample && import("./example.js").then(({ openExample }) => openExample());
+if (isExample) document.documentElement.dataset.example = ""; // the first screen is only on the way there, see css/arrive.css
 /** After so many milliseconds somebody who waits hears why, and later that the page may be stuck. */
 const SLOW = 600,
   STUCK = 12000;
@@ -154,6 +160,7 @@ else if (isTooOld) document.addEventListener("DOMContentLoaded", () => giveUp())
 // Whoever loads the page again, or comes back to it, finds what they had not sent yet in the box. Nobody writes it twice.
 addEventListener("pagehide", () => memory.putAside(document.getElementById("say").value));
 const putBack = () => {
+  if (isExample) return; // it waits for them on the usual page
   document.getElementById("say").value ||= memory.takeBack();
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", putBack);

@@ -40,8 +40,9 @@ const WHOLE = [[], ["flat"]],
  * write    () => opens the message box
  * read     (line) => says it to a screen reader, and returns a function that takes it back
  * keepRoom () => tells the page how high the bar is now
+ * isHers   () => whether it is the woman of the example who wrote
  */
-export function offers({ agents, stage, ask, write, read, keepRoom }) {
+export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   const title = el("p", { class: "sub", id: "offer-title" });
   const slips = el("ul");
   const button = (name, look, act) =>
@@ -117,7 +118,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     if (hidden || isGoing || (language === drawnIn && String(ids) === String(drawn))) return;
     [drawn, drawnIn] = [ids, language];
     isWhole = false;
-    const { say, more, about, brief, to } = offerOf(all);
+    const { say, more, about, brief, to } = offerOf(all, { isHers: isHers() });
     const after = (sentence, i) => [i > 0 && SPACE, sentence];
     fill(
       title,
@@ -133,20 +134,13 @@ export function offers({ agents, stage, ask, write, read, keepRoom }) {
     fill(
       slips,
       all.map(({ site, ...offer }) => {
-        const [name, whose, subject = whose] = to(site);
+        const [name, knows] = to(site);
         return el(
           "li",
           { dataset: { kind: site.kind } },
           el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), wordsOf(offer)),
           taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }),
-          el(
-            "p",
-            {},
-            el("b", {}, name),
-            el("i", {}, COMMA),
-            el("span", { class: "whole-words whose" }, whose),
-            el("span", { class: "whole-words subject" }, subject),
-          ),
+          el("p", {}, el("b", {}, name), el("i", {}, COMMA), el("span", { class: "whole-words" }, knows)),
         );
       }),
     );

@@ -6,6 +6,7 @@ import { sayAnswer } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, label } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
+import { isExample } from "../early.js";
 import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
 import { cardsFor, help, weeks } from "./cards.js";
@@ -15,6 +16,7 @@ import { heights } from "./heights.js";
 import { hospital } from "./hospital.js";
 import { levels } from "./levels.js";
 import { limits } from "./limits.js";
+import { many } from "./many.js";
 import { memory } from "./memory.js";
 import { NEVER_TRIED, aboutTrying } from "./notes.js";
 import { onward } from "./onward.js";
@@ -57,12 +59,27 @@ export function answer(page) {
     { class: "words", type: "button", onClick: () => toPart("limits") },
     el("span", {}, t`How sure is this?`),
   );
-  const toCheck = el("a", { class: "words", href: "check/#count" }, el("span", {}, t`Check it yourself`)); // an address with the question would stay in the browser's history
+  const toCheck = el(
+    "a",
+    { class: "words", href: isExample ? "check/?example#count" : "check/#count" },
+    el("span", {}, t`Check it yourself`),
+  ); // an address with the question would stay in the browser's history
   const down = el("p", { class: "down" }); // to more about it, one beside the other
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
   const others = compare(page, { draw, toPart }); // why 12 and not 30
-  const parts = [others, levels(page), limits(page), both, help(page), hospital(page), weeks(page), onward(page)];
+  const hospitals = many(page); // why 256 of them
+  const parts = [
+    others,
+    hospitals,
+    levels(page),
+    limits(page),
+    both,
+    help(page),
+    hospital(page),
+    weeks(page),
+    onward(page),
+  ];
   const below = el(
     "div",
     { class: "below" },
@@ -240,7 +257,15 @@ export function answer(page) {
     pain.draw(question);
     fill(next, ways(question));
     const instead = onlyClosest(visit.standsFor(question.id))?.whole;
-    fill(down, toLimits, others.linkFor(question), toCheck, toHelp, reader.button(together(mine.aloud, instead)));
+    fill(
+      down,
+      toLimits,
+      others.linkFor(question),
+      hospitals.linkFor({ answer }, () => toPart("many")),
+      toCheck,
+      toHelp,
+      reader.button(together(mine.aloud, instead)),
+    );
     drawBrought();
     const both = sides.hidden ? [chosen] : [chosen === "everyone" ? step : "everyone", chosen];
     first.classList.toggle(

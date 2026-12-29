@@ -763,6 +763,10 @@ this tab to that one place fail. Nothing that answers the visitor knows that it 
 on paper and in copied words, too, and such a visit is kept apart from the usual one. Only a call for help stands
 without the line.
 
+The first screen's example, `/?example`, is kept apart in the same way (`sites/main/js/apart.js`). `sites/main/js/example.js`
+holds no result, only what a visit with that woman's words and taps would have kept. Her figure is counted from the desks,
+and the two other websites are asked when somebody says yes, as for everybody.
+
 | What fails | What the page does then | The test that plays it |
 | --- | --- | --- |
 | our free AI can't be reached | looks for the words it knows, says so, and asks the visitor to check. The figure, both desks and the sheet are there without an AI. The button at the top says "AI guide: off" until an AI has answered again | `tests/page/parts/pulled.mjs`, `without-ai.mjs`, `guide.mjs` |

@@ -51,10 +51,10 @@ function openAfresh() {
 
 /**
  * Opens the visit. Returns the page: what the scenes share. `hospital` is the code of the hospital whose
- * page sent the visitor here, if one did.
+ * page sent the visitor here, if one did, and `kept` a visit to open instead of the one in this tab (../example.js).
  */
-export async function start({ stage, arrive, base, hospital = null }) {
-  const saved = memory.read();
+export async function start({ stage, arrive, base, hospital = null, kept = null }) {
+  const saved = kept ?? memory.read();
   if (saved) import("./sheet.js").catch(() => {}); // they may have been there when they loaded the page again
   const count = await patiently(() => Count.open({ base }));
   const visit = new Visit({ catalogue: count.catalogue, count });
@@ -382,7 +382,7 @@ export async function start({ stage, arrive, base, hospital = null }) {
   });
   if (isUnread) arrive.write(visit.words.at(-1) ?? "");
   const isSignedIn = /[?&](?:code|error)=/.test(location.search); // so ends the address that a sign-in leads back to
-  page.places.start({ last: isSignedIn && saved?.place?.view !== "listening" ? saved?.place : null });
+  page.places.start({ last: kept || (isSignedIn && saved?.place?.view !== "listening") ? saved?.place : null });
   page.voice.ready.then(() => page.places.markAgain());
   // The browser's Back button can bring this page back as it was, with a visit that was cleared since.
   addEventListener("pageshow", ({ persisted }) => {

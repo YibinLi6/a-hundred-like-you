@@ -13,6 +13,8 @@ const LOWEST = 56;
 const HEAD = 44;
 /** So far a person or a tool may stick out of that place at its sides, in pixels. */
 const ELBOWS = 20;
+/** A strip beside the window's edge that is narrower than this stays empty, in pixels. */
+const A_FEW = 120;
 /** What somebody can press. Whoever does means that, and not the people behind it. */
 const CONTROL = "a, button, input, label, select, summary, textarea, [role=button]";
 /** A mouse tells its place more often than heads need to know it, and somebody who types does so with every letter. In milliseconds. */
@@ -286,10 +288,12 @@ export class Stage {
    */
   #gap(place) {
     const words = this.#stand.parentElement.querySelector(":scope > [data-gap]")?.getBoundingClientRect();
-    const [from, to] =
+    let [from, to] =
       words && place.bottom - words.top >= 1 && words.bottom - place.top >= 1
         ? [Math.max(place.left, words.left - ELBOWS), Math.min(place.right, words.right + ELBOWS)].map(Math.round)
         : [0, 0];
+    // In a strip beside the window's edge somebody would stand alone and cut in half.
+    if (from < to && from - place.left < A_FEW) from = Math.round(place.left);
     this.#apart = from < to;
     return { from, to };
   }

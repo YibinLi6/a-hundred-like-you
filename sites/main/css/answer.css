@@ -162,6 +162,25 @@
   .folded .compared { display: none; }
 }
 .part .t-lead { max-width: 34em; margin-top: 1rem; }
+
+/* Why so many hospitals: the few at one of them stand beside all the others, and below each how far its figure can be trusted. */
+#many { scroll-margin-top: -2rem; }
+.many .beside { display: grid; grid-template-columns: minmax(29rem, max-content) minmax(0, 1fr); gap: 0 3rem; margin-top: 1rem; }
+.many h3 + p { margin-top: .25rem; }
+.part.many h2 + .t-label { max-width: none; }
+.many .beside p { max-width: none; white-space: nowrap; }
+.many canvas { display: block; width: 100%; height: clamp(7rem, 24svh - 2rem, 14rem); margin-top: .5rem; }
+.many .range { display: flex; align-items: center; gap: .5rem; max-width: 29rem; margin-block: .25rem; font: 400 1rem/1.5 var(--text); }
+.many .range span { position: relative; flex: 1; height: 1.25rem; border-radius: .25rem; background: var(--quiet); }
+.many .range i { position: absolute; inset-block: 0; left: calc(var(--low) * 1%); width: calc((var(--high) - var(--low)) * 1%); border-radius: inherit; background: var(--accent); }
+.many .t-small:empty { display: none; }
+@media (max-width: 63.99rem) {
+  .many .beside { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .many .beside p { white-space: normal; }
+  .many canvas { height: 8.5rem; }
+  .many .beside > :first-child canvas { height: 1.75rem; }
+}
+@media (forced-colors: active) { .many .range span { border: 1px solid; } .many .range i { background: Highlight; } }
 .part h2 + .t-label { max-width: 34em; margin-top: 1rem; line-height: 1.25; }
 .ruled { margin-top: 1.5rem; }
 .ruled li { padding: 1rem 0 1.1rem; border-top: var(--line) solid var(--ink); font-size: 1.3125rem; }
