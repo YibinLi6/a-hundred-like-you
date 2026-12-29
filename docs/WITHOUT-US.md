@@ -71,7 +71,7 @@ questions) and Qwen3.5 4B was then 13 points off instead of 25. gpt-oss 120B doe
 
 For all of them, one published figure for everyone would have been a better answer. Our page was 1.3 points off. Even a perfect
 figure would have been 0.8 off, because the truth rests on a limited number of people. [Our own test of the same
-year](../README.md#are-the-figures-any-good) says 0.9 and 0.6 instead, because it is about the typical goal and puts all people
+year](TRUST-AND-LIMITS.md#are-the-figures-any-good) says 0.9 and 0.6 instead, because it is about the typical goal and puts all people
 into ten large groups, while these are 96 single groups, some of them small.
 
 Five of them were too gloomy: on average their numbers were 12 to 31 points too low. After a new knee, 86 of 100 people in our

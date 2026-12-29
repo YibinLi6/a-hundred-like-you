@@ -13,13 +13,13 @@ import { mixed, poster } from "./poster.js";
 import { tables } from "./tables.js";
 
 const REGIONS = ["north-east", "north-west", "yorkshire", "east-midlands", "west-midlands", "east", "london", "south-east", "south-west"];
-const INK = "#1D1B2E", WHITE = "#FFFFFF", RED = "#D7301F", BLUE = "#1F5FA8", YELLOW = "#F9C22E", PAPER = "#F4EBD8", ORANGE = "#FA7F46", LILAC = "#C3A8EA", FLOOR = "#14121F";
+const INK = "#1D1B2E", WHITE = "#FFFFFF", RED = "#D7301F", BLUE = "#1F5FA8", YELLOW = "#F9C22E", PAPER = "#F4EBD8", ORANGE = "#FA7F46", LILAC = "#C3A8EA", GREEN = "#A3CDA6", FLOOR = "#14121F";
 /** What people wear on a ground of this colour. */
 const on = (ground, wear, more) => ({ ...SCENES.arrive, ground, accent: wear[1], wear, ...more });
 // Whoever works on our page wears red.
 const OURS = [RED, INK, RED, RED], GUIDE = { who: 33, seed: 9 };
 // The text is as large as a README's own when the picture is as wide as one, 830 pixels.
-const TEXT = 31, SIDE = 56, SUM = 622, PAGE = 762, OTHERS = 1370;
+const TEXT = 31, SIDE = 56, SUM = 622, PAGE = 762, OTHERS = 1574;
 
 poster(async (pen, { width, height, number }) => {
   const box = (x, y, wide, tall, colour) => { pen.fillStyle = colour; pen.fillRect(x, y, wide, tall); };
@@ -70,38 +70,41 @@ poster(async (pen, { width, height, number }) => {
     let all = 0;
     for (const [r, region] of REGIONS.entries()) {
       const { count, paint } = await tables(`desks-${region}`), left = SIDE + r * (wide + GAP);
-      // As many desks as there are, each with the table that it sends.
+      // As many desks as there are, each with the table that it publishes.
       for (let i = count - 1; i >= 0; i--) {
         const x = left + (i % COLUMNS + .5) * step, y = ground - Math.floor(i / COLUMNS) * size * .46, w = size * .56, h = size * .38;
         drawPerson(pen, { who: mixed((all + i) % 100), pose: "stand", x, y, size, colours, edge: true });
         paint(pen, i, { x: x - w / 2, y: y - h, width: w, height: h, ground: INK, edge: 1.5 });
       }
-      // The tables of a region travel together, from the desks to our page.
+      // The tables of a region are one file, which the visitor's browser fetches.
       for (const i of [2, 1, 0]) paint(pen, i, { x: left + 4 + i * 8, y: ground + 22 + i * 8, width: wide - 24, height: 72, ground: WHITE, edge: 4 });
       all += count;
     }
     say([`${all} hospital desks in nine regions`], SIDE, 86, { size: 60, name: true });
-    say(["Each is a website with its own agent. What it sends looks like noise.", "Only a whole region added up can be read. We play all these hospitals."], SIDE, 138, { size: 32 });
+    say(["Each is a small website with its own agent, and publishes a table that looks", "like noise. We play all these hospitals."], SIDE, 138, { size: 32 });
   }
 
   function sum() {
     box(SIDE, SUM, width - 2 * SIDE, 6, INK);
     say([`${number("example")} of 100 people like you`], SIDE, SUM + 84, { size: 72, name: true });
-    say(["Our page, in your browser, adds up", "all the tables. The AI never counts."], 990, SUM + 52, { size: 32 });
+    say(["Your browser fetches nine files", "and adds them up. No agent is", "asked, and no AI counts."], 990, SUM + 42, { size: 32 });
   }
 
-  /** Whoever stands on our page, with what they do under their feet. */
+  /** Whoever is on our page: the visitor above, and the four agents below, with what each does under its feet. */
   function onPage() {
-    const ground = OTHERS - 142, size = 322, red = on(YELLOW, OURS), at = [SIDE, 257, 453, 662];
-    slip(["\u201CI want to kneel in my garden again.\u201D"], SIDE, 624, PAGE + 42);
+    const ground = OTHERS - 142, size = 290, red = on(YELLOW, OURS), at = [SIDE, 257, 453, 662], you = PAGE + 334;
+    slip(["\u201CI want to kneel in my garden again.\u201D"], 238, 806, PAGE + 74);
     pen.beginPath();
-    for (const [x, y] of [[122, 70], [138, 112], [168, 70]]) pen.lineTo(x, PAGE + y);
+    for (const [x, y] of [[240, 56], [204, 74], [240, 92]]) pen.lineTo(x, PAGE + y);
     pen.fillStyle = WHITE;
     pen.fill();
-    screen(drawPerson(pen, { who: 75, pose: "holdBoard", x: at[0] + 76, y: ground, size, colours: on(YELLOW, [WHITE, BLUE, INK, WHITE]) }));
-    drawPerson(pen, { who: 41, pose: "listen", facing: "left", x: at[1] + 76, y: ground, size, colours: red });
+    screen(drawPerson(pen, { who: 75, pose: "holdBoard", x: at[0] + 76, y: you, size, colours: on(YELLOW, [WHITE, BLUE, INK, WHITE]) }));
+    say(["You"], 238, PAGE + 172, { size: 33, name: true });
+    say(["An AI reads what you write. What you", "tap about yourself stays on the page."], 238, PAGE + 212);
+    drawPerson(pen, { who: 41, pose: "readOnly", x: at[0] + 76, y: ground, size, colours: red });
+    drawPerson(pen, { who: 63, pose: "listen", facing: "left", x: at[1] + 76, y: ground, size, colours: red });
     sheet(drawPerson(pen, { who: 14, pose: "holdBoard", x: at[2] + 76, y: ground, size, colours: red }));
-    [["You", "What you tap", "stays here."], ["Goal finder", "finds your", "questions"], ["Sheet writer", "writes down", "what to ask"], ["Guide", "asks others", "after your yes"]].forEach(([name, ...lines], i) => {
+    [["Goal finder", "finds the", "questions"], ["Listener", "hears a call", "for help"], ["Sheet writer", "writes down", "what to ask"], ["Guide", "asks others", "after your yes"]].forEach(([name, ...lines], i) => {
       say([name], at[i], ground + 48, { size: 33, name: true });
       say(lines, at[i], ground + 86);
     });
@@ -135,11 +138,13 @@ poster(async (pen, { width, height, number }) => {
     const { paint } = await tables("desks-london"), EDGE = 960, FROM = 826, TO = 1216, THINGS = 1420;
     const books = (y) => [[0, 112, WHITE], [8, 98, INK], [3, 108, WHITE], [12, 92, BLUE], [6, 102, WHITE]].forEach(([x, wide, colour], i) => box(THINGS + x, y - 15 * (i + 1), wide, 12, colour));
     const cards = (y) => [INK, BLUE, RED].forEach((colour, i) => { box(THINGS + i * 46, y - 56, 40, 56, WHITE); box(THINGS + i * 46, y - 56, 40, 12, colour); });
+    const words = (y) => { box(THINGS + 4, y - 72, 112, 72, WHITE); [84, 60, 76].forEach((wide, i) => box(THINGS + 18, y - 58 + i * 19, wide, 7, INK)); };
     const table = (y) => paint(pen, 5, { x: THINGS + 4, y: y - 72, width: 112, height: 68, ground: WHITE, edge: 4 });
     const DESKS = [
       { ground: ORANGE, who: 26, request: ["What helps with kneeling", "after a new knee?"], sign: ["The evidence desk", "knows the research"], things: books },
       { ground: LILAC, who: 41, request: ["When can someone drive", "again after a new knee?"], sign: ["The recovery desk", "knows the first weeks"], things: cards },
       { ground: PAPER, who: 14, request: ["How did it go for people", "operated on here?"], sign: ["Your hospital\u2019s desk", "is one of the 256"], things: table },
+      { ground: GREEN, who: 88, request: ["What does \u201Cconfidence", "interval\u201D mean?"], sign: ["Endpoint Primer", "by another team"], things: words },
     ];
     const tall = (OTHERS - PAGE) / DESKS.length;
     DESKS.forEach(({ ground }, i) => box(EDGE, PAGE + i * tall, width - EDGE, tall, ground));
@@ -154,16 +159,16 @@ poster(async (pen, { width, height, number }) => {
     });
   }
 
-  /** The other way round: somebody else's website asks ours. */
+  /** The other way round: somebody else's website asks ours. An agent is there for them that our visitors never meet. */
   function others() {
-    const ground = height - 12, look = { size: 206 }, grey = { dark: "#8E8AA8" }, ASKS = 500, GETS = 892;
+    const ground = height - 12, look = { size: 206 }, grey = { dark: "#8E8AA8" }, ASKS = 480, GETS = 846;
     box(0, OTHERS, width, height - OTHERS, FLOOR);
     say(["Any website", "can ask ours"], SIDE, OTHERS + 98, { size: 50, name: true, colour: WHITE, leading: 57 });
     reach(ASKS, ground, { ...look, who: 57, colours: on(FLOOR, [WHITE, YELLOW, "#3D86D6", "#E8604C"], grey) });
-    reach(GETS, ground, { ...look, ...GUIDE, facing: "left", colours: on(FLOOR, OURS, grey) });
-    desk(GETS + 28, GETS + 190, height, 96, ["Guide"], { ground: FLOOR, colour: YELLOW, ink: INK });
+    reach(GETS, ground, { ...look, who: 22, facing: "left", colours: on(FLOOR, OURS, grey) });
+    desk(GETS + 28, GETS + 244, height, 100, ["people_like", "answers them"], { ground: FLOOR, colour: YELLOW, ink: INK });
     slip(["How many people can", "kneel after a new knee?"], ASKS, GETS, ground - 116);
-    slip([`${number("knee-kneel-everyone")} of 100 could kneel down`, "and get up again with little", "or no difficulty."], GETS + 220, width - SIDE, ground - 116);
+    slip([`${number("knee-kneel-everyone")} of 100 could kneel down`, "and get up again with little", "or no difficulty."], GETS + 268, width - SIDE, ground - 116);
   }
 
   await hospitals();
