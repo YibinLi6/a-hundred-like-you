@@ -8,7 +8,14 @@ const byId = (id) => document.getElementById(id);
 const isShown = (card) => card.offsetParent !== null;
 const tick = (...ids) => {
   for (const id of ids) byId(id).checked = true;
+  openGoals(false);
 };
+
+function openGoals(isOpen) {
+  const goals = document.querySelector(".goals");
+  goals.classList.toggle("open", isOpen);
+  goals.querySelector("button").setAttribute("aria-expanded", isOpen);
+}
 
 /** Says to a screen reader how many cards a choice leaves. */
 export function countCards() {
@@ -18,15 +25,30 @@ export function countCards() {
   });
 }
 
-/** On a phone only the chosen goal shows, and a button for the others. So the first card is in sight. A tap on a goal folds them again; the arrow keys don't. */
+/**
+ * On a phone only the chosen goal shows, and a button for the others. So the first card is in sight. A choice folds them
+ * again. The arrow keys choose whatever they pass, so there it takes the space bar, Enter or the button.
+ */
 export function foldGoals() {
   const goals = document.querySelector(".goals");
+  let key = null; // the one that is held down
   goals.querySelector("button").addEventListener("click", () => {
-    goals.classList.add("open");
-    goals.querySelector(":checked").focus();
+    const isOpen = !goals.classList.contains("open");
+    openGoals(isOpen);
+    if (isOpen) goals.querySelector(":checked").focus();
   });
-  goals.addEventListener("click", ({ target, detail }) => {
-    if (target.matches("input") && detail > 0) goals.classList.remove("open");
+  goals.addEventListener("keydown", (event) => {
+    key = event.key;
+    if (!event.target.matches("input") || !["Enter", " "].includes(key)) return;
+    event.preventDefault(); // or the page scrolls
+    openGoals(false);
+  });
+  goals.addEventListener("keyup", () => {
+    key = null;
+  });
+  // An arrow key makes a click, too. So does a screen reader, without any key.
+  goals.addEventListener("click", ({ target }) => {
+    if (target.matches("input") && !key?.startsWith("Arrow")) openGoals(false);
   });
 }
 
