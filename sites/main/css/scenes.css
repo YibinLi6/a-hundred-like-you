@@ -315,6 +315,7 @@
 .answered .words { margin-block: -.875rem -.75rem; font: 600 1.25rem/1.2 var(--display); text-align: start; }
 .answered .words + p { min-height: 3.75em; }
 .answered .later { visibility: hidden; }
+@media (max-width: 74.99rem), (max-height: 46.99rem) { .answered .first-card { display: none; } } /* the first paper is to begin in the window */
 .answered [data-kind="partner"] { padding-inline: .75rem; border-radius: var(--cut-sheet); background: var(--paper); color: var(--pen); --ring: var(--pen); }
 
 /* What the one behind the desk asks back, right at their mouth. It keeps its height while the guide makes up its mind. */

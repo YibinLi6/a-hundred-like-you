@@ -50,6 +50,7 @@
 /* And the other way round. What our guide says comes back on a note of its own. */
 .guided > .t-say { margin-top: 4.5rem; }
 .guided > .t-say + .row { align-items: center; gap: .25rem 2rem; margin-top: 4.5rem; }
+.guided > .row p { flex: 1 0 100%; margin-bottom: .75rem; font: 400 1.5rem/1.42 var(--text); }
 .back { grid-template: "who question taker desk" auto "who reply reply desk" 1fr / 15.75rem minmax(0, 1fr) var(--tall) 12rem; row-gap: 1rem; margin-top: 2rem; }
 .back .who { grid-area: who; display: flex; justify-content: space-between; }
 .back .who b { width: min-content; word-break: keep-all; } /* one word per line, also in Chinese */

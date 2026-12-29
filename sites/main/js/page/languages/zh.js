@@ -93,6 +93,7 @@ const sentences = {
   "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "我们问过六个开源AI模型，让它们给出这类数字。平均每100人里，它们会差{1}到{2}人，本页差{3}人。所以在这里，数字由本页自己来算。本页还会留意AI编造的数字，一发现就划掉。",
   "Play the AI and try to make it lie": "您来当AI，试试能不能骗过本页（英文）",
   "Your website can ask, too.": "您的网站也可以来问。",
+  "Add one address to your agent's file. Then our agent runs on your page, in your visitor's browser.": "在您的AI助手的文件里加一个地址，我们的AI助手就会在您的网页上、在访客的浏览器里运行。", // not read yet
   "How to ask us": "怎样向我们提问（英文）",
   "See a made-up garden club do it": "看一个虚构的园艺俱乐部网站怎样提问（英文）",
   "Another website": "另一个网站",
@@ -115,7 +116,7 @@ const sentences = {
   "The answers: {1}, final data for operations from {2} to {3}, published by NHS England under the {4}.": "回答：{1}，{2}至{3}手术的最终数据，由NHS England按{4}公布。",
   "The questions: the NHS asks about hips and knees with the Oxford Hip Score and the Oxford Knee Score, and about health with the EQ-5D. The scores belong to Oxford University Innovation, the EQ-5D to EuroQol. This page asks in its own words. Some are close to the original ones, but this is not the official questionnaire.": "问题：NHS用Oxford Hip Score询问髋关节的情况，用Oxford Knee Score询问膝关节的情况，用EQ-5D询问健康状况。前两份问卷归Oxford University Innovation所有，EQ-5D归EuroQol所有。本页用自己的话提问，有些说法和原问卷相近，但这不是官方问卷。",
   "The cards: every card of the evidence desk and the recovery desk names its own sources.": "卡片：医学研究网页和康复网页的每张卡片都写明了自己的来源。",
-  "The agents run on the software of the {1} by Cognizant AI Labs, unchanged, under the Apache License 2.0.": "这些AI助手用的是Cognizant AI Labs的{1}软件，没有改动，许可为Apache License 2.0。",
+  "The agents run in your browser, on the software of the {1} by Cognizant AI Labs, unchanged, under the Apache License 2.0.": "这些AI助手在您的浏览器里运行，用的是Cognizant AI Labs的{1}软件，没有改动，许可为Apache License 2.0。", // not read yet
   "The typefaces are Jost and Atkinson Hyperlegible, under the SIL Open Font License 1.1.": "字体是Jost和Atkinson Hyperlegible，许可为SIL Open Font License 1.1。",
   "Everything else, the drawn people included, is ours. It is free under the Apache License 2.0. The people show nobody in particular.": "其他一切，包括画出来的人，都是我们自己做的，可以按Apache License 2.0免费使用。画中的人不代表任何真人。",
   "Contains information from NHS England, licensed under the current version of the Open Government Licence.": "包含NHS England的信息，按现行版本的Open Government Licence使用。",
@@ -1037,6 +1038,7 @@ const sentences = {
   "The website of another team": "另一个团队的网站",
   "It sent 1 card.": "它发来了1张卡片。",
   "It sent {1} cards.": "它发来了{1}张卡片。",
+  "The first:": "第一张：", // not read yet
   "We sent only this:": "我们只发了这些：",
   "Its agent answered in {1} seconds.": "它的AI助手用了{1}秒给出回答。",
   "It answered in {1} seconds.": "它用了{1}秒给出回答。",
@@ -1401,7 +1403,7 @@ const sentences = {
   "To {1}:": "发给{1}：",
   "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "方括号里写的是某个数字的名称，AI自己并没有这个数字。具体数字是本页填上的。",
   "This page asked at its address for other websites:": "本页通过对方留给其他网站的地址提问：",
-  "This page fetched the file that describes its agents:": "本页读取了介绍对方AI助手的文件：",
+  "This page fetched the file that describes its agents, and ran them in your browser:": "本页读取了介绍对方AI助手的文件，并在您的浏览器里运行了它们：", // not read yet
   "your answers to the short questions": "您对那几个简短问题的回答",
   "No AI took part.": "没有用到AI。",
   "the rest of what you wrote": "您写的其他内容",
@@ -1420,6 +1422,7 @@ const sentences = {
   "1 silent website": "1个没有回答的网站",
   "{1} of {2} sites": "{2}个网站中的{1}个",
   "{1} websites": "{1}个网站",
+  "Your browser has just added up the answers from": "您的浏览器刚刚把答案加在了一起，来自", // not read yet
   "{1} websites, one for each hospital": "{1}个网站，每家医院对应一个",
   "{1} hospitals, {2}": "{1}家医院，{2}",
   "added up": "已加在一起",

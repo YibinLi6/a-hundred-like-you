@@ -46,7 +46,14 @@ export function answered(page) {
     return asks && reply?.shown?.some((ref) => refs.includes(ref)) ? QUESTIONS[asks.question].yes.says : null;
   }
 
-  function ofDesk({ kind, name, refs }, deskNow) {
+  /** What the first card says of a desk whose cards begin further down. So its answer is in sight, too. */
+  function firstOf([first], cards) {
+    const card = cards.find(({ ref }) => ref === first);
+    if (!card || visit.withdrawnBehind([card]).length > 0) return null;
+    return el("span", { class: "first-card" }, t`The first:`, SPACE, el("q", {}, t(card.title)), el("br"));
+  }
+
+  function ofDesk({ kind, name, refs }, first, deskNow) {
     const requests = requestsFor(refs),
       words = [...new Set(requests.map(({ what }) => what))],
       later = maybeLater(refs);
@@ -58,6 +65,7 @@ export function answered(page) {
       () => goTo(deskNow(), deskNow().querySelector("h2")),
       words.length > 0 && [
         sent > 0 && [el("b", {}, sent === 1 ? t`It sent 1 card.` : t`It sent ${sent} cards.`), SPACE],
+        first,
         t`We sent only this:`,
         words.map((one) => [SPACE, el("q", { lang: langOf(one), dir: "auto" }, one)]),
         later &&
@@ -139,9 +147,10 @@ export function answered(page) {
      */
     draw(senders, cards, over) {
       const deskAt = (i) => () => over.querySelectorAll(":scope > .from-site")[i];
-      const columns = [...senders.map((sender, i) => ofDesk(sender, deskAt(i))), ofCiteGuard(cards, over)].filter(
-        Boolean,
-      );
+      const columns = [
+        ...senders.map((sender, i) => ofDesk(sender, i > 0 && firstOf(sender.refs, cards), deskAt(i))),
+        ofCiteGuard(cards, over),
+      ].filter(Boolean);
       columns.forEach((column, i) => {
         const known = element.children[i],
           [name, ...rest] = column.children;

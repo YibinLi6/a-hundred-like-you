@@ -110,9 +110,12 @@ export function secondTap(world) {
       assert.equal(await textOf(page, "#asked"), "259 websites");
       const [advice, research] = [await refsOn(page, "recovery"), await refsOn(page, "evidence")],
         numbers = numbersOf(...research);
+      // The papers of the second desk begin below the window. Where there is room, its first one is named above.
+      const first = await textOf(page, '#found [data-kind="evidence"] .leaf h3'),
+        named = width >= 1200 && height >= 752 ? `The first: ${first} ` : "";
       assert.deepEqual(await Promise.all(["recovery", "evidence", "partner"].map((kind) => column(page, kind))), [
         `The recovery desk It sent ${advice.length} cards. We sent only this: ${ALONE}`,
-        `The evidence desk It sent ${research.length} cards. We sent only this: ${KNEEL}`,
+        `The evidence desk It sent ${research.length} cards. ${named}We sent only this: ${KNEEL}`,
         `CiteGuard, another team's website None of the ${numbers.length} studies has been withdrawn. We sent only their numbers.`,
       ]);
       const all = await boxes(page, `${BAND} li`),
@@ -424,9 +427,12 @@ export function secondTap(world) {
   });
 
   test("the link at the top counts websites only where there is room to say what they are", async (t) => {
-    const LONG = "256 websites, one for each hospital";
+    const LONG = "256 websites, one for each hospital",
+      ADDED = `Your browser has just added up the answers from ${LONG}`;
     for (const [width, says] of [
-      [1440, LONG],
+      [1440, ADDED],
+      [1360, ADDED],
+      [1359, LONG],
       [1024, LONG],
       [1023, "Who did what"],
       [390, "Who did what"],
@@ -434,7 +440,7 @@ export function secondTap(world) {
       const { page } = await open(t, { width, height: 800 });
       await page.locator("#asked", { hasText: "256" }).waitFor();
       assert.equal(await textOf(page, "#asked"), says);
-      assert.equal(await page.locator("#asked").getAttribute("aria-label"), `Who did what: ${LONG}`);
+      assert.equal(await page.locator("#asked").getAttribute("aria-label"), `Who did what: ${ADDED}`);
       const all = (await boxes(page, ".top > *")).filter((one) => one.width > 0);
       assert.ok(
         all.slice(1).every(({ left }, i) => left >= all[i].right),

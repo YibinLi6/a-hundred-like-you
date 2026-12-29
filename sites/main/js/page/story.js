@@ -292,7 +292,7 @@ function exchangeWith({ entry }, page) {
       line(
         byCode
           ? t`This page asked at its address for other websites:`
-          : t`This page fetched the file that describes its agents:`,
+          : t`This page fetched the file that describes its agents, and ran them in your browser:`,
         SPACE,
         link(new URL(from).href),
       ),

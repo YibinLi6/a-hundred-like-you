@@ -16,13 +16,15 @@ import { splitReferences } from "../guard/references.js";
 import { el, fill, label } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
-import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t } from "./translate.js";
+import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t, together } from "./translate.js";
 
 export const ASKED_WORDS = {
   title: t`Who did what`,
   /** The titles get their number twice: as it is, and as it stands in them. */
   desks: {
     title: (n, number) => t`${number} websites, one for each hospital`,
+    /** Stands before the title at the head of the page, where there is room for it: the figures are not from a file of ours. */
+    added: t`Your browser has just added up the answers from`,
     size: (region) => t`${region.desks} hospitals, ${region.state}`,
   },
   sites: {
@@ -103,12 +105,19 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       tally = all > 0 && saySites(all, silent);
     // Where there is no room to say what so many websites are, the number is a riddle (ui.css). Where there is, it says what they
     // are. With somebody else's among them that would be wrong.
-    const whole = hospitals > 1 && sites === 0 && say.desks.title(hospitals, hospitals);
+    const whole = hospitals > 1 && sites === 0 && say.desks.title(hospitals, hospitals),
+      added = whole && say.desks.added;
     fill(
       button,
-      tally ? [el("span", { class: "called" }, say.title), el("span", { class: "long" }, whole || tally)] : say.title,
+      tally
+        ? [
+            el("span", { class: "called" }, say.title),
+            added && el("span", { class: "added" }, added, SPACE),
+            el("span", { class: "long" }, whole || tally),
+          ]
+        : say.title,
     );
-    label(button, "aria-label", tally ? t`${say.title}: ${whole || tally}` : say.title);
+    label(button, "aria-label", tally ? t`${say.title}: ${together(added, whole || tally)}` : say.title);
     button.hidden = !tally && entriesOf("model").length === 0; // what an AI was sent stands in the list
     if (!button.hidden) story?.load();
     if (sheet.element.open && isNew) draw();

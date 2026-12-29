@@ -201,6 +201,9 @@ svg, canvas, img { display: block; }
 /* "AI guide: on" can become "AI guide: off". The room for the longer one is kept, see ai-button.js. */
 .top #asked .long { display: none; } /* how many websites */
 @media (min-width: 64rem) { .top #asked .called { display: none; } .top #asked .long { display: inline; } }
+.top #asked .added { display: none; white-space: pre; font-weight: 400; } /* as a box of its own it has no underline */
+@media (min-width: 85rem) { .top #asked:not(:lang(es)) .added { display: inline-block; } }
+@media (min-width: 90rem) { .top #asked .added { display: inline-block; } }
 .top > button[data-on] { text-align: end; }
 .top > button[data-on]::after { content: attr(data-room); content: attr(data-room) / ""; display: block; height: 0; overflow: hidden; visibility: hidden; white-space: pre-line; }
 @media (hover: hover) { .top a:hover, .top button:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .28em; } }

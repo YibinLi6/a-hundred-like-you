@@ -645,14 +645,20 @@ export function guide(world) {
     );
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
     await answered(page);
-    assert.equal(await textOf(page, "#asked"), "256 websites, one for each hospital");
+    assert.equal(
+      await textOf(page, "#asked"),
+      "Your browser has just added up the answers from 256 websites, one for each hospital",
+    );
     await tell(page, words);
     const card = page.locator("dialog.request[open]");
     await card.waitFor();
     const letter = await textOf(page, "dialog.request blockquote");
     await card.getByRole("button", { name: "Send it" }).click();
     await page.getByText("From the desk for your hospital").waitFor();
-    assert.equal(await textOf(page, "#asked"), "256 websites, one for each hospital");
+    assert.equal(
+      await textOf(page, "#asked"),
+      "Your browser has just added up the answers from 256 websites, one for each hospital",
+    );
 
     // What went to it stands with the hospitals, and not with the other websites.
     await page.locator("#asked").click();
