@@ -63,6 +63,12 @@ poster(async (pen, { width, height, number }) => {
     if (about) say([about], x + 20, y - tall + 82, { colour: ink });
   }
 
+  /** Between two files that are added up. */
+  function plus(x, y) {
+    box(x - 9, y - 2.5, 18, 5, INK);
+    box(x - 2.5, y - 9, 5, 18, INK);
+  }
+
   async function hospitals() {
     const COLUMNS = 4, GAP = 26, wide = (width - 2 * SIDE - 8 * GAP) / 9, step = wide / COLUMNS, size = step / .62, ground = 486;
     const colours = on(PAPER, [BLUE, RED, INK, YELLOW]);
@@ -78,15 +84,16 @@ poster(async (pen, { width, height, number }) => {
       }
       // The tables of a region are one file, which the visitor's browser fetches.
       for (const i of [2, 1, 0]) paint(pen, i, { x: left + 4 + i * 8, y: ground + 22 + i * 8, width: wide - 24, height: 72, ground: WHITE, edge: 4 });
+      if (r > 0) plus(left - GAP / 2, ground + 66);
       all += count;
     }
     say([`${all} hospital desks in nine regions`], SIDE, 86, { size: 60, name: true });
-    say(["Each is a small website with its own agent, and publishes a table that looks", "like noise. We play all these hospitals."], SIDE, 138, { size: 32 });
+    say(["Each is a small website with its own agent, and publishes a table that looks", "like noise. No hospital takes part yet. We run them all."], SIDE, 138, { size: 32 });
   }
 
   function sum() {
     box(SIDE, SUM, width - 2 * SIDE, 6, INK);
-    say([`${number("example")} of 100 people like you`], SIDE, SUM + 84, { size: 72, name: true });
+    say([`= ${number("example")} of 100 people like you`], SIDE, SUM + 84, { size: 68, name: true });
     say(["Your browser fetches nine files", "and adds them up. No agent is", "asked, and no AI counts."], 990, SUM + 42, { size: 32 });
   }
 
@@ -135,15 +142,19 @@ poster(async (pen, { width, height, number }) => {
 
   /** The websites that our guide asks. Each has a desk, and on it what it knows. */
   async function partners({ ground: floor, size, red }) {
-    const { paint } = await tables("desks-london"), EDGE = 960, FROM = 826, TO = 1216, THINGS = 1420;
+    const EDGE = 960, FROM = 826, TO = 1216, THINGS = 1420;
     const books = (y) => [[0, 112, WHITE], [8, 98, INK], [3, 108, WHITE], [12, 92, BLUE], [6, 102, WHITE]].forEach(([x, wide, colour], i) => box(THINGS + x, y - 15 * (i + 1), wide, 12, colour));
     const cards = (y) => [INK, BLUE, RED].forEach((colour, i) => { box(THINGS + i * 46, y - 56, 40, 56, WHITE); box(THINGS + i * 46, y - 56, 40, 12, colour); });
     const words = (y) => { box(THINGS + 4, y - 72, 112, 72, WHITE); [84, 60, 76].forEach((wide, i) => box(THINGS + 18, y - 58 + i * 19, wide, 7, INK)); };
-    const table = (y) => paint(pen, 5, { x: THINGS + 4, y: y - 72, width: 112, height: 68, ground: WHITE, edge: 4 });
+    // A desk speaks from its own open figure, and not from the hidden table: a hundred dots, and some of them stand out.
+    const figure = (y) => {
+      box(THINGS + 18, y - 84, 84, 84, WHITE);
+      for (let i = 0; i < 100; i++) box(THINGS + 24 + (i % 10) * 7.4, y - 78 + Math.floor(i / 10) * 7.4, 5.4, 5.4, i < 28 ? RED : "#C9C3B4");
+    };
     const DESKS = [
       { ground: ORANGE, who: 26, request: ["What helps with kneeling", "after a new knee?"], sign: ["The evidence desk", "knows the research"], things: books },
       { ground: LILAC, who: 41, request: ["When can someone drive", "again after a new knee?"], sign: ["The recovery desk", "knows the first weeks"], things: cards },
-      { ground: PAPER, who: 14, request: ["How did it go for people", "operated on here?"], sign: ["Your hospital\u2019s desk", "is one of the 256"], things: table },
+      { ground: PAPER, who: 14, request: ["How did it go for people", "operated on here?"], sign: ["Your hospital\u2019s desk", "is one of the 256"], things: figure },
       { ground: GREEN, who: 88, request: ["What does \u201Cconfidence", "interval\u201D mean?"], sign: ["Endpoint Primer", "by another team"], things: words },
     ];
     const tall = (OTHERS - PAGE) / DESKS.length;
