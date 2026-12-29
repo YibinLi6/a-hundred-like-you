@@ -3,7 +3,7 @@
 import { beats } from "../../crowd/crowd.js";
 import { calm, el, fill, isShown } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
-import { Sentence, SPACE, t, together } from "../../ui/translate.js";
+import { SPACE, t, together } from "../../ui/translate.js";
 import { widthOf } from "./widest.js";
 
 /** How close the letters of "of 100 people like you" stand, in em. See .t-say in ui.css. */
@@ -21,29 +21,6 @@ function around(sentence) {
     pieces = first.pieces ?? sentence.pieces; // English in another language, for want of a line
   const at = pieces.findIndex((piece) => piece.text !== undefined);
   return [pieces.slice(0, Math.max(at, 0)), pieces.slice(at + 1)].map((some) => some.join("").trim());
-}
-
-/** The same sentence with what stands behind its first comma apart: "30 more could, " and "but with more difficulty." */
-const inTwo = (sentence) =>
-  new Sentence((language) => {
-    const pieces = sentence.say(language),
-      at = pieces.findIndex((piece) => /[,，]/.test(piece)),
-      end = pieces[at]?.search(/[,，]/) + 1;
-    return at < 0
-      ? pieces
-      : [
-          ...pieces.slice(0, at),
-          pieces[at].slice(0, end),
-          el("span", { class: "then" }, pieces[at].slice(end), ...pieces.slice(at + 1)),
-        ];
-  });
-
-/** How large the words of such a line can be if it is to stay one line. Its number has a size of its own, and so has what stands behind a comma. */
-function fitting(line) {
-  const wide = (some) => [...some].reduce((sum, { textContent }) => sum + widthOf(textContent), 0);
-  const numbers = wide(line.querySelectorAll("b")),
-    small = wide(line.querySelectorAll(".then, .aside"));
-  return `(100cqi - ${numbers} * var(--large) - ${small} * var(--small)) / ${wide([line]) - numbers - small}`;
 }
 
 /** The number is there with a small jump, and what is said about it comes as words do. In milliseconds. */
@@ -74,7 +51,12 @@ export function headline(id, level = "h1") {
   const pen = document.createElement("canvas").getContext("2d");
 
   /** A sentence about some of the hundred, with its numbers standing out. */
-  const line = (sentence) => el("span", {}, inTwo(sentence.with(({ text }) => el("b", {}, text))));
+  const line = (sentence) =>
+    el(
+      "span",
+      {},
+      sentence.with(({ text }) => el("b", {}, text)),
+    );
 
   /**
    * `share` is how many of a hundred, or null while nobody is counted. `of` is what sayAmong() says, or words that
@@ -109,7 +91,6 @@ export function headline(id, level = "h1") {
     );
     fill(others, more.map(line));
     if (aside) others.lastChild.append(String(SPACE), el("span", { class: "aside" }, aside));
-    others.style.setProperty("--fit", `min(${["var(--large)", ...[...others.children].map(fitting)]})`);
     fill(still, loss);
     // In brackets behind "of 100 people like you". Where the hundred comes first, they would stand between the number and
     // what these people could do. So there they are a sentence of their own, below.

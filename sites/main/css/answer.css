@@ -10,10 +10,10 @@
 .than:empty { display: none; }
 /* "of 100 people like you" stays on one line, also next to the widest number. */
 .sentence { flex: 1; min-width: 0; container-type: inline-size; }
-/* Besides the number there are four sizes of type here: 2.75rem for whom and how many, 2rem for what they could do, 1.5rem
-   for what is added to that and what can be pressed, and 1.25rem for where it comes from. */
+/* What is counted is one heavy sentence: the number, whom it is about, and what they could do. What became of the others comes
+   after it and is light, and so is the pain. So everybody reads them in this order. */
 .sentence .t-say { display: block; font-size: min(var(--t-say), 2.75rem, calc(97cqi / var(--wide, 9.8))); white-space: nowrap; }
-.rest { display: block; max-width: 17.5em; margin-top: .4rem; font: 560 2rem/1.1 var(--display); letter-spacing: -.015em; text-wrap: pretty; }
+.rest { display: block; max-width: 17.5em; margin-top: .4rem; font: 640 2rem/1.1 var(--display); letter-spacing: -.015em; text-wrap: pretty; }
 /* Some languages say the hundred before the number. Then they have a line of their own above it, and the
    sentence goes on beside the number. */
 .among:empty, .among:not(:empty) ~ .sentence .t-say { display: none; }
@@ -23,7 +23,8 @@
 .only-closest { display: block; margin-top: .5rem; font: 400 var(--t-small)/1.25 var(--text); letter-spacing: 0; }
 .only-closest:empty, .only-closest .brief { display: none; }
 /* What became of everybody else, each group on a line of its own. */
-.others { display: block; margin-top: .6rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; }
+.others { display: block; margin-top: 1.1rem; font: 450 1.5rem/1.25 var(--display); letter-spacing: -.005em; }
+.others b, .pain b { font-weight: inherit; }
 .others > span { display: block; text-wrap: pretty; }
 /* What somebody could lose who can do it now. As large as what the others could win. */
 .still { display: block; margin-top: .7rem; padding: .55rem .9rem .7rem; border-radius: var(--cut-sheet); background: var(--ink); color: var(--ground); font: 600 1.75rem/1.14 var(--display); letter-spacing: -.012em; text-wrap: balance; }
@@ -38,20 +39,16 @@
 }
 @media (min-width: 78.01rem) {
   .wordy .rest { font-size: 1.75rem; }
-  /* How many more could, and how many could not, is as important as the number itself. The words are as large as fits on
-     one line for each (--fit, see headline.js), and what stands behind a comma is small. */
-  .first:not(.loss) .others { --large: 2.75rem; --small: 1.5rem; margin-top: .4rem; font-size: clamp(1.5rem, var(--fit), 2rem); line-height: 1.1; }
-  @media (max-width: 84rem) { .first:not(.loss) .others { --small: 1.25rem; } }
-  .first:not(.loss) .others b { font-size: var(--large); line-height: .9; } /* digits need no more, and people get the room */
-  .first:not(.loss) .others :is(.then, .aside) { font-size: var(--small); }
+  .wordy .others { margin-top: .4rem; }
 }
 .sides { grid-area: sides; padding-top: .5rem; }
 .close { text-wrap: balance; }
 .sides .switch { grid-auto-flow: column; }
-/* Two figures side by side. One in words, "more than 99", goes below its name. */
+/* Two groups side by side, and below the name of each its figure, light but for the number itself. */
 .sides .switch { grid-auto-columns: auto; }
-.sides .switch button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .5rem; padding: .8rem .875rem .9rem; white-space: nowrap; }
-@media (min-width: 78.01rem) { :root:lang(es) .sides .switch button { padding-inline: .75rem; font-size: 1.375rem; } } /* "Personas como usted" beside any figure */
+.sides .switch button { padding: .4rem .875rem .5rem; font-size: 1.375rem; line-height: 1.15; }
+.sides .switch span { display: block; }
+.sides .switch span + span { font-weight: 400; }
 /* The next step stands below the number, and one line about the pain below the sentence. Where that takes two lines, they
    are hardly higher than one, which has the height that a finger needs. */
 .go { grid-area: go; display: flex; flex-flow: row-reverse; align-items: center; justify-content: flex-end; align-self: end; padding-top: 1.25rem; }
@@ -67,7 +64,7 @@
 }
 .pain { grid-area: pain; }
 .pain.later { visibility: hidden; }
-.pain button { min-height: var(--touch); padding: .05rem 0 .15rem; font: 560 1.5rem/1.25 var(--display); letter-spacing: -.01em; text-wrap: balance; } /* two lines are no higher than the next step, or people would lose that room, too */
+.pain button { min-height: var(--touch); padding: .05rem 0 .15rem; font: 450 1.5rem/1.25 var(--display); letter-spacing: -.005em; text-wrap: balance; } /* two lines are no higher than the next step, or people would lose that room, too */
 .pain b { white-space: nowrap; }
 .pain span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .pain i { font-style: normal; }
@@ -78,12 +75,13 @@
 .degrees ~ p { font-size: var(--t-small); line-height: 1.35; }
 .info { grid-area: info; align-self: start; margin-bottom: var(--spare, 0); padding-top: 1rem; font-size: var(--t-small); line-height: 1.35; }
 .answer .stand { grid-area: stand; min-height: 0; margin: .5rem calc(-1 * var(--side)) 0; }
-/* Who was counted. What the visitor said is on small slips in the sentence and can be changed there. A slip stays in one
-   piece, with two lines if it must, and a finger may miss it by a little. Beside it there is room for a full stop. */
-.whom { line-height: 1.8; }
+/* Who was counted. What the visitor said is on small slips in the sentence and can be changed there. A slip breaks where the
+   sentence does, and goes on in the next line. A finger may miss it by a little. */
+.whom { line-height: 1.8; text-wrap: pretty; }
+.whom:not(:has([role="button"])) { margin-bottom: .35rem; line-height: inherit; }
 .whom:focus { outline: none; }
 .whom .short { white-space: nowrap; }
-.whom [role="button"] { display: inline-block; max-width: calc(100% - 1.6em); margin-block: -.25rem; padding: .125rem .375rem .1875rem; border: .25rem solid transparent; border-inline-width: 0; border-radius: .5rem .375rem .4375rem .3125rem / .625rem .6875rem .5625rem .625rem; background: var(--paper) padding-box; color: var(--pen); line-height: 1.3; cursor: pointer; }
+.whom [role="button"] { -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .125rem .375rem .1875rem; border: .25rem solid transparent; border-inline-width: 0; border-radius: .5rem .375rem .4375rem .3125rem / .625rem .6875rem .5625rem .625rem; background: var(--paper) padding-box; color: var(--pen); line-height: 1.3; cursor: pointer; }
 @media (forced-colors: active) { .whom [role="button"] { border: 1px solid ButtonText; text-decoration: underline; } }
 @media print { .whom [role="button"] { padding: 0; border: 0; text-decoration: underline; } }
 .whom [role="button"]:focus-visible { outline-offset: 2px; }
@@ -119,7 +117,7 @@
    width below them. Where the number comes from follows below the people. */
 @media (min-width: 78.01rem) and (max-height: 50rem) {
   .answer .first { padding-top: 0; }
-  .others { margin-top: .25rem; }
+  .others { margin-top: .75rem; }
   .sides { padding-top: .25rem; }
   #answer .info { max-width: 50em; }
   #answer .first { display: block; min-height: 0; }
@@ -312,7 +310,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .rest { max-width: none; }
   .sides { padding-top: .4rem; }
   .sides .switch { width: fit-content; }
-  .sides .switch button { justify-content: flex-start; column-gap: .4rem; padding: .85rem .8rem .95rem; font-size: 1.25rem; }
+  .sides .switch button { padding: .325rem 1.1rem .425rem .8rem; font-size: 1.25rem; line-height: 1.1; }
   .answer .next { min-width: 0; padding: .4rem 0 0; }
 }
 /* On phones, and on tablets held upright, the words stand below the number and not beside it. */
@@ -322,7 +320,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .sentence { display: contents; }
   .sentence .t-say { margin-bottom: -.12em; font-size: clamp(1.75rem, 5vw, 2.75rem); white-space: normal; text-wrap: balance; }
   .rest { grid-column: 1 / -1; margin: 0; font-size: clamp(1.5rem, 3.6vw, 2.125rem); }
-  .others { grid-column: 1 / -1; margin: 0; font-size: clamp(1.25rem, 2.8vw, 1.5rem); }
+  .others { grid-column: 1 / -1; margin: .3rem 0 0; font-size: clamp(1.25rem, 2.8vw, 1.5rem); }
   .only-closest { grid-column: 1 / -1; margin: 0; }
   .still { grid-column: 1 / -1; margin: 0; padding: .35rem .75rem .5rem; font-size: clamp(1.25rem, 2.8vw, 1.5rem); text-wrap: pretty; }
   .loss .rest { font-size: clamp(1.4375rem, 3.6vw, 2.125rem); }
@@ -347,7 +345,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .sentence .t-say { margin: 0; padding-top: .1rem; }
   .who { margin-top: .1rem; font: 400 var(--t-small)/1.2 var(--text); letter-spacing: 0; text-wrap: pretty; }
   .rest { margin-top: .375rem; font-size: clamp(1.375rem, 3.6vw, 2.125rem); }
-  .others, .still, .others + .who { clear: both; margin-top: .375rem; }
+  .others, .still, .others + .who { clear: both; margin-top: .275rem; }
   .only-closest { clear: both; font-size: 1.125rem; line-height: 1.15; }
   .look:has(.only-closest:not(:empty)) { --enough: 44vw; } /* the line takes its room from the people, not from the next step */
   .only-closest .whole { display: none; }
@@ -474,6 +472,8 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .pain .roomy { display: none; }
   .pain .tight { display: inline; }
   .sides .switch { grid-template-columns: auto minmax(min-content, 1fr); width: auto; }
+  .sides .switch button { padding-inline: .6rem; }
+  .sides .switch span + span { font-size: 1.125rem; } /* "30 de cada 100" stays on one line */
   .tries { inset: auto 0 0; width: 100%; max-width: none; }
   .tries > div { padding: 1.5rem var(--side) 1.75rem; }
   /* Below the people a thumb has eight screens to go, not sixteen. */
@@ -489,25 +489,16 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .onward.paper-next > :first-child { min-height: 0; padding-bottom: 1.5rem; }
   .onward > .btn { margin-bottom: 2.25rem; }
 }
-@media (min-width: 23.01rem) and (max-width: 40rem) { .pain { margin-block: -.4rem -.35rem; } } /* a finger needs more room than one line of words */
-@media (max-width: 24.3rem) {
-  .sides .switch button { column-gap: .3rem; padding-inline: .5rem; }
-  .sides .switch b { white-space: normal; }
-}
-@media (min-width: 22.01rem) and (max-width: 23.4rem) { .sides .switch button { font-size: 1.1875rem; } }
-/* Each side in one line, in Spanish, too. */
-@media (min-width: 23.41rem) and (max-width: 25rem) { :root:lang(es) .sides .switch button { font-size: 1.1875rem; } }
-@media (min-width: 24.31rem) and (max-width: 26rem) { :root:lang(es) .sides .switch button { padding-inline: .65rem; } }
+@media (min-width: 23.01rem) and (max-width: 40rem) { .pain { margin-block: -.325rem -.35rem; } } /* a finger needs more room than one line of words */
 /* On a small phone every line of words costs people their height. What is left out here stands below. */
+@media (max-width: 26rem) { :root:lang(es) .sides .switch span { font-size: 1.0625rem; } }
 @media (max-width: 23.5rem) {
   .result .t-number { font-size: 7.5rem; }
   .aside { display: none; }
 }
-@media (min-width: 19.01rem) and (max-width: 22rem) { .sides .switch button { flex-direction: column; align-items: flex-start; gap: 0; white-space: normal; } }
 /* A phone on which somebody has made the page larger: one thing below the other. */
 @media (max-width: 19rem) {
   .result .t-number { font-size: min(7.5rem, 56vw); }
-  .sides .switch button { white-space: normal; }
   .figure { float: none; display: block; margin-bottom: .5rem; }
   .sides .switch { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
   .groups button { flex-wrap: wrap; justify-content: start; gap: .25rem; }

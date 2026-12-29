@@ -42,7 +42,7 @@ export function questionsOnPage(world) {
         const everyone = facts[`${id}-everyone`].value;
         const close = await page.locator("#answer .close").textContent();
         if (await page.locator("#answer .switch").isVisible())
-          assert.match(await textOf(page, "#answer .switch"), new RegExp(`Everyone ${everyone}$`), id);
+          assert.match(await textOf(page, "#answer .switch"), new RegExp(`Everyone ${everyone} of 100$`), id);
         else if (close) assert.equal(close, `Much the same as for everyone: ${everyone} of 100.`, id);
         else assert.match(await titleOf(page), new RegExp(`^${everyone} of 100 people`), id);
 

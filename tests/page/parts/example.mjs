@@ -79,7 +79,7 @@ export function example(world) {
     await seen(page);
     assert.ok((await titleOf(page)).startsWith(KNEELS));
     assert.equal(await textOf(page, "body > .apart b"), `${LINE} She lives alone and has a disability.`);
-    assert.match(await textOf(page, "#answer .switch"), /^Like her \d+ Everyone \d+$/);
+    assert.match(await textOf(page, "#answer .switch"), /^Like her \d+ of 100 Everyone \d+ of 100$/);
     await openSlips(page);
     assert.match(await textOf(page, "#guide .offer"), /^She wrote “I live alone”\. Shall I ask two other websites\?/);
     await page.getByRole("button", { name: "Ask both" }).click();

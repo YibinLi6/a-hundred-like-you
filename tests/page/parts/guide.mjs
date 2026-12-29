@@ -211,7 +211,7 @@ export function guide(world) {
     assert.match(await titleOf(page), new RegExp(`^${facts["knee-kneel-everyone"].value} of 100 people could kneel`));
     assert.equal(
       await textOf(page, '#answer .switch [aria-pressed="true"]'),
-      `Everyone ${facts["knee-kneel-everyone"].value}`,
+      `Everyone ${facts["knee-kneel-everyone"].value} of 100`,
     );
   });
 
