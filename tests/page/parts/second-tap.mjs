@@ -245,6 +245,16 @@ export function secondTap(world) {
     assert.equal(await titleOf(page), "The recovery desk has answered.");
   });
 
+  test("a phone doesn't name the only one that has answered a third time, between the title and its sign", async (t) => {
+    const { page } = await asked(t, { ...PHONE, told: [], goals: ["knee-wash"] });
+    assert.equal(await titleOf(page), "The recovery desk has answered.");
+    assert.equal(await page.locator("#found .sign").first().isVisible(), true);
+    assert.equal(await page.locator(BAND).isVisible(), false);
+    await page.setViewportSize({ width: 1366, height: 768 });
+    assert.match(await column(page, "recovery"), /^The recovery desk We sent only this: .+/);
+    assert.equal(await page.locator(BAND).isVisible(), true, "there it says what was sent");
+  });
+
   test("after a stop nothing goes to CiteGuard any more", async (t) => {
     const recovery = gate();
     const words = "has a helper at home and has to drive"; // nobody else asks this
