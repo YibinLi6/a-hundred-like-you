@@ -6,6 +6,8 @@
 
 **[Open the site](https://a-hundred.like-you.workers.dev)** · [See a finished answer](https://a-hundred.like-you.workers.dev/?example) · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
 
+For whoever reads the code: [who asks whom](#who-asks-whom) · [run it](#run-it-on-your-computer) · [what is where](#what-is-where) · [nine files worth opening](#nine-files-worth-opening) · [what it can't tell you](#what-it-cant-tell-you)
+
 "Will I kneel in my garden again?" In [one survey](https://doi.org/10.1097/00003086-200211000-00030) of people with a new knee, kneeling and gardening were among the things that mattered most to them. NHS England's own decision guide for knees gives everyone the same figure: 75 of 100 people felt much better.
 
 The records behind such figures know more. Before the operation, and again about six months after, the NHS asks its patients: Can you kneel? Can you do your own shopping? Does pain bother you in bed at night? NHS England publishes the answers without names, in large tables made for analysts. In ten years the asking has cost NHS hospitals an estimated [£29 to £39 million](https://doi.org/10.1186/s41687-026-01052-x).
@@ -35,11 +37,34 @@ We pay for a small amount of AI every day, for all visitors together. When that 
 
 Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the page follows. The sheet for the appointment then includes an English copy for the surgeon. The guide itself answers in ten languages. An AI made the translations. [Who has checked them](docs/LANGUAGES.md) is written down.
 
-## Why not just ask a chatbot?
+## Who asks whom
 
-![How far off, of 100 people, on average: six AIs on their own 12 to 35, one figure for everyone 9, our page 1. Gemma 4 26B went from 12 to 2 once it could ask us.](docs/pictures/without-us.png)
+![Four parts. At the top, 256 hospital desks in nine regions, each with a table that looks like noise. Below them, "12 of 100 people like you": your browser fetches nine files and adds them up, no agent is asked and no AI counts. In the middle our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, the recovery desk, the visitor's hospital and Endpoint Primer, by another team. At the foot another website asks ours, and the agent people_like answers.](docs/pictures/who-asks-whom.png)
 
-We asked six AIs how many of 100 women like the one above could kneel again. They said anything from 15 to 80. In the newest year's records it was 11, and our page, which had to do without that year, said 13. Over 96 such questions the best AI was 12 points off on average and the worst 35. Our page was 1 off. When the best AI could ask us, its error fell from 12 points to 2. [The questions, the answers, and what this doesn't show](docs/WITHOUT-US.md).
+There are 259 agentic websites: ours, the evidence desk, the recovery desk and the 256 hospital desks. They stand at 12 web addresses, because the desks of a region share one. All of them run on the official browser runtime of the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web), unmodified.
+
+| Agent | Lives on | Its one job |
+| --- | --- | --- |
+| Guide | our page | talks with the visitor, moves the page, asks the others |
+| Goal finder | our page | finds the questions that patients were asked in what somebody wrote, and names what nobody asked |
+| Listener | our page | notices a call for help, and answers with one word. Then the page shows whom to call, in words that we wrote |
+| Sheet writer | our page | writes the questions for the appointment, each with its source |
+| `people_like` | our page, for other websites | hands our figures to their agents |
+| Evidence desk | its own website | knows the research, and whom each study was about |
+| Recovery desk | its own website | knows what the NHS and some of its hospitals advise for the first weeks at home |
+| Hospital desk | one of 256 websites | speaks for the people operated on there |
+
+The hospital desks are not in the guide's network when the page loads. The visitor names a hospital, and the guide links to its desk while they talk.
+
+**The agent of another team's website answers on our page.** [Endpoint Primer](https://endpoint-primer.pages.dev/) explains the words of research. Its agent runs in the visitor's browser, on our free AI, and answers in its own words. Two more websites of other teams have lists that our code asks for. [CiteGuard](https://citeguard-desk.netlify.app/) says whether a study was withdrawn. [Sow Clock](https://wbavon.github.io/sow-clock/) says what can still be sown once somebody may kneel again, for the page on the fridge. All this happens only after a yes, and nothing about the visitor goes there.
+
+**Three other teams' websites have asked ours.** We gave Shop Around, OPC Fleet Studio and MeshWeave Studio our address, as any visitor can. What they received [matched what we had sent](docs/checks/other-teams.md). Any agentic website can do that without a key: [docs/ASK-US.md](docs/ASK-US.md). An AI assistant that can use an MCP server can ask at `https://ask.like-you.workers.dev/mcp`. Then the request does reach our server, which [keeps and logs nothing](mcp/README.md).
+
+**A website that is asked may ask back.** Our recovery desk has a card on stairs, and it can't know whether somebody has any. So it asks: *Do you have stairs at home?* The guide has read the visitor's words and the desk hasn't, so the guide passes the question on only when the answer isn't there already. "Yes" sends one short sentence and brings the card. "No" sends nothing.
+
+**What several websites say becomes one thing**: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
+
+**Watch another website ask ours.** Open [Hollow Lane Garden Club](https://garden-club.like-you.workers.dev) and tap the question at the top of its page. The club's assistant knows its garden beds, and nothing about knees. So it asks ours, after your yes. One answer comes back that neither website could give alone: our figure with its source, and the club's own free bed that needs no kneeling. Both websites are ours, and the club is made up, so we don't count it among the 259.
 
 ## Why 256 desks, when the records are public?
 
@@ -55,65 +80,24 @@ In short: ECDH on P-256 between every two desks of a region, HKDF-SHA-256 and AE
 
 [Trust and limits](docs/TRUST-AND-LIMITS.md) goes on from here. Couldn't NHS England do this itself? What if a hospital drops out, or lies? What did our own attack find? A hospital that wants to go further can try [the kit](kit/) with its own answers, and [what its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down.
 
-## Who asks whom
+## Why not just ask a chatbot?
 
-![Four parts. At the top, 256 hospital desks in nine regions, each with a table that looks like noise. Below them, "12 of 100 people like you": your browser fetches nine files and adds them up, no agent is asked and no AI counts. In the middle our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, the recovery desk, the visitor's hospital and Endpoint Primer, by another team. At the foot another website asks ours, and the agent people_like answers.](docs/pictures/who-asks-whom.png)
+![How far off, of 100 people, on average: six AIs on their own 12 to 35, one figure for everyone 9, our page 1. Gemma 4 26B went from 12 to 2 once it could ask us.](docs/pictures/without-us.png)
 
-There are 259 agentic websites: ours, the evidence desk, the recovery desk and the 256 hospital desks. They stand at 12 web addresses, because the desks of a region share one. All of them run on the official browser runtime of the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web), unmodified.
-
-| Agent | Lives on | Its one job |
-| --- | --- | --- |
-| Guide | our page | talks with the visitor, moves the page, asks the others |
-| Goal finder | our page | finds the questions that patients were asked in what somebody wrote, and names what nobody asked |
-| Listener | our page | notices a call for help, and answers with one word. Then the page shows whom to call, in words that we wrote |
-| Sheet writer | our page | writes the questions for the appointment, each with its source |
-| `people_like` | our page, for other websites | answers their agents, in sentences that our code wrote |
-| Evidence desk | its own website | knows the research, and whom each study was about |
-| Recovery desk | its own website | knows what the NHS and some of its hospitals advise for the first weeks at home |
-| Hospital desk | one of 256 websites | speaks for the people operated on there |
-
-The hospital desks are not in the guide's network when the page loads. The visitor names a hospital, and the guide links to its desk while they talk.
-
-**The agent of another team's website answers on our page.** [Endpoint Primer](https://endpoint-primer.pages.dev/) explains the words of research. Its agent runs in the visitor's browser, on our free AI, and answers in its own words. Two more websites of other teams have lists that our code asks for: [Sow Clock](https://wbavon.github.io/sow-clock/) knows what can be sown in which month, and [CiteGuard](https://citeguard-desk.netlify.app/) whether a study was withdrawn. All this happens only after a yes, and nothing about the visitor goes there.
-
-**Three other teams' websites have asked ours.** We gave Shop Around, OPC Fleet Studio and MeshWeave Studio our address, as any visitor can. What they received [matched what we had sent](docs/checks/other-teams.md). Any agentic website can do that without a key: [docs/ASK-US.md](docs/ASK-US.md). An AI assistant that can use an MCP server can ask at `https://ask.like-you.workers.dev/mcp`. Then the request does reach our server, which [keeps and logs nothing](mcp/README.md).
-
-**A website that is asked may ask back.** Our recovery desk has a card on stairs, and it can't know whether somebody has any. So it asks: *Do you have stairs at home?* The guide has read the visitor's words and the desk hasn't, so the guide passes the question on only when the answer isn't there already. "Yes" sends one short sentence and brings the card. "No" sends nothing.
-
-**What several websites say becomes one thing**: a page for the fridge, with what to do in the months around the operation. After one yes, our two desks, Sow Clock and the desks of 256 hospitals fill it in together, each line with the name of who said it, and no AI is needed.
-
-**Watch another website ask ours.** Open [Hollow Lane Garden Club](https://garden-club.like-you.workers.dev) and tap the question at the top of its page. The club's assistant knows its garden beds, and nothing about knees. So it asks ours, after your yes. One answer comes back that neither website could give alone: our figure with its source, and the club's own free bed that needs no kneeling. Both websites are ours, and the club is made up, so we don't count it among the 259.
+We asked six AIs how many of 100 women like the one above could kneel again. They said anything from 15 to 80. In the newest year's records it was 11, and our page, which had to do without that year, said 13. Over 96 such questions the best AI was 12 points off on average and the worst 35. Our page was 1 off. When the best AI could ask us, its error fell from 12 points to 2. [The questions, the answers, and what this doesn't show](docs/WITHOUT-US.md).
 
 ## What an AI may do here, and what only code does
 
 - **No agent on our page sees or writes a count.** An agent writes a reference such as `[count:knee-kneel]`, and the page puts the number in. Only an agent of another site gets the figure itself, in sentences that our code wrote, because it has no page of ours to put it on.
-- **The page looks for figures that a model makes up, and strikes them out.** Quotes must be in what the visitor wrote. A source must exist on the website it comes from. Some made-up sentences still get through. [How many](docs/ARCHITECTURE.md#references-and-the-guard-sharedguard) is written down.
+- **The page looks for figures that a model makes up, and blots them out** before anybody can read them. Quotes must be in what the visitor wrote. A source must exist on the website it comes from. Some made-up sentences still get through. [How many](docs/ARCHITECTURE.md#references-and-the-guard-sharedguard) is written down.
 - **Your answers to our short questions never leave the page.** They go to no desk, no server and no AI. [`taps.test.mjs`](tests/page/taps.test.mjs) makes the same visit twice with different answers, and compares every request.
 - **You read every word before it goes to another website.** A yes is for these words and no others. Where only the numbers of studies go, or the request for a list, the page says so before the tap.
 - **What you type is read by an AI, and the page says by which.** With our daily allowance that is Gemma 4 26B, an open model on Cloudflare's computers, and [our relay](worker/README.md#what-it-never-does) stores nothing you write. With your own key it is the company you chose, and with a model on your computer nobody else.
 - **Your key goes to the AI company you chose and nowhere else.** The relay for our daily allowance refuses any request that carries a key.
-- **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name a card of theirs, and the page then shows that card.
+- **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name one of their cards, which are short texts with a source each, and the page then shows that card.
 - **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the listener reads all other messages while the guide is still thinking. It can miss a call for help, and it can hear one where there is none. So its notice asks, and the first screen names 999 for everybody, with or without an AI.
 
 [What the AI adds to our code](docs/WHAT-THE-AI-ADDS.md) is counted in two exams, and every message in them can be read.
-
-## Nine files worth opening
-
-| File | Why |
-| --- | --- |
-| [`sites/main/agents/hundred.hocon`](sites/main/agents/hundred.hocon) | the four agents of our page: what each is told, and what it may do |
-| [`sites/main/js/route.js`](sites/main/js/route.js) | who gets a message: an agent, another website, or code that can answer for sure |
-| [`shared/agents/other-sites.js`](shared/agents/other-sites.js) | the one gate through which words go to another website, and only after a yes to exactly these words |
-| [`shared/guard/guard.js`](shared/guard/guard.js) | stands between a model's words and the page |
-| [`shared/count/count.js`](shared/count/count.js) | adds the hidden tables up in the browser, and names a desk whose table was changed on the way |
-| [`kit/lib/hide.js`](kit/lib/hide.js) | how two desks agree on the same random numbers without sending them |
-| [`sites/main/bridge/reply.js`](sites/main/bridge/reply.js) | what another team's agent gets when it asks us |
-| [`mcp/src/tools.js`](mcp/src/tools.js) | the same for an AI assistant, over MCP |
-| [`tests/page/taps.test.mjs`](tests/page/taps.test.mjs) | two visits with different answers, compared request by request |
-
-## What it can't tell you
-
-It is what happened to other people, about six months after the operation, and not a forecast for you. It is what they said about themselves, and we see only about one in four of those who were operated on. When we tried the page's rule on a year that nobody here had looked at, a typical figure was **0.9 points off, where chance alone makes 0.6**, and kneeling, the question of our own example, was 2.5 off. The page gives no advice on whether to have the operation. [Trust and limits](docs/TRUST-AND-LIMITS.md) has the rest, with the two tools of universities that did something like this before us.
 
 ## Run it on your computer
 
@@ -145,7 +129,7 @@ npm test                                  # everything: 45 to 75 minutes on GitH
 | [`sites/`](sites/) | the main site, the evidence desk, the recovery desk and the template of the hospital desks |
 | [`shared/`](shared/) | the list of questions, the counting, the guard, the drawn people, the agents |
 | [`research/`](research/) | how the matching was chosen and tested, the faults we found in the records, and [the second count](research/recount/) |
-| [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), [whether every sentence is true](review/claims.md), [what came through to the page](review/red-team.md), and the attack on our own desks, with every program that was used. All these readers were AI models. No person from outside has reviewed it yet |
+| [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), [whether every sentence is true](review/claims.md), [what came through to the page](review/red-team.md), and the attack on our own desks, with every program that was used. All these readers were AI models |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`mcp/`](mcp/) | the server that AI assistants can ask |
 | [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [how far one can trust it](docs/TRUST-AND-LIMITS.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [an AI's review of the kit's hiding](docs/KIT-REVIEW.md) |
@@ -154,6 +138,30 @@ npm test                                  # everything: 45 to 75 minutes on GitH
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |
 | [`tests/`](tests/) | the tests, among them whole visits in a real browser |
 | [`vendor/`](vendor/) | the official runtime and check, unmodified |
+
+## Nine files worth opening
+
+| File | Why |
+| --- | --- |
+| [`sites/main/agents/hundred.hocon`](sites/main/agents/hundred.hocon) | the four agents of our page: what each is told, and what it may do |
+| [`sites/main/js/route.js`](sites/main/js/route.js) | who gets a message: an agent, another website, or code that can answer for sure |
+| [`shared/agents/other-sites.js`](shared/agents/other-sites.js) | the one gate through which words go to another website, and only after a yes to exactly these words |
+| [`shared/guard/guard.js`](shared/guard/guard.js) | stands between a model's words and the page |
+| [`shared/count/count.js`](shared/count/count.js) | adds the hidden tables up in the browser, and names a desk whose table was changed on the way |
+| [`kit/lib/hide.js`](kit/lib/hide.js) | how two desks agree on the same random numbers without sending them |
+| [`sites/main/bridge/reply.js`](sites/main/bridge/reply.js) | what another team's agent gets when it asks us |
+| [`mcp/src/tools.js`](mcp/src/tools.js) | the same for an AI assistant, over MCP |
+| [`tests/page/taps.test.mjs`](tests/page/taps.test.mjs) | two visits with different answers, compared request by request |
+
+## What it can't tell you
+
+It is what happened to other people, about six months after the operation, and not a forecast for you. It is what they said about themselves, and some of them never tried. The page gives no advice on whether to have the operation. Three limits matter most:
+
+- **Three in four are missing.** We see only about one in four of those who were operated on. If the others did as much worse as people who needed help with the form, a typical figure would be about 6 of 100 lower, and the 30 of 100 for kneeling would be 25.
+- **Kneeling, the question of our own example, is our weakest.** On a year that nobody here had looked at, a typical figure was **0.9 points off, where chance alone makes 0.6**, and kneeling was 2.5 off. The ranges beside our figures held for 96 of 100 people, and for kneeling for only 71, because it goes down a little every year.
+- **A hospital can still lie a little.** The page leaves out a region that doesn't fit the others, but a smaller lie gets through. And our totals are exact. With answers that aren't public, hospitals would have to blur them a little, because exact totals can give people away.
+
+[Trust and limits](docs/TRUST-AND-LIMITS.md) has the rest, with the two tools of universities that did something like this before us.
 
 ## Sources and licences
 
