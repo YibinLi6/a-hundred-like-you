@@ -753,7 +753,7 @@ export function first(world) {
     const page = await opening(t, world.sites, before, undefined, { width: 390, height: 844 });
     const send = page.getByRole("button", { name: "Find people like me" }),
       box = page.locator("#say");
-    const usual = page.getByText("Write in any language. An AI reads what you type."),
+    const usual = page.getByText("Write in any language. An AI reads what you type. We keep none of it."),
       hint = page.getByText("Write it here, or tap My knee or My hip.");
     const sendNothing = async (when) => {
       const [{ top }] = await boxes(page, "#ask [type=submit]");

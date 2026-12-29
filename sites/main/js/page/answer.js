@@ -33,7 +33,7 @@ const LOW = 180;
 const LAPTOP = matchMedia("(min-width: 78.01rem)");
 
 /** The others did not answer both times, or could not be matched to their hospital record. */
-const COUNTED = t`We know the result of one operation in four.`;
+const COUNTED = t`About one in four told the NHS how it went.`;
 
 const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
 

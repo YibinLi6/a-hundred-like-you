@@ -18,7 +18,7 @@ To see them in place, write your first message on the page in Chinese.
 | 1 | Before you say yes, meet a hundred people like you. | 点头之前，先见见一百个像您这样的人。 |
 | 2 | What do you want to do again? | 您希望能重新做什么？ |
 | 3 | Chest pain, trouble breathing or a bad fall: call 999. Anything else that can't wait: call 111. | 胸口痛、呼吸困难或摔得很重：请拨打999。其他不能等的情况：请拨打111。 |
-| 4 | Write in any language. An AI reads what you type. | 用哪种语言写都行。您写的内容由人工智能（AI）来读。 |
+| 4 | Write in any language. An AI reads what you type. We keep none of it. | 用哪种语言写都行。您写的内容由人工智能（AI）来读，我们什么都不保存。 |
 | 5 | Nobody here can tell you whether to have the operation. That's for you and your surgeon. | 这里没有人能告诉您该不该做手术。这由您和您的外科医生决定。 |
 
 ## Before the answer

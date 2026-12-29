@@ -1,7 +1,7 @@
 // "How sure is this?": the range in words, what the figures can't say, and the wider groups behind the
 // number. The wording is the one we use wherever a number is shown (docs/PRODUCT.md).
 
-import { groupOf, sayFigure, sayPeople } from "../../count/sentences.js";
+import { groupOf, PERIOD, sayFigure, sayPeople } from "../../count/sentences.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
 import { NARROW } from "./narrow.js";
@@ -12,7 +12,7 @@ import { OWN_WAYS } from "./to-figure.js";
 import { forWhom } from "./wording.js";
 
 const FORECAST = t`It is what happened to other people, not a forecast for you.`;
-const WHO = t`About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.`;
+const WHO = t`About one in four who had the operation ${PERIOD} are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.`;
 const WHEN = t`It is about six months after the operation. The records say nothing about later.`;
 
 /** `reachable` is how many goals the visitor has that one can reach. Nobody wants to reach what is only a worry, such as another operation. */
@@ -48,7 +48,7 @@ function sayFalling(known, { id }) {
   );
   return (
     held &&
-    t`This has gone down a little each year. Of everyone it was ${first} of 100, then ${second}, then ${third}. So here the later number fell inside for only ${held} of 100 people.`
+    t`This has gone down a little each year. Of everyone it was ${first} of 100, then ${second}, then ${third}. So here the range was right only ${held} times out of 100.`
   );
 }
 
@@ -84,7 +84,7 @@ export function limits(page) {
       el(
         "p",
         {},
-        t`We tried such ranges on a later year. For 96 of 100 people, their group's number fell inside. A range can't cover people who did not answer.`,
+        t`We made such ranges from two years of answers, and tried them on the year after. They were right 96 times out of 100. They can't cover people who did not answer.`,
       ),
       falling,
       inStudies,

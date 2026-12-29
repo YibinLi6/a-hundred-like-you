@@ -36,7 +36,7 @@ export function answer(world) {
     const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
     assert.ok(
       info.includes(
-        `Give or take a few: ${value("example-low")} to ${value("example-high")}. We know the result of one operation in four. What about the others? How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals? Check it yourself`,
+        `Give or take a few: ${value("example-low")} to ${value("example-high")}. About one in four told the NHS how it went. What about the others? How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals? Check it yourself`,
       ),
       info,
     );
@@ -221,8 +221,8 @@ export function answer(world) {
     );
     const sure = await textOf(page, "#limits");
     for (const words of [
-      `We tried such ranges on a later year. For ${facts["range-held"].text} people, their group's number fell inside.`,
-      "About one in four who had the operation are counted.",
+      `They were right ${value("range-held")} times out of 100.`,
+      "About one in four who had the operation from April 2022 to March 2025 are counted.",
       `If the missing people did worse by as much, the number for everyone would be ${facts["knee-kneel-if-worse"].text}, not ${value("knee-kneel-everyone")}.`,
     ])
       assert.ok(sure.includes(words), words);
@@ -233,10 +233,13 @@ export function answer(world) {
     const others = {
       en: [
         "What about the others?",
-        /^About one in four who had the operation are counted\. .+ Nobody knows how they did\.$/,
+        /^About one in four who had the operation from April 2022 to March 2025 are counted\. .+ Nobody knows how they did\.$/,
       ],
-      es: ["¿Y las demás?", /^Se cuenta más o menos a una de cada cuatro personas operadas\./],
-      zh: ["其他人呢？", /^做过手术的人中，大约每四个有一个被统计在内。/],
+      es: [
+        "¿Y las demás?",
+        /^Se cuenta más o menos a una de cada cuatro personas operadas de abril de 2022 a marzo de 2025\./,
+      ],
+      zh: ["其他人呢？", /^2022年4月至2025年3月做过手术的人中，大约每四个有一个被统计在内。/],
     };
     /** The point that has the focus, and whether it stands above the guide's bar. One that is too long for that begins at the top. */
     const look = (page) =>
@@ -348,7 +351,7 @@ export function answer(world) {
       );
       await falling
         .filter({
-          hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the later number fell inside for only ${held} of 100 people.`,
+          hasText: `it was ${first} of 100, then ${second}, then ${third}. So here the range was right only ${held} times out of 100.`,
         })
         .waitFor();
       await page
