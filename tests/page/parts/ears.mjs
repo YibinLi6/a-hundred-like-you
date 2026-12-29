@@ -290,7 +290,7 @@ export function ears(world) {
     await hears(
       page,
       "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, …",
-      `says: You wrote “I live alone”. Shall I ask two other websites? Both are ours, each with its own subject. … ${YES}`,
+      `says: You wrote “I live alone”. Shall I ask two other websites? Both are ours. … ${YES}`,
     );
 
     await tabTo(page, "Skip to the guide", { back: true });
@@ -425,7 +425,7 @@ export function ears(world) {
       await press("A woman", [
         ADDING,
         `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
-        `says: You wrote “I live alone”. Shall I ask two other websites? Both are ours, each with its own subject. The recovery desk: … The evidence desk: … ${YES}`,
+        `says: You wrote “I live alone”. Shall I ask two other websites? Both are ours. The recovery desk: … The evidence desk: … ${YES}`,
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
       await press(/^And the pain\? Of everyone, \d+ of 100 /, [
@@ -447,7 +447,7 @@ export function ears(world) {
       await press("Next: sleep", [
         ADDING,
         "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
-        `says: Shall I ask the evidence desk? It is another website of ours. The evidence desk: … ${YES}`,
+        `says: Shall I ask the evidence desk? It's one of our own websites. The evidence desk: … ${YES}`,
       ]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       // By way of their goals they come to the same answers once more. The offer that nobody has answered comes back in silence.

@@ -148,7 +148,7 @@ export function theirWords({ site, url, what, byCode, reply: { text } }) {
       { class: "was-asked" },
       t`Our guide asked: ${el("q", { dir: "auto" }, what.replace(/"([^"]+)"/g, "‘$1’"))}`,
       SPACE,
-      t`Only these words went there.`,
+      t`We sent these words and nothing else.`,
     ),
     el(
       "blockquote",

@@ -22,7 +22,7 @@ export const REQUEST_WORDS = {
   to: (site) => [site.name, t`somebody else's website`, site.host],
   /** Next to a site that we only took from the visitor's words (site.guessed). */
   another: t`Not this one`,
-  only: t`Only these words go there.`,
+  only: t`We send these words and nothing else.`,
   send: t`Send it`,
   decline: t`Don't send`,
   action: t`May the guide do this?`,

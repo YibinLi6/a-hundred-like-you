@@ -32,7 +32,7 @@ const MONTHS = [
 const FAILED = /ERR_FAILED|Failed to (load|fetch)/;
 
 /** What the page itself says about that website, before and after. */
-const ABOUT = "It is a website of another team in this challenge. We don't run it and haven't checked it.";
+const ABOUT = "It belongs to another team in this challenge. We don't run it and haven't checked it.";
 const JUNE = [
   "Courgettes 45 to 65 days ready in July or August",
   "Beans 50 to 65 days ready in August",
