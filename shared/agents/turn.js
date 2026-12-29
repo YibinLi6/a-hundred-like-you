@@ -64,22 +64,23 @@ export function inTheirOrder({ agreed, told }) {
 
 /**
  * What a turn came to: { text, isSeen, leads }, made of one report, or of the last two in brief. That one step found
- * nothing is no news once another one has. How a report came about stands behind it when it isLast.
+ * nothing is no news once another one has. How a report came about (isLast) stands behind it, as long as there is room.
  */
 export function inBrief({ told }) {
-  const behind = told.filter(({ isLast }) => isLast),
-    all = told.filter(({ text, isLast }, i) => !isLast && told.findIndex((other) => other.text === text) === i);
+  const all = told.filter(({ text, isLast }, i) => !isLast && told.findIndex((other) => other.text === text) === i);
   const news = all.filter(({ minor }) => !minor);
   const reports = (news.length ? news : all).slice(-2);
   const [{ text: only = "", isTheirs } = {}] = reports; // what a stranger said is short enough already
-  const text =
+  const main =
     reports.length > 1
       ? joined(reports.map((report) => report.brief ?? startOf(report.text, 1)))
       : isTheirs
         ? only
-        : joined([startWithItsSource(only), ...behind.map((report) => report.text)]);
+        : startWithItsSource(only);
+  const hasRoom = sentencesOf(main).length < REPORT && !reports.some((report) => report.isTheirs);
+  const behind = hasRoom ? told.filter(({ isLast }) => isLast) : [];
   return {
-    text,
+    text: joined([main, ...behind.map(({ text }) => text)]),
     isSeen: [...reports, ...behind].every(({ isSeen }) => isSeen),
     leads: reports.flatMap(({ lead }) => lead ?? []),
   };

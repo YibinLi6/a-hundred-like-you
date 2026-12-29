@@ -96,6 +96,7 @@ export function compare(page, { draw, toPart }) {
   let staged = null; // the other people who are on the stage: { step, said }
   let rows = null,
     coming = null;
+  let agesOf = null; // the question whose ages somebody wanted when they couldn't be loaded
   let led = null; // while the guide leads the visitor through the rows: what ends that
 
   /**
@@ -129,11 +130,18 @@ export function compare(page, { draw, toPart }) {
 
   /** The same as a tap on "age" below the rows, which may still be on their way. The title says it at once. */
   async function toAges() {
-    const { id } = question;
     fill(title, fromMe(t`What was it at my age?`, page.whose));
     goThere();
-    const comparison = await visit.compared().catch(() => null); // the rows say themselves that they can't be loaded
+    await countAges(); // the rows say themselves that they can't be loaded
+  }
+
+  /** Returns whether that could be loaded. */
+  async function countAges() {
+    const { id } = question;
+    const comparison = await visit.compared().catch(() => null);
+    agesOf = comparison ? null : id;
     if (question.id === id) comparison?.show({ question: id, by: "age" });
+    return comparison !== null;
   }
 
   /**
@@ -198,20 +206,22 @@ export function compare(page, { draw, toPart }) {
 
   // Whoever is there before the rows hears that they are on their way, and then how that ended.
   let isLate = false,
-    silence = 0;
+    silence = 0,
+    takeBack = () => {};
   const isAtTitle = () => document.activeElement === title;
   title.addEventListener("focus", () => {
     clearTimeout(silence);
-    silence = setTimeout(
-      () => tell(t`One moment.`, () => (isLate = isAtTitle() && body.hasAttribute("aria-busy"))),
-      SILENT,
-    );
+    takeBack(); // or two quick choices say it twice
+    silence = setTimeout(() => {
+      takeBack = tell(t`One moment.`, () => (isLate = isAtTitle() && body.hasAttribute("aria-busy")));
+    }, SILENT);
   });
 
   /** The button is gone then, so the title gets the focus. */
-  function again() {
+  async function again() {
     title.focus({ preventScroll: true });
-    show();
+    body.setAttribute("aria-busy", "true");
+    if (agesOf !== question.id || !(await countAges())) show();
   }
 
   /**

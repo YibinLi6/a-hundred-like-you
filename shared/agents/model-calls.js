@@ -186,7 +186,7 @@ export class ModelCalls {
     };
     let reply = await once();
     if (!reply) {
-      turn.told.push({ text: sooner.say, isLast: sooner.isLast });
+      turn.told.push({ text: sooner.say, isLast: true });
       return calling([callOf(toolNamed(sooner.tool, tools), sooner.input)]);
     }
     if (!reply.content.trim() && !reply.toolCalls.length) reply = (await once()) ?? reply; // small ones now and then say nothing

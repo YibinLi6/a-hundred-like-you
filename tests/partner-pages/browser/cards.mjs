@@ -183,6 +183,28 @@ test("whoever chooses a topic with a key hears it when the others fold, also one
   }),
 );
 
+test("a key on a topic that isn't chosen yet chooses it, and then the others fold", when, () =>
+  visit("the evidence desk", PHONE, async (page) => {
+    const button = page.locator(".goals button");
+    const now = () =>
+      page.evaluate(() => [
+        document.querySelector(".goals :checked").id,
+        document.activeElement.id,
+        document.querySelector(".goals button").getAttribute("aria-expanded"),
+      ]);
+    for (const [key, id] of [
+      ["Space", "sleeping"],
+      ["Enter", "kneeling"],
+    ]) {
+      await button.press("Enter");
+      await page.locator(`#${id}`).focus(); // a screen reader goes there without choosing it
+      await page.keyboard.press(key, { delay: 100 }); // as long as a finger is on it
+      assert.deepEqual(await now(), [id, id, "false"], key);
+      assert.match(await page.locator("#count").textContent(), /: \d+ cards?$/, key);
+    }
+  }),
+);
+
 test("a tap folds the topics, also after an arrow key that was let go somewhere else", when, () =>
   visit(
     "the evidence desk",

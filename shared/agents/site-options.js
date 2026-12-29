@@ -22,10 +22,10 @@ export const hostOf = (url) => {
  * insist          { agent: (used, said) => { tool, input } | null } a tool the agent has to use
  *                 now. If it answers without (`said`), the tool is called for it. If it is the
  *                 only one on offer, no model has to choose it
- * whenSlow        { agent: () => { after, tool, input, say, isLast } | null } what a specialist's tool does
+ * whenSlow        { agent: () => { after, tool, input, say } | null } what a specialist's tool does
  *                 without it when its model needs more than `after` milliseconds, if the site can do that
- *                 well just now. say is a sentence for the visitor about it, and with isLast it comes behind
- *                 what the tool reports. The log says that the page went by key words
+ *                 well just now. say is a sentence for the visitor about it. It comes behind
+ *                 what the tool reports, if there is room. The log says that the page went by key words
  * prepare(words)  what the site does before the agents start, such as loading what they need. After
  *                 askSites() there are no words
  * known           { agent: () => sentences | { text, site } | null } the answer, when the page has it

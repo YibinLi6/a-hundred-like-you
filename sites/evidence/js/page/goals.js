@@ -34,7 +34,6 @@ export const countCards = () =>
 function settle(input) {
   if (!document.querySelector(".goals").matches(".open")) return;
   openGoals(false);
-  if (!input.checked) return; // it is chosen when the key is let go, and says so then
   byId("count").textContent = "";
   clearTimeout(again);
   again = setTimeout(sayCount, EMPTY, input);
@@ -54,7 +53,10 @@ export function foldGoals() {
   });
   goals.addEventListener("keydown", (event) => {
     key = event.key;
-    if (event.target.matches("input") && ["Enter", " "].includes(key)) settle(event.target);
+    const input = event.target;
+    if (!input.matches("input") || !["Enter", " "].includes(key)) return;
+    if (input.checked) settle(input);
+    else if (key === "Enter") input.click(); // the space bar does that by itself when it is let go, if the input is still in sight then
   });
   goals.addEventListener("keyup", () => {
     key = null;
