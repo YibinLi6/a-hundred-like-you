@@ -363,6 +363,11 @@ export function first(world) {
     for (const kept of [undefined, visitWith([], { off: true })])
       await atEverySize(await openPage(t, world.sites, { kept, before: watchPeople }), kept ? ", without an AI" : "");
   });
+  test("the same holds where the browser speaks Spanish, and a button in the line at the top offers it", async (t) => {
+    const page = await openPage(t, world.sites, { locale: "es-ES", before: watchPeople });
+    await page.locator("#language").waitFor();
+    await atEverySize(page, ", with a button for Spanish");
+  });
   async function atEverySize(page, state) {
     for (const [width, height] of COMPUTERS) {
       const where = `at ${width} by ${height}${state}`;
@@ -384,6 +389,26 @@ export function first(world) {
           assert.ok((await covered(beside, 100)) > 0.3, `nobody stands beside the question ${where}`);
       if (!state || [641, 690, 703, 720, 730].includes(height))
         assert.ok(Math.max(...examples.map(({ bottom }) => bottom)) < height, `an example is out of sight ${where}`);
+      const apart = await page.evaluate(() => {
+        /** The lines of words in something, as high as their letters are. */
+        const linesOf = (one) => {
+          const words = document.createRange(),
+            free = 0.3 * parseFloat(getComputedStyle(one).fontSize);
+          words.selectNodeContents(one);
+          return [...words.getClientRects()]
+            .filter(({ width }) => width)
+            .map(({ left, right, top, bottom }) => ({ left, right, top: top + free, bottom: bottom - free }));
+        };
+        const others = [...document.querySelectorAll(".top > *, #arrive .kicker, #arrive h1, #arrive .lead")]
+          .filter((one) => one.checkVisibility())
+          .flatMap(linesOf);
+        return Math.min(
+          ...linesOf(document.querySelector(".maker")).flatMap((a) =>
+            others.map((b) => Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom)),
+          ),
+        );
+      });
+      assert.ok(apart > 8, `whose page this is stands ${Math.round(apart)} pixels from what is next to it ${where}`);
       if (state) continue;
       assert.ok(
         next.top < height - 8,
@@ -399,27 +424,6 @@ export function first(world) {
         headline.top >= height,
         `the edge cuts through the next headline ${where}, which begins at ${Math.round(headline.top)}`,
       );
-      const under = await page.evaluate(() => {
-        const words = document.createRange(),
-          title = document.getElementById("arrive-title"),
-          whose = document.querySelector(".maker").getBoundingClientRect();
-        words.selectNodeContents(title);
-        if (whose.bottom < words.getBoundingClientRect().top) {
-          // It stands in the line at the top. How far is it to what stands beside it there?
-          const others = [...document.querySelectorAll(".top > *")].filter((one) => one.checkVisibility());
-          return Math.min(
-            ...others.map((one) => {
-              const { left, right } = one.getBoundingClientRect();
-              return Math.max(whose.left - right, left - whose.right);
-            }),
-          );
-        }
-        const last = [...words.getClientRects()].at(-1); // three eighths of a letter's height hang below the line that it stands on
-        return last.right > whose.left
-          ? whose.top - last.bottom + 0.375 * parseFloat(getComputedStyle(title).fontSize)
-          : Infinity;
-      });
-      assert.ok(under > 10, `whose page this is stands ${Math.round(under)} pixels from what is next to it ${where}`);
     }
   }
 

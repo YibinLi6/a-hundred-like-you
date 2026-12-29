@@ -33,6 +33,14 @@
   .maker span { display: inline-block; }
   .maker span + span { margin-inline-start: .35em; }
 }
+/* With a button for another language in that line, too, the English words have the room there only in a wider window.
+   Otherwise they stand at the end of the next line. */
+@media (min-width: 78rem) and (max-width: 89.99rem) {
+  .top:has(#language:not([hidden])) ~ main:lang(en) .maker { position: static; grid-area: maker; }
+}
+@media (min-width: 78rem) and (max-width: 89.99rem) and (min-height: 39.01rem) {
+  .top:has(#language:not([hidden])) ~ main:lang(en) .maker { grid-area: kicker; justify-self: end; }
+}
 /* The crowd goes on below the edge by a share of its place, so the front row is cut off. */
 .arrive .stand { --cut: .3; grid-area: stand; align-self: stretch; min-height: 0; margin-block: clamp(.75rem, 4.2svh - .75rem, 1.625rem) var(--more, 0px); }
 
