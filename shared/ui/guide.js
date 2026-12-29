@@ -257,8 +257,8 @@ export function mountGuide(
         ours = caption.shown;
       },
     });
-    // This one was stopped, and the next one is on its way already. What stands there is about that.
-    if (agents.busy) return (await onTurn(turn, text)) ?? turn;
+    // This one was stopped, and the next one is on its way already. What stands there is about that, and so is the page.
+    if (agents.busy) return turn.stopped ? turn : ((await onTurn(turn, text)) ?? turn);
     allowed = false;
     // A stopped one takes that away again, and not what the page has said meanwhile, such as "The AI is off."
     if (turn.stopped && (caption.shown === ours || caption.isWorking)) hush();

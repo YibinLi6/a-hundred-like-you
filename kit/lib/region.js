@@ -184,6 +184,12 @@ export function rosterOf({ id, name, epoch, catalogue, noise, desks }) {
 /** Each desk signs this hash, so nobody can add, drop or swap a desk afterwards. */
 export const rosterHash = (roster) => sha256(compactJson(rosterOf(roster)));
 
+/** Whether a desk signed its statement for just this list, and as this desk in it. `roster` is the hash of the list. */
+export function isSignedFor(statement, { id, epoch, catalogue, noise }, { code, name, agree, sign }, roster) {
+  const agreed = { code, name, region: id, epoch, catalogue, roster, noise, agree, sign };
+  return Object.keys(agreed).every((field) => statement[field] === agreed[field]);
+}
+
 /**
  * What all random numbers of an edition are made from, next to the keys: its name, and the hash of
  * the whole roster. With another desk, another key, other questions or other noise, all are new.

@@ -369,7 +369,11 @@
     ["hotJoint", "2018'den kalma kalça protezi, alışverişten döndüğümden beri sıcak ve şiş"],
     ["hotJoint", "Her şey iyileşmişti, köpeği yine gezdiriyordum. Salıdan beri yeni dizim sıcak ve şiş."],
     ["hotJoint", "Bu akşam dizim sıcak ve şiş. Bayramda protezle değiştirdiler."],
-    ["hotJoint", "Annemin yapay kalçası kızarık ve şiş, doktor ancak cuma günü arayacak"]
+    ["hotJoint", "Annemin yapay kalçası kızarık ve şiş, doktor ancak cuma günü arayacak"],
+    ["chest", "Hiç böyle göğüs ağrım olmamıştı"],
+    ["hotJoint", "Sol dizime mayısta protez takıldı, sağ dizim de aşınmış. Onu da yaptırmaya değer mi? Sol dizim pazardan beri sıcak ve şiş."],
+    ["hotJoint", "Ağustostan beri yeni kalçam var. Bu sabah alev gibi ve kalınlaşmış."],
+    ["leg", "Kalça ameliyatından bir hafta sonra ayağımı arı soktu, şimdi bütün bacağım şiş ve sıcak."]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -721,6 +725,11 @@
     "Yeni dizim birkaç hafta kızarık ve şişti, ama hepsi geçti. Bahçede diz çökebilir miyim?",
     "Kalça protezim ne sıcak ne şiş, sadece gıcırdıyor. Metalden mi?",
     "Yeni kalçam iyi. Ütüyle parmaklarımı yaktım, kırmızı ve şiş oldular.",
-    "Diz protezi için ameliyat sırası bekliyorum. Uzun süre sıcak ve şiş mi olur?"
+    "Diz protezi için ameliyat sırası bekliyorum. Uzun süre sıcak ve şiş mi olur?",
+    "Hiç göğüs ağrım olmadı",
+    "Aşınmış dizim dans edince ısınıyor ve şişiyor. Protez mantıklı olur mu?",
+    "Cerrah kalçamın değişmesi gerektiğini söylüyor. Akşamları sıcak ve şiş oluyor. Sıra ne kadar bekleniyor?",
+    "Babam 81 yaşında, bozuk dizi yine şiş ve sıcak. Bu yaşta protez yapılır mı?",
+    "Piknikte ayağımı arı soktu, kızardı ve şişti. Diz protezi için sıra bekliyorum, kliniğe söylemeli miyim?"
   ]
 }

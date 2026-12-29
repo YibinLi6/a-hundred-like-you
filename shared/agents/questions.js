@@ -49,6 +49,11 @@ const WHO_DOES =
 const INSIDE = new RegExp(
   `\\b(?:can|could|should|(?<!\\b(?:${WHO_DOES}) )(?:do|does)|will|would|is|are|what|(?:know|wonder|wondering|tell|say|ask|sure|idea|about|out|and|or) when|how|who|which|where|why) (?:i|we|she|he|they|it|you|this|that|the|there|to)\\b`,
 );
+// "The problem is that I want to kneel", "The house is the hardest part" and "My dream is to walk again" tell, and what stands
+// behind that may still ask.
+const SAYS_WHAT_IT_IS =
+  /^(?:(?:and|but|so|because) )?(?:the|my|our|his|her|their) (?:\w+ ){1,3}(?:is|are) (?:the|to|that (?=(?:i|im|ive|we|he|she|they|it|my|our|the)\b))/;
+const asksInside = (text) => !TELLS_WHAT.test(text) && INSIDE.test(text.replace(SAYS_WHAT_IT_IS, ""));
 
 // inside counts anywhere in a sentence, and first only where one of its clauses begins. With a full stop behind it, one that
 // begins with a duty tells: "Tengo que conducir todos los días." What `tells` finds, and the clause behind it, are no beginning
@@ -169,8 +174,7 @@ export const asksOpenly = (sentence) =>
   asksElsewhere(sentence);
 
 /** The same, and also for one that has its question inside: "I'd like to know what I can sow." */
-export const isQuestion = (sentence) =>
-  asksOpenly(sentence) || (!TELLS_WHAT.test(fold(sentence).text) && INSIDE.test(fold(sentence).text));
+export const isQuestion = (sentence) => asksOpenly(sentence) || asksInside(fold(sentence).text);
 
 // --- The sentences of a text -------------------------------------------------------------------------
 

@@ -203,19 +203,23 @@ for (const language of languages) {
 for (const language of languages) {
   const { code, asked, sentences: lines } = language;
 
-  test(`${code}: the words of a goal say whose it is, and in doubt it is the visitor's`, async () => {
-    const { about, own } = await readJson(inRoot("tests", "page", "fixtures", `whose.${code}.json`));
-    for (const [person, texts] of Object.entries(about)) {
-      assert.ok(Object.hasOwn(lines, person), person);
-      for (const text of texts) assert.equal(asked(text), person, text);
-    }
-    for (const text of own) assert.equal(asked(text), null, text);
-    for (const text of Object.values(about).map(([first]) => first)) {
-      const from = performance.now();
-      asked(`${text} `.repeat(400));
-      assert.ok(performance.now() - from < 300, `${Math.round(performance.now() - from)} ms for ${text}`);
-    }
-  });
+  test(
+    `${code}: the words of a goal say whose it is, and in doubt it is the visitor's`,
+    { skip: !asked && "it begins without that" },
+    async () => {
+      const { about, own } = await readJson(inRoot("tests", "page", "fixtures", `whose.${code}.json`));
+      for (const [person, texts] of Object.entries(about)) {
+        assert.ok(Object.hasOwn(lines, person), person);
+        for (const text of texts) assert.equal(asked(text), person, text);
+      }
+      for (const text of own) assert.equal(asked(text), null, text);
+      for (const text of Object.values(about).map(([first]) => first)) {
+        const from = performance.now();
+        asked(`${text} `.repeat(400));
+        assert.ok(performance.now() - from < 300, `${Math.round(performance.now() - from)} ms for ${text}`);
+      }
+    },
+  );
 
   test(`${code}: on a sheet for a mother her daughter asks for her`, () => {
     for (const { ref, ask } of cards)

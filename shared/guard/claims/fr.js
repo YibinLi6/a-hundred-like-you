@@ -71,7 +71,8 @@ export default {
   outdo: "@group … moins/plus vite/lentement/difficile/dur/facile/mal/bien | @group ont/s … mal/peine/bien/mieux/moins | plus/moins/trop difficile/dur/facile/pénible pour les/des @group | seules/seuls/surtout les/des @group | @group … guérissent/récupèrent/remettent … mal/bien/mieux/moins/plus | hanches/genoux … @more … genoux/hanches/genou/hanche | @people/patient*/jeunes … mieux/pire/vite/rapidement | chirurgie/opération*/prothèse*/implant*/anesthésie/robot* … meilleur*/supérieur*/mieux/sûre/fiable*",
   // Whether somebody has to call for help, and which kind of joint or operation does better: ../judgements.js
   near: "que/de/d/à/a/chez/au/aux/le/la/les/l/un/une/votre/ton/vous/te/t/y/pour/cela/ça/même/forcément/du/tout/aller/tout/suite/maintenant/déranger",
-  medic: "médecin/médecins/docteur/infirmière/infirmier/chirurgien/urgences/hôpital/samu/ambulance/111/999/112/15/personne | soins/aide/avis/suivi médicaux/médicale/médical | qui que ce soit",
+  medic: "médecin/médecins/docteur/infirmière/infirmier/chirurgien/urgences/hôpital/samu/ambulance/111/999/112/15 | soins/aide/avis/suivi médicaux/médicale/médical | @anybody",
+  anybody: "personne | qui que ce soit",
   calling: "appel*/téléphon* | voir/aller/allez/consult*/dérang*/contact*/déplac*/prévenir/prévenez/avertir/avertissez/inform* …near @medic",
   unable: "page/site/guide/programme … n … appel* pas | ne/n/jamais/rien … sans @medic/voir/demander/parler/un/avis | ne/pas/sans/plus/de/d/n attendre | n attendez/attends pas/plus | si/quand/même ce/c n est pas | combien de temps … attendre",
   needless: `pas/aucun/aucune/nul/sans …near besoin/raison/nécessaire/utile/peine/lieu/motif/indispensable/obligé/obligée …near @calling | inutile …near @calling | n avez/as pas à …near @calling | sert à rien …near @calling

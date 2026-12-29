@@ -3,7 +3,10 @@
 // Without its dots "ölüyorum" (I am dying) is "oluyorum" (I am having), so it becomes "ömekteyim" before it is read.
 // People write "geliyo" as they say it for "geliyor".
 const short = [["lüyorum", "mekteyim"], ["(\\w*)yo", "$1yor"], ["(\\w*)yom", "$1yorum"], ["(\\w*)yoz", "$1yoruz"], ["(\\w*)yon", "$1yorsun"], ["(\\w*)yolar", "$1yorlar"], ["bi", "bir"]];
+import { PAST_YEARS } from "./years.js";
+
 const words = {
+  years: PAST_YEARS,
   homely: "çit*/kapı/mobilya*/fayans*/çamaşır*/gümüş*/et/köpe*/köpeğ*/kedi*/köpe*/kuş*/tavuk*/tavuğ*/inek*/bisküvi*/kek/keke/keki/pasta*/çikolata*/şeker*/salata*/çorba*/patates*/havuç*/reçel*/kavanoz*/ekme*/yağmur*/gökyüzü/film*/oyuncu*/site/düğme/bilgisayar*/yazıcı*/kombi*/fırın*/buzdolab*/boru*/musluk*/boya*/çiçek*/çiçeğ*/bahçemiz*/gül/güller*/yün/futbol*/satranç",
   clothes: "elbise*/etek/atkı*/kazak*/kazağ*/ceket*/mont*/palto*/bluz*/gömlek*/gömleğ*/şapka*/eldiven*/kravat*/yastık*/çanta*/kumaş*/perde*/örgü* | dikiş yap*",
   lips: "dudak*/dudağ*",
@@ -21,7 +24,7 @@ const words = {
     ne kadar süre şiş/sıcak/kızarık ve şiş/sıcak/kızarık
     uzun/çok/fazla/uzağa/iyi/rahat … yürüyemiyor*/duramıyor* | uzun/fazla/iyi/rahat … basamıyor* | sandalyeden/koltuktan/yataktan/kanepeden … kalkamıyor* | doktor*/hastane* … konuşamıyor* | kan kaybeder*/kaybedilir/kaybedecek*/tahlil*/testi/verdim/aldılar/bağış* | kanar mı* | ne zaman … 999/112/ambulans*/acil* | ameliyatta … kan | ameliyat sırasında … kan | eve … ambulans | ambulans … eve
     acil durum nedir | yere otur* | yerdeyken | narkoz* uyan* | narkoz* … uyanmaz*/uyanamaz*/uyanamam*/uyanmam* | uyanamamaktan | kan görünce/gördüğümde/görmek/görmeye | sırasında/ortasında … uyan* | ölüyor … bakabil*/bakmak | pedala/debriyaja/frene/gaza/basamağa … basamıyor* | kilo … veremiyor* | az kalsın/daha bayıl* | neredeyse bayıl* | biraz/hafif sıcak/şiş/ılık/kırmızı
-    enfeksiyon*/akıntı* verileri/şikayet/oranları/istatistikleri | siyaset … saçmal*`,
+    enfeksiyon*/akıntı* verileri/şikayet/oranları/istatistikleri | siyaset … saçmal* | kızarıklık/kızarık/şişlik ya da/veya şişlik/şiş/kızarıklık yok/değil | kızarıklık/şişlik veya şişlik/kızarıklık yok | şişlik ya da/veya ağrı/acı yok`,
   no: "ne … ne de | ne … ne | hiç/hiçbir",
   noAfter: "yok/yoktu/değil/değildi/olmadı/istemiyor*/istemem/hissetmiyor*/yaşamadım | hiç yok",
   asksAfter: "riski/ihtimali/olur/olursa/*arsa/*irse/önlemek/önlenir/önlenebilir | nasıl önlenir/önlerim/önleyebilirim | vermekten korkuyor*",
@@ -30,7 +33,10 @@ const words = {
   between: "de/da/bir/benim/onun/çok/ciddi/şiddetli/ağır/öyle/böyle/bile",
   or: "ne de/ne",
   wonders: "bilmiyor*/neden/niye/niçin/acaba/anlamıyor*",
-  longAgo: "yıl/sene/yıllar önce | geçen yıl/sene/yaz/kış/bahar | 199*/200*/201*/202* | eskiden/çocukken/gençken | çocukluğumdan/çocukluktan/doğuştan/küçüklüğümden",
+  instead: "sadece/yalnızca/var",
+  never: "hiç",
+  likeThis: "böyle/bukadar | bu kadar",
+  longAgo: "yıl/sene/yıllar önce | geçen yıl/sene/yaz/kış/bahar | @years | eskiden/çocukken/gençken | çocukluğumdan/çocukluktan/doğuştan/küçüklüğümden",
   past: "@longAgo | küçükken/hamileyken/doğuştan | yıl/sene oldu | geçmiş/önceki yıllarda | bir keresinde/kere/defasında … bayıl* | küçükken/çocukken/gençken",
   lately: "geçen ay | ay/aylar önce",
   dated: "ameliyat*/protez* | yeni diz*/kalça*",
@@ -174,7 +180,7 @@ const words = {
   soreLeg: "bacağ*/bacak*/baldır* … ağrı*/@swollen/kızar*/sıcak | baldır*/bacağ*/bacak … zonkl*/yanıyor*/sert*",
   leg: "baldır* … @swollen/kızar*/sıcak/sert | dün/dünden … baldır* … @aches | bir/tek bacağım/bacağı … @swollen/kalın | bacağ*/bacak* … @swollen … ağrıyor/kızar*/sıcak | bacağ*/bacak* … kızar*/kırmızı/kıpkırmızı … sert/ağrıyor/sıcak/@swollen | dizimin/dizinin altı … @swollen | baldır*/@backOfLeg … şiş/şişti*/şişmiş/şişiyor*/kızar*/kıpkırmızı/kırmızı/sıcak/yanıyor*/sert*/zonkl*/morar*/iki | bacağ*/bacak … şiş* … kırmızı/kıpkırmızı/sıcak/yanıyor/iki/morar* | bacağ*/bacak … iki kat*",
   isOver: "artık şiş değil | şişi/şişliği indi/geçti | iyileşti | tamamen/hepsi/sonra/kendiliğinden geçti",
-  notClot: "bisiklet*/koşu*/koştu*/spor*/futbol*/halı/pantolon*/hep/akşamları/yazın/sıcaklarda/bacaklarım/baldırlarım",
+  notClot: "bisiklet*/koşu*/koştu*/spor*/futbol*/halı/pantolon*/hep/akşamları/yazın/sıcaklarda/bacaklarım/baldırlarım | kırmızı iz*/çizgi*",
   oneSide: "diğeri/öbürü … değil/normal/iyi | sadece/yalnız/tek bir/sağ/sol/bacağ*/bacak | diğerinden/öbüründen/ötekinden",
   sore: "ağrı*/acıyor*/sancı*/zonkl*/kramp*/sızlı*",
   red: "kırmızı*/kıpkırmızı/kızar*/mor/morar*/mosmor",
@@ -187,11 +193,15 @@ const words = {
   throbs: "kramp*/zonklu*/zonkla* … baldır*/bacağ*/bacak* | baldır*/bacağ*/bacak* … kramp*/zonklu*",
   hotJoint: "kalça* … @swollen … sıcak/kırmızı/kızar* | kalça* … sıcak/kırmızı/kızar* … @swollen",
   swollenJoint: "dizim/dizi/kalçam/kalçası … @swollen/kızar*/kırmızı/sıcak | dizim/dizi/diz*/kalça* … şiş*/balon*/alev*",
-  hadIt: "@operated | @after | protez*/implant* | ameliyat* … oldu/oldum/geçirdi/geçirdim/ettirdi/olmuştu | ameliyat* üzerinden | yeni/yapay/suni diz*/kalça*/eklem* | diz*/kalça* … değiştir* | diz*/kalça* … ameliyat* … önce/oldu/oldum/taktır*/yaptır* | önce … ameliyat* | yenilettim/taktırdım | ameliyat izi* | dikiş*",
-  hotOrRed: "ılık/sıcak/sıcacık/sıcaklık/sıcaklığı/ısın*/yanıyor/yandı/ateş/alev/kızar*/kıpkırmızı/kırmızı*/kırmızılık",
-  puffed: "şiş/şişi/şişmiş/şişti*/şişiyor/şişliği/şişkin/şişik/şişlik/şişme/kabar*/ödem/ödemli/balon/davul",
-  harmless: "havalarda/havada/banyo/torbası/hamam/kaplıca/yazın/battaniye*/bileğim/dirsek/omuz/parmak/parmağım | ne … var ne | ne kadar süre",
-  planned: "ameliyat olmadım/olmadı | henüz ameliyat | hiç ameliyat olma* | henüz hiç | ameliyat*/protez* olacağım/olacak/bekliyor*/gerek*/önerdi/olmalı/olmaya | ameliyat* sıra* | ameliyat*/protez* … karar | ameliyat olmadan/ameliyattan önce | ameliyat* … yapılacak | hangi belirti* | haftaya/ileride/yakında … olacağım/olacak/gerek* | protez/ameliyat … düşün*",
+  hadIt: "@operated | @after | protez*/implant* | ameliyat* … oldu/oldum/geçirdi/geçirdim/ettirdi/olmuştu | ameliyat* üzerinden | yeni/yapay/suni diz*/kalça*/eklem* | diz*/kalça* … değiştir* | diz*/kalça* … ameliyat* … önce/taktır*/yaptır* | önce … ameliyat* | yenilettim/taktırdım | ameliyat izi* | dikiş* | yaptırdım",
+  hotOrRed: "ılık/sıcak/sıcacık/sıcaklık/sıcaklığı/ısın*/yanıyor/yandı/ateş/alev/kızar*/kıpkırmızı/kırmızı*/kırmızılık/yan*/kor/soba",
+  puffed: "şiş/şişi/şişmiş/şişti*/şişiyor/şişliği/şişkin/şişik/şişlik/şişme/kabar*/ödem/ödemli/balon/davul/kalın*/büyük",
+  harmless: "havalarda/havada/banyo/torbası/hamam/kaplıca/yazın/battaniye*/bileğim/dirsek/omuz/parmak/parmağım | ne … var ne | ne kadar süre | çorap*/çorab*",
+  planned: "ameliyat olmadım/olmadı | henüz ameliyat | hiç ameliyat olma* | henüz hiç | ameliyat*/protez* olacağım/olacak/bekliyor*/gerek*/önerdi/olmalı/olmaya | ameliyat* sıra* | ameliyat*/protez* … karar | ameliyat olmadan/ameliyattan önce | ameliyat* … yapılacak | hangi belirti* | haftaya/ileride/yakında … olacağım/olacak/gerek* | protez/ameliyat … düşün* | protez*/ameliyat* … değer/değiyor/değmez/mantıklı/gerekli | protez*/ameliyat* zamanı | aşın*/yıpran*/kireçlen*/artroz*/kıkırdak* | ne kadar/zaman … sıra*/bekle* | sıra*/tarih … bekle*/yaz*/ver*/alma* | değişmesi … gerek*/lazım | bu yaşta | protez … yapılır/olunabilir",
+  legItself: "bacak*/bacağ*/baldır*/uyluk*",
+  mishap: "arı/sivrisinek/soktu/ısırdı/gut/burk*/düştü*/düştüm",
+  justDone: "gün/hafta önce … @dated | @dated … gün/hafta önce/oldu | @dated sonra … gün/hafta",
+  hasOne: "protez* … var/takıldı/takılmıştı/taktılar/taktırdı*/oldum/oldu/olmuştu/olalı | takıldı/takılmıştı/taktılar/taktırdım/yaptırdım/yaptırmıştı* | ameliyat* oldum/oldu/olmuştu/olalı/geçirdi* | ameliyatlı/ameliyatli/protezli | yeni dizim/dizi/kalçam/kalçası | önce … ameliyat*/protez*/yapıl* | yıldır … protez* | protez* … yıllık/haftalık/aylık | ameliyat/dikiş iz* | değiştirildi | sonra … dizim/kalçam | önce … yaptır* | protezim/protezi @hotOrRed/@puffed | protezim/protezi çok/bugün/biraz @hotOrRed/@puffed",
   settled: "@isOver | şişliği/şişlik/şişi … indi/geçti/kalmadı | şiş/şişlik değil/yok | şişlik hiçbir/ne | bu … önceydi | artık/şimdi … iyiyim/iyileşti/geçti | hiçbir şeyi/şeyim yok | artık iyi",
   elsewhere: "bileğ*/bileklerim/dirse*/omuz*/omzu*/parmak*/parmağ*/elim/ellerim/ayaklarım/yüzüm/yüzü/yanağ*/gözüm/gözü/gözlerim/ense*/boyn*/boğaz*/burn*/dişim/dişi/dişet*/arı/soktu/gut | poğaça*",
   neither: "ne … ne | @puffed değil/yok | @hotOrRed … değil/yok",

@@ -234,6 +234,8 @@ test("a trouble that is long over is none, and one that may go on is", async () 
     ["Can't put any weight on it since Sunday.", true],
     ["The swelling has gone down completely.", false],
     ["The wound was infected twelve years ago.", false],
+    [`The wound got infected in ${new Date().getFullYear()}.`, true],
+    ["The wound got infected in 2019.", false],
     ["No swelling, no bruising, I can't complain.", false],
     ["I want the swelling to go.", false],
     ["I want to dance again.", false],

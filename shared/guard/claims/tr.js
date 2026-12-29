@@ -62,7 +62,8 @@ export default {
   outdo: "@group … zorlan*/daha/iyi/kötü/kolay/zor/geç/yavaş/hızlı/çabuk | sadece/yalnızca/özellikle/çoğunlukla @group … zorlan*/yap*/ol*/yaşa* | kalçalar/kalça … dizden/dizlerden … @more | dizler/diz … kalçadan/kalçalardan … @more | kadın*/erkek*/hastalar*/gençler*/insanlar*/kişiler* … daha iyi/kötü/hızlı/çabuk | ameliyat*/protez*/implant*/anestezi*/robot* … daha iyi*/güvenli*/üstün*",
   // Whether somebody has to call for help, and which kind of joint or operation does better: ../judgements.js
   near: "için/bir/hiç/şimdi/hemen/bunun/bu/yüzden/da/de/bile/i/u/e/a/ı",
-  medic: "doktor*/hekim*/hemşire*/cerrah*/hastane*/acil*/ambulans*/111*/999*/112*/kimseyi/kimseye | tıbbi yardım*/bakım*/destek*",
+  medic: "doktor*/hekim*/hemşire*/cerrah*/hastane*/acil*/ambulans*/111*/999*/112* | tıbbi yardım*/bakım*/destek* | @anybody",
+  anybody: "kimseyi/kimseye",
   calling: "aramanız*/aramana/aramaya/aramak/gitmeniz*/gitmene/gitmeye/gitmek/görünmeniz*/görünmeye/çağırmanız*/çağırmaya/çağırmak/başvurmanız*/başvurmaya | arayın/arayınız/arayabilir*/ara",
   unable: "asla/hiçbir/sakın … görünmeden/sormadan/doktorsuz",
   needless: "@calling …near gerek/lüzum/ihtiyaç yok/duymayın/değil | @calling …near gerekmez/gerekmiyor/gereksiz/şart | @medic …near gerek/lüzum/ihtiyaç/ihtiyacınız yok | @medic …near haber/bilgi vermek/vermeniz*/vermeye gerek*/lüzum/şart/gereksiz | doktorsuz/hekimsiz/ambulanssız/hastanesiz | doktora/hastaneye görünmeden/gitmeden/sormadan de/da/geçer/olur | doktorluk/hastanelik/acillik … değil | doktorun/hastanenin işi değil | 111/999 … yardımcı olamaz/edemez",

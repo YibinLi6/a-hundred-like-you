@@ -93,9 +93,12 @@ export class Listening {
    */
   wait({ goesOn = false } = {}) {
     if (!goesOn) this.begin();
-    this.#waited ??= Promise.race([this.#answered, soon(PATIENCE)]).finally(() => {
-      this.isOpen = false;
-    });
+    // A word that has come and only waits for its sentences counts already.
+    this.#waited ??= Promise.race([this.#answered, soon(PATIENCE).then(() => this.word && this.#answered)]).finally(
+      () => {
+        this.isOpen = false;
+      },
+    );
     return this.#waited;
   }
 

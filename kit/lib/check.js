@@ -10,7 +10,7 @@ import { checkFigures, countedBehind, peopleBehind, roomForNoise } from "./own-c
 import { inParallel } from "./parallel.js";
 import { PlainError } from "./plain-error.js";
 import { chanceIfRandom } from "./random.js";
-import { checkStatement, extraFiles, folderOf, parseFile, rosterHash } from "./region.js";
+import { checkStatement, extraFiles, folderOf, isSignedFor, parseFile, rosterHash } from "./region.js";
 
 const AT_ONCE = 16;
 /** Random numbers look this uneven once in a billion times, so a failure means something. */
@@ -21,13 +21,13 @@ const HARDLY = 1e-3;
 /**
  * :param read: a function that takes a path inside the region, such as "region.json", and returns
  *   its bytes. When it can't, it throws an error with a plain message.
- * :param options: { everyTable, pinned }. `everyTable` says whether to read the desks' separate table
+ * :param options: { everyTable, pinned, named }. `everyTable` says whether to read the desks' separate table
  *   files as well, not only the bundles. `pinned` is the SHA-256 that region.json must have, if
- *   somebody else vouches for it
+ *   somebody else vouches for it. `named` is what a site's epoch.json says about this region besides
  * :return: { region, findings }, each finding { ok, text } in plain words. A finding with `note: true`
  *   is nothing wrong, but good to know
  */
-export async function checkRegion(read, { everyTable = true, ...options } = {}) {
+export async function checkRegion(read, { everyTable = true, named, ...options } = {}) {
   const findings = new Findings();
   let opened;
   try {
@@ -38,6 +38,7 @@ export async function checkRegion(read, { everyTable = true, ...options } = {}) 
   }
   const { region, catalogue } = opened;
   findings.add(true, `The region's list names ${region.desks.length} desks, each with two public keys.`);
+  if (named) checkNamed(region, named, findings);
   const statements = await checkStatements(read, region, findings);
   const { totals, numbers } = await checkBundles(read, region, catalogue, statements, findings);
   if (everyTable) await checkCopies(read, region, catalogue, statements, findings);
@@ -67,12 +68,29 @@ class Findings {
   }
 }
 
+/** What a site's epoch.json says about a region. Its page counts with that, and never sees the region's own list. */
+function checkNamed(region, named, findings) {
+  const bundles = Object.fromEntries(Object.entries(region.bundles).map(([id, { bin }]) => [id, bin])),
+    has = { ...region, desks: region.desks.length };
+  const wrong = [
+    ...["id", "name", "epoch", "catalogue", "noise", "desks"].filter(
+      (field) => named[field] !== undefined && named[field] !== has[field],
+    ),
+    ...Object.keys(named.bundles ?? {}).filter((id) => named.bundles[id] !== bundles[id]),
+  ];
+  findings.report(
+    wrong.map((what) => `The site's epoch.json says something else about this region than its own list: "${what}".`),
+    "The site's epoch.json says the same about this region as its own list.",
+  );
+}
+
 /** Each desk's statement: the right file, signed with the right key, for the right agreement. */
 async function checkStatements(read, region, findings) {
   const problems = [];
-  const { id, epoch, catalogue, noise } = region,
+  const { noise } = region,
     roster = await rosterHash(region);
-  const statements = await inParallel(region.desks, AT_ONCE, async ({ code, name, agree, sign, sha256: pinned }) => {
+  const statements = await inParallel(region.desks, AT_ONCE, async (desk) => {
+    const { code, name, sign, sha256: pinned } = desk;
     const wrong = (what) => problems.push(`${name}: ${what}`);
     try {
       const bytes = await read(`${folderOf(code)}/desk.json`);
@@ -81,9 +99,7 @@ async function checkStatements(read, region, findings) {
       if (!(await signatureFits(statement, sign)))
         wrong("the signature on desk.json does not fit. Somebody changed the file, or signed it with another key.");
       await checkStatement(statement);
-      const agreed = { code, name, region: id, epoch, catalogue, roster, noise, agree, sign };
-      if (Object.keys(agreed).some((field) => statement[field] !== agreed[field]))
-        wrong("desk.json was signed for another list of desks.");
+      if (!isSignedFor(statement, region, desk, roster)) wrong("desk.json was signed for another list of desks.");
       return { ...statement, figures: await readOwn(read, code, { own: statement.own, noise }, wrong) };
     } catch (error) {
       wrong(error.message);

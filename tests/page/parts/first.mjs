@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
+import { saidAfterName } from "../helpers/ears.mjs";
 import { spaceOut } from "../helpers/looks.mjs";
 import { boxes, caption, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { questions, visitWith } from "../helpers/visits.mjs";
@@ -650,12 +651,14 @@ export function first(world) {
         [true, false, true],
         when,
       );
+      assert.match(await saidAfterName(page), /^Write it here, or tap My knee or My hip\./, when);
       const [button] = await boxes(page, "#ask [type=submit]");
       assert.ok(Math.abs(button.top - top) < 3, `the button moves by ${button.top - top}, ${when}`);
     };
     await sendNothing("before the scripts are there");
     await box.fill("k");
     assert.deepEqual([await hint.isVisible(), await usual.isVisible()], [false, true]);
+    assert.match(await saidAfterName(page), /^Write in any language\./);
     await box.fill("");
     letGo();
     await ready(page);

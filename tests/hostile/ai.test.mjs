@@ -352,3 +352,24 @@ test("an AI that tries every tool learns nothing of what the visitor tapped", as
   assert.ok(first.length >= 4, `the AI was asked ${first.length} times`);
   assert.deepEqual(last, first, "whatever they tapped, it reads the same");
 });
+
+test("what stands in its history instead of its words doesn't depend on the taps either", async () => {
+  const histories = [];
+  for (const isTapped of [true, false]) {
+    const { visit, said } = await openPage();
+    visit.add("knee-kneel");
+    if (isTapped) tapAll(visit);
+    else for (const { name } of visit.toAsk()) visit.skip(name);
+    await visit.answer("knee-kneel");
+    model.when("Could you put that in plain words", ({ messages }) => {
+      histories.push(messages.filter(({ role }) => role === "assistant").map(({ content }) => content));
+      return {
+        text: "[count:knee-kneel] of 100 people like you could kneel, and your swollen calf is completely normal.",
+      };
+    });
+    assert.equal(visit.shown("knee-kneel").step === "everyone", !isTapped);
+    for (let i = 0; i < 2; i += 1) await said("Could you put that in plain words?");
+  }
+  assert.ok(histories.every((read, i) => read.length === i % 2));
+  assert.deepEqual(histories.slice(2), histories.slice(0, 2));
+});

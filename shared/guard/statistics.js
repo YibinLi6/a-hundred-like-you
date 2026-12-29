@@ -123,11 +123,11 @@ const RULES = [
     ordinary: true,
     isDay: true,
   },
-  // "Your chance is 1:4", "it's four to one that you can". A time of day has two digits behind the colon.
+  // "Your chance is 1:4", "it's four to one that you can". A time of day has two digits behind the colon, and "80:20" is none.
   {
     kind: "odds",
     find: make(
-      `(?<![\\p{Nd}:：.,/])\\p{Nd}{1,3}\\s?[:：]\\s?(?:\\p{Nd}|\\p{Nd}00+)(?![\\p{Nd}:：])|${HAN_NUMBER}\\s*比\\s*(?:${HAN})+`,
+      `(?<![\\p{Nd}:：.,/])(?:\\p{Nd}{1,3}\\s?[:：]\\s?(?:\\p{Nd}|\\p{Nd}00+|[6-9]\\p{Nd})|[3-9]\\p{Nd}\\s?[:：]\\s?\\p{Nd}\\p{Nd})(?![\\p{Nd}:：])|${HAN_NUMBER}\\s*比\\s*(?:${HAN})+`,
     ),
     elsewhere: true,
   },

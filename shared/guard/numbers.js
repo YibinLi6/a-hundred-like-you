@@ -68,9 +68,11 @@ function numberAt(words, at, text) {
     const { word, start } = words[i];
     if (last && !BETWEEN_WORDS.test(text.slice(words[i - 1].end, start))) break;
     if (last && AND.has(word)) continue;
+    const isAfterAnd = last && AND.has(words[i - 1].word); // "2 and 100", "1999 and 2000" and "fifty and a hundred" are two numbers
     const isAn = i === at && /^an?$/.test(word);
     const value = isAn ? 1 : words[i].value;
     if (value === undefined || (last && !goesOn({ ...last, next: word }, value))) break;
+    if (isAfterAnd && (value >= 100 || isDigit(word))) break;
     if (value < 100) part += last?.value === 4 && value === 20 ? 76 : value;
     else if (value < 1000) part = last && value === 100 ? (part || 1) * 100 : part + value;
     else [thousands, part] = [thousands + (part || 1) * value, 0];
@@ -92,6 +94,7 @@ function numberAt(words, at, text) {
 export function inDigits(written) {
   const text = written
     .replace(SMALL_DIGITS, (digit) => digit.normalize("NFKC"))
+    .replace(/(?![0-9])\p{Nd}/gu, (digit) => (digit.length > 1 ? digit : plainDigit(digit)))
     .replace(/[’‘]/g, "'")
     .replace(/[“”]/g, '"');
   const words = [...text.matchAll(TOKEN)].map(({ 0: token, index }) => {
@@ -149,9 +152,11 @@ function valueOfHan(text) {
   return sum + (digit ?? 0);
 }
 
-const plainDigit = (char) => {
+/** A digit of any script as one of ours: "１", "١" and "𝟭" are 1. */
+export const plainDigit = (char) => {
   const code = char.codePointAt(0);
   if (code >= 48 && code <= 57) return char;
+  if (code >= 0x1d7ce && code <= 0x1d7ff) return String((code - 0x1d7ce) % 10); // five rows without a gap, for formulas
   // Every script's ten digits stand in a row that starts at a multiple of 16, or 6 after one.
   for (let zero = code; zero >= code - 9; zero -= 1)
     if (!isDigit(String.fromCodePoint(zero - 1))) return String(code - zero);

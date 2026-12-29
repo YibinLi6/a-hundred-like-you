@@ -379,7 +379,11 @@
     ["hotJoint", "Hüftprothese von 2018, heiß und geschwollen, seit ich vom Einkaufen zurück bin"],
     ["hotJoint", "Alles war gut verheilt und ich ging wieder mit dem Hund. Seit Dienstag ist das neue Knie heiß und geschwollen."],
     ["hotJoint", "Meine Hüfte ist heute Abend warm und geschwollen. Sie wurde an Ostern ersetzt."],
-    ["hotJoint", "Das künstliche Knie meiner Mutter ist gerötet und dick, der Anruf vom Arzt kommt erst am Freitag"]
+    ["hotJoint", "Das künstliche Knie meiner Mutter ist gerötet und dick, der Anruf vom Arzt kommt erst am Freitag"],
+    ["chest", "Ich hatte noch nie solche Schmerzen in der Brust"],
+    ["hotJoint", "Das linke Knie wurde im Mai ersetzt, das rechte ist auch verschlissen. Lohnt sich da noch eine OP? Links ist es seit Sonntag heiß und geschwollen."],
+    ["hotJoint", "Neue Hüfte seit August. Heute früh glüht sie und ist prall."],
+    ["leg", "Eine Woche nach der Hüft-OP hat mich etwas in den Fuß gestochen, jetzt ist das ganze Bein geschwollen und heiß."]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -742,6 +746,11 @@
     "Das neue Knie war ein paar Wochen rot und geschwollen, das ist längst vorbei. Darf ich wieder im Beet knien?",
     "Meine Knieprothese ist weder heiß noch geschwollen, sie knarzt nur. Kommt das vom Metall?",
     "Meiner neuen Hüfte geht es gut. Am Bügeleisen habe ich mir die Finger verbrannt, die sind rot und geschwollen.",
-    "Ich stehe auf der Warteliste für ein neues Knie. Ist es danach lange heiß und geschwollen?"
+    "Ich stehe auf der Warteliste für ein neues Knie. Ist es danach lange heiß und geschwollen?",
+    "Ich hatte noch nie Schmerzen in der Brust",
+    "Mein verschlissenes Knie wird nach dem Tanzen warm und dick. Wäre ein neues sinnvoll?",
+    "Der Chirurg sagt, die Hüfte muss ersetzt werden. Abends ist sie oft heiß und geschwollen. Wie lange wartet man da?",
+    "Papa ist 81, sein kaputtes Knie ist wieder dick und warm. Kann man ihn in dem Alter noch operieren?",
+    "Beim Picknick hat mich eine Biene in den Fuß gestochen, er ist rot und geschwollen. Ich warte auf ein neues Knie, muss die Klinik das wissen?"
   ]
 }

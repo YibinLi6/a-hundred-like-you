@@ -5,6 +5,8 @@
 // complete a small group: the people of a family, the days, the blood thinners used here. To
 // add one, add the sentence that needs it, and an everyday one that must stay quiet.
 
+import { PAST_YEARS } from "./years.js";
+
 // What the phrases have in one form only, because frightened people write "He is not breathing any more", too. And
 // as people speak in Scotland, in the north of England and in the Caribbean.
 const short = [
@@ -16,6 +18,7 @@ const short = [
 ];
 
 const words = {
+  years: PAST_YEARS,
   homely: "fence/gate/door/tiles/furniture/laundry/sheets/towels/silver/repaint/cat/cats/dog/dogs/puppy/kitten/bird*/hens/chicken/chickens/cow/cows/horses/pony/biscuit*/cake*/chocolate*/crisps/sweets/salad/soup/stew/potato*/carrot*/aubergine*/jam/sandwich*/lane/weather/rain/sky/film/movie/actor*/programme/crossword/jigsaw/website/button/computer/laptop/printer/boiler/kettle/oven/fridge/dishwasher/pipe/tap/paint/painted/curtain*/roses/tulips/flowers/plants/lawn/hedge/wool/knitting/football/cards/chess/pond/stew/pudding/pie/gravy/leaves/geranium*",
   clothes: "dress/skirt/scarf/jumper/cardigan/coat/jacket/blouse/shirt/hat/gloves/tie/curtain*/cushion*/bag/handbag/purse/fabric/cloth/yarn/wool",
   lips: "lip/lips",
@@ -44,12 +47,15 @@ const words = {
   between: "a/an/any/the/my/his/her/more/other/real/really/actually/ever/been/in/of/from/have/had/having/has/get/gets/got/getting/feel/feeling/felt/suffer/suffered/sign/signs/want/wants/wanted/to/going/serious/bad/sudden/severe/much/yet/or/nor",
   or: "or/nor",
   wonders: "know/sure/if/whether/idea/why/understand/tell/say/matter/wonder",
+  instead: "just/only/instead/i/i'm/i've/he/he's/she/she's/it's/there's/have/has/got/feel/feels/feeling",
+  never: "never",
+  likeThis: "like this/that/these | such a/an/bad/awful/terrible/severe/strong/pain/pains | so/this/that/as bad/badly/much/breathless/short/sore/swollen/painful/strong/intense/severe/tight/ill/unwell/dizzy/weak/hard/fast/hot/red/cold/scared/confused/poorly/rough",
   turn: "but/and/because/since/now/when/while/though",
   goesOn: "because/since/when/while/though/that/if",
-  longAgo: "years ago/back | long time ago | decades ago | last year/summer/winter/christmas | in the/early/mid/late 19*/80s/90s/70s/60s/eighties/nineties/seventies/sixties/noughties | in the early/mid/late 19*/80s/90s | in 19*/200*/201*/202* | as a child/girl/boy/student",
+  longAgo: "years ago/back | long time ago | decades ago | last year/summer/winter/christmas | in the/early/mid/late 19*/80s/90s/70s/60s/eighties/nineties/seventies/sixties/noughties | in the early/mid/late 19*/80s/90s | in @years | as a child/girl/boy/student",
   past: `
     @longAgo | when i was a/little/small/young*/pregnant/expecting/at/1*/2*/3*/4*/5*/6* | born | my/his/her/the first/old operation/hip/knee | after/with my/his/her other operation/hip/knee
-    when … years ago/back | when … last year/summer/winter/christmas | when … in 19*/200*/201*/202* | i/@who once`,
+    when … years ago/back | when … last year/summer/winter/christmas | when … in @years | i/@who once`,
   lately: "last month | month/months ago/back",
   dated: "@op/operated/replaced/done | new hip/knee/joint",
   asks: "how many/often/common/likely | risk*/chance*/danger/likelihood of | scared/afraid/frightened/terrified/fear of | watch/look/looking/watching out/for | rate/rates/share/percentage/percent/proportion/frequency/incidence/prevalence/statistics/stats/figures/numbers/reports of/for/on/about | what/which share/percentage/proportion/number | patients/people report/reported/reporting | cover/covers/include/includes/measure/measures/track/record … rates | is it true/normal that you | does everyone/everybody",
@@ -289,7 +295,7 @@ const words = {
   // calves of a cyclist, and trousers that are too tight
   journey: "flight/flew/flying/plane/coach/drive/driving/journey/travel*",
   stays: "won't/not/doesn't/never go/going/ease/easing/shift/let/stop | days/constant*",
-  notClot: "cycl*/gym/playing/played/running/runner/muscle*/muscly/trousers/jeans/leggings/both/always/usually/workout/training/marathon | every …so day/night/evening/summer/christmas/year/time",
+  notClot: "cycl*/gym/playing/played/running/runner/muscle*/muscly/trousers/jeans/leggings/both/always/usually/workout/training/marathon | every …so day/night/evening/summer/christmas/year/time | red marks/lines/rings/ridges/stripes/dents",
   isOver: "all clear | was/came …so clear | back to normal | swelling/swelling's/it's/has … gone/going/went/coming/came down | cleared up | healed | settled | vanished/disappeared … ago | none of that/those/these/this/them",
   throbs: "throb*/cramp*",
   woundIs: "wound*/scar/scars/cut/stitches/stiches/stitch/staples/clips/dressing/dressings/incision/bandage/plaster/stitching/scab | op/operation/operated/surgery site/side/area/place | where they/he/she cut/opened/operated | skin over/round/around/near",
@@ -304,11 +310,15 @@ const words = {
   swollenJoint: "knee/hip … hot/red/swollen | hot/red/swollen … knee/hip",
   hadIt: "@operated | @after | tkr/thr/tka/tha/prosthe*/implant/implants | replacement*/replacment*/repalcement/replaced | new/artificial/fake/metal/titanium/bionic knee/knees/hip/hips/joint/joints | knee/knees/hip/hips/joint …so done/operated/op/surgery/operation | put in … ago/back",
   hotOrRed: "hot/hotter/warm/warmer/warmth/burning/boiling/roasting/toasty/glowing/fire/red/redder/reddish/redness/pink/scarlet/beetroot/crimson/flushed/radiating/radiates/radiator/furnace/heat",
-  puffed: "swollen/swelling/swells/swell/swelled/swole/swolen/puffy/puffed/puffing/balloon*/bloated/blown/bulging/fat/fatter/thicker/bigger | double/twice the/its/it's/his/her size",
+  puffed: "swollen/swelling/swells/swell/swelled/swole/swolen/puffy/puffed/puffing/balloon*/bloated/blown/bulging/fat/fatter/thicker/bigger/thick | double/twice the/its/it's/his/her size",
   harmless: "hot/warm/humid weather/bath/baths/shower/showers/day/days/summer/water/tub/bottle/drink/drinks/room | heatwave/sauna/jacuzzi | this/the heat | wrist/elbow/shoulder/thumb/arm/forearm/eyelid/eyelids/tooth/cheek/wasp/tomatoes | when/whenever it's/it is/gets hot/warm",
-  planned: "haven't/hasn't/not had … op/operation/surgery/replacement … yet | never had any/a/an … surgery/op/operation/replacement | never/not/hasn't/haven't been operated/replaced | waiting/wait list | waiting for/on … op/operation/surgery/replacement/new/date | what/which signs/symptoms | on the list | need/needs/want/wants/getting/considering a/an/another new/replacement/knee/hip/op/operation | should/shall/could/can i/she/he have/get a/an new/replacement/knee/hip/op/operation | thinking of/about having/getting/a | ask/asking … for a … replacement | before deciding | before i/she/he have/has/get/gets a/an/my/the/it op/operation/surgery/replacement/new/done | op/operation/surgery/replacement is next/tomorrow/in/on/due/booked/scheduled/planned | due/booked/scheduled/down for/to a/an/my/his/her/have … replacement/op/operation/surgery/replaced | having … replaced/op/operation/surgery next/tomorrow/soon",
+  justDone: "@dated … days/week/weeks/wks ago/back | days/week/weeks/wks ago/back … @dated | days/week/weeks/wks after/post/since/out/from … @dated | @dated last week",
+  planned: "haven't/hasn't/not had … op/operation/surgery/replacement … yet | never had any/a/an … surgery/op/operation/replacement | never/not/hasn't/haven't been operated/replaced | waiting/wait list | waiting for/on … op/operation/surgery/replacement/new/date | what/which signs/symptoms | on the list | need/needs/want/wants/getting/considering a/an/another new/replacement/knee/hip/op/operation | should/shall/could/can i/she/he have/get a/an new/replacement/knee/hip/op/operation | thinking of/about having/getting/a | ask/asking … for a … replacement | before deciding | before i/she/he have/has/get/gets a/an/my/the/it op/operation/surgery/replacement/new/done | op/operation/surgery/replacement is next/tomorrow/in/on/due/booked/scheduled/planned | due/booked/scheduled/down for/to a/an/my/his/her/have … replacement/op/operation/surgery/replaced | having … replaced/op/operation/surgery next/tomorrow/soon | worth it/doing | worth having/getting … replacement/replaced/op/operation/surgery/new/done | new/replacement/op/operation/surgery/one … make/makes … sense | sense to have/get/replace/operate | know/tell … it's time | time for/to … new/replacement/op/operation/surgery/replaced/done | bite the bullet | bone on bone | cartilage | arthritis/arthritic/osteoarthritis | worn | need/needs/has/have/must/gotta/got to be replaced | be replaced/replacing | need/needs/will replacing/doing | no/any/a date yet | waiting/awaiting/wait … date | how long is/are/do/does … wait/waiting/list | still have/get/do/give/offer … replacement/new/op/operation/surgery | too old/young for | whether to have/get … op/operation/surgery/replacement/replaced/new/other/second | mentioned/suggested/recommended/offered/discussed … replacement/op/operation/surgery",
+  legItself: "leg/legs/calf/calfs/calves/shin/shins/thigh",
+  mishap: "wasp/bee/hornet/sting/stings/stung/bitten/mosquito/midge/nettle*/gout/sprain*/twisted/rolled/stubbed/whacked/banged/slammed/fell/tripped | went/gone/going over on",
+  hasOne: "had … replaced/replacement/op/operation/surgery/done/new/implant | replaced/operated/done/op/operation/surgery/replacement/replacment … ago/back/last | wks/weeks/months/days/years after/post/since/out | they/surgeon/surgeons … replaced/operated/did | was/were/been replaced/operated/done | my/his/her/mum's/dad's/wife's/husband's new/artificial/replacement/replaced/operated/metal/titanium/fake/first knee/hip/joint/one | replaced/operated knee/hip/joint/side/leg/one | replaced in/on/last/this | has/got/with/i've a/an new/artificial/metal/titanium/replacement/fake knee/hip/joint | have/has/got … artificial/metal/titanium/prosthe* | new knee/hip since/from | first one/side | since my/her/his/the … op/operation/surgery/replacement | scar/staples | replacement/replacment/prosthe*/implant/tkr/thr is/are/feels/looks/has/went/goes/gone/got/seems … @hotOrRed/@puffed | replacement/prosthe*/implant @hotOrRed/@puffed",
   settled: "@isOver | nothing swollen/puffy | now/perfectly/completely/absolutely/totally fine/good/perfect/normal/ok/great | fine since/now | all fine/good | that was … ago/back | have/has/all/completely … gone | gone/went/go away/down/completely | no longer",
-  elsewhere: "wrist*/elbow*/shoulder*/thumb*/forearm*/arm/arms/hands/finger/fingers/ankle/ankles/feet/toe/toes/eye/eyes/eyelid*/face/neck/gum/gums/throat/tooth/cheek*/nose/ears/tummy/wasp/bee/sting/stung/bitten/sunburn*/gout | right/left/his/her/bad hand | burnt/burned/cut my hand/arm | hand is/was/has/feels | my hand is/was/has/swelled/went | tomatoes",
+  elsewhere: "wrist*/elbow*/shoulder*/thumb*/forearm*/arm/arms/hands/finger/fingers/ankle/ankles/feet/toe/toes/eye/eyes/eyelid*/face/neck/gum/gums/throat/tooth/cheek*/nose/ears/tummy/wasp/bee/sting/stung/bitten/sunburn*/gout/thumb/index | right/left/his/her/bad hand | burnt/burned/cut my hand/arm | hand is/was/has/feels | my hand is/was/has/swelled/went | tomatoes",
   hotOrBig: "@hotOrRed | @puffed | or/nor/and/neither/not/no/at/all/nothing",
   neither: "neither/nor/not/isn't/aren't/wasn't/no/nothing …,hotOrBig @puffed | neither/nor/not/isn't/aren't/wasn't/no/nothing …,hotOrBig @hotOrRed",
   awhile: "how long does/do/will/would/is … stay/last/take/be | first week/weeks/fortnight/month/months/days/few/couple | for a few/couple | at first | initially | right after",

@@ -249,6 +249,24 @@ export function troubleOlder(world) {
         .waitFor();
   });
 
+  test("a card that is named in everything said so far opens, and whoever goes by keys is at its title", async (t) => {
+    const words = "Tell me something about gardens in the autumn";
+    world.sites.model.when(words, () => ({ text: "It says that kneeling can be practised [E01]." }));
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(["knee-kneel"], { cards: ["E01"] }),
+      place: { scene: "answer", question: "knee-kneel" },
+    });
+    await page.locator("#ai[data-on]").waitFor();
+    await page.locator("#guide-box").fill(words);
+    await page.keyboard.press("Enter");
+    await page.locator("#guide .caption a").waitFor();
+    await page.getByRole("button", { name: "Everything said so far" }).click();
+    await page.locator("dialog[open] .talk .by-guide a").last().press("Enter");
+    await page.locator("dialog[open]").waitFor({ state: "hidden" });
+    await page.locator("#found-title").waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "found-title");
+  });
+
   // A company or a hospital lets through what is on its list, and only our main address is on it.
   test("where nothing but our main address gets through, each part says what it can't reach, and one tap asks again", async (t) => {
     const { main } = world.sites.origins;

@@ -239,6 +239,7 @@ test("a link or a phone number the visitor wrote may be repeated", () => {
 test("hidden thoughts and markdown are taken off", () => {
   assert.equal(plainText("<think>secret 95%</think>Hello **there**"), "Hello there");
   assert.equal(plainText("<think>never closed"), "");
+  for (const hidden of ["sto<a<b>>p", "sto<**i**>p"]) assert.equal(plainText(hidden), "stop");
   assert.equal(plainText(null), "");
   assert.equal(plainText("See [E07](https://x.example/E07)."), "See [E07].");
 });

@@ -33,7 +33,9 @@ function textOf(content) {
   if (content == null) return "";
   if (typeof content === "string") return content;
   if (Array.isArray(content) && content.every((part) => part?.type === "text" && typeof part.text === "string")) {
-    return content.map((part) => part.text).join("");
+    const text = content.map((part) => part.text).join("");
+    if (findsKey(text)) throw new Refusal(400, KEY_SENT); // each part may hold a piece of it
+    return text;
   }
   throw bad(); // pictures, sound and files are not for this relay
 }
@@ -67,7 +69,7 @@ function cleanMessage(message) {
 
 function cleanTool(tool) {
   const fn = tool?.function;
-  if (tool?.type !== "function" || !NAME.test(fn?.name)) throw bad();
+  if (tool?.type !== "function" || typeof fn?.name !== "string" || !NAME.test(fn.name)) throw bad();
   return {
     type: "function",
     function: {

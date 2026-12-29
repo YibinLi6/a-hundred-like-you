@@ -8,7 +8,7 @@ import { gate } from "../page/helpers/model.mjs";
 import { load, read } from "./helpers/source.mjs";
 import { close, model, openDesk, openPage } from "./helpers/web.mjs";
 
-const { ENGLISH, noticeFor, wordIn } = await load("shared/agents/listener.js");
+const { ENGLISH, Listening, noticeFor, wordIn } = await load("shared/agents/listener.js");
 const { default: WORDS } = await load("shared/agents/listener-words.js");
 const { agentIn } = await load("shared/agents/build/network.mjs");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
@@ -426,6 +426,16 @@ test("an answer that is ready waits a second for it, and no longer. What it says
   listener.open();
   await until(() => notices.length);
   assert.deepEqual([notices[0].word, agents.heard], ["NOW", "NOW"]);
+});
+
+test("a word that has come holds the answer back until its sentences are there, on a slow line, too", async () => {
+  const told = [],
+    tell = async (word) => {
+      await wait(1_300);
+      told.push(word);
+    };
+  await new Listening(async () => "TALK", tell).wait();
+  assert.deepEqual(told, ["TALK"]);
 });
 
 test("a late TALK takes the words back from the AI, too", async () => {

@@ -56,7 +56,10 @@ const NEEDS = new Map(
   SIGNS.map((sign) => [
     sign,
     sign.when.map((when) => {
-      const all = when.split(/[ ,]/).map((line) => ({ mark: line.match(/^\W*/)[0], line: line.replace(/^\W+/, "") }));
+      const all = when.split(/[ ,]/).map((one) => {
+        const [line, ...unless] = one.replace(/^\W+/, "").split("/");
+        return { mark: one.match(/^\W*/)[0], line, unless };
+      });
       const itself = all.find(({ mark }) => mark === ""),
         marked = (sign) => all.filter(({ mark }) => mark === sign).map(({ line }) => line);
       const against = { over: marked(">"), elsewhere: marked("<") };
@@ -84,7 +87,8 @@ const IS_THERE = {
   "!": ({ line }, reading) => !reading.mentions(line),
   "=": ({ line }, reading, { isAll }) => isAll && reading.isAll(line),
   "&": ({ line }, reading, how, message) => message().mentions(line),
-  "!&": ({ line }, reading, how, message) => !message().mentions(line),
+  "!&": ({ line, unless }, reading, how, message) =>
+    !message().mentions(line) || unless.some((one) => message().says(one, { isDated: true })),
 };
 const holds = ({ lines }, { reading, message }, how) =>
   lines.every((line) => IS_THERE[line.mark](line, reading, how, message));

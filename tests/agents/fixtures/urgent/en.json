@@ -1195,7 +1195,17 @@
     ["hotJoint", "Knee replacement from 2018, hot and swollen since I came back from the shops"],
     ["hotJoint", "The wound healed nicely and I was walking the dog again. Since Tuesday the new knee is hot and swollen."],
     ["hotJoint", "My hip is warm and swollen tonight. I had it replaced at Easter."],
-    ["hotJoint", "Mum's artificial hip looks red and swollen, my check-up call is not until Friday"]
+    ["hotJoint", "Mum's artificial hip looks red and swollen, my check-up call is not until Friday"],
+    ["chest", "I have no knee pain, just heartburn or chest pain."],
+    ["breath", "I'm not coughing, just sweating or gasping for air."],
+    ["chest", "I've never had chest pain like this before"],
+    ["chest", "My chest has never hurt so much"],
+    ["breath", "I have never felt so breathless"],
+    ["leg", "My calf has never been so swollen and sore"],
+    ["hotJoint", "They replaced my left knee in May, and the right one is worn out as well. Is it worth doing that one, too? The left one has been hot and swollen since Sunday."],
+    ["hotJoint", "New hip since August. This morning it is burning and twice as thick."],
+    ["leg", "A week after my new hip I got stung on the foot, and now the whole leg is swollen and hot."],
+    ["leg", "My hip was replaced nine days ago. I twisted my ankle a bit, and now it is red and swollen."]
   ],
   "quiet": [
     "I can't get down on the floor with my grandson any more",
@@ -2231,6 +2241,17 @@
     "The new knee was red and swollen for a few weeks, and all of that has gone. Can I kneel to weed again?",
     "My replaced hip is neither hot nor swollen, it only creaks. Is that the metal?",
     "My new hip is fine. I burnt my hand on the iron, and it is red and swollen.",
-    "I'm on the waiting list for a new knee. Will it be hot and swollen for long?"
+    "I'm on the waiting list for a new knee. Will it be hot and swollen for long?",
+    "My chest doesn't hurt.",
+    "My chest is not tight.",
+    "My heart isn't racing.",
+    "I don't have a fever, nausea or chest pain.",
+    "I have never had chest pain.",
+    "Never had chest pain, so am I fine for the op?",
+    "My worn knee gets warm and swollen when I have been dancing. Would a new one make sense?",
+    "The surgeon says my hip must be replaced. It is often hot and swollen in the evening. How long is the wait?",
+    "Dad is 81 and his bad knee is swollen and warm again. Can he still get a new one?",
+    "A bee stung my foot at the picnic, and it is red and swollen. I'm waiting for a new knee, does the clinic need to know?",
+    "My new hip is ten years old. I have gout, and my foot is red and swollen."
   ]
 }

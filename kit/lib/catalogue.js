@@ -25,7 +25,7 @@ export function parseCatalogue(text) {
     throw new PlainError('The catalogue has no questions. It needs a list called "questions" with at least one in it.');
   }
   if (catalogue.rows !== undefined) checkRows(catalogue.rows ?? {});
-  if (!areTexts(catalogue.noAnswer ?? [])) {
+  if (catalogue.noAnswer !== undefined && !areTexts(catalogue.noAnswer)) {
     throw new PlainError(
       `"noAnswer" in the catalogue has to be a list, with each entry in quotation marks, such as ["9", "not answered"].`,
     );
@@ -38,6 +38,11 @@ export function parseCatalogue(text) {
     if (seen.has(question.id)) throw new PlainError(`Two questions are called "${question.id}". Give each its own id.`);
     seen.add(question.id);
   });
+  const without = catalogue.questions.filter(({ joint }) => joint === undefined);
+  if (without.length > 0 && without.length < catalogue.questions.length)
+    throw new PlainError(
+      `Some questions in the catalogue have a "joint", and "${without[0].id}" has none. It would count nobody. Give every question one, or none of them.`,
+    );
   return catalogue;
 }
 

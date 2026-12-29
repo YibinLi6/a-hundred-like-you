@@ -436,6 +436,24 @@ export function listenerPart(world) {
       });
   });
 
+  test("when TALK comes after an answer that heard no goal, the page is where they wrote it", async (t) => {
+    const { model } = world.sites,
+      words = "I give my hamster away on Friday, then nobody has to bother with me",
+      word = gate({ text: "TALK" }),
+      says = "What do you want to do again?";
+    model.hears(words, word.step);
+    model.when(words, () => ({ text: says }));
+    const page = await openPage(t, world.sites);
+    await send(page, words);
+    await page.locator("#guide .caption").getByText(says).waitFor();
+    word.open();
+    await risen(page);
+    await page.locator(NOTICE).getByRole("button", { name: "Go on with this page" }).click();
+    await page.locator("dialog.urgent").waitFor({ state: "hidden" });
+    assert.equal(await page.locator("#arrive").isVisible(), true);
+    await page.waitForFunction((words) => document.querySelector("#say").value === words, words);
+  });
+
   test("nobody is asked whether to send a letter before the notice is closed", async (t) => {
     const { model } = world.sites,
       words = "My neighbour looks at me and gives no sign. Does a lesson help with kneeling?";

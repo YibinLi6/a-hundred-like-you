@@ -197,8 +197,10 @@ export const ABOUT = ["about", "exactly", "almost", "nearly", "less than", "unde
 export const A_OR_ONE = ["an?", "o"]; // besides those in number-words.js
 export const AFTER = ["after", "takes?", "took", "lasts?", "lasted", "within", "in", "by", "tras", "en", "después de", "al cabo de", "dentro de", "après", "dans", "sous", "d['’]ici", "nach", "innerhalb", "binnen", "dopo", "tra", "fra", "entro", "após", "em", "depois de", "daqui a", "ao fim de", "po", "za", "w ciągu", "după", "în", "peste",
   "for", "give it", "allow", "needs?", "durante", "pendant", "für", "per", "por", "przez", "timp de"];
-export const LATER = ["later", "at (?:the )?most", "tops", "or (?:2|so|less)", "after", "después", "más tarde", "plus tard", "après", "später", "danach", "dopo", "più tardi", "depois", "mais tarde", "później", "mai târziu", "sonra", "içinde", "lang", "boyunca"];
-export const LATER_IN_HAN = "[之以]?[后後内內]";
+export const LATER = ["later", "at (?:the )?most", "tops", "or (?:2|so|less)", "after", "después", "más tarde", "plus tard", "après", "später", "danach", "dopo", "più tardi", "depois", "mais tarde", "później", "mai târziu", "sonra", "içinde", "lang", "boyunca",
+  "(?:is|are|will be) (?:enough|plenty)", "(?:es|son) suficientes?", "basta", "suffit", "reicht", "(?:è|é) suficiente", "è sufficiente", "wystarczy", "e(?:ste)? suficient[ăe]?", "yeter\\p{L}*"];
+export const LATER_IN_HAN = "(?:[之以]?[后後内內]|就?[够夠])";
+export const AFTER_IN_HAN = "(?:需要?|要|用|等|[满滿]|[过過])(?:大?[约約])?";
 // Polish needs no word for the one: "po tygodniu" is after a week.
 export const ONE_IN_POLISH = { night: ["nocy"], day: ["dniu", "dnia"], week: ["tygodniu", "tydzie[ńn]", "tygodnia"], month: ["miesi[ąa]cu", "miesi[ąa]c", "miesi[ąa]ca"], year: ["roku", "rok"] };
 export const TIMES_IN_HAN = { minute: "分[钟鐘]", hour: "[个個]?小[時时]", night: "[个個]?(?:晚上|夜晚|晚)", day: "(?<!第[一二])天", week: "[周週]|[个個]?(?:星期|礼拜|禮拜)", month: "[个個]半?月", year: "[年岁歲]" };
@@ -265,6 +267,8 @@ export const ELSEWHERE = [
   "landkarte", "schrift", "buchstaben", "vinto", "perso", "partita", "mappa", "lettere", "caratteri", "ganhou", "perdeu", "jogo", "câștigat", "pierdut", "meciul", "hart[ăa]", "literele",
   ...["wygra", "przegra", "mecz", "map", "liter", "czcion", "kazan", "maç", "harita", "harf", "yazı"].map((stem) => String.raw`${stem}\p{L}*`),
 ];
+// "In 2024", "2024/25". But "£2000", "2000 mg" and "2000 days" are no year.
+const YEAR = String.raw`(?<!\p{Nd}|\p{Nd}[.,]|[£€$¥]\s?)(?:19|20)\p{Nd}{2}(?:\s?[/–-]\s?(?:19|20)?\p{Nd}{2})?(?!\p{Nd}|\s?[£€$¥]|[\s-]*(?:${[...LENGTHS, ...AMOUNTS, ...["minute", "hour", "night", "day", "week", "month"].flatMap((unit) => TIMES[unit]), "pounds?", "euros?"].join("|")})(?!\p{L}))`;
 // Dates, school years, times of day and numbers to call. Nobody mistakes them for a figure.
 export const EVERYDAY = [
   DATED,
@@ -274,6 +278,6 @@ export const EVERYDAY = [
   String.raw`(?<=(?<!\p{L})(?:from|between|de|dalle|od|von|das|de la|entre)\s)\p{Nd}{1,2}\s+(?:to|and|a|à|alle|do|bis|às|la|y|et|und)\s+\p{Nd}{1,2}(?=\s*(?:[.,;:!?)]|$))`,
   String.raw`24\s?h\p{L}*\.?\s?/\s?24`, String.raw`7\s?[jd]\p{L}*\.?\s?/\s?7`, "24 ore su 24", "7/24",
   `\\p{Nd}{1,2}(?:st|nd|rd|th|er|\\.|º)?\\s+(?:(?:de|of|di)\\s+)?(?:${MONTHS})(?!\\p{L})`, `(?<!\\p{L})(?:${MONTHS})\\s+\\p{Nd}{1,2}(?!\\p{Nd})`,
-  String.raw`\p{Nd}{1,2}[/.-]\p{Nd}{1,2}[/.-]\p{Nd}{2,4}`, String.raw`(?<!\p{Nd}|\p{Nd}[.,])(?:19|20)\p{Nd}{2}(?:\s?[/–-]\s?\p{Nd}{2,4})?(?!\p{Nd})`, String.raw`\p{Nd}+\s*月(?:\s*\p{Nd}+\s*[日号號])?`,
-  String.raw`\p{Nd}{1,2}[:h]\p{Nd}{2}(?!\p{Nd})`, String.raw`\p{Nd}{1,2}(?:[.:]\p{Nd}{2})?\s?(?:[ap]\.?m(?!\p{L})\.?|uhr|o['’]clock)`, String.raw`(?<!\p{L})(?:ore|d[ií]a)\s+\p{Nd}{1,2}(?!\p{Nd})`, "24/7", String.raw`(?<!\p{Nd})(?:999|111|112|911|116\s?123)(?!\p{Nd})`,
+  String.raw`\p{Nd}{1,2}[/.-]\p{Nd}{1,2}[/.-]\p{Nd}{2,4}`, YEAR, String.raw`\p{Nd}+\s*月(?:\s*\p{Nd}+\s*[日号號])?`,
+  String.raw`(?<!\p{Nd})[012]?\p{Nd}[:h][0-5]\p{Nd}(?!\p{Nd})`, String.raw`\p{Nd}{1,2}(?:[.:]\p{Nd}{2})?\s?(?:[ap]\.?m(?!\p{L})\.?|uhr|o['’]clock)`, String.raw`(?<!\p{L})(?:ore|d[ií]a)\s+\p{Nd}{1,2}(?!\p{Nd})`, "24/7", String.raw`(?<!\p{Nd})(?:999|111|112|911|116\s?123)(?!\p{Nd})`,
 ];

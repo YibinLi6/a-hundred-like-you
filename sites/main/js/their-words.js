@@ -109,9 +109,17 @@ function inSentences(text) {
 const withoutGoodbye = (sentences) =>
   sentences.slice(0, sentences.findLastIndex((sentence) => !IS_TO_US.test(sentence)) + 1);
 
+// The start of a text that is too long, up to a space or a comma if there is one near its end.
+function upTo(text, most) {
+  const start = text.slice(0, most),
+    end = Math.max(...[" ", ",", "，", "。", "；"].map((mark) => start.lastIndexOf(mark)));
+  return end > most / 2 ? start.slice(0, end) : start;
+}
+
 const wordsIn = (text) => text.split(/\s+/).length + (text.match(/\p{Script=Han}/gu) ?? []).length / 2;
 function shorten(sentence, most) {
   if (wordsIn(sentence) <= most) return sentence;
+  if (wordsIn(sentence) > 2 * sentence.split(/\s+/).length) return `${upTo(sentence, 2 * most)} …`; // Chinese has no spaces
   const start = sentence
     .split(/\s+/)
     .slice(0, most)
@@ -172,10 +180,16 @@ function isOurs(sentence, finder, itsWords, codes) {
     readings.some((reading) => ["operation", "joint"].some((line) => reading.mentions(line)) || isTopic(reading.text))
   )
     return true;
-  return (judged.includes("risk") || isAdvice(sentence, { language: finder.language })) && isTopic(sentence);
+  return (
+    (judged.some((kind) => kind === "odds" || kind === "likely") ||
+      isAdvice(sentence, { language: finder.language })) &&
+    isTopic(sentence)
+  );
 }
 
+const BARE_CARD = /(?<![\p{L}\p{N}:-])[EH]\d{2}(?![\p{L}\p{N}:-])/u; // the page makes a link to a card of ours out of it
 const REFUSED = [
+  BARE_CARD,
   ADDRESS,
   NUMBER_IN_WORDS,
   WANTS_SOMETHING,
@@ -199,15 +213,13 @@ const isPlain = (sentence) =>
  * :param speaksOf: what that website may speak of, by language. Without it nothing of a reply stands
  * :param itsWords: words of its trade that are topics of our own desks as well, by language
  */
-export async function whatTheySay(text, finder, { speaksOf = {}, itsWords = {} } = {}) {
+export async function whatTheySay(all, finder, { speaksOf = {}, itsWords = {} } = {}) {
+  const text = all.slice(0, 4 * LONGEST);
   const codes = [...new Set([...wordsHere(finder), "en"])],
     theirs = languageOf(text)?.code;
   if (WANTS_A_KEY.test(text) || TURNS_ROUND.test(text) || (theirs && !codes.includes(theirs))) return null; // our words can't read it
   await Promise.all([learnAdvice(codes), learnLines(codes), learnTopics(codes), finder.learn(text)]);
-  const letters = text
-    .slice(0, 4 * LONGEST)
-    .replace(NOBODY_SEES, "")
-    .replace(/[\p{L}\p{Nd}]+/gu, (some) => some.normalize("NFKC"));
+  const letters = text.replace(NOBODY_SEES, "").replace(/[\p{L}\p{Nd}]+/gu, (some) => some.normalize("NFKC"));
   const isForeign = (sentence) => wordsIn(sentence) > 4 && !codes.includes(languageOf(sentence)?.code ?? codes[0]);
   const mayStand = (sentence) =>
     isPlain(sentence) &&
@@ -227,7 +239,6 @@ export async function whatTheySay(text, finder, { speaksOf = {}, itsWords = {} }
     .join(" ");
   return {
     caption: captionFrom(fine),
-    readable:
-      readable.length <= LONGEST ? readable : `${readable.slice(0, readable.lastIndexOf(" ", LONGEST))} ${LEFT_OUT}`,
+    readable: readable.length <= LONGEST ? readable : `${upTo(readable, LONGEST)} ${LEFT_OUT}`,
   };
 }
