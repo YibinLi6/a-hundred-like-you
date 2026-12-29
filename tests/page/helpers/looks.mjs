@@ -144,7 +144,10 @@ export const faultsOf = (page) =>
 
     for (const one of document.querySelectorAll("button, a[href], input, select, textarea, summary")) {
       if (!seen(one)) continue;
-      const { width, height } = (one.closest("label") ?? one).getBoundingClientRect();
+      // Some links reach over all of what they stand on (::after).
+      const reaches =
+        getComputedStyle(one).position === "static" && getComputedStyle(one, "::after").position === "absolute";
+      const { width, height } = (one.closest("label") ?? (reaches ? one.offsetParent : one)).getBoundingClientRect();
       if (one.scrollWidth > one.clientWidth + 1 && one.matches("button, .btn")) tell("cut", short(one.textContent));
       // A link in the middle of a sentence is as high as its line.
       if ((height < 55.5 || width < 48) && getComputedStyle(one).display !== "inline")

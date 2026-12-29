@@ -61,8 +61,10 @@ export function sayAlways(kind, wordsFor) {
   };
   const begin = () => {
     const line = lineIn(document.body);
-    new ResizeObserver(() => keepRoom(line.offsetHeight)).observe(line);
-    addEventListener("resize", () => keepRoom(line.offsetHeight));
+    const keep = () => keepRoom(line.offsetHeight);
+    keep();
+    new ResizeObserver(() => requestAnimationFrame(keep)).observe(line); // its letters may come later
+    addEventListener("resize", keep);
   };
   if (document.body) begin();
   else document.addEventListener("DOMContentLoaded", begin);
