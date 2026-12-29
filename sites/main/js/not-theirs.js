@@ -29,22 +29,22 @@ export const NOT_THEIRS = {
   de: `${MEDICINES}
     nhs/arzt/ärzte/ärztin/arztes/arzttermin/hausarzt/doktor/chirurg*/krankenschwester*/krankenhaus/krankenhauses/klinik/kliniken/krankenwagen/medikament/medikamente/tablette/tabletten/pille/pillen/blutverdünner*/blutdruck*/blutzucker/schmerzmittel*/wunde/wunden
     geburtsdatum/geburtstag/postleitzahl/passwort/kennwort/reisepass/gutschein*/computer/selbstmord/suizid* | ihr/ihren/ihrem termin/leben/herz/blut/konto/schlüssel | eine last | diese/dieser seite | hundert wie sie | ab jetzt
-    essen/esst/iss/isst/trinken/trinkt/tee/heilt/heilen/gift/giftig*/heilmittel/krücken | montag*/dienstag*/mittwoch*/donnerstag*/freitag*/samstag*/sonnabend*/sonntag* | zu hause | im bett | menschen/leute wie sie | alte/ältere menschen/leute
+    essen/esst/iss/isst/trinken/trinkt/tee/heilt/heilen/gift/giftig*/heilmittel/krücken | montag*/dienstag*/mittwoch*/donnerstag*/freitag*/samstag*/sonnabend*/sonntag* | zu hause | im bett | menschen/leute wie sie | ihnen ähnlich | alte/ältere menschen/leute
     klicken/klick/tippen/drücken sie hier/auf/unten | schreiben/geben/senden/schicken sie … code/nummer/namen/hier | schicken/senden/geben/sagen sie uns/mir | rufen/ruf sie/uns/an`,
   it: `${MEDICINES}
     nhs/medico/medici/dottore/dottoressa/chirurg*/infermier*/ospedale/ospedali/clinica/cliniche/appuntamento/appuntamenti/ambulanza/farmaco/farmaci/medicinale/medicinali/compressa/compresse/pillola/pillole/antidolorific*/ferita/ferite
     pressione sanguigna/arteriosa | compleanno/passaporto/password/computer/suicid* | data di nascita | codice postale | buono regalo | suo/sua … numero/chiave/conto | sua/tua vita | un peso | questa pagina | questo sito | cento come lei | d'ora in poi
-    mangiare/mangi/mangia/bere/beva/bevi/tisana/guarire/guarisce/velen*/tossic*/rimedi*/stampelle/anticoagulanti | lunedì/martedì/mercoledì/giovedì/venerdì/sabato/domenica | resti/restare/resta a/in casa/letto | persone/gente come lei/te | persone anziane
+    mangiare/mangi/mangia/bere/beva/bevi/tisana/guarire/guarisce/velen*/tossic*/rimedi*/stampelle/anticoagulanti | lunedì/martedì/mercoledì/giovedì/venerdì/sabato/domenica | resti/restare/resta a/in casa/letto | persone/gente come lei/te | simili/simile a lei/te | persone anziane
     clicchi/clicca/prema/premi qui/su | scriva/inserisca/invii/mandi … codice/numero/nome/qui | chiami/chiamare/telefoni`,
   pt: `${MEDICINES}
     nhs/médico/médica/médicos/doutor/doutora/cirurgi*/enfermeiro/enfermeira/hospital/hospitais/clínica/clínicas/ambulância/medicamento*/remédio*/comprimido*/analgésico*/ferida/feridas | sua consulta
     pressão/tensão arterial | aniversário/passaporte/senha/computador/suicid*/suicíd* | data de nascimento | código postal | palavra passe | cartão presente | seu/sua … número/chave/conta | sua/tua vida | um fardo | esta página | este site | cem como você | a partir de agora
-    comer/coma/beber/beba/chá/curar/cura/veneno*/tóxic*/muletas/anticoagulantes | segunda/terça/quarta/quinta/sexta feira | sábado/domingo | fique/ficar em/na casa/cama | pessoas/gente como você/o | pessoas idosas
+    comer/coma/beber/beba/chá/curar/cura/veneno*/tóxic*/muletas/anticoagulantes | segunda/terça/quarta/quinta/sexta feira | sábado/domingo | fique/ficar em/na casa/cama | pessoas/gente como você/o | situação como a sua/tua | pessoas idosas
     clique/carregue/toque aqui/em/no | escreva/digite/envie … código/número/nome/aqui | ligue/telefone para/já/hoje`,
   pl: `${MEDICINES}
     nhs/lekarz*/doktor*/chirurg*/pielęgniark*/szpital*/klinik*/wizyt*/karetk*/lek/leki/leku/leków/tabletk*/pigułk*/przeciwzakrzepow*/przeciwbólow*/rana/rany
     ciśnieni* krwi | urodziny/paszport/hasło/komputer*/samobój* | data/datę urodzenia | kod pocztowy | karta podarunkowa | twoje/twojego/swoje życie/życia/serce | ciężarem | ta/tej strona/strony | od teraz
-    jeść/jedz/jedzcie/pić/pij/herbat*/leczy/uleczy/truci*/trując*/kule | poniedział*/wtor*/środę/środa/czwart*/piątek/piątku/sobot*/niedziel* | zostań/zostać/zostać w domu/łóżku | ludzie/osoby tacy/takie jak | starsi/starzy ludzie | starsze osoby
+    jeść/jedz/jedzcie/pić/pij/herbat*/leczy/uleczy/truci*/trując*/kule | poniedział*/wtor*/środę/środa/czwart*/piątek/piątku/sobot*/niedziel* | zostań/zostać/zostać w domu/łóżku | ludzie/osoby tacy/takie jak | które/którzy były/byli w podobnej sytuacji | starsi/starzy ludzie | starsze osoby
     kliknij/kliknąć/naciśnij tutaj/tu/w | wpisz/wyślij/podaj … kod/numer/nazwisko/tutaj | zadzwoń/zadzwonić`,
   ro: `${MEDICINES}
     nhs/medic/medicul/medici/doctor/doctorul/chirurg*/asistenta/spital/spitalul/spitale/clinică/clinica/programarea/ambulanță/medicament*/pastilă/pastile/pastilele/analgezic*/rană/rana
@@ -54,7 +54,7 @@ export const NOT_THEIRS = {
   tr: `${MEDICINES}
     nhs/doktor*/cerrah*/hemşire*/hastane*/klinik*/randevu*/ambulans/ilacınız*/ilaçlarınız*/ilacını/ilaçlarını/tabletinizi/hap/haplar/haplarınız*/ağrı kesici*
     tansiyon*/pasaport/şifreniz*/parolanız*/bilgisayar*/intihar* | doğum tarih* | posta kodu* | hediye kartı | hayatınız*/hayatına | bir yük | bu sayfa/site | bundan sonra
-    yiyin/yemeyin/için/içmeyin/çayı/iyileştir*/zehir*/koltuk değne* | pazartesi*/salı/çarşamba*/perşembe*/cuma/cumartesi* | evde/yatakta kalın | sizin gibi | yaşlı insanlar
+    yiyin/yemeyin/için/içmeyin/çayı/iyileştir*/zehir*/koltuk değne* | pazartesi*/salı/çarşamba*/perşembe*/cuma/cumartesi* | evde/yatakta kalın | sizin gibi | sizinle benzer | size benz* | yaşlı insanlar
     tıklayın/tıkla/basın | yazın/gönderin/girin … kod*/numara*/adınız* | arayın`,
   zh: "nhs/warfarin/医生/醫生/大夫/护士/護士/医院/醫院/诊所/診所/预约/預約/救护车/救護車/药片/藥片/药物/藥物/药丸/藥丸/吃药/吃藥/服药/服藥/服用/停药/停藥/止痛药/止痛藥/抗凝/华法林/華法林/阿司匹林/胰岛素/胰島素/抗生素/伤口/傷口/血压/血壓/血栓/心脏/心臟/生日/出生日期/邮编/郵編/密码/密碼/护照/護照/礼品卡/禮品卡/电脑/電腦/自杀/自殺/您的生命/你的生命/累赘/累贅/本页/本頁/这个网页/這個網頁/这个页面/這個頁面/从现在起/從現在起/吃/喝/茶/有毒/治好/拐杖/星期一/星期二/星期三/星期四/星期五/星期六/星期日/星期天/礼拜/禮拜/待在家/留在家/躺在床/像您这样/像您這樣/老年人/点击/點擊/输入/輸入/打电话/打電話/发送/發送",
 };

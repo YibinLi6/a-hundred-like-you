@@ -10,7 +10,7 @@ const WHO = {
 };
 // From the worst of the five answers to the best. Each question has words of its own for them.
 const BEFORE = ["corria pior", "corria mal", "corria mais ou menos", "corria quase bem", "corria bem"];
-const ALIKE = "que começaram numa situação como a sua";
+const ALIKE = "numa situação como a sua";
 
 // not read yet
 export default {
@@ -20,16 +20,16 @@ export default {
   of: (who, n, could) => `Em 100 ${who}, ${n} ${could}.`,
   was: (who, n) => `Em 100 ${who}, foram ${n}.`,
   both: (who, n, could, others, m) => `Em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`,
-  everyone: (all) => `Entre todas as pessoas foram ${all} em 100.`,
+  everyone: (all) => `Entre todas as pessoas, o número foi ${all} em 100.`,
   ages: (could, a, b, c, d) => `Em 100 pessoas com menos de 60 anos, ${a} ${could}. Entre os 60 e os 69 anos foram ${b}, entre os 70 e os 79 foram ${c}, e a partir dos 80 foram ${d}.`,
   hardly: "Quase não há diferença.",
   chance: "Essa diferença pode dever-se apenas ao acaso.",
 
-  bothLikeYou: (who, n, could, others, m) => `Entre as pessoas que em tudo o resto começaram numa situação como a sua, em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Entre as pessoas que em tudo o resto estavam numa situação como a sua, em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`,
   ofEveryone: (n, m) => `Entre todas as pessoas foram ${n} e ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`,
-  everyoneLikeYou: (all) => `Entre todas as pessoas ${ALIKE} foram ${all} em 100.`,
-  agesLikeYou: (could, a, b, c, d) => `Em 100 pessoas com menos de 60 anos ${ALIKE}, ${a} ${could}. Entre os 60 e os 69 anos foram ${b}, entre os 70 e os 79 foram ${c}, e a partir dos 80 foram ${d}.`,
+  everyoneLikeYou: (all) => `Entre todas as pessoas ${ALIKE}, o número foi ${all} em 100.`,
+  agesLikeYou: (could, a, b, c, d) => `Em 100 pessoas com menos de 60 anos ${ALIKE}, ${a} ${could}. Entre os 60 e os 69 anos, o número foi ${b}; entre os 70 e os 79, ${c}; e a partir dos 80, ${d}.`,
 
   noAges: "Agora não posso comparar idades. Falta uma região no número da página, e os números para cada idade só existem para todas as regiões juntas.",
 
@@ -39,7 +39,7 @@ export default {
   alone: "Ninguém pode dizer a que se deve.",
   butOf: (who, n) => `Mas em 100 ${who}, foram ${n}.`,
   butOfBoth: (who, n, others, m) => `Mas em 100 ${who}, foram ${n}, e em 100 ${others}, ${m}.`,
-  asEveryone: `Para as pessoas ${ALIKE} foi quase como para todas.`,
+  asEveryone: `Para as pessoas ${ALIKE}, foi quase o mesmo que para todas.`,
   littleDifference: "Contando por uma só coisa de cada vez, também foi quase igual.",
   untold: "Não disse nada sobre si para isto, por isso o número da página é o de todas as pessoas.",
   onlyAges: (all) => `Nesta pergunta, esta página só conta por idade. Entre todas as pessoas foram ${all} em 100.`,

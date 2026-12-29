@@ -13,7 +13,7 @@ const WHO = {
 const BEFORE = ["najgorzej", "źle", "średnio", "dość dobrze", "dobrze"];
 /** "osób, które ... miały ten problem, mogło ..." */
 const closed = (who) => (who.includes(", ") ? `${who},` : who);
-const ALIKE = "które zaczynały w podobnej sytuacji";
+const ALIKE = "które były w podobnej sytuacji";
 
 // not read yet
 export default {
@@ -27,7 +27,7 @@ export default {
   hardly: "To prawie żadna różnica.",
   chance: "Taka różnica może być zwykłym przypadkiem.",
 
-  bothLikeYou: (who, n, could, others, m) => `Wśród osób, które poza tym zaczynały w podobnej sytuacji, ${n} na 100 ${closed(who)} ${could}, a wśród 100 ${closed(others)} było to ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Wśród osób, które poza tym były w podobnej sytuacji, ${n} na 100 ${closed(who)} ${could}, a wśród 100 ${closed(others)} było to ${m}.`,
   ofEveryone: (n, m) => `Wśród wszystkich było to ${n} i ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]}, ${ALIKE}`,
   everyoneLikeYou: (all) => `Wśród wszystkich osób, ${ALIKE}, było to ${all} na 100.`,
@@ -41,7 +41,7 @@ export default {
   alone: "Nikt nie potrafi powiedzieć, skąd to się bierze.",
   butOf: (who, n) => `Ale wśród 100 ${closed(who)} było to ${n}.`,
   butOfBoth: (who, n, others, m) => `Ale wśród 100 ${closed(who)} było to ${n}, a wśród 100 ${closed(others)} było to ${m}.`,
-  asEveryone: `U osób, ${ALIKE}, było prawie tak jak u wszystkich.`,
+  asEveryone: `U osób, ${ALIKE}, było prawie tak samo jak u wszystkich.`,
   littleDifference: "Przy liczeniu według jednej rzeczy naraz też było prawie tak samo.",
   untold: "Do tego nie ma jeszcze żadnej odpowiedzi o sobie, dlatego liczba na stronie dotyczy wszystkich.",
   onlyAges: (all) => `W tym pytaniu ta strona liczy tylko według wieku. Wśród wszystkich było to ${all} na 100.`,

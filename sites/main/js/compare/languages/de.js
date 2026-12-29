@@ -13,7 +13,7 @@ const WHO = {
 const BEFORE = ["am schlimmsten", "schlimm", "mittelmäßig", "recht gut", "gut"];
 /** "Menschen, die das Problem ... hatten, konnten ..." */
 const closed = (who) => (who.includes(", ") ? `${who},` : who);
-const ALIKE = "die angefangen haben wie Sie";
+const ALIKE = "die Ihnen ähnlich sind";
 
 // not read yet
 export default {
@@ -27,11 +27,11 @@ export default {
   hardly: "Das ist kaum ein Unterschied.",
   chance: "Dieser Unterschied könnte auch reiner Zufall sein.",
 
-  bothLikeYou: (who, n, could, others, m) => `Unter denen, die sonst angefangen haben wie Sie: ${n} von 100 ${closed(who)} ${could}, und unter 100 ${closed(others)} waren es ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Unter denen, die Ihnen sonst ähnlich sind: ${n} von 100 ${closed(who)} ${could}, und unter 100 ${closed(others)} waren es ${m}.`,
   ofEveryone: (n, m) => `Unter allen waren es ${n} und ${m}.`,
-  whoLikeYou: (age) => `${WHO.age[age]}, ${ALIKE}`,
+  whoLikeYou: (age) => `${WHO.age[age]}, die Ihnen sonst ähnlich sind`,
   everyoneLikeYou: (all) => `Unter allen, ${ALIKE}, waren es ${all} von 100.`,
-  agesLikeYou: (could, a, b, c, d) => `${a} von 100 Menschen unter 60, ${ALIKE}, ${could}. Zwischen 60 und 69 waren es ${b}, zwischen 70 und 79 waren es ${c}, und ab 80 waren es ${d}.`,
+  agesLikeYou: (could, a, b, c, d) => `${a} von 100 Menschen unter 60, die Ihnen sonst ähnlich sind, ${could}. Zwischen 60 und 69 waren es ${b}, zwischen 70 und 79 waren es ${c}, und ab 80 waren es ${d}.`,
 
   noAges: "Altersgruppen kann ich gerade nicht vergleichen. In der Zahl auf der Seite fehlt eine Region, und Zahlen für jedes Alter gibt es nur für alle Regionen zusammen.",
 

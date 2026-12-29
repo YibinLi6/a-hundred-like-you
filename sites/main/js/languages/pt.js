@@ -56,11 +56,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "segundo contaram " : ""}cerca de seis meses depois de uma prótese ${JOINT[joint].because}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Em 100 pessoas que começaram numa situação como a sua, ${n} ${could}, ${when}.`,
+  likeYou: (n, could, when) => `Em 100 pessoas numa situação como a sua, ${n} ${could}, ${when}.`,
   everyone: (n, could, when) => `Em 100 pessoas, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Em 100 pessoas operadas em ${place}, ${n} ${could}, ${when}.`,
   inEngland: (n, could) => `Em toda a Inglaterra, em 100 pessoas, ${n} ${could}.`,
-  compared: (n, could, all) => `Em 100 pessoas que começaram numa situação como a sua, ${n} ${could}. Entre todas as pessoas foram ${all} em 100.`,
+  compared: (n, could, all) => `Em 100 pessoas numa situação como a sua, ${n} ${could}. Entre todas as pessoas, o número foi ${all} em 100.`,
 
   between: [", ", ", e ", "."],
   thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação", "para ninguém foi pior"],
@@ -69,7 +69,7 @@ export default {
   within: (usual, low, high) => `Um número assim pode dever-se só ao acaso: ${usual}, e só devido ao acaso a maioria dos hospitais com este número de respostas fica entre ${low} e ${high}.`, // not read yet
   outside: (usual, low, high) => `O acaso, por si só, não costuma ir tão longe: ${usual}, e só devido ao acaso a maioria dos hospitais com este número de respostas fica entre ${low} e ${high}, mas não todos.`, // not read yet
   far: (usual, low, high) => `O acaso sozinho mal explica a diferença: ${usual}, e por acaso a maioria dos hospitais com tantas respostas fica entre ${low} e ${high}.`,
-  usual: (n, alike) => `${alike ? "entre quem começou da mesma forma" : "em toda a Inglaterra"} o habitual é ${n} em 100`,
+  usual: (n, alike) => `${alike ? "entre pessoas que antes da operação estavam numa situação semelhante," : "em toda a Inglaterra"} o habitual é ${n} em 100`,
   form: (usual) => `${usual}, mas a diferença pode vir do formulário: muitos deste hospital parecem ter sido recolhidos de outra forma.`,
   noUsual: "Esta página não pode dizer o que seria habitual ali, por isso o número sozinho diz pouco.",
   everybodyThere: "Esse número é de todas as pessoas que responderam ali. A página de um hospital nunca o dá só para uma parte delas, porque se poderia reconhecer alguém.", // not read yet
@@ -85,7 +85,7 @@ export default {
   notCounted: "Aqui ninguém contou quantas morreram, nem como correu com quem não respondeu.",
 
   notAForecast: "Foi assim com outras pessoas, e não diz o que lhe vai acontecer.",
-  tooFew: "Muito poucas pessoas começaram numa situação como a sua para se dizer algo fiável, por isso este número é o de todas as pessoas.",
+  tooFew: "São muito poucas as pessoas numa situação como a sua para se dizer algo fiável, por isso este número é o de todas as pessoas.",
   tooFewThere: (place) => `Muito poucas pessoas operadas em ${place} responderam a isto para se dizer algo fiável.`,
   notUsed: (place) => `As respostas das pessoas operadas em ${place} não são usadas para isto, porque algo correu mal quando foram registadas.`,
   unreadable: "Neste momento não é possível ler os números desse hospital. Tente de novo daqui a pouco.",
@@ -113,7 +113,7 @@ export default {
   plants: { "bush-bean": "feijão", sunflower: "girassóis", basil: "manjericão", zucchini: "curgetes", cucumber: "pepinos", pumpkin: "abóboras", "sweet-corn": "milho doce", pea: "ervilhas", carrot: "cenouras", lettuce: "alface", radish: "rabanetes", spinach: "espinafres", kale: "couve kale" }, // not read yet
 
   whomToCall: "Dor no peito, falta de ar ou uma queda grave: ligue para o 999. Qualquer outra coisa que não possa esperar: ligue para o 111.", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer, e veja quantas em 100 pessoas em situação parecida o conseguiam.",
+  whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer, e veja quantas em 100 pessoas numa situação como a sua o conseguiam.",
   whereFrom: "Em Inglaterra, o NHS fez as mesmas perguntas antes da primeira prótese da anca ou do joelho e cerca de seis meses depois. O NHS England publica as respostas sem nomes, e esta página conta-as: operações de abril de 2022 a março de 2025.",
   whoseIsIt: "Isto não é o NHS: é uma página independente, e nenhum hospital a gere nem a verificou. Conta as respostas que os doentes deram ao NHS e não vende nada.",
   whoAmI: "Sou um programa de computador, uma IA, não uma pessoa nem um médico. Posso mostrar-lhe como correu com outras pessoas e ajudar a escrever as perguntas para o seu cirurgião.",

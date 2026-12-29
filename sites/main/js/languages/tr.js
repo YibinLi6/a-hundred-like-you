@@ -57,11 +57,11 @@ export default {
   when: ({ joint }) => `${JOINT[joint].word} protezinden yaklaşık altı ay sonra`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Sizinle benzer durumda başlayan 100 kişiden ${n} kişi, ${when} ${could}.`,
+  likeYou: (n, could, when) => `Sizinle benzer durumda olan 100 kişiden ${n} kişi, ${when} ${could}.`,
   everyone: (n, could, when) => `100 kişiden ${n} kişi, ${when} ${could}.`,
   there: (n, place, could, when) => `${place} hastanesinde ameliyat olan 100 kişiden ${n} kişi, ${when} ${could}.`,
   inEngland: (n, could) => `Tüm İngiltere'de 100 kişiden ${n} kişi ${could}.`,
-  compared: (n, could, all) => `Sizinle benzer durumda başlayan 100 kişiden ${n} kişi ${could}. Herkes arasında bu, 100 kişiden ${all} kişiydi.`,
+  compared: (n, could, all) => `Sizinle benzer durumda olan 100 kişiden ${n} kişi ${could}. Herkes arasında bu, 100 kişiden ${all} kişiydi.`,
 
   between: [", ", ", ", "."],
   thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi", "kimsede daha kötü değildi"],
@@ -70,7 +70,7 @@ export default {
   within: (usual, low, high) => `Böyle bir sayı yalnızca rastlantıyla da çıkabilir: ${usual} ve bu kadar yanıtı olan çoğu hastane yalnızca rastlantıyla ${low} ile ${high} arasında kalır.`, // not read yet
   outside: (usual, low, high) => `Yalnızca rastlantı pek sık bu kadar ileri gitmez: ${usual} ve bu kadar yanıtı olan çoğu hastane yalnızca rastlantıyla ${low} ile ${high} arasında kalır ama hepsi değil.`, // not read yet
   far: (usual, low, high) => `Rastlantı tek başına farkı pek açıklamıyor: ${usual} ve bu kadar yanıtı olan hastaneler rastlantıyla genellikle ${low} ile ${high} arasında kalır.`,
-  usual: (n, alike) => `${alike ? "aynı durumda başlayanlarda" : "tüm İngiltere'de"} olağan olan 100 kişiden ${n} kişi`,
+  usual: (n, alike) => `${alike ? "ameliyattan önce benzer durumda olan kişilerde" : "tüm İngiltere'de"} olağan olan 100 kişiden ${n} kişi`,
   form: (usual) => `${usual}, ama fark formdan kaynaklanabilir: bu hastanenin birçok formu herhalde başka bir yolla toplanmış.`,
   noUsual: "Bu sayfa orada neyin olağan olacağını söyleyemez, bu yüzden sayı tek başına az şey anlatır.",
   everybodyThere: "Bu sayı, orada yanıt veren herkesi kapsıyor. Hiçbir hastanenin sayfası bunu yalnızca bir kısmı için vermez, çünkü birinin kim olduğu anlaşılabilir.", // not read yet
@@ -86,7 +86,7 @@ export default {
   notCounted: "Kaç kişinin öldüğünü ve yanıt vermeyenlerde nasıl olduğunu burada kimse saymadı.",
 
   notAForecast: "Bu, başkalarında nasıl olduğunu gösterir, size ne olacağını söylemez.",
-  tooFew: "Güvenilir bir şey söylemek için sizinle benzer durumda başlayan çok az kişi var, bu yüzden bu sayı herkes için.",
+  tooFew: "Sizinle benzer durumda olanlar, güvenilir bir şey söylemek için çok az, bu yüzden bu sayı herkesi kapsıyor.",
   tooFewThere: (place) => `${place} hastanesinde ameliyat olanlardan çok azı bunu yanıtladı, bu yüzden güvenilir bir şey söylenemez.`,
   notUsed: (place) => `${place} hastanesinde ameliyat olanların yanıtları burada kullanılmıyor, çünkü kaydedilirken bir şey ters gitti.`,
   unreadable: "O hastanenin sayıları şu anda okunamıyor. Lütfen biraz sonra yeniden deneyin.",
@@ -114,7 +114,7 @@ export default {
   plants: { "bush-bean": "fasulye", sunflower: "ayçiçeği", basil: "fesleğen", zucchini: "kabak", cucumber: "salatalık", pumpkin: "bal kabağı", "sweet-corn": "tatlı mısır", pea: "bezelye", carrot: "havuç", lettuce: "marul", radish: "turp", spinach: "ıspanak", kale: "karalahana" }, // not read yet
 
   whomToCall: "Göğüs ağrısı, nefes darlığı veya ciddi bir düşme durumunda 999'u arayın. Bekleyemeyecek başka bir durum varsa 111'i arayın.", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve size benzeyen 100 kişiden kaçının bunu yapabildiğini görün.",
+  whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve sizinle benzer durumda olan 100 kişiden kaçının bunu yapabildiğini görün.",
   whereFrom: "İngiltere'de NHS, ilk kalça ya da diz protezinden önce ve yaklaşık altı ay sonra aynı soruları sordu. NHS England yanıtları isimsiz yayımlıyor, bu sayfa da onları sayıyor: Nisan 2022 ile Mart 2025 arasındaki ameliyatlar.",
   whoseIsIt: "Burası NHS değil: bağımsız bir sayfadır, hiçbir hastane onu yönetmiyor ya da denetlemedi. Hastaların NHS'ye verdiği yanıtları sayar ve hiçbir şey satmaz.",
   whoAmI: "Ben bir bilgisayar programıyım, bir yapay zekâyım, insan ya da doktor değilim. Başkalarında nasıl olduğunu gösterebilir ve cerrahınıza soracağınız soruları yazmanıza yardım edebilirim.",

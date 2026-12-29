@@ -183,6 +183,36 @@ const WRONG = [
     "[everyone:hip-socks] of 100 people could put on their own socks.",
     "[everyone:hip-socks] de cada 100 personas como usted podían ponerse los calcetines.",
   ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "[everyone:hip-socks] von 100 Menschen, die Ihnen ähnlich sind, konnten sich die Socken anziehen.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "Su 100 persone simili a lei, [everyone:hip-socks] riuscivano a mettersi i calzini.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "[everyone:hip-socks] na 100 osób, które były w podobnej sytuacji, mogło założyć skarpetki.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "Em 100 pessoas numa situação como a sua, [everyone:hip-socks] conseguiam calçar as meias.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "Sizinle benzer durumda olan 100 kişiden [everyone:hip-socks] kişi çoraplarını giyebiliyordu.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "Size benzeyen 100 kişiden [everyone:hip-socks] kişi çoraplarını giyebiliyordu.",
+  ],
   ["no source left", DESK, "Een knielles kan helpen na een nieuwe knie."],
   ["a quote translated", HEARD, 'Ik hoorde "knielen in mijn tuin". Bewaar het als het klopt.'],
   ["still English", SOCKS, SOCKS],

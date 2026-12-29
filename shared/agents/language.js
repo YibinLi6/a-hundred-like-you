@@ -77,7 +77,7 @@ const WORDS = [
   [
     "tr",
     "Turkish",
-    "ve bir istiyorum benim icin ile cok nasil sonra ama bu degil yapmak tekrar kisi kisiden diz dizim kalca bacak annem babam da mi gibi daha en ne ben var yok kadar gece ameliyat ameliyattan oldu olmak yeniden once beni su demek nedir neden kim nerede hangi kac protez karim esim kocam ameliyatta ameliyattan ameliyati ameliyat baston kan geldi diye",
+    "ve bir istiyorum benim icin ile cok nasil sonra ama bu degil yapmak tekrar kisi kisiden diz dizim kalca bacak annem babam da mi gibi daha en ne ben var yok kadar gece ameliyat ameliyattan oldu olmak yeniden once beni su demek nedir neden kim nerede hangi kac protez karim esim kocam ameliyatta ameliyattan ameliyati ameliyat baston kan geldi diye sizinle benzeyen kisiler",
     /[ğıİ]/,
   ],
   ["nl", "Dutch", "de het een ik wil kan mijn en met zonder niet weer te is hoe na voor op"],

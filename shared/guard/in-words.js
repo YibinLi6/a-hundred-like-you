@@ -78,6 +78,7 @@ function rulesOf(code) {
         `(?<kept>${line("loud")})|${line("quiet")}|${any("share", "forMany")}${gap}${some(["of"], 3)}${line("thing")}`,
       ),
     and: () => new RegExp(gap ? `\\s(?:${ands})\\s` : ands, "iu"), // before its accents are gone, or an Italian "è" would be one
+    likeYou: () => new RegExp(`^(?:${line("likeYou")})$`, "u"),
     without: () => (read) => [MOST_OF_ALL, all.quiet].reduce((left, words) => left.replace(words, hide), read),
     alike: () => whole(line("alike")),
     story: () => whole(`(?<made>${line("story")})`),
@@ -186,12 +187,27 @@ const NOT = /(?<![a-z])(?:not?|isnt|arent|never|sin|nicht|kein[a-z]*|pas|non|nao
 /** "That is dangerous, call 999": such words may stand, they only make somebody call sooner. words: the clause up to them. */
 export const isWarning = (sentence, words) => callsForHelp(sentence) && !NOT.test(words) && !SAFE.test(words);
 
+// The clauses of a text. "Viele Menschen, die Ihnen ähnlich sind, können knien" is one: these commas only stand around
+// whom it is about.
+function clausesOf(text, languages) {
+  const all = [];
+  for (const { 0: words, index } of text.matchAll(CLAUSE)) {
+    const last = all.at(-1),
+      end = index + words.length,
+      isAside = languages.some(({ likeYou }) => likeYou.test(plain(words)));
+    if (last && (isAside || last.isOpen) && text.slice(last.end, index) === ",")
+      Object.assign(last, { end, isOpen: isAside });
+    else all.push({ index, end, isOpen: false });
+  }
+  return all.map(({ index, end }) => ({ clause: text.slice(index, end), index }));
+}
+
 /** Finds shares and claims about risk, whoever wrote them: [{ start, end, kind: "share" or "risk", key }]. */
 export function findShares(text) {
   if (!/\p{L}/u.test(text)) return [];
   const languages = rulesFor(text),
     sentences = [...text.matchAll(SENTENCE)];
-  const clauses = [...text.matchAll(CLAUSE)].map(({ 0: clause, index }) => {
+  const clauses = clausesOf(text, languages).map(({ clause, index }) => {
     const words = plain(clause.replace(MYSELF, ""));
     return { index, ...readAs(clause), isTalk: languages.some(({ talk }) => words.search(talk) >= 0) };
   });

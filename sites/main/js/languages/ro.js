@@ -56,11 +56,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "întrebați " : ""}la aproximativ șase luni după o proteză ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Din 100 de oameni care au pornit ca dumneavoastră, ${n} ${could}, ${when}.`,
+  likeYou: (n, could, when) => `Din 100 de oameni ca dumneavoastră, ${n} ${could}, ${when}.`,
   everyone: (n, could, when) => `Din 100 de oameni, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Din 100 de oameni operați la ${place}, ${n} ${could}, ${when}.`,
   inEngland: (n, could) => `În toată Anglia, din 100 de oameni, ${n} ${could}.`,
-  compared: (n, could, all) => `Din 100 de oameni care au pornit ca dumneavoastră, ${n} ${could}. Din toți oamenii au fost ${all} din 100.`,
+  compared: (n, could, all) => `Din 100 de oameni ca dumneavoastră, ${n} ${could}. La toți oamenii la un loc, cifra a fost ${all} din 100.`,
 
   between: [", ", ", iar ", "."],
   thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],
@@ -69,7 +69,7 @@ export default {
   within: (usual, low, high) => `O cifră ca aceasta poate ieși și numai din întâmplare: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`, // not read yet
   outside: (usual, low, high) => `Numai din întâmplare rareori se ajunge atât de departe: ${usual}, iar numai din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}, dar nu toate.`, // not read yet
   far: (usual, low, high) => `Întâmplarea singură abia dacă explică diferența: ${usual}, iar din întâmplare cele mai multe spitale cu atâtea răspunsuri ajung între ${low} și ${high}.`,
-  usual: (n, alike) => `${alike ? "la oamenii care au pornit la fel" : "în toată Anglia"} obișnuit este ${n} din 100`,
+  usual: (n, alike) => `${alike ? "la oameni care înainte de operație erau într-o situație asemănătoare," : "în toată Anglia"} obișnuit este ${n} din 100`,
   form: (usual) => `${usual}, dar diferența poate veni de la formular: multe formulare ale acestui spital par să fi fost adunate altfel.`,
   noUsual: "Această pagină nu poate spune ce ar fi obișnuit acolo, așa că cifra singură spune puțin.",
   everybodyThere: "Această cifră este pentru toți cei care au răspuns acolo. Pagina unui spital nu o dă niciodată doar pentru o parte dintre ei, pentru că cineva ar putea fi recunoscut.", // not read yet
@@ -85,7 +85,7 @@ export default {
   notCounted: "Nimeni nu a numărat aici câți au murit sau cum a fost pentru cei care nu au răspuns.",
 
   notAForecast: "Așa a fost pentru alții, nu ce vi se va întâmpla dumneavoastră.",
-  tooFew: "Prea puțini oameni au pornit ca dumneavoastră pentru a spune ceva de încredere, de aceea cifra este pentru toți.",
+  tooFew: "Sunt prea puțini oameni ca dumneavoastră pentru a spune ceva de încredere, de aceea cifra este pentru toți.",
   tooFewThere: (place) => `Prea puțini oameni operați la ${place} au răspuns la asta pentru a spune ceva de încredere.`,
   notUsed: (place) => `Răspunsurile oamenilor operați la ${place} nu sunt folosite aici, pentru că ceva nu a mers bine când au fost înregistrate.`,
   unreadable: "Cifrele acelui spital nu pot fi citite acum. Încercați din nou peste puțin timp.",

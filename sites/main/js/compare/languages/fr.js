@@ -1,12 +1,14 @@
 // What the guide says in French when it has counted a figure again for other people. See en.js.
 
+const aged = (people) => ({ "under 60": `${people} de moins de 60 ans`, "60 to 69": `${people} de 60 à 69 ans`, "70 to 79": `${people} de 70 à 79 ans`, "80 or over": `${people} de 80 ans ou plus` });
+const AGED_LIKE_YOU = aged("personnes comme vous âgées");
 const WHO = {
   disability: { yes: "personnes ayant un handicap", no: "personnes sans handicap" },
   conditions: { 0: "personnes sans autre maladie", 1: "personnes ayant une autre maladie", "2+": "personnes ayant au moins deux autres maladies" },
   sex: { woman: "femmes", man: "hommes" },
   long: { no: "personnes qui avaient ce problème depuis cinq ans au plus avant l'opération", yes: "personnes qui avaient ce problème depuis six ans ou plus avant l'opération" },
   anxious: { no: "personnes qui ne se sentaient ni anxieuses ni abattues avant l'opération", yes: "personnes qui se sentaient anxieuses ou abattues avant l'opération" },
-  age: { "under 60": "personnes de moins de 60 ans", "60 to 69": "personnes de 60 à 69 ans", "70 to 79": "personnes de 70 à 79 ans", "80 or over": "personnes de 80 ans ou plus" },
+  age: aged("personnes"),
 };
 // From the worst of the five answers to the best. Each question has words of its own for them.
 const BEFORE = ["allait le plus mal", "allait mal", "allait moyennement", "allait assez bien", "allait bien"];
@@ -19,16 +21,16 @@ export default {
   of: (who, n, could) => `Sur 100 ${who}, ${n} ${could}.`,
   was: (who, n) => `Sur 100 ${who}, c'était ${n}.`,
   both: (who, n, could, others, m) => `Sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`,
-  everyone: (all) => `Sur l'ensemble des personnes, c'était ${all} sur 100.`,
+  everyone: (all) => `Pour l'ensemble des personnes, c'était ${all} sur 100.`,
   ages: (could, a, b, c, d) => `Sur 100 personnes de moins de 60 ans, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`,
   hardly: "Il n'y a presque pas de différence.",
   chance: "Le hasard seul pourrait expliquer cette différence.",
 
-  bothLikeYou: (who, n, could, others, m) => `Parmi les personnes qui ont commencé comme vous pour tout le reste, sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`,
-  ofEveryone: (n, m) => `Sur l'ensemble des personnes, c'était ${n} et ${m}.`,
-  whoLikeYou: (age) => `${WHO.age[age]} qui ont commencé comme vous`,
-  everyoneLikeYou: (all) => `Sur l'ensemble des personnes qui ont commencé comme vous, c'était ${all} sur 100.`,
-  agesLikeYou: (could, a, b, c, d) => `Sur 100 personnes de moins de 60 ans qui ont commencé comme vous, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`,
+  bothLikeYou: (who, n, could, others, m) => `Parmi les personnes comme vous sur tous les autres points, sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`,
+  ofEveryone: (n, m) => `Pour l'ensemble des personnes, c'était ${n} et ${m}.`,
+  whoLikeYou: (age) => AGED_LIKE_YOU[age],
+  everyoneLikeYou: (all) => `Pour l'ensemble des personnes comme vous, c'était ${all} sur 100.`,
+  agesLikeYou: (could, a, b, c, d) => `Sur 100 personnes comme vous âgées de moins de 60 ans, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`,
 
   noAges: "Je ne peux pas comparer les âges pour l'instant. Il manque une région au chiffre de la page, et les chiffres par âge n'existent que pour toutes les régions ensemble.",
 
@@ -38,10 +40,10 @@ export default {
   alone: "Personne ne peut dire à quoi cela tient.",
   butOf: (who, n) => `Mais sur 100 ${who}, c'était ${n}.`,
   butOfBoth: (who, n, others, m) => `Mais sur 100 ${who}, c'était ${n}, et sur 100 ${others}, ${m}.`,
-  asEveryone: "Pour les personnes qui ont commencé comme vous, c'était à peu près comme pour tout le monde.",
+  asEveryone: "Pour les personnes comme vous, c'était à peu près comme pour tout le monde.",
   littleDifference: "En comptant selon un seul point à la fois, c'était aussi à peu près pareil.",
   untold: "Vous n'avez rien dit sur vous pour cette question, le chiffre de la page est donc celui de tout le monde.",
-  onlyAges: (all) => `Pour cette question, cette page ne compte que selon l'âge. Sur l'ensemble des personnes, c'était ${all} sur 100.`,
+  onlyAges: (all) => `Pour cette question, cette page ne compte que selon l'âge. Pour l'ensemble des personnes, c'était ${all} sur 100.`,
   oneForAll: (all) => `Pour cette question, il n'y a qu'un seul chiffre, celui de l'ensemble des personnes : ${all} sur 100.`,
 
   notBy: (topic, topics) => `Je ne peux pas comparer cela selon ce point : ${topic}. Je peux le faire selon ceux-ci : ${topics}.`,

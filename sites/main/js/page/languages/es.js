@@ -743,7 +743,7 @@ const sentences = {
   "rarely or never felt that the knee might give way": "rara vez o nunca sentían que la rodilla les podía fallar",
 
   // Why somebody's own answers are not all in it.
-  "Too few people started out like you to say something fair, so this is everyone. {1}": "Son muy pocas las personas que empezaron como usted para poder decir algo fiable, así que esta cifra es la de todas las personas. {1}",
+  "Too few people started out like you to say something fair, so this is everyone. {1}": "Son muy pocas las personas como usted para poder decir algo fiable, así que esta cifra es la de todas las personas. {1}",
   "Too few women said the same as you, so this figure counts women and men together.": "Muy pocas mujeres respondieron lo mismo que usted, así que esta cifra cuenta juntos a mujeres y hombres.",
   "Too few men said the same as you, so this figure counts women and men together.": "Muy pocos hombres respondieron lo mismo que usted, así que esta cifra cuenta juntos a mujeres y hombres.",
   "Too few people {1}, so we left that answer out.": "Muy pocas personas {1}, así que dejamos fuera esa respuesta.",
@@ -820,7 +820,7 @@ const sentences = {
   "Of everyone, {1} had less than before.": "De todas las personas, {1} tenían menos que antes.",
   "{1} people like you had less than before.": "{1} personas como usted tenían menos que antes.",
   "had less pain than before the operation": "tenían menos dolor que antes de la operación",
-  "Then these are people who started out like you.": "Entonces serán personas que empezaron como usted.",
+  "Then these are people who started out like you.": "Entonces serán personas como usted.",
   "Counted from {1} people who said before and after how bad the pain was.": "La cifra sale de {1} personas que dijeron antes y después cómo era el dolor.",
   "Everyone: {1}": "Todas las personas: {1}",
   "Back to {1}": "Atrás: {1}",

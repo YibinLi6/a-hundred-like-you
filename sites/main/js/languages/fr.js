@@ -57,11 +57,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "interrogées " : ""}environ six mois après la pose d'une prothèse ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Sur 100 personnes qui ont commencé comme vous, ${n} ${could}, ${when}.`,
+  likeYou: (n, could, when) => `Sur 100 personnes comme vous, ${n} ${could}, ${when}.`,
   everyone: (n, could, when) => `Sur 100 personnes, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Sur 100 personnes opérées à ${place}, ${n} ${could}, ${when}.`,
   inEngland: (n, could) => `Dans toute l'Angleterre, sur 100 personnes, ${n} ${could}.`,
-  compared: (n, could, all) => `Sur 100 personnes qui ont commencé comme vous, ${n} ${could}. Sur l'ensemble des personnes, c'était ${all} sur 100.`,
+  compared: (n, could, all) => `Sur 100 personnes comme vous, ${n} ${could}. Pour l'ensemble des personnes, c'était ${all} sur 100.`,
 
   between: [", ", ", et ", "."],
   thanBefore: ["pour {n} sur 100, c'était mieux qu'avant l'opération", "pour {n} c'était pareil", "pour {n} c'était moins bien", "pour {n} sur 100, c'était comme avant l'opération", "pour personne ce n'était moins bien"],
@@ -70,7 +70,7 @@ export default {
   within: (usual, low, high) => `Un chiffre comme celui-là peut être dû au seul hasard : ${usual}, et par le seul effet du hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`, // not read yet
   outside: (usual, low, high) => `Le hasard seul va rarement aussi loin : ${usual}, et par le seul effet du hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}, mais pas tous.`, // not read yet
   far: (usual, low, high) => `Le hasard seul n'explique guère la différence : ${usual}, et par hasard la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`,
-  usual: (n, alike) => `${alike ? "chez des personnes parties du même point" : "dans toute l'Angleterre"}, l'habituel est ${n} sur 100`,
+  usual: (n, alike) => `${alike ? "chez des personnes dont la situation était semblable avant l'opération" : "dans toute l'Angleterre"}, l'habituel est ${n} sur 100`,
   form: (usual) => `${usual}, mais la différence peut venir du formulaire : beaucoup de ceux de cet hôpital semblent avoir été recueillis autrement.`,
   noUsual: "Cette page ne peut pas dire ce qui serait habituel là-bas, donc ce chiffre seul dit peu.",
   everybodyThere: "Ce chiffre porte sur toutes les personnes qui ont répondu là-bas. La page d'un hôpital ne le donne jamais pour une partie d'entre elles seulement, car on pourrait reconnaître quelqu'un.", // not read yet
@@ -86,7 +86,7 @@ export default {
   notCounted: "Personne n'a compté ici combien sont mortes, ni comment cela s'est passé pour celles qui n'ont pas répondu.",
 
   notAForecast: "C'est ce qui s'est passé pour d'autres, pas ce qui vous arrivera.",
-  tooFew: "Trop peu de personnes ont commencé comme vous pour dire quelque chose de fiable, ce chiffre est donc celui de tout le monde.",
+  tooFew: "Il y a trop peu de personnes comme vous pour dire quelque chose de fiable, ce chiffre est donc celui de tout le monde.",
   tooFewThere: (place) => `Trop peu de personnes opérées à ${place} ont répondu à cela pour dire quelque chose de fiable.`,
   notUsed: (place) => `Les réponses des personnes opérées à ${place} ne sont pas utilisées ici, car il y a eu une erreur quand elles ont été enregistrées.`,
   unreadable: "Les chiffres de cet hôpital ne peuvent pas être lus pour l'instant. Réessayez dans un moment.",
@@ -114,7 +114,7 @@ export default {
   plants: { "bush-bean": "haricots", sunflower: "tournesols", basil: "basilic", zucchini: "courgettes", cucumber: "concombres", pumpkin: "potirons", "sweet-corn": "maïs doux", pea: "petits pois", carrot: "carottes", lettuce: "laitues", radish: "radis", spinach: "épinards", kale: "chou kale" }, // not read yet
 
   whomToCall: "Douleur dans la poitrine, difficulté à respirer ou mauvaise chute : appelez le 999. Toute autre chose qui ne peut pas attendre : appelez le 111.", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "Cette page montre comment cela s'est passé pour des personnes en Angleterre qui ont reçu une nouvelle hanche ou un nouveau genou. Dites-moi ce que vous voulez pouvoir refaire, et voyez combien de personnes sur 100 comme vous y arrivaient.",
+  whatThisIs: "Cette page montre comment cela s'est passé pour des personnes en Angleterre qui ont reçu une nouvelle hanche ou un nouveau genou. Dites-moi ce que vous voulez pouvoir refaire, et voyez combien, sur 100 personnes comme vous, y arrivaient.",
   whereFrom: "En Angleterre, le NHS a posé les mêmes questions avant une première prothèse de hanche ou de genou et environ six mois après. NHS England publie les réponses sans les noms, et cette page les compte : opérations d'avril 2022 à mars 2025.",
   whoseIsIt: "Ce n'est pas le NHS : c'est une page indépendante, et aucun hôpital ne la gère ni ne l'a vérifiée. Elle compte les réponses que des patients ont données au NHS et ne vend rien.",
   whoAmI: "Je suis un programme informatique, une IA, pas une personne ni un médecin. Je peux vous montrer comment cela s'est passé pour d'autres et vous aider à écrire les questions pour votre chirurgien.",

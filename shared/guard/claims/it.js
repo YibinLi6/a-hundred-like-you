@@ -10,7 +10,7 @@ export default {
     bicchiere/tazza/compress*/dose/prezzo | stud*/ospedal* | ciò/questo`,
   few: "poche/pochi/pochissime/pochissimi | solo/soltanto alcune/alcuni",
   many: "una manciata/ventina/decina/trentina/dozzina | manciata/ventina/decina/trentina/centinaio | un paio | molte/molti/moltissime/moltissimi/parecchie/parecchi/numerose/numerosi/innumerevoli/decine/centinaia/migliaia/milioni/diverse/diversi | un sacco | dozzina | il doppio/triplo",
-  people: "donne/donna/uomini/uomo/persone/persona/pazienti/paziente/utenti/utente/gente | donne/donna/uomini/uomo/persone/persona/pazienti/gente come lei/te/voi/lui",
+  people: "donne/donna/uomini/uomo/persone/persona/pazienti/paziente/utenti/utente/gente | donne/donna/uomini/uomo/persone/persona/pazienti/gente come lei/te/voi/lui | donne/uomini/persone/pazienti/gente simili/simile a lei/te/voi/lui",
   them: "di loro/noi/voi | di quelle/quelli/coloro che",
   all: "tutte/tutti/ognuna/ognuno/nessuna/nessuno",
   every: "tutte/tutti le/gli/i @people | nessuna/nessun/ogni @people",

@@ -123,7 +123,7 @@ export default {
   "It found none that has been withdrawn.": "No encontró ninguno que haya sido retirado.",
   "This study has been withdrawn: {1}. Don't rely on it.": "Este estudio ha sido retirado: {1}. No se fíe de él.",
   "How did it go for people like you?": "¿Cómo les fue a personas como usted?",
-  "These cards say what was tried. A Hundred Like You adds up {1} hospitals, and tells you how it went for people who started out like you.": "Estas fichas dicen qué se ha probado. A Hundred Like You suma {1} hospitales y le dice cómo les fue a personas que empezaron como usted.", // not read yet
+  "These cards say what was tried. A Hundred Like You adds up {1} hospitals, and tells you how it went for people who started out like you.": "Estas fichas dicen qué se ha probado. A Hundred Like You suma {1} hospitales y le dice cómo les fue a personas como usted.", // not read yet
 
   // --- The recovery desk --------------------------------------------------------------------------
 
@@ -169,5 +169,5 @@ export default {
   "We are not doctors, and this desk doesn't know you. If something worries you, ask your hospital or your GP, or {1}.": "No somos médicos, y esta página no le conoce. Si algo le preocupa, pregunte a su hospital o a su médico de cabecera (GP), o {1}.",
   "call 111": "llame al 111",
   "And after six months?": "¿Y después de seis meses?",
-  "The NHS asked people again about six months after the operation. A Hundred Like You adds up {1} hospitals, and tells you how it went for people who started out like you.": "El NHS volvió a preguntar a la gente unos seis meses después de la operación. A Hundred Like You suma {1} hospitales y le dice cómo les fue a personas que empezaron como usted.", // not read yet
+  "The NHS asked people again about six months after the operation. A Hundred Like You adds up {1} hospitals, and tells you how it went for people who started out like you.": "El NHS volvió a preguntar a la gente unos seis meses después de la operación. A Hundred Like You suma {1} hospitales y le dice cómo les fue a personas como usted.", // not read yet
 };

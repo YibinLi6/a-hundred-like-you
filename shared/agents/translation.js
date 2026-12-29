@@ -26,7 +26,7 @@ const MAY_TURN = /\bwithout\b/i;
 
 // "People like you" are a group of their own. A hospital's figure is about everyone there.
 const LIKE_THEM =
-  /(?<!\p{L})(?:(?:like|as) (?:you|her|him|them|me|your|my)|como (?:tú|tu|usted|ella|él|su|mi|yo|você|ele|a sua|a dela|a dele|o seu|a minha)|comme (?:vous|elle|lui|toi|votre|ta|ton|ma|moi)|wie (?:sie|du|er|ihr|ihre|ihrer|deine|deiner|meine|meiner)|come (?:lei|te|lui|voi|sua|tua|mia)|(?:jak|co) (?:pani|pan|ty|ona|on|twoja|moja)|podobn\p{L}*|ca (?:și )?(?:dumneavoastră|ea|el|tine|mama|mine)|gibi|benzer)(?!\p{L})|像.{1,8}[一这這][样樣]|相似|[类類]似/iu;
+  /(?<!\p{L})(?:(?:like|as) (?:you|her|him|them|me|your|my)|alike|como (?:tú|tu|usted|ella|él|su|mi|yo|você|ele|a sua|a dela|a dele|o seu|a minha)|comme (?:vous|elle|lui|toi|votre|ta|ton|ma|moi)|wie (?:sie|du|er|ihr|ihre|ihrer|deine|deiner|meine|meiner)|(?:ihnen|dir|ihr|ihm) (?:sonst )?ähnlich|come (?:lei|te|lui|voi|sua|tua|mia)|simil[ei] a (?:lei|te|lui|voi|sua|tua|mia)|(?:jak|co) (?:pani|pan|ty|ona|on|twoja|moja)|podobn\p{L}*|ca (?:și )?(?:dumneavoastră|ea|el|tine|mama|mine)|gibi|benze(?:r|yen))(?!\p{L})|像.{1,8}[一这這][样樣]|相似|[类類]似/iu;
 
 /** A text without the visitor's quoted words and without references. */
 export const withoutQuotes = (text) => text.replace(/["“«][^"”»]*["”»]/g, " ").replace(/\[[^\]]*\]/g, " ");
