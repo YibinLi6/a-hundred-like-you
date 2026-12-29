@@ -306,13 +306,13 @@ export function studiesOnCards(world) {
     const { page } = await open(t, {
       ...KNEELING,
       ...PHONE,
-      site: { about: { [numbersOf("E01")[0]]: { isRetracted: true } } },
+      site: { about: { [numbersOf("E02")[1]]: { isRetracted: true } } },
     });
-    await page.locator("#card-E01 summary").press("Enter");
-    await ask(page, "E01").click();
-    await page.locator("#card-E01 .withdrawn a").waitFor();
-    await page.locator("#card-E01 summary").press("Enter");
-    const isOnTop = await page.locator("#card-E01 .withdrawn a").evaluate((link) => {
+    await page.locator("#card-E02 summary").press("Enter");
+    await ask(page, "E02").click();
+    await page.locator("#card-E02 .withdrawn a").waitFor();
+    await page.locator("#card-E02 summary").press("Enter");
+    const isOnTop = await page.locator("#card-E02 .withdrawn a").evaluate((link) => {
       link.scrollIntoView({ block: "center", behavior: "instant" });
       const { left, top, width, height } = link.getClientRects()[0];
       return link.contains(document.elementFromPoint(left + width / 2, top + height / 2));

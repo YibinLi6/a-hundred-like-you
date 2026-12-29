@@ -99,7 +99,8 @@ async function ask(page, words) {
 
 export function comparePart(world) {
   test("a group that is small enough to say so says it by ear, too, whether it can be tapped or not", async (t) => {
-    const page = await openPage(t, world.sites, EXAMPLE);
+    const taps = { "now:knee-kneel": "2", ...HERS.taps }; // 947 of them
+    const page = await openPage(t, world.sites, at(visitWith(["knee-kneel"], { taps })));
     await answered(page);
     await counted(page);
     const small = await page.locator("#compare button.set:has(.size)").evaluateAll((all) =>

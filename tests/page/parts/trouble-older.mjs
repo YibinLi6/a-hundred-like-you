@@ -250,8 +250,8 @@ export function troubleOlder(world) {
   });
 
   test("a card that is named in everything said so far opens, and whoever goes by keys is at its title", async (t) => {
-    const words = "Is there anything about kneeling?";
-    world.sites.model.when(words, () => ({ text: "There is a card on that. [E01]" }));
+    const words = "Tell me something about gardens in the autumn";
+    world.sites.model.when(words, () => ({ text: "It says that kneeling can be practised [E01]." }));
     const page = await openPage(t, world.sites, {
       kept: visitWith(["knee-kneel"], { cards: ["E01"] }),
       place: { scene: "answer", question: "knee-kneel" },

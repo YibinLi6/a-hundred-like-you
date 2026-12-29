@@ -78,7 +78,7 @@ const lookAtFocus = (page) =>
     const one = document.activeElement,
       bar = document.getElementById("guide");
     if (one === document.body) return null;
-    const { outlineStyle, outlineWidth, outlineOffset, outlineColor } = getComputedStyle(one),
+    const { outlineStyle, outlineWidth, outlineOffset, outlineColor, boxShadow } = getComputedStyle(one),
       box = one.getBoundingClientRect(),
       lines = [];
     const reach = parseFloat(outlineOffset) + parseFloat(outlineWidth);
@@ -95,7 +95,8 @@ const lookAtFocus = (page) =>
       return alpha < 255 ? null : 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
     };
     // A ring inside a control lies on its own ground, and one around it on what holds it.
-    let ground = null;
+    const [, frame] = /^(.*\)) .* inset$/.exec(boxShadow) ?? []; // what is chosen has a frame, and the ring lies in it
+    let ground = frame ? lightOf(frame) : null;
     for (let at = parseFloat(outlineOffset) < 0 ? one : one.parentElement; at && ground === null; at = at.parentElement)
       ground = lightOf(getComputedStyle(at).backgroundColor);
     const [darker, lighter] = [ground ?? 1, lightOf(outlineColor) ?? 0].sort((a, b) => a - b),
