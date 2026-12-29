@@ -38,7 +38,7 @@ const sentences = {
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
   "An example: she can't kneel now": "举个例子：她现在跪不下来",
   "{1} women like her, with a disability, could kneel again with little or no difficulty.": "像她这样有残疾的女性，{1}能重新跪下来，不费劲或只费一点劲。",
-  "Everyone with a new knee: {1}.": "所有换过膝关节的人：{1}。",
+  "Everyone with a new knee: {1}.": "所有换膝的人：{1}。",
   "Added up from {1} websites.": "数字从{1}个网站汇总而来。",
   "See her answer": "看看给她的答案",
   "This isn't the NHS. {1}": "我们不是NHS。{1}",

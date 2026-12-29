@@ -411,7 +411,7 @@ export function fridge(world) {
     for (const [code, says] of [
       ["en", /No answer came from our websites for the hospitals\. The page is good without them\.$/],
       ["es", /No han respondido: nuestras páginas sobre los hospitales\. La página también sirve así\.$/],
-      ["zh", /没有收到回答：我们为各家医院做的网站。没有它们，这一页也能用。$/],
+      ["zh", /没有收到我们为各家医院做的网站的回答。没有它们，这一页也能用。$/],
     ]) {
       const { page } = await open(t, {
         code,

@@ -62,7 +62,7 @@ const LANGUAGES = {
     madeBy: "人工智能（AI）翻译",
     original: "看英文原文",
     without: "不用AI继续",
-    none: "没有开启AI，所以我在卡片里找了您写的话。",
+    none: "没有开启AI，所以我在卡片里找了您写的词。",
   },
 };
 
