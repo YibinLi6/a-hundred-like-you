@@ -351,6 +351,12 @@ neurons instead of 15,000. Everything together, with the visitors of our page, s
 [ai-asks-us.md](ai-asks-us.md) no longer have to wait for a restart, and that file says why. So the note of 10:27 about the two
 large AIs matters no more, and their order is that of 24 December.
 
+**28 December, 20:56, six AIs are counted, and two have not been asked.** The last answers without us came in after 19:00. Then we
+read what was left. The answers of Gemma with thinking changed the draw of the 20 that we check, so we read the new ones as well.
+Everything was counted at 20:43, after we had read it. Nobody has given us the paid key for Claude Haiku 5.5 and Claude Opus
+5.6, so neither of them has been asked anything. If they are asked later, the notes of 24 December hold, but by then we know what
+the others said.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
