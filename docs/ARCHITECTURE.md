@@ -381,7 +381,7 @@ change.
 
 ## Agents and tools
 
-Runtime: the official one, unmodified, used through `Engine` with our own page around it.
+Runtime: the official one (`neuro-san-web`), unmodified, used through `Engine` with our own page around it.
 
 **Main network `hundred`**, front man `guide`.
 
@@ -439,9 +439,10 @@ in the visitor's browser, on the AI that our page uses. On the desk's own page t
 more for each message that somebody types. It is not asked about words that a button writes, about a letter to a desk,
 about a message after "It is not happening now. Go on", and about the same words once more after `TALK`.
 
-The guide always asks its AI first, and the listener 0.1 seconds later. That order matters to the organisers' check. It
-lets only the first request of a page through to a real AI, answers all others itself, and ends its visit as soon as the
-guide has said its words. With the listener first, a slow answer of it looked like an AI that doesn't answer at all.
+The guide always asks its AI first, or the goal finder does when a message goes straight to it, and the listener 0.1
+seconds later. That order matters to the organisers' check. It lets only the first request of a page through to a real
+AI, answers all others itself, and ends its visit as soon as the guide has said its words. With the listener first, a
+slow answer of it looked like an AI that doesn't answer at all.
 
 It gets the message as it was typed, and nothing else. It answers with one word, which only our page sees:
 
