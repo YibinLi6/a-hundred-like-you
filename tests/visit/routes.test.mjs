@@ -488,6 +488,124 @@ test("a hospital's figure that is on the page says whom it is about when they as
     assert.equal(await said(words), `${all} ${english.everybodyThere}`, words);
 });
 
+test("with a hospital chosen, 'there' is that hospital, and England's figure is no answer", async () => {
+  const there = [
+    "And for women there?",
+    "What about men there?",
+    "How many men could kneel there?",
+    "How many people like me could kneel there?",
+    "¿Y las mujeres allí?",
+    "那里的女性呢？",
+    "在那里，男性怎么样？",
+    "Und für Frauen dort?",
+    "Et pour les femmes là-bas ?",
+  ];
+  const elsewhere = [
+    "How many still have pain there?",
+    "How many get there?",
+    "Will I be able to walk there?",
+    "And women?",
+    "¿Y las mujeres?",
+    "女性呢？",
+  ];
+  for (const [all, tools] of [
+    [there, ["my_hospital_desk"]],
+    [elsewhere, null],
+  ])
+    for (const words of all) {
+      const visit = await kneeling();
+      visit.setHospital("RRF");
+      visit.say(words);
+      await visit.finder.learn(words);
+      await prepareFigure(visit);
+      const found = route(visit, words);
+      if (tools) assert.deepEqual([found.known, found.tools], [null, tools], words);
+      else assert.notEqual(found.needed?.tool, "my_hospital_desk", words);
+    }
+  // Nobody knows where "there" is before a hospital is chosen. But "my hospital" asks which one that is.
+  for (const [words, isForADesk] of [
+    ["And for women there?", false],
+    ["And for men at my hospital?", true],
+    ["What about women at my hospital?", true],
+    ["¿Y los hombres en mi hospital?", true],
+    ["在我的医院，女性怎么样？", true],
+  ]) {
+    const visit = await kneeling();
+    visit.say(words);
+    await prepareFigure(visit);
+    assert.equal(String(route(visit, words).tools) === "my_hospital_desk", isForADesk, words);
+  }
+});
+
+test("in every language a hospital's figure says that it counts everybody there, whoever the question was about", async () => {
+  for (const [code, some, everybody] of [
+    [
+      "en",
+      [
+        "And for men at my hospital?",
+        "And for women there?",
+        "How many people like me can kneel at Wigan?",
+        "How many people like me could kneel there?",
+        "How did it go at Wigan for people with diabetes?",
+        "And the over 80s at Wigan?",
+      ],
+      ["How did it go at my hospital?", "How many could kneel at Wigan?", "I'm a woman. How did it go at Wigan?"],
+    ],
+    ["es", ["¿Y las mujeres allí?", "¿Y los hombres en mi hospital?"], ["¿Y en mi hospital?"]],
+    ["zh", ["那里的女性呢？", "在我的医院，女性怎么样？", "在Wigan，像我这样的人有多少能跪下？"], ["在Wigan怎么样？"]],
+    ["de", ["Und für Frauen dort?", "Wie viele Leute wie ich können in Wigan knien?"], ["Wie lief es in Wigan?"]],
+    ["fr", ["Et les hommes dans mon hôpital ?"], ["Et dans mon hôpital ?"]],
+    ["it", ["E gli uomini nel mio ospedale?"], ["E nel mio ospedale?"]],
+    ["pt", ["E as mulheres no meu hospital?"], ["E no meu hospital?"]],
+    ["ro", ["Dar femeile din spitalul meu?"], ["Dar în spitalul meu?"]],
+    ["tr", ["Peki benim hastanemdeki kadınlar?"], ["Peki benim hastanemde nasıl gitti?"]],
+  ]) {
+    await learn(code);
+    const { everybodyThere } = sentencesIn(code);
+    for (const words of [...some, ...everybody]) {
+      const visit = await kneeling();
+      visit.setHospital("RRF");
+      await visit.showHospital("RRF:knee-kneel");
+      visit.say(words);
+      await prepareFigure(visit);
+      const { known } = route(visit, words, { askedAt: new Set(["RRF"]) });
+      assert.match(known, /\[RRF:knee-kneel\]/, words);
+      assert.equal(known.includes(everybodyThere), some.includes(words), words);
+    }
+  }
+});
+
+test("a visit that began with a hospital's figure hears that, too, before anything is counted for the visitor", async () => {
+  for (const words of [
+    "And for women at Wigan?",
+    "For women at Wigan?",
+    "And for women there?",
+    "How many people like me can kneel at Wigan?",
+    "Wigan的女性呢？",
+  ]) {
+    const { visit } = await openVisit({ words: ["How many could kneel at Wigan?"] });
+    visit.matchWords();
+    visit.setJoint("knee");
+    visit.setHospital("RRF");
+    await visit.showHospital("RRF:knee-kneel");
+    visit.say(words);
+    await prepareFigure(visit);
+    const { known } = route(visit, words, { askedAt: new Set(["RRF"]) });
+    assert.ok(known?.includes(sentencesIn(visit.finder.language).everybodyThere), `${words} ${known}`);
+  }
+});
+
+test("where a hospital has too few answers for a figure, nothing is said of whom it counts", async () => {
+  const visit = await kneeling();
+  visit.setHospital("NT423");
+  await visit.showHospital("NT423:knee-kneel");
+  const words = "And for women there?";
+  visit.say(words);
+  await prepareFigure(visit);
+  const { known } = route(visit, words, { askedAt: new Set(["NT423"]) });
+  assert.ok(known && !known.includes(english.everybodyThere), known);
+});
+
 test("a number the guide names without counting is counted", async () => {
   const visit = await standing();
   const { needed } = route(visit, "Tell me about the shopping.", {
@@ -638,6 +756,50 @@ test("nobody guesses between hospitals of the same name", () => {
     ["Manchester Royal", 1],
   ])
     assert.equal(hospitalsIn(text, byCode).length, code, text);
+});
+
+test("a town with 's behind it is a hospital's when something of a hospital follows, and else a bath or somebody's name", () => {
+  for (const text of [
+    "Bath's too deep, how many can wash again?",
+    "Bath's upstairs. How many can climb stairs?",
+    "Reading's fine, walking isn't",
+    "Slough's hard to walk in, how many can?",
+    "Margaret's new hip is great. How did people get on?",
+    "Elizabeth's knee is worse than mine",
+    "Robert's knee is fine. How did people get on?",
+    "Shirley's back on her feet. How many are?",
+  ])
+    assert.equal(placeIn(text, names), null, text);
+  for (const [text, place] of [
+    ["How did it go at Bath's hospital?", "Bath"],
+    ["Reading's hospital, how was it?", "Reading"],
+    ["Bath's patients, how did they get on?", "Bath"],
+    ["What are Reading's figures?", "Reading"],
+    ["Is Bath's better?", "Bath"],
+    ["And Bath's?", "Bath"],
+    ["Wigan's closest to me. How did it go there?", "Wigan"],
+    ["How did it go at King's Lynn?", "King's Lynn"],
+    ["Is Guy's worse?", "Guy's"],
+  ])
+    assert.equal(placeIn(text, names), place, text);
+});
+
+test("beside a wish, where somebody lives is not where they ask about, unless they say so", async () => {
+  for (const [words, isAsked] of [
+    ["I live in York and want to kneel. How did people get on?", false],
+    ["I live in York. How did people get on?", true],
+    ["Vivo en York y quiero volver a arrodillarme. ¿Cómo les fue a los demás?", false],
+    ["我住在York，想再跪下来。大家恢复得怎么样？", false],
+    ["I live in York and want to kneel. How did it go there?", true],
+    ["I live in York and want to kneel. How did people get on at Epsom?", true],
+    ["I'm having it done in York. How did people get on?", true],
+    ["She would have it done at Epsom. How did it go for people there?", true],
+  ]) {
+    const visit = await kneeling();
+    visit.say(words);
+    await prepareFigure(visit);
+    assert.equal(route(visit, words).needed?.tool === "my_hospital_desk", isAsked, words);
+  }
 });
 
 test("the other languages know every way to ask", async () => {

@@ -46,6 +46,14 @@ const SHARED = new Set(
     " ",
   ),
 );
+// Of these somebody may have a new knee, too: "Robert's knee is fine."
+const PEOPLE = new Set([...SHARED, ..."agnes chelsea clare clementine jones robert shirley spencer stuart".split(" ")]);
+// What a hospital has. "Bath's patients" are a hospital's, and "Bath's too deep" is about a bath.
+const OWNED = new Set(
+  "patients people women men results result figures figure numbers number answers website surgeons doctors nurses".split(
+    " ",
+  ),
+);
 // Only hospitals of the NHS are called that: "Leeds General Infirmary".
 const PUBLIC = new Set(["general", "royal", "infirmary", "university", "teaching", "district", "county", "nhs"]);
 const IN_CHINESE = /\p{Script=Han}/u;
@@ -133,6 +141,13 @@ function withoutOwning(word, text, names) {
     : word;
 }
 
+// Whether the 's behind a name tells that it is a place, by the word after it.
+function isOwner(run, next) {
+  const [{ plain: word }] = run;
+  if (!run.at(-1).owns) return false;
+  return run.length > 1 || !(PEOPLE.has(word) || (WORDS_TOO.has(word) && next && !OWNED.has(next.plain)));
+}
+
 // Every place in a text: { run, next, text }, where run are its words and next is the word after them.
 function placesIn(text, names) {
   const words = wordsOf(text).map((word) => withoutOwning(word, text, names));
@@ -156,7 +171,7 @@ function placesIn(text, names) {
     const isPart =
       run[0].capital &&
       ((next?.capital && COMMON.has(next.plain)) ||
-        run.at(-1).owns ||
+        isOwner(run, next) ||
         AFTER.has(before?.plain) ||
         IN_CHINESE.test(text));
     if (!BEFORE.has(before?.plain) && !AFTER.has(next?.plain) && !isPart && run.length < words.length) continue;
