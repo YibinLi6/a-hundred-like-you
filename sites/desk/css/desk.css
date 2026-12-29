@@ -25,7 +25,13 @@
 
 .joint { clear: left; padding: var(--above) var(--side) 0; }
 /* The first figures follow at once, so that they are on the first screen. */
-.hidden-table + .joint { padding-top: 1.5rem; }
+.hidden-table + .joint { padding-top: 1rem; }
+/* On a laptop they stand whole above the bar with the questions. */
+@media screen and (min-width: 62.01rem) { .top { padding-top: .75rem; } }
+@media screen and (min-width: 62.01rem) and (max-width: 84rem) {
+  .who, .own-desk.early { width: calc(100% - 26.5rem - var(--side)); }
+  .hidden-table { grid-template-columns: 9.5rem minmax(0, 1fr); width: 24.5rem; margin-left: 2rem; }
+}
 .joint > p { max-width: 46em; margin-top: .75rem; }
 .joint > :is(h2, h3, p) + .fold { margin-top: 1rem; }
 .hidden-table + .joint > .fold:first-of-type { clear: both; }
