@@ -5,7 +5,7 @@ run_all.py calls this. To change the words, change them here. tools/pictures.mjs
 import json
 from math import ceil
 
-from ai_alone import FAR, ROUNDS, from_to
+from ai_alone import FAR, NAMES, ROUNDS, from_to
 from ai_ask import VISITOR_TIMES
 from ai_questions import MAY_NOT_KNOW, VISITOR
 from common import HERE, ROOT, listed, question, result, spelled, table, write_page
@@ -100,6 +100,13 @@ def asking_helped(found, asking):
             what = "Asking us took {} from worse than one published figure for everyone to better than that."
         came_of_it.setdefault(what, []).append(about["name"])
     return " ".join([*(what.format(listed(names)) for what, names in came_of_it.items()), our_figure_got_lost(asking)])
+
+
+def not_asked(found):
+    """The AIs that we had meant to ask, but that nobody has asked."""
+    them = [name for ai, name in NAMES.items() if ai.startswith("claude") and ai not in found["ais"]]
+    return (f"We had meant to ask {listed(them)} by Anthropic, too. {'It has' if len(them) == 1 else 'They have'} not been asked, "
+            "because that needs a paid key.") if them else ""
 
 
 def unpacked(ais):
@@ -372,6 +379,7 @@ def was_it_fair(found, asking):
 - **How it goes with any other assistant.** We had tried our three steps with {listed(tried)} before, on other people, and
   changed their wording until the assistant asked us.{as_they_were}""" if asking["ais"] else ""
     tests = "tests" if asking["ais"] else "test"
+    missing = f"\n- **How Claude does.** {not_asked(found)}" if not_asked(found) else ""
     return f"""## Was that fair?
 
 We gave the AIs the best chance we could:
@@ -385,7 +393,7 @@ We gave the AIs the best chance we could:
 This is what the {tests} can't show:
 
 - **What else an AI is good for.** It may explain an operation well. Nobody trained these to know such numbers.
-- **How an AI does that searches the web.** It may find NHS England's tables, or us.{visits}
+- **How an AI does that searches the web.** It may find NHS England's tables, or us.{missing}{visits}
 - **How it went for the others.** Only about one in four people who were operated on are in the records.
 
 Where it says that we read answers, that was Claude, an AI by Anthropic, which also helped to write the {tests}. Every answer is

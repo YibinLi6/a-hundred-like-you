@@ -136,6 +136,8 @@ This is what the tests can't show:
 
 - **What else an AI is good for.** It may explain an operation well. Nobody trained these to know such numbers.
 - **How an AI does that searches the web.** It may find NHS England's tables, or us.
+- **How Claude does.** We had meant to ask Claude Haiku 5.5 and Claude Opus 5.6 by Anthropic, too. They have not been asked,
+  because that needs a paid key.
 - **How it goes with real visitors.** Those of the walking group are made up. Their sentences are neat and leave nothing out.
 - **How it goes with any other assistant.** We had tried our three steps with Granite 4.0 H Micro and Gemma 4 26B before, on
   other people, and changed their wording until the assistant asked us.

@@ -361,7 +361,8 @@ off (24 of the 96 questions) and Qwen3.5 4B was 13.2 off. The figure for everyon
 like them 1.3. Chance alone would leave 0.8.
 
 **Who was asked.** Each AI got the questions as often as it says here, and then as often again with the leave to say that it
-doesn't know. Its size is how many numbers it has learned, as its maker rounds them.
+doesn't know. Its size is how many numbers it has learned, as its maker rounds them. We had meant to ask Claude Haiku 5.5 and
+Claude Opus 5.6 by Anthropic, too. They have not been asked, because that needs a paid key.
 
 |  | Made by | Its size | It ran on | Thinks before it answers | Each question was asked |
 | --- | --- | --- | --- | --- | --- |

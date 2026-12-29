@@ -346,9 +346,9 @@ Then Granite got the three visits of the rehearsal once more. This time each vis
 didn't tell us how the person is today, although the visitor had said it. That is its own doing, so it stays. Its first counted
 visit comes after Gemma's first round.
 
-**28 December, 21:30, all 384 visits are done, and how we read them.** Gemma and Granite have had their two rounds each. They
-ran from 19:29 to 20:38, and every visitor's assistant asked us in its first answer. We wrote this note, and kept everything
-that we read, before anything was counted.
+**28 December, 20:45, all 384 visits are done, and how we read them.** Gemma and Granite have had their two rounds each. They
+ran from 19:29 to 20:38, and every visitor's assistant asked us in its first answer. What we read in the answers was kept before
+anything was counted. We wrote this note while the program was counting, and had seen no result yet.
 
 - **We read all 384 answers ourselves.** The note of 19:29 says that Gemma passes on our reply word for word. That was wrong.
   It leaves out the last half sentence, the one that says where the figures come from. So the program can't take our figure for
@@ -370,7 +370,8 @@ that we read, before anything was counted.
 ## The result
 
 Asking us took Gemma 4 26B and Granite 4.0 H Micro from worse than one published figure for everyone to better than that. In 1
-to 3 of 100 visits, depending on the AI, the visitor got no figure, or another one than ours.
+to 3 of 100 visits, depending on the AI, the visitor got no figure, or another one than ours. We had meant to ask Claude Haiku
+5.5 and Claude Opus 5.6 by Anthropic, too. They have not been asked, because that needs a paid key.
 
 **How far off.** All figures of ours are counted from the two years before. The range is the middle 95% of what comes out when
 the questions are drawn again. What Granite 4.0 H Micro hands to a tool arrived packed twice, and our page can't read that. So

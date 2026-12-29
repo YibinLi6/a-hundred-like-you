@@ -7,7 +7,7 @@ import json
 from ai_alone import FAR, ROUNDS, TIMES
 from ai_ask import DATA, VISITOR_TIMES
 from common import listed, often, result, spelled, table, write_result
-from without_us import closest_first, first_only, off, some_of, verdict, whole
+from without_us import closest_first, first_only, not_asked, off, some_of, verdict, whole
 
 
 def way(counted):
@@ -62,7 +62,7 @@ def how_far(found):
 for people like them {known["like_them"]["off_by"]}. Chance alone would leave {chance}.
 
 **Who was asked.** Each AI got the questions as often as it says here, and then as often again with the leave to say that it
-doesn't know.{but} Its size is how many numbers it has learned, as its maker rounds them.
+doesn't know.{but} Its size is how many numbers it has learned, as its maker rounds them. {not_asked(found)}
 
 {table(["", "Made by", "Its size", "It ran on", "Thinks before it answers", "Each question was asked"], map(who, ais))}
 
