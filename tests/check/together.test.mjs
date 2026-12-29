@@ -810,6 +810,38 @@ test("a file that nobody can check is not used, and the page says which one", { 
   await refuses(/^region\.json says "noise": .+ That has to be a number/);
 });
 
+test(
+  "on a phone all twelve people are whole, above the buttons, and on a tall one the squares are, too",
+  { skip },
+  async (t) => {
+    for (const [width, height] of [
+      [390, 844],
+      [390, 664],
+      [360, 640],
+    ]) {
+      const page = await open(t, { width, height, hasTouch: true, isMobile: true });
+      const seen = await page.evaluate(() => {
+        const edges = (selector) => {
+          const all = [...document.querySelectorAll(selector)].map((one) => one.getBoundingClientRect());
+          return [Math.min(...all.map(({ top }) => top)), Math.max(...all.map(({ bottom }) => bottom)), all.length];
+        };
+        return {
+          people: edges("#together [data-desks] li"),
+          squares: edges("#together [role=gridcell]"),
+          foot: edges("#together .do"),
+        };
+      });
+      const [, feet, count] = seen.people,
+        [first, last] = seen.squares,
+        [foot] = seen.foot,
+        at = `${width}x${height}: ${JSON.stringify(seen)}`;
+      assert.equal(count, 12);
+      assert.ok(feet <= first && feet <= foot, at);
+      if (height > 800) assert.ok(last <= foot, at);
+    }
+  },
+);
+
 test("on a phone a finger on a square brings its sentence", { skip }, async (t) => {
   const page = await open(t, { width: 390, height: 844, hasTouch: true, isMobile: true });
   await page.locator("#together [data-more]").tap();

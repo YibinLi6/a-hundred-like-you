@@ -35,6 +35,12 @@ const letters = () =>
     }),
   ]);
 
+/** How high the words and buttons at the lower edge of a phone are, with the longest words that they have before the last desk is in. */
+const FOOT = 170;
+/** How much of the scene a phone shows between the title and those, as long as nobody scrolls. */
+const inSight = (scene, unit) =>
+  document.documentElement.clientHeight - (scene.getBoundingClientRect().top + scrollY) - FOOT * unit;
+
 export class Together {
   #published;
   #section;
@@ -245,7 +251,7 @@ export class Together {
     this.#keepRoom(narrow);
     this.#at = arrange({
       width,
-      height: scene.clientHeight,
+      height: narrow ? inSight(scene, unit) : scene.clientHeight,
       unit,
       cells,
       headroom: this.#grid.headroom(cells, width),
@@ -253,7 +259,7 @@ export class Together {
       dpr: devicePixelRatio,
     });
     scene.style.height = narrow ? `${this.#at.height}px` : "";
-    scene.style.setProperty("--strip", `${this.#at.strip}px`);
+    for (const name of ["strip", "lift"]) scene.style.setProperty(`--${name}`, `${this.#at[name]}px`);
     const { field, places, desks, room } = this.#at;
     this.#sum.sweep(places.map(({ x, y }) => (x / width) * 0.75 + ((y - field.y) / field.h) * 0.25));
     this.#picture.fit(this.#at, this.#sum);
