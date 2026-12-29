@@ -100,10 +100,10 @@ test(
         await says(
           page,
           desks === tables.length
-            ? "The last desk is in"
+            ? "The last table is in"
             : desks === tables.length - 1
-              ? `${desks} of ${tables.length} desks are in. One is missing`
-              : `${desks} of ${tables.length} desks`,
+              ? `${desks} of ${tables.length} tables are in. One is missing`
+              : `${desks} of ${tables.length} tables`,
         );
       }
       const shown = await squares(page);
@@ -134,13 +134,13 @@ test("the sentence at the end is counted from the same squares, and says of whom
   await pressed(page, "more");
   await says(page, "One is missing, and the sum is still noise.");
   await pressed(page, "next");
-  await says(page, "The last desk is in and the noise is gone.");
+  await says(page, "The last table is in and the noise is gone.");
   const all = people[REGION].reduce((sum, count) => sum + count, 0);
   const could = people[REGION].filter((_, cell) => cell % 5 >= 3).reduce((sum, count) => sum + count, 0);
   // Whoever comes from the main page has another figure in mind, the one for people like them.
   assert.equal(
     await textOf(page, "#together [data-status]"),
-    `The last desk is in and the noise is gone. Yellow columns: ${could.toLocaleString("en-GB")} of ${all.toLocaleString("en-GB")} people. Of everyone in the North East, ${Math.round((100 * could) / all)} of 100 could kneel down and get up again with little or no difficulty.`,
+    `The last table is in and the noise is gone. Yellow columns: ${could.toLocaleString("en-GB")} of ${all.toLocaleString("en-GB")} people. Of everyone in the North East, ${Math.round((100 * could) / all)} of 100 could kneel down and get up again with little or no difficulty.`,
   );
 });
 
@@ -150,20 +150,20 @@ test("any desk can be taken out, and the noise is back until it returns", { skip
   await pressed(page, "more");
   await says(page, "One is missing");
   await pressed(page, "next");
-  await says(page, "The last desk is in");
+  await says(page, "The last table is in");
   await page.locator("#together [data-desks] button").nth(4).click();
-  await says(page, "One desk is out, and the sum is noise again.");
+  await says(page, "One table is out, and the sum is noise again.");
   assert.deepEqual(
     (await squares(page)).map(({ step }) => step),
     sumOf(tables.toSpliced(4, 1)).map(stepOf),
   );
   assert.equal(await textOf(page, "#together [data-next]"), "Put it back");
   await pressed(page, "next");
-  await says(page, "The last desk is in");
+  await says(page, "The last table is in");
   await pressed(page, "next");
-  await says(page, "One desk is out");
+  await says(page, "One table is out");
   await pressed(page, "more");
-  await says(page, "1 of 12 desks");
+  await says(page, "Here is the first hidden table.");
 });
 
 test("by keyboard: every desk in, a square read as a sentence, and a desk out again", { skip }, async (t) => {
@@ -184,7 +184,7 @@ test("by keyboard: every desk in, a square read as a sentence, and a desk out ag
   }
   for (let desk = 2; desk <= 12; desk += 1) {
     await page.keyboard.press("Enter");
-    await says(page, desk === 12 ? "The last desk is in" : `${desk} of 12 desks`);
+    await says(page, desk === 12 ? "The last table is in" : `${desk} of 12 tables`);
   }
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
@@ -214,7 +214,7 @@ test("by keyboard: every desk in, a square read as a sentence, and a desk out ag
   );
   assert.match(await tag(), /In the sum\. Press to take it out\./);
   await page.keyboard.press("Enter");
-  await says(page, "One desk is out");
+  await says(page, "One table is out");
   assert.equal((await focused()).pressed, "false");
 });
 
@@ -225,7 +225,7 @@ test(
     const page = await open(t);
     await page.locator("#together [data-more]").press("Enter");
     await says(page, "One is missing");
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Add the last desk");
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Add the last one");
   },
 );
 
@@ -252,7 +252,7 @@ test("nothing is said until somebody presses, and then what has come of it, once
     await page.waitForTimeout(500);
     assert.deepEqual(await heard(), []);
     await page.locator("#together [data-next]").press("Enter");
-    await says(page, "2 of 12 desks");
+    await says(page, "2 of 12 tables");
     assert.equal((await heard()).length, 1);
   }
 });
@@ -304,7 +304,7 @@ for (const [what, file] of [
       page.locator(`#together [data-${name}]`).evaluate((button) => getComputedStyle(button).opacity);
     assert.equal(await opacity("next"), "0.45", "it can't do anything yet, and looks like that");
     await page.locator("#together [data-next]").click({ force: true });
-    assert.deepEqual(await kept(page), ["Add the next desk"]);
+    assert.deepEqual(await kept(page), ["Add a table"]);
     assert.equal(await opacity("next"), "1", "one can see that the press counts");
     await page.locator("#together [data-more]").focus();
     await page.keyboard.press("Enter");
@@ -312,7 +312,7 @@ for (const [what, file] of [
     letGo();
     await says(page, "One is missing, and the sum is still noise.");
     assert.deepEqual(await kept(page), []);
-    assert.equal(await textOf(page, "#together [data-next]"), "Add the last desk");
+    assert.equal(await textOf(page, "#together [data-next]"), "Add the last one");
   });
 }
 
@@ -441,7 +441,7 @@ test("the last words fit exactly into the room that is kept for them", { skip },
     await says(page, "One is missing");
     const kept = await room();
     await pressed(page, "next");
-    await says(page, "The last desk is in");
+    await says(page, "The last table is in");
     assert.equal(await room(), kept, `${width} pixels wide`);
     await page.close();
   }
@@ -494,14 +494,14 @@ test(
     await pressed(page, "more");
     await says(page, "One is missing, and the sum is still noise.");
     await pressed(page, "next");
-    await says(page, "The last desk is in and the noise is gone.");
+    await says(page, "The last table is in and the noise is gone.");
     assert.deepEqual(
       (await squares(page)).map(({ text }) => Number(text.replace(",", ""))),
       sumOf(tables),
     );
     await page.evaluate(() => globalThis.goOn());
     await page.waitForTimeout(500);
-    assert.match(await textOf(page, "#together [data-aloud]"), /^The last desk is in/);
+    assert.match(await textOf(page, "#together [data-aloud]"), /^The last table is in/);
     assert.equal(await page.getAttribute("#together", "data-counts"), "clear");
   },
 );
@@ -511,14 +511,14 @@ test("every press counts, however quickly one follows the other", { skip }, asyn
   await page.evaluate(() => {
     for (let i = 0; i < 3; i += 1) document.querySelector("#together [data-next]").click();
   });
-  await says(page, "4 of 12 desks");
+  await says(page, "4 of 12 tables");
   await page.evaluate(() => {
     const desk = document.querySelectorAll("#together [data-desks] button")[1];
     desk.click();
     desk.click();
     desk.click();
   });
-  await says(page, "3 of 12 desks");
+  await says(page, "3 of 12 tables");
 });
 
 test("with less movement everything is there at once", { skip }, async (t) => {
@@ -553,15 +553,15 @@ test("the buttons change their words, but never the piece of text that holds the
         texts.map((text) => (text.isConnected && text.parentNode.childNodes.length === 1 ? text.data : "taken away")),
       texts,
     );
-  assert.deepEqual(await words(), ["Add the next desk", "All but the last"]);
+  assert.deepEqual(await words(), ["Add a table", "All but the last"]);
   await pressed(page, "more");
   await says(page, "One is missing");
-  assert.deepEqual(await words(), ["Add the last desk", "All but the last"]);
+  assert.deepEqual(await words(), ["Add the last one", "All but the last"]);
   await pressed(page, "next");
-  await says(page, "The last desk is in");
+  await says(page, "The last table is in");
   assert.deepEqual(await words(), ["Take one away", "Start again"]);
   await pressed(page, "next");
-  await says(page, "One desk is out");
+  await says(page, "One table is out");
   assert.deepEqual(await words(), ["Put it back", "Start again"]);
 });
 
@@ -575,11 +575,15 @@ test("it works with every region", { skip }, async (t) => {
   const page = await open(t);
   for (const { id, name } of REGIONS) {
     await choose(page, id);
-    await untilText(page, "#together [data-status]", new RegExp(`^1 of \\d+ desks in (the )?${name} is in`));
+    await untilText(
+      page,
+      "#together [data-status]",
+      new RegExp(`each hospital in (the )?${name}\\. Here is the first hidden table\\.`),
+    );
     await pressed(page, "more");
     await says(page, "One is missing");
     await pressed(page, "next");
-    await says(page, "The last desk is in");
+    await says(page, "The last table is in");
     assert.match(
       await textOf(page, "#together [data-status] b"),
       new RegExp(`^Of everyone in (the )?${name}, \\d+ of 100 could kneel`),
@@ -627,32 +631,32 @@ test(
     );
     assert.deepEqual(
       [await where(page), await last(page)],
-      ["It was asked at its own address. Open its page", desks[0].page],
+      ["It came from its own website. Open its page", desks[0].page],
     );
     await pressed(page, "next");
-    await says(page, "2 of 12 desks");
+    await says(page, "2 of 12 tables");
     assert.deepEqual(
       addresses(),
       desks.slice(0, 3).map(({ table }) => table),
     );
     assert.deepEqual(
       [await where(page), await last(page)],
-      ["Each of the 2 was asked at its own address. Open the page of the last one", desks[1].page],
+      ["Each of the 2 came from its own website. Open the page of the last one", desks[1].page],
     );
     await pressed(page, "more");
     await says(page, "One is missing");
     assert.deepEqual(addresses().toSorted(), desks.map(({ table }) => table).toSorted());
     await pressed(page, "next");
-    await says(page, "The last desk is in");
+    await says(page, "The last table is in");
     assert.equal(await page.locator("#together [data-asked]").isVisible(), false, "the last words need its room");
     await pressed(page, "next");
     await pressed(page, "next");
-    await says(page, "The last desk is in");
+    await says(page, "The last table is in");
     await pressed(page, "next");
-    await says(page, "One desk is out");
+    await says(page, "One table is out");
     assert.deepEqual(
       [await where(page), await last(page)],
-      ["Each of the 11 was asked at its own address. Open the page of the last one", desks[4].page],
+      ["Each of the 11 came from its own website. Open the page of the last one", desks[4].page],
       "the one that was put back",
     );
     assert.equal(asked.length, 12, "whoever takes one away and puts it back asks nobody again");
@@ -670,7 +674,7 @@ for (const [what, fault, why] of [
       other[7] ^= 1;
       return other;
     },
-    "sent another table than its region has for it, so it is not used.",
+    "sent another table than its region has for it, so that one is not used.",
   ],
 ]) {
   test(`a desk that ${what} is named, the noise stays without it, and it can be asked again`, { skip }, async (t) => {
@@ -681,16 +685,16 @@ for (const [what, fault, why] of [
     t.after(() => faults.delete(table));
     const page = await open(t, { expected: /404/ });
     await pressed(page, "more");
-    await says(page, `10 of 12 desks in the North East are in. ${name} ${why} Without it the noise stays.`);
+    await says(page, `10 of 12 tables are in. The website for ${name} ${why} Without it the noise stays.`);
     await pressed(page, "next");
-    await says(page, "11 of 12 desks");
+    await says(page, "11 of 12 tables");
     assert.ok((await textOf(page, "#together [data-status]")).endsWith("Without it the noise stays."));
     assert.equal(await page.getAttribute("#together", "data-counts"), "");
     assert.equal(await textOf(page, "#together [data-next]"), "Ask again");
     assert.equal(await page.locator("#together [data-desks] button").nth(3).getAttribute("aria-pressed"), "false");
     faults.delete(table);
     await pressed(page, "next");
-    await says(page, "The last desk is in and the noise is gone.");
+    await says(page, "The last table is in and the noise is gone.");
     assert.equal(await last(page), desks[3].page);
   });
 }
@@ -758,7 +762,7 @@ test("a file that was changed on its way is not added up, and the page says so",
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.name), "region", "the link leads to the choice");
   await choose(page, "london");
-  await untilText(page, "#together [data-status]", "desks in London is in");
+  await untilText(page, "#together [data-status]", "each hospital in London. Here is the first hidden table.");
   await choose(page, REGION);
   await untilText(page, "#together [data-status]", refused);
   await pressed(page, "more");
@@ -847,7 +851,7 @@ test("on a phone a finger on a square brings its sentence", { skip }, async (t) 
   await page.locator("#together [data-more]").tap();
   await says(page, "One is missing");
   await page.locator("#together [data-next]").tap();
-  await says(page, "The last desk is in");
+  await says(page, "The last table is in");
   await page.locator("#together [role=row]:not(.heads)").nth(2).locator("[role=gridcell]").nth(3).tap();
   assert.match(await textOf(page, "#together .tag"), /who started out like that/);
 });

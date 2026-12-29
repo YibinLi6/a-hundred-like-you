@@ -152,8 +152,9 @@ the website that said it.
 Several websites fill it in together. The visitor reads the words that would go out and taps once. Then our
 recovery desk and our evidence desk answer, the desks of 256 hospitals say how it went for people like the
 visitor, and whoever gardens and wants to kneel also gets a line from Sow Clock, a website of another team.
-Its name has a frame, because we don't run that website and haven't checked it. No AI is needed: code words
-the request, and code answers it.
+It stands at the first April, May or June in which they may kneel again. For a new knee in May, the next April
+says: *Before the last frost, sow peas, carrots and lettuce.* Its name has a frame, because we don't run that
+website and haven't checked it. No AI is needed: code words the request, and code answers it.
 
 When to call 999 and 111 stands at the foot of the page before anybody has been asked. A website that does not
 answer is left out, the page says so, and it is good without it. Somebody who tells the month of the operation

@@ -369,27 +369,23 @@ export class Together {
     if (whole) {
       const { figure, did, people, can } = this.#answer;
       return [
-        `The last desk is in and the noise is gone. Yellow\u00a0columns: ${number(can)}\u00a0of\u00a0${number(people)}\u00a0people. `, // "yellow columns" and the figures each in one line
+        `The last table is in and the noise is gone. Yellow\u00a0columns: ${number(can)}\u00a0of\u00a0${number(people)}\u00a0people. `, // "yellow columns" and the figures each in one line
         el("b", { class: "t-sub" }, `Of everyone in ${where}, ${figure} ${did}.`), // or it seems to be about people like the visitor
       ];
     }
     if (this.#seen) {
       const out = all - settled;
       return [
-        `${out === 1 ? "One desk is" : `${out} desks are`} out, and the sum is noise again. It is the same with any of them. Press a person to try.`,
+        `${out === 1 ? "One table is" : `${out} tables are`} out, and the sum is noise again. It is the same with any of them. Press a person to try.`,
       ];
     }
-    if (this.#without.size > 0) return [`${settled} of ${all} desks in ${where} are in. ${this.#sayWithout()}`];
+    if (this.#without.size > 0) return [`${settled} of ${all} tables are in. ${this.#sayWithout()}`];
     if (settled === 0)
-      return [
-        `We made a small website for each of the ${all} hospitals in ${where}, its desk. Every desk holds a hidden table: on its own, it is noise.`,
-      ];
+      return [`We made a website for each hospital in ${where}. Their hidden tables are on their way.`];
     if (settled === 1)
-      return [
-        `1 of ${all} desks in ${where} is in, the website for one hospital. This is its whole table, and it is noise.`,
-      ];
-    if (settled === all - 1) return [`${settled} of ${all} desks are in. One is missing, and the sum is still noise.`];
-    return [`${settled} of ${all} desks in ${where} are in. Added up, their tables are still noise.`];
+      return [`We made a website for each hospital in ${where}. Here is the first hidden table. Alone, it is noise.`];
+    if (settled === all - 1) return [`${settled} of ${all} tables are in. One is missing, and the sum is still noise.`];
+    return [`${settled} of ${all} tables are in. Added up, they are still noise.`];
   }
 
   /** Which desks are not in the sum although they were asked, and what that means. */
@@ -397,12 +393,12 @@ export class Together {
     const [desk] = [...this.#without].slice(-1),
       { name } = this.#desks[desk];
     if (this.#without.size > 1)
-      return `${this.#without.size} desks did not send the table that fits, the last of them ${name}. Without them the noise stays.`;
+      return `${this.#without.size} websites did not send the table that fits, the last of them the one for ${name}. Without these tables the noise stays.`;
     const what =
       this.#sent.get(desk) === "other"
-        ? "sent another table than its region has for it, so it is not used"
+        ? "sent another table than its region has for it, so that one is not used"
         : "did not send its table";
-    return `${name} ${what}. Without it the noise stays.`;
+    return `The website for ${name} ${what}. Without it the noise stays.`;
   }
 
   /** Where the tables in the sum come from, with a link to the desk whose table came last. The link stays the same one: somebody may be on it. */
@@ -411,7 +407,7 @@ export class Together {
       [words, link] = asked.children,
       desk = this.#joined.findLast((one) => this.#sum.wants(one)) ?? 0;
     asked.hidden = settled === 0;
-    words.textContent = `${settled === 1 ? "It was asked" : `Each of the ${settled} was asked`} at its own address.`;
+    words.textContent = `${settled === 1 ? "It" : `Each of the ${settled}`} came from its own website.`;
     link.textContent = settled === 1 ? "Open its page" : "Open the page of the last one";
     link.href = this.#desks[desk].page;
   }
@@ -428,8 +424,8 @@ export class Together {
           : this.#without.size > 0 && missing === this.#without.size
             ? "Ask again"
             : missing < 2
-              ? "Add the last desk"
-              : "Add the next desk",
+              ? "Add the last one"
+              : "Add a table",
     );
     relabel(more, this.#seen ? "Start again" : "All but the last");
     const goes = !this.#seen && missing < 3;

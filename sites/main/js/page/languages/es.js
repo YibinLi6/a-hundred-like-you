@@ -68,7 +68,7 @@ const sentences = {
   "Before a new hip or knee, the NHS asks: can you kneel? Does pain bother you in bed at night? About six months later it asks again.": "Antes de una prótesis de cadera o de rodilla, el NHS pregunta: ¿puede arrodillarse? ¿Le molesta el dolor por la noche en la cama? Unos seis meses después vuelve a preguntar.", // not read yet
   "NHS England publishes the answers without names. We count them: {1} operations from {2} to {3}. Of all who had the operation, {4} answered both times and are counted here.": "NHS England publica las respuestas sin nombres. Nosotros las contamos: {1} operaciones, de {2} a {3}. De todas las personas operadas, {4} respondieron las dos veces y se cuentan aquí.",
   "About six months later": "Unos seis meses después",
-  "One hospital knows too few people like you": "Un solo hospital conoce a muy pocas personas como usted",
+  "Most hospitals know too few people like you": "La mayoría de los hospitales conocen a muy pocas personas como usted", // not read yet
   "A typical patient finds {1} people like them at their own hospital. In all of England there are {2}.": "Lo típico es encontrar a {1} personas parecidas en el propio hospital. En toda Inglaterra hay {2}.",
   "about {1}": "unas {1}",
   "So we made {1} small websites, one for each hospital. When you ask, your browser adds up the answers from all of them.": "Por eso hicimos {1} páginas web pequeñas, una por cada hospital. Cuando usted pregunta, su navegador suma las respuestas de todas.", // not read yet
@@ -379,7 +379,7 @@ const sentences = {
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "¿Por qué {1} y no {2}?", // not read yet
   "Why {1} hospitals?": "¿Por qué {1} hospitales?", // not read yet
-  "One hospital has too few people like you to tell. Added up, they are enough.": "En un solo hospital hay muy pocas personas como usted para saberlo. Sumadas todas, son suficientes.", // not read yet
+  "Most hospitals have too few people like you to tell. Added up, they are enough.": "En la mayoría de los hospitales hay muy pocas personas como usted para saberlo. Sumadas todas, son suficientes.", // not read yet
   "One hospital alone leaves more to chance than all of them together.": "Con un solo hospital, la cifra depende más del azar que con todos juntos.", // not read yet
   "At one hospital": "En un solo hospital", // not read yet
   "All {1} together": "Los {1} juntos", // not read yet

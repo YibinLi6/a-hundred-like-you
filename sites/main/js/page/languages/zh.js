@@ -70,7 +70,7 @@ const sentences = {
   "Before a new hip or knee, the NHS asks: can you kneel? Does pain bother you in bed at night? About six months later it asks again.": "换髋关节或膝关节之前，NHS会问：您能跪下吗？晚上躺在床上，疼痛会影响您吗？大约六个月后，再问一次。", // not read yet
   "NHS England publishes the answers without names. We count them: {1} operations from {2} to {3}. Of all who had the operation, {4} answered both times and are counted here.": "NHS England公布这些回答，不带姓名。我们来统计：{1}例手术，从{2}到{3}。所有做过手术的人里，{4}两次都回答了，这里统计的就是他们。",
   "About six months later": "大约六个月后",
-  "One hospital knows too few people like you": "一家医院里，像您这样的人太少",
+  "Most hospitals know too few people like you": "大多数医院里，像您这样的人太少", // not read yet
   "A typical patient finds {1} people like them at their own hospital. In all of England there are {2}.": "通常，一位患者在自己的医院里能找到{1}个和自己相似的人。整个英格兰则有{2}个。",
   "about {1}": "约{1}",
   "So we made {1} small websites, one for each hospital. When you ask, your browser adds up the answers from all of them.": "所以我们做了{1}个小网站，每家医院对应一个。您提问时，您的浏览器会把所有网站的答案加在一起。", // not read yet
@@ -377,7 +377,7 @@ const sentences = {
   // The same for other people, and at four ages.
   "Why {1} and not {2}?": "为什么是{1}，不是{2}？", // not read yet
   "Why {1} hospitals?": "为什么要看{1}家医院？", // not read yet
-  "One hospital has too few people like you to tell. Added up, they are enough.": "一家医院里像您这样的人太少，看不出来。加在一起就够了。", // not read yet
+  "Most hospitals have too few people like you to tell. Added up, they are enough.": "大多数医院里像您这样的人太少，看不出来。加在一起就够了。", // not read yet
   "One hospital alone leaves more to chance than all of them together.": "只看一家医院，数字比所有医院加在一起更容易碰巧偏高或偏低。", // not read yet
   "At one hospital": "在一家医院", // not read yet
   "All {1} together": "{1}家加在一起", // not read yet

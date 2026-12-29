@@ -168,7 +168,7 @@ export function manyPeople(page, { part }) {
       fill(
         therefore,
         isLike
-          ? said(t`One hospital has too few people like you to tell. Added up, they are enough.`)
+          ? said(t`Most hospitals have too few people like you to tell. Added up, they are enough.`)
           : t`One hospital alone leaves more to chance than all of them together.`,
       );
       fill(one.name, t`At one hospital`);
