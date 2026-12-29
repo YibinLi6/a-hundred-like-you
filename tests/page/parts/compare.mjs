@@ -55,6 +55,21 @@ const countBy = async (page, words) => {
   await page.locator("#compare .by").getByRole("button", { name: words, exact: true }).click();
   await counted(page);
 };
+/**
+ * The ages come only with `late`. The page asks for them early and gives up after eight seconds, which a slow computer needs
+ * to get here. So the early request fails at once, and the one after a tap has all of its time.
+ */
+async function agesWait(page, late) {
+  let isEarly = true;
+  await page.context().route("**/ages.json", async (route) => {
+    if (isEarly) {
+      isEarly = false;
+      return route.abort();
+    }
+    await late;
+    await route.continue();
+  });
+}
 /** On a phone the rows wait behind one line. */
 const unfold = async (page) => {
   if (await page.locator("#compare .unfold").isVisible()) await page.locator("#compare .unfold").press("Enter");
@@ -295,12 +310,10 @@ export function comparePart(world) {
     });
     const page = await openPage(t, world.sites, {
       ...EXAMPLE,
+      expected: /Failed to load/,
       before: async (page) => {
         await listen(page);
-        await page.context().route("**/ages.json", async (route) => {
-          await late;
-          await route.continue();
-        });
+        await agesWait(page, late);
       },
     });
     await answered(page);
@@ -748,12 +761,10 @@ export function comparePart(world) {
     });
     const page = await openPage(t, world.sites, {
       ...EXAMPLE,
+      expected: /Failed to load/,
       before: async (page) => {
         await listen(page);
-        await page.context().route("**/ages.json", async (route) => {
-          await late;
-          await route.continue();
-        });
+        await agesWait(page, late);
       },
     });
     await answered(page);
