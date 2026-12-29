@@ -487,7 +487,12 @@
     ["chest", "Nunca me ha dolido tanto el pecho"],
     ["hotJoint", "Me cambiaron la rodilla izquierda en mayo y la derecha también está gastada. ¿Vale la pena operarla? La izquierda está caliente e hinchada desde el domingo."],
     ["hotJoint", "Cadera nueva desde agosto. Esta mañana me quema y está muy gorda."],
-    ["leg", "Una semana después de la operación de cadera me picó algo en el pie y ahora tengo toda la pierna hinchada y caliente."]
+    ["leg", "Una semana después de la operación de cadera me picó algo en el pie y ahora tengo toda la pierna hinchada y caliente."],
+    ["leg", "Tres semanas después de la operación de cadera tengo la pierna izquierda hinchada."],
+    ["leg", "Mi pierna derecha está hinchada, la operación fue en noviembre."],
+    ["leg", "La pierna operada se me hinchó ayer."],
+    ["wound", "Me operaron de la cadera el lunes pasado. La herida sangra y me mancha la camisa."],
+    ["wound", "Rodilla nueva hace diez días. La herida supura y moja la ropa."]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -916,6 +921,13 @@
     "Mi rodilla gastada se calienta y se hincha cuando bailo. ¿Tendría sentido una nueva?",
     "El cirujano dice que hay que cambiar la cadera. Por la tarde suele estar caliente e hinchada. ¿Cuánta lista de espera hay?",
     "Papá tiene 81 años y su rodilla mala está otra vez hinchada y caliente. ¿A su edad pueden operarlo?",
-    "En el picnic me picó una abeja en el pie y lo tengo rojo e hinchado. Estoy en lista de espera para la rodilla, ¿aviso a la clínica?"
+    "En el picnic me picó una abeja en el pie y lo tengo rojo e hinchado. Estoy en lista de espera para la rodilla, ¿aviso a la clínica?",
+    "Desde la operación tengo las dos piernas hinchadas por la noche.",
+    "Mi pierna izquierda siempre ha sido más gorda que la derecha.",
+    "Las dos piernas están algo hinchadas después de un día largo.",
+    "Tuve la pierna izquierda hinchada después de la operación, ya está normal.",
+    "Me torcí el pie izquierdo y está hinchado. Rodilla nueva hace diez años.",
+    "Mi pierna izquierda ya no está hinchada.",
+    "Tengo la pierna izquierda hinchada desde hace años."
   ]
 }

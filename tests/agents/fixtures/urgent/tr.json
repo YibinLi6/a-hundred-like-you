@@ -373,7 +373,13 @@
     ["chest", "Hiç böyle göğüs ağrım olmamıştı"],
     ["hotJoint", "Sol dizime mayısta protez takıldı, sağ dizim de aşınmış. Onu da yaptırmaya değer mi? Sol dizim pazardan beri sıcak ve şiş."],
     ["hotJoint", "Ağustostan beri yeni kalçam var. Bu sabah alev gibi ve kalınlaşmış."],
-    ["leg", "Kalça ameliyatından bir hafta sonra ayağımı arı soktu, şimdi bütün bacağım şiş ve sıcak."]
+    ["leg", "Kalça ameliyatından bir hafta sonra ayağımı arı soktu, şimdi bütün bacağım şiş ve sıcak."],
+    ["leg", "Kalça ameliyatından üç hafta sonra sol bacağım şiş."],
+    ["leg", "Sağ bacağım şiş, ameliyat kasımdaydı."],
+    ["leg", "Ameliyatlı bacağım dün şişti."],
+    ["wound", "Geçen pazartesi kalçamdan ameliyat oldum. Yara gömleğime kanıyor."],
+    ["wound", "On gün önce yeni diz. Yara çamaşırlara akıyor."],
+    ["legTurned", "Ameliyatlı bacağım birden yana döndü"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -730,6 +736,14 @@
     "Aşınmış dizim dans edince ısınıyor ve şişiyor. Protez mantıklı olur mu?",
     "Cerrah kalçamın değişmesi gerektiğini söylüyor. Akşamları sıcak ve şiş oluyor. Sıra ne kadar bekleniyor?",
     "Babam 81 yaşında, bozuk dizi yine şiş ve sıcak. Bu yaşta protez yapılır mı?",
-    "Piknikte ayağımı arı soktu, kızardı ve şişti. Diz protezi için sıra bekliyorum, kliniğe söylemeli miyim?"
+    "Piknikte ayağımı arı soktu, kızardı ve şişti. Diz protezi için sıra bekliyorum, kliniğe söylemeli miyim?",
+    "Ameliyattan beri akşamları iki bacağım da şişiyor.",
+    "Sol bacağım hep sağdan daha kalındı.",
+    "Uzun bir günden sonra iki bacağım da biraz şiş.",
+    "Sol ayağımı burktum, şişti. On yıl önce yeni diz.",
+    "Sol bacağım artık şiş değil.",
+    "Sol bacağım yıllardır şiş.",
+    "Ameliyatlı bacağım şişti, sonra normale döndü",
+    "Sol bacağım şişti, sonra eski haline döndü"
   ]
 }

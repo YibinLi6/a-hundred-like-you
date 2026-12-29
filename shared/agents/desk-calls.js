@@ -11,6 +11,8 @@ export const OUR_PAGE = "A Hundred Like You";
 const FOR_WHOM = `The page "${OUR_PAGE}" asks this for one of its visitors. Answer in one or two short, plain sentences, without a list or a table.`;
 // The runtime's tool for forms and charts. We take only words from another site.
 const DRAWS = "render_cruse";
+/** No report of our desks is half as long. A stranger could send one without an end. */
+const MOST_OF_A_REPORT = 20_000;
 
 /**
  * One step of a desk's agent. A field called "about", as our desks have it, always gets the request as well. And what its
@@ -24,7 +26,10 @@ export async function askDesk(call, ask) {
     tools = (call.tools ?? []).filter((tool) => tool.function.name !== DRAWS);
   const itself = withTheRequest(messages, tools),
     news = newReport(messages);
-  if (news) return itself && !referencesIn(news.text).length ? calling([itself]) : saying(news.text);
+  if (news) {
+    const text = news.text.slice(0, MOST_OF_A_REPORT);
+    return itself && !referencesIn(text).length ? calling([itself]) : saying(text);
+  }
   if (itself?.function.arguments === "{}") return calling([itself]);
   const reply = await ask(messages, tools);
   const isGuess = !reply.toolCalls.length && !toolsUsed(messages).used.size && !referencesIn(reply.content).length;

@@ -160,6 +160,7 @@ export class ModelCalls {
   async #withAnswer(said, { ask: question, orElse }, { call, agent, ask, turn }) {
     const start = startOf(said, 1);
     await whenReady();
+    turn.abort.signal.throwIfAborted();
     turn.onCaption(this.#wording.guarded(start, turn), { final: false });
     const messages = this.#withContext([call.messages[0], { role: "user", content: question }], agent);
     const reply = await ask(messages, [], { brief: CAPTION, quiet: true }).catch((error) => {

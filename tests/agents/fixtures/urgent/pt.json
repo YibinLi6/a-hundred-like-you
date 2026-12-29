@@ -370,7 +370,12 @@
     ["chest", "Nunca tive uma dor no peito assim"],
     ["hotJoint", "Trocaram-me o joelho esquerdo em maio e o direito também está gasto. Vale a pena operá-lo? O esquerdo está quente e inchado desde domingo."],
     ["hotJoint", "Anca nova desde agosto. Hoje de manhã está a arder e muito grossa."],
-    ["leg", "Uma semana depois da operação à anca uma vespa picou-me no pé, e agora a perna toda está inchada e quente."]
+    ["leg", "Uma semana depois da operação à anca uma vespa picou-me no pé, e agora a perna toda está inchada e quente."],
+    ["leg", "Três semanas depois da operação à anca tenho a perna esquerda inchada."],
+    ["leg", "A minha perna direita está inchada, a operação foi em novembro."],
+    ["leg", "A perna operada inchou ontem."],
+    ["wound", "Fui operada à anca na segunda-feira passada. A ferida sangra através da camisa."],
+    ["wound", "Joelho novo há dez dias. A ferida deita líquido para a roupa."]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -731,6 +736,13 @@
     "O meu joelho gasto aquece e fica inchado e quente quando danço. Uma prótese teria sentido?",
     "O cirurgião diz que a anca tem de ser substituída. À noite está muitas vezes quente e inchada. Quanto tempo de espera há?",
     "O pai tem 81 anos e o joelho mau está outra vez inchado e quente. Com essa idade ainda o podem operar?",
-    "No piquenique uma abelha picou-me no pé, está vermelho e inchado. Estou à espera da prótese do joelho, aviso a clínica?"
+    "No piquenique uma abelha picou-me no pé, está vermelho e inchado. Estou à espera da prótese do joelho, aviso a clínica?",
+    "Desde a operação tenho as duas pernas inchadas à noite.",
+    "A minha perna esquerda sempre foi mais grossa do que a direita.",
+    "As duas pernas estão um pouco inchadas depois de um dia longo.",
+    "Depois da operação tinha a perna esquerda inchada, agora já está normal.",
+    "Torci o pé esquerdo e está inchado. Joelho novo há dez anos.",
+    "A perna esquerda já não está inchada.",
+    "A perna esquerda está inchada há anos."
   ]
 }

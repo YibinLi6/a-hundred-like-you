@@ -150,7 +150,7 @@ function holdCaptions(turn) {
     if (!listening.isOpen) return onCaption(...caption);
     if (!held)
       listening.wait({ goesOn: true }).then(() => {
-        if (!isStopped(turn)) onCaption(...held);
+        if (!isStopped(turn) && !turn.isOver) onCaption(...held); // it is over once code answers instead of the AI
       });
     held = caption;
   };

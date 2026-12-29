@@ -255,3 +255,12 @@ test("an AI hears which card it must not use, and a look at that card brings a s
   assert.match(look("E02").next, /^Answer from this/);
   assert.match(pageState(visit), /\[E01\] [^;]+ \(withdrawn, so don't use it\); \[E02\] [^(]+\./);
 });
+
+test("no word of an AI sends anything to CiteGuard when the visitor has said no", async () => {
+  const { say, studies } = await visiting();
+  say(ASKED.en.stands[0]);
+  assert.equal(say("No, don't ask.").text, null);
+  say(ASKED.en.stands[0]);
+  studies.answer([], []); // nobody has said yes to this
+  assert.equal(studies.next(sentencesIn("en").isLooking), null);
+});

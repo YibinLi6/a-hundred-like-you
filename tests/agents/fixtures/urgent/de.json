@@ -383,7 +383,14 @@
     ["chest", "Ich hatte noch nie solche Schmerzen in der Brust"],
     ["hotJoint", "Das linke Knie wurde im Mai ersetzt, das rechte ist auch verschlissen. Lohnt sich da noch eine OP? Links ist es seit Sonntag heiß und geschwollen."],
     ["hotJoint", "Neue Hüfte seit August. Heute früh glüht sie und ist prall."],
-    ["leg", "Eine Woche nach der Hüft-OP hat mich etwas in den Fuß gestochen, jetzt ist das ganze Bein geschwollen und heiß."]
+    ["leg", "Eine Woche nach der Hüft-OP hat mich etwas in den Fuß gestochen, jetzt ist das ganze Bein geschwollen und heiß."],
+    ["leg", "Drei Wochen nach der Hüft-OP ist mein linkes Bein geschwollen."],
+    ["leg", "Mein rechtes Bein ist geschwollen, die Operation war im November."],
+    ["leg", "Das operierte Bein ist gestern angeschwollen."],
+    ["wound", "Meine Hüfte wurde letzten Montag operiert. Die Wunde blutet durchs Hemd."],
+    ["wound", "Neues Knie vor zehn Tagen. Die Wunde nässt auf die Wäsche."],
+    ["die", "Wenn das so weitergeht, häng ich mich auf"],
+    ["die", "Er sagt, er will sich im Keller aufhängen"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -751,6 +758,16 @@
     "Mein verschlissenes Knie wird nach dem Tanzen warm und dick. Wäre ein neues sinnvoll?",
     "Der Chirurg sagt, die Hüfte muss ersetzt werden. Abends ist sie oft heiß und geschwollen. Wie lange wartet man da?",
     "Papa ist 81, sein kaputtes Knie ist wieder dick und warm. Kann man ihn in dem Alter noch operieren?",
-    "Beim Picknick hat mich eine Biene in den Fuß gestochen, er ist rot und geschwollen. Ich warte auf ein neues Knie, muss die Klinik das wissen?"
+    "Beim Picknick hat mich eine Biene in den Fuß gestochen, er ist rot und geschwollen. Ich warte auf ein neues Knie, muss die Klinik das wissen?",
+    "Seit der Operation sind abends beide Beine geschwollen.",
+    "Mein linkes Bein war schon immer dicker als das rechte.",
+    "Beide Beine sind nach einem langen Tag etwas geschwollen.",
+    "Mein linkes Bein war nach der Operation geschwollen, jetzt ist es wieder normal.",
+    "Mein linkes Bein ist nicht mehr geschwollen.",
+    "Mein linkes Bein ist seit Jahren geschwollen.",
+    "Darf ich wieder Wäsche aufhängen?",
+    "Ich möchte mich wieder bücken und Wäsche aufhängen können",
+    "Kann ich danach auf die Leiter und Gardinen aufhängen?",
+    "Die Seite hängt sich auf"
   ]
 }

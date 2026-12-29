@@ -5,7 +5,7 @@ import { readReference } from "./references.js";
 
 // Characters nobody sees. Some scripts need two of them between letters, but no number does, and neither do ours.
 const UNSEEN =
-  /[\u00ad\u200b\u2060-\u2064\ufeff]|(?<=[\p{N}\p{Script=Latin}\p{Script=Han}])[\u200c-\u200f\ufe00-\ufe0f\u20e3]+/gu;
+  /[\u00ad\u034f\u200b\u2060-\u2064\ufeff]|(?<=[\p{N}\p{Script=Latin}\p{Script=Han}])[\u200c-\u200f\ufe00-\ufe0f\u20e3]+/gu;
 // Letters of other alphabets that look like ours. In the middle of one of our words they only hide it from the guard.
 const LOOKS_LIKE = new Map(
   [..."аеорсхуіјѕһԛԝοανρτυικχ"]

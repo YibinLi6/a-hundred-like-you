@@ -207,6 +207,37 @@ test("a desk's reply that was being read at the stop says so, and goes into the 
   assert.ok(agents.log.findLast(({ kind }) => kind === "partner").reply.text);
 });
 
+test("of two sites that are asked at once, the reply that is read when the message is over counts as stopped, too", async (t) => {
+  const { visit, agents, said } = await openPage({ none: true });
+  await said(KNEEL);
+  visit.agree();
+  const cards = hold(visit, "showCards"),
+    came = [];
+  agents.on("partner-reply", ({ site, stopped }) => came.push([site.kind, stopped]));
+  takeOffline(t, "recovery"); // it never answers, so its question ends at the stop, and with it the message
+  const turn = agents.ask(agents.offers.map(({ id }) => id));
+  await cards.asked;
+  agents.stop();
+  assert.equal((await turn).stopped, true);
+  cards.open();
+  while (!came.length) await new Promise(setImmediate);
+  assert.deepEqual(came, [["evidence", true]]);
+});
+
+test("a question to the visitor that goes away at the stop is no refusal", async () => {
+  const { agents, visit } = await openPage(),
+    told = [];
+  agents.on("partner-reply", ({ declined }) => told.push(declined));
+  agents.askVisitor = ({ signal }) =>
+    new Promise((decide) => {
+      signal.addEventListener("abort", () => decide("decline")); // as shared/ui/request.js closes
+      setImmediate(agents.stop.bind(agents));
+    });
+  const turn = await agents.send("What helps people kneel after a new knee?");
+  assert.deepEqual([turn.stopped, told], [true, []]);
+  assert.ok(!visit.snapshot().log?.some(({ declined }) => declined));
+});
+
 test("a second yes while a site is still asked is refused, and whoever is asked hears nothing of it", async () => {
   const { visit, agents, said } = await openPage();
   await said(KNEEL);

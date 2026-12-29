@@ -140,7 +140,7 @@ export function openVoice(page, { base, saved = null }) {
     agents,
     tell: (text) => guide.say(text),
     rest: (off, { wasAtWork }) => {
-      isLeft = off && wasAtWork;
+      isLeft = off && wasAtWork && Boolean(page.hearing);
       agents.rest(off);
     },
   });

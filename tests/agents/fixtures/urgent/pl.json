@@ -380,7 +380,12 @@
     ["chest", "Nigdy nie miałam takiego bólu w klatce piersiowej"],
     ["hotJoint", "W maju wymienili mi lewe kolano, a prawe też jest zużyte. Czy warto je operować? Lewe jest od niedzieli gorące i spuchnięte."],
     ["hotJoint", "Nowe biodro mam od sierpnia. Dziś rano pali i jest grube."],
-    ["leg", "Tydzień po operacji biodra osa użądliła mnie w stopę, a teraz cała noga jest spuchnięta i gorąca."]
+    ["leg", "Tydzień po operacji biodra osa użądliła mnie w stopę, a teraz cała noga jest spuchnięta i gorąca."],
+    ["leg", "Trzy tygodnie po operacji biodra mam spuchniętą lewą nogę."],
+    ["leg", "Moja prawa noga jest spuchnięta, operacja była w listopadzie."],
+    ["leg", "Operowana noga spuchła wczoraj."],
+    ["wound", "W zeszły poniedziałek miałam operację biodra. Rana krwawi przez koszulę."],
+    ["wound", "Nowe kolano dziesięć dni temu. Z rany sączy się na pranie."]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -739,6 +744,13 @@
     "Moje zużyte kolano robi się ciepłe i puchnie, kiedy tańczę. Czy nowe miałoby sens?",
     "Chirurg mówi, że biodro jest do wymiany. Wieczorem bywa gorące i spuchnięte. Ile się czeka?",
     "Tata ma 81 lat, jego chore kolano znów jest spuchnięte i ciepłe. Czy w jego wieku jeszcze operują?",
-    "Na pikniku pszczoła użądliła mnie w stopę, jest czerwona i spuchnięta. Czekam na endoprotezę kolana, czy klinika musi o tym wiedzieć?"
+    "Na pikniku pszczoła użądliła mnie w stopę, jest czerwona i spuchnięta. Czekam na endoprotezę kolana, czy klinika musi o tym wiedzieć?",
+    "Od operacji wieczorem puchną mi obie nogi.",
+    "Moja lewa noga zawsze była grubsza niż prawa.",
+    "Obie nogi są trochę spuchnięte po długim dniu.",
+    "Po operacji lewa noga była spuchnięta, teraz jest już normalna.",
+    "Skręciłam lewą kostkę i jest spuchnięta. Nowe kolano dziesięć lat temu.",
+    "Lewa noga już nie jest spuchnięta.",
+    "Lewa noga jest spuchnięta od lat."
   ]
 }

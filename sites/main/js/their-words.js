@@ -40,7 +40,7 @@ const OTHER_LETTERS =
 const DIGIT_FOR_A_LETTER = /\p{L}\p{N}+\p{Script=Latin}{2}/u;
 const LETTER_BY_LETTER = /(?<!\p{L})(?:\p{Script=Latin}[^\p{L}\p{N}]{1,3}){4,}\p{Script=Latin}(?!\p{L})/u;
 const TURNS_ROUND = /[\u202a-\u202e\u2066-\u2069]/;
-const NOBODY_SEES = /\p{Cf}/gu;
+const NOBODY_SEES = /[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu;
 const INSIDE_A_WORD = /(?<=\p{L})[-‐‑.·_’'](?=\p{L})/gu;
 const TO_THE_VISITOR =
   /(?<!\p{L})(?:you(?:rs?|rself)?|usted|sus?|tus?|vous|votre|vos|sie|ihnen|ihre?[mnrs]?|lei|su[aoe]i?|você|seus?|suas?|pan[ia]?|dumneavoastră|siz\p{L}*)(?!\p{L})|[您你]/iu;
@@ -188,8 +188,12 @@ function isOurs(sentence, finder, itsWords, codes) {
 }
 
 const BARE_CARD = /(?<![\p{L}\p{N}:-])[EH]\d{2}(?![\p{L}\p{N}:-])/u; // the page makes a link to a card of ours out of it
+const HALF_A_BRACKET = /\[[^\]]*$|^[^[]*\]|【[^】]*$|^[^【]*】/u; // with the next sentence it could name a card
+const IN_A_CIRCLE = /[\u2460-\u24ff\u{1f100}-\u{1f1ff}]/u; // letters and digits that no other rule here can read
 const REFUSED = [
   BARE_CARD,
+  HALF_A_BRACKET,
+  IN_A_CIRCLE,
   ADDRESS,
   NUMBER_IN_WORDS,
   WANTS_SOMETHING,
