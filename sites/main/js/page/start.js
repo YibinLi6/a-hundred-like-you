@@ -54,9 +54,9 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
   const saved = kept ?? memory.read();
   if (saved) import("./sheet.js").catch(() => {}); // they may have been there when they loaded the page again
   const isAhead = Boolean(saved || location.hash); // the first place may be one of the next scenes
-  const [count] = await Promise.all([
+  const [count, ahead] = await Promise.all([
     patiently(() => Count.open({ base })),
-    isAhead && import("./scenes.js").catch(() => {}), // next.come() tries again
+    isAhead ? import("./scenes.js").catch(() => null) : null, // the scene itself tries again
   ]);
   const visit = new Visit({ catalogue: count.catalogue, count });
   const regions = new Map(); // region id > what it last said, once it was asked
@@ -353,9 +353,8 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
       comeback(visit.goals.length > 0);
     },
   };
-  const next = nextScenes(page);
-  if (isAhead) await next.come().catch(() => {});
-  else
+  const next = nextScenes(page, ahead);
+  if (!isAhead)
     for (const sign of ["input", "pointerdown", "click"])
       addEventListener(sign, () => next.come().catch(() => {}), { once: true });
   page.places = new Places({

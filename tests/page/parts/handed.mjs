@@ -78,7 +78,8 @@ export function handed(world) {
         for (const part of [title, says, `Ask: ${ask}`, whose])
           assert.ok(first.includes(part), `${ref}: "${part}" is not in ${first}`);
         assert.ok(!first.includes(limits));
-        await leaf.getByRole("button", { name: `Read more : ${title}` }).click();
+        // With a key: on a phone the second button may stand where the first one was (once.js).
+        await leaf.getByRole("button", { name: `Read more : ${title}` }).press("Enter");
         assert.ok((await words()).includes(`Keep in mind: ${limits}`), await words());
         assert.equal(await page.evaluate(() => document.activeElement.innerText.slice(0, 13)), "Keep in mind:");
         const [now] = await boxes(page, ":focus"),

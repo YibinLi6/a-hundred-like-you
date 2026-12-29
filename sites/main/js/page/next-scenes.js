@@ -7,9 +7,12 @@ import { later } from "./later.js";
 
 const NAMES = ["heard", "about", "answer", "pain", "found"];
 
-/** Returns { scenes, come() }: the scenes as Places wants them, and what fetches the rest of them all. */
-export function nextScenes(page) {
-  let made = null,
+/**
+ * Returns { scenes, come() }: the scenes as Places wants them, and what fetches the rest of them all. `here` is scenes.js for
+ * whoever goes straight to one of them: then all are there at once, and nobody sees another scene before it.
+ */
+export function nextScenes(page, here) {
+  let made = here?.makeScenes(page) ?? null,
     coming = null,
     isAtTitle = false; // the scenes take the place of the words that waited, and of the title that somebody was at
 

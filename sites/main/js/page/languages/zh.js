@@ -37,7 +37,7 @@ const sentences = {
   "Before": "点头之前",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
   "An example: she can't kneel now": "举个例子：她现在跪不下来", // not read yet
-  "{1} women like her, with a disability, could kneel again with little or no difficulty.": "像她这样、有残疾的女士，{1}又能跪下，不费劲或只费一点劲。", // not read yet
+  "{1} women like her, with a disability, could kneel again with little or no difficulty.": "像她这样有残疾的女士，{1}又能跪下来，而且不费劲或只费一点劲。", // not read yet
   "Of all people {1} {2} could.": "所有{1}的人里，{2}又能跪下。", // not read yet
   "with a new knee,": "换了膝关节", // not read yet
   "Added up from {1} websites{2}.": "数字从{1}个网站汇总而来{2}。", // not read yet
@@ -91,7 +91,7 @@ const sentences = {
   "An AI finds the words.": "AI只管文字。",
   "It never counts.": "它从不计数。",
   "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you read every word before it goes there.": "它读您写的内容，从当时问过人们的问题里找出相关的。只有您同意，它才会去问别的网站；每个字您都先看到，然后才会发出去。", // not read yet
-  "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "我们请六个开放的AI模型给出过这样的数字。平均每100人里，它们差{1}到{2}人，本页差{3}人。所以在这里，计数的是本页。本页还会查找AI编造的数字，并把找到的划掉。", // not read yet
+  "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "我们问过六个开源AI模型，让它们给出这类数字。平均每100人里，它们会差{1}到{2}人，本页差{3}人。所以在这里，数字由本页自己来算。本页还会留意AI编造的数字，一发现就划掉。", // not read yet
   "Play the AI and try to make it lie": "您来当AI，试试能不能骗过本页（英文）",
   "Your website can ask, too.": "您的网站也可以来问。",
   "How to ask us": "怎样向我们提问（英文）",
@@ -169,7 +169,7 @@ const sentences = {
   "Or is this closer?": "还是这个更接近？", // not read yet
   "Nobody was asked about {1}. This is the closest question.": "关于{1}，当时没有问过任何人。这是最接近的问题。", // not read yet
   "Closest question to {1}": "最接近{1}的问题", // not read yet
-  "The closest question to {1}, which nobody was asked about.": "这是最接近{1}的问题。关于那件事，当时没有问过任何人。", // not read yet
+  "The closest question to {1}, which nobody was asked about.": "这是和{1}最接近的问题。那件事本身，当时没有问过任何人。", // not read yet
   "The closest question is": "最接近的问题是",
   "The closest questions are": "最接近的问题是",
   "Is it a knee or a hip?": "是膝关节，还是髋关节（胯部）？",
@@ -387,10 +387,10 @@ const sentences = {
   "about {1} people like you": "大约{1}个像您这样的人", // not read yet
   "about {1} people": "大约{1}人", // not read yet
   "mostly nobody like you": "多半没有像您这样的人", // not read yet
-  "Chance could make it {1} of 100, or {2}.": "碰巧的话，可能每100人中有{1}人，也可能多到{2}人。", // not read yet
+  "Chance could make it {1} of 100, or {2}.": "碰巧的话，可能每100人中有{1}人，也可能有{2}人。", // not read yet
   "Added up, it is {1} to {2} of 100.": "加在一起看，每100人中有{1}到{2}人。", // not read yet
   "Each figure stands for {1} people.": "图中每个小人代表{1}人。", // not read yet
-  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "单独一家医院的表格里，有些行人数很少，可能让人认出是谁。所以对应的网页不显示这张表，只能看到整个地区的总数。", // not read yet
+  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "一家医院自己的表格里，有几行的人数很少，可能让人认出是谁。所以我们为每家医院做的网站把表格藏了起来，能看到的只有整个地区的总数。", // not read yet
   "Why {1} for you?": "为什么像您这样的人是{1}？", // not read yet
   "How was it for others?": "其他人怎么样？", // not read yet
   "See people who have one thing in common with you": "看看和您有一个共同点的人", // not read yet
@@ -846,8 +846,8 @@ const sentences = {
   "is usual across England": "是整个英格兰通常的结果", // not read yet
   "{1} would be usual": "通常是{1}",
   "{1} is usual across England": "整个英格兰通常是{1}",
-  "{1} is nothing unusual. Chance alone makes hospitals with this many answers differ by that much.": "{1}并不奇怪。有这么多人回答时，单凭偶然，各家医院就会有这么大的差别。", // not read yet
-  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了偶然因素通常的范围：{2}，而有这么多人回答时，单凭偶然，大多数医院的数字会在{3}到{4}之间。这{5}家医院里，超出偶然范围的比单凭偶然会出现的还要多。", // not read yet
+  "{1} is nothing unusual. Chance alone makes hospitals with this many answers differ by that much.": "{1}并不奇怪。回答人数和这里差不多的医院，光是碰巧，彼此也会相差这么多。", // not read yet
+  "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1}超出了碰巧通常会有的范围：{2}，而在回答人数和这里差不多的医院里，光是碰巧，大多数医院会在{3}到{4}之间。这{5}家医院里，超出范围的比光靠碰巧能解释的更多。", // not read yet
   "These figures can't say why.": "为什么会这样，这些数字说不出来。", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "仅靠偶然很难解释这个差别：{1}，而有这么多人回答的医院，因为偶然，大多数会在{2}到{3}之间。",
   "These figures can't say what does.": "真正的原因是什么，这些数字说不出来。",
@@ -1025,7 +1025,7 @@ const sentences = {
   "From the desk for your hospital": "来自我们为您医院做的网页",
   "Our guide asked: {1}": "我们的助手问的是：{1}", // not read yet
   "Only these words went there.": "发过去的只有这些话。", // not read yet
-  "The agent of another team": "另一个团队的智能体", // not read yet
+  "The agent of another team": "另一个团队的AI助手", // not read yet
   "The website of another team": "另一个团队的网站", // not read yet
 
   // --- After the operation: the signs that can't wait. Every word counts here -----------------------
@@ -1191,7 +1191,7 @@ const sentences = {
   "You": "您",
   "You: {1}": "您：{1}", // not read yet
   "This page": "本页",
-  "Ask the guide, such as “When can I drive again?”": "问助手，例如“我什么时候能再开车？”", // not read yet
+  "Ask the guide, such as “When can I drive again?”": "问问助手，比如“我什么时候能重新开车？”", // not read yet
   "Ask the guide": "问助手",
   "Send": "发送",
   "Please stop": "请停止",
@@ -1281,7 +1281,7 @@ const sentences = {
   // --- Who did what --------------------------------------------------------------------------------
 
   "Who did what": "谁做了什么", // not read yet
-  "You write, tap and allow. An AI reads and answers. This page checks, counts and crosses out.": "您写、点、同意。人工智能（AI）读和回答。本页面核对、计算、划掉。", // not read yet
+  "You write, tap and allow. An AI reads and answers. This page checks, counts and crosses out.": "您负责写、点和同意。人工智能（AI）负责读和回答。本页负责核对、计算，该划掉的就划掉。", // not read yet
   "the desk for your hospital": "您医院的网页", // not read yet
   "the goal finder": "找目标的助手", // not read yet
   "the sheet writer": "写问题单的助手", // not read yet
@@ -1306,9 +1306,9 @@ const sentences = {
   "Heard a sign that may need help now.": "听出了可能需要马上求助的迹象。", // not read yet
   "Heard no wish in it.": "没有从中听出愿望。", // not read yet
   "Listener": "留意求助的助手", // not read yet
-  "Checked whether this was a call for help.": "检查这是不是求助。", // not read yet
-  "It was.": "是求助。", // not read yet
-  "It was not.": "不是求助。", // not read yet
+  "Checked whether this was a call for help.": "检查了这是不是紧急求助。", // not read yet
+  "It was.": "是紧急求助。", // not read yet
+  "It was not.": "不是紧急求助。", // not read yet
   "Was asked, and gave an answer.": "被问到，并作了回答。", // not read yet
   "Put that into your language.": "把它译成了您的语言。", // not read yet
   "Kept that question back, because you had written “{1}”.": "没有转达那个问题，因为您写过“{1}”。", // not read yet
@@ -1333,7 +1333,7 @@ const sentences = {
   "It sent {1} of its {2} cards.": "它从{2}张卡片中发来了{1}张。", // not read yet
   "It has no card on this.": "它没有这方面的卡片。", // not read yet
   "Put in the number itself. The AI only said where it goes.": "数字是本页自己填的。AI只标出了位置。", // not read yet
-  "Put in {1} numbers itself. The AI only said where they go.": "{1}个数字是本页自己填的。AI只标出了位置。", // not read yet
+  "Put in {1} numbers itself. The AI only said where they go.": "本页自己填上了{1}个数字。AI只标出了位置。", // not read yet
   "Did not let that stand, and used words of its own.": "没有采用那些话，换成了自己的话。", // not read yet
   "Answered by itself, without an AI.": "自己回答了，没有用AI。", // not read yet
   "an AI": "AI", // not read yet
@@ -1347,7 +1347,7 @@ const sentences = {
   "which you never wrote": "您没有写过", // not read yet
   "To {1}:": "发给{1}：", // not read yet
   "In square brackets the AI names a figure that it doesn't have. This page put the figure in.": "方括号里写的是某个数字的名称，AI自己并没有这个数字。具体数字是本页填上的。", // not read yet
-  "This page asked at its address for other websites:": "本页通过对方给其他网站用的地址提出了问题：", // not read yet
+  "This page asked at its address for other websites:": "本页通过它留给其他网站的地址提问：", // not read yet
   "This page fetched the file that describes its agents:": "本页读取了介绍对方AI助手的文件：", // not read yet
   "your answers to the short questions": "您对那几个简短问题的回答", // not read yet
   "No AI took part.": "没有用到AI。", // not read yet
@@ -1503,7 +1503,7 @@ const sentences = {
   "Our free AI gave no answer that time. Please try again, or go on by tapping.": "我们的免费AI这次没有给出回答。请再试一次，或用点选的方式继续。",
   "Our free AI is not working just now. You can go on by tapping, or add your own key.": "我们的免费AI现在不能用。您可以用点选的方式继续，或填写自己的密钥。",
   "The site did not answer.": "那个网站没有回答。",
-  "The site wanted more of the AI than a question is worth.": "那个网站要求的AI用量太多，超过了回答一个问题合理的限度。", // not read yet
+  "The site wanted more of the AI than a question is worth.": "那个网站要的AI用量太多，为一个问题不值得。", // not read yet
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
   "It was stopped before it had answered.": "它还没有回答，就被叫停了。", // not read yet
   "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。", // not read yet

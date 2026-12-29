@@ -170,6 +170,7 @@
 .why-many h3 + p { margin-top: .25rem; }
 .part.why-many h2 + .t-label { max-width: none; }
 .why-many .beside p { max-width: none; white-space: nowrap; }
+.why-many .beside p:last-child { white-space: normal; }
 /* The drawing is as wide as its column, but has no say in how wide that is: it still has the size of the window before. */
 .why-many canvas { display: block; width: 0; min-width: 100%; height: clamp(7rem, 24svh - 2rem, 14rem); margin-top: .5rem; }
 .why-many .range { display: flex; align-items: center; gap: .5rem; max-width: 29rem; margin-block: .25rem; font: 400 1rem/1.5 var(--text); }

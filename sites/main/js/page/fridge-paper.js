@@ -77,10 +77,11 @@ export function fridgePaper({ kitchen, section, sexOf }) {
         return parts.element;
       }),
     );
-    fill(
-      calls,
-      it.calls.map(([number, signs]) => el("div", {}, el("a", { href: `tel:${number}` }, number), el("p", {}, signs))),
+    const toCall = it.calls.map(([number, signs]) =>
+      el("div", {}, el("a", { href: `tel:${number}` }, number), el("p", {}, signs)),
     );
+    const inWords = (some) => some.map(({ textContent }) => textContent).join("\n");
+    if (inWords(toCall) !== inWords([...calls.children])) fill(calls, toCall); // whoever is at one of the links stays there
     fill(
       origin,
       it.small.with(({ text }) => el("span", {}, text)),

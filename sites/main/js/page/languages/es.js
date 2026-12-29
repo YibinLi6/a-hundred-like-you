@@ -35,10 +35,10 @@ const sentences = {
   "Before": "Antes",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
   "An example: she can't kneel now": "Ejemplo: ella ahora no puede arrodillarse", // not read yet
-  "{1} women like her, with a disability, could kneel again with little or no difficulty.": "{1} mujeres como ella y con discapacidad pudieron volver a arrodillarse con poca o ninguna dificultad.", // not read yet
+  "{1} women like her, with a disability, could kneel again with little or no difficulty.": "{1} mujeres como ella, con discapacidad, pudieron volver a arrodillarse con poca o ninguna dificultad.", // not read yet
   "Of all people {1} {2} could.": "De todas las personas {1} {2} pudieron hacerlo.", // not read yet
   "with a new knee,": "con una rodilla nueva,", // not read yet
-  "Added up from {1} websites{2}.": "Datos reunidos de {1} páginas web{2}.", // not read yet
+  "Added up from {1} websites{2}.": "Suma de los datos de {1} páginas web{2}.", // not read yet
   ", one for each hospital": ", una por cada hospital", // not read yet
   "See her answer": "Ver la respuesta para ella", // not read yet
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
@@ -89,7 +89,7 @@ const sentences = {
   "An AI finds the words.": "Una IA busca las palabras.",
   "It never counts.": "Los números no los pone ella.",
   "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you read every word before it goes there.": "Lee lo que usted escribe y busca las preguntas que se hicieron a la gente. Solo pregunta a otras páginas web si usted dice que sí, y usted lee cada palabra antes de que se envíe.", // not read yet
-  "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "Pedimos cifras como estas a seis modelos de IA abiertos. De media se equivocaron en entre {1} y {2} personas de cada 100, y esta página, en {3}. Por eso aquí cuenta la página. Además, busca las cifras que la IA se inventa y las tacha.", // not read yet
+  "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "Pedimos cifras como estas a seis modelos de IA abiertos. De media tuvieron un error de entre {1} y {2} personas de cada 100, y esta página, de {3}. Por eso aquí las cuentas las hace la página. Además, busca las cifras que la IA se inventa y las tacha.", // not read yet
   "Play the AI and try to make it lie": "Haga usted de IA e intente que mienta (en inglés)",
   "Your website can ask, too.": "Su página web también puede preguntar.",
   "How to ask us": "Cómo preguntarnos (en inglés)",
@@ -392,7 +392,7 @@ const sentences = {
   "Chance could make it {1} of 100, or {2}.": "Por azar podrían salir {1} de cada 100, o bien {2}.", // not read yet
   "Added up, it is {1} to {2} of 100.": "Sumando todos, salen de {1} a {2} de cada 100.", // not read yet
   "Each figure stands for {1} people.": "Cada figura representa a {1} personas.", // not read yet
-  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "En la tabla de un solo hospital hay filas con muy pocas personas, y se podría reconocer a alguien. Por eso esa tabla no se muestra, y solo se ve la suma de toda una región.", // not read yet
+  "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "En la tabla de un solo hospital hay filas con muy pocas personas, y se podría reconocer a alguien. Por eso nuestra página web de cada hospital oculta su tabla, y solo se puede leer la suma de toda una región.", // not read yet
   "Why {1} for you?": "¿Por qué {1} para usted?", // not read yet
   "How was it for others?": "¿Cómo les fue a otras personas?", // not read yet
   "See people who have one thing in common with you": "Vea a personas que tienen una cosa en común con usted", // not read yet
@@ -822,7 +822,7 @@ const sentences = {
   "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "Esta cifra ha bajado un poco cada año. Entre todas las personas fueron {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen se cumplió solo para {4} de cada 100 personas.", // not read yet
   "In studies, a range like this is called a “confidence interval”.": "En los estudios, un margen así se llama «intervalo de confianza».", // not read yet
   "{1} explains such words.": "{1} explica términos como ese.", // not read yet
-  "What does “confidence interval” mean in medical research?": "¿Qué significa “intervalo de confianza” en la investigación médica?", // not read yet
+  "What does “confidence interval” mean in medical research?": "¿Qué significa «intervalo de confianza» en la investigación médica?", // not read yet
   "Ask {1}": "Preguntar a {1}", // not read yet
   "It is what happened to other people, not a forecast for you.": "Es lo que les pasó a otras personas, no un pronóstico para usted.",
   "About one in four who had the operation are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.": "Se cuenta más o menos a una de cada cuatro personas operadas. Las demás no respondieron las dos veces, o no se pudieron unir sus respuestas con su historial del hospital. Nadie sabe cómo les fue.", // not read yet
@@ -890,11 +890,11 @@ const sentences = {
   "under 1": "menos de 1",
   "over 99": "más de 99",
   "{1} to {2}": "de {1} a {2}",
-  "would be usual for people who were much the same before the operation": "es lo habitual entre personas que estaban más o menos igual antes de la operación", // not read yet
+  "would be usual for people who were much the same before the operation": "sería lo habitual entre personas que estaban más o menos igual antes de la operación", // not read yet
   "is usual across England": "es lo habitual en toda Inglaterra", // not read yet
   "{1} would be usual": "lo habitual sería {1}",
   "{1} is usual across England": "lo habitual en toda Inglaterra es {1}",
-  "{1} is nothing unusual. Chance alone makes hospitals with this many answers differ by that much.": "{1} no es nada raro. El azar por sí solo hace que los hospitales con este número de respuestas se diferencien así.", // not read yet
+  "{1} is nothing unusual. Chance alone makes hospitals with this many answers differ by that much.": "{1} no tiene nada de raro. El azar por sí solo hace que los hospitales con este número de respuestas tengan diferencias así.", // not read yet
   "{1} is outside what chance usually does: {2}, and chance alone puts most hospitals with this many answers between {3} and {4}. More of the {5} hospitals lie outside than chance explains.": "{1} queda fuera de lo que suele hacer el azar: {2}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre {3} y {4}. De los {5} hospitales, quedan fuera más de los que explica el azar.", // not read yet
   "These figures can't say why.": "Estas cifras no pueden decir por qué.", // not read yet
   "Chance alone hardly explains the difference: {1}, and chance puts most hospitals with this many answers between {2} and {3}.": "El azar por sí solo casi no explica la diferencia: {1}, y por azar la mayoría de los hospitales con este número de respuestas quedan entre {2} y {3}.",
@@ -1065,8 +1065,8 @@ const sentences = {
   "The recovery desk wanted to know whether there is a car to drive again.": "Nuestra página sobre la recuperación quería saber si habrá que volver a conducir un coche.", // not read yet
   "Your guide passed it on.": "Su guía le pasó la pregunta.", // not read yet
   "This page passed it on.": "Esta página le pasó la pregunta.", // not read yet
-  "Your guide kept it back: you had written “{1}”.": "Su guía no envió la pregunta: usted ya había escrito «{1}».", // not read yet
-  "This page kept it back: you had written “{1}”.": "Esta página no envió la pregunta: usted ya había escrito «{1}».", // not read yet
+  "Your guide kept it back: you had written “{1}”.": "Su guía no envió la pregunta: usted había escrito «{1}».", // not read yet
+  "This page kept it back: you had written “{1}”.": "Esta página no envió la pregunta: usted había escrito «{1}».", // not read yet
   "This page kept it back: one question is enough.": "Esta página no envió la pregunta: con una basta.", // not read yet
   "This page kept it back: there was no good place for it.": "Esta página no envió la pregunta: no había un buen sitio para ponerla.", // not read yet
   "This page kept it back: you had stopped.": "Esta página no envió la pregunta: usted ya había parado.", // not read yet
@@ -1239,7 +1239,7 @@ const sentences = {
   "You": "Usted",
   "You: {1}": "Usted: {1}", // not read yet
   "This page": "Esta página",
-  "Ask the guide, such as “When can I drive again?”": "Pregunte a la guía, por ejemplo «¿Cuándo podré conducir?»", // not read yet
+  "Ask the guide, such as “When can I drive again?”": "Pregunte a la guía, por ejemplo: «¿Cuándo podré volver a conducir?»", // not read yet
   "Ask the guide": "Pregunte a la guía",
   "Send": "Enviar",
   "Please stop": "Pare, por favor",
@@ -1329,7 +1329,7 @@ const sentences = {
   // --- Who did what --------------------------------------------------------------------------------
 
   "Who did what": "Quién hizo qué", // not read yet
-  "You write, tap and allow. An AI reads and answers. This page checks, counts and crosses out.": "Usted escribe, toca y permite. Una IA lee y responde. Esta página comprueba, cuenta y tacha.", // not read yet
+  "You write, tap and allow. An AI reads and answers. This page checks, counts and crosses out.": "Usted escribe, pulsa y da permiso. Una IA lee y responde. Esta página comprueba, cuenta y tacha.", // not read yet
   "the desk for your hospital": "la página de su hospital", // not read yet
   "the goal finder": "el buscador de objetivos", // not read yet
   "the sheet writer": "el redactor de la hoja", // not read yet

@@ -67,6 +67,8 @@ test("no figure is typed into the page", async () => {
     "[E99]", // no such card, see below
     "We tried 117 made-up sentences",
     "It caught 90 of them, and all 20 with a made-up figure", // tests/guard/unseen.test.mjs
+    "between April 2024 and March 2025", // whom the AIs were asked about, research/ai-alone.md
+    "Granite 4.0 H Micro", // its name
     "What came true, of 100",
     "What we would have told them, of 100", // axes
     "is at least 10 points away", // people_10_points_apart in against_model.json

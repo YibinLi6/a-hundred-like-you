@@ -36,8 +36,13 @@ export const readByDesks = (model, words) =>
 /** The letters in a part of the page, with their one button. */
 export const letter = (page, part) => page.locator(`${part} .letters`);
 
-/** Says yes to them, and waits for what comes back. With a key: a click counts there only a second after the last one in the same place (once.js). */
+/**
+ * Says yes to them, and waits for what comes back. With a click such as screen readers send: one of the mouse counts there only a
+ * second after the last one in the same place (once.js), and a key goes to the title of the scene if the page turns to that just then.
+ */
 export async function askHere(page, part) {
-  await letter(page, part).getByRole("button").press("Enter");
+  await letter(page, part)
+    .locator("button:enabled")
+    .evaluate((button) => button.click());
   await letter(page, part).waitFor({ state: "detached" });
 }

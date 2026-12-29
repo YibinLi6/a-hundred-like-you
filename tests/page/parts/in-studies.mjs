@@ -65,7 +65,10 @@ export function inStudiesPart(world) {
       await scene(page, "found");
       assert.equal(await titleOf(page), "Another website has answered.");
       assert.equal(await textOf(page, "#found .leaf blockquote"), SAYS);
-      assert.ok((await textOf(page, "#found .leaf")).endsWith(`The guide asked: ${WORDS}`));
+      assert.equal(
+        await textOf(page, "#found .leaf .was-asked"),
+        `Our guide asked: ${WORDS.replace(/"([^"]+)"/, "‘$1’")} Only these words went there.`,
+      );
       assert.ok(asked.length > 0);
       assert.equal(await page.locator("dialog[open]").count(), 0, "the tap was the yes, so nobody is asked again");
 
