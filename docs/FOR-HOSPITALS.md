@@ -8,7 +8,6 @@ We show it with hips and knees in England, because those answers are public. A h
 
 - **No hospital has used it.** We play all 256 hospitals ourselves, with records that NHS England publishes without names.
 - **No cryptographer has reviewed the code.** Two AI models have looked for holes, and [our report](KIT-REVIEW.md) says what they found, what we closed and what is still open. Have a person review it before you use answers that are not public.
-- **Nothing proves that a hospital's table is true.** Our page leaves out a region whose total stands out from the others. A smaller lie gets through. There are systems that check hidden data without opening it, such as [Prio](https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/corrigan-gibbs), and we have built none. Even a check like that can only tell whether a number is possible, and not whether it is right.
 - **Nobody outside has judged whether it hides enough.** The limits below are our own choice, and so is the noise that blurs the counts. Neither the NHS nor the Information Commission (ICO) has reviewed or approved any of this.
 
 ## What you get out of it
@@ -97,7 +96,7 @@ There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official
 
 ### Who is responsible for what?
 
-Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each year is published only once. One false table can make its region's total say anything, and nobody sees whose it is. Whoever adds up several regions can compare them first. Our page does that and leaves out a region that doesn't fit, but a small lie still gets through. You decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
+Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each year is published only once. One false table can make its region's total say anything, and nobody sees whose it is. Whoever adds up several regions can compare them first. Our page does that and leaves out a region that doesn't fit, but a small lie still gets through. There are systems that check hidden data without opening it, such as [Prio](https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/corrigan-gibbs). The kit has nothing like that. You decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
 
 ### How long does it last?
 
