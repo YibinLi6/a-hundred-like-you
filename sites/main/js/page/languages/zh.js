@@ -383,9 +383,11 @@ const sentences = {
   "All {1} together": "{1}家加在一起", // not read yet
   "{1} people like you": "{1}个像您这样的人", // not read yet
   "about one person like you": "大约一个像您这样的人", // not read yet
+  "about one person": "大约一个人", // not read yet
   "about {1} people like you": "大约{1}个像您这样的人", // not read yet
   "about {1} people": "大约{1}人", // not read yet
   "mostly nobody like you": "多半没有像您这样的人", // not read yet
+  "mostly nobody like them": "多半没有这样的人", // not read yet
   "Chance could make it {1} of 100, or {2}.": "单是偶然因素，结果就可能是每100人中有{1}人，也可能是{2}人。", // not read yet
   "Added up, it is {1} to {2} of 100.": "加在一起看，每100人中有{1}到{2}人。", // not read yet
   "Each figure stands for {1} people.": "图中每个小人代表{1}人。", // not read yet

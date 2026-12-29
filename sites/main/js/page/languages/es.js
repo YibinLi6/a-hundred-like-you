@@ -385,9 +385,11 @@ const sentences = {
   "All {1} together": "Los {1} juntos", // not read yet
   "{1} people like you": "{1} personas como usted", // not read yet
   "about one person like you": "más o menos una persona como usted", // not read yet
+  "about one person": "más o menos una persona", // not read yet
   "about {1} people like you": "unas {1} personas como usted", // not read yet
   "about {1} people": "unas {1} personas", // not read yet
   "mostly nobody like you": "lo normal es que no haya nadie como usted", // not read yet
+  "mostly nobody like them": "lo normal es que no haya nadie así", // not read yet
   "Chance could make it {1} of 100, or {2}.": "Por azar podrían salir {1} de cada 100, o bien {2}.", // not read yet
   "Added up, it is {1} to {2} of 100.": "Sumando todos, salen de {1} a {2} de cada 100.", // not read yet
   "Each figure stands for {1} people.": "Cada figura representa a {1} personas.", // not read yet

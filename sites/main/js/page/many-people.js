@@ -30,6 +30,8 @@ const LINE = 0.05,
   ];
 /** The most that two people stand apart, in pixels. */
 const STEP = 9;
+/** The room that somebody takes in the first row, and the lines around them. */
+const ROOM = TALL * 1.08 + STRAY;
 /** The hospital's few have so much more room beside each other that they can be counted, in rows of so many. */
 const LOOSE = 2.2,
   FEW = 20;
@@ -85,14 +87,18 @@ const pitch = (step) => Math.floor(step * ROW * devicePixelRatio);
  * but the one at the back, where those who are left have more room. `step` is what their size and the rows go by.
  */
 function stand(canvas, { count, step, faces, apart = step, most = Infinity }) {
-  const { clientWidth: width, clientHeight: height } = canvas,
+  const { clientWidth: width } = canvas,
     dots = devicePixelRatio,
     across = Math.max(1, Math.min(count, most, Math.floor(width / apart - 1))),
+    rows = Math.ceil(count / across),
     rnd = random(count);
+  // Where the two stand below each other, the few get as much room as they need (answer.css).
+  canvas.style.setProperty("--need", `${Math.ceil(((rows - 1) * pitch(step)) / dots + ROOM * step)}px`);
+  const { clientHeight: height } = canvas;
   canvas.width = width * dots;
   canvas.height = height * dots;
   const pen = canvas.getContext("2d");
-  for (let row = Math.ceil(count / across) - 1; row >= 0; row -= 1) {
+  for (let row = rows - 1; row >= 0; row -= 1) {
     const here = Math.min(across, count - row * across);
     for (let i = 0; i < here; i += 1) {
       const face = faces[Math.floor(rnd() * faces.length)],
@@ -107,13 +113,18 @@ function stand(canvas, { count, step, faces, apart = step, most = Infinity }) {
 /** How far apart so many may stand for all of them to have room. */
 function stepFor({ clientWidth: width, clientHeight: height }, count) {
   const isRoom = (step) =>
-    (Math.ceil(count / Math.floor(width / step - 1)) - 1) * pitch(step) +
-      (TALL * 1.08 + STRAY) * step * devicePixelRatio <=
+    (Math.ceil(count / Math.floor(width / step - 1)) - 1) * pitch(step) + ROOM * step * devicePixelRatio <=
     height * devicePixelRatio;
   let step = STEP;
   while (step > 1 && !isRoom(step)) step *= 0.98;
   return step;
 }
+
+/** How many people like the visitor one hospital has, and how many of another group. */
+const alike = (few) =>
+  few < 1 ? t`mostly nobody like you` : few === 1 ? t`about one person like you` : t`about ${few} people like you`;
+const others = (few) =>
+  few < 1 ? t`mostly nobody like them` : few === 1 ? t`about one person` : t`about ${few} people`;
 
 /** Puts it into `part`, below its title. */
 export function manyPeople(page, { part }) {
@@ -163,7 +174,7 @@ export function manyPeople(page, { part }) {
   return {
     draw({ question, answer: { desks }, counted: { people, share, low, high }, chosen }) {
       const few = Math.round(people / desks),
-        isLike = chosen !== "everyone";
+        isLike = typeof chosen === "number"; // and not everyone, nor another group that somebody asked about
       const said = (words) => forWhom(words, page.whose);
       fill(
         therefore,
@@ -174,12 +185,7 @@ export function manyPeople(page, { part }) {
       fill(one.name, t`At one hospital`);
       fill(all.name, t`All ${desks} together`);
       fill(all.who, isLike ? said(t`${people} people like you`) : t`${people} people`);
-      const about = isLike
-        ? few === 1
-          ? t`about one person like you`
-          : t`about ${few} people like you`
-        : t`about ${few} people`;
-      fill(one.who, few < 1 ? said(t`mostly nobody like you`) : said(about));
+      fill(one.who, isLike ? said(alike(few)) : others(few));
       const [least, most] = byChance(share, few).map((count) => ofHundred(count / Math.max(1, few)));
       one.range.element.hidden = one.says.hidden = few < 1 || least === most;
       fill(one.says, t`Chance could make it ${least} of 100, or ${most}.`);

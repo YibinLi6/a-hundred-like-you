@@ -6,7 +6,7 @@ import { inRoot, readJson } from "../../../tools/files.mjs";
 import { load } from "../../agents/helpers/source.mjs";
 import { faultsByEar } from "../helpers/ears.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, openPage, textOf, titleOf } from "../helpers/window.mjs";
+import { boxes, openPage, textOf, titleOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const { byChance } = await load("sites/main/js/page/many-people.js");
@@ -150,12 +150,34 @@ export function manyPart(world) {
     assert.equal(await tapped.locator("#many .beside").isVisible(), true);
   });
 
+  test("on a phone nobody loses their head, however few they are and however large that makes them", async (t) => {
+    const men = visitWith(["knee-kneel"], { start: 4, taps: { sex: "man", disability: "yes" } }); // who can still kneel easily
+    const page = await open(t, { kept: men, width: 390, height: 844, before: keepFigures });
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("#many canvas")].every(({ figures }) => figures?.length),
+    );
+    const cut = await page
+      .locator("#many canvas")
+      .evaluateAll((all) => all.map(({ figures }) => Math.round(Math.min(...figures.map(({ y }) => y)))));
+    assert.ok(Math.min(...cut) >= 0, `above the edge of their picture stand ${cut}`);
+  });
+
   test("in a window that has become smaller it fits, too", async (t) => {
     const page = await open(t, { width: 1920, height: 1080 });
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.waitForFunction(() => document.documentElement.scrollWidth === innerWidth);
     const [few, many] = await boxes(page, "#many canvas");
     assert.ok(many.left > few.right, "still beside each other");
+  });
+
+  test("for a group that somebody asked about it doesn't say that these are people like the visitor", async (t) => {
+    const page = await openPage(t, world.sites, HERS);
+    await answered(page);
+    await write(page, "And for men?");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => /\bmen\b/.test(document.querySelector("#answer h1").textContent));
+    await page.waitForTimeout(500);
+    assert.doesNotMatch(await textOf(page, "#many"), /like you/);
   });
 
   test("for everyone it speaks of everyone, and claims less", async (t) => {
