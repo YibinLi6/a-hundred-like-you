@@ -3,8 +3,9 @@
 
 import { hundred } from "../../crowd/people.js";
 import { settle, smooth } from "./frames.js";
-import { Holder } from "./holder.js";
+import { Holder, lean } from "./holder.js";
 import { colourOf } from "./scale.js";
+import { standOf } from "./stands.js";
 
 const CLOTHES = {
   ground: "#1C2A5E",
@@ -14,6 +15,10 @@ const CLOTHES = {
   accent: "#F9C22E",
   dark: "#0F1838",
 };
+/** The ground that each line of people has on a phone. */
+const FLOOR = "#5A6592";
+/** A table that leans is painted so much finer, or its squares would run into each other. */
+const FINE = 4;
 const PEOPLE = hundred(3);
 const between = (from, to, t) => from + (to - from) * t;
 
@@ -35,8 +40,8 @@ export class Picture {
     canvas.height = Math.round(at.height * at.dpr);
     this.#at = at;
     this.#sum = sum;
-    this.#holders = at.desks.map((_, i) => new Holder(PEOPLE[(i + 20) % PEOPLE.length], CLOTHES));
-    this.#boards = sum.tables.map((table) => paintBoard(table, at));
+    this.#holders = at.desks.map((_, i) => new Holder(PEOPLE[(i + 20) % PEOPLE.length], CLOTHES, standOf(i)));
+    this.#boards = sum.tables.map((table, i) => paintBoard(table, at, standOf(i).tilt ? FINE : 1));
   }
 
   /** :param now: the time of this frame */
@@ -45,12 +50,20 @@ export class Picture {
     const { width, height, dpr } = this.#at;
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);
     pen.clearRect(0, 0, width, height);
+    if (this.#at.hasFloor) this.#floor();
     this.#field(now);
     this.#people(now);
     this.#sum.tables.forEach((_, desk) => {
       const flown = this.#sum.flown(desk, now);
       if (flown > 0 && flown < 1) this.#sheet(desk, smooth(flown));
     });
+  }
+
+  #floor() {
+    const pen = this.#pen,
+      { width, desks } = this.#at;
+    pen.fillStyle = FLOOR;
+    for (const y of new Set(desks.map((desk) => desk.y))) pen.fillRect(0, y - 1, width, 2);
   }
 
   /** Paints every cell: the sum so far, and what lies on it and is just going into it. */
@@ -90,13 +103,16 @@ export class Picture {
     const { board, places, field, cells } = this.#at;
     const { left, top } = this.#held[desk];
     const edge = 3;
-    pen.fillStyle = CLOTHES.ground;
-    pen.fillRect(
-      between(left, field.x, t) - edge,
-      between(top, field.y, t) - edge,
-      between(board.w, field.w, t) + edge * 2,
-      between(board.h, field.h, t) + edge * 2,
+    const [wide, high] = [between(board.w, field.w, t), between(board.h, field.h, t)];
+    pen.save();
+    lean(
+      pen,
+      standOf(desk).tilt * (1 - t), // on its way it straightens
+      between(left, field.x, t) + wide / 2,
+      between(top, field.y, t) + high / 2,
     );
+    pen.fillStyle = CLOTHES.ground;
+    pen.fillRect(between(left, field.x, t) - edge, between(top, field.y, t) - edge, wide + edge * 2, high + edge * 2);
     places.forEach((place, cell) => {
       const { column, row } = cells.place(cell);
       pen.fillStyle = colourOf(this.#sum.tables[desk][cell]);
@@ -107,6 +123,7 @@ export class Picture {
         between(board.square.h, place.h, t),
       );
     });
+    pen.restore();
   }
 
   #held = [];
@@ -114,16 +131,18 @@ export class Picture {
   #people(now) {
     const pen = this.#pen;
     const { desks, board, dpr } = this.#at;
-    pen.imageSmoothingEnabled = false;
     desks.forEach((at, desk) => {
+      const isStraight = !standOf(desk).tilt;
+      pen.imageSmoothingEnabled = !isStraight;
+      pen.imageSmoothingQuality = "high";
       const up = smooth(this.#sum.lifted(desk, now));
       const still = up === 0 || up === 1;
       this.#held[desk] = this.#holders[desk].draw(pen, at, up, {
         width: board.w,
         height: board.h,
         paint: (x, y) => {
-          // At rest the squares of the board lie on whole pixels too.
-          const sharp = (value) => (still ? Math.round(value * dpr) / dpr : value);
+          // At rest the squares of a board that is straight lie on whole pixels too.
+          const sharp = (value) => (still && isStraight ? Math.round(value * dpr) / dpr : value);
           pen.drawImage(this.#boards[desk], sharp(x), sharp(y), board.w, board.h);
         },
       });
@@ -131,11 +150,11 @@ export class Picture {
   }
 }
 
-/** A desk's own table as a small picture, one block of whole pixels for each square. */
-function paintBoard(table, { cells, board: { square }, dpr }) {
+/** A desk's own table as a small picture, one block of whole pixels for each square, `fine` times as large as it is shown. */
+function paintBoard(table, { cells, board: { square }, dpr }, fine) {
   const board = document.createElement("canvas");
-  const w = Math.round(square.w * dpr);
-  const h = Math.round(square.h * dpr);
+  const w = Math.round(square.w * dpr) * fine;
+  const h = Math.round(square.h * dpr) * fine;
   board.width = w * cells.columns;
   board.height = h * cells.rows;
   const pen = board.getContext("2d");
