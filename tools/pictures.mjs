@@ -41,7 +41,7 @@ export const PICTURES = [
   // In the README of the guard that others can take, and for our entry.
   { name: "guard", width: 960, height: 640, density: 1.5625, most: 1000, to: "docs/pictures/guard.png" },
   // For our entry, and for its video.
-  { name: "tile", width: 1200, height: 800, most: 1000 },
+  { name: "tile", width: 1800, height: 1200, most: 1000 },
   { name: "video", width: 1280, height: 720, most: 1000 },
   { name: "asking-us", width: 1800, height: 1200, most: 1000 },
 ];

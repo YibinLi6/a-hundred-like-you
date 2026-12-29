@@ -1,26 +1,63 @@
 <!doctype html>
-<!-- The picture for our entry: the question of one person, and a hundred who could answer it. -->
+<!-- The cover of our entry: a woman with a stick, and before her what she wishes for. -->
 <html lang="en">
 <meta charset="utf-8">
 <title>Tile</title>
 <link rel="stylesheet" href="poster.css">
 <style>
-:root { --ground: #125E39; --ink: #FFF6E0; }
-h1 { top: 3.6vw; font-size: 11vw; }
+:root { --ground: #F9C22E; --ink: #1D1B2E; }
+h1 { top: 2.8vw; left: 4.6vw; font-size: 11.4vw; line-height: .94; }
 </style>
 <body>
 <canvas></canvas>
-<h1>Will I kneel<br>in my garden<br>again?</h1>
+<h1>Will I ever<br>kneel again?</h1>
 <script type="module">
-import { cast, drawPerson, SCENES } from "/shared/crowd/draw.js";
-import { people, poster, rows, scatter } from "./poster.js";
+import { HIP, L, PALM, R, WRIST } from "/shared/crowd/body.js";
+import { cast, SCENES } from "/shared/crowd/draw.js";
+import { addPose, drawLarge, fist, frameOf, line, openHand, scarf, socks, tulip } from "./large.js";
+import { poster } from "./poster.js";
 
-const LOOK = { colours: SCENES.kneel, edge: true }, hundred = cast();
+const DAY = SCENES.arrive, [WHITE, RED, BLUE, INK] = DAY.wear, GRASS = "#2F8F57", FOLD = "#B9805C";
+// The wish is one pale shape, with lines that are a little darker.
+const PALE = "#FFF0C2", DIM = "#F3CF6E", WISH = { ground: DAY.ground, pale: PALE, quiet: PALE, wear: DAY.wear };
+const HER = cast()[75];
+
+addPose("leaning", { lean: 6, curl: 8, nod: 20, thighR: 7, shinR: 2, thighL: -9, shinL: -13, armR: -4, foreR: 55.5, armL: -4, foreL: 55.5 });
+addPose("planting", { lean: 31, curl: 15, nod: 6, thighR: -6, shinR: -102, footR: -68, thighL: 86, shinL: 4, x: -10, armR: 27, foreR: 27, armL: 50, foreL: 50 }, { [R]: "trowel" });
+
+function drawWish(pen, person) {
+  const frame = frameOf(person), { k, at } = frame, trowel = frame.along(R + WRIST, R + PALM);
+  socks(pen, frame, PALE);
+  // Between the arm and the lap the ground would show through.
+  line(pen, PALE, 4.4 * k, [at(HIP, 16, 5.6), at(HIP, 17, 5.6)]);
+  line(pen, DIM, 1.5 * k, [at(HIP, 16.6, 7), at(HIP, 18.2, 4.1)]);
+  drawLarge(pen, { ...person, colours: WISH, pale: true }, { above: DIM, below: DIM });
+  socks(pen, frame, PALE, 1);
+  scarf(pen, frame, PALE);
+  fist(pen, k, (u, v) => trowel(u * .8, v - .4), PALE, DIM);
+  openHand(pen, frame, L, PALE, DIM);
+  const [bed] = at(L + PALM);
+  for (const [away, high, bloom, side] of [[8.6, 19, RED, -1], [16, 12, WHITE, 1], [23, 16.5, "#F4A9BC", 1]])
+    tulip(pen, { x: bed + away * k, y: person.y, k, high, bloom, green: GRASS, sides: [side] });
+}
+
+function drawHer(pen, person) {
+  const frame = frameOf(person), { k, at } = frame, hand = R + PALM, [stick] = at(hand, 6.3);
+  line(pen, INK, 2.4 * k, [at(hand, -2.4), at(hand, 4.6, .3), at(hand, 5.8, -.5), at(hand, 6.3, -2), [stick, person.y - 1.2 * k]]);
+  drawLarge(pen, { ...person, colours: DAY }, { above: "#A3211A", below: "#45425F" });
+  socks(pen, frame, WHITE);
+  scarf(pen, frame, BLUE);
+  fist(pen, k, (u, v) => at(hand, u + .9, -v), HER.skin, FOLD);
+}
 
 poster((pen, { width, height }) => {
-  const size = height * .27;
-  // Nobody has counted yet, so nobody in the crowd has a colour.
-  people(pen, rows({ left: -width * .02, right: width * 1.02, ground: height - size * .2, size, pitch: .29, deeper: .85 }), (i) => ({ ...LOOK, who: hundred[i], pose: hundred[i].habit, facing: scatter(i) > .5 ? "left" : "right", quiet: true }));
-  drawPerson(pen, { ...LOOK, who: 75, pose: "kneelOne", x: width * .715, y: height * .982, size: height * .93 });
+  const size = height * .87, y = height * .925;
+  // Both are drawn facing right, and the whole picture is turned: she looks to the left, back to the words.
+  pen.translate(width, 0);
+  pen.scale(-1, 1);
+  drawWish(pen, { who: HER, pose: "planting", x: width * .6, y, size: size * .94 });
+  drawHer(pen, { who: HER, pose: "leaning", x: width * .15, y, size });
+  pen.fillStyle = GRASS;
+  pen.fillRect(0, y, width, height - y);
 });
 </script>
