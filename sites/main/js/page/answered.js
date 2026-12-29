@@ -3,7 +3,7 @@
 // first it is looking, and then what it has found.
 
 import { calm, el } from "../../ui/dom.js";
-import { decimal, langOf, SPACE, t, together } from "../../ui/translate.js";
+import { canSay, decimal, langOf, SPACE, t, together } from "../../ui/translate.js";
 import { QUESTIONS } from "../../agents/asks-back.js";
 import { studiesBehind } from "../../agents/studies.js";
 import { sayStudies, THESE } from "./studies-words.js";
@@ -26,6 +26,7 @@ function goTo(part, title) {
 export function answered(page) {
   const { visit, citeGuard, voice } = page;
   const element = el("ul", { class: "answered" });
+  const unnamed = new Set(); // cards that came before their title in the visitor's language. Nothing moves once it is there
   let found = null; // what CiteGuard has found, for whoever listens
 
   /** The requests that have brought these cards. A yes to what a desk asks back sends one more. */
@@ -50,6 +51,8 @@ export function answered(page) {
   function firstOf([first], cards) {
     const card = cards.find(({ ref }) => ref === first);
     if (!card || visit.withdrawnBehind([card]).length > 0) return null;
+    if (!canSay(card.title)) unnamed.add(first);
+    if (unnamed.has(first)) return null;
     return el("span", { class: "first-card" }, t`The first:`, SPACE, el("q", {}, t(card.title)), el("br"));
   }
 

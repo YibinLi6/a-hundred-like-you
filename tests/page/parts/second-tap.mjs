@@ -451,16 +451,17 @@ export function secondTap(world) {
   });
 
   test("Spanish and Chinese have all of it in their own words", async (t) => {
-    for (const [code, size, title, names] of [
-      ["es", {}, /^Otras tres páginas web han respondido\.$/, /CiteGuard, la página web de otro equipo/],
-      ["zh", {}, /^另外三个网站已经回答。$/, /另一个团队的网站CiteGuard/],
+    for (const [code, size, title, names, first] of [
+      ["es", {}, /^Otras tres páginas web han respondido\.$/, /CiteGuard, la página web de otro equipo/, "La primera:"],
+      ["zh", {}, /^另外三个网站已经回答。$/, /另一个团队的网站CiteGuard/, "第一张："],
       ["es", PHONE, /^Otras tres páginas web han respondido\.$/, /CiteGuard, la página web de otro equipo/],
     ]) {
       const { page } = await asked(t, { ...size, before: (page) => speaks(page, code) });
       await checked(page);
       assert.match(await titleOf(page), title);
       assert.match(await textOf(page, BAND), names);
-      assert.doesNotMatch(await textOf(page, BAND), /We sent|withdrawn/);
+      assert.doesNotMatch(await textOf(page, BAND), /We sent|withdrawn|The first/);
+      if (first) assert.ok((await column(page, "evidence")).includes(first));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     }
   });

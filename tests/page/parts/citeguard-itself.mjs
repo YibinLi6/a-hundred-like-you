@@ -108,10 +108,11 @@ export function citeGuardItself(world) {
     const { page } = await asked(t, LAPTOP),
       [first, ...others] = await refsOn(page, "evidence"),
       says = await column(page, "evidence");
-    assert.match(says, new RegExp(`It sent ${others.length + 1} cards\\.`));
+    assert.match(says, new RegExp(`It sent ${others.length + 1} cards\\. The first: `));
     await goTo(page, { scene: "answer", view: "found", refs: [first], question: "knee-kneel" });
     await page.waitForFunction(() => document.querySelectorAll("#found .leaf").length === 1);
-    assert.equal(await column(page, "evidence"), says);
+    // That card stands right below now, so nobody names it.
+    assert.equal(await column(page, "evidence"), says.replace(/The first: .* (?=We sent)/, ""));
   });
 
   test("when it was asked about one of several studies, only that one's number has gone out", async (t) => {
