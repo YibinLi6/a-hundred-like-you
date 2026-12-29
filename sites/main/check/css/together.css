@@ -18,12 +18,12 @@
 
 /* The counts, as text over the squares. They come and go in the sweep in which the squares take in the last
    table (sum.js), each number while its square turns dark. So the field is never empty between the two. The
-   ones that count for the answer are yellow on a lighter ground, like the answer itself. */
+   ones that count for the answer stand on yellow, the colour of the answer itself. */
 .grid { position: absolute; inset: 0; color: transparent; }
 .grid.coming, .grid.clear, .grid.going { color: var(--ink); --between: #7D86AB; }
 .grid:is(.coming, .going) { mask-image: linear-gradient(100deg, #000 calc(170% * var(--clear) - 70%), transparent calc(170% * var(--clear) - 20%)); }
 .grid [role="gridcell"] { position: absolute; left: 0; top: 0; display: grid; place-items: center; font: 600 var(--figure)/1 var(--display); letter-spacing: -.01em; outline: none; cursor: default; }
-.grid:is(.coming, .clear, .going) .counts { background: #2A3B7C; color: var(--accent); }
+.grid:is(.coming, .clear, .going) .counts { background: var(--accent); color: var(--pen); opacity: 1 !important; }
 .together b { color: var(--accent); }
 .tag b { color: inherit !important; }
 .heads [role="columnheader"] { position: absolute; left: 0; top: 0; display: flex; align-items: end; padding: .125rem .75rem .3rem 0; font: 400 1.125rem/1.1 var(--text); text-wrap: balance; }
@@ -85,7 +85,7 @@
 .five [role="columnheader"] { align-self: end; padding: 0 .25rem .4rem 0; font: 400 var(--t-small)/1.2 var(--text); position: relative; }
 .five [role="rowheader"] { align-self: center; padding-right: .5rem; font: 640 var(--t-small)/1.2 var(--display); }
 .five [role="cell"] { display: grid; place-items: center; height: 4.75rem; background: var(--quiet); font: 600 clamp(1.125rem, 1.7vw, 1.5rem)/1 var(--display); }
-.five .counts { background: #2A3B7C; color: var(--accent); }
+.five .counts { background: var(--accent); color: var(--pen); }
 .five .answer { background: none; place-items: center start; padding-left: 1rem; color: var(--accent); font: 640 1.75rem/1 var(--display); white-space: nowrap; }
 
 .other { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem 1.5rem; border-top: var(--line) solid var(--ink); padding-top: 1.75rem; }

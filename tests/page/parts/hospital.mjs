@@ -86,17 +86,17 @@ export function hospitalPart(world) {
 
       const stage = await openPage(t, world.sites, { width, height, ...shown(CAMBRIDGE) });
       await stage.locator("#found .usual").waitFor();
-      const figure = `${of100} of 100 people operated on at ${CAMBRIDGE.name}`;
+      const large = `${of100} of 100 people operated on at ${CAMBRIDGE.name}`;
       assert.match(
         await textOf(stage, "#found h2"),
         new RegExp(
-          `^${figure} could kneel down and get up again with little or no difficulty, about six months after a new knee\\. Before the operation it was \\d+ of 100\\.$`,
+          `^${large} could kneel down and get up again with little or no difficulty, about six months after a new knee\\. Before the operation it was \\d+ of 100\\.$`,
         ),
       );
       assert.equal(await textOf(stage, "#found .range"), `${range} ${label}.`);
       assert.ok((await textOf(stage, "#found .own-figure")).includes(sentence));
       // The figure, the range and the people are in sight together, and nothing is as large as the figure.
-      const [[number], [beside], [usual], [stand], [bar]] = await Promise.all(
+      const [[number], [beside], [among], [stand], [bar]] = await Promise.all(
         ["#found .t-number", "#found .range", "#found .range .usual", "#found .stand", "#guide"].map((part) =>
           boxes(stage, part),
         ),
@@ -105,7 +105,7 @@ export function hospitalPart(world) {
         beside.bottom <= stand.top && bar.top - stand.top > 100,
         `${width}: ${JSON.stringify([beside, stand, bar])}`,
       );
-      assert.ok(number.height > 3 * usual.height, `${width}: ${JSON.stringify([number, usual])}`);
+      assert.ok(number.height > 3 * among.height, `${width}: ${JSON.stringify([number, among])}`);
       await stage.close();
     }
   });

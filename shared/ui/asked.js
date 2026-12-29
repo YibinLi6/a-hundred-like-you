@@ -85,14 +85,21 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   const top = el("div", { hidden: true }); // for the story
   let drawn = ""; // what the list has of the log
 
+  const addressesOf = (entries) => new Set(entries.map(({ to }) => to)).size;
+  function saySites(all, silent) {
+    if (all === 1) return silent ? t`1 silent website` : t`1 website`;
+    return silent ? t`${all - silent} of ${all} websites` : t`${all} websites`;
+  }
+
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
   function update({ isNew = true } = {}) {
-    // They count when the words went out, also if no answer came back.
+    // They count when the words went out. Of those that sent nothing back it says so: "1 of 2 websites".
     const hospitals = desks?.count() ?? 0,
-      sites = new Set(entriesOf("partner").map(({ to }) => to)).size;
+      sites = addressesOf(entriesOf("partner")),
+      silent = sites - addressesOf(entriesOf("partner").filter(({ failed }) => !failed));
     const tally = [
       hospitals > 0 && (hospitals === 1 ? t`1 desk` : t`${hospitals} desks`),
-      sites > 0 && (sites === 1 ? t`1 website` : t`${sites} websites`),
+      sites > 0 && saySites(sites, silent),
     ]
       .filter(Boolean)
       .map(unbroken);
