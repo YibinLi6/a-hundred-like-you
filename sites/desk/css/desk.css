@@ -13,9 +13,13 @@
 .who p { max-width: 36em; }
 .who p + p { margin-top: .5rem; }
 
-.hidden-table { float: right; display: grid; grid-template: auto 1fr / 11rem minmax(0, 1fr); gap: .3rem 1.25rem; align-items: start; width: 27.5rem; margin: .5rem var(--side) .5rem 2.5rem; font-size: 1.125rem; line-height: 1.35; }
-.hidden-table h2 { margin: 0; font-size: 1.375rem; line-height: 1.1; letter-spacing: -.01em; }
-.hidden-table .cloth { grid-row: 1 / 3; }
+.hidden-table { float: right; width: 27.5rem; margin: .5rem var(--side) .5rem 2.5rem; font-size: 1.125rem; line-height: 1.35; }
+.hidden-table h2 { margin: .75rem 0 .3rem; font-size: 1.375rem; line-height: 1.1; letter-spacing: -.01em; }
+@media screen and (min-width: 62.01rem) {
+  .hidden-table { display: grid; grid-template: auto 1fr / 11rem minmax(0, 1fr); gap: .3rem 1.25rem; align-items: start; }
+  .hidden-table h2 { margin: 0; }
+  .hidden-table .cloth { grid-row: 1 / 3; }
+}
 
 /* --- What it says, for a knee and for a hip -------------------------------------------------------- */
 
@@ -53,9 +57,9 @@
 .missing > :last-child { border-bottom: 0; }
 .question[open] > summary > * { grid-template-columns: max-content minmax(0, 1fr) 24rem; column-gap: 1.5rem; font-size: var(--t-sub); }
 .question[open] .of { font: 560 1.5rem/1.2 var(--display); }
-.question[open] .figure b { font-size: clamp(5.5rem, 9vw, 7.5rem); line-height: .95; letter-spacing: -.04em; }
-.question[open] .beside { line-height: 1.2; }
-.question[open] .beside > span { line-height: 1.3; }
+.question[open] .figure b { font-size: clamp(min(5.5rem, 24vw), 9vw, 7.5rem); line-height: .95; letter-spacing: -.04em; }
+.question[open] .beside { align-self: last baseline; line-height: 1.2; }
+.question[open] .beside > span { display: block; line-height: 1.3; }
 .question[open] .beside b { display: table; font-size: var(--t-sub); line-height: 1.1; letter-spacing: -.02em; }
 
 /* The one an answer is about gets the solid bar that marks a choice everywhere on our sites. */
@@ -137,6 +141,18 @@
   .hidden-table { grid-template: auto 1fr / 14rem minmax(0, 1fr); gap: .3rem 1.5rem; max-width: 46rem; align-items: start; }
   .hidden-table .cloth { grid-row: 1 / 3; }
   .hidden-table p { grid-column: 2; }
+}
+/* On a phone the first figure comes before whose answers they are and before the hidden table, so that it is on the first
+   screen. That no hospital runs this desk stands above everything. */
+@media screen and (max-width: 46rem) {
+  main:has(> .hidden-table + .joint) { display: flex; flex-direction: column; reading-flow: flex-visual; }
+  main:has(> .hidden-table + .joint) > * { order: 3; }
+  main > .who:has(+ .hidden-table + .joint) { display: contents; }
+  .who:has(+ .hidden-table + .joint) > * { margin-inline: var(--side); }
+  .who:has(+ .hidden-table + .joint) > h1 ~ p { order: 1; }
+  .who:has(+ .hidden-table + .joint) > h1 + p { margin-top: 2.5rem; }
+  main > .hidden-table + .joint { order: 0; padding-top: 0; }
+  main > .hidden-table:has(+ .joint) { order: 2; }
 }
 /* On the smallest phones "Buckinghamshire" has to fit in one line. */
 @media (max-width: 22rem) { .who h1 { font-size: 2.1rem; } }

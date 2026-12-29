@@ -3,7 +3,7 @@
 
 import { ASKED_WORDS } from "../../ui/asked.js";
 import { calm, el, fill } from "../../ui/dom.js";
-import { beside, capital, langOf, SPACE, t } from "../../ui/translate.js";
+import { beside, capital, langOf, SPACE, t, together } from "../../ui/translate.js";
 import { adviceFrom, inTheirLanguage, keepInMind, signs, triedOn } from "./cards.js";
 import { onCard } from "./still-stands.js";
 import { source } from "./studies-words.js";
@@ -113,9 +113,12 @@ function toNext({ target }) {
 
 /** What they wrote begins with what matters. So the first sentence is large, unless it is a long one, and all others have the size for reading. */
 const LONG = 120;
+const TO_THE_FIRST_MARK = /^.*?(?:[.!?]+(?=\s)|[。！？]+)/su;
 function firstOf(text) {
-  const [first] = new Intl.Segmenter(langOf(text) ?? undefined, { granularity: "sentence" }).segment(text);
-  return [first.segment.trim(), text.slice(first.segment.length).trim()];
+  const first = Intl.Segmenter
+    ? [...new Intl.Segmenter(langOf(text) ?? undefined, { granularity: "sentence" }).segment(text)][0].segment
+    : (TO_THE_FIRST_MARK.exec(text)?.[0] ?? text); // Firefox before 125
+  return [first.trim(), text.slice(first.length).trim()];
 }
 /** With dots where something was left out. "(50–70 days)" never breaks in the middle. */
 const asSet = (text) =>
@@ -164,7 +167,7 @@ export function theirWords({ site, url, what, byCode, reply: { text } }) {
 /** A hospital's figure on paper, for when it comes together with other words. What is usual there goes with it. */
 export function figureLeaf(page, own) {
   const leaf = el("article", { class: "leaf" });
-  ownWords(page, own).then(({ sentence, usual, chance, facts }) =>
+  ownWords(page, own).then(({ sentence, everyone, usual, chance, facts }) =>
     fill(
       leaf,
       el("div", { class: "leaf-head" }, el("h3", {}, sentence)),
@@ -175,7 +178,7 @@ export function figureLeaf(page, own) {
           usual && el("div", { class: "beside", "aria-hidden": "true" }, usual),
           el("p", {}, chance),
         ),
-      el("p", {}, facts),
+      el("p", {}, together(everyone, facts)),
     ),
   );
   return leaf;

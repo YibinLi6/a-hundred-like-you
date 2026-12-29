@@ -340,6 +340,20 @@ export function handed(world) {
     );
   });
 
+  // Firefox before 125 can't tell where a sentence ends.
+  test("an older Firefox shows what somebody else wrote, too, and its first sentence is large there", async (t) => {
+    const said = async (before) => {
+      const page = await openPage(t, world.sites, { ...found("reply:1"), before });
+      await scene(page, "found");
+      const [whole, first] = [await textOf(page, "#found blockquote"), await textOf(page, "#found blockquote span")];
+      await page.close();
+      return [whole, first];
+    };
+    const [whole, first] = await said((page) => page.addInitScript(() => delete Intl.Segmenter));
+    assert.ok(first.length > 10 && whole.startsWith(first) && whole.length > first.length, `${first} | ${whole}`);
+    assert.deepEqual([whole, first], await said());
+  });
+
   test("the addresses that the desks have online fit into every window", async (t) => {
     const { evidence, recovery } = world.sites.origins;
     const page = await openPage(t, world.sites, {

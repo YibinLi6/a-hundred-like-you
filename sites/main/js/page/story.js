@@ -72,10 +72,10 @@ function saidByYou(act) {
     case "agreed":
       return line(
         letters === 1
-          ? t`Said yes to the letter.`
+          ? t`Let this page ask one website.`
           : letters === 2
-            ? t`Said yes to both letters.`
-            : t`Said yes to ${letters} letters.`,
+            ? t`Let this page ask both websites.`
+            : t`Let this page ask ${letters} websites.`,
       );
     case "pressed":
       return line(t`Tapped ${t`“${act.button}”`}.`);
@@ -119,8 +119,8 @@ function doneByAi(act) {
       return line(ours(act.why));
     case "listened":
       return inTurn(
-        t`Listened for a call for help.`,
-        act.heard === true ? t`It heard one.` : act.heard === false && t`It heard none.`,
+        t`Checked whether this was a call for help.`,
+        act.heard === true ? t`It was.` : act.heard === false && t`It was not.`,
       );
     case "took part":
       return line(t`Was asked, and gave an answer.`);
@@ -207,8 +207,8 @@ function doneByPage(act, page, before) {
         figures > 0 &&
           line(
             figures === 1
-              ? t`Put in the figure itself. The AI only wrote its name.`
-              : t`Put in ${figures} figures itself. The AI only wrote their names.`,
+              ? t`Put in the number itself. The AI only said where it goes.`
+              : t`Put in ${figures} numbers itself. The AI only said where they go.`,
           ),
       ];
     case "said instead":

@@ -77,7 +77,7 @@ export function story(world) {
     const order = [
       /^You I live alone, two doors/,
       /^This page .*Added up 256 hospital desks and found [\d,]+ people like you\. \d+ of 100 people like you could kneel/,
-      /^You Said yes to both letters\./,
+      /^You Let this page ask both websites\./,
       /^The recovery desk, an AI on another website(, [\d.]+ seconds)? Brought \d+ of its \d+ cards\./,
       /^The evidence desk, an AI on another website/,
       /^You Thank you, the mill/,
@@ -91,7 +91,7 @@ export function story(world) {
 
     const read = JSON.stringify([words, thanks].flatMap((said) => world.sites.model.askedAbout(said)));
     assert.ok(read.includes(thanks));
-    for (const told of ["Added up", "tap.", "Said yes", "10,068"])
+    for (const told of ["Added up", "tap.", "Let this page", "10,068"])
       assert.ok(!read.includes(told), `an AI was given a line of the story: ${told}`);
 
     const byGuide = page
@@ -155,7 +155,7 @@ export function story(world) {
     await answered(page);
     await openStory(page);
     const all = (await steps(page)).join(" | ");
-    assert.match(all, /Listener, an AI, 0\.4 seconds Listened for a call for help\. It heard none\./);
+    assert.match(all, /Listener, an AI, 0\.4 seconds Checked whether this was a call for help\. It was not\./);
     assert.match(all, /Some helper, an AI, 0\.4 seconds Was asked, and gave an answer\./);
   });
 

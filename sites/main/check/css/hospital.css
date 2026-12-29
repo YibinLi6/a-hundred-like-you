@@ -22,7 +22,7 @@
 .regions .less { grid-area: less; font: 400 1.0625rem/1.2 var(--text); }
 .regions b { grid-area: share; font: 640 var(--t-sub)/1.1 var(--display); letter-spacing: -.015em; }
 .regions .who { grid-area: who; position: relative; width: 100%; }
-.regions canvas { display: block; width: 100%; height: clamp(6rem, min(79svh - 28.5rem, 22.5svh), 15rem); } /* lower on a low screen, so that all of it stays in sight */
+.regions canvas { display: block; width: 100%; height: clamp(6rem, min(79svh - 29.25rem, 21svh), 15rem); } /* lower on a low screen, so that all of it stays in sight */
 .regions .name { grid-area: name; align-self: center; }
 .regions .stamp { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%) rotate(-7deg); padding: .15rem .55rem .25rem; background: var(--ink); color: var(--ground); font: 640 var(--t-small)/1.1 var(--display); white-space: nowrap; }
 .regions .stamp:empty { display: none; }

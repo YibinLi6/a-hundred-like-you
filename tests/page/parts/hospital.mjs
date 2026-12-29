@@ -90,7 +90,7 @@ export function hospitalPart(world) {
       assert.match(
         await textOf(stage, "#found h2"),
         new RegExp(
-          `^${large} could kneel down and get up again with little or no difficulty, about six months after a new knee\\. Before the operation it was \\d+ of 100\\.$`,
+          `^${large} could kneel down and get up again with little or no difficulty, about six months after a new knee\\. Before the operation it was \\d+ of 100\\. About \\d+ people answered there, not only people like you\\.$`,
         ),
       );
       assert.equal(await textOf(stage, "#found .range"), `${range} ${label}.`);

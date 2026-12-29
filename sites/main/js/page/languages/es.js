@@ -1341,9 +1341,9 @@ const sentences = {
   "Skipped {1} questions.": "Se saltó {1} preguntas.", // not read yet
   "Changed an answer.": "Cambió una respuesta.", // not read yet
   "No AI has read the answers. They stayed on this page.": "Ninguna IA ha leído las respuestas. Se quedaron en esta página.", // not read yet
-  "Said yes to the letter.": "Dijo que sí a la carta.", // not read yet
-  "Said yes to both letters.": "Dijo que sí a las dos cartas.", // not read yet
-  "Said yes to {1} letters.": "Dijo que sí a {1} cartas.", // not read yet
+  "Let this page ask one website.": "Permitió que esta página preguntara a un sitio web.", // not read yet
+  "Let this page ask both websites.": "Permitió que esta página preguntara a los dos sitios web.", // not read yet
+  "Let this page ask {1} websites.": "Permitió que esta página preguntara a {1} sitios web.", // not read yet
   "Answered “{1}” Only the answer went out.": "Respondió a «{1}». Solo salió la respuesta.", // not read yet
   "Said no. Nothing was sent.": "Dijo que no. No se envió nada.", // not read yet
   "It answered in its own words.": "Respondió con sus propias palabras.", // not read yet
@@ -1354,9 +1354,9 @@ const sentences = {
   "Heard a sign that may need help now.": "Detectó una señal de que quizá haga falta ayuda ahora.", // not read yet
   "Heard no wish in it.": "No encontró ningún deseo.", // not read yet
   "Listener": "Oyente", // not read yet
-  "Listened for a call for help.": "Escuchó por si alguien pedía ayuda.", // not read yet
-  "It heard one.": "Oyó una petición de ayuda.", // not read yet
-  "It heard none.": "No oyó ninguna petición de ayuda.", // not read yet
+  "Checked whether this was a call for help.": "Comprobó si era una petición de ayuda.", // not read yet
+  "It was.": "Lo era.", // not read yet
+  "It was not.": "No lo era.", // not read yet
   "Was asked, and gave an answer.": "Se le preguntó y respondió.", // not read yet
   "Put that into your language.": "Lo puso en su idioma.", // not read yet
   "Kept that question back, because you had written “{1}”.": "No envió esa pregunta, porque usted había escrito «{1}».", // not read yet
@@ -1380,8 +1380,8 @@ const sentences = {
   "Asked {1}, without an AI.": "Preguntó a {1}, sin IA.", // not read yet
   "It sent {1} of its {2} cards.": "Envió {1} de sus {2} tarjetas.", // not read yet
   "It has no card on this.": "No tiene ninguna tarjeta sobre esto.", // not read yet
-  "Put in the figure itself. The AI only wrote its name.": "Puso la cifra directamente. La IA solo escribió el nombre de la cifra.", // not read yet
-  "Put in {1} figures itself. The AI only wrote their names.": "Puso ella misma {1} cifras. La IA solo escribió cómo se llaman.", // not read yet
+  "Put in the number itself. The AI only said where it goes.": "Puso el número directamente. La IA solo indicó dónde va.", // not read yet
+  "Put in {1} numbers itself. The AI only said where they go.": "Puso {1} números directamente. La IA solo indicó dónde van.", // not read yet
   "Did not let that stand, and used words of its own.": "No lo dejó así y usó sus propias palabras.", // not read yet
   "Answered by itself, without an AI.": "Respondió por sí sola, sin IA.", // not read yet
   "an AI": "una IA", // not read yet
@@ -1416,7 +1416,7 @@ const sentences = {
   "{1} desks": "{1} hospitales", // not read yet
   "1 website": "1 web",
   "1 silent website": "1 web sin respuesta", // not read yet
-  "{1} of {2} websites": "{1} de {2} webs", // not read yet
+  "{1} of {2} sites": "{1} de {2} webs", // not read yet
   "{1} websites": "{1} webs",
   "{1} hospital desks": { one: "{1} página nuestra sobre un hospital", other: "{1} páginas nuestras sobre hospitales" },
   "{1} desks, {2}": { one: "{1} hospital, {2}", other: "{1} hospitales, {2}" }, // not read yet

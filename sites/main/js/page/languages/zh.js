@@ -1293,9 +1293,9 @@ const sentences = {
   "Skipped {1} questions.": "跳过了{1}个问题。", // not read yet
   "Changed an answer.": "改了一个回答。", // not read yet
   "No AI has read the answers. They stayed on this page.": "没有AI读过这些回答。它们只留在本页。", // not read yet
-  "Said yes to the letter.": "同意发出这封信。", // not read yet
-  "Said yes to both letters.": "两封信都同意发出。", // not read yet
-  "Said yes to {1} letters.": "同意发出{1}封信。", // not read yet
+  "Let this page ask one website.": "允许本页询问一个网站。", // not read yet
+  "Let this page ask both websites.": "允许本页询问两个网站。", // not read yet
+  "Let this page ask {1} websites.": "允许本页询问{1}个网站。", // not read yet
   "Answered “{1}” Only the answer went out.": "回答了“{1}”，发出的只有这个回答。", // not read yet
   "Said no. Nothing was sent.": "没有同意。什么都没有发出。", // not read yet
   "It answered in its own words.": "它用自己的话回答了。", // not read yet
@@ -1306,9 +1306,9 @@ const sentences = {
   "Heard a sign that may need help now.": "听出了可能需要马上求助的迹象。", // not read yet
   "Heard no wish in it.": "没有从中听出愿望。", // not read yet
   "Listener": "留意求助的助手", // not read yet
-  "Listened for a call for help.": "留意有没有人求助。", // not read yet
-  "It heard one.": "听到了求助。", // not read yet
-  "It heard none.": "没有听到求助。", // not read yet
+  "Checked whether this was a call for help.": "检查这是不是求助。", // not read yet
+  "It was.": "是求助。", // not read yet
+  "It was not.": "不是求助。", // not read yet
   "Was asked, and gave an answer.": "被问到，并作了回答。", // not read yet
   "Put that into your language.": "把它译成了您的语言。", // not read yet
   "Kept that question back, because you had written “{1}”.": "没有转达那个问题，因为您写过“{1}”。", // not read yet
@@ -1332,8 +1332,8 @@ const sentences = {
   "Asked {1}, without an AI.": "问了{1}，没有用AI。", // not read yet
   "It sent {1} of its {2} cards.": "它从{2}张卡片中发来了{1}张。", // not read yet
   "It has no card on this.": "它没有这方面的卡片。", // not read yet
-  "Put in the figure itself. The AI only wrote its name.": "数字是本页自己填的。AI只写了它的名称。", // not read yet
-  "Put in {1} figures itself. The AI only wrote their names.": "{1}个数字是本页自己填的。AI只写了它们的名称。", // not read yet
+  "Put in the number itself. The AI only said where it goes.": "数字是本页自己填的。AI只标出了位置。", // not read yet
+  "Put in {1} numbers itself. The AI only said where they go.": "{1}个数字是本页自己填的。AI只标出了位置。", // not read yet
   "Did not let that stand, and used words of its own.": "没有采用那些话，换成了自己的话。", // not read yet
   "Answered by itself, without an AI.": "自己回答了，没有用AI。", // not read yet
   "an AI": "AI", // not read yet
@@ -1368,7 +1368,7 @@ const sentences = {
   "{1} desks": "{1}家医院", // not read yet
   "1 website": "1个网站",
   "1 silent website": "1个没有回答的网站", // not read yet
-  "{1} of {2} websites": "{2}个网站中的{1}个", // not read yet
+  "{1} of {2} sites": "{2}个网站中的{1}个", // not read yet
   "{1} websites": "{1}个网站",
   "{1} hospital desks": "{1}家医院的网页",
   "{1} desks, {2}": "{1}家医院，{2}", // not read yet
