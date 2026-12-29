@@ -121,7 +121,7 @@ export default {
   whoSees: "Yapay zekâ açıkken yazdıklarınızı ve listenizdeki hedefleri okur. Kendinizle ilgili yanıtlarınız bu sayfadan hiç çıkmaz ve başka bir siteye bir şey göndermeden önce size sorarım.",
   aboutDesks: "Her danışma, bir hastanede ameliyat olan kişiler adına konuşan küçük bir sitemizdir. Bir hedefe baktığınızda hepsi birlikte sayar.",
   whoRuns: (all) => `Henüz hiçbir hastane kendi danışmasını yürütmüyor. ${all ? `${all} danışmanın hepsini` : "Hepsini"} herkese açık bir listeden biz yaptık, bu yüzden her tabloda ne olduğunu biliyoruz. Hastaneler kendi danışmalarını yürüttüğünde bu tabloların tek birini bile kimse okuyamaz, biz de okuyamayız.`,
-  slow: "Yapay zekâ şu anda yavaş, bu yüzden bildiğim sözcüklere göre baktım.",
+  slow: "Anahtar sözcüklere göre baktım, çünkü yapay zekâ şu anda yavaş.", // not read yet
   noAi: "Yapay zekâ yok, bildiğim sözcüklere baktım.",
   needsAi: "Yapay zekâ olmadan bunu yanıtlayamam.",
   askLater: "Lütfen bana daha sonra yeniden sorun.",

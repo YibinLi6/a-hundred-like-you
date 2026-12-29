@@ -153,6 +153,7 @@ export class VisitAgents extends Agents {
                 tool: "website_propose_goals",
                 input: NOTHING_NEW,
                 say: sentencesIn(visit.finder.language).slow,
+                isLast: visit.finder.isAboutTheChoice(latestWords(visit)), // the answer to that comes first
               }
             : null,
       },
@@ -547,9 +548,9 @@ export class VisitAgents extends Agents {
     if (visit.goals.length > before)
       return joined([
         visit.finder.tellsOfADeath(words) ? sorry : "",
+        onTheChoice,
         asksADesk ? needsAi : isSetUp ? byWords : noAi,
         this.#onceInSight(asksADesk ? leaveOut : check),
-        onTheChoice,
       ]);
     const known = this.#known();
     if (known) return known;

@@ -120,7 +120,7 @@ export default {
   whoSees: "Wenn die KI an ist, liest sie, was Sie schreiben, und die Ziele auf Ihrer Liste. Ihre Antworten über sich selbst verlassen diese Seite nie, und ich frage Sie, bevor etwas an eine andere Website geht.",
   aboutDesks: "Jede Auskunft ist eine kleine Website von uns, die für die Menschen spricht, die in einem Krankenhaus operiert wurden. Wenn Sie sich ein Ziel ansehen, zählen alle zusammen.",
   whoRuns: (all) => `Noch betreibt kein Krankenhaus selbst eine. Wir haben alle${all ? ` ${all}` : ""} aus einer öffentlichen Liste gemacht und wissen deshalb, was in jeder Tabelle steht. Wenn Krankenhäuser ihre eigene betreiben, kann niemand eine einzelne dieser Tabellen lesen, auch wir nicht.`,
-  slow: "Die KI ist gerade langsam, deshalb bin ich nach den Wörtern gegangen, die ich kenne.",
+  slow: "Ich bin nach Stichwörtern gegangen, weil die KI gerade langsam ist.", // not read yet
   noAi: "Ohne KI habe ich nach Wörtern gesucht, die ich kenne.",
   needsAi: "Ohne KI kann ich das nicht beantworten.",
   askLater: "Bitte fragen Sie mich später noch einmal.",

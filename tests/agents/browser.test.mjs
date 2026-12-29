@@ -862,7 +862,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     assert.equal(ok, true);
     assert.equal(
       text,
-      'The AI is slow right now, so I went by the words I know. I heard "kneel in my garden again" and "sleep through the night".',
+      'I went by key words, because the AI is slow right now. I heard "kneel in my garden again" and "sleep through the night".',
     );
     assert.ok(read.at(-1).ms > 4_900 && read.at(-1).ms < 8_000, String(read.at(-1).ms));
     assert.deepEqual((await goals()).slice(1), [
@@ -877,7 +877,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     );
     assert.deepEqual(
       [calls.length, calls[2].agent, calls[2].failed, calls[2].reply],
-      [3, "goal_finder", "It took too long, so nobody waited for it.", null],
+      [3, "goal_finder", "It was slow this time, so the page went by key words.", null],
     );
     assert.equal(everyRequest(model).length, 3);
   });
