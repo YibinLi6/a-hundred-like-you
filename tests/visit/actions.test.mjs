@@ -7,7 +7,7 @@ import { read } from "../agents/helpers/source.mjs";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { visitActions } = await load("sites/main/js/actions.js");
-const { pageState } = await load("sites/main/js/agents.js");
+const { pageState } = await load("sites/main/js/page-state.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const { findStatistics } = await load("shared/guard/statistics.js");

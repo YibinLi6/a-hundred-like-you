@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogue, load, openVisit, tapAll } from "./helpers/world.mjs";
 
-const { pageState, takenForTheirs } = await load("sites/main/js/agents.js");
+const { takenForTheirs } = await load("sites/main/js/instead.js");
+const { pageState } = await load("sites/main/js/page-state.js");
 const { onlyClosest } = await load("sites/main/js/page/wording.js");
 const { learnEnglish } = await load("sites/main/js/life.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");

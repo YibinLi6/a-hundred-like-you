@@ -12,7 +12,7 @@ import { catalogue, load, openVisit, PUBLISHED } from "./helpers/world.mjs";
 const { learnAsks } = await load("shared/agents/asks.js");
 const { Words } = await load("shared/agents/words.js");
 const { visitActions } = await load("sites/main/js/actions.js");
-const { pageState } = await load("sites/main/js/agents.js");
+const { pageState } = await load("sites/main/js/page-state.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 const { studiesBehind } = await load("shared/agents/studies.js");
 const { StudiesAsked } = await load("sites/main/js/studies-asks.js");

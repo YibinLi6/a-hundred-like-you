@@ -74,3 +74,54 @@ export function hospitalMeant(visit, { asked = false, notMeant = new Set() } = {
   const named = text && !asked ? partners.named(text).filter(({ code }) => !notMeant.has(code)) : [];
   return named.length === 1 ? named[0] : null;
 }
+
+/** Whose desk the guide asks in this visit, and what has come of it. */
+export class HospitalAsked {
+  #visit;
+  #guessed = null; // the code of the hospital that only their words named so far
+  #notMeant = new Set(); // hospitals they said they did not mean
+  /** The codes of the hospitals whose desks the guide has asked. */
+  askedAt = new Set();
+
+  constructor(visit) {
+    this.#visit = visit;
+  }
+
+  get hint() {
+    return hospitalHint(this.#visit, { notMeant: this.#notMeant });
+  }
+
+  isGuess = (code) => code === this.#guessed;
+
+  /**
+   * The address of the desk for the hospital they mean, or null when the page has to ask for it. If only their words name
+   * it, the page shows it as their hospital from then on.
+   */
+  address({ asked }) {
+    const meant = hospitalMeant(this.#visit, { asked, notMeant: this.#notMeant });
+    if (!meant) return null;
+    if (asked) this.#guessed = null;
+    if (meant.code !== this.#visit.hospital?.code) {
+      this.#visit.setHospital(meant.code);
+      this.#guessed = meant.code;
+    }
+    return this.#visit.partners.deskNetwork(meant);
+  }
+
+  /** What came of a request. A hospital that was only guessed is the right one when they send something there. */
+  settle({ site: { code }, declined, another }) {
+    if (!declined) this.askedAt.add(code);
+    if (another) {
+      this.#notMeant.add(code);
+      this.#visit.setHospital(null);
+    }
+    if (another || !declined) this.#guessed = null;
+  }
+
+  /** The message that named it counts as not said. `before` is the hospital from before that. */
+  takeBack(before) {
+    const visit = this.#visit,
+      isGuess = visit.hospital?.code === this.#guessed;
+    if (isGuess && this.#guessed !== before?.code) visit.setHospital(before?.code ?? null);
+  }
+}
