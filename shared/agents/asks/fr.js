@@ -30,6 +30,11 @@ export default {
 
   sheet: "question/questions pour | question/questions à poser | que … demander | qu est ce que je … demander | écri*/prépar*/imprim* … feuille/questions/liste | que/quoi/qu … dire/raconter/dise … médecin/docteur/chirurgien/chirurgienne",
   hospital: "mon/notre/son hôpital",
+  there: "là bas | s y passe/passé/passait/fait/font/est/sont | y opère*/opérer/opéré*",
+  notThere: `ce/cet/cette/ces _ là | ce/cet/cette/ces _ _ là | celui/celle/ceux/celles là | jusque là | d ici là | par là | là où/dessus/dedans/dessous/dedans/haut | juste/pile/exactement/toujours/encore là | de là à
+      est/sont/était/étaient/suis/es/sera là | aller/arriver/arrive/arrivent/arriverai/monter/descendre/retourner/revenir/conduire là`,
+  itsFigure: "si/aussi/tellement/tres bas/basse/haut/haute/mauvais/peu | pourquoi … bas/basse/haut/haute/mauvais/pire/moins/meilleur/mieux/peu/seulement/différent | par rapport à/au/aux | comparé/comparée/compare/comparaison",
+  lives: "habite/habites/habitons/habitez/habitent/habitais/habitait/vis/vit/vivons/vivent/vivais/vivait/jhabite à/en/dans/près/au/aux/de/vers/sur | habite/habites/habitons/habitez/habitent/habitais/habitait/vis/vit/vivons/vivent/vivais/vivait/jhabite _ à/en/dans/près/au/aux/de/vers/sur",
 
   science: "preuve/preuves/prouvé*/étude/études/recherche/recherches/essai/essais/scientifique*/démontré*",
   without: "si … ne/n me/se/le/la … fais/fait/opère/opérer pas | si … pas … opération/opérer | sans opération/chirurgie/opérer/opérée/opéré | sans l/cette/une opération | sans me/se/être faire/opérer/opéré/opérée | éviter l/une/cette opération | au lieu de me/se/l opérer/opération/faire | alternative/alternatives | rien faire | repousser/reporter/différer … opération/intervention | rester/reste/continuer/continue/laisser/laisse … comme ça/avant/je | si j attends | si on/elle/il attend | attendre encore/plus/davantage",

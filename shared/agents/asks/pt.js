@@ -26,6 +26,11 @@ export default {
 
   sheet: "pergunta/perguntas para/ao/à | perguntas a fazer | que … perguntar/pergunto | escrev*/prepar*/imprim* … folha/perguntas/lista | que … dizer/digo/contar/dizer … médico/médica/cirurgião/cirurgiã/doutor/doutora",
   hospital: "meu/nosso/seu hospital",
+  there: "ali/acolá | e/mulheres/homens/pessoas/doentes/pacientes/idosos/foi/correu aí",
+  notThere: `até/para/por/mesmo/logo/ainda/já/sei/vá lá/ali/aí | a partir daí/dali | de lá para | lá para/pelo/pela/pelos/pelas/grande/muito/em/dentro/fora/atrás/está/estão | não … lá grande/muito
+      chegar/chego/chega/chegam/chegaram/ir/vou/subir/descer/voltar/andar/entrar lá/ali | está/estão/fica/ficou/continua lá`,
+  itsFigure: "tão/muito baixo/baixa/alto/alta/mau/má/poucos/poucas | porque/por-que … baixo/baixa/alto/alta/mau/má/pior/melhor/pouco/poucos/poucas/só/diferente | comparado/comparada/compara/comparação | em relação a/ao/aos",
+  lives: "moro/mora/moramos/moram/morava/vivo/vive/vivemos/vivem/vivia em/no/na/perto/nos/nas | moro/mora/moramos/moram/morava/vivo/vive/vivemos/vivem/vivia _ em/no/na/perto/nos/nas",
 
   science: "provado/comprovado/provas/prova/estudo/estudos/investigação/pesquisa/pesquisas/ensaio/ensaios/científic*",
   without: "se eu/ela/ele não … opero/opera/operar/operarem/operasse/operada/operado | se não … opero/opera/operar/operarem/operasse/operada/operado | se não fizer/fizermos/faço … operação/cirurgia | sem operação/cirurgia/operar | sem a/uma operação/cirurgia | sem me/se/ser operar/operada/operado | evitar a/uma operação/cirurgia | em vez/lugar de me/ser/operar | alternativa/alternativas | não fazer/fizer/faço nada | adiar | deixar/deixo/fico/ficar/continuar/continuo … assim/como | se esperar/espero/esperarmos | esperar mais",

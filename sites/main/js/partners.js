@@ -3,7 +3,7 @@
 // epoch.json before anybody sees it.
 
 import { readReference } from "../guard/references.js";
-import { countPlaces, hospitalsIn, nameWords, placeIn, shortName } from "../agents/hospital-names.js";
+import { countPlaces, hospitalsIn, mentions, nameWords, placeIn, shortName } from "../agents/hospital-names.js";
 import { byCodeAt, neighboursAt } from "./neighbour-list.js";
 import { NAME as SOW_CLOCK } from "./sow-clock.js";
 
@@ -162,6 +162,11 @@ export class Partners {
   /** Whether words such as "Epsom" can mean this hospital. */
   fits(code, words) {
     return placeIn(words, [this.#names.get(code) ?? new Set()]) !== null;
+  }
+
+  /** Whether a text has the name of this hospital in it, for whoever has picked it. */
+  mentions(code, text) {
+    return mentions(text, this.#names.get(code) ?? new Set());
   }
 
   /** What one hospital's desk says about a question, checked: see Count.own. */

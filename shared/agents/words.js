@@ -27,7 +27,7 @@ import {
   WILL_A_NEW_ONE_HELP,
 } from "./everyday-words.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
-import { firstGuess, likeliestOf } from "./language.js";
+import { firstGuess, languagesOf, likeliestOf } from "./language.js";
 import { GoalMatcher, WITHOUT } from "./match-goals.js";
 import { HAN } from "./phrases.js";
 import { asksOpenly, isQuestion, requestsIn, sentencesIn, SHORT, toldIn } from "./questions.js";
@@ -42,6 +42,7 @@ const ABOUT_THE_PAGE = ["ai", "owner", "source", "guide", "page"];
 const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living alone" || topic === "help at home");
 // How somebody gets along. What they want to do with it comes before the comma.
 const WITH_WHAT = ["crutches", "stick"];
+const WITH_ACCENT = /(?<![\p{L}-])(?:l[àáì](?!\p{L})|l[ai]\P{L}*$)/iu; // là, lá, lì
 // So few words are a request, in the other languages, when they don't say who it is about.
 const VERY_SHORT = 7,
   VERY_SHORT_IN_SIGNS = 14; // words
@@ -244,6 +245,18 @@ export class Words extends GoalMatcher {
   /** Their own words for something in shared/agents/asks, or "": "regrets" for the line regret. */
   wordsFor(line, text) {
     return firstOf(line, text, this.codes);
+  }
+
+  /**
+   * Whether a text says "there" for a place: "How many women there could kneel?", and not "Are there any?" or "How many get
+   * there?" In French, Italian and Portuguese only the accent, or its place at the end, tells it from "the" and "them".
+   */
+  saysThere(text) {
+    const codes = [...new Set([...this.codes, ...languagesOf(text)])];
+    return Boolean(
+      firstOf("there", leftWithout("notThere", text, codes), codes) ||
+      (WITH_ACCENT.test(text) && !firstOf("notThere", text, codes)),
+    );
   }
 
   /** Whether a text is put as a question, by its mark or by how it begins: "When can I drive". */

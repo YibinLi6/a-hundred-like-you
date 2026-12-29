@@ -13,19 +13,25 @@ const PHRASES = new LanguageFiles(
   (code) => `The words for groups of people in "${code}" did not load, so nobody hears that a figure is not about one.`,
 );
 
-/** Loads what the languages of a text need. */
-export function learnGroups(text) {
+// A few words such as "Und Frauen?" don't tell their language. Then it is that of the visit, when that is known.
+function codesOf(text, language) {
   const codes = languagesOf(text);
-  return PHRASES.learn(codes.length ? codes : undefined); // "Women there?" is too short to tell its language
+  if (language && (!codes.length || codes.includes(language))) return [language];
+  return codes.length ? codes : undefined;
 }
 
-/** Whether a text names some of the people, by the words that are loaded. */
-export function namesAGroup(text) {
-  const codes = languagesOf(text);
-  return (codes.length ? codes : PHRASES.codes)
+/** Loads what the languages of a text need, and nothing for no text. */
+export const learnGroups = async (text, language) => {
+  if (text.trim()) await PHRASES.learn(codesOf(text, language));
+};
+
+/** Whether a text names some of the people, by the words that are loaded. 70% is no age. */
+export function namesAGroup(text, language) {
+  const words = text.replace(/\d+\s*[%％]/g, " ");
+  return (codesOf(words, language) ?? PHRASES.codes)
     .map((code) => PHRASES.get(code))
     .some((lines) =>
-      sentencesIn(text).some((sentence) => {
+      sentencesIn(words).some((sentence) => {
         const read = new Reading([sentence], lines ?? {});
         return LINES.some((line) => read.mentions(line));
       }),

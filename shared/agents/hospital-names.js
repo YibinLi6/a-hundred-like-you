@@ -103,6 +103,15 @@ export function placeIn(text, names) {
   );
 }
 
+/** Whether a text has a name of a hospital in it that they have picked: "How does Wigan compare?" needs no more to show it. */
+export const mentions = (text, names) =>
+  wordsOf(text)
+    .map((word) => withoutOwning(word, text, [names]))
+    .some(
+      ({ plain: word, capital }) =>
+        capital && names.has(word) && ![COMMON, WORDS_TOO, PEOPLE].some((others) => others.has(word)),
+    );
+
 /** How many places or hospitals a text names: two in "Is Epsom better than Leeds?" */
 export const countPlaces = (text, names) => new Set(placesIn(text, names).map(({ run }) => together(run))).size;
 
@@ -148,6 +157,17 @@ function isOwner(run, next) {
   return run.length > 1 || !(PEOPLE.has(word) || (WORDS_TOO.has(word) && next && !OWNED.has(next.plain)));
 }
 
+// "What about Shirley's knee?" is about somebody, and "How did it go at Queen's?" about a hospital.
+const AT = ["at", "in", "near"];
+const isSomebody = (run, next, before) =>
+  run.length === 1 &&
+  run[0].owns &&
+  PEOPLE.has(run[0].plain) &&
+  next &&
+  !AFTER.has(next.plain) &&
+  !OWNED.has(next.plain) &&
+  !AT.includes(before?.plain);
+
 // Every place in a text: { run, next, text }, where run are its words and next is the word after them.
 function placesIn(text, names) {
   const words = wordsOf(text).map((word) => withoutOwning(word, text, names));
@@ -174,6 +194,7 @@ function placesIn(text, names) {
         isOwner(run, next) ||
         AFTER.has(before?.plain) ||
         IN_CHINESE.test(text));
+    if (isSomebody(run, next, before)) continue;
     if (!BEFORE.has(before?.plain) && !AFTER.has(next?.plain) && !isPart && run.length < words.length) continue;
     places.push({ run, next, text: text.slice(run[0].start, run.at(-1).end) });
     from = to - 1;

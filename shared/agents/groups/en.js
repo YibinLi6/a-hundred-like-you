@@ -8,6 +8,11 @@ export default {
   woman: "woman/women/womens/female/females/lady/ladies",
   man: "man/men/mens/male/males/gentleman/gentlemen",
   disabled: "disabled/handicapped/disability/disabilities/handicap",
+  // The next three are only for named-groups.js: facts.js reads them more closely.
+  anxious: "anxious/anxiety/depressed/depression/nervous",
+  ill: `diabet*/cancer/stroke/strokes/parkinson*/asthma*/copd/angina/illness/illnesses/sick/unwell | heart/kidney/lung/liver/other/medical condition/conditions/disease/failure/problem/problems/trouble
+    high blood pressure | rheumatoid | ill people/patients/women/men | are/were/is/was ill`,
+  whoCant: "who/that couldnt/cant/cannot/struggled | who/that could/can not | couldnt/cant/cannot … before/beforehand",
   aged: `over/under/above/below/aged/age/past/nearly/almost @n | over/under the age of | @n year/years old/olds | @n and/or over/older/above/under/younger/below | @n plus
     elderly/pensioner/pensioners/octogenarian/octogenarians/seniors/oldies | older/younger/old/young people/person/persons/patients/women/men/ladies/folk/folks/ones/adults | very old/young | my/our/his/her/their/same/similar age
     in my/our/his/her/their early/mid/late/fifties/sixties/seventies/eighties/nineties/50s/60s/70s/80s/90s | fifties/sixties/seventies/eighties/nineties/50s/60s/70s/80s/90s | age/ages group/groups/range | by/for/with/of/about age | i am/im/shes/hes/she/he is/am/aged @n`,

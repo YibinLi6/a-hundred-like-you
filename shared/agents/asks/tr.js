@@ -20,6 +20,10 @@ export default {
 
   sheet: "randevu* … soru* | soru* … yaz*/hazırla* | ne sormalı*/sorma*/sormam/sorsam/sorabilir*/sorayım | neler sormalı*/sorabilir*/sorayım | doktora ne/neler | doktor*/cerrah* … ne/neler/neyi söyle*/anlat*/demeliyim",
   hospital: "hastanem*/hastanemiz* | benim/bizim hastane*",
+  there: "orada/orda/oradaki*/ordaki*/oranın",
+  notThere: "orada burada | orda burda | burada orada | hâlâ/hala/tam/hep orada/orda | orada/orda kal*/dur*/mi/mı/yok/var",
+  itsFigure: "bu/o kadar düşük/az/kötü/yüksek | neden/niye/niçin … düşük/az/kötü/yüksek/iyi/farklı | göre nasıl/iyi/kötü/düşük/yüksek | kıyasla* | karşılaştır*",
+  lives: "oturuyor*/yaşıyor*/oturur*/ikamet",
 
   science: "kanıt*/kanıtlan*/araştırma*/çalışmalar*/bilimsel*",
   without: "ameliyat olmazsam/olmazsa/olmazsak/olmasam/olmasa/olmadan/yerine | ameliyatsız | ameliyattan kaçın*/kurtul* | alternatif* | hiçbir şey yapma* | ertele* | böyle devam/kalırsam/bırakırsam/kalsa/yaşasam | beklersem/beklersek/beklesem/beklersek | daha beklesem/bekleyeyim",
