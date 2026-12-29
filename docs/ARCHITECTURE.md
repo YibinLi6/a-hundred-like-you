@@ -422,7 +422,8 @@ page each reply names its references. The page itself picks them out, fetches wh
 that desk's site, checks it and shows it, so the guide need not retell it. When the visitor asks what a
 card means, `look` gives the guide its text. Then the guide answers in its own words, and the guard
 reads them. A hospital's desk has three partners of its own, for what it can't say: `people_like`,
-`evidence` and `recovery`.
+`evidence` and `recovery`. When our guide asks a hospital's desk, the agent of that desk is loaded from there and runs
+in the visitor's browser, on the AI that our page uses. On the desk's own page there is no AI of ours, so code answers.
 
 **Whether somebody needs help now.** Code looks first, in every message and before any model has it
 (`shared/agents/urgent.js`). It has words for ten languages. A message in which it finds nothing goes to the

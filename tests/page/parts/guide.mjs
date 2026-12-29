@@ -636,6 +636,34 @@ export function guide(world) {
     assert.equal(await none.locator(names).count(), 0);
   });
 
+  test("a hospital's desk that gets a question is one of the 256 websites, and nobody counts it twice", async (t) => {
+    const words = "I'm having it done in Wigan. How did kneeling go there?";
+    world.sites.model.when(words, ({ last, tools }) =>
+      last.role === "user" && tools.includes("my_hospital_desk")
+        ? { tool: "my_hospital_desk", input: { request: "How did kneeling go there?" } }
+        : null,
+    );
+    const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
+    await answered(page);
+    assert.equal(await textOf(page, "#asked"), "256 websites");
+    await tell(page, words);
+    const card = page.locator("dialog.request[open]");
+    await card.waitFor();
+    const letter = await textOf(page, "dialog.request blockquote");
+    await card.getByRole("button", { name: "Send it" }).click();
+    await page.getByText("From the desk for your hospital").waitFor();
+    assert.equal(await textOf(page, "#asked"), "256 websites");
+
+    // What went to it stands with the hospitals, and not with the other websites.
+    await page.locator("#asked").click();
+    const parts = page.locator("dialog.asked[open] section.pair");
+    await parts.nth(2).waitFor();
+    const [hospitals, others] = await parts.evaluateAll((all) => all.map((one) => one.textContent));
+    assert.match(hospitals, /^256 websites, one for each hospital/);
+    assert.match(others, /^0 other websites/);
+    assert.deepEqual([hospitals.includes(letter), others.includes(letter)], [true, false], letter);
+  });
+
   test("when the guide wants to ask two desks at once, the visitor gets one question after the other", async (t) => {
     const words = "What helps with kneeling, and what do I need in the first weeks?",
       { model } = world.sites;

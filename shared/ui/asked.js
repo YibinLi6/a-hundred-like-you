@@ -95,6 +95,9 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   const top = el("div", { hidden: true }); // for the story
   let drawn = ""; // what the list has of the log
 
+  /** A hospital's desk is one of the websites that `desks` counts, and is counted once, also when it gets a question in words. */
+  const isCounted = ({ whose }) => whose === "hospital" && desks?.count() > 0;
+  const others = () => entriesOf("partner").filter((entry) => !isCounted(entry));
   const addressesOf = (entries) => new Set(entries.map(({ to }) => to)).size;
   function saySites(all, silent) {
     if (all === 1) return silent ? t`1 silent website` : t`1 website`;
@@ -106,8 +109,8 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     // A hospital's website is one like the others. They count when the words went out. Of those that sent nothing back it
     // says so: "257 of 258 sites".
     const hospitals = desks?.count() ?? 0,
-      sites = addressesOf(entriesOf("partner")),
-      silent = sites - addressesOf(entriesOf("partner").filter(({ failed }) => !failed));
+      sites = addressesOf(others()),
+      silent = sites - addressesOf(others().filter(({ failed }) => !failed));
     const all = hospitals + sites,
       tally = all > 0 && saySites(all, silent);
     fill(button, tally ? inTwo(tally) : say.title);
@@ -135,6 +138,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
       desks.count(),
       say.desks.title,
       desks.about(regions),
+      entriesOf("partner").filter(isCounted).map(drawSite),
       el(
         "div",
         { class: "regions-list" },
@@ -201,39 +205,39 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     ];
   }
 
+  /** One request to a website: when, to whom, the words that went out, and what came back. */
+  const drawSite = (entry) =>
+    el(
+      "div",
+      { class: "stack" },
+      el(
+        "p",
+        {},
+        time(entry.at),
+        " ",
+        el(
+          "b",
+          {},
+          entry.url
+            ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry))
+            : say.sites.name(entry),
+        ),
+        COMMA,
+        say.sites.whose(entry),
+        el("br"),
+        entry.to,
+      ),
+      el("blockquote", { class: "t-sub" }, el("q", { lang: langOf(entry.what) }, entry.what)),
+      entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
+      entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry),
+      say.sites.more(entry) && el("p", {}, say.sites.more(entry)),
+    );
+
   const drawSites = (entries) =>
     part(
-      new Set(entries.map(({ to }) => to)).size,
+      addressesOf(entries),
       say.sites.title,
-      entries.length === 0
-        ? el("p", {}, say.sites.none)
-        : entries.map((entry) =>
-            el(
-              "div",
-              { class: "stack" },
-              el(
-                "p",
-                {},
-                time(entry.at),
-                " ",
-                el(
-                  "b",
-                  {},
-                  entry.url
-                    ? el("a", { href: entry.url, target: "_blank", rel: "noopener noreferrer" }, say.sites.name(entry))
-                    : say.sites.name(entry),
-                ),
-                COMMA,
-                say.sites.whose(entry),
-                el("br"),
-                entry.to,
-              ),
-              el("blockquote", { class: "t-sub" }, el("q", { lang: langOf(entry.what) }, entry.what)),
-              entry.byCode && el("p", {}, say.sites.byCode[entry.byCode]),
-              entry.failed ? el("p", {}, ours(entry.failed)) : entry.reply && drawReply(entry),
-              say.sites.more(entry) && el("p", {}, say.sites.more(entry)),
-            ),
-          ),
+      entries.length === 0 ? el("p", {}, say.sites.none) : entries.map(drawSite),
     );
 
   const written = ({ role, content, tool_calls: calls }) =>
@@ -304,7 +308,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const inLists = () => [...sheet.body.querySelectorAll(".pair details")],
       kept = inLists().map((one) => one.open);
     const regions = desks?.count() ? await desks.regions() : null;
-    fill(sheet.body, top, regions && drawDesks(regions), drawSites(entriesOf("partner")), drawAi(entriesOf("model")));
+    fill(sheet.body, top, regions && drawDesks(regions), drawSites(others()), drawAi(entriesOf("model")));
     inLists().forEach((one, i) => {
       one.open = kept[i] ?? false;
     });
