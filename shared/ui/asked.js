@@ -88,12 +88,12 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   const addressesOf = (entries) => new Set(entries.map(({ to }) => to)).size;
   function saySites(all, silent) {
     if (all === 1) return silent ? t`1 silent website` : t`1 website`;
-    return silent ? t`${all - silent} of ${all} websites` : t`${all} websites`;
+    return silent ? t`${all - silent} of ${all} sites` : t`${all} websites`;
   }
 
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
   function update({ isNew = true } = {}) {
-    // They count when the words went out. Of those that sent nothing back it says so: "1 of 2 websites".
+    // They count when the words went out. Of those that sent nothing back it says so: "1 of 2 sites".
     const hospitals = desks?.count() ?? 0,
       sites = addressesOf(entriesOf("partner")),
       silent = sites - addressesOf(entriesOf("partner").filter(({ failed }) => !failed));

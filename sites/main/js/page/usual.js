@@ -16,17 +16,17 @@ const usualAt = (count, { code, question }) => count.usual(code, question).catch
 
 /**
  * :param own: what visit.showHospital() gave
- * :param isApart: whether the page says elsewhere how it was before the operation
- * :return: { said, sentence, here, usual, chance, facts }. `said` is what sayOwn() gave, and `sentence` the one in it.
+ * :return: { said, sentence, everyone, here, usual, chance, facts }. `said` is what sayOwn() gave, and `sentence` the one in it.
+ *     `everyone` says how it was before the operation, and that this is not about people like the visitor.
  *     `here` and `usual` are elements that stand next to each other: the hospital's figure, and the range that would be usual there. `chance` says how the
  *     two go together, or why nobody can say what would be usual. Then `usual` is null. All three are
  *     empty, and `facts` say only whose desk it is, when the desk has no figure.
  */
-export async function ownWords({ visit: { count, questions }, whose }, own, { isApart = false } = {}) {
+export async function ownWords({ visit: { count, questions }, whose }, own) {
   const question = questions.get(own.question);
   const said = sayOwn(question, { ...own, name: shortName(own.name) }),
     { sentence, before } = said;
-  if (!own.figure) return { said, sentence, here: null, usual: null, chance: "", facts: OURS };
+  if (!own.figure) return { said, sentence, everyone: "", here: null, usual: null, chance: "", facts: OURS };
   const { figure: usual, notCompared } = await usualAt(count, own),
     { of100 } = own.figure;
   const compared =
@@ -40,14 +40,14 @@ export async function ownWords({ visit: { count, questions }, whose }, own, { is
   return {
     said,
     sentence,
+    // Elsewhere, the page says how it went for people like the visitor. This figure is about everybody there.
+    everyone: together(
+      before,
+      forWhom(t`About ${own.figure.people} people answered there, not only people like you.`, whose),
+    ),
     here: el("div", {}, el("b", {}, shareOf(of100)), " ", t`of 100 there`),
     usual: compared && el("div", {}, el("b", { class: "usual" }, compared.range), " ", t`${compared.label}.`),
     chance: compared?.sentence ?? (notCompared ? t(notCompared) : UNKNOWN),
-    // Above, the page says how it went for people like the visitor. This figure is about everybody there.
-    facts: together(
-      isApart ? "" : before,
-      forWhom(t`About ${own.figure.people} people answered there, not only people like you.`, whose),
-      OURS,
-    ),
+    facts: OURS,
   };
 }

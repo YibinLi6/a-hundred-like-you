@@ -25,6 +25,7 @@
 .story .by-ai { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); column-gap: .85rem; margin-block: .25rem 1.75rem; padding: 1rem 1rem .35rem 0; border-radius: var(--cut-sheet); background: linear-gradient(#26233A 0 0) var(--hang) 0 no-repeat; }
 .story .by-ai > * { grid-column: 2; min-width: 0; }
 .story .by-ai::before { top: -.25rem; bottom: -1.75rem; }
+.story .by-ai:last-child::before { height: 2rem; }
 .story .by-ai::after { top: 1.4rem; }
 .story .by-ai img { grid-area: 1 / 1 / span 3; align-self: start; justify-self: end; width: 3.5rem; height: auto; }
 .story .by-ai .giver { width: 3rem; }
@@ -43,25 +44,25 @@
 /* A wide window shows a step as one row: who it was, what they did, and at the end the way to the exact words. */
 @media (min-width: 62.01rem) {
   .story .relay { margin-top: 2rem; }
-  .story .step { --hang: 7.5rem; display: grid; grid-template-columns: 17rem minmax(0, 1fr); column-gap: 1.5rem; align-items: start; padding-block: .75rem 1.5rem; font-size: var(--t-body); }
-  .story .step::before { inset-inline-start: calc(var(--hang) - 4.25rem); }
-  .story .relay:not(:has(.by-ai)) .step { --hang: 4.625rem; } /* nobody stands there */
+  .story .step { display: grid; grid-template-columns: 23.75rem minmax(0, 1fr); column-gap: 1.5rem; align-items: start; padding-block: .75rem 1.5rem; font-size: var(--t-body); }
+  .story .relay:not(:has(.by-ai)) .step { grid-template-columns: 17rem minmax(0, 1fr); } /* nobody stands there */
   .story .step:first-child::before { top: 1.75rem; }
   .story .step:last-child::before { height: 1.5rem; }
-  .story .step::after { top: 1.15rem; inset-inline-start: calc(var(--hang) - 4.625rem); }
+  .story .step::after { top: 1.15rem; }
   .story .deed { margin-top: 0; padding-top: .15rem; }
   .story .deed > p { max-width: 46em; }
   .story .by-you .deed { padding-top: 0; }
   .story .by-you, .story .by-ai { align-items: center; }
   .story .by-you::after { top: calc(50% - .8rem); }
   .story .tally { font-size: var(--t-say); }
-  .story .by-ai { grid-template-columns: 17rem minmax(0, 1fr) auto; min-height: 6.25rem; margin-block: .5rem 1rem; padding: 0; padding-inline-start: 7.5rem; background: #26233A; }
+  .story .by-ai { grid-template-columns: 17rem minmax(0, 1fr) auto; min-height: 6.25rem; margin-block: .5rem 1rem; padding: 0; padding-inline-start: 8.5rem; }
   .story .by-ai::before { top: -.5rem; bottom: -1rem; }
-  .story .by-ai::after { display: none; }
+  .story .by-ai:last-child::before { height: calc(50% + .5rem); }
+  .story .by-ai::after { top: calc(50% - .45rem); }
   .story .by-ai > * { grid-column: auto; }
   .story .by-ai :is(.hand, .deed) { padding-block: 1.1rem; }
-  .story .by-ai img { grid-area: auto; position: absolute; bottom: 0; inset-inline-start: 1rem; width: 5.25rem; }
-  .story .by-ai .giver { width: 3.9rem; inset-inline-start: 1.5rem; }
+  .story .by-ai img { grid-area: auto; position: absolute; bottom: 0; inset-inline-start: 2.5rem; width: 5.25rem; }
+  .story .by-ai .giver { width: 3.9rem; inset-inline-start: 3.25rem; }
   .story .by-ai .proof { padding-inline-end: 1.5rem; }
   .story .by-ai .proof[open] { grid-column: 1 / -1; padding: 0 1.5rem 1.5rem 0; }
   .story .exact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; }

@@ -183,7 +183,7 @@ export function hospital(page) {
       ok: false,
       reason: "missing",
     };
-    const { sentence, here, usual, chance, facts } = await ownWords(page, told);
+    const { sentence, everyone, here, usual, chance, facts } = await ownWords(page, told);
     if (asked !== question || visit.hospital?.code !== chosen.code) return;
     says.removeAttribute("aria-busy");
     // The large figures are in the sentences, too. A screen reader has them there.
@@ -192,7 +192,7 @@ export function hospital(page) {
       here && el("div", { class: "beside", "aria-hidden": "true" }, here, usual),
       el("p", { class: here ? null : "t-sub" }, sentence),
       chance && el("p", {}, chance),
-      el("p", {}, facts),
+      el("p", {}, together(everyone, facts)),
       el(
         "p",
         { class: "ways" },

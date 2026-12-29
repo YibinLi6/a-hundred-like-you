@@ -34,8 +34,8 @@ export function loneFigure(page, back) {
     const result = own.figure ? headline("lone-title", "h2") : null,
       words = result?.element ?? el("h2", { class: "t-say" }),
       besides = el("div", { class: "besides" });
-    ownWords(page, own, { isApart: true }).then(({ said, usual, chance, facts }) => {
-      const more = [said.before, said.blurred].filter((one) => String(one ?? ""));
+    ownWords(page, own).then(({ said, everyone, usual, chance, facts }) => {
+      const more = [everyone, said.blurred].filter((one) => String(one ?? ""));
       if (result) result.write({ share: own.figure.of100, of: said.among, what: said.what, more });
       else fill(words, said.sentence);
       if (usual) usual.className = "range";

@@ -335,11 +335,11 @@
 .speaks span { font: 600 1.25rem/1.35 var(--display); }
 .was-asked { padding-bottom: .75rem; border-bottom: var(--line) solid; }
 .quoted .whole { white-space: nowrap; }
-.quoted q > span { display: block; text-wrap: pretty; }
+.quoted blockquote span:not(.whole) { display: block; text-wrap: pretty; }
 /* The marks stand in the lines of the two parts, not above and below them. */
-.quoted q::before, .quoted q::after { content: none; }
-.quoted q > :first-child::before { content: open-quote; }
-.quoted q > :last-child::after { content: close-quote; }
+.quoted blockquote q::before, .quoted blockquote q::after { content: none; }
+.quoted blockquote q > :first-child::before { content: open-quote; }
+.quoted blockquote q > :last-child::after { content: close-quote; }
 .quoted .rest-of-it { margin-top: .6rem; }
 
 /* The signs that can't wait are the paper itself. */
