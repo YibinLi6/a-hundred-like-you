@@ -242,12 +242,12 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   }
 
   function foldUp() {
+    if (!element.offsetHeight) return; // nobody has seen it yet
     const bar = element.parentElement,
       was = bar.offsetHeight;
     keepFirst();
     isWhole = false;
     isSlim = true;
-    if (!element.offsetHeight) return;
     from = performance.now() + FRESH;
     fit();
     const by = was - bar.offsetHeight;

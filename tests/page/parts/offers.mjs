@@ -9,6 +9,7 @@ import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
 import { remember } from "./languages.mjs";
+import { answered } from "./walk.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
 /** Somebody lives alone and wants to kneel. */
@@ -322,6 +323,20 @@ export function offers(world) {
       await scrolled(1.5 * height);
       assert.equal(await yes.isVisible(), false, `${at}: whoever reads on once more finds it folded again`);
     }
+  });
+
+  test("whoever has looked further down before the offer came, and is back at the number, finds it whole", async (t) => {
+    const page = await open(t, { off: true });
+    await answered(page); // the offer comes three seconds later
+    for (const share of [0.5, 0])
+      await page.evaluate(async (share) => {
+        scrollTo({ top: share * innerHeight, behavior: "instant" });
+        for (let i = 0; i < 2; i += 1) await new Promise(requestAnimationFrame);
+      }, share);
+    if (await offer(page).isVisible()) return t.diagnostic("On this slow computer the offer has come too early.");
+    await offer(page).waitFor();
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator(".slips").isVisible(), true);
   });
 
   test("whoever is at a button of the offer with the keys keeps it, and it folds when they leave", async (t) => {
