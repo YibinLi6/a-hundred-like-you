@@ -131,6 +131,28 @@ list and picks what fits. Only the request for the list goes there.
 
 The third is CiteGuard.
 
+## How often they answer
+
+We don't run these three websites, so on some days one of them may not answer. Twice a day a computer of GitHub's opens
+our main page as it is online, as somebody who has their answer on kneeling. There it presses the buttons that every
+visitor has:
+
+- "Ask Endpoint Primer" under "How sure is this?",
+- "Ask CiteGuard" beside the page for the appointment,
+- "Ask three websites" beside the page for the fridge. Two of these are ours, and the third is Sow Clock.
+
+It presses each of them once. For each website it writes down whether an answer came, how many seconds that took, and
+the first words that then stand on our page. They are Endpoint Primer's own. What the other two answer, our page says
+in its words. An answer that doesn't come is written down, too.
+
+The time runs from the tap until the answer stands on our page. So Endpoint Primer's has the time of our free AI in it,
+and Sow Clock's that of our own two websites, which are asked with the same tap.
+
+You can read each try without signing in to GitHub. Open
+[the list of runs](https://github.com/YibinLi6/a-hundred-like-you/actions/workflows/live.yml), pick one, and look for
+"Other teams' websites" under "Annotations". To add all of them up, run `node tools/strangers-log.mjs`. It needs no
+key.
+
 ## What CiteGuard found in our studies
 
 [CiteGuard](https://citeguard-desk.netlify.app/) looks up whether a study has
