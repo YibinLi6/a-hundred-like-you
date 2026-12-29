@@ -12,8 +12,8 @@ import { pathToFileURL } from "node:url";
 import { isStarted, ROOT } from "../tools/files.mjs";
 
 const ALL = "tests/**/*.test.{js,mjs}";
-/** So many failures are no tired computer any more. */
-const MOST = 20;
+/** More failures than this are no tired computer any more. When one server of a file does not come up, some fifty tests of it fail. */
+const MOST = 60;
 
 /**
  * For `node --test --test-reporter`: a line of JSON for every test, [its file, its whole name, whether it passed]. A test knows

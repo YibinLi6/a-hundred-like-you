@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { after, before } from "node:test";
 import { tellLoops } from "../../loops.mjs";
 import { FOR_EARS } from "../../page/helpers/ears.mjs";
+import { watch } from "../../page/helpers/state.mjs";
 import { NEEDS_DATA, openBrowser, openSites, PATIENCE } from "./sites.mjs";
 
 export const WIDE = { width: 1440, height: 900 },
@@ -77,6 +78,7 @@ export async function visit(name, viewport, visitor, { without, ...options } = {
     url = `${sites.addresses[site]}${place}`;
   const context = await browser.newContext({ viewport, locale: "en-GB", ...options }),
     page = await context.newPage(),
+    state = watch(page),
     wrong = [];
   page.on("pageerror", (error) => wrong.push(error.message));
   page.on("console", (message) => message.type() === "error" && wrong.push(message.text()));
@@ -88,6 +90,9 @@ export async function visit(name, viewport, visitor, { without, ...options } = {
     const result = await visitor(page);
     if (!without) assert.deepEqual(wrong, [], url);
     return result;
+  } catch (error) {
+    console.log(`${url} when its test failed. ${await state()}`);
+    throw error;
   } finally {
     await context.close();
   }

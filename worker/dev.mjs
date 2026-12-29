@@ -77,7 +77,8 @@ export function serveRelay({
   });
   return new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(port, "127.0.0.1", () => resolve(server));
+    // As our sites do. A computer has two such addresses, and at the other one the same free port may be somebody else's.
+    server.listen(port, "localhost", () => resolve(server));
   });
 }
 
