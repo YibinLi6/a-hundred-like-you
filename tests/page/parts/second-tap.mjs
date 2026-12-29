@@ -353,7 +353,7 @@ export function secondTap(world) {
   test("on a phone the button says what one gets and who would be asked, in one line each", async (t) => {
     const SAYS = {
       en: ["Tips for living alone Ask our two other websites", "Tips for kneeling Ask our research website"],
-      es: ["Consejos: vivir solo Consultar dos webs nuestras", "Consejos: arrodillarse Nuestra web de estudios"],
+      es: ["Consejos: vivir solo Consultar dos webs nuestras", "Consejos: arrodillarse Consultar: investigación"],
       zh: ["一个人住的建议 问我们的另外两个网站", "关于跪下的建议 问我们的医学研究网页"],
     };
     for (const [code, both] of Object.entries(SAYS))

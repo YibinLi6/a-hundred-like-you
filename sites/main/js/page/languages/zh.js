@@ -398,7 +398,7 @@ const sentences = {
   "Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.": "一家医院自己的表格里，有些行的人数很少，可能让人认出是谁。所以我们为每家医院做的网站把表格隐藏了起来，能看到的只有整个地区的总数。",
   "Why {1} for you?": "为什么像您这样的人是{1}？",
   "How was it for others?": "其他人怎么样？",
-  "See what each thing about you changes": "看看只按您的其中一项来算，是多少",
+  "See what each thing about you changes": "看看您的每项情况各有什么影响",
   "See what else changes it": "看看还有什么影响这个数字",
   "Everyone includes people who started out better.": "“所有人”里也有手术前情况更好的人。",
   "See it at four ages": "看看四个年龄段的情况",
@@ -512,7 +512,7 @@ const sentences = {
   "What might help?": "哪些办法可能有帮助？",
   "1 card": "1张卡片",
   "{1} cards": "{1}张卡片",
-  "About one in four told the NHS how it went.": "每四个人中，约有一人把结果告诉了NHS。",
+  "About one in four told the NHS how it went.": "每四个人中，约有一人把恢复情况告诉了NHS。",
   "What about the others?": "其他人呢？",
   "How sure is this?": "这个数字有多可靠？",
   "Check it yourself": "自己核对（英文）",
@@ -780,7 +780,7 @@ const sentences = {
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。",
   "We made such ranges from two years of answers, and tried them on the year after. They were right 96 times out of 100. They can't cover people who did not answer.": "我们用两年的回答算出这样的范围，再拿后一年的回答来检验，100次里有96次是对的。对没有回答的人，这样的范围说明不了什么。",
-  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So here the range was right only {4} times out of 100.": "所有人的数字每年都下降一点：每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，范围在100次里只对了{4}次。",
+  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So here the range was right only {4} times out of 100.": "“所有人”的数字每年都下降一点：每100人中有{1}人，后来是{2}人，再后来是{3}人。所以这里的范围，100次里只对了{4}次。",
   "In studies, a range like this is called a “confidence interval”.": "在研究论文里，这样的范围叫“置信区间”。",
   "{1} explains words like that.": "{1}能解释这类词。",
   "What does “confidence interval” mean in medical research?": "在医学研究里，“置信区间”是什么意思？",
@@ -1048,7 +1048,7 @@ const sentences = {
   "Three other websites have answered.": "另外三个网站已经回答。",
   "CiteGuard can't be reached right now.": "现在连接不上CiteGuard。",
   "That says nothing about the studies.": "这不说明这些研究有没有被撤回。",
-  "That says nothing about the study.": "这不说明这项研究有没有被撤回。", // not read yet
+  "That says nothing about the study.": "这不说明这项研究有没有被撤回。",
   "The study has not been withdrawn.": "这项研究没有被撤回。", // not read yet
   "Neither of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。",
   "None of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。",
@@ -1151,7 +1151,7 @@ const sentences = {
   "It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "这张问题单只显示在这个屏幕上，本页不会把它发到任何地方。如果别人也用这部手机或电脑，用完后请点“重新开始”。",
   "Print": "打印",
   "Save or share it": "保存或分享",
-  "We don't get a copy.": "我们不会收到副本。",
+  "We don't get a copy.": "我们不会另外收到一份。",
   "Copy the words": "复制文字",
   "The words are copied. Paste them where you want them.": "文字已复制。请粘贴到您需要的地方。",
   "This browser does not let us copy the words. You can print the page.": "这个浏览器不允许复制文字。您可以打印本页。",
@@ -1332,7 +1332,7 @@ const sentences = {
 
   "Who did what": "谁做了什么",
   "Who made this page?": "这个网页是谁做的？",
-  "You write, tap and allow. An AI reads and answers. This page counts, and checks what the AI says.": "您负责写、点和同意。人工智能（AI）负责读和回答。本页负责计算，并核对AI说的话。",
+  "You write, tap and allow. An AI reads and answers. This page counts, and checks what the AI says.": "您负责写、点击和同意。人工智能（AI）负责读和回答。本页负责计算，并核对AI说的话。",
   "the desk for your hospital": "我们为您的医院做的网站",
   "the goal finder": "找目标的助手",
   "the sheet writer": "写问题单的助手",
