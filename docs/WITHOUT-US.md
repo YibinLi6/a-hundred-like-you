@@ -125,7 +125,8 @@ and 41 could do it at all.
 
 We gave the AIs the best chance we could:
 
-- Small AIs would have been an easy target. So Gemma 4 26B and gpt-oss 120B got the same questions.
+- Small AIs would have been an easy target. So Gemma 4 26B and gpt-oss 120B got the same questions. All six are open-weight
+  models: anybody can download them.
 - They were told how these people had been before, which form they filled in and when, the question in full, and which answers
   count.
 - They were asked for a best estimate, so none of them had to pretend to know.
