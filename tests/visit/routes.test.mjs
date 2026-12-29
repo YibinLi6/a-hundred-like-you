@@ -885,6 +885,8 @@ test("beside a wish, where somebody lives is not where they ask about, unless th
     ["I live in York and want to walk. How did people get there?", false],
     ["What about Robert's knee? How many could walk?", false],
     ["I live in York and want to kneel. How did it go there?", true],
+    ["Since I live alone, how did it go at Epsom?", true],
+    ["My mum lives alone in York and wants to kneel. How did people get on?", false],
     ["I live in York and want to kneel. How did people get on at Epsom?", true],
     ["I'm having it done in York. How did people get on?", true],
     ["She would have it done at Epsom. How did it go for people there?", true],

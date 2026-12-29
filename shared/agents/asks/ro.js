@@ -29,7 +29,7 @@ export default {
   notThere: `pe/până/chiar/tot/încă/mai/fix/exact/cam acolo | de acolo înainte/încolo/în/până | ici și/pe acolo | acolo unde/sus/jos/înăuntru
       ajung/ajunge/ajungem/ajungă/ajuns/merg/meargă/urc/urce/cobor/coboare/intru/intre acolo | e/este/sunt/rămâne acolo`,
   itsFigure: "așa/atât/foarte de/mic/mică/slab/slabă/puțini/prost | de ce … mic/mică/mici/scăzut/scăzută/slab/slabă/puțini/puțin/rău/mare/bine/doar/diferit | față de | comparativ | în comparație | comparat/comparată",
-  lives: "locuiesc/locuiește/locuim/locuia/locuiam/stau/trăiesc/trăiește/trăim … în/la/lângă/aproape",
+  lives: "locuiesc/locuiește/locuim/locuia/locuiam/stau/trăiesc/trăiește/trăim în/la/lângă/aproape | locuiesc/locuiește/locuim/locuia/locuiam/stau/trăiesc/trăiește/trăim _ în/la/lângă/aproape",
 
   science: "dovedit/dovadă/dovezi/demonstrat/studiu/studii/studiile/cercetare/cercetări*/științific*",
   without: "dacă nu … operez/opereze/operează/operația/operație/operat/operată | fără operație/operația/intervenție | fără să … operez/opereze | evit/evita/evite operația/operație | în loc de/să operație/operez | alternativă/alternative | nu fac nimic | amân/amâna/amânat/amâne | las/lăsa/rămân/continui/continua așa/cum | dacă … aștept/așteaptă/așteptăm | aștept/aștepta mai",

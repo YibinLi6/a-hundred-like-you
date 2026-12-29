@@ -33,7 +33,7 @@ export default {
       is/are/was/were/isnt/arent/wasnt/werent/still/right/just/nearly/almost/halfway/here/hi/hello there | from there on/onwards/onward/to/up | there and back/then | there or thereabouts
       get/gets/getting/got/climb/climbing/drive/driving/travel/travelling/bend/reach/reaching there | get/gets/getting/got/crouch/kneel/bend/go/going/climb down/up/in/under/back/round/out there | to/i/we/you/ever go/come there`,
   itsFigure: "so/too/that/this low/few/bad/poor/high/small | why/how-come … low/lower/high/higher/bad/worse/poor/good/better/small/few/only/different | compare/compares/compared/comparison | than/above/below/against … average/everyone/everybody/others/elsewhere/england",
-  lives: "live/lives/lived/living … in/near/at/outside/by/close/round",
+  lives: "live/lives/lived/living in/near/at/outside/by/close/round | live/lives/lived/living _ in/near/at/outside/by/close/round",
 
   science: "proof/proven/proved/evidence/research/researched/study/studies/trial/trials/science/scientific",
   without: "if … dont/doesnt/not have it/surgery | if … wait/waited | if … dont/doesnt/not have the/this/an operation/op/surgery/replacement | without having it/surgery | alternative/alternatives to it/the/an/surgery/having | do/doing nothing | put it/this/that off | better off just/only/losing/waiting/without | injection/injections/steroid/steroids … as/instead/better | carry/carrying/go/going/keep/keeping/stay/staying/leave/leaving … as i/it/she/he/we am/is/are | leave/leaving it alone/be | live/living with it | if i/we/she/he wait/waits/waited | wait/waiting longer/another | just/only/simply/not/cant … instead | say/saying no to/then/what",

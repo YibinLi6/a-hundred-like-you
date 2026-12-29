@@ -31,7 +31,7 @@ export default {
   notThere: `noch/ab/genau/gerade/immer/wieder/schon/bis da/dort | da/dort hin/rein/rauf/runter/hinauf/hinunter/hinein/drin/unten/oben/drinnen/entlang | hier und da/dort | von da/dort an/ab/aus
       sind/ist/war/waren/seid/bin da`,
   itsFigure: "so/zu/sehr niedrig/hoch/schlecht/wenig/wenige/gut | warum/wieso/weshalb … niedrig/niedriger/hoch/höher/schlecht/schlechter/besser/gut/wenig/wenige/weniger/nur/anders | im vergleich | verglichen",
-  lives: "wohne/wohnt/wohnen/wohnte/wohnten/lebe/lebt/leben/lebte/lebten … in/bei/nahe/am/nähe",
+  lives: "wohne/wohnt/wohnen/wohnte/wohnten/lebe/lebt/leben/lebte/lebten in/bei/nahe/am/nähe | wohne/wohnt/wohnen/wohnte/wohnten/lebe/lebt/leben/lebte/lebten _ in/bei/nahe/am/nähe",
 
   science: "bewiesen/nachgewiesen/beweis*/beleg*/studie*/forschung*/wissenschaft*/erwiesen/untersucht",
   without: "wenn/falls … nicht operieren/operiert/operation/machen/mache lasse/lassen/wird/werde/werden | wenn/falls … keine operation/op | ohne operation/op/eingriff/operieren | ohne die/eine/diese operation/op | statt/anstatt/anstelle … operation/op | alternative/alternativen | operation/op … vermeiden/umgehen/herumkommen | nichts tun/mache/machen/tue | hinausschieb*/aufschieb*/verschieb* | hinaus/auf schieben | so/einfach weitermache/weitermachen/lasse/lassen/bleibe/bleiben/weiterleben/weiter | wenn ich/wir/sie/er … warte/warten/wartet | länger/noch warten",
