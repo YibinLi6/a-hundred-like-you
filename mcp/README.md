@@ -66,4 +66,4 @@ one answer of each tool with the build. `--check` compares again. It needs no se
 
 Our websites are Workers of the same account, and Cloudflare doesn't let one Worker fetch from another
 unless `global_fetch_strictly_public` is set. It is. On your own computer that makes no difference, so only the
-first upload shows that it works.
+first upload showed that it works.

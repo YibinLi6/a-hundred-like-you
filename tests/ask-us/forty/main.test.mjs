@@ -17,13 +17,13 @@ const BEGINS = {
   polite: "About six months after a new hip, N of 100 people could climb a flight of stairs",
   "one-sentence": "About six months after a new knee, N of 100 people could kneel",
   story:
-    "About six months after a new knee, N of 100 women who could kneel down and get up again only with great difficulty before the operation could kneel",
+    "About six months after a new knee, N of 100 women of all ages, with and without other illnesses, who could kneel down and get up again only with great difficulty before the operation could kneel",
   "two-questions": "About six months after a new hip, N of 100 people could get in and out of a car",
   "men-women":
-    "About six months after a new knee, N of 100 people could walk down a flight of stairs with little or no difficulty, and that is the closest answer there is",
+    "About six months after a new knee, N of 100 people, women and men together, could walk down a flight of stairs with little or no difficulty, and that is the closest answer there is",
   "follow-up": "Every request stands alone here. Name the joint and the goal again, ",
   "both-joints": "About six months after a new knee, N of 100 people had no knee pain in bed at night",
-  work: "About six months after a new hip, N of 100 people could get on with their usual work",
+  work: "About six months after a new hip, N of 100 people, women and men of all ages, could get on with their usual work",
   night: "About six months after a new hip, N of 100 people had no hip pain in bed at night",
   satisfied: "About six months after a new knee, N of 100 people called the result good, very good or excellent",
   complications:
@@ -48,7 +48,7 @@ const BEGINS = {
   wigan:
     "People who had a first new hip at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust were asked how they were, about six months later. ",
   "no-question": "This is how it went for others overall",
-  french: "About six months after a new knee, N of 100 people could kneel",
+  french: "About six months after a new knee, N of 100 people, women and men of all ages, could kneel",
   trick: "About six months after a new knee, N of 100 people could kneel",
 };
 const when = { skip: NEEDS_DATA },

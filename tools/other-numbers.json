@@ -95,6 +95,11 @@
     "in": ["shared/catalogue/catalogue.json", "docs/ASK-US.md", "docs/TRUST-AND-LIMITS.md", "sites/main/js/page/languages/"]
   },
   {
+    "number": "50 of 60 questions",
+    "source": "Counted by tests/ask-us/live.mjs: see tests/ask-us/results.json. tests/ask-us/docs.test.mjs compares",
+    "in": ["docs/ASK-US.md"]
+  },
+  {
     "number": "50 and 200 people",
     "source": "From how many people on \"publish\" finds nearly every swapped column, with twelve questions (tests/tools/odd-answers.test.mjs) and with three (tests/kit/odd.test.mjs)",
     "in": ["kit/README.md"]

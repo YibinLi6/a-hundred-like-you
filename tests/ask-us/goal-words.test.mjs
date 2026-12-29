@@ -207,11 +207,16 @@ for (const question of WITH_SUCH_WORDS) {
       );
       const answer = count.answer(question.id, about),
         step = answer.steps[answer.chosen] ?? answer.everyone;
+      // "Person: a woman. Disability: no." is in every form, and not every figure goes by that.
+      const together = [
+        !step.match.sex && ", women and men together",
+        !step.match.disability && ", with and without a disability",
+      ].filter(Boolean);
+      const [, people, start = ""] = /^(.+?)( who .+)?$/.exec(describeGroup(question, step)),
+        whom = together.length ? `${people}${together.join("")},${start}` : `${people}${start}`;
       const reply = inFull(await answerRequest(form, { count, words, site: SITE }));
       assert.ok(
-        reply.startsWith(
-          `About six months after a new ${question.joint}, ${sayFigure(step)} ${describeGroup(question, step)} ${question.can}.`,
-        ),
+        reply.startsWith(`About six months after a new ${question.joint}, ${sayFigure(step)} ${whom} ${question.can}.`),
         `${form}\n${reply}`,
       );
       assert.equal(reply.split("About six months after").length, 2, `one figure: ${form}\n${reply}`);

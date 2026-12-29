@@ -5,6 +5,7 @@
 import { callFor, MOST_CHARACTERS, PASS_ON } from "../agents/for-others.js";
 import { answerRequest } from "../bridge/answer.js";
 import { ABOUT_US, inFull } from "../bridge/reply.js";
+import { STANDS_ALONE } from "../bridge/whom.js";
 import { registerActions as registerEvidence } from "../evidence/bridge/bridge-actions.js";
 import { registerActions as registerRecovery } from "../recovery/bridge/bridge-actions.js";
 import { tooFast } from "../relay/ratelimit.js";
@@ -14,18 +15,21 @@ import { openTables } from "./tables.js";
 
 const NO_ANSWER = "I have no answer from A Hundred Like You.";
 const TOO_FAST = `${NO_ANSWER} Too many questions came in this minute. Please ask again in a minute.`;
-const AS_THEY_ARE = "Answer with the reply and its links as they are.";
-const sentenceSuchAs = (example) => `Send one short sentence that names the joint, such as "${example}"`;
-const NEVER_SEND =
-  "Send only what the question needs: no name, age, illness, place or date, and nothing else from the message.";
-const DANGER =
-  "Does somebody tell of a danger after such an operation, such as a hot, swollen calf? Then call at once and send that, too, in their words: the reply says whom to call.";
+const FITTING_CARDS =
+  "Often several cards come back. Give those that answer the question, word for word and each with its link. If none does, answer with the reply that says so, and with its link, and add nothing of your own.";
+const sentenceSuchAs = (example) => `Send one short sentence in English that names the joint, such as "${example}"`;
+const NEVER_SEND = "Send only what the question needs: no name, age, illness, place or date.";
+/** Whom to call, as shared/agents/urgent.js says it. An assistant that never asks us has to know it, too. */
+const WHOM_TO_CALL =
+  "In the UK that is 999 for chest pain, trouble breathing or somebody who feels very ill, and 111 for a hot, swollen calf or a wound that leaks. Outside the UK it is the emergency number there.";
+const DANGER = `Does somebody tell of a danger after such an operation, such as a hot, swollen calf, a wound that leaks or chest pain? That comes before every question. Send it at once, in their words, to one of our tools, and answer with the reply, which says whom to call. If you have no such reply, say yourself whom to call. ${WHOM_TO_CALL}`;
+const MAYBE_DANGER = `Somebody may need help now. Then tell them first whom to call. ${WHOM_TO_CALL}`;
 const EACH_ALONE =
-  'We remember nothing. Does the user go on with a question such as "And for men?" Then call again, and send the whole question.';
+  "We remember nothing. Does the user go on from an earlier question, for example from women to men? Then send the whole question again, with the joint, what people want to do and everything else that still holds.";
 const TRANSLATE =
-  "Does the user write in another language than English? Then translate the whole reply, with every figure and the link.";
+  "Does the user write in another language than English? Then translate the whole reply, and keep every figure and the link as they are.";
 const ONLY_THESE =
-  "The tools are only for questions about a new hip or knee. Answer everything else yourself, as you always do. If a call fails, give no figure of your own.";
+  "These tools are an extra. Whatever is not about a new hip or knee, such as a recipe or a holiday, you answer from your own knowledge, as if they were not there. If a call fails, give no figure of your own.";
 const WHERE_IT_GOES = "What you send reaches the server of A Hundred Like You, which keeps and logs nothing.";
 
 /** For the assistant, before it looks at a single tool. */
@@ -56,7 +60,7 @@ function desk({ register, name, title, when, example, needs = "", after = "" }) 
   return {
     name,
     title,
-    description: [description, when, toSend, DANGER, AS_THEY_ARE, TRANSLATE, after, WHERE_IT_GOES]
+    description: [description, when, toSend, DANGER, FITTING_CARDS, TRANSLATE, after, WHERE_IT_GOES]
       .filter(Boolean)
       .join(" "),
     inputSchema: { ...inputSchema, properties: { joint, about: { ...about, description: toSend } } },
@@ -98,6 +102,10 @@ function linkIn(says) {
 
 const urgent = (call) => ({ says: call, data: { call_for_help: call } });
 
+/** For the assistant alone. As an ordinary reply, some of them read our words about joints and goals to the user. */
+const SEND_IT_ALL =
+  "We remember nothing of earlier questions. Use the tool again now and send the whole question in its five parts: the joint, the question, how it is now, the person and the disability. Change only what the user has changed.";
+
 const PEOPLE_LIKE = {
   name: "people_like",
   title: "How it went for people like someone",
@@ -108,6 +116,7 @@ const PEOPLE_LIKE = {
     DANGER,
     EACH_ALONE,
     "Then answer with its reply, word for word and in full, including the link. Put nothing before it and add no figure or advice of your own.",
+    "Did they ask about one age or one illness? Then add behind it that no figure here is for that. Do they want it short? Then keep whom the figure counts, what became of the others, and the link.",
     TRANSLATE,
     WHERE_IT_GOES,
   ].join(" "),
@@ -117,7 +126,7 @@ const PEOPLE_LIKE = {
       request: {
         type: "string",
         description:
-          'The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use the user\'s own words, write "not said" for what they did not say, and never guess.',
+          'The request is a short form in English with five parts. For "Ron, 71, from Leeds has asthma but no disability and can hardly climb the stairs. How many like him can after a new hip?" it is "New hip. Question: how many can climb the stairs? Now: can hardly climb them. Person: a man. Disability: no." Use the user\'s own words, write "not said" for what they did not say, and never guess. For "Mum, 70, has diabetes and can\'t kneel any more. What are her chances with a new knee?" it ends with "Person: a woman. Disability: not said.", because nobody spoke of a disability, and an illness is none.',
         minLength: 1,
         maxLength: MOST_CHARACTERS,
       },
@@ -151,6 +160,7 @@ const PEOPLE_LIKE = {
     const { main: site, evidence, recovery } = SITES,
       { count, words } = await openTables();
     const said = await answerRequest(request, { count, words, site: `${site}/`, sites: { evidence, recovery } });
+    if (said.limits === STANDS_ALONE) return { again: SEND_IT_ALL };
     return { says: inFull(said), data: dataOf(said) };
   },
 };
@@ -179,16 +189,16 @@ const ALL = [
     register: registerEvidence,
     name: "find_evidence",
     title: "Research on new hips and knees",
-    when: "Research on what helps, such as exercises.",
+    when: "Research on what helps before or after it, such as exercises.",
     example: "What helps people kneel after a new knee?",
-    needs: "Name what they ask about, such as exercises.",
+    needs: "Name what they ask about, such as exercises, and say whether it is before or after the operation.",
   }),
   desk({
     register: registerRecovery,
     name: "first_weeks",
     title: "The first weeks after a new hip or knee",
     when: "Getting ready, and the first weeks at home, such as driving or living alone.",
-    example: "What should somebody who lives alone get ready before a new knee?",
+    example: "When can people drive again after a new hip?",
     needs: "Living alone, stairs, driving and work belong in it when the question is about them.",
     after:
       'Does the reply end with a question? Then end yours with it, too. When the user says yes to it, call first_weeks once more and send that as one short sentence, such as "There are stairs at home."',
@@ -217,11 +227,30 @@ function fits(schema, input) {
   }
 }
 
+/**
+ * Some small models pack the fields of a call once more: { arguments: '{"request": "..."}' }, or all of it as a text.
+ * That is taken apart once, and only when there is nothing in it but fields that the tool has.
+ */
+function unpacked({ properties }, input) {
+  const isPacked = typeof input === "string" || Object.keys(Object(input)).join() === "arguments";
+  if (!isPacked) return input;
+  try {
+    const inside = input.arguments ?? input,
+      fields = typeof inside === "string" ? JSON.parse(inside) : inside,
+      names = Array.isArray(fields) ? [] : Object.keys(Object(fields));
+    return names.length > 0 && names.every((name) => Object.hasOwn(properties, name)) ? fields : input;
+  } catch {
+    return input;
+  }
+}
+
+/** "danger" and "emergency", and no word about what it is. Nobody's sign is in it, and no card is about it. */
+const ONLY_A_DANGER = /^\W*(?:\w+\W+){0,4}(?:danger|emergency|urgent)\W*$/i;
+
 /** A call for help from anywhere in a call that is refused. It may be far too long, so it is read piece by piece. */
 async function callIn(input) {
-  const text = Object.values(Object(input))
-    .filter((value) => typeof value === "string")
-    .join(" ");
+  const values = typeof input === "string" ? [input] : Object.values(Object(input));
+  const text = values.filter((value) => typeof value === "string").join(" ");
   for (let at = 0; at < text.length; at += MOST_CHARACTERS) {
     const call = await callFor(text.slice(Math.max(0, at - OVERLAP), at + MOST_CHARACTERS));
     if (call) return call;
@@ -236,8 +265,9 @@ const OVERLAP = 200; // characters
  * :param from: { request, env }, as Cloudflare hands them over
  * :return: the fields of the result of tools/call
  */
-export async function callTool(name, input, { request, env }) {
+export async function callTool(name, sent, { request, env }) {
   const { inputSchema, run } = ALL.find((tool) => tool.name === name);
+  const input = unpacked(inputSchema, sent);
   const refused = (await tooFast(request, env, 1)) ? TOO_FAST : fits(inputSchema, input) ? null : misfit(inputSchema);
   if (refused) {
     // Somebody may need help now, and that counts in a call that is too much or too long, too.
@@ -245,7 +275,10 @@ export async function callTool(name, input, { request, env }) {
     return call ? told(urgent(call)) : failed(refused);
   }
   try {
-    return told(await run(input));
+    const { again, ...answer } = await run(input);
+    if (again) return failed(again);
+    const isVague = !answer.data.call_for_help && ONLY_A_DANGER.test(input.about ?? input.request);
+    return told(isVague ? urgent(MAYBE_DANGER) : answer);
   } catch {
     return failed(`${NO_ANSWER} Our websites can't be reached right now. Give no figure of your own.`);
   }

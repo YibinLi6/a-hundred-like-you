@@ -1,4 +1,4 @@
-// The record behind the tables in docs/ASK-US.md: results.json, with what both tests counted, by model.
+// The record behind the tables in docs/checks/ask-us.md: results.json, with what both tests counted, by model.
 
 import path from "node:path";
 import { exists, readJson, writeWhole } from "../../../tools/files.mjs";

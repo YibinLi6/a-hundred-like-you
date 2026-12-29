@@ -161,7 +161,7 @@ test("the page asks other sites for what the question needs, and for nothing els
 test("what to tell an agent is what docs/ASK-US.md says, word for word", () => {
   const [, paragraph] = read("docs/ASK-US.md")
     .replaceAll("\r\n", "\n")
-    .match(/^\*\*3\. Tell it what to send\.[\s\S]*?^```text\n([\s\S]+?)\n```$/m);
+    .match(/^```text\n([\s\S]+?)\n```$/m);
   const [, shown] = html.match(/<p class="code" data-tell>([^<&]+)<\/p>/);
   assert.equal(shown.replaceAll("\r\n", "\n"), paragraph);
 });

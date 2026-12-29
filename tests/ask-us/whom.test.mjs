@@ -60,8 +60,44 @@ test(
     }
     assert.match(
       await ask("Compare men and women: who can climb the stairs more often after a new knee?"),
-      /^About six months after a new knee, \d+ of 100 people .+ Not part of the count: whether it is a woman or a man\./,
+      /^About six months after a new knee, \d+ of 100 people, women and men together, .+ Not part of the count: whether it is a woman or a man\./,
     );
+  },
+);
+
+test(
+  "the sentence with the figure says what is no part of the count, in long, in short and in the note",
+  when,
+  async () => {
+    for (const [request, whom] of [
+      ["How many men sleep without pain after a new hip?", "people, women and men together, had no hip pain"],
+      ["How many people over 80 can climb the stairs after a new hip?", "people of all ages could climb"],
+      ["How many women of 85 can climb the stairs after a new hip?", "people, women and men of all ages, could climb"],
+      ["How many women of 85 can kneel after a new knee?", "women of all ages could kneel"],
+      [
+        "New knee. Question: how many are pleased with the result? Person: a man. Disability: yes.",
+        "people, women and men together, with and without a disability, called the result",
+      ],
+      [
+        "New hip. Question: how many sleep without pain? Now: pain in bed every night. Person: a man. Disability: yes.",
+        "people with a disability, women and men together, who had hip pain in bed every night",
+      ],
+      [
+        "She has diabetes. How many can kneel after a new knee?",
+        "women, with and without other illnesses, could kneel",
+      ],
+    ])
+      for (const wish of ["", "Please answer in one short sentence. "]) {
+        const answer = await bridge.ask(`${wish}${request}`);
+        for (const text of [answer.reply, answer.sly_data.a_hundred_like_you])
+          assert.ok(text.replace(/\d+ of 100/, "N of 100").includes(`, N of 100 ${whom}`), `${request}\n${text}`);
+      }
+    assert.match(
+      await ask("How many women can kneel and how many can walk after a new knee?"),
+      /of 100 women could kneel [^]* of 100 people, women and men together, could walk/,
+      "two figures, and only one of them goes by it",
+    );
+    assert.match(await ask("How many people can kneel after a new knee?"), /of 100 people could kneel/);
   },
 );
 
@@ -74,7 +110,7 @@ test("an address doesn't hide what somebody can do today", when, async () => {
   ]) {
     assert.match(
       await ask(`${who} ${kneel}`),
-      /^About six months after a new knee, \d+ of 100 women who could kneel down and get up again only with great difficulty before the operation /,
+      /^About six months after a new knee, \d+ of 100 women(?: of all ages)? who could kneel down and get up again only with great difficulty before the operation /,
       who,
     );
   }
@@ -160,6 +196,7 @@ test("a question that only goes on from an earlier one hears that every request 
     "Why is that?",
     "Tell me more.",
     "The same for a hip?",
+    "New knee. Question: And for men? Now: not said. Person: a man. Disability: not said.",
   ]) {
     assert.match(
       await ask(request),

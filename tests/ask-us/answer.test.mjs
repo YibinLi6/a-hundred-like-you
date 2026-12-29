@@ -195,7 +195,7 @@ test("two things asked at once get a figure each, for what is known about each",
   );
   assert.match(
     text,
-    /^About six months after a new knee, \d+ of 100 people with a disability could walk down a flight of stairs.*\. About six months after a new knee, \d+ of 100 women with a disability who could not kneel down and get up again before the operation could kneel.*\. Each of these was counted from at least [\d,]+ people\.\n/,
+    /^About six months after a new knee, \d+ of 100 people with a disability, women and men together, could walk down a flight of stairs.*\. About six months after a new knee, \d+ of 100 women with a disability who could not kneel down and get up again before the operation could kneel.*\. Each of these was counted from at least [\d,]+ people\.\n/,
   );
   assert.match(
     text,
@@ -249,15 +249,15 @@ test("requests in other languages: the goal is found, what they say about the pe
   for (const [request, goal] of [
     [
       "Wie viele Frauen wie sie können nach einem neuen Knie wieder Treppen steigen? Sie ist behindert.",
-      /^About six months after a new knee, \d+ of 100 people could walk down a flight of stairs/,
+      /^About six months after a new knee, \d+ of 100 people, women and men of all ages, could walk down a flight of stairs/,
     ],
     [
       "Quante persone riescono a dormire senza dolore dopo una nuova anca?",
-      /^About six months after a new hip, \d+ of 100 people had no hip pain in bed at night, or only on one or two nights in four weeks\./,
+      /^About six months after a new hip, \d+ of 100 people, women and men of all ages, had no hip pain in bed at night, or only on one or two nights in four weeks\./,
     ],
     [
       "¿Cuántas personas pueden volver a arrodillarse con una rodilla nueva?",
-      /^About six months after a new knee, \d+ of 100 people could kneel/,
+      /^About six months after a new knee, \d+ of 100 people, women and men of all ages, could kneel/,
     ],
   ]) {
     const text = await ask(request);
@@ -289,7 +289,7 @@ test(
   when,
   async () => {
     const first =
-      /^This is how it went for others overall\. No figure was found here for anything else in the request\. About six months after a new (?:knee|hip), \d+ of 100 people said/;
+      /^This is how it went for others overall\. No figure was found here for anything else in the request\. About six months after a new (?:knee|hip), \d+ of 100 people(?:, women and men together,)? said/;
     for (const request of [
       "Should I have the operation?",
       "How long is the waiting list for a new hip?",

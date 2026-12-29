@@ -118,6 +118,23 @@ const EITHER = {
   ],
 };
 
+/**
+ * "People, women and men together, who had ...": whom a figure counts, and what somebody asked about that is no part
+ * of it. At the end of a reply that comes too late: an AI made "71 % of men" of such a figure.
+ */
+function whomItCounts(question, step, asked) {
+  const isMixed = (trait) => asked.includes(trait) && !step.match[trait];
+  const [, people, start = ""] = /^(.+?)( who .+)?$/.exec(describeGroup(question, step));
+  const ages = isMixed("age") ? "of all ages" : "";
+  const health = [isMixed("disability") && "a disability", isMixed("conditions") && "other illnesses"].filter(Boolean);
+  const mixed = [
+    isMixed("sex") ? `women and men ${ages || "together"}` : "",
+    health.length ? `with and without ${health.join(" or ")}` : "",
+  ].filter(Boolean);
+  const who = ages && !isMixed("sex") ? people.replace(/^\w+/, `$& ${ages}`) : people;
+  return mixed.length ? `${[who, ...mixed].join(", ")},${start}` : `${who}${start}`;
+}
+
 /** This stands behind the figure, in the same sentence. In front of it, a small model left it out one time in three. */
 const CLOSEST = ", and that is the closest answer there is, because nobody was asked about exactly that";
 
@@ -125,9 +142,9 @@ const CLOSEST = ", and that is the closest answer there is, because nobody was a
  * "About six months after a new knee, 12 of 100 women with a disability who ... could kneel ..." On its
  * own that sounds as if the other 88 could not. So what became of them always stands right behind it.
  */
-function figureOf({ question, answer, isClosest }) {
+function figureOf({ question, answer, isClosest, asked }) {
   const step = stepOf(answer);
-  const headline = `About six months after ${newJoint(question)}, ${sayFigure(step)} ${describeGroup(question, step)} ${question.can}${isClosest ? CLOSEST : ""}.`;
+  const headline = `About six months after ${newJoint(question)}, ${sayFigure(step)} ${whomItCounts(question, step, asked)} ${question.can}${isClosest ? CLOSEST : ""}.`;
   return join([headline, ...sayAnswer(question, answer).others.map(({ text }) => text)]);
 }
 
@@ -182,7 +199,11 @@ export function sayRead({
   isShort = false,
 }) {
   const regions = unique(read.filter(({ answer }) => answer.regions.leftOut.length).map(regionsOf));
-  const counted = read.filter(({ answer }) => stepOf(answer).people > 0);
+  // In another language nobody knows whom it is about. So it may be about a woman, or about somebody of 80.
+  const besides = unread ? ["sex", "age"] : notHere;
+  const counted = read
+    .filter(({ answer }) => stepOf(answer).people > 0)
+    .map((one) => ({ ...one, asked: [...besides, ...Object.keys(one.facts)] }));
   if (!counted.length) return without({ sentences: regions, link });
   const [first, ...others] = counted;
   // Of two figures for one question, one for women and one for men, only the last brings its note along.

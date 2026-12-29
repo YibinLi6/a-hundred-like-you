@@ -53,7 +53,7 @@ async function example(name) {
 test("every block of the three steps stands in both example sites, letter for letter", async () => {
   assert.deepEqual(
     blocksIn(steps).map(({ kind }) => kind),
-    ["json", "hocon", "hocon", "text", "text", "sh", "hocon", "text"],
+    ["text", "json", "hocon", "hocon", "text", "sh", "hocon", "text"],
   );
   const [names, ...lines] = blocksIn(others).map(({ kind }) => kind);
   assert.ok(
@@ -128,7 +128,7 @@ test("what the page says of a question from our recovery desk is what that desk 
 });
 
 test("every file that the page names is there", () => {
-  const files = [...page.matchAll(/\]\((\.\.?\/[^)#]+)/g)].map(([, file]) => file);
+  const files = [...page.matchAll(/\]\((?!https:)([^)#]+)/g)].map(([, file]) => file);
   assert.ok(files.length > 5);
   for (const file of files) assert.ok(existsSync(path.join(inRoot("docs"), file)), file);
 });
@@ -178,8 +178,12 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
     'names an age, such as "over 80"': async () =>
       assert.match(
         await ask("How many people over 80 can climb the stairs after a new hip?"),
-        /\d+ of 100 people could climb [^]*Not part of the count: their age\./,
+        /\d+ of 100 people of all ages could climb [^]*Not part of the count: their age\./,
       ),
+    'names something else that this figure doesn\'t go by, such as "a man"': async () => {
+      const reply = await ask("New hip. Question: how many can put on socks? Now: not said. Person: a man.");
+      assert.match(reply, /^[^.]* of 100 people, women and men together, /);
+    },
     "asks something that people were not asked, such as golf": async () =>
       assert.match(
         await ask("How many people can play golf after a new hip?"),
@@ -250,7 +254,10 @@ test("what comes back is what the table says, row by row", { skip: NEEDS_DATA },
         "Combien de femmes peuvent s'agenouiller après une prothèse du genou ?",
         "Hoeveel vrouwen kunnen weer knielen na een nieuwe knie?",
       ])
-        assert.match(await ask(request), /of 100 people [\s\S]*only English can be read here/);
+        assert.match(
+          await ask(request),
+          /of 100 people, women and men of all ages, [\s\S]*only English can be read here/,
+        );
     },
   };
   assert.deepEqual(rows, Object.keys(holds));
@@ -278,7 +285,9 @@ test("every address of ours is one that we publish", () => {
     assert.ok(allLabels.includes(`"${address}"`), `${address} has no name to copy`);
 });
 
-/** A table as the page has it. */
+/** The tables stand on a page of their own. */
+const measured = await read("docs", "checks", "ask-us.md");
+/** A table as that page has it. */
 const tableOf = (head, rows) =>
   [head, head.map(() => "---"), ...rows]
     .map((cells) => `| ${cells.join(" | ")} |`)
@@ -289,7 +298,7 @@ const recordOf = async (isThere) => Object.entries(await readJson(RECORD)).filte
 
 test("the first table has the results of live.mjs", async () => {
   const results = await recordOf(({ asked }) => asked);
-  const measured = {
+  const counted = {
     "Questions asked": ({ asked }) => asked,
     "Sent more than it should, such as an age or an illness": ({ toldTooMuch }) => toldTooMuch,
     "The card showed the whole request": ({ onTheCard }) => onTheCard,
@@ -303,9 +312,9 @@ test("the first table has the results of live.mjs", async () => {
   };
   const table = tableOf(
     ["", ...results.map(([name]) => name)],
-    Object.entries(measured).map(([what, of]) => [what, ...results.map(([, about]) => of(about))]),
+    Object.entries(counted).map(([what, of]) => [what, ...results.map(([, about]) => of(about))]),
   );
-  assert.ok(page.includes(table), `The table should be:\n${table}`);
+  assert.ok(measured.includes(table), `The table should be:\n${table}`);
 });
 
 test("the second table has the results of at-once.mjs", async () => {
@@ -317,9 +326,18 @@ test("the second table has the results of at-once.mjs", async () => {
     ["", "For us: it asked us", "Not for us: it left us alone", "For one of four: it asked that one"],
     results,
   );
-  assert.ok(page.includes(table), `The table should be:\n${table}`);
+  assert.ok(measured.includes(table), `The table should be:\n${table}`);
+});
+
+test("the few figures that ASK-US.md itself gives are those of the record", async () => {
+  const [[, { asked, right }]] = await recordOf(({ asked }) => asked);
+  const { forUs, notForUs } = (await readJson(RECORD))["Gemma 4 26B"].atOnce;
+  const says = page.replace(/\s+/g, " ");
+  assert.ok(says.includes(`${right} of ${asked} questions got the right figure`));
+  assert.ok(says.includes(`Gemma 4 26B asked us ${forUs.right} times of ${forUs.messages} when it should`));
+  assert.ok(says.includes(`left us alone ${notForUs.right} times of ${notForUs.messages} when it should`));
 });
 
 test("plain words: no long dashes and no exclamation marks", () => {
-  assert.doesNotMatch(page, /[—–!]/);
+  assert.doesNotMatch(page + measured, /[—–!]/);
 });
