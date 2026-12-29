@@ -165,7 +165,8 @@ export const faultsByEar = (page, elsewhere) =>
     const HEADINGS = "h1, h2, h3, h4",
       CONTROLS = "button, a[href], input, textarea, select, summary",
       PICTURES = 'svg, canvas, img:not([alt=""]), [role="img"]';
-    const JOINED = /\p{Ll}\p{Lu}|\d\p{L}|[.,?”]\p{L}/u; // "12of 100", "like you.Next"
+    const JOINED = /\p{Ll}\p{Lu}|\d\p{L}|[.,?”]\p{L}/u, // "12of 100", "like you.Next"
+      ONE_WORD = "CiteGuard"; // that team writes its name so
 
     const levels = all(HEADINGS).map((one) => Number(one.localName[1]));
     if (levels[0] !== 1 || levels.lastIndexOf(1) !== 0 || levels.some((level, i) => i > 0 && level > levels[i - 1] + 1))
@@ -176,7 +177,10 @@ export const faultsByEar = (page, elsewhere) =>
       const name = wordsOf(one.computedName),
         text = wordsOf(one.textContent);
       if (!name[0]) faults.push({ fault: "name", html: one.outerHTML.slice(0, 120) });
-      if (text.some((word, i) => i > 0 && name.includes(text[i - 1] + word)) || JOINED.test(one.computedName))
+      if (
+        text.some((word, i) => i > 0 && name.includes(text[i - 1] + word)) ||
+        JOINED.test(one.computedName.replaceAll(ONE_WORD, ""))
+      )
         faults.push({ fault: "joined", name: one.computedName });
       if (one.matches(CONTROLS) && !plain(one.computedName).includes(plain(seenOn(one))))
         faults.push({ fault: "spoken", name: one.computedName, words: seenOn(one) });
