@@ -8,8 +8,8 @@ const NOT_LOADED = "The page could not load all of its parts. Please check your 
 /** Loading again doesn't help here, so this has no link for it. It says it in the language the browser asks for. */
 const TOO_OLD = {
   en: "This browser is too old for this page. Please try another one, or a newer phone or computer.",
-  es: "Este navegador es demasiado antiguo para esta página. Pruebe con otro, o con un teléfono o un ordenador más nuevo.", // not read yet
-  zh: "这个浏览器太旧，无法使用本页。请换一个浏览器，或者用一台较新的手机或电脑。", // not read yet
+  es: "Este navegador es demasiado antiguo para esta página. Pruebe con otro, o con un teléfono o un ordenador más nuevo.",
+  zh: "这个浏览器太旧，无法使用本页。请换一个浏览器，或者用一台较新的手机或电脑。",
 };
 /** Safari before 16.4 can't read our scripts because of "(?<!", and older ones of the others lack the rest. */
 const isTooOld = (() => {

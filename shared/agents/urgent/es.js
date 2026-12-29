@@ -249,8 +249,8 @@ const names = {
   leg: "una pierna hinchada, caliente o con calambres", wound: "una herida que supura o se abre", hotJoint: "una articulación caliente e hinchada", chills: "fiebre con escalofríos", fever: "fiebre tras una operación",
   newHipPain: "un dolor muy fuerte y repentino en una cadera nueva", suddenPain: "un dolor muy fuerte y repentino en la cadera", worse: "dolor o hinchazón que va a peor tras la operación", cantPee: "no poder orinar", knee: "una rodilla que se bloquea o no aguanta el peso",
   hurtInFall: "una caída después de la operación", unsure: "que no sabe si llamar al 999",
-  legCantStand: "una pierna que de repente no aguanta el peso", // not read yet
-  coldLeg: "una pierna o un pie que de pronto está frío, pálido o dormido", // not read yet
+  legCantStand: "una pierna que de repente no aguanta el peso",
+  coldLeg: "una pierna o un pie que de pronto está frío, pálido o dormido",
 };
 const say = {
   start: "Ha mencionado {sign}. Si está pasando ahora,",
@@ -260,6 +260,6 @@ const say = {
   suddenPain: "llame al 999 o vaya a urgencias (A&E) si es una cadera nueva. Si no, pida una cita urgente con su médico (GP) o llame al 111.",
   end: "Puede volver a esta página más tarde. Fuera del Reino Unido, llame al número de emergencias local.", // written by an AI, checked by another one, no person has read it
   alone: "Ha escrito sobre {sign}. Por favor, no se quede sin ayuda. Si puede pasar algo grave ahora mismo, llame al 999 de inmediato. También puede llamar a Samaritans al 116 123, gratis, de día y de noche, o llamar al 111 y elegir la opción de salud mental (mental health).", // written by an AI, checked by another one, no person has read it
-  legCantStand: "llame al 999 o vaya a urgencias (A&E) si es una cadera nueva. Si es una rodilla, llame al 111.", // not read yet
+  legCantStand: "llame al 999 o vaya a urgencias (A&E) si es una cadera nueva. Si es una rodilla, llame al 111.",
 };
 export default { words, names, say };

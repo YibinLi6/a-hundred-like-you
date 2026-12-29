@@ -35,7 +35,7 @@ line. Whoever reads that language next looks for this mark.
 | Language | Translated by | Read by | Checked by a person |
 |---|---|---|---|
 | Spanish | an AI | an AI of another company, line by line, but not the lines marked `// not read yet` | not yet |
-| Chinese, in simplified characters | an AI | not yet | not yet |
+| Chinese, in simplified characters | an AI | an AI of another company, line by line | not yet |
 
 The guide itself answers in ten languages, English included. The page follows one language at a time.
 
