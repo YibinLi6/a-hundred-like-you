@@ -53,6 +53,6 @@
   .regions .less { font-size: 1rem; }
   .regions .less .long { display: none; }
   .regions b { align-self: start; }
-  .regions .stamp { left: calc(100% + 1rem); top: 72%; font-size: 1.0625rem; }
+  .regions .stamp { left: calc(100% + 1rem); top: 81%; padding: .05rem .45rem .15rem; font-size: 1.0625rem; }
   .thrice > .long { display: none; } /* the sentence at the foot of the screen says the same */
 }
