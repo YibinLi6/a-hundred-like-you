@@ -47,7 +47,7 @@
 .held-up [data-fact] { white-space: nowrap; }
 .held-up .out { margin-block: .1rem .3rem; font: 640 1.25rem/1.2 var(--display); }
 .held-up .out b { display: block; font-size: 2.375rem; line-height: 1; letter-spacing: -.03em; }
-.held-up a { color: inherit; font-weight: 700; white-space: nowrap; }
+.held-up a { color: inherit; font: 640 1.0625em/1 var(--display); white-space: nowrap; } /* bold in the face of the text it would be the only words here that need its file of 17 KB */
 .held-up a::after { content: ""; position: absolute; inset: 0; border-radius: var(--cut-sheet); }
 .held-up img { position: absolute; top: calc(100% - .9375rem); left: 50%; max-width: none; translate: -50% 0; pointer-events: none; }
 @media (hover: hover) { .held-up:hover { box-shadow: 0 0 0 4px #FFF6E0; } }

@@ -9,7 +9,7 @@ import { visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, textOf, titleOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
-const { byChance } = await load("sites/main/js/page/many.js");
+const { byChance } = await load("sites/main/js/page/many-people.js");
 const HERS = {
   kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }),
   place: { scene: "answer", question: "knee-kneel" },
