@@ -15,19 +15,28 @@ const ALL = "tests/**/*.test.{js,mjs}";
 /** So many failures are no tired computer any more. */
 const MOST = 20;
 
-/** For `node --test --test-reporter`: a line of JSON for every test, [its file, its whole name, whether it passed]. */
+/**
+ * For `node --test --test-reporter`: a line of JSON for every test, [its file, its whole name, whether it passed]. A test knows
+ * only where it is written, and that can be a file that others import. Which file was started is told after its tests. For
+ * one that broke off there is no name, and for tests that nobody can say the file of there is no file.
+ */
 export default async function* reporter(source) {
   const above = [];
+  let tests = [];
+  const linesOf = (file, all) => all.map((one) => `${JSON.stringify([path.relative(ROOT, file), ...one])}\n`).join("");
   for await (const { type, data } of source) {
     if (type === "test:start") above[data.nesting] = data.name;
+    if (type === "test:summary" && data.file) yield linesOf(data.file, tests.splice(0));
     if (type !== "test:pass" && type !== "test:fail") continue;
     if (data.skip !== undefined || data.todo !== undefined) continue; // neither of them makes a run fail
     if (data.details?.error?.failureType === "subtestsFailed") continue; // whoever failed in it has a line already
-    const file = data.entryFile ?? data.file,
-      isWhole = !data.entryFile; // the file itself broke off
-    const name = isWhole ? null : [...above.slice(0, data.nesting), data.name].join(" ");
-    yield `${JSON.stringify([path.relative(ROOT, file), name, type === "test:pass"])}\n`;
+    const passed = type === "test:pass";
+    if (!passed && data.nesting === 0 && path.resolve(ROOT, data.name) === data.file) {
+      tests = [];
+      yield linesOf(data.file, [[null, false]]);
+    } else tests.push([[...above.slice(0, data.nesting), data.name].join(" "), passed]);
   }
+  for (const one of tests) yield `${JSON.stringify([null, ...one])}\n`;
 }
 
 /** :return: { isGood, results }, with the lines of the reporter in `results` */
@@ -47,18 +56,19 @@ function runTests(...what) {
 
 const exactly = (name) => `--test-name-pattern=^${name.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}$`;
 
-/** Whether everything that failed in a file passes now. A name that nobody finds any more has not passed. */
+/** Whether everything that failed in a file passes now. A name that nobody finds any more has not passed, nor has a file without a test. */
 function passesAlone(file, names) {
   const isWhole = names.includes(null),
     { isGood, results } = runTests(...(isWhole ? [] : names.map(exactly)), file);
-  return isGood && (isWhole || names.every((name) => results.some(([, other, passed]) => passed && other === name)));
+  const hasPassed = (name) => results.some(([, other, passed]) => passed && (name === null || other === name));
+  return isGood && names.every(hasPassed);
 }
 
 function main() {
   const { isGood, results } = runTests(...process.argv.slice(2), ALL);
   if (isGood) return true;
   const failed = results.filter(([, , passed]) => !passed);
-  if (failed.length === 0 || failed.length > MOST) return false;
+  if (failed.length === 0 || failed.length > MOST || failed.some(([file]) => file === null)) return false;
   const files = Map.groupBy(failed, ([file]) => file);
   console.log(`\nA second try, alone, for what failed: ${failed.length} in ${files.size} files`);
   const twice = [];
