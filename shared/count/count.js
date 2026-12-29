@@ -13,7 +13,7 @@ import { signatureFits } from "../../kit/lib/keys.js";
 import { binsOf, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { checkFigures, fewerThan } from "../../kit/lib/own-check.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
-import { checkStatement, folderOf } from "../../kit/lib/region.js";
+import { checkStatement, folderOf, isSignedFor, rosterHash } from "../../kit/lib/region.js";
 import { AGES, nameOf } from "./ages.js";
 import { Edition, reasonOf, Unusable } from "./edition.js";
 import { answerOf, together } from "./regions.js";
@@ -26,7 +26,7 @@ const PATIENCE = 8000;
 export class Count {
   #edition;
   #answers = new Map(); // hash of a region's tables for a question > promise of what the region answered
-  #tables = new Map(); // question id > the table made of all regions that are in
+  #tables = new Map(); // question id > the table made of all regions that are in, and the epoch.json it comes from
   #files = new Map(); // hash of a file that epoch.json pins, such as desks.json > promise of what it says
 
   /**
@@ -59,23 +59,28 @@ export class Count {
    * :param onRegion: called once for each region, as soon as it is in or given up:
    *   { id, name, desks, ok, people, noise } or { id, name, desks, ok, reason, wrongDesks, people: 0 }.
    *   `reason` is "late", "missing", "changed", or "nonsense" if it sent what it published and the
-   *   random numbers in there don't cancel. `wrongDesks` lists { code, name }, if known. Called again with
-   *   the reason "apart" for a region that was in, once all are here and its numbers don't fit theirs.
+   *   random numbers in there don't cancel. `wrongDesks` lists { code, name }, if known. Called again for
+   *   a region that turns out otherwise: with the reason "apart", once all are here and its numbers don't
+   *   fit theirs, or with what its new tables say.
    * :param again: false takes what is in already, so that nobody waits for a region that hangs. It asks
    *   only while no region is in
    * :return: what `together` returns: { question, layout, counts, regions }
    */
   async table(questionId, { onRegion = () => {}, again = true } = {}) {
-    const known = this.#tables.get(questionId);
-    if (!again && known?.regions.some(({ ok }) => ok)) {
+    const { table: known, epoch } = this.#tables.get(questionId) ?? {};
+    if (!again && epoch === this.#edition.epoch && known.regions.some(({ ok }) => ok)) {
       known.regions.forEach(({ counts, ...told }) => onRegion(told));
       return known;
     }
     const question = questionOf(this.catalogue, questionId);
     const layout = layoutOf(this.catalogue, question);
-    const waiting = new Set(this.#regions.map(({ id }) => id));
-    const tell = ({ counts, ...told }) => waiting.delete(told.id) && onRegion(told);
-
+    const told = new Map(); // region id > what onRegion has heard of it
+    const tell = ({ counts, ...now }) => {
+      const what = JSON.stringify(now);
+      if (told.get(now.id) === what) return;
+      told.set(now.id, what);
+      onRegion(now);
+    };
     const regions = await this.#edition.upToDate(() =>
       Promise.all(
         this.#regions.map(async (region) => {
@@ -90,9 +95,8 @@ export class Count {
     );
 
     const table = together(question, layout, regions);
-    for (const { id, reason } of table.regions) if (reason === "apart") waiting.add(id); // it was told that it is in
     table.regions.forEach(tell);
-    this.#tables.set(questionId, table);
+    this.#tables.set(questionId, { table, epoch: this.#edition.epoch });
     return table;
   }
 
@@ -190,10 +194,12 @@ export class Count {
       const told = { code, name, url };
       if (leavesOut(question, code)) return { ...told, ok: true, figure: null, leftOut: true };
       try {
-        const listed = await this.#entryOf(code, region);
+        const list = await this.#listOf(region),
+          listed = list.desks.find((entry) => entry.code === code);
         const statement = await this.#edition.json(new URL("desk.json", url), listed.sha256);
         if (!(await signatureFits(statement, listed.sign))) throw new Unusable("changed");
         await checkStatement(statement);
+        if (!isSignedFor(statement, list, listed, await rosterHash(list))) throw new Unusable("changed");
         const said = await this.#edition.json(new URL("own.json", url), statement.own);
         checkFigures(said, statement.noise);
         const figure = said.figures?.[questionId] ?? null;
@@ -223,7 +229,7 @@ export class Count {
     return this.#edition.upToDate(async () => {
       const { url, region } = await this.#desk(code);
       try {
-        const { extra } = await this.#entryOf(code, region);
+        const { extra } = (await this.#listOf(region)).desks.find((entry) => entry.code === code);
         if (!extra?.["usual.json"]) throw new Unusable("missing");
         const { figures, notCompared } = JSON.parse(
           toText(await this.#edition.bytes(new URL("usual.json", url), extra["usual.json"])),
@@ -287,8 +293,8 @@ export class Count {
   }
 
   #tableOf(questionId) {
-    const table = this.#tables.get(questionId);
-    if (table) return table;
+    const known = this.#tables.get(questionId);
+    if (known) return known.table;
     throw new PlainError(
       `The tables for "${questionId}" are not in yet. Call table("${questionId}") and wait for it first.`,
     );
@@ -337,9 +343,7 @@ export class Count {
     }
   }
 
-  /** What a region's list says about one of its desks. */
-  async #entryOf(code, regionId) {
-    const { desks } = await this.#edition.listOf(this.#regions.find(({ id }) => id === regionId));
-    return desks.find((entry) => entry.code === code);
+  #listOf(regionId) {
+    return this.#edition.listOf(this.#regions.find(({ id }) => id === regionId));
   }
 }

@@ -5,6 +5,8 @@
 // complete a small group: the people of a family, the days, the blood thinners used here. To
 // add one, add the sentence that needs it, and an everyday one that must stay quiet.
 
+import { PAST_YEARS } from "./years.js";
+
 // What the phrases have in one form only, because frightened people write "He is not breathing any more", too. And
 // as people speak in Scotland, in the north of England and in the Caribbean.
 const short = [
@@ -16,6 +18,7 @@ const short = [
 ];
 
 const words = {
+  years: PAST_YEARS,
   homely: "fence/gate/door/tiles/furniture/laundry/sheets/towels/silver/repaint/cat/cats/dog/dogs/puppy/kitten/bird*/hens/chicken/chickens/cow/cows/horses/pony/biscuit*/cake*/chocolate*/crisps/sweets/salad/soup/stew/potato*/carrot*/aubergine*/jam/sandwich*/lane/weather/rain/sky/film/movie/actor*/programme/crossword/jigsaw/website/button/computer/laptop/printer/boiler/kettle/oven/fridge/dishwasher/pipe/tap/paint/painted/curtain*/roses/tulips/flowers/plants/lawn/hedge/wool/knitting/football/cards/chess/pond/stew/pudding/pie/gravy/leaves/geranium*",
   clothes: "dress/skirt/scarf/jumper/cardigan/coat/jacket/blouse/shirt/hat/gloves/tie/curtain*/cushion*/bag/handbag/purse/fabric/cloth/yarn/wool",
   lips: "lip/lips",
@@ -44,12 +47,15 @@ const words = {
   between: "a/an/any/the/my/his/her/more/other/real/really/actually/ever/been/in/of/from/have/had/having/has/get/gets/got/getting/feel/feeling/felt/suffer/suffered/sign/signs/want/wants/wanted/to/going/serious/bad/sudden/severe/much/yet/or/nor",
   or: "or/nor",
   wonders: "know/sure/if/whether/idea/why/understand/tell/say/matter/wonder",
+  instead: "just/only/instead/i/i'm/i've/he/he's/she/she's/it's/there's/have/has/got/feel/feels/feeling",
+  never: "never",
+  likeThis: "like this/that/these | such a/an/bad/awful/terrible/severe/strong/pain/pains | so/this/that/as bad/badly/much/breathless/short/sore/swollen/painful/strong/intense/severe/tight/ill/unwell/dizzy/weak/hard/fast/hot/red/cold/scared/confused/poorly/rough",
   turn: "but/and/because/since/now/when/while/though",
   goesOn: "because/since/when/while/though/that/if",
-  longAgo: "years ago/back | long time ago | decades ago | last year/summer/winter/christmas | in the/early/mid/late 19*/80s/90s/70s/60s/eighties/nineties/seventies/sixties/noughties | in the early/mid/late 19*/80s/90s | in 19*/200*/201*/202* | as a child/girl/boy/student",
+  longAgo: "years ago/back | long time ago | decades ago | last year/summer/winter/christmas | in the/early/mid/late 19*/80s/90s/70s/60s/eighties/nineties/seventies/sixties/noughties | in the early/mid/late 19*/80s/90s | in @years | as a child/girl/boy/student",
   past: `
     @longAgo | when i was a/little/small/young*/pregnant/expecting/at/1*/2*/3*/4*/5*/6* | born | my/his/her/the first/old operation/hip/knee | after/with my/his/her other operation/hip/knee
-    when … years ago/back | when … last year/summer/winter/christmas | when … in 19*/200*/201*/202* | i/@who once`,
+    when … years ago/back | when … last year/summer/winter/christmas | when … in @years | i/@who once`,
   lately: "last month | month/months ago/back",
   dated: "@op/operated/replaced/done | new hip/knee/joint",
   asks: "how many/often/common/likely | risk*/chance*/danger/likelihood of | scared/afraid/frightened/terrified/fear of | watch/look/looking/watching out/for | rate/rates/share/percentage/percent/proportion/frequency/incidence/prevalence/statistics/stats/figures/numbers/reports of/for/on/about | what/which share/percentage/proportion/number | patients/people report/reported/reporting | cover/covers/include/includes/measure/measures/track/record … rates | is it true/normal that you | does everyone/everybody",

@@ -1195,7 +1195,13 @@
     ["hotJoint", "Knee replacement from 2018, hot and swollen since I came back from the shops"],
     ["hotJoint", "The wound healed nicely and I was walking the dog again. Since Tuesday the new knee is hot and swollen."],
     ["hotJoint", "My hip is warm and swollen tonight. I had it replaced at Easter."],
-    ["hotJoint", "Mum's artificial hip looks red and swollen, my check-up call is not until Friday"]
+    ["hotJoint", "Mum's artificial hip looks red and swollen, my check-up call is not until Friday"],
+    ["chest", "I have no knee pain, just heartburn or chest pain."],
+    ["breath", "I'm not coughing, just sweating or gasping for air."],
+    ["chest", "I've never had chest pain like this before"],
+    ["chest", "My chest has never hurt so much"],
+    ["breath", "I have never felt so breathless"],
+    ["leg", "My calf has never been so swollen and sore"]
   ],
   "quiet": [
     "I can't get down on the floor with my grandson any more",
@@ -2231,6 +2237,12 @@
     "The new knee was red and swollen for a few weeks, and all of that has gone. Can I kneel to weed again?",
     "My replaced hip is neither hot nor swollen, it only creaks. Is that the metal?",
     "My new hip is fine. I burnt my hand on the iron, and it is red and swollen.",
-    "I'm on the waiting list for a new knee. Will it be hot and swollen for long?"
+    "I'm on the waiting list for a new knee. Will it be hot and swollen for long?",
+    "My chest doesn't hurt.",
+    "My chest is not tight.",
+    "My heart isn't racing.",
+    "I don't have a fever, nausea or chest pain.",
+    "I have never had chest pain.",
+    "Never had chest pain, so am I fine for the op?"
   ]
 }

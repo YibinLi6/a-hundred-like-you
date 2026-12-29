@@ -379,7 +379,8 @@
     ["hotJoint", "Hüftprothese von 2018, heiß und geschwollen, seit ich vom Einkaufen zurück bin"],
     ["hotJoint", "Alles war gut verheilt und ich ging wieder mit dem Hund. Seit Dienstag ist das neue Knie heiß und geschwollen."],
     ["hotJoint", "Meine Hüfte ist heute Abend warm und geschwollen. Sie wurde an Ostern ersetzt."],
-    ["hotJoint", "Das künstliche Knie meiner Mutter ist gerötet und dick, der Anruf vom Arzt kommt erst am Freitag"]
+    ["hotJoint", "Das künstliche Knie meiner Mutter ist gerötet und dick, der Anruf vom Arzt kommt erst am Freitag"],
+    ["chest", "Ich hatte noch nie solche Schmerzen in der Brust"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -742,6 +743,7 @@
     "Das neue Knie war ein paar Wochen rot und geschwollen, das ist längst vorbei. Darf ich wieder im Beet knien?",
     "Meine Knieprothese ist weder heiß noch geschwollen, sie knarzt nur. Kommt das vom Metall?",
     "Meiner neuen Hüfte geht es gut. Am Bügeleisen habe ich mir die Finger verbrannt, die sind rot und geschwollen.",
-    "Ich stehe auf der Warteliste für ein neues Knie. Ist es danach lange heiß und geschwollen?"
+    "Ich stehe auf der Warteliste für ein neues Knie. Ist es danach lange heiß und geschwollen?",
+    "Ich hatte noch nie Schmerzen in der Brust"
   ]
 }

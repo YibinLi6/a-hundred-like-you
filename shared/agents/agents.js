@@ -218,13 +218,13 @@ export class Agents extends Emitter {
         const urgent = await urgentSign(typed, this.language?.code);
         if (urgent && !isWarned) {
           this.#help.noticed(typed, urgent.alone);
-          return { ...(await this.#tellAll(urgent.say, turn)), urgent };
+          return { ...(await this.#tellAll(urgent.say, turn, { isUrgent: true })), urgent };
         }
         // What somebody wrote about wanting to die is for people, not for an AI. If there was
         // nothing else, the notice comes again: there is no other answer to it. And what is left
         // has to be heard, too: "I can't go on like this."
         turn.words = urgent?.rest ?? typed; // what an AI may read of it
-        if (!turn.words) return { ...(await this.#tellAll(urgent.say, turn)), urgent };
+        if (!turn.words) return { ...(await this.#tellAll(urgent.say, turn, { isUrgent: true })), urgent };
         if (urgent?.alone) turn.isToBeHeard = true;
         await fetched;
         turn.abort.signal.throwIfAborted();
@@ -392,7 +392,12 @@ export class Agents extends Emitter {
     const isFault = failure.code !== "no-ai",
       error = asError(failure);
     if (isFault) this.emit("error", error);
-    return { ...(await this.#tellAll(said, turn, isFault && failure.message)), ok: !isFault, byWords: true, error };
+    return {
+      ...(await this.#tellAll(said, turn, { wrong: isFault && failure.message })),
+      ok: !isFault,
+      byWords: true,
+      error,
+    };
   }
 
   // Our own desks answer without an AI, and the visitor hears what they have been brought in this turn.
@@ -410,9 +415,11 @@ export class Agents extends Emitter {
 
   // --- What is said ---------------------------------------------------------------------------
 
-  // The whole answer is a sentence of the page's own, behind what went `wrong`.
-  async #tellAll(text, turn, wrong = "") {
+  // The whole answer is a sentence of the page's own, behind what went `wrong`. Whoever stops the message gets it no more,
+  // unless it is about a sign that needs help now.
+  async #tellAll(text, turn, { wrong = "", isUrgent = false } = {}) {
     const parts = await this.#wording.ofThePage(text, turn, wrong);
+    if (!isUrgent) turn.abort.signal.throwIfAborted();
     this.#said.said("page", parts);
     turn.onCaption(parts, { final: true });
     return { ok: true, text: wrong ? `${wrong} ${text}` : text, parts };

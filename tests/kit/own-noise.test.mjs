@@ -366,6 +366,9 @@ test("verify turns away figures whose noise is not the one in desk.json, or that
   ])
     assert.deepEqual(await problemsOf(change), [wrong], String(change));
   assert.throws(() => checkFigures({ noise: 5, figures: {} }), /carry noise of 5, but no noise was agreed\./);
+  const wide = { people: 30, of100: 50, giveOrTake: giveOrTake({ people: 30, of100: 50 }, 10) };
+  assert.throws(() => checkFigures({ noise: 10, figures: { walk: wide } }, 10), /something else than figures/);
+  assert.throws(() => checkFigures({ noise: 5, figures: [] }, 5), /something else than figures/);
   assert.doesNotThrow(() => checkFigures({ figures: null }, 5), "a desk that says nothing has nothing to blur");
 });
 

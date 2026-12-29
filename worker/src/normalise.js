@@ -91,7 +91,8 @@ export class Reply {
     if (!call) this.#calls.push((call = { index: piece.index, id: "", name: "", arguments: "" }));
     call.id ||= piece.id || "";
     call.name += fn.name || "";
-    call.arguments += typeof fn.arguments === "object" ? JSON.stringify(fn.arguments ?? {}) : fn.arguments || "";
+    const more = fn.arguments || ""; // null while the first piece has only the name
+    call.arguments += typeof more === "object" ? JSON.stringify(more) : more;
   }
 
   // The text still held back, and the calls that arrived complete. A call cut off by

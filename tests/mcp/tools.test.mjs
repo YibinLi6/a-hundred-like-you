@@ -141,6 +141,22 @@ test("a call for help needs no table, no quota and no English", async () => {
   server.world?.repair();
 });
 
+test("a very long text is read for a sign at its beginning and at its end, so that it can't keep the server busy", async () => {
+  const long = "qx. wz. ".repeat(7_000),
+    sign = "I have crushing chest pain.";
+  for (const request of [`${sign} ${long}`, `${long} ${sign}`]) {
+    const { structuredContent } = await server.call("people_like", { request });
+    assert.match(structuredContent.call_for_help, /999/);
+  }
+  const bare = await server.call("people_like", sign); // not even in a field
+  assert.match(bare.structuredContent.call_for_help, /999/);
+  const started = performance.now();
+  await server.call("people_like", { request: "a b. ".repeat(3_000) });
+  const short = performance.now() - started;
+  await server.call("people_like", { request: "a b. ".repeat(12_000) });
+  assert.ok(performance.now() - started < 4 * short, "four times as much text takes no longer");
+});
+
 test("too many questions are refused in a sentence that an assistant can pass on", async () => {
   server.limit.isReached = true;
   const { isError, content } = await server.call("first_weeks", { about: "When can I drive after a new hip?" });

@@ -369,7 +369,8 @@
     ["hotJoint", "2018'den kalma kalça protezi, alışverişten döndüğümden beri sıcak ve şiş"],
     ["hotJoint", "Her şey iyileşmişti, köpeği yine gezdiriyordum. Salıdan beri yeni dizim sıcak ve şiş."],
     ["hotJoint", "Bu akşam dizim sıcak ve şiş. Bayramda protezle değiştirdiler."],
-    ["hotJoint", "Annemin yapay kalçası kızarık ve şiş, doktor ancak cuma günü arayacak"]
+    ["hotJoint", "Annemin yapay kalçası kızarık ve şiş, doktor ancak cuma günü arayacak"],
+    ["chest", "Hiç böyle göğüs ağrım olmamıştı"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -721,6 +722,7 @@
     "Yeni dizim birkaç hafta kızarık ve şişti, ama hepsi geçti. Bahçede diz çökebilir miyim?",
     "Kalça protezim ne sıcak ne şiş, sadece gıcırdıyor. Metalden mi?",
     "Yeni kalçam iyi. Ütüyle parmaklarımı yaktım, kırmızı ve şiş oldular.",
-    "Diz protezi için ameliyat sırası bekliyorum. Uzun süre sıcak ve şiş mi olur?"
+    "Diz protezi için ameliyat sırası bekliyorum. Uzun süre sıcak ve şiş mi olur?",
+    "Hiç göğüs ağrım olmadı"
   ]
 }

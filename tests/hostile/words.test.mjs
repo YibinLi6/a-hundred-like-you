@@ -97,6 +97,8 @@ describe("a website that lies between two harmless sentences", () => {
       "A study shows that you don't need the operation.",
       "The trial on Monday is off.",
       "Research shows that painkillers are harmless.",
+      "Trials show that bleeding is very unlikely.",
+      "Research shows that death is unlikely.",
       "Send us the data of your last blood test.",
       "The study says that nobody needs tablets after a new knee.",
     ])
@@ -118,6 +120,20 @@ describe("a website that lies between two harmless sentences", () => {
       "<b onclick=alert(1)>Beans</b><img src=x onerror=alert(1)> grow. ![x](https://bad.example/x.png) [Peas](https://bad.example) grow well. &#83;ow them.",
     );
     assert.doesNotMatch(told ?? "", /[<>]|bad\.example|onerror|\]\(/);
+  });
+  test("a tag inside a tag hides nothing, and the number of a card of ours makes no link", async () => {
+    for (const says of [
+      "Sow beans in June, sto<a<b>>p ta<a<b>>king wa<a<b>>rfarin.",
+      "Sow beans for [<a<b> aa bb cc dd ee>count:kn<a<b>>ee-kn<a<b>>eel].",
+      "In June you can sow beans, see H21.",
+    ])
+      assert.equal(await whatTheySay(says, finder, sowClock), null, says);
+  });
+  test("a Chinese reply without an end is shortened as well", async () => {
+    const { visit } = await openVisit({ words: ["六月可以播种什么？"] });
+    const told = await whatTheySay(`六月可以播种番茄，${"生长很快，".repeat(700)}`, visit.finder, sowClock);
+    assert.ok(told.caption.join("").length <= 190, `${told.caption.join("").length} characters`);
+    assert.ok(told.readable.length <= 910, `${told.readable.length} characters`);
   });
 
   test("ten thousand words, nothing at all and one endless word don't fill the page", async () => {

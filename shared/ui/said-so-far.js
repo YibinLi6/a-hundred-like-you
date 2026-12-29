@@ -8,6 +8,19 @@ import { langOf, moment } from "./translate.js";
 /** Returns { open, update }. `agents`, `say` and `card` are those of guide.js, and `name` is that of the panel. */
 export function saidSoFar({ agents, say, card, name }) {
   const list = panel({ name, title: say.all });
+  /** What a reference stands for. It is on the page below this panel, which has to be gone before the page can go there. */
+  const below = (ref) => {
+    const known = card(ref);
+    return (
+      known && {
+        ...known,
+        onClick(event) {
+          list.close();
+          known.onClick?.(event);
+        },
+      }
+    );
+  };
 
   function draw() {
     const time = (at) => moment(new Date(at), { hour: "2-digit", minute: "2-digit" });
@@ -29,7 +42,7 @@ export function saidSoFar({ agents, say, card, name }) {
                   el(
                     "p",
                     { dir: "auto", lang: text && langOf(text) },
-                    text ?? nodesOf(inTheirLanguage(parts), { card, isScribbled: true }),
+                    text ?? nodesOf(inTheirLanguage(parts), { card: below, isScribbled: true }),
                   ),
                   parts && whyOf(parts) && el("p", { class: "why" }, whyOf(parts)),
                 ),

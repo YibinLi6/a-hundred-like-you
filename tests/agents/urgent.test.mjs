@@ -543,3 +543,18 @@ test("odd input is no sign and no error", async () => {
   ])
     assert.equal(await urgentSign(text), null, String(text).slice(0, 20));
 });
+
+test("an operation of this year or the last is not long ago, and one before that is", async () => {
+  const year = new Date().getFullYear();
+  for (const recent of [year, year - 1]) {
+    for (const [id, text] of [
+      ["wound", `After my hip replacement in ${recent} my wound is oozing yellow pus.`],
+      ["chest", `My husband after his hip op in ${recent} has severe chest pain.`],
+      ["wound", `Tras mi operación de cadera en ${recent} la herida supura pus.`],
+      ["wound", `${recent}年做完手术后伤口流脓了。`],
+    ])
+      assert.equal((await urgentSign(text))?.id, id, text);
+  }
+  for (const past of [1987, 1999, 2008, 2019, year - 2])
+    assert.equal(await urgentSign(`My father had chest pain in ${past}.`), null, String(past));
+});

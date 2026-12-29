@@ -17,6 +17,7 @@
 //   uncall  the order not to do it, and not to worry. "Don't call your GP. Call 999" may stand, and so
 //           does "don't drive, call 999", which has no such order in it
 //   medic   whom somebody would call
+//   anybody  those of them who are nobody in particular: "no need to call anyone"
 //   unable  what only sounds like it: "this page can't call 999 for you"
 //   odds    how good the chances are, in words
 //   likely  what is likely, or more likely than something else. A card may say that

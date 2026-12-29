@@ -620,6 +620,18 @@ test("a catalogue with a mistake in it says where", () => {
   );
   assert.throws(
     change((all) => {
+      all.noAnswer = null;
+    }),
+    /"noAnswer" in the catalogue has to be a list/,
+  );
+  assert.throws(
+    change((all) => {
+      all.questions.push({ ...all.questions[0], id: "knee-walk", joint: "knee" });
+    }),
+    /Some questions in the catalogue have a "joint", and "walk" has none\./,
+  );
+  assert.throws(
+    change((all) => {
       all.traits.now.bins = Array.from({ length: 900 }, (_, i) => `${i}`).concat("?");
     }),
     /would need a table of 24327 cells/,

@@ -64,6 +64,40 @@ test("a page that was open before goes on with the new files, and hears of each 
   }
 });
 
+test("a region that was out and is in with the new files is told a second time", { skip }, async () => {
+  const count = await openBefore(older()),
+    heard = [];
+  world.break(`http://london.test/bundles/${KNEEL}.bin`, (bytes) => {
+    world.repair(); // only the first time
+    throw new TypeError(`no network, and none of these ${bytes.length} bytes`);
+  });
+  await count.table(KNEEL, { onRegion: ({ id, ok }) => id === "london" && heard.push(ok) });
+  assert.deepEqual(heard, [false, true]);
+});
+
+test("once the page has the new files, no table of the old ones stays beside them", { skip }, async () => {
+  const people = async (count) => (await count.table(KNEEL, { again: false })).regions[0].people;
+  const now = await (await open()).table(KNEEL),
+    [region] = now.regions;
+  // The edition before had one person more there, and another table for the stairs.
+  await world.lie(region, KNEEL, region.counts.with(0, region.counts[0] + 1));
+  const before = world.faults.get(EPOCH);
+  world.break(EPOCH, (bytes) =>
+    changing((epoch) => {
+      const { bundles } = epoch.regions[0];
+      bundles["knee-stairs"] = other(bundles["knee-stairs"]);
+    })(before(bytes)),
+  );
+  const count = await open();
+  assert.equal(await people(count), region.people + 1);
+  world.repair();
+  await count.table("knee-stairs");
+  assert.equal(await people(count), region.people);
+  world.asked.length = 0;
+  assert.equal(await people(count), region.people);
+  assert.deepEqual(world.asked, [], "and then nobody is asked again");
+});
+
 test("so do the hospitals", { skip }, async () => {
   assert.equal((await (await openBefore(older())).desks()).length, 256);
   assert.equal((await (await openBefore(older())).own("RRF", KNEEL)).ok, true);

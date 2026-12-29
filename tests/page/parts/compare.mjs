@@ -98,6 +98,24 @@ async function ask(page, words) {
 }
 
 export function comparePart(world) {
+  test("a group that is small enough to say so says it by ear, too, whether it can be tapped or not", async (t) => {
+    const taps = { "now:knee-kneel": "2", ...HERS.taps }; // 947 of them
+    const page = await openPage(t, world.sites, at(visitWith(["knee-kneel"], { taps })));
+    await answered(page);
+    await counted(page);
+    const small = await page.locator("#compare button.set:has(.size)").evaluateAll((all) =>
+      all.map((one) => {
+        const size = one.querySelector(".size").textContent.trim();
+        return [size, one.getAttribute("aria-label").includes(size)];
+      }),
+    );
+    assert.ok(small.length > 0);
+    assert.deepEqual(
+      small.filter(([, isHeard]) => !isHeard),
+      [],
+    );
+  });
+
   test("the rows: everyone, then all with one thing in common with the visitor, as they were asked, and last the people like them", async (t) => {
     const asked = [];
     const page = await openPage(t, world.sites, {

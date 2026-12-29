@@ -11,6 +11,7 @@ import {
   A_OR_ONE,
   ABOUT,
   AFTER,
+  AFTER_IN_HAN,
   AMOUNTS,
   EVERYDAY,
   LATER,
@@ -76,7 +77,7 @@ const valuesAt = ({ han, a, last, span, nth, few }) =>
     : nth
       ? NTH.filter(({ is }) => is.test(nth)).map(({ value }) => value)
       : valuesOf(han ?? a ?? last ?? span ?? "");
-const IS_AFTER = new RegExp(`${START}(?:${oneOf(AFTER)}\\s+${NEAR}|au\\s+bout\\s+d['’])$`, "u");
+const IS_AFTER = new RegExp(`${START}(?:${oneOf(AFTER)}\\s+${NEAR}|au\\s+bout\\s+d['’])$|${AFTER_IN_HAN}\\s*$`, "u");
 const HAS_A_HALF = new RegExp(`(?:\\s${oneOf(A_HALF)}|[个個]半)`, "u"); // "bir buçuk yıl"
 const AND_A_HALF = new RegExp(`^(?:\\s+${oneOf(A_HALF)}${END}|半)`, "u"); // "a year and a half"
 const IS_LATER = new RegExp(`^\\s*(?:${oneOf(LATER)}${END}|${LATER_IN_HAN})`, "u");

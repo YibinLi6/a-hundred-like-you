@@ -27,6 +27,7 @@
 .side-by-side i::before { opacity: .3; } /* the others: 1.6 to 1 against every ground, or more, and the counted ones 3.6 to 1 against them */
 .side-by-side i::after { transform: scaleX(clamp(0, var(--n) * var(--lines) / 100 - var(--nth), 1)); transform-origin: left; }
 .set[aria-pressed="true"] { background: var(--ink-here); color: var(--ground-here); --ink: var(--ground-here); --ring: var(--ground-here); }
+.set[aria-pressed="true"]:focus-visible { outline-offset: -8px; } /* around it, the ring would be as light as the ground */
 @media (hover: hover) { .set[aria-pressed="false"]:hover .name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 
 .compared .t-head { max-width: 24em; margin-top: 1.5rem; text-wrap: balance; }

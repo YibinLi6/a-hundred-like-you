@@ -366,7 +366,8 @@
     ["hotJoint", "Proteză de șold din 2018, fierbinte și umflată de când m-am întors de la cumpărături"],
     ["hotJoint", "Totul se vindecase și ieșeam iar cu câinele. De marți genunchiul nou e fierbinte și umflat."],
     ["hotJoint", "Diseară genunchiul e cald și umflat. Mi l-au înlocuit cu proteză de Paște."],
-    ["hotJoint", "Șoldul artificial al mamei e înroșit și umflat, iar medicul sună abia vineri"]
+    ["hotJoint", "Șoldul artificial al mamei e înroșit și umflat, iar medicul sună abia vineri"],
+    ["chest", "N-am avut niciodată o durere în piept ca asta"]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -718,6 +719,7 @@
     "Genunchiul nou a fost roșu și umflat câteva săptămâni, dar a trecut. Pot să stau în genunchi în grădină?",
     "Proteza mea de șold nu e nici caldă, nici umflată, doar scârțâie. E de la metal?",
     "Șoldul meu nou e bine. Mi-am ars degetele cu fierul de călcat, sunt roșii și umflate.",
-    "Sunt pe lista de așteptare pentru un genunchi nou. O să fie mult timp cald și umflat?"
+    "Sunt pe lista de așteptare pentru un genunchi nou. O să fie mult timp cald și umflat?",
+    "N-am avut niciodată o durere în piept"
   ]
 }

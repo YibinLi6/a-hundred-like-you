@@ -182,6 +182,7 @@
 .groups span { flex: 1 1 9.75rem; }
 .groups b { flex: none; font: 640 1.5rem/1 var(--display); }
 .groups button[aria-pressed="true"] { --out: min(1rem, var(--side)); margin-inline: calc(-1 * var(--out)); width: calc(100% + 2 * var(--out)); padding-inline: var(--out); background: var(--ink); color: var(--ground); --ring: var(--ground); }
+.groups button[aria-pressed="true"]:focus-visible { outline-offset: -8px; }
 @media (forced-colors: active) { .groups button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; --ring: CanvasText; } }
 @media (hover: hover) { .groups button[aria-pressed="false"]:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 
@@ -212,6 +213,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
 .folds p { margin-top: .5rem; font-size: 1.3125rem; }
 .folds p.t-label { font: 640 var(--t-label)/1.15 var(--display); }
 .folds details:not([open]) > summary::after { content: ""; position: absolute; inset: 0; }
+.folds > :is(.withdrawn, .by-ai) { position: relative; z-index: 1; } /* with links of their own, above that */
 .folds details:not([open]) > summary:active { transform: none; } /* it would shrink to its own words under the finger, and the tap beside them would be lost */
 .folds details > :last-child { padding-bottom: 1.25rem; }
 .folds summary { display: block; }

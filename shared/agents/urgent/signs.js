@@ -89,7 +89,7 @@ export const SIGNS = [
   { id: "wound", call: "111", or: "GP", doubt: true, when: ["wound -homely -clothes", "woundIs,weeps,-homely,-clothes,!isOver", "woundIs,hot,-homely,-clothes,-harmless,!isOver", "woundIs,angry,turns,!isOver", "jointLeaks !isOver", "leaks +newJoint !isOver", "leaks +operated !isOver"] },
   { id: "numbFoot", call: "111", or: "GP", doubt: true, when: ["numbFoot +operated -usual", "numbFoot +after -usual"] },
   { id: "hotJoint", call: "111", or: "GP", doubt: true, when: ["hotJoint --awhile --neither >settled <elsewhere", "swollenJoint fever"] },
-  { id: "fever", call: "111", or: "GP", doubt: true, when: ["fever +operated", "fever +after", "fever woundIs", "fever +newJoint"] },
+  { id: "fever", call: "111", or: "GP", doubt: true, when: ["fever +operated -warmJoint", "fever +after -warmJoint", "fever woundIs", "fever +newJoint -warmJoint"] },
   // Hot or red, and swollen, with a replaced joint anywhere in the message: "I had a new knee in March. All went well. Now
   // it's hot. It has swollen, too." hadIt has the plain names of such a joint, which say by themselves that somebody has
   // one, and planned takes back who is still waiting for it. operated stays narrower, because signs for 999 rest on it.

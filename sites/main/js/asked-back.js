@@ -88,9 +88,9 @@ export class AskedBack {
     this.#agents.emit("asks-back", { entry });
   }
 
-  /** A desk has answered. `hasRoom` says whether the visitor can be asked where the cards will be. */
+  /** A website has answered, and only our recovery desk may ask back. `hasRoom` says whether the visitor can be asked where the cards will be. */
   async notice(entry, { hasRoom }) {
-    const question = entry.reply && !entry.failed && questionIn(entry.reply.text);
+    const question = entry.whose === "recovery" && entry.reply && !entry.failed && questionIn(entry.reply.text);
     if (!question) return;
     if (!hasRoom || this.entry)
       return this.#now(entry, { question, state: "dropped", why: this.entry ? "enough" : "no place" });

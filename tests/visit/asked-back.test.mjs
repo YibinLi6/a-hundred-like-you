@@ -12,7 +12,7 @@ const { Offers } = await load("sites/main/js/offers.js");
 const { yesOrNo } = await load("sites/main/js/yes-or-no.js");
 
 /** Somebody wrote this, a desk asks a question back, and `guide` is what our guide says to it. Without a guide there is no AI. */
-async function askedBack(question, wrote, guide = null, { keep = [], restored = null } = {}) {
+async function askedBack(question, wrote, guide = null, { keep = [], restored = null, whose = "recovery" } = {}) {
   const { visit } = await openVisit(),
     offers = new Offers(visit),
     read = [];
@@ -30,6 +30,7 @@ async function askedBack(question, wrote, guide = null, { keep = [], restored = 
     },
   };
   const entry = {
+    whose,
     what: "What should people get ready?",
     reply: { text: `Plan early [H03]. ${QUESTIONS[question].asks}` },
   };
@@ -129,6 +130,11 @@ test("without an AI, or without any words, the page asks", async () => {
     const { state, by, read } = await askedBack("stairs", wrote);
     assert.deepEqual([state, by, read.length], ["asked", "page", wrote ? 1 : 0]);
   }
+});
+
+test("no other website can put a question of our desk before the visitor", async () => {
+  const asks = await askedBack("home", "My hip hurts.", "ASK", { whose: "neighbour" });
+  assert.deepEqual([asks.state, asks.read], [undefined, []]);
 });
 
 test("a second question of a visit is never passed on", async () => {

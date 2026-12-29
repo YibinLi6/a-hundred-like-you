@@ -344,5 +344,7 @@
   {"on":"hip-walk","asked":"Ameliyattan sonra ne zaman banyo yapabilirim?","answers":["H12"]},
   {"on":"knee-walk","asked":"我该怎么办？","answers":["=choice"]},
   {"on":"knee-walk","asked":"手术有用吗？","answers":["=works"]},
-  {"on":"knee-walk","asked":"什么时候可以洗澡？","answers":["H12"]}
+  {"on":"knee-walk","asked":"什么时候可以洗澡？","answers":["H12"]},
+  {"on":"knee-walk","asked":"The problem is that I want to kneel again.","answers":["+knee-kneel"]},
+  {"on":"knee-kneel","asked":"My dream is to walk the coast path.","answers":["+knee-walk"]}
 ]

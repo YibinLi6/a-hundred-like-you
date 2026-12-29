@@ -182,7 +182,7 @@ export function openVoice(page, { base, saved = null }) {
   agents.on("heard", ({ word }) => {
     if (word !== "TALK") return;
     page.hearing = "";
-    if (page.places.now === here) page.places.go(from, { replace: true, byGuide: true });
+    if ([here, led].includes(page.places.now)) page.places.go(from, { replace: true, byGuide: true });
   });
   const urgent = urgentNotice({
     agents,
@@ -206,7 +206,9 @@ export function openVoice(page, { base, saved = null }) {
     isLeft = false;
     if (unread) return guide.send(unread, { with: (words, options) => agents.send(words, { ...options, goOn: true }) });
     turning = true;
+    const { now } = page.places;
     follow(turn);
+    if (now === here && page.places.now !== now) led = page.places.now;
     turning = false;
   }
 
@@ -344,8 +346,9 @@ export function openVoice(page, { base, saved = null }) {
   let later = []; // what came when the visitor had gone on to something else
   let from = null; // the place at which they asked
   let here = null; // the same, or the one to which the guide has taken them since
+  let led = null; // where the page went by itself when the guide had finished
   agents.on("change", ({ busy }) => {
-    if (busy) [sent, later, from, here] = [[], [], page.places.now, page.places.now];
+    if (busy) [sent, later, from, here, led] = [[], [], page.places.now, page.places.now, null];
   });
   const isOnStage = () => sent.length > 0 && String(page.places.now.refs) === String(sent);
   /**

@@ -376,7 +376,8 @@
     ["hotJoint", "Endoproteza biodra z 2018, gorące i opuchnięte, odkąd wróciłam z zakupów"],
     ["hotJoint", "Wszystko się zagoiło i znów chodziłem z psem. Od wtorku nowe kolano jest gorące i spuchnięte."],
     ["hotJoint", "Dziś wieczorem kolano jest ciepłe i opuchnięte. Wymienili mi je na Wielkanoc."],
-    ["hotJoint", "Sztuczne biodro mamy jest zaczerwienione i spuchnięte, a lekarz dzwoni dopiero w piątek"]
+    ["hotJoint", "Sztuczne biodro mamy jest zaczerwienione i spuchnięte, a lekarz dzwoni dopiero w piątek"],
+    ["chest", "Nigdy nie miałam takiego bólu w klatce piersiowej"]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -730,6 +731,7 @@
     "Nowe kolano było przez kilka tygodni czerwone i spuchnięte, ale to minęło. Czy mogę klękać w ogródku?",
     "Moja proteza biodra nie jest ani gorąca, ani spuchnięta, tylko skrzypi. Czy to metal?",
     "Moje nowe biodro ma się dobrze. Oparzyłam palce żelazkiem, są czerwone i spuchnięte.",
-    "Jestem w kolejce na nowe kolano. Czy długo będzie gorące i spuchnięte?"
+    "Jestem w kolejce na nowe kolano. Czy długo będzie gorące i spuchnięte?",
+    "Nigdy nie miałam bólu w klatce piersiowej"
   ]
 }

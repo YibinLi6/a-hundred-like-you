@@ -6,7 +6,8 @@
 //
 // Some lines have a job of their own: honest ("to be honest" goes before anything is read, for "getting up to be
 // honest" is no getting up to do something), idioms (it means something else altogether), quiet (it only sounds like a sign), no, noAfter, turn (a new thought starts), goesOn (those of them that explain
-// what stands before), past, lately, asks, asksAfter, howTo and maybe (it is a question or a fear), others (a question
+// what stands before), instead (behind a comma: what somebody has, after what they haven't), never and likeThis ("I've never
+// had chest pain like this": they have it now), past, lately, asks, asksAfter, howTo and maybe (it is a question or a fear), others (a question
 // about how others got on, or how it will be: "how many can", "will I ever") and mine (an operation that somebody has had).
 //
 // A strict reading leaves nearly all of that out. "How do I stop this chest pain?" is a question, and
@@ -255,20 +256,27 @@ export class Reading {
     const inGaps = (line) => gaps.some((gap) => this.#has(line, gap.trim()));
     const [near, far] = this.#clause(from, to, start, end), inClause = this.text.slice(near, from);
     const isInThought = (place) => place.from <= end && place.to > start && ((place.from <= far && place.to > near) || this.#isAlone(place)); // "when I was a girl" is a turn too
-    return !endsWith("no", before.slice(before.lastIndexOf("/") + 1), HAN.test(before) ? 0 : DENIED_WITHIN)
-      && !this.#isRightBehind("noAfter", after) && !this.#isRightBehind("asksAfter", after)
+    const isDenied = endsWith("no", before.slice(before.lastIndexOf("/") + 1), HAN.test(before) ? 0 : DENIED_WITHIN) || this.#isRightBehind("noAfter", after) || inGaps("no");
+    return !(isDenied && !this.#isNew(this.text.slice(start, end)))
+      && !this.#isRightBehind("asksAfter", after)
       && !this.#find("past").some((place) => isInThought(place) && !(isDated && this.#isDateOfOperation(place)))
       && !this.#find("lately").some((place) => isInThought(place) && !this.#isDateOfOperation(place))
       && !this.#has("asks", inClause)
       && !(doubt && (endsWith("maybe", inClause, DOUBTED_WITHIN) || inGaps("maybe") || this.#has("howTo", inClause)))
-      && !inGaps("no") && !inGaps("asks");
+      && !inGaps("asks");
   }
 
   #isMeantStrictly({ from, to, gaps }) {
     const [start, end] = this.#thought(from, to);
     const before = this.text.slice(start, from), after = this.text.slice(to, end), clause = this.text.slice(...this.#clause(from, to, start, end));
-    return !this.#isDenied(before) && !this.#isRightBehind("noAfter", after) && !gaps.some((gap) => this.#endsInNo(gap.trim()))
+    const isDenied = this.#isDenied(before) || this.#isRightBehind("noAfter", after) || gaps.some((gap) => this.#endsInNo(gap.trim()));
+    return !(isDenied && !this.#isNew(this.text.slice(start, end)))
       && !(this.#has("who", clause) && this.#has("longAgo", clause)); // "my father had chest pains in 1998"
+  }
+
+  // "I've never had chest pain like this" tells of one that is there.
+  #isNew(thought) {
+    return this.#has("never", thought) && this.#has("likeThis", thought);
   }
 
   /** "no chest pain", "I don't have any chest pain", "no fever or chest pain". Not "I don't know why my chest hurts". */
@@ -277,7 +285,9 @@ export class Reading {
     const or = this.#find("or", before).at(-1);
     if (!or || !this.#isSmall(before.slice(or.to))) return false;
     const list = before.slice(0, or.from), no = this.#find("no", list).at(-1);
-    return Boolean(no) && !this.#has("wonders", list.slice(no.from));
+    if (!no || this.#has("wonders", list.slice(no.from))) return false;
+    const [, ...others] = list.slice(no.to).split(" / "); // what stands behind a comma may be there: "no fever, just sweating or chest pain"
+    return !others.some((one) => this.#has("instead", one));
   }
 
   #endsInNo(text) {

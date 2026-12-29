@@ -366,7 +366,8 @@
     ["hotJoint", "Prótese da anca de 2018, quente e inchada desde que voltei das compras"],
     ["hotJoint", "protese do joelho quente e inxada desde terça"],
     ["hotJoint", "Tenho o joelho quente e inchado esta noite. Foi substituído na Páscoa."],
-    ["hotJoint", "O quadril artificial da minha mãe está avermelhado e inchado, e o médico só liga na sexta"]
+    ["hotJoint", "O quadril artificial da minha mãe está avermelhado e inchado, e o médico só liga na sexta"],
+    ["chest", "Nunca tive uma dor no peito assim"]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -722,6 +723,7 @@
     "O joelho novo esteve vermelho e inchado umas semanas, mas isso já passou. Posso ajoelhar-me na horta?",
     "A minha prótese da anca não está nem quente nem inchada, só range. É do metal?",
     "A minha anca nova está bem. Queimei os dedos no ferro, estão vermelhos e inchados.",
-    "Estou na lista de espera para um joelho novo. Vai ficar muito tempo quente e inchado?"
+    "Estou na lista de espera para um joelho novo. Vai ficar muito tempo quente e inchado?",
+    "Nunca tive uma dor no peito"
   ]
 }

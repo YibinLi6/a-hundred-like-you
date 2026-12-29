@@ -481,7 +481,10 @@
     ["hotJoint", "Prótesis de cadera de 2018, caliente e hinchada desde que volví de la compra"],
     ["hotJoint", "protesis de rodiya caliente y ichada desde el martes"],
     ["hotJoint", "Tengo la rodilla caliente e hinchada esta noche. Me la cambiaron en Semana Santa."],
-    ["hotJoint", "La cadera artificial de mi madre está enrojecida e hinchada, y el médico no llama hasta el viernes"]
+    ["hotJoint", "La cadera artificial de mi madre está enrojecida e hinchada, y el médico no llama hasta el viernes"],
+    ["chest", "No tengo fiebre, solo ardor o presión en el pecho."],
+    ["chest", "Nunca he tenido un dolor en el pecho como este"],
+    ["chest", "Nunca me ha dolido tanto el pecho"]
   ],
   "quiet": [
     "Quiero volver a bajar las escaleras sin miedo. Me van a operar de la rodilla.",
@@ -905,6 +908,7 @@
     "La rodilla nueva estuvo roja e hinchada unas semanas, pero eso ya pasó. ¿Puedo arrodillarme en el huerto?",
     "Mi prótesis de cadera no está ni caliente ni hinchada, solo cruje. ¿Es el metal?",
     "Mi cadera nueva va bien. Me quemé los dedos con la plancha, y están rojos e hinchados.",
-    "Estoy en lista de espera para una rodilla nueva. ¿Estará mucho tiempo caliente e hinchada?"
+    "Estoy en lista de espera para una rodilla nueva. ¿Estará mucho tiempo caliente e hinchada?",
+    "Nunca he tenido dolor en el pecho"
   ]
 }

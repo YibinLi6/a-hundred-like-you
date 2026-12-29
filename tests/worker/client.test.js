@@ -129,7 +129,8 @@ test("reasoning is left out under either name, and when a model begins it withou
 test("calls in pieces that share an index are told apart by their ids", async () => {
   const piece = (...tool_calls) => ({ choices: [{ delta: { tool_calls } }] });
   const calls = (id, name, q) => [
-    piece({ index: 0, id, function: { name, arguments: `{"question":` } }),
+    piece({ index: 0, id, function: { name, arguments: null } }),
+    piece({ index: 0, function: { arguments: `{"question":` } }),
     piece({ index: 0, function: { arguments: `"${q}"}` } }),
   ];
   const { env } = makeEnv(() => ({

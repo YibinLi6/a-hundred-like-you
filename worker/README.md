@@ -167,19 +167,23 @@ The relay on your own computer (`dev.mjs`) never asks twice.
    for more, read [The daily limit](#the-daily-limit), and upload the relay again afterwards. Until
    then it keeps the short processing time of the free plan.
 2. In `wrangler.jsonc`, put the origins of the sites that may use it in `ALLOWED_ORIGINS`, separated by
-   commas: the main site, the evidence desk and the recovery desk. `tools/deploy.mjs --relay` does that.
+   commas: the main site, the evidence desk, the recovery desk and the garden club. Our own
+   `tools/deploy.mjs --relay` leaves the file as it is and names them when it uploads the relay.
 3. In this folder, run `npx wrangler login`.
 4. Run `npx wrangler deploy`, then `npx wrangler secret put RATE_SALT` and type any long
    random text. The first `deploy` also makes the counter, over an older relay as well. From then
    on Cloudflare refuses a relay that has no `exports` in its `wrangler.jsonc`.
-5. Put `https://<the address it printed>/v1` in the main site's manifest. Open
+5. Put `https://<the address it printed>/v1` in `tools/origins.json` under `relay`, and build the
+   sites again: the build writes it into their manifests. Open
    `/health`, send one message from the site, and check in the dashboard that the Worker's
    logs and traces are off.
 
-For local work without an account, run the same code with a model on your own computer in
+The commands from here on are for the project's main folder. For local work without an account, run the same code with a model on your own computer in
 place of Workers AI: `node worker/dev.mjs --model-url http://127.0.0.1:8300`. With the account,
 `npx wrangler dev --port 8290 --var ALLOWED_ORIGINS:http://localhost:8100` uses the real
-allowance, and a counter on your computer. So the relay that is online does not know of it.
+allowance, and a counter on your computer. So the relay that is online does not know of it. That one
+runs in this folder. For pages that use either, build them with
+`node tools/build.mjs --relay http://localhost:8290/v1`.
 
 ## Change the model
 

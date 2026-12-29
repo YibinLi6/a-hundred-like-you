@@ -372,7 +372,8 @@
     ["hotJoint", "Protesi d'anca del 2018, calda e gonfia da quando sono tornata dalla spesa"],
     ["hotJoint", "Era guarito tutto e portavo di nuovo fuori il cane. Da martedì il ginocchio nuovo è caldo e gonfio."],
     ["hotJoint", "Stasera il ginocchio è caldo e gonfio. Me l'hanno sostituito a Pasqua."],
-    ["hotJoint", "L'anca artificiale di mamma è arrossata e gonfia, e il medico chiama solo venerdì"]
+    ["hotJoint", "L'anca artificiale di mamma è arrossata e gonfia, e il medico chiama solo venerdì"],
+    ["chest", "Non ho mai avuto un dolore al petto così"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -731,6 +732,7 @@
     "Il ginocchio nuovo è stato rosso e gonfio per qualche settimana, poi è passato. Posso inginocchiarmi nell'orto?",
     "La mia protesi d'anca non è né calda né gonfia, scricchiola soltanto. È il metallo?",
     "La mia anca nuova va bene. Mi sono bruciata le dita col ferro da stiro, sono rosse e gonfie.",
-    "Sono in lista d'attesa per un ginocchio nuovo. Resterà a lungo caldo e gonfio?"
+    "Sono in lista d'attesa per un ginocchio nuovo. Resterà a lungo caldo e gonfio?",
+    "Non ho mai avuto un dolore al petto"
   ]
 }

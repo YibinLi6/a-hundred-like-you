@@ -101,3 +101,17 @@ test("but what stands on the page already stays, with its words", async () => {
   assert.equal((await turn).stopped, true);
   assert.deepEqual([visit.words, visit.joint, visit.goals.length > 0], [[words], "knee", true]);
 });
+
+test("whoever stops while the page gets its own answer ready doesn't get it any more", async () => {
+  const { agents, said } = await openPage({ none: true }),
+    captions = [];
+  agents.withoutAi = async () => "Of 100 people, [everyone:knee-kneel] could kneel.";
+  agents.finished = (text) => {
+    agents.stop();
+    return text;
+  };
+  const before = agents.transcript.length,
+    turn = await said("How many people can kneel?", { onCaption: (parts) => captions.push(parts) });
+  assert.deepEqual([turn.ok, turn.stopped, captions], [false, true, []]);
+  assert.equal(agents.transcript.length, before + 1, "only their own words");
+});

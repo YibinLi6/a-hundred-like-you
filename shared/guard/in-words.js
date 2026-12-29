@@ -40,6 +40,7 @@ const JUDGED = [
   "unable",
   "calling",
   "medic",
+  "anybody",
   "odds",
   "likely",
   "place",

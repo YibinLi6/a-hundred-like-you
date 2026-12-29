@@ -6,7 +6,7 @@ import test from "node:test";
 import { gate } from "../helpers/model.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { answerWith, openPage, ready, scene, textOf, titleOf } from "../helpers/window.mjs";
+import { answerWith, openPage, ready, scene, textOf, titleOf, withoutAi } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const GOALS = ["knee-kneel", { quote: "sleep through the night", question: "knee-night" }];
@@ -45,6 +45,17 @@ async function writeBelow(page, words) {
   await page.locator("#ai[data-on]").waitFor(); // after six seconds without an AI the page answers by itself
   await page.locator("#guide-box").fill(words);
   await page.keyboard.press("Enter");
+}
+
+/** Sends messages from the guide's own box within one moment, and stops each when the next one comes. Runs in the page. */
+function sendAtOnce(messages) {
+  const box = document.querySelector("#guide-box"),
+    { form } = box;
+  for (const words of messages) {
+    if (document.querySelector('#guide [data-agent-check="send"]').textContent.includes("stop")) form.requestSubmit();
+    box.value = words;
+    form.requestSubmit();
+  }
 }
 
 export function troubleHands(world) {
@@ -224,6 +235,37 @@ export function troubleHands(world) {
     await writeBelow(page, words);
     await page.getByRole("button", { name: "Please stop" }).click();
     await page.waitForFunction((words) => document.querySelector("#guide-box").value === words, words);
+  });
+
+  // The next message goes out in the same moment, before the end of the one that was stopped has come.
+  test("whoever stops the first message and sends another at once is not led away from it", async (t) => {
+    const next = "I want to walk the dog in the woods again. It is my hip.",
+      { open, step } = gate();
+    world.sites.model.when(next, step);
+    const { page } = await whileReading(t, world, "I want to weed my garden path again. It is my knee.");
+    await page.evaluate(sendAtOnce, [next]);
+    await page.waitForTimeout(700);
+    assert.match(page.url(), /listening/);
+    assert.equal(await page.getByRole("button", { name: "Please stop" }).count(), 1, "the guide is at work on it");
+    open();
+    await scene(page, "heard");
+  });
+
+  test("without an AI, what the guide says to the second message stands there although the first was stopped", async (t) => {
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(GOALS),
+      place: { scene: "answer", question: "knee-kneel" },
+      before: withoutAi,
+    });
+    await answered(page);
+    await page.locator("#guide-box").fill("Who are you?");
+    await page.keyboard.press("Enter");
+    const spoken = page.locator("#guide .caption");
+    await spoken.waitFor();
+    await page.evaluate(sendAtOnce, ["What does that mean?", "Who made this page?"]);
+    await page.waitForTimeout(1500);
+    assert.match(await textOf(page, "#guide"), /You: “?Who made this page/);
+    assert.deepEqual([await spoken.isVisible(), /is reading/.test(await textOf(page, "#guide"))], [true, false]);
   });
 
   // They write on while the guide is at work. When its answer brought another scene, the cursor once went to the heading,
