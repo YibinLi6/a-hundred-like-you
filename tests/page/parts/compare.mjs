@@ -7,7 +7,7 @@ import { atFocus, faultsByEar, hears, listen } from "../helpers/ears.mjs";
 import { LIE, liar } from "../helpers/liar.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { caption, openPage, scene, textOf, titleOf, withoutAi, write } from "../helpers/window.mjs";
+import { caption, openPage, scene, textOf, titleOf, untilNextClick, withoutAi, write } from "../helpers/window.mjs";
 import { remember } from "./languages.mjs";
 import { LARGE, lookAround, WINDOWS } from "./looks.mjs";
 import { print } from "./paper.mjs";
@@ -713,6 +713,65 @@ export function comparePart(world) {
       (await rows(page)).map(([name]) => name),
       ["Under 60", "60 to 69", "70 to 79", "80 or over"],
     );
+  });
+
+  test("whoever looked for their age while nothing could be loaded gets the ages when they try again", async (t) => {
+    let isDown = true;
+    const page = await openPage(t, world.sites, {
+      ...EXAMPLE,
+      expected: /Failed to (?:load|fetch)/,
+      before: (page) => page.context().route("**/compare/*.js", (route) => (isDown ? route.abort() : route.continue())),
+    });
+    await answered(page);
+    await page.locator("#answer .info").getByRole("button", { name: "At your age?" }).click();
+    const again = page.locator("#compare").getByRole("button", { name: "Try again" });
+    await again.click();
+    await untilNextClick(page);
+    isDown = false;
+    await again.press("Enter");
+    await page.locator("#compare .set", { hasText: "Under 60" }).waitFor();
+    await counted(page);
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "What was it at my age?");
+  });
+
+  test("two choices, one soon after the other, are not both told that the figures are on their way", async (t) => {
+    let letCome;
+    const late = new Promise((resolve) => {
+      letCome = resolve;
+    });
+    const page = await openPage(t, world.sites, {
+      ...EXAMPLE,
+      before: async (page) => {
+        await listen(page);
+        await page.context().route("**/ages.json", async (route) => {
+          await late;
+          await route.continue();
+        });
+      },
+    });
+    await answered(page);
+    await counted(page);
+    await page.evaluate(async () => {
+      globalThis.said.length = 0;
+      const choose = (words) => {
+        const button = [...document.querySelectorAll("#compare .by button")].find((one) => one.textContent === words);
+        button.focus();
+        button.click();
+      };
+      choose("women and men");
+      await new Promise((resolve) => setTimeout(resolve, 850)); // the first line has its turn after a second
+      choose("age");
+    });
+    await hears(
+      page,
+      "button: women and men",
+      "heading: Women and men",
+      "button: age",
+      "heading: What was it at my age?",
+      "says: One moment.",
+    );
+    letCome();
+    await counted(page);
   });
 
   test("a region that is left out of the answer is left out of every row, and there are no ages then", async (t) => {

@@ -8,7 +8,8 @@ import { load, read } from "./helpers/source.mjs";
 import { close, model, openPage } from "./helpers/web.mjs";
 import { gate } from "../page/helpers/model.mjs";
 
-const { sentencesIn } = await load("sites/main/js/sentences.js");
+const { sentencesIn } = await load("sites/main/js/sentences.js"),
+  { inBrief } = await load("shared/agents/turn.js");
 after(close);
 
 const goalsOf = (visit) => visit.goals.map(({ question }) => question);
@@ -131,6 +132,52 @@ test("whether to have it is answered first, and how it was found last, when the 
   assert.match(
     text,
     /^Whether to have it is for you and your surgeon to decide\. I heard "[^"]*my socks on"\. I went by key words, because the AI is slow right now\.$/,
+  );
+});
+
+test("an AI that is too slow hides neither what the visitor has to answer nor what they were told besides", async () => {
+  for (const [words, expected] of [
+    [
+      "I want to kneel again.",
+      /^I heard "kneel again"\. Is it about your knee or your hip\? I went by key words, because the AI is slow right now\.$/,
+    ],
+    // Three sentences are enough. Then nobody hears why it went that way.
+    [
+      "I want to kneel again. Who runs this page?",
+      /^I heard "kneel again"\. This is not the NHS: .+ It counts answers that patients gave the NHS, and it sells nothing\.$/,
+    ],
+    [
+      "I want to kneel again. Should I have the operation?",
+      /^Whether to have it is for you and your surgeon to decide\. I heard "[^"]*kneel again"\. Is it about your knee or your hip\?$/,
+    ],
+  ]) {
+    const slow = gate(),
+      page = await openPage();
+    model.when(words, ({ tools }) =>
+      tools.includes("goal_finder")
+        ? { tool: "goal_finder", input: { request: "Find the goals." } }
+        : tools.includes("website_propose_goals") && slow.step(),
+    );
+    const { text } = await page.said(words);
+    slow.open();
+    assert.match(text, expected, words);
+  }
+});
+
+test("after two short reports there is room for how they came about, but not next to a stranger's words", () => {
+  const slow = { text: "I went by key words.", isLast: true },
+    [goal, desk] = [{ text: "I heard A." }, { text: "The desk says B." }];
+  assert.equal(inBrief({ told: [slow, goal, desk] }).text, "I heard A. The desk says B. I went by key words.");
+  assert.equal(inBrief({ told: [slow, goal, { ...desk, isTheirs: true }] }).text, "I heard A. The desk says B.");
+});
+
+test("without an AI, whoever asks whether to have it and one thing more gets both answers", async () => {
+  const page = await openPage({ none: true }),
+    { text } = await page.said("I want to kneel again. Should I have the operation, and who pays for this?");
+  assert.deepEqual(goalsOf(page.visit), ["knee-kneel"]);
+  assert.match(
+    text,
+    /^Whether to have it is for you and your surgeon to decide\. No AI here, .*This page costs you nothing/,
   );
 });
 

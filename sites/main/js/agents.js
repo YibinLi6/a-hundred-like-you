@@ -153,7 +153,6 @@ export class VisitAgents extends Agents {
                 tool: "website_propose_goals",
                 input: NOTHING_NEW,
                 say: sentencesIn(visit.finder.language).slow,
-                isLast: visit.finder.isAboutTheChoice(latestWords(visit)), // the answer to that comes first
               }
             : null,
       },
@@ -540,11 +539,11 @@ export class VisitAgents extends Agents {
       isSetUp = code !== "no-ai";
     const { byWords, check, leaveOut, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, choice, sorry } =
       sentencesIn(visit.finder.language);
+    const onTheChoice = visit.finder.isAboutTheChoice(words) ? choice : "";
     if (besides) {
       const goals = visit.goals.length > before ? [isSetUp ? byWords : noAi, this.#onceInSight(check)] : [];
-      return joined([...goals, this.#known() ?? joined([needsAi, isSetUp ? askLater : setOneUp])]);
+      return joined([onTheChoice, ...goals, this.#known() ?? joined([needsAi, isSetUp ? askLater : setOneUp])]);
     }
-    const onTheChoice = visit.finder.isAboutTheChoice(words) ? choice : "";
     if (visit.goals.length > before)
       return joined([
         visit.finder.tellsOfADeath(words) ? sorry : "",

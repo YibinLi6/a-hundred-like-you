@@ -8,6 +8,7 @@ import { NARROW } from "./narrow.js";
 import { facts } from "./facts.js";
 import { aboutAge, aboutTrying } from "./notes.js";
 import { scale } from "./scale.js";
+import { OWN_WAYS } from "./to-figure.js";
 import { forWhom } from "./wording.js";
 
 const FORECAST = t`It is what happened to other people, not a forecast for you.`;
@@ -128,6 +129,7 @@ export function limits(page) {
     naming ??= import("./in-studies.js")
       .then(async (late) => {
         nameAgain = await late.inStudies(page, inStudies);
+        led?.();
       })
       .catch(() => {
         naming = null;
@@ -149,21 +151,35 @@ export function limits(page) {
       fill(place, words);
       place.hidden = false;
     }
+    led?.();
+  }
+
+  // What comes late pushes down whoever is not counted. So the page goes there once more, until the visitor moves on by themselves.
+  let led = null;
+  const moveOn = () => {
+    led = null;
+  };
+  for (const own of OWN_WAYS) addEventListener(own, moveOn, { passive: true, capture: true });
+  function toThem() {
+    const { top: bar } = document.getElementById("guide").getBoundingClientRect(),
+      { bottom, height } = uncounted.getBoundingClientRect(),
+      isNear = bottom - element.getBoundingClientRect().top < bar;
+    (isNear ? element : uncounted).scrollIntoView({
+      behavior: calm() ? "instant" : "smooth",
+      block: isNear || height > bar ? "start" : "center", // of very large letters the first ones count
+    });
   }
 
   return {
     element,
     /** To what is said of those who are not counted. Where it can't be seen together with the title, it stands in the middle. */
     toUncounted() {
-      const { top: bar } = document.getElementById("guide").getBoundingClientRect(),
-        isNear = uncounted.getBoundingClientRect().bottom - element.getBoundingClientRect().top < bar;
-      (isNear ? element : uncounted).scrollIntoView({
-        behavior: calm() ? "instant" : "smooth",
-        block: isNear ? "start" : "center",
-      });
+      led = toThem;
+      toThem();
       uncounted.focus({ preventScroll: true });
     },
     draw({ question, answer, chosen, counted: { low, high }, said }) {
+      moveOn();
       fill(range, said.range);
       line.show([Math.floor(low * 100), Math.ceil(high * 100)]);
       fill(forecast, forWhom(FORECAST, page.whose));

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
-import { goTo } from "../helpers/looks.mjs";
+import { goTo, lettersOf } from "../helpers/looks.mjs";
 import { catalogue, facts, visitWith } from "../helpers/visits.mjs";
 import { remember, turned } from "./languages.mjs";
 import { answered, wholeAnswer } from "./walk.mjs";
@@ -238,27 +238,33 @@ export function answer(world) {
       es: ["¿Y las demás?", /^Se cuenta más o menos a una de cada cuatro personas operadas\./],
       zh: ["其他人呢？", /^做过手术的人中，大约每四个有一个被统计在内。/],
     };
-    /** One tap on the link. The point has the focus and stands above the guide's bar, and with its title where both fit. */
-    async function leadsThere(page, code, { withTitle, at }) {
-      const [name, point] = others[code];
-      await page.locator("#answer .info").getByRole("button", { name, exact: true }).click();
-      const seen = await page.evaluate(() => {
+    /** The point that has the focus, and whether it stands above the guide's bar. One that is too long for that begins at the top. */
+    const look = (page) =>
+      page.evaluate(() => {
         const { activeElement: it } = document,
-          { top, bottom } = it.getBoundingClientRect();
+          { top, bottom, height } = it.getBoundingClientRect(),
+          { top: bar } = document.getElementById("guide").getBoundingClientRect();
         return {
           text: it.textContent,
-          isInSight: top >= 0 && bottom <= document.getElementById("guide").getBoundingClientRect().top,
+          isInSight: top > -1 && (bottom <= bar || (height > bar && top < 100)),
           title: document.querySelector("#limits h2").getBoundingClientRect().top,
         };
       });
+    /** One tap on the link. The point has the focus and can be read, and with its title where both fit. */
+    async function leadsThere(page, code, { withTitle, at }) {
+      const [name, point] = others[code];
+      await page.locator("#answer .info").getByRole("button", { name, exact: true }).click();
+      const seen = await look(page);
       assert.match(seen.text, point, at);
       assert.ok(seen.isInSight, `${at}: it is not in sight`);
       if (withTitle) assert.ok(seen.title >= 0, `${at}: the title is gone`);
     }
-    for (const [width, height] of [
+    for (const [width, height, size = 16] of [
       [390, 844],
       [375, 667],
       [1366, 768],
+      [844, 390],
+      [375, 667, 32],
     ])
       for (const code of Object.keys(others)) {
         const page = await openPage(t, world.sites, {
@@ -269,9 +275,10 @@ export function answer(world) {
         });
         await turned(page, code);
         await answered(page);
+        await lettersOf(page, size);
         await leadsThere(page, code, {
           withTitle: width > 1000 && code === "en",
-          at: `${code}, ${width} by ${height}`,
+          at: `${code}, ${width} by ${height}, letters of ${size}`,
         });
       }
 
@@ -288,6 +295,26 @@ export function answer(world) {
     });
     await answered(mum);
     await leadsThere(mum, "en", { at: "for a mum" });
+
+    // On a slow line more comes in above it afterwards.
+    let letCome;
+    const late = new Promise((resolve) => {
+      letCome = resolve;
+    });
+    const slow = await openPage(t, world.sites, {
+      ...EXAMPLE,
+      before: (page) =>
+        page.context().route(/\/(?:facts\.json|in-studies\.js)$/, async (route) => {
+          await late;
+          await route.continue();
+        }),
+    });
+    await answered(slow);
+    await leadsThere(slow, "en", { at: "on a slow line" });
+    letCome();
+    await slow.locator("#limits .in-studies").waitFor();
+    await slow.waitForTimeout(300);
+    assert.ok((await look(slow)).isInSight, "what came late has pushed it out of sight");
   });
 
   test('beside "How sure is this?" a line shows the range where the sentence says it is, and on a phone the sentence is enough', async (t) => {
