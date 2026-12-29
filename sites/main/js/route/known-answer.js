@@ -6,7 +6,7 @@
 import { joined } from "../../agents/caption.js";
 import { topicsIn } from "../../agents/topics.js";
 import { fridgeAnswer } from "../fridge-asks.js";
-import { asksAtAPlace, placeNamed, questionForHospital } from "../hospital-desk.js";
+import { asksAtAPlace, placeNamed, questionForHospital, sayOfAHospital } from "../hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "../sentences.js";
 import { whatElse, withWhatElse } from "../what-else.js";
 import { byTopic, plainlyWanted } from "./desks.js";
@@ -41,13 +41,6 @@ function hospitalFigure(visit, askedAt) {
 // The hospital's figure that the guide has just named.
 const hospitalNamed = ({ visit, named }) => visit.figures.find(({ ref }) => named.includes(ref));
 const sayHospital = ({ visit, say }, figure) => say.atHospital(visit.questions.get(figure.question), figure);
-
-// "And for women at Wigan?" No desk tells that, and the figure must not look as if it did.
-const sayHospitalToAll = (message, figure) => {
-  const { visit, words, say, asks } = message,
-    isAboutSome = asks("alike") || Boolean(visit.comparison?.asked(words)?.by);
-  return joined([sayHospital(message, figure), isAboutSome ? say.everybodyThere : ""]);
-};
 
 const sayRisks = (visit, say) =>
   worriesOf(visit.joint).every((id) => `everyone:${id}` in visit.numbers())
@@ -234,7 +227,7 @@ const ANSWERS = {
   "how it went at their hospital, when its figure is on the page": {
     when: ({ visit, askedAt, wanted }) =>
       wanted.length === 1 && wanted[0] === "my_hospital_desk" && hospitalFigure(visit, askedAt),
-    says: sayHospitalToAll,
+    says: ({ visit, words, say }, figure) => sayOfAHospital(visit, words, say, figure),
   },
   "a desk or the sheet": { when: ({ wanted }) => wanted.length > 0 },
   // The page knows how it went for everyone, and not for somebody with their illness.

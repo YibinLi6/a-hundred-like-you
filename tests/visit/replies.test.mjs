@@ -6,7 +6,7 @@ import { load, openVisit } from "./helpers/world.mjs";
 
 const { sayDesk } = await load("shared/agents/told.js");
 const { showReply } = await load("sites/main/js/replies.js");
-const { learn, named } = await load("sites/main/js/sentences.js");
+const { learn, named, sentencesIn } = await load("sites/main/js/sentences.js");
 const { referencesIn } = await load("shared/guard/references.js");
 const EVIDENCE = { kind: "evidence", name: "The evidence desk", short: "The evidence desk" };
 const RECOVERY = { kind: "recovery", name: "The recovery desk", short: "The recovery desk" };
@@ -152,4 +152,21 @@ test("a desk that was not asked or did not answer shows nothing, and nobody says
     "the desk has a card on it, but it can't be reached",
   );
   assert.deepEqual([visit.cards, visit.figures], [[], []]);
+});
+
+test("what a hospital's desk sends says that it counts everybody there, when they asked about some of them", async () => {
+  const { everybodyThere } = sentencesIn("en"),
+    request = "How many people operated on here could walk, about six months after a new hip?";
+  for (const [words, isAboutSome] of [
+    ["What about women at Epsom?", true],
+    ["How many people like me could walk at Epsom?", true],
+    ["How did walking go at Epsom?", false],
+    ["How many women can walk again?", false], // and then they tapped
+  ]) {
+    const visit = await atHospital("hip");
+    visit.say(words);
+    const { tell } = await reply(visit, HOSPITAL, "[RVR:hip-walk]", request);
+    assert.match(tell, /\[RVR:hip-walk\]/, words);
+    assert.equal(tell.includes(everybodyThere), isAboutSome, words);
+  }
 });

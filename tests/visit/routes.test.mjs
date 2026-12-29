@@ -537,6 +537,75 @@ test("with a hospital chosen, 'there' is that hospital, and England's figure is 
   }
 });
 
+test("in every language a hospital's figure says that it counts everybody there, whoever the question was about", async () => {
+  for (const [code, some, everybody] of [
+    [
+      "en",
+      [
+        "And for men at my hospital?",
+        "And for women there?",
+        "How many people like me can kneel at Wigan?",
+        "How many people like me could kneel there?",
+        "How did it go at Wigan for people with diabetes?",
+        "And the over 80s at Wigan?",
+      ],
+      ["How did it go at my hospital?", "How many could kneel at Wigan?", "I'm a woman. How did it go at Wigan?"],
+    ],
+    ["es", ["¿Y las mujeres allí?", "¿Y los hombres en mi hospital?"], ["¿Y en mi hospital?"]],
+    ["zh", ["那里的女性呢？", "在我的医院，女性怎么样？", "在Wigan，像我这样的人有多少能跪下？"], ["在Wigan怎么样？"]],
+    ["de", ["Und für Frauen dort?", "Wie viele Leute wie ich können in Wigan knien?"], ["Wie lief es in Wigan?"]],
+    ["fr", ["Et les hommes dans mon hôpital ?"], ["Et dans mon hôpital ?"]],
+    ["it", ["E gli uomini nel mio ospedale?"], ["E nel mio ospedale?"]],
+    ["pt", ["E as mulheres no meu hospital?"], ["E no meu hospital?"]],
+    ["ro", ["Dar femeile din spitalul meu?"], ["Dar în spitalul meu?"]],
+    ["tr", ["Peki benim hastanemdeki kadınlar?"], ["Peki benim hastanemde nasıl gitti?"]],
+  ]) {
+    await learn(code);
+    const { everybodyThere } = sentencesIn(code);
+    for (const words of [...some, ...everybody]) {
+      const visit = await kneeling();
+      visit.setHospital("RRF");
+      await visit.showHospital("RRF:knee-kneel");
+      visit.say(words);
+      await prepareFigure(visit);
+      const { known } = route(visit, words, { askedAt: new Set(["RRF"]) });
+      assert.match(known, /\[RRF:knee-kneel\]/, words);
+      assert.equal(known.includes(everybodyThere), some.includes(words), words);
+    }
+  }
+});
+
+test("a visit that began with a hospital's figure hears that, too, before anything is counted for the visitor", async () => {
+  for (const words of [
+    "And for women at Wigan?",
+    "For women at Wigan?",
+    "And for women there?",
+    "How many people like me can kneel at Wigan?",
+    "Wigan的女性呢？",
+  ]) {
+    const { visit } = await openVisit({ words: ["How many could kneel at Wigan?"] });
+    visit.matchWords();
+    visit.setJoint("knee");
+    visit.setHospital("RRF");
+    await visit.showHospital("RRF:knee-kneel");
+    visit.say(words);
+    await prepareFigure(visit);
+    const { known } = route(visit, words, { askedAt: new Set(["RRF"]) });
+    assert.ok(known?.includes(sentencesIn(visit.finder.language).everybodyThere), `${words} ${known}`);
+  }
+});
+
+test("where a hospital has too few answers for a figure, nothing is said of whom it counts", async () => {
+  const visit = await kneeling();
+  visit.setHospital("NT423");
+  await visit.showHospital("NT423:knee-kneel");
+  const words = "And for women there?";
+  visit.say(words);
+  await prepareFigure(visit);
+  const { known } = route(visit, words, { askedAt: new Set(["NT423"]) });
+  assert.ok(known && !known.includes(english.everybodyThere), known);
+});
+
 test("a number the guide names without counting is counted", async () => {
   const visit = await standing();
   const { needed } = route(visit, "Tell me about the shopping.", {

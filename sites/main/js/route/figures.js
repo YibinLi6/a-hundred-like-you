@@ -1,6 +1,7 @@
 // Which figure the last message is about, and what the page says of it.
 
 import { breathe } from "../../agents/language-files.js";
+import { learnGroups } from "../../agents/named-groups.js";
 import { fold } from "../../agents/quotes.js";
 import { readReference } from "../../guard/references.js";
 import { countWhatIsAsked, figureAsked, sayWhatIsAsked } from "../figure-asked.js";
@@ -71,7 +72,9 @@ export async function prepareFigure(visit, named = [], stopping = null) {
     asks = (kind) => finder.asks(kind, words);
   if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
   if (["works", "chances", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
-  if (visit.counted().length || figureAsked(visit, words)) await visit.compared().catch(() => {}); // "How many men can?" Without it, nobody hears about men alone
+  if (visit.figures.length) await learnGroups(words); // "And for women at Wigan?"
+  if (visit.counted().length || visit.figures.length || figureAsked(visit, words))
+    await visit.compared().catch(() => {}); // "How many men can?" Without it, nobody hears about men alone
   const about = comparisonAsked(visit, named)?.about ?? words; // "Do men get on better?" asks nobody who felt better
   stopping?.throwIfAborted();
   await countWhatIsAsked(visit, about, {

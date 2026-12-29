@@ -4,8 +4,11 @@
 
 import { joined, sentencesOf } from "../agents/caption.js";
 import { answersFrom } from "../agents/cards.js";
+import { learnGroups } from "../agents/named-groups.js";
 import { learnCards, topicsIn } from "../agents/topics.js";
 import { readReference } from "../guard/references.js";
+import { sayOfAHospital } from "./hospital-desk.js";
+import { plainlyWanted } from "./route/desks.js";
 import { sentencesIn, speaks } from "./sentences.js";
 
 const LETTERS = { evidence: "E", recovery: "H" };
@@ -71,5 +74,8 @@ async function showFigures(visit, site, { request, refs }) {
   if (!figures.length) return {};
   // With what is usual next to it, one figure fills the caption. The page shows them all.
   const [first] = figures;
-  return { shown, tell: say.atHospital(visit.questions.get(first.question), first) };
+  const last = visit.words.at(-1) ?? "",
+    words = plainlyWanted(visit, last).includes("my_hospital_desk") ? last : ""; // whoever has tapped asked nothing about some of them
+  await learnGroups(words);
+  return { shown, tell: sayOfAHospital(visit, words, say, first) };
 }

@@ -2,6 +2,8 @@
 // the question the visitor means: a small model asks "How did it go?" and gets no answer.
 
 import { inShort } from "../agents/match-goals.js";
+import { joined } from "../agents/caption.js";
+import { namesAGroup } from "../agents/named-groups.js";
 import { fold } from "../agents/quotes.js";
 
 const LONGEST_REQUEST = 140; // characters, as in shared/agents/step-tools.js
@@ -41,6 +43,23 @@ export function asksAtAPlace(visit, words) {
     comparison?.asked(one) ||
     ["went", "worse", "alike", "chances"].some((kind) => finder.asks(kind, one));
   return finder.asking(words).some((one) => isAboutAHospital(visit, one) && forAFigure(one));
+}
+
+/**
+ * What the page says of a figure from a hospital's desk, as Visit.showHospital returned it. "And for women at Wigan?" No desk
+ * tells that, and the figure must not look as if it did. learnGroups() has to have read the words before.
+ *
+ * :param say: our sentences in the visitor's language
+ */
+export function sayOfAHospital(visit, words, say, figure) {
+  const { finder, questions, comparison } = visit;
+  const isOnSomeThere = (one) => (finder.asks("hospital", one) || isAboutAHospital(visit, one)) && namesAGroup(one);
+  const isAboutSome =
+    finder.asks("alike", words) || comparison?.asked(words)?.by || finder.asking(words).some(isOnSomeThere);
+  return joined([
+    say.atHospital(questions.get(figure.question), figure),
+    figure.ok && figure.figure && isAboutSome ? say.everybodyThere : "",
+  ]);
 }
 
 /** What the visitor wrote that may be their hospital, the last mention first. */
