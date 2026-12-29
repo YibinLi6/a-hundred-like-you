@@ -492,7 +492,8 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .tries { inset: auto 0 0; width: 100%; max-width: none; }
   .tries > div { padding: 1.5rem var(--side) 1.75rem; }
   /* Below the people a thumb has eight screens to go, not sixteen. */
-  .part { padding-top: 2rem; }
+  .part { padding-top: 1.5rem; }
+  :is(#compare, #many) { scroll-margin-top: -1.5rem; }
   .part .t-lead { margin-top: .75rem; }
   .cards, .levels { margin-top: 1rem; }
   .levels li { padding-top: .5rem; }

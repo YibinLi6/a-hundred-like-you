@@ -131,25 +131,29 @@ test("the head of a page stays low on a phone, also when somebody has been asked
 });
 
 const HOSPITAL = "a large hospital's desk";
-test("that a website stayed silent is told in whole words", { skip: when.skip || !isBuilt(HOSPITAL) }, () =>
-  visit(
-    HOSPITAL,
-    PHONE,
-    async (page) => {
-      await ask(page, "When can I drive again?");
-      await press(page, "Ask the recovery desk");
-      await consent(page);
-      await press(page, "Send it");
-      const asked = page.locator("#asked");
-      await page.waitForFunction(() => /silent/.test(document.querySelector("#asked").textContent));
-      for (const width of [320, 360, 390]) {
-        await page.setViewportSize({ width, height: PHONE.height });
-        assert.equal((await asked.innerText()).replace(/\s+/g, " "), "1 silent website");
-        assert.deepEqual(await page.evaluate(brokenWords), [], `${width} wide`);
-      }
-    },
-    { ...FINGER, without: (page) => page.route("**/bridge/action-bridge.html*", (route) => route.abort()) },
-  ),
+test(
+  "that a website stayed silent is told to whoever hears it, and the link has whole words",
+  { skip: when.skip || !isBuilt(HOSPITAL) },
+  () =>
+    visit(
+      HOSPITAL,
+      PHONE,
+      async (page) => {
+        await ask(page, "When can I drive again?");
+        await press(page, "Ask the recovery desk");
+        await consent(page);
+        await press(page, "Send it");
+        const asked = page.locator("#asked");
+        await page.waitForFunction(() => /silent/.test(document.querySelector("#asked").textContent));
+        for (const width of [320, 360, 390]) {
+          await page.setViewportSize({ width, height: PHONE.height });
+          assert.equal((await asked.innerText()).replace(/\s+/g, " "), "Who did what");
+          assert.equal(await asked.getAttribute("aria-label"), "Who did what: 1 silent website");
+          assert.deepEqual(await page.evaluate(brokenWords), [], `${width} wide`);
+        }
+      },
+      { ...FINGER, without: (page) => page.route("**/bridge/action-bridge.html*", (route) => route.abort()) },
+    ),
 );
 
 test(

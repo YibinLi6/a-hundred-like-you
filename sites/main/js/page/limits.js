@@ -83,7 +83,7 @@ export function limits(page) {
       el(
         "p",
         {},
-        t`We tried such ranges on a later year. For 96 of 100 people, the later number of their group fell inside. A range can't say anything about people who did not answer.`,
+        t`We tried such ranges on a later year. For 96 of 100 people, their group's number fell inside. A range can't cover people who did not answer.`,
       ),
       falling,
       inStudies,

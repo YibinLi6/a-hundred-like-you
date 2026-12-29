@@ -25,9 +25,15 @@ export async function tapTwice(page, target, gap = 700, { isFinger = true } = {}
   await hand.press(place, gap);
 }
 const clickTwice = (page, target, gap) => tapTwice(page, target, gap, { isFinger: false });
-/** Twice in the same place, whatever stands there by the second time. */
+/** Twice in the same place, whatever stands there by the second time. The next answer can stand where the last one was: nobody has read it sooner. */
 const HANDS = {
-  "a mouse": { options: {}, twice: (page, target) => target.dblclick({ delay: 60 }) },
+  "a mouse": {
+    options: {},
+    twice: async (page, target) => {
+      await page.waitForTimeout(700);
+      await target.dblclick({ delay: 60 });
+    },
+  },
   "a finger": { options: PHONE, twice: (page, target) => tapTwice(page, target, 150) },
 };
 /** Twice in the same place, so slowly that a browser takes it for two. How slowly that is with a mouse, each computer has its own setting for. */
@@ -346,7 +352,7 @@ export function twice(world) {
     });
     await scene(page, "about");
     const chosen = [];
-    for (const [i, place] of [0, 1, 0, 1].entries()) {
+    for (const [i, place] of [0, 3, 1, 0].entries()) {
       const button = page.locator("#about .ballot button").nth(place),
         { x, y, height } = await button.boundingBox();
       chosen.push(await button.innerText());

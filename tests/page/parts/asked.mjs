@@ -141,7 +141,7 @@ export function asked(world) {
     await wayOn(page).click();
     await scene(page, "about");
     for (const name of ["No, not at all", "Yes", "A woman"])
-      await page.locator("#about").getByRole("button", { name, exact: true }).click();
+      await page.locator("#about").getByRole("button", { name, exact: true }).press("Enter");
     await answered(page);
     await page.locator("#weeks .calls summary").waitFor(); // the signs that need a call are open to everybody
     await offer(page).waitFor();

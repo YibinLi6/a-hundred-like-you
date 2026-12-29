@@ -292,7 +292,7 @@ export function troubleOlder(world) {
       .click();
     await scene(page, "about");
     for (const answer of ["No, not at all", "Yes", "A woman"]) {
-      await page.getByRole("button", { name: answer, exact: true }).click();
+      await page.getByRole("button", { name: answer, exact: true }).press("Enter");
       await page.waitForFunction(
         (answer) => !document.querySelector("#about:not([hidden])")?.textContent.includes(answer),
         answer,
