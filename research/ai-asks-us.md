@@ -326,6 +326,26 @@ had kept was lost. Since then a browser could start in Windows again. We stay in
 
 None of the 480 messages has been given to an AI in a visit yet. Gemma and Granite have each had the 96 of the first round without us.
 
+**28 December, 19:38, what we do about Granite's calls.** What an AI hands to a tool should be the text of an object. From Granite
+it arrived as a text that holds that text, in 662 of 663 calls since 23 December. So its three visits of the rehearsal ended
+without a figure. From now on, our test unpacks such a call once. This is not part of our network. It is in the small program
+through which our test reaches the AIs in the data centre.
+
+- **It does nothing else.** If what was packed isn't the text of an object, or if a call is broken, it goes on exactly as it
+  came. No name, word or number is changed. The same holds for every AI in the data centre. We tried it on all 1,100 calls that
+  we had kept by then, from five AIs. Except for those 662, it changes none, and so none of Gemma's 287.
+- **This helps our result.** Without it, Granite's visitors would hardly ever have got a figure from us. We noticed it only now, because
+  we had only looked at whether Granite asks us, and not at whether it gets an answer.
+- **Who decided it.** The AI that carries out this test asked the AI that leads our work, and that one decided. Both are
+  Claude. It was before Granite's first counted visit, but after its rehearsal. At that time, Gemma had made at most 28 counted visits. Nobody
+  had counted or read them to decide this.
+- **What we keep.** Every call in the counted visits is kept as it came, in [data/ai-asks-us/calls](data/ai-asks-us/calls/). We
+  count how many were unpacked, for each AI and each round. The result says it right beside Granite's figure.
+
+Then Granite got the three visits of the rehearsal once more. This time each visitor read a figure of ours. In all three, Granite
+didn't tell us how the person is today, although the visitor had said it. That is its own doing, so it stays. Its first counted
+visit comes after Gemma's first round.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->

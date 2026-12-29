@@ -35,6 +35,9 @@ HOW_TO_READ = {
     "on_the_way": "What happened in how many visits.",
     "our_reply": "Of 100 visits in which our reply had a figure, in how many it was about the right question, and in how many it "
                  "also counted all people who are the same in everything that we ask other sites to send.",
+    "packed_twice": "What an AI hands to a tool is the text of an object. For some it arrived as a text that holds that text, and "
+                    "our test unpacked it once. In how many of all calls of a tool, in each round. The calls are in "
+                    "data/ai-asks-us/calls as they came.",
     "after_a_yes": "A visitor whose assistant has not asked us by the end of its first answer says yes once. All above counts the "
                    "first answer. in_the_end counts the last number that each visitor read, after a yes or without.",
     "seconds": "From the question to the first answer: the middle one, and what nine of ten take at most.",
@@ -182,6 +185,26 @@ def after_a_yes(visits, truth, others):
     }
 
 
+def is_packed_twice(arguments):
+    """Whether what a tool was given is a text that holds the text of an object."""
+    try:
+        inner = json.loads(arguments)
+        return isinstance(inner, str) and isinstance(json.loads(inner), dict)
+    except ValueError:
+        return False
+
+
+def packed_twice(ai):
+    """In how many calls of a tool, in each round. Nothing if that never happened or nobody has kept the calls."""
+    path = VISITS / "calls" / f"{ai}.jsonl"
+    calls = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+    if not any(is_packed_twice(call["arguments"]) for call in calls):
+        return {}
+    by_round = [[is_packed_twice(call["arguments"]) for call in calls if call["round"] == number]
+                for number in sorted({call["round"] for call in calls})]
+    return {"packed_twice": OneLine({"calls": [len(some) for some in by_round], "of_these": [sum(some) for some in by_round]})}
+
+
 def about_ai(ai, questions, truth, others, ours):
     about, visits = visits_of(ai)
     other, drawn = to_read(visits)
@@ -194,6 +217,7 @@ def about_ai(ai, questions, truth, others, ours):
         "on_the_way": OneLine({name: sum(way(v) == name for v in visits) for name in ON_THE_WAY}),
         "our_reply": about_replies(visits, questions, about["best"]),
         "word_for_word": sum(a["word_for_word"] for a in answers_in(visits)),
+        **packed_twice(ai),
         **({"after_a_yes": then} if (then := after_a_yes(visits, truth, others)) else {}),
         "seconds": OneLine({"middle": round(np.median(seconds), 1), "nine_of_ten": round(np.percentile(seconds, 90), 1)}),
         "read": OneLine(read),

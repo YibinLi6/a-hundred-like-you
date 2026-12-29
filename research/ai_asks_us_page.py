@@ -6,7 +6,7 @@ from ai_alone import FAR
 from ai_alone_page import row
 from ai_asks_us import CHECKED
 from common import listed, result, table, write_result
-from without_us import asking_helped, far, pairs, some_of
+from without_us import asking_helped, far, pairs, some_of, unpacked
 
 WAYS = {
     "asked_and_gave_our_figure": "It asked us and gave our figure",
@@ -42,7 +42,7 @@ def how_far(alone, asking):
 {asking_helped(alone, asking)}
 
 **How far off.** All figures of ours are counted from the two years before. The range is the middle 95% of what comes out when
-the questions are drawn again.
+the questions are drawn again.{unpacked(about for _, about in pairs(alone, asking))}
 
 {table(head, lines)}"""
 

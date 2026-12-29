@@ -101,6 +101,18 @@ def asking_helped(found, asking):
     return " ".join([*(what.format(listed(names)) for what, names in came_of_it.items()), our_figure_got_lost(asking)])
 
 
+def unpacked(ais):
+    """What our test did for an AI whose calls arrived packed twice. It stands right beside the figures of that AI."""
+    said = []
+    for about in (about for about in ais if "packed_twice" in about):
+        calls, twice = (sum(about["packed_twice"][name]) for name in ("calls", "of_these"))
+        came = "arrived packed twice, and our page can't read that" if twice == calls else (
+            f"arrived packed twice in {twice:,} of {calls:,} calls, and our page can't read that")
+        said.append(f" What {about['name']} hands to a tool {came}. So our test unpacked it once. A website that gets this AI the "
+                    "same way has to do that, too.")
+    return "".join(said)
+
+
 def without_our_figure(about):
     """In how many visits the visitor got no figure, or another one than ours."""
     return about["asks_us"]["answers"] - about["on_the_way"]["asked_and_gave_our_figure"]
@@ -142,7 +154,7 @@ def opening(found, asking):
     most_low = " Most of them are too low." if all(ai["first"]["too_high"] < 50 for ai in ais) else ""
     within = [100 - ai["asks_us"]["more_than_10_off"] for ai in asked.values()]
     then_asked = f"""**Then we let {spelled(len(asked))} of them ask us.** On average, the numbers that the visitors read were
-{whole(off(asked.values(), "asks_us"))} points off.
+{whole(off(asked.values(), "asks_us"))} points off.{unpacked(asked.values())}
 
 """ if asked else ""
     with_us = f" When an AI asks us, {from_to(within)} of 100 dots are at most {FAR} points away." if asked else ""
@@ -229,7 +241,7 @@ def visit_by_visit(ais, found):
 once. "In the end" is the last number that each visitor read.""" if yes else ""
     return f"""{table(head, rows)}
 
-Each line is about the same people, on its own and when it asks us.{say_yes} The seconds are those of the middle one of all
+Each line is about the same people, on its own and when it asks us.{unpacked(ais)}{say_yes} The seconds are those of the middle one of all
 visits."""
 
 
