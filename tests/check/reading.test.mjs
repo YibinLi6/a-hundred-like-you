@@ -14,7 +14,9 @@ import { openPage, sites, skip, textOf, untilText } from "./helpers/page.mjs";
 
 const world = sites();
 const result = (name) => readJson(inRoot("research", "results", `${name}.json`));
-const [unseen, asking, model, quality, who, age, watch] = await Promise.all(RESULTS.map(result));
+const [unseen, asking, model, quality, who, age, watch, chatbots, chatbotsAsking] = await Promise.all(
+  RESULTS.map(result),
+);
 const rule = await result("rule");
 const words = (file) => file.in_plain_words.join(" ");
 const [catalogue, facts] = await Promise.all(
@@ -78,6 +80,11 @@ test("the figures are the ones our research says in its own words", { skip }, as
     words(rule),
   );
   await both(["worries-alike", "worries"], /For (\d+) of the (\d+) worries nothing people said before/, words(rule));
+  await both(
+    ["ai-page", "ai-everyone"],
+    /The figure for people like them, counted from the two years before, was ([\d.]+) points off on average\. The figure for everyone was ([\d.]+) off\./,
+    words(chatbots),
+  );
   await both(
     ["ours", "model"],
     /our rule has skill ([\d.]+) out of 100 and the better full model ([\d.]+)\./,
@@ -176,6 +183,35 @@ test("the history of our code has the plan first, then the script, then the resu
   assert.equal(new Set([plan, script, outcome]).size, 3, "each came in a commit of its own");
   await git("merge-base", "--is-ancestor", plan, script);
   await git("merge-base", "--is-ancestor", script, outcome);
+});
+
+test("how far off chatbots are stands there as in the results, and which of them could ask us", { skip }, async (t) => {
+  const page = await open(t);
+  await page.locator('.answers a[href="#chatbot"]').click();
+  assert.equal(await page.locator("#chatbot").getAttribute("open"), "");
+  const rows = await page
+    .locator("[data-chatbots] tr")
+    .evaluateAll((all) => all.map(({ children }) => [...children].map(({ innerText }) => innerText)));
+  const expected = Object.entries(chatbots.ais).map(([id, { name, made_by: maker, first }]) => {
+    const asked = chatbotsAsking.ais[id];
+    if (asked) assert.equal(asked.on_its_own.off_by, first.off_by, "both tests are about the same questions");
+    return [`${name} (${maker})`, first.off_by.toFixed(1), asked ? asked.asks_us.off_by.toFixed(1) : "not tried"];
+  });
+  assert.deepEqual(rows.toSorted(), expected.toSorted());
+  const memory = rows.map(([, off]) => Number(off));
+  assert.deepEqual(
+    memory,
+    memory.toSorted((one, other) => one - other),
+    "the closest first",
+  );
+  assert.equal(
+    (await textOf(page, ".answers .alone b")).trim(),
+    `${Math.round(memory[0])} to ${Math.round(memory.at(-1))}`,
+  );
+  // Granite's calls came packed twice. Nobody may read its number without that.
+  const text = await textOf(page, "#chatbot");
+  for (const { name } of Object.values(chatbotsAsking.ais).filter((ai) => ai.packed_twice))
+    assert.match(text, new RegExp(`What ${name} hands to a tool arrived packed twice, and our test unpacked it once`));
 });
 
 test(

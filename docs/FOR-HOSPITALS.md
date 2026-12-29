@@ -8,6 +8,7 @@ We show it with hips and knees in England, because those answers are public. A h
 
 - **No hospital has used it.** We play all 256 hospitals ourselves, with records that NHS England publishes without names.
 - **No cryptographer has reviewed the code.** Two AI models have looked for holes, and [our report](KIT-REVIEW.md) says what they found, what we closed and what is still open. Have a person review it before you use answers that are not public.
+- **Nothing proves that a hospital's table is true.** Our page leaves out a region whose total stands out from the others. A smaller lie gets through. There are systems that check hidden data without opening it, such as [Prio](https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/corrigan-gibbs), and we have built none. Even a check like that can only tell whether a number is possible, and not whether it is right.
 - **Nobody outside has judged whether it hides enough.** The limits below are our own choice, and so is the noise that blurs the counts. Neither the NHS nor the Information Commission (ICO) has reviewed or approved any of this.
 
 ## What you get out of it

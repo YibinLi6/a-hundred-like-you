@@ -4,6 +4,7 @@
 import { ENOUGH_PEOPLE } from "../../kit/lib/answer.js";
 import { el, fill, number } from "../../ui/dom.js";
 import { drawAgainst } from "./against.js";
+import { drawChatbots } from "./chatbots.js";
 import { Held } from "./held.js";
 import { load } from "./load.js";
 import { READ } from "./results.js";
@@ -17,14 +18,15 @@ export async function reading(part) {
   const [catalogue, facts, ...results] = await Promise.all(
     ["catalogue/catalogue.json", "catalogue/facts.json", ...READ.map((name) => `check/results/${name}.json`)].map(load),
   );
-  const [unseen, asking, against, quality, who, age, watch] = results;
+  const [unseen, asking, against, quality, who, age, watch, chatbots, chatbotsAsking] = results;
   const { questions } = catalogue;
   const find = (name) => part.querySelector(`[data-${name}]`);
 
-  const numbers = numbersOf({ questions, facts, unseen, asking, against, quality, who, age });
+  const numbers = numbersOf({ questions, facts, unseen, asking, against, quality, who, age, chatbots });
   for (const node of part.querySelectorAll("[data-read]")) node.textContent = numbers[node.dataset.read];
 
   new Held(find("held"), { questions, tests: unseen.goals });
+  drawChatbots(find("chatbots"), { alone: chatbots, asking: chatbotsAsking });
   drawAgainst(find("against"), { questions, against });
   new Unseen(find("missing"), { who, example: exampleOf(facts) });
   fill(find("groups"), groups(who));
@@ -114,7 +116,7 @@ export function drawModels(part, { in_plain_words: words, table }) {
 const exampleOf = (facts) => ({ people: facts["example-people"].value, can: facts["example-can"].value });
 
 /** The numbers in the sentences of index.html, by the name each has there. */
-function numbersOf({ questions, facts, unseen, asking, against, quality, who, age }) {
+function numbersOf({ questions, facts, unseen, asking, against, quality, who, age, chatbots }) {
   const worries = questions.filter(({ kind }) => kind === "worry");
   const {
     off_by: off,
@@ -223,6 +225,17 @@ function numbersOf({ questions, facts, unseen, asking, against, quality, who, ag
     ),
     "official-year": official.year,
     "guide-ours": facts["knee-better-everyone"].value,
+    "ai-questions": chatbots.questions.length,
+    "ai-page": chatbots.compared_with.like_them.off_by.toFixed(1),
+    "ai-everyone": chatbots.compared_with.everyone.off_by.toFixed(1),
+    "ai-least": facts["ai-alone-memory-least"].text,
+    "ai-most": facts["ai-alone-memory-most"].text,
+    ...Object.fromEntries(
+      ["answers", "numbers", "lowest", "highest", "truth", "sources"].map((name) => [
+        `ai-${name}`,
+        Math.round(facts[`ai-alone-kneel-${name}`].value),
+      ]),
+    ),
     "years-from": facts["years-from"].text,
     "years-to": facts["years-to"].text,
   };

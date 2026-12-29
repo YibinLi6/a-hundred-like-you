@@ -617,6 +617,14 @@ async function addAiAlone(add) {
       share(unsure),
     );
   }
+  // The round in which each AI gives its best estimate from memory. This is what our texts tell, in whole points.
+  const memory = ais.map(({ first }) => first.off_by);
+  for (const [id, which, number] of [
+    ["memory-least", "The AI that came closest when asked for its best estimate", Math.min(...memory)],
+    ["memory-most", "The AI that was furthest off when asked for its best estimate", Math.max(...memory)],
+    ["memory-page", "The figure for people like them from the two years before", known.like_them.off_by],
+  ])
+    add(`ai-alone-${id}`, number, `${which}: how far it was from ${truth} ${source}`, String(Math.round(number)));
   const visits = ais.flatMap(({ visitor }) => visitor ?? []),
     withNumber = visits.filter((visit) => visit.with_a_number);
   const question =

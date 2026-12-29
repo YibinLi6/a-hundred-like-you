@@ -89,7 +89,7 @@ const sentences = {
   "An AI finds the words.": "Una IA busca las palabras.",
   "It never counts.": "Los números no los pone ella.",
   "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you read every word before it goes there.": "Lee lo que usted escribe y busca las preguntas que se hicieron a la gente. Solo pregunta a otras páginas web si usted dice que sí, y usted lee cada palabra antes de que se envíe.", // not read yet
-  "The page looks for figures that it makes up, and crosses them out.": "La página busca las cifras que la IA se inventa y las tacha.", // not read yet
+  "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "Pedimos cifras como estas a seis modelos de IA abiertos. De media se equivocaron en entre {1} y {2} personas de cada 100, y esta página, en {3}. Por eso aquí cuenta la página. Además, busca las cifras que la IA se inventa y las tacha.", // not read yet
   "Play the AI and try to make it lie": "Haga usted de IA e intente que mienta (en inglés)",
   "Your website can ask, too.": "Su página web también puede preguntar.",
   "How to ask us": "Cómo preguntarnos (en inglés)",

@@ -91,7 +91,7 @@ const sentences = {
   "An AI finds the words.": "AI只管文字。",
   "It never counts.": "它从不计数。",
   "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you read every word before it goes there.": "它读您写的内容，从当时问过人们的问题里找出相关的。只有您同意，它才会去问别的网站；每个字您都先看到，然后才会发出去。", // not read yet
-  "The page looks for figures that it makes up, and crosses them out.": "本页会查找它编造的数字，并把找到的划掉。", // not read yet
+  "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "我们请六个开放的AI模型给出过这样的数字。平均每100人里，它们差{1}到{2}人，本页差{3}人。所以在这里，计数的是本页。本页还会查找AI编造的数字，并把找到的划掉。", // not read yet
   "Play the AI and try to make it lie": "您来当AI，试试能不能骗过本页（英文）",
   "Your website can ask, too.": "您的网站也可以来问。",
   "How to ask us": "怎样向我们提问（英文）",
