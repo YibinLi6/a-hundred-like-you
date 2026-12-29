@@ -22,7 +22,7 @@
 }
 @media (max-width: 22rem) {
   .try > :is(h1, h2) { font-size: 2.3rem; }
-  #plug .top > a { white-space: normal; }
+  #plug .top > a { min-width: min-content; white-space: normal; }
 }
 @media (max-width: 14rem) { #main .top { flex-wrap: wrap; } } /* a phone with letters twice as large */
 
