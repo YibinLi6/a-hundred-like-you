@@ -780,7 +780,7 @@ and the two other websites are asked when somebody says yes, as for everybody.
 | it hangs | waits up to 12 seconds for its agent, then asks it without an AI, over its bridge. If that doesn't open within 10 seconds, or opens and has no answer after 12, the same as above | `tests/agents/offers-without-ai.test.mjs` |
 | another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 20 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
 | it answers with something else than it should | shows only what fits its trade, under its name | `tests/hostile/words.test.mjs`, `sow-clock.test.mjs` |
-| the line is gone when somebody leaves the first screen, whose files don't bring the next ones (`sites/main/js/page/next-scenes.js`) | says that this page did not load, and one tap tries again | `tests/page/parts/trouble-network.mjs` |
+| the line is gone when somebody leaves the first screen, whose files don't bring the next ones (`sites/main/js/page/next-scenes.js`) | says that this page did not load, and one tap tries again. If the file stays missing although our website can be reached, the page loads again with the visit kept | `tests/page/parts/trouble-network.mjs` |
 | a region can't be reached | counts without it, and names it beside the figure | `tests/page/parts/pulled.mjs`, `down.mjs` |
 | it hangs | gives it 8 seconds, then counts without it | `tests/count/browser.test.mjs`, `count.test.mjs` |
 | it sends something else than its table, or one changed byte | leaves it out, and names the desk if it can | `tests/count/count.test.mjs` |

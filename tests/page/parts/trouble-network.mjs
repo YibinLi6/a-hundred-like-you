@@ -141,6 +141,12 @@ export function troubleNetwork(world) {
     });
     await page.locator("#about").getByText("This page did not load.").waitFor();
     assert.ok(asked > 0);
+    // Our website can be reached, and the file stays missing, as one does in Safari: the page loads again, at the same place.
+    await Promise.all([
+      page.waitForEvent("load"),
+      page.locator("#about").getByRole("button", { name: "Try again" }).press("Enter"),
+    ]);
+    await page.locator("#about").getByText("This page did not load.").waitFor();
     await page.unrouteAll();
     await page.locator("#about").getByRole("button", { name: "Try again" }).press("Enter"); // a second click right after the first counts once
     await page.locator("#about").getByRole("button", { name: "Yes, easily" }).waitFor();

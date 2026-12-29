@@ -6,6 +6,13 @@ import { t } from "../../ui/translate.js";
 
 const MISSING = t`This page did not load.`;
 
+/** Whether our website can be reached. Loading the page without a line would leave the visitor with nothing. */
+const canBeReached = () =>
+  fetch(location.pathname, { cache: "no-store" }).then(
+    ({ ok }) => ok,
+    () => false,
+  );
+
 /**
  * section  where the scene stands
  * words    the part of it that is there from the start, with its title. When the rest does not load, it says so here
@@ -41,12 +48,14 @@ export function later({ section, words, load }) {
       section.querySelector("h1").focus({ preventScroll: true });
   }
 
-  async function wait() {
+  async function wait(tap) {
     if (note?.contains(document.activeElement)) words.querySelector("h1").focus({ preventScroll: true });
     note?.remove();
     try {
       await come();
     } catch {
+      // In Safari a script that another one needs stays missing until the page is loaded again. The visit is kept.
+      if (tap && (await canBeReached())) return location.reload();
       note = el(
         "div",
         { class: "unloaded" },
