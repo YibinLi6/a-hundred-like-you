@@ -13,6 +13,12 @@ const CLINICS = [
 ];
 const LINES = 3; // of each file, the first one with the headings
 
+/** Three fields of a line of a CSV file, and that there are more. A narrow room shows two of them (three.css). */
+const beginning = (line) => {
+  const [first, second, third] = line.match(/(?:"[^"]*"|[^,])*,/g);
+  return [first, second, el("span", {}, third), "…"];
+};
+
 const SAY = [
   () => "One table from each clinic, hidden under random numbers. Press Publish and see one leave.",
   (name) => `This is all that ${name} Clinic publishes. On its own it says nothing.`,
@@ -55,7 +61,7 @@ export async function startThree(part) {
       el(
         "p",
         { class: "file" },
-        text.split(/\r?\n/, LINES).map((line) => el("span", {}, line)),
+        text.split(/\r?\n/, LINES).map((line) => el("span", {}, beginning(line))),
       ),
       doors[i],
     ),

@@ -94,6 +94,29 @@ function measure(questions) {
     });
 }
 
+test(
+  "on a phone one line above the figures says from how many people, and that this is no ranking, and what is usual is in sight",
+  FROM_RECORDS,
+  async () => {
+    for (const viewport of [WIDE, PHONE])
+      await visit("a large hospital's desk", viewport, async (page) => {
+        const line = page.locator(".in-short:visible");
+        if (viewport === WIDE)
+          return assert.equal(await line.count(), 0, "there whose answers they are stands at the top");
+        const [, people] = /^About\s([\d,]+)\speople\.\sNo\sranking\.$/.exec(await line.innerText());
+        assert.match(await page.locator(".who").innerText(), new RegExp(`${people}\\speople`));
+        const [says, title] = [await line.boundingBox(), await page.locator(".joint h2").first().boundingBox()];
+        assert.ok(says.y > 0 && says.y + says.height <= title.y, "it stands above them");
+        const usual = await page.locator(".question[open] .beside .range").first().boundingBox(),
+          bar = await page.locator("#guide").boundingBox();
+        assert.ok(
+          usual.y + usual.height + 24 <= bar.y,
+          `what is usual ends at ${usual.y + usual.height}, the bar begins at ${bar.y}`,
+        );
+      });
+  },
+);
+
 test("where a hospital has no figures, its people as the public file shows them come first", FROM_RECORDS, async () => {
   for (const [viewport, room] of [
     [WIDE, 1],

@@ -95,6 +95,56 @@ test("a choice shows its cards, and a link to a card shows it in any case", when
   }),
 );
 
+test("on a phone the first finding is on the first screen, and a tap opens the other topics", when, async () => {
+  for (const viewport of [PHONE, { width: 360, height: 640 }])
+    await visit(
+      "the evidence desk",
+      viewport,
+      async (page) => {
+        const topics = page.locator(".goals label:visible"),
+          others = page.getByRole("button", { name: "Other topics" });
+        const first = await page.locator(".card h2").first().boundingBox(),
+          bar = await page.evaluate(() => document.querySelector("#guide").getBoundingClientRect().top || innerHeight);
+        assert.ok(first.y + first.height < bar, `it ends at ${first.y + first.height}, and the bar begins at ${bar}`);
+        assert.deepEqual(await topics.allTextContents(), ["Everything"]);
+        await others.tap();
+        assert.ok((await topics.count()) > 10);
+        assert.equal(await others.isVisible(), false);
+        assert.equal(await page.evaluate(() => document.activeElement.id), "all", "a keyboard goes on from there");
+        await page.keyboard.press("ArrowRight");
+        assert.ok((await topics.count()) > 10, "the arrow keys go through them, so they stay");
+        await page.locator(".goals label", { hasText: "Sleeping" }).tap();
+        assert.deepEqual(await topics.allTextContents(), ["Sleeping"]);
+        assert.ok((await shownCards(page)).length > 0);
+        assert.equal(await others.isVisible(), true);
+      },
+      FINGER,
+    );
+});
+
+test("the numbers to call come first and leave a phone most of its first screen", when, () =>
+  visit("the recovery desk", PHONE, async (page) => {
+    const { height, words } = await page.evaluate(() => {
+      const parts = [...document.querySelectorAll(".call p")];
+      return {
+        height: Math.max(...parts.map((part) => part.getBoundingClientRect().bottom)) / innerHeight,
+        words: parts.map((part) => part.textContent).join(" "),
+      };
+    });
+    assert.ok(height < 0.285, `they take ${Math.round(height * 100)}%`);
+    assert.match(words, /^Call at once if.*hard to breathe.*Call 999.*wound leaks.*Call 111/s);
+  }),
+);
+
+test("the weeks look like the links that they are", when, () =>
+  visit("the recovery desk", PHONE, async (page) => {
+    const lines = await page
+      .locator(".weeks b")
+      .evaluateAll((all) => all.map((one) => getComputedStyle(one).textDecorationLine));
+    assert.deepEqual(lines, Array(6).fill("underline"));
+  }),
+);
+
 test("when to call stays in view, wherever one reads", when, async () => {
   for (const viewport of [WIDE, PHONE]) {
     await visit("the recovery desk", viewport, async (page) => {
