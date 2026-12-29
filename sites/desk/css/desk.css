@@ -145,7 +145,7 @@
 /* On a phone the first figure comes before whose answers they are and before the hidden table, so that it is on the first
    screen. That no hospital runs this desk stands above everything. */
 @media screen and (max-width: 46rem) {
-  main:has(> .hidden-table + .joint) { display: flex; flex-direction: column; reading-flow: flex-visual; }
+  main:has(> .hidden-table + .joint) { display: flex; flex-direction: column; }
   main:has(> .hidden-table + .joint) > * { order: 3; }
   main > .who:has(+ .hidden-table + .joint) { display: contents; }
   .who:has(+ .hidden-table + .joint) > * { margin-inline: var(--side); }
