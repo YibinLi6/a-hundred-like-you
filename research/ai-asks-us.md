@@ -310,6 +310,22 @@ and the last one has the answer. The addresses are the same in every turn. For t
 
 None of the 480 messages has been given to an AI in a visit yet. Gemma has had 95 of them without us.
 
+**28 December, 19:35, what the evening's rehearsal showed, and a slower pace.** The computer was restarted at 18:23. Nothing that we
+had kept was lost. Since then a browser could start in Windows again. We stay in Linux, so that all visits are alike.
+
+- **At most 30 questions a minute** go to the data centre now, one every two seconds, for all our tests together. So two visitors
+  are there at the same time, and a turn lets visitors in for five minutes. An answer may have to wait a few seconds for its
+  place, and that is part of the time that we count.
+- **Gemma's three visits of the rehearsal went as they should.** It asked us at once each time, and the visitor read our reply word
+  for word. So its first round begins now.
+- **Granite's three visits didn't bring a single figure.** It asked us at once each time. But what it hands to a tool arrives
+  packed twice, as a text that holds a text, and our count refuses that: "Invalid arguments." We looked at every call of a tool
+  that Granite has made for us since 23 December: 662 of 663 came like that. We can't see whether the AI packs it twice or the
+  data centre does. Our earlier tries only looked at whether it asks us, and not at what came of it, so we missed it. Granite's visits
+  wait until it stands here what we do about that.
+
+None of the 480 messages has been given to an AI in a visit yet. Gemma and Granite have each had the 96 of the first round without us.
+
 <!-- From here on, a script writes the result. -->
 
 <!-- Here the result ends. -->
