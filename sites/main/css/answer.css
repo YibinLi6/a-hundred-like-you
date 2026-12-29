@@ -52,7 +52,7 @@
 /* The next step stands below the number, and one line about the pain below the sentence. Where that takes two lines, they
    are hardly higher than one, which has the height that a finger needs. */
 .go { grid-area: go; display: flex; flex-flow: row-reverse; align-items: center; justify-content: flex-end; align-self: end; padding-top: 1.25rem; }
-.answer .next { grid-area: next; flex: none; min-width: min(calc(var(--figure, 0px) + var(--gap)), 100% - 31rem); padding-inline-end: 1.75rem; }
+.answer .next { grid-area: next; flex: none; min-width: min(calc(var(--figure, 0px) + var(--gap)), 100% - 29rem); padding-inline-end: 1.75rem; }
 /* A label of two lines is no higher than one of one line, or people would lose that room. */
 .next .btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; max-width: 15.5rem; padding-block: .3125rem .375rem; line-height: 1.05; }
 /* The page for the fridge, too. Most phones have a free place for it beside the button, a larger screen has none. */
