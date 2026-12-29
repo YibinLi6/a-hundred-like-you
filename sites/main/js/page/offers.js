@@ -17,7 +17,7 @@ const FRESH = 700;
 /** Where an offer may stand: beside a number. The sheet for the appointment has letters of its own (sheet.js). */
 const isPlaceFor = ({ scene, view }) => scene === "answer" && (!view || view === "pain");
 /** An offer that comes by itself leaves the page this share of the window, */
-const PAGE = 2 / 3;
+const PAGE = 0.7;
 /** and the people this share of the place they had above the message box, */
 const SHARE = 0.56;
 /** on a phone nearly all of it, so that most offers take the place of the message box and nothing on the page moves, */
