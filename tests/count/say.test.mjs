@@ -638,19 +638,10 @@ test("which regions are counted, in words", () => {
 
 test("how many others gave the same answer", { skip: NEEDS_DATA }, () => {
   const same = (id, trait, value) => saySame(question(id), trait, value, count.spread(id, trait));
-  assert.equal(
-    same("knee-kneel", "now", "0"),
-    "Of 100 people who had a new knee, 42 said the same before the operation.",
-  );
-  assert.equal(same("knee-kneel", "sex", "woman"), "Of 100 people who had a new knee, 56 were women.");
-  assert.equal(
-    same("knee-stairs", "conditions", "0"),
-    "Of 100 people who had a new knee, 36 had none of these either.",
-  );
-  assert.equal(
-    same("knee-kneel", "now", "4"),
-    "Of 100 people who had a new knee, fewer than 1 said the same before the operation.",
-  );
+  assert.equal(same("knee-kneel", "now", "0"), "Before their new knee, 42 of 100 people said the same.");
+  assert.equal(same("knee-kneel", "sex", "woman"), "Of 100 people with a new knee, 56 were women.");
+  assert.equal(same("knee-stairs", "conditions", "0"), "Before their new knee, 36 of 100 had none of these either.");
+  assert.equal(same("knee-kneel", "now", "4"), "Before their new knee, fewer than 1 of 100 people said the same.");
 });
 
 test("one hospital's own figure, in words", () => {

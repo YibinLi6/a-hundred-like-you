@@ -6,6 +6,7 @@ import { groupOf } from "../../count/sentences.js";
 import { calm, el, fill } from "../../ui/dom.js";
 import { SPACE, t } from "../../ui/translate.js";
 import { since } from "../since.js";
+import { noteBelow } from "./notes.js";
 import { inTwo, lower, smooth } from "./wording.js";
 
 /** The answers keep this distance from the edge of the window, and nearly touch the sentence. In pixels. */
@@ -36,7 +37,7 @@ export function inShort(question, { match: { now, anxious, long, ...are } }) {
 }
 
 /** What the visitor was asked about a trait, with all the answers to choose from. */
-function asked({ traits }, question, trait) {
+function asked({ traits }, question, trait, whose) {
   if (trait === "now")
     return {
       ...inTwo(question.nowQuestion),
@@ -51,7 +52,7 @@ function asked({ traits }, question, trait) {
     );
   return {
     ask: t(ask),
-    rest: note ? t(note) : names,
+    rest: noteBelow(trait, note, whose) || names,
     answers: bins
       .filter((value) => Object.hasOwn(answers, value))
       .map((value) => ({ value, label: t(answers[value]) })),
@@ -110,7 +111,7 @@ export function whom(page, { id, onTry }) {
 
   function open(trait) {
     const name = nameOf(question, trait),
-      { ask, rest: more, answers } = asked(visit.catalogue, question, trait);
+      { ask, rest: more, answers } = asked(visit.catalogue, question, trait, page.whose);
     fill(title, ask);
     fill(rest, page.whose && [smooth(t`Answer for your ${t(page.whose)}.`), SPACE], more);
     rest.hidden = !rest.textContent;
@@ -169,10 +170,16 @@ export function whom(page, { id, onTry }) {
 
   return {
     element,
-    draw(now, { from }) {
+    /** `too` gives what else can be tapped there, for a question. */
+    draw(now, { from }, too = () => null) {
       question = now;
       fill(sentence, from && from.with(phrase));
-      fill(hint, page.whose ? t`Not quite right? Tap to change it.` : t`Not quite you? Tap to change it.`);
+      const other = too(now);
+      fill(
+        hint,
+        page.whose ? t`Not quite right? Tap to change it.` : t`Not quite you? Tap to change it.`,
+        other && [SPACE, other],
+      );
       hint.hidden = !sentence.querySelector("[data-trait]");
     },
     close() {

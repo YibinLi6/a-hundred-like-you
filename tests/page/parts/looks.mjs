@@ -283,7 +283,7 @@ export function looks(world) {
       await tap("Every night", "disability");
       await tap("Yes", "a woman or a man");
       await tap("A woman", `${facts.example.value} of 100 people like you`);
-      await tap("Pain?", "less pain than before");
+      await tap("Knee pain?", "less pain than before");
       await tap("Back to kneeling", `${facts.example.value} of 100 people like you`);
       await tap("Next: sleep", "no knee pain in bed at night");
       await tap("Make a page for my appointment", "For my appointment");
@@ -341,7 +341,7 @@ export function looks(world) {
       reply: { text: "Some can.", calls: [] },
     };
     for (const [name, log, place] of [
-      ["Who was asked", [anAi], { scene: "heard" }],
+      ["Who did what", [anAi], { scene: "heard" }],
       ["256 websites", [], SCENES.answer],
       ["257 websites", [THEIRS], SCENES.answer],
     ]) {
@@ -794,7 +794,7 @@ export function looks(world) {
     await scene(page, "about");
     await page.getByRole("button", { name: "No, not at all" }).click();
     await page.waitForFunction(() => document.querySelector("#about .nth").textContent.startsWith("2"));
-    assert.match(await textOf(page, "#about .same"), /^“No, not at all.” Of 100/);
+    assert.match(await textOf(page, "#about .same"), /^“No, not at all.” Before their new knee, \d+ of 100 people/);
     assert.ok((await peopleIn(page)) >= CROWD, `${await peopleIn(page)} pixels`);
     await page.reload();
     await ready(page);

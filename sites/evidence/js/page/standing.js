@@ -25,7 +25,7 @@ async function load() {
   }));
 }
 
-/** :return: what has to get the desk's agents once the guide is there. Their log is the list "Who was asked" */
+/** :return: what has to get the desk's agents once the guide is there. Their log is the list "Who did what" */
 export function standing() {
   const part = document.getElementById("standing"),
     says = part.querySelector(".says"),

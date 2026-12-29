@@ -50,7 +50,7 @@ function goal({ title, quote, lang, figure, closest, uncounted }, space) {
   );
 }
 
-const everyone = ({ title, pain, some, wrong }) =>
+const everyone = ({ title, pain, some, wrong, aside }) =>
   el(
     "section",
     { class: "all" },
@@ -65,6 +65,7 @@ const everyone = ({ title, pain, some, wrong }) =>
         {},
         wrong.map(({ count, what }) => el("li", {}, el("b", {}, count), " ", what)),
       ),
+      el("p", { class: "fine" }, aside),
     ),
   );
 

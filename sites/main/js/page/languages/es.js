@@ -37,7 +37,7 @@ const sentences = {
   "An example: she can't kneel now": "Ejemplo: ella ahora no puede arrodillarse", // not read yet
   "{1} women like her, with a disability, could kneel again with little or no difficulty.": "{1} mujeres como ella, con discapacidad, pudieron volver a arrodillarse con poca o ninguna dificultad.", // not read yet
   "Everyone with a new knee: {1}.": "En total, con rodilla nueva: {1}.", // not read yet
-  "Added up from {1} websites.": "Suma de los datos de {1} páginas web.", // not read yet
+  "What {1} women told the NHS, added up from {2} hospitals.": "Es lo que {1} mujeres contaron al NHS, sumando {2} hospitales.", // not read yet
   "See her answer": "Ver la respuesta para ella", // not read yet
   "This isn't the NHS. {1}": "No somos el NHS. {1}",
   "Who made it?": "¿Quiénes somos?",
@@ -192,25 +192,29 @@ const sentences = {
   "It's for my {1}": "Es para mi {1}", // not read yet
   "Skip this one": "Saltar esta pregunta",
   "Back": "Atrás",
-  "We ask only what changes the number most.": "Solo preguntamos lo que más cambia la cifra.",
+  "We ask what changes the number most. Age does less.": "Preguntamos lo que más cambia la cifra. La edad, menos.", // not read yet
   "Why these?": "¿Por qué estas?",
   "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.": "Probamos varias cosas que la gente cuenta al NHS antes de la operación y nos quedamos con las que más cambiaban la cifra: tres por objetivo como mucho. La edad no es una de ellas. Debajo de cada respuesta puede ver cómo fue en cuatro grupos de edad.", // not read yet
   "Your answer stays on this page.": "Su respuesta se queda en esta página.",
   "The AI reads what you type and the goals on your list. Your answers about yourself never leave this page.": "La IA lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página.",
   "Here are a hundred people who had {1}. Tap an answer, and those who gave it step forward.": "Aquí hay cien personas a las que les pusieron {1}. Toque una respuesta y quienes la dieron darán un paso al frente.", // not read yet
   "“{1}.”": "«{1}».",
-  "Of 100 people who had {1}, {2} said the same before the operation.": {
-    one: "De cada 100 personas que recibieron {1}, {2} dijo lo mismo antes de la operación.",
-    "fewer than 1": "De cada 100 personas que recibieron {1}, {2} dijo lo mismo antes de la operación.",
-    other: "De cada 100 personas que recibieron {1}, {2} dijeron lo mismo antes de la operación.",
+  "their new knee": "su prótesis de rodilla", // not read yet
+  "their new hip": "su prótesis de cadera", // not read yet
+  "Before {1}, {2} of 100 people said the same.": { // not read yet
+    one: "Antes de {1}, {2} de cada 100 personas dijo lo mismo.",
+    "fewer than 1": "Antes de {1}, {2} de cada 100 personas dijo lo mismo.",
+    other: "Antes de {1}, {2} de cada 100 personas dijeron lo mismo.",
   },
-  "Of 100 people who had {1}, {2} were women.": "De cada 100 personas que recibieron {1}, {2} eran mujeres.",
-  "Of 100 people who had {1}, {2} were men.": "De cada 100 personas que recibieron {1}, {2} eran hombres.",
-  "Of 100 people who had {1}, {2} had none of these either.": "De cada 100 personas que recibieron {1}, {2} tampoco tenían ninguna de estas enfermedades.",
-  "Of 100 people who had {1}, {2} had one of these too.": "De cada 100 personas que recibieron {1}, {2} también tenían una de estas enfermedades.",
-  "Of 100 people who had {1}, {2} had two or more of these too.": "De cada 100 personas que recibieron {1}, {2} también tenían dos o más de estas enfermedades.",
+  "Of 100 people with {1}, {2} were women.": "De cada 100 personas con {1}, {2} eran mujeres.", // not read yet
+  "Of 100 people with {1}, {2} were men.": "De cada 100 personas con {1}, {2} eran hombres.", // not read yet
+  "Before {1}, {2} of 100 had none of these either.": "Antes de {1}, {2} de cada 100 tampoco tenían ninguna de estas enfermedades.", // not read yet
+  "Before {1}, {2} of 100 had one of these too.": "Antes de {1}, {2} de cada 100 también tenían una de estas enfermedades.", // not read yet
+  "Before {1}, {2} of 100 had two or more of these too.": "Antes de {1}, {2} de cada 100 también tenían dos o más de estas enfermedades.", // not read yet
 
   "Do you consider yourself to have a disability?": "¿Considera que tiene una discapacidad?",
+  "Your own view counts. The others were asked the same.": "Cuenta lo que usted piensa. A las demás personas se les preguntó lo mismo.", // not read yet
+  "Their own view counts. The others were asked the same.": "Cuenta lo que piensa esa persona. A las demás se les preguntó lo mismo.", // not read yet
   "Yes": "Sí",
   "No": "No",
   "Do you feel anxious or low today?": "¿Siente hoy ansiedad o desánimo?",
@@ -537,6 +541,7 @@ const sentences = {
   "1 card": "1 ficha",
   "{1} cards": "{1} fichas",
   "We know the result of one operation in four.": "Sabemos cómo salió una de cada cuatro operaciones.", // not read yet
+  "What about the others?": "¿Y las demás?", // not read yet
   "How sure is this?": "¿Es fiable esta cifra?",
   "Check it yourself": "Compruébelo usted (en inglés)", // not read yet
   "Give or take a few: {1} to {2}.": "Más o menos: de {1} a {2}.",
@@ -608,6 +613,8 @@ const sentences = {
   "{1} people": "{1} personas",
   "Not quite you? Tap to change it.": "¿No es exactamente usted? Toque para cambiarlo.", // not read yet
   "Not quite right? Tap to change it.": "¿No es del todo así? Toque para cambiarlo.", // not read yet
+  "At your age?": "¿Y a su edad?", // not read yet
+  "At their age?": "¿Y a esa edad?", // not read yet
   "{1}, change this": "{1}, cambiar esto", // not read yet
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".
@@ -805,7 +812,8 @@ const sentences = {
   "{1} felt it more often": { one: "{1} lo sentía más a menudo", other: "{1} lo sentían más a menudo" },
 
   "And the pain?": "¿Y el dolor?",
-  "Pain?": "¿Dolor?",
+  "Hip pain?": "¿Dolor de cadera?", // not read yet
+  "Knee pain?": "¿Dolor de rodilla?", // not read yet
   "Of everyone, {1} had less than before.": "De todas las personas, {1} tenían menos que antes.", // not read yet
   "{1} people like you had less than before.": "{1} personas como usted tenían menos que antes.", // not read yet
   "had less pain than before the operation": "tenían menos dolor que antes de la operación",
@@ -817,8 +825,8 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "Si se contara en otro año, lo más probable es que la cifra quedara entre {1} y {2}.", // not read yet
-  "We checked ranges like this against a later year, and they held for 96 of 100 people. They can't say anything about people who did not answer.": "Probamos márgenes así con un año posterior, y se cumplieron para 96 de cada 100 personas. No pueden decir nada sobre quienes no respondieron.", // not read yet
-  "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the range held for only {4} of 100 people.": "Esta cifra ha bajado un poco cada año. Entre todas las personas fueron {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen se cumplió solo para {4} de cada 100 personas.", // not read yet
+  "We tried such ranges on a later year. For 96 of 100 people, the later number of their group fell inside. A range can't say anything about people who did not answer.": "Probamos márgenes así con un año posterior. Para 96 de cada 100 personas, la cifra posterior de su grupo quedó dentro. Un margen no puede decir nada sobre quienes no respondieron.", // not read yet
+  "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the later number fell inside for only {4} of 100 people.": "Esta cifra ha bajado un poco cada año. Entre todas las personas fueron {1} de cada 100, luego {2} y luego {3}. Por eso aquí la cifra posterior quedó dentro solo para {4} de cada 100 personas.", // not read yet
   "In studies, a range like this is called a “confidence interval”.": "En los estudios, un margen así se llama «intervalo de confianza».", // not read yet
   "{1} explains words like that.": "{1} explica términos como ese.", // not read yet
   "What does “confidence interval” mean in medical research?": "¿Qué significa «intervalo de confianza» en la investigación médica?", // not read yet
@@ -1150,7 +1158,8 @@ const sentences = {
   "“{1}”": "«{1}»",
   "Everyone with a new knee": "Todas las personas con una prótesis de rodilla",
   "Everyone with a new hip": "Todas las personas con una prótesis de cadera",
-  "What went wrong for some, of 100:": "Lo que les salió mal a algunas personas, de cada 100:",
+  "What people said went wrong, of 100:": "Lo que la gente dijo que salió mal, de cada 100:", // not read yet
+  "It can be something small or something serious. Ask the surgeon which of these matter most.": "Puede ser algo leve o algo grave. Pregunte al cirujano cuáles de estos problemas importan más.", // not read yet
   "What I want to ask": "Lo que quiero preguntar",
   "All of these": "Todo esto",
   "Also": "Además",
@@ -1168,7 +1177,7 @@ const sentences = {
   "Take this with you.": "Llévese esta hoja.",
   "It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "Solo está en esta pantalla, y esta página no la envía a ningún sitio. Si otras personas usan este teléfono u ordenador, toque «Empezar de nuevo» cuando termine.",
   "Print": "Imprimir",
-  "Send or save it": "Enviar o guardar",
+  "Save or share it": "Guardar o compartir", // not read yet
   "Copy the words": "Copiar el texto",
   "The words are copied. Paste them where you want them.": "El texto está copiado. Péguelo donde quiera.",
   "This browser does not let us copy the words. You can print the page.": "Este navegador no nos deja copiar el texto. Puede imprimir la hoja.",
@@ -1352,9 +1361,11 @@ const sentences = {
   "Heard a sign that may need help now.": "Detectó una señal de que quizá haga falta ayuda ahora.", // not read yet
   "Heard no wish in it.": "No encontró ningún deseo.", // not read yet
   "Listener": "Oyente", // not read yet
-  "Checked whether this was a call for help.": "Comprobó si era una petición de ayuda.", // not read yet
-  "It was.": "Lo era.", // not read yet
-  "It was not.": "No lo era.", // not read yet
+  "Looked for signs that somebody needs a doctor right now.": "Buscó señales de que alguien necesita un médico ahora mismo.", // not read yet
+  "There were none.": "No había ninguna.", // not read yet
+  "There was one.": "Había una.", // not read yet
+  "Found something that a nurse or a doctor should hear of today.": "Encontró algo que un médico o una enfermera debería saber hoy.", // not read yet
+  "Found that somebody needs to talk to someone now.": "Encontró que alguien necesita hablar ahora con otra persona.", // not read yet
   "Was asked, and gave an answer.": "Se le preguntó y respondió.", // not read yet
   "Put that into your language.": "Lo puso en su idioma.", // not read yet
   "Kept that question back, because you had written “{1}”.": "No envió esa pregunta, porque usted había escrito «{1}».", // not read yet
@@ -1407,9 +1418,8 @@ const sentences = {
   "And 1 more question": "Y 1 pregunta más", // not read yet
   "And {1} more questions": "Y {1} preguntas más", // not read yet
 
-  // --- Who was asked ------------------------------------------------------------------------------
+  // --- Which websites, and which AI ---------------------------------------------------------------
 
-  "Who was asked": "A quién se preguntó",
   "1 website": "1 web",
   "1 silent website": "1 web sin respuesta", // not read yet
   "{1} of {2} sites": "{1} de {2} webs", // not read yet
@@ -1552,6 +1562,7 @@ const sentences = {
   "The site did not answer.": "Esa página no respondió.",
   "The site wanted more of the AI than a question is worth.": "Esa página pedía demasiado a la IA para una sola pregunta.", // not read yet
   "It took too long, so nobody waited for it.": "Tardó demasiado, así que no se esperó más.",
+  "It was slow this time, so the page went by key words.": "Esta vez fue lento, así que la página se guio por palabras clave.", // not read yet
   "It was stopped before it had answered.": "Se detuvo la consulta antes de que respondiera.", // not read yet
   "The page was loaded again before an answer came.": "La página se volvió a cargar antes de que llegara una respuesta.", // not read yet
 

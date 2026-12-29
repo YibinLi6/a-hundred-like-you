@@ -64,16 +64,22 @@ export function answer(page) {
     { class: "words", href: isExample ? "check/?example#count" : "check/#count" },
     el("span", {}, t`Check it yourself`),
   ); // an address with the question would stay in the browser's history
+  const toUncounted = el(
+    "button",
+    { class: "words", type: "button", onClick: () => uncertain.toUncounted() },
+    t`What about the others?`,
+  );
   const down = el("p", { class: "down" }); // to more about it, one beside the other
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
   const others = compare(page, { draw, toPart }); // why 12 and not 30
   const hospitals = many(page); // why 256 of them
+  const uncertain = limits(page);
   const parts = [
     others,
     hospitals,
     levels(page),
-    limits(page),
+    uncertain,
     both,
     help(page),
     hospital(page),
@@ -331,8 +337,8 @@ export function answer(page) {
       like: typeof side === "number" ? inShort(question, group) : null,
       instead: onlyClosest(visit.standsFor(question.id)),
     });
-    counted.draw(question, said);
-    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED));
+    counted.draw(question, said, others.atAnyAge);
+    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED, toUncounted));
     const { leftOut } = answer.regions,
       canStillCome = leftOut.some(({ reason }) => reason !== "apart"); // numbers that don't fit would be the same again
     fill(regions, leftOut.length > 0 && together(said.regions, canStillCome && askAgain("words")));

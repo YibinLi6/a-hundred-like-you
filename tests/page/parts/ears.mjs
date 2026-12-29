@@ -11,7 +11,7 @@ import { answered } from "./walk.mjs";
 
 const WORDS =
   "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?";
-const SAME = "Of 100 people who had a new knee, # said the same before the operation.";
+const SAME = "Before their new knee, # of 100 people said the same.";
 const ADDING = `heading: Adding up ${facts.desks.text} hospitals`;
 /** Where the buttons of an offer are, for whoever hears it somewhere else on the page. */
 const YES = "To say yes or no, use the link “Skip to the guide” at the top of the page.";
@@ -410,7 +410,7 @@ export function ears(world) {
         page,
         `heading: The guide is reading what you wrote: “${WORDS}”`,
         "heading: I heard two things",
-        "says: I heard “kneel in my garden again” and “sleep through the night”. Whether to have it is for you and your surgeon to decide.",
+        "says: Whether to have it is for you and your surgeon to decide. I heard “kneel in my garden again” and “sleep through the night”.",
       );
       await press("Yes, go on: 4 short questions", [
         "heading: Question 1 of 4. Can you kneel down and get up again now?",

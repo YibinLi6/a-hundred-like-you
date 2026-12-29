@@ -269,7 +269,7 @@ export function asking(world) {
     await scene(page, "about");
     assert.equal(
       await textOf(page, "#about .promise"),
-      `We ask only what changes the number most. Why these? ${STAYS}`,
+      `We ask what changes the number most. Age does less. Why these? ${STAYS}`,
     );
     const why = page.getByRole("button", { name: "Why these?" }),
       more = page.locator("#because");
@@ -288,6 +288,64 @@ export function asking(world) {
     await page.waitForFunction(() => document.querySelector("#about .nth").textContent === "2 of 3");
     assert.equal(await textOf(page, "#about .promise"), STAYS);
     assert.equal(await more.isVisible(), false);
+  });
+
+  test("what others said stands above the guide's bar on every phone, whole and in front of the people", async (t) => {
+    const says = {
+      en: /^“.+” Before their new hip, (?:\d+|fewer than 1) of 100 people said the same\.$/,
+      es: /^«.+»\. Antes de su prótesis de cadera, (?:\d+|menos de 1) de cada 100 personas (?:dijeron|dijo) lo mismo\.$/,
+      zh: /^“.+”换髋关节之前，每100人中有(?:\d+|不到1)人也是这样回答的。$/,
+    };
+    for (const [width, height] of [
+      [390, 844],
+      [360, 800],
+      [375, 667],
+    ])
+      for (const [code, same] of Object.entries(says)) {
+        const page = await openPage(t, world.sites, {
+          kept: fresh(["hip-socks", "hip-walk"]),
+          ...LIST,
+          width,
+          height,
+          before: (page) => (code === "en" ? null : remember(page, code)),
+        });
+        await wayOn(page).click();
+        await scene(page, "about");
+        for (const nth of [2, 3, 4]) {
+          const last = await titleOf(page);
+          await answerWith(page);
+          await page.waitForFunction(
+            (last) => document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== last,
+            last,
+          );
+          await page.waitForLoadState("networkidle");
+          const at = `${code}, question ${nth} at ${width} by ${height}`,
+            [[words], [bar], [answers]] = await Promise.all(
+              ["#about .same", "#guide", "#about .ballot"].map((one) => boxes(page, one)),
+            );
+          assert.match(await textOf(page, "#about .same"), same, at);
+          assert.ok(answers.bottom <= words.top + 1, `${at}: it lies on the answers`);
+          assert.ok(words.bottom <= bar.top + 1, `${at}: it ends at ${words.bottom}, and the bar begins at ${bar.top}`);
+        }
+      }
+  });
+
+  test("whoever wonders whether they count as having a disability reads whose view counts", async (t) => {
+    for (const [quote, says] of [
+      ["kneel in my garden again", "Your own view counts. The others were asked the same."],
+      ["My mum wants to kneel in her garden", "Their own view counts. The others were asked the same."],
+    ]) {
+      const page = await openPage(t, world.sites, { kept: fresh([{ quote, question: "knee-kneel" }]), ...LIST });
+      await wayOn(page).click();
+      await scene(page, "about");
+      const notes = [];
+      for (const nth of [1, 2, 3]) {
+        await page.waitForFunction((nth) => document.querySelector("#about .nth").textContent === `${nth} of 3`, nth);
+        notes.push(await textOf(page, "#about .more"));
+        if (nth < 3) await answerWith(page);
+      }
+      assert.deepEqual(notes, ["", says, "The records hold only these two."]);
+    }
   });
 
   test("letters twice as large lie over nothing on the way to the answer", async (t) => {

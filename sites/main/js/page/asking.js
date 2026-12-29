@@ -1,5 +1,5 @@
 // What the page says about who gets to read what: when the guide offers to ask another website, on the
-// card before something goes to one, and in the panel "Who was asked".
+// card before something goes to one, and in the panel "Who did what".
 
 import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";

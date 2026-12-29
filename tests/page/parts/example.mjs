@@ -71,6 +71,14 @@ export function example(world) {
     }
   });
 
+  test("the sign says who told whom, and speaks of hospitals instead of websites", async (t) => {
+    const page = await openPage(t, world.sites);
+    assert.equal(
+      await textOf(page, ".held-up p:nth-of-type(4)"),
+      `What ${facts["example-people"].text} women told the NHS, added up from ${facts.desks.text} hospitals.`,
+    );
+  });
+
   test("one tap opens her answer, with the white line, and two more bring two other websites", async (t) => {
     const page = await openPage(t, world.sites);
     await page.getByRole("link", { name: "See her answer" }).click();

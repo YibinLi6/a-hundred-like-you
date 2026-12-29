@@ -342,7 +342,7 @@ such as that something is dangerous, the guard doesn't check. Advice about the o
 the page says a sentence of its own instead (`shared/guard/advice.js`).
 
 In the guide's words nobody can read what is struck: it is scribbled over, can't be copied, and a screen reader
-leaves it out. With forced colours it has a plain line through it, and so it has in "Who was asked", for whoever
+leaves it out. With forced colours it has a plain line through it, and so it has in "Who did what", for whoever
 looks behind the page.
 
 What isn't true about the page itself is struck in any case, because we know it ourselves: that a hospital or the

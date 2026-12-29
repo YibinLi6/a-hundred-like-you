@@ -33,6 +33,7 @@ function asText(says) {
           everyone.some,
           t`${everyone.wrong.map(({ count, what }) => beside(t`${count}`, " ", what)).reduce((all, one) => t`${all}, ${one}`)}.`,
         ),
+        everyone.aside,
       ],
       [says.toAsk, ...says.asks.flatMap(ask)],
       [...says.gone, says.forecast, says.source, says.sources, says.looked, says.made],
@@ -77,6 +78,6 @@ export function waysToTake({ sheets, tell, write = asText }) {
   const button = (name, look, onClick) => el("button", { class: `btn${look}`, type: "button", onClick }, name);
   const print = (look) => button(t`Print`, look, () => window.print());
   return hasMenu()
-    ? [button(t`Send or save it`, "", send), print(" line")]
+    ? [button(t`Save or share it`, "", send), print(" line")]
     : [print(""), button(t`Copy the words`, " line", copy)];
 }

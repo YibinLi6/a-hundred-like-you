@@ -13,6 +13,7 @@ export { groupOf };
 export const PERIOD = t`from April 2022 to March 2025`;
 
 export const NEW_JOINT = { knee: t`a new knee`, hip: t`a new hip` };
+const THEIR_NEW_JOINT = { knee: t`their new knee`, hip: t`their new hip` };
 const IN_WORDS = [t`none`, t`one`, t`two`, t`three`, t`four`, t`five`, t`six`, t`seven`, t`eight`, t`nine`];
 const WITHOUT_ARTICLE = ["London", "Yorkshire and the Humber"];
 /** An answer that too few people gave: what they said, and how to mention it. Sex has words of its own. */
@@ -264,25 +265,25 @@ const answersTo = ({ traits }, about) => traits.filter((trait) => about[trait] &
 const firstChoice = (steps) => steps.findLastIndex(({ people }) => people >= ENOUGH_PEOPLE);
 
 /**
- * How many others gave the answer the visitor just tapped: "Of 100 people who had a new knee, 42
- * said the same before the operation."
+ * How many others gave the answer the visitor just tapped: "Before their new knee, 42 of 100 people
+ * said the same." The time comes first, or somebody takes the number for what became of them.
  *
  * :param spread: what Count.spread returned for that trait
  */
 export function saySame(question, trait, value, spread) {
   const { people } = spread.bins.find((bin) => bin.value === value);
   const newJoint = NEW_JOINT[question.joint],
+    theirs = THEIR_NEW_JOINT[question.joint],
     number = sayNumber(people / spread.people);
   if (trait === "sex")
     return value === "woman"
-      ? t`Of 100 people who had ${newJoint}, ${number} were women.`
-      : t`Of 100 people who had ${newJoint}, ${number} were men.`;
-  if (trait !== "conditions")
-    return t`Of 100 people who had ${newJoint}, ${number} said the same before the operation.`;
+      ? t`Of 100 people with ${newJoint}, ${number} were women.`
+      : t`Of 100 people with ${newJoint}, ${number} were men.`;
+  if (trait !== "conditions") return t`Before ${theirs}, ${number} of 100 people said the same.`;
   return {
-    0: t`Of 100 people who had ${newJoint}, ${number} had none of these either.`,
-    1: t`Of 100 people who had ${newJoint}, ${number} had one of these too.`,
-    "2+": t`Of 100 people who had ${newJoint}, ${number} had two or more of these too.`,
+    0: t`Before ${theirs}, ${number} of 100 had none of these either.`,
+    1: t`Before ${theirs}, ${number} of 100 had one of these too.`,
+    "2+": t`Before ${theirs}, ${number} of 100 had two or more of these too.`,
   }[value];
 }
 

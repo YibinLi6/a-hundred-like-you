@@ -1,4 +1,4 @@
-// Who did what in a visit, and in which order. "Who was asked" begins with it, and nothing of it ever leaves the page.
+// Who did what in a visit, and in which order. "Who did what" begins with it, and nothing of it ever leaves the page.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -70,7 +70,7 @@ async function open(...words) {
   words.forEach(says);
   return { visit, agents, story, says };
 }
-/** The story as the page tells it when somebody opens "Who was asked". */
+/** The story as the page tells it when somebody opens "Who did what". */
 const tellOf = ({ notes }, { transcript, log }) => storyOf({ notes, transcript, log });
 /** The steps in short: ["you wrote", "goal_finder heard", …]. */
 const inShort = ({ steps }) =>
@@ -203,10 +203,10 @@ test("a call that failed is a step, and so is a site that code had to ask after 
 
 test("whoever listens for a call for help has a line of their own, and an agent that nobody knows breaks nothing", async () => {
   for (const [said, heard] of [
-    ["NO", false],
-    ["NOW", true],
-    ["today.", true],
-    ["TALK", true],
+    ["NO", "NO"],
+    ["NOW", "NOW"],
+    ["today.", "TODAY"],
+    ["TALK", "TALK"],
     ["Maybe?", null],
     ["", null],
   ]) {
@@ -246,7 +246,7 @@ test("whom to call is what the page made of the listener's word, and not of the 
   assert.deepEqual(inShort(told), ["you wrote", "listener listened", "guide answered"]);
   assert.deepEqual(
     [listened.heard, listened.made.line, answered.made.line],
-    [true, text("اگر یہ ابھی ہو رہا ہے تو 999 پر فون کریں۔"), answer],
+    ["NOW", text("اگر یہ ابھی ہو رہا ہے تو 999 پر فون کریں۔"), answer],
   );
 });
 

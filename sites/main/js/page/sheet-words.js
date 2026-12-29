@@ -188,7 +188,8 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
     everyone: all && {
       title: EVERYONE[joint],
       pain: pain && changeOf(visit.questions.get(`${joint}-pain`), pain),
-      some: t`What went wrong for some, of 100:`,
+      some: t`What people said went wrong, of 100:`,
+      aside: t`It can be something small or something serious. Ask the surgeon which of these matter most.`,
       wrong: all.wrong.map(({ id, count }) => ({ count, what: lower(wentWrong(id)) })),
     },
     toAsk: t`What I want to ask`,

@@ -1,4 +1,4 @@
-// Who did what: "Who was asked" begins with the story of the visit. What it says comes from what happened, and whoever
+// Who did what: "Who did what" begins with the story of the visit. What it says comes from what happened, and whoever
 // wants to can read each exchange with an AI or another website word for word.
 
 import assert from "node:assert/strict";
@@ -155,7 +155,10 @@ export function story(world) {
     await answered(page);
     await openStory(page);
     const all = (await steps(page)).join(" | ");
-    assert.match(all, /Listener, an AI, 0\.4 seconds Checked whether this was a call for help\. It was not\./);
+    assert.match(
+      all,
+      /Listener, an AI, 0\.4 seconds Looked for signs that somebody needs a doctor right now\. There were none\./,
+    );
     assert.match(all, /Some helper, an AI, 0\.4 seconds Was asked, and gave an answer\./);
   });
 

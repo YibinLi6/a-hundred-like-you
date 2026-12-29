@@ -1,6 +1,6 @@
 // Asks CiteGuard, another team's website, whether the studies behind our cards have been withdrawn. Code asks and code
 // answers, so it works without an AI, too. Nothing of that website is loaded before somebody has tapped for it. What
-// goes out are the numbers of the studies, their DOIs, and "Who was asked" shows each of them.
+// goes out are the numbers of the studies, their DOIs, and "Who did what" shows each of them.
 
 /** What the log says of a site without an answer, as for all others. */
 const NO_ANSWER = "The site did not answer.";

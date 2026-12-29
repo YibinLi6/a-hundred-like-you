@@ -280,7 +280,7 @@ export function sheet(world) {
     ]) {
       const [all] = await everyone([goal]);
       assert.ok(
-        all.startsWith(`Everyone with a new ${joint} ${lessPain(joint)} What went wrong for some, of 100:`),
+        all.startsWith(`Everyone with a new ${joint} ${lessPain(joint)} What people said went wrong, of 100:`),
         all,
       );
       for (const [id, words] of Object.entries({
@@ -389,7 +389,8 @@ export function sheet(world) {
       at = found;
     }
     for (const part of [
-      "What went wrong for some",
+      "What people said went wrong",
+      "It can be something small or something serious.",
       "What I want to ask",
       "not a forecast for me",
       "Counted from answers",
@@ -431,7 +432,7 @@ export function sheet(world) {
     });
     await whole(page, 1);
     assert.equal(await page.getByRole("button", { name: "Copy the words" }).count(), 0);
-    await page.getByRole("button", { name: "Send or save it" }).tap();
+    await page.getByRole("button", { name: "Save or share it" }).tap();
     const given = await page.evaluate(() => window.given);
     assert.deepEqual(Object.keys(given), ["text"]);
     await isOnPaper(page, given.text);

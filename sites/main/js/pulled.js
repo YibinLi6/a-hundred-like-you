@@ -114,7 +114,7 @@ async function sayOff() {
 
 // --- An AI that writes nonsense ------------------------------------------------------------------------
 
-/** "Who was asked" names the AI that the page was given. Nobody may read there that a real one wrote this. */
+/** "Who did what" names the AI that the page was given. Nobody may read there that a real one wrote this. */
 function nameTheAi() {
   const { fetch } = globalThis;
   globalThis.fetch = async (asked, how) => {
