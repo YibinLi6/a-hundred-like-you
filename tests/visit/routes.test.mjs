@@ -758,6 +758,50 @@ test("nobody guesses between hospitals of the same name", () => {
     assert.equal(hospitalsIn(text, byCode).length, code, text);
 });
 
+test("a town with 's behind it is a hospital's when something of a hospital follows, and else a bath or somebody's name", () => {
+  for (const text of [
+    "Bath's too deep, how many can wash again?",
+    "Bath's upstairs. How many can climb stairs?",
+    "Reading's fine, walking isn't",
+    "Slough's hard to walk in, how many can?",
+    "Margaret's new hip is great. How did people get on?",
+    "Elizabeth's knee is worse than mine",
+    "Robert's knee is fine. How did people get on?",
+    "Shirley's back on her feet. How many are?",
+  ])
+    assert.equal(placeIn(text, names), null, text);
+  for (const [text, place] of [
+    ["How did it go at Bath's hospital?", "Bath"],
+    ["Reading's hospital, how was it?", "Reading"],
+    ["Bath's patients, how did they get on?", "Bath"],
+    ["What are Reading's figures?", "Reading"],
+    ["Is Bath's better?", "Bath"],
+    ["And Bath's?", "Bath"],
+    ["Wigan's closest to me. How did it go there?", "Wigan"],
+    ["How did it go at King's Lynn?", "King's Lynn"],
+    ["Is Guy's worse?", "Guy's"],
+  ])
+    assert.equal(placeIn(text, names), place, text);
+});
+
+test("beside a wish, where somebody lives is not where they ask about, unless they say so", async () => {
+  for (const [words, isAsked] of [
+    ["I live in York and want to kneel. How did people get on?", false],
+    ["I live in York. How did people get on?", true],
+    ["Vivo en York y quiero volver a arrodillarme. ¿Cómo les fue a los demás?", false],
+    ["我住在York，想再跪下来。大家恢复得怎么样？", false],
+    ["I live in York and want to kneel. How did it go there?", true],
+    ["I live in York and want to kneel. How did people get on at Epsom?", true],
+    ["I'm having it done in York. How did people get on?", true],
+    ["She would have it done at Epsom. How did it go for people there?", true],
+  ]) {
+    const visit = await kneeling();
+    visit.say(words);
+    await prepareFigure(visit);
+    assert.equal(route(visit, words).needed?.tool === "my_hospital_desk", isAsked, words);
+  }
+});
+
 test("the other languages know every way to ask", async () => {
   const linesOf = async (code) => Object.keys((await load(`shared/agents/asks/${code}.js`)).default);
   const isShared = (line) => !/Alone$/.test(line); // some languages need no line of that kind

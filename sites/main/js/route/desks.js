@@ -5,7 +5,7 @@ import { sentencesOf } from "../../agents/caption.js";
 import { isPersonal } from "../../agents/personal.js";
 import { fold } from "../../agents/quotes.js";
 import { desksOn, topicsIn, TROUBLES } from "../../agents/topics.js";
-import { asksAtAPlace, meansThere, placeNamed } from "../hospital-desk.js";
+import { asksAtAPlace, meansThePlace, meansThere } from "../hospital-desk.js";
 import { inHalves } from "../told-and-asked.js";
 import { OTHER_JOINT, whatElse } from "../what-else.js";
 import {
@@ -36,7 +36,7 @@ export function plainlyWanted(visit, words) {
     .map((what) => TOOL_FOR[what]);
   if (tools.includes("my_hospital_desk")) return tools;
   const asksHowItWent = ["went", "worse"].some((kind) => visit.finder.asks(kind, words)),
-    isAtOne = placeNamed(visit) !== null || meansThere(visit, words);
+    isAtOne = meansThePlace(visit, words) || meansThere(visit, words);
   return (asksHowItWent && isAtOne) || asksAtAPlace(visit, words) ? ["my_hospital_desk", ...tools] : tools;
 }
 

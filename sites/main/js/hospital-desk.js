@@ -2,7 +2,7 @@
 // the question the visitor means: a small model asks "How did it go?" and gets no answer.
 
 import { inShort } from "../agents/match-goals.js";
-import { joined } from "../agents/caption.js";
+import { joined, sentencesOf } from "../agents/caption.js";
 import { namesAGroup } from "../agents/named-groups.js";
 import { fold } from "../agents/quotes.js";
 
@@ -22,6 +22,20 @@ const NOT_THERE = /\b(?:get|gets|getting|got|in|down|up|under|back|round) there$
 const HURTS = ["pain", "sudden", "wound"]; // "How many still have pain there?" is about a knee
 /** Whether words speak of the hospital that the visitor has picked as "there". */
 export const meansThere = ({ hospital }, words) => Boolean(hospital) && THERE.test(fold(words).text);
+
+const LIVES =
+  /\b(?:live|lives|living|vivo|vive|vivimos|habit(?:e|o|a|ons|ent)|vis|vit|wohn(?:e|t|en)|lebe|lebt|moro|mora|moramos|mieszka\w*|locui\w*|oturuyor\w*|yasiyor\w*)\b|住在/;
+/**
+ * Whether "How did people get on?" is about a place that the last message names. Beside a wish, where they live is only
+ * something they tell, as long as nobody says "there": "I live in York and want to kneel. How did people get on?"
+ */
+export function meansThePlace(visit, words) {
+  const { finder, partners } = visit,
+    message = latestWords(visit);
+  if (!finder.wordsFor("wish", message) || THERE.test(fold(words).text)) return placeNamed(visit) !== null;
+  const others = sentencesOf(message).filter((one) => !LIVES.test(fold(one).text));
+  return (partners?.placeIn?.(others.join(" ")) ?? null) !== null;
+}
 
 /** Whether a question is about the people of one hospital: it names one, or says "there". "Will I walk there?" is about them. */
 export function isAboutAHospital(visit, question) {
