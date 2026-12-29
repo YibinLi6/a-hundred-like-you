@@ -1,4 +1,4 @@
-// "How many people die?" is no goal, and nobody counted it here. route.js has the answer to it.
+// "How many people die?" is no goal, and nobody counted it here. route/known-answer.js has the answer to it.
 
 import { ANAESTHETIC, DIE, DIES_IN_TURKISH, DYING, ITS_DANGER, ONLY_SAID } from "./everyday-words.js";
 import { fold } from "./quotes.js";

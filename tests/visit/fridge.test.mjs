@@ -11,7 +11,7 @@ const { fridgeAnswer, opensFridge } = await load("sites/main/js/fridge-asks.js")
 const { isForNow, knownOf, requestFor, ROWS, rowsOf, sayPlants, sowingAfter } =
   await load("sites/main/js/fridge-plan.js");
 const { KINDS, learnLife } = await load("sites/main/js/life.js");
-const { knownAnswer } = await load("sites/main/js/route.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
 const { readList } = await load("sites/main/js/sow-clock.js");
 const { AT_ONE_TIME, fittingLines, MOST } = await load("shared/agents/plan.js");
 const { Words } = await load("shared/agents/words.js");

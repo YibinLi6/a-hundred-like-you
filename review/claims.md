@@ -51,7 +51,7 @@ I ran these myself, or read the code to the end.
 | --- | --- |
 | What you tap about yourself goes to no desk, no server and no AI | `tests/page/taps.test.mjs`: the same visit twice, with different answers. All requests, and all that the AI reads, are the same |
 | Nothing goes to another website before a yes | `tests/page/parts/asked.mjs`, from the first words to the page for the fridge |
-| No AI of the page sees a count | `sites/main/js/agents.js` and `actions.js`: it gets references, and the page puts the figures in |
+| No AI of the page sees a count | `sites/main/js/page-state.js` and `actions.js`: it gets references, and the page puts the figures in |
 | The plan for the unseen year was not changed afterwards | The plan in the history and the one of today are the same to the letter |
 | The hidden tables, opened without our code, equal the records | `python tests/second-look/second_look.py`: 12,650 numbers of two hospitals, and none differs |
 | Every attack on our desks is a program that you can run | I ran all 22, and held the numbers in [the report](attack.md) against what they print. One belongs to a hole that is closed now |

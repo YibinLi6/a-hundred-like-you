@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
-const { knownAnswer, prepareFigure } = await load("sites/main/js/route.js");
+const { prepareFigure } = await load("sites/main/js/route/figures.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
 const { learn } = await load("sites/main/js/sentences.js");
 
 /** What the page says to a question of somebody who has the answer for kneeling in front of them. */

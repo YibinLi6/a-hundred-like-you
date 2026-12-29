@@ -7,7 +7,7 @@ import { read } from "../agents/helpers/source.mjs";
 import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { visitActions } = await load("sites/main/js/actions.js");
-const { knownAnswer } = await load("sites/main/js/route.js");
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
 const { sentencesIn } = await load("sites/main/js/sentences.js");
 
 const STAIRS = "I want to climb the stairs and kneel in my garden with my new knee.";

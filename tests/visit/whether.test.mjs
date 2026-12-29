@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load, openVisit } from "./helpers/world.mjs";
 
-const { questionBesides, toolsWanted } = await load("sites/main/js/route.js");
+const { questionBesides, toolsWanted } = await load("sites/main/js/route/last-message.js");
 const { learn } = await load("sites/main/js/sentences.js");
 // In each language: ways to ask whether to have it, some that only look like it, a first message with goals and with a
 // word that a desk has a card on, odd ways to ask the same after it, and questions that a desk can answer.

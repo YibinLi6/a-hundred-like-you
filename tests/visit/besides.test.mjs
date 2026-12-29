@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { catalogue, load } from "../agents/helpers/source.mjs";
 
 const { Visit } = await load("sites/main/js/visit.js");
-const { questionBesides, wishIn } = await load("sites/main/js/route.js");
+const { questionBesides, wishIn } = await load("sites/main/js/route/last-message.js");
 
 async function halvesOf(words, joint = null) {
   const visit = new Visit({ catalogue });

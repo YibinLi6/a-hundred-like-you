@@ -9,7 +9,7 @@ import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { comparisonIn, learn } = await load("sites/main/js/compare/asks.js");
 const { AGE, FACTS } = await load("sites/main/js/compare/groups.js");
-const { comparisonAsked } = await load("sites/main/js/route.js");
+const { comparisonAsked } = await load("sites/main/js/route/figures.js");
 const { visitActions } = await load("sites/main/js/actions.js");
 const WAYS = JSON.parse(read("tests/visit/fixtures/comparisons.json")),
   NONE = "none of ours";
@@ -66,7 +66,7 @@ const OF_THE_OTHERS = Object.entries(JSON.parse(read("tests/visit/fixtures/every
   code,
   wordsIn(ways),
 ]);
-// What only they and their surgeon can decide is asked before these words are read: see comparisonAsked() in route.js.
+// What only they and their surgeon can decide is asked before these words are read: see comparisonAsked() in route/figures.js.
 const OURS_TOO = ["Am I too old for the operation?", "¿Soy demasiado mayor para operarme?"];
 
 test("what visitors ask about other things is not taken for a comparison", async () => {

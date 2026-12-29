@@ -1,0 +1,203 @@
+// What kind of thing some words of the visitor are: whether they ask the page itself, want to know if they may, tell of a
+// worry, or tell what they want to do again. All of these only read. What follows from it is decided in the other files.
+
+import { sentencesOf } from "../../agents/caption.js";
+import { PAINS } from "../../agents/everyday-words.js";
+import { suffixOf } from "../../agents/match-goals.js";
+import { contentWords, fold } from "../../agents/quotes.js";
+import { desksOn, TROUBLES } from "../../agents/topics.js";
+import { isAForecast } from "../figure-asked.js";
+import { hasBeenDone } from "../life.js";
+import { inHalves, isATrouble } from "../told-and-asked.js";
+
+// --- What they ask -------------------------------------------------------------------------------
+
+// "Thank you", "Hello" and the like need an answer and no tool.
+const COURTESY =
+  /^(?:ok|okay|great|good|lovely|brilliant|perfect|cheers|hello|hi|hey|bye|goodbye|thanks?|thank you|many thanks|gracias|muchas gracias|hola|merci|bonjour|danke|vielen dank|hallo|grazie|ciao|obrigad[oa]|ola|dziekuje|dzieki|czesc|multumesc|buna|tesekkur\w*|merhaba)\b|^(?:谢谢|謝謝|你好)/;
+export const isCourtesy = (words) => !/[?？]/.test(words) && words.length <= 40 && COURTESY.test(fold(words).text);
+
+// What they ask about the page itself. "The nurse said never cross your legs again. Is that right?" asks about the
+// nurse, as long as nothing stands on the page yet: our source would read like a yes.
+export const IS_IT_TRUE = /\bis (?:it|this|that) (?:really |actually )?(?:true|right|correct)\b/i;
+
+export function asksAboutThePage({ finder, goals, words: { length } }, words) {
+  const rest = length > 1 || goals.length ? words : words.replace(IS_IT_TRUE, " ");
+  return finder.asksAboutThePage(/\p{L}/u.test(rest) ? rest : words);
+}
+
+// What the page itself can say something to, by its words in shared/agents/asks. No desk knows more about the first
+// ones. Those about a figure are for a desk when it has a card on their subject and the page has no figure on it:
+// "Is it normal that my scar itches?" The others are for any desk that has a card: "Is a sock aid a waste of money?"
+const FOR_THE_PAGE = ["ranking", "whoRuns", "desks"];
+const ON_A_FIGURE = ["behind", "alike", "compare", "meaning"];
+const WITHOUT_A_CARD = [
+  "hello",
+  "help",
+  "lost",
+  "next",
+  "tooOld",
+  "worseOff",
+  "fails",
+  "works",
+  "chances",
+  "safe",
+  "coward",
+  "afraid",
+];
+
+export function isForThePage(visit, words) {
+  const { finder, joint } = visit,
+    asks = (kind) => finder.asks(kind, words);
+  if (finder.asksWhetherToOperate(words) || finder.asksOnlyTheChoice(words) || FOR_THE_PAGE.some(asks)) return true;
+  if (!hasACard(visit, words)) return finder.isAboutTheChoice(words) || [...ON_A_FIGURE, ...WITHOUT_A_CARD].some(asks);
+  const isTrouble = [...TROUBLES, "groin", "lasting pain"].includes(finder.topicsIn(words)[0]); // "My knee clicks when I walk. Is that normal?"
+  return !isTrouble && finder.match(words, joint || "knee").goals.length > 0 && ON_A_FIGURE.some(asks);
+}
+
+export const hasACard = ({ finder }, words) => desksOn(finder.topicsIn(words)).length > 0;
+// "I want to fly in June. Is that too soon?" A card tells, and no figure.
+// The same goes for the first weeks: "How many people can walk without a stick after a month?"
+const asksEarly = (finder, words) =>
+  finder.isPutAsAQuestion(words) && finder.asks("early", words) && !finder.asksForAFigure(words);
+export const asksForLeave = (visit, words) =>
+  (visit.finder.asks("leave", words) || asksEarly(visit.finder, words)) && hasACard(visit, words);
+
+// What can go wrong is a goal for whoever names it, and not for whoever asks: "Do the stitches hurt?"
+export function asksOnAWorry({ finder, joint }, words) {
+  const { goals, unasked } = finder.match(words, joint || "knee");
+  return (
+    finder.isPutAsAQuestion(words) &&
+    goals.length > 0 &&
+    !unasked.length &&
+    goals.every(({ question }) => finder.byId.get(question).kind === "worry")
+  );
+}
+
+// With one of these a question is not about whether they will be able to: "Do I put the crutch or the leg down first?"
+const TELLING = ["told not to", "without the operation", "crutches"];
+export const asksForAFigure = ({ finder }, words) => ["went", "wrong", "able"].some((kind) => finder.asks(kind, words));
+export function tellingTopic(visit, words) {
+  const { finder } = visit,
+    topic = finder.topicsIn(words).find((one) => TELLING.includes(one));
+  if (topic === "crutches" && asksForAFigure(visit, words)) return undefined;
+  // "I'll never kneel again" they have been told. "Will I ever kneel again?" is what they want to know.
+  return topic === "told not to" && isAForecast(finder.asksForAFigure(words)) && !finder.wordsFor("saidSo", words)
+    ? undefined
+    : topic;
+}
+
+// What the visitor asks about when nobody was ever asked about that: { name, closest }, or null.
+export function neverAsked({ finder, joint }, words) {
+  const { asked, unasked } = finder.readRequest(words, joint ?? undefined);
+  return asked.length || !unasked.length ? null : { name: unasked[0].topic, closest: unasked[0].closest[0] };
+}
+
+// --- What they want to do again -------------------------------------------------------------------
+
+/** The scenes in which the page asks what they want to do again. */
+export const WHERE_IT_ASKS = ["arrive", "heard"];
+/** There are cards on these, and nobody wants to do them. */
+export const THINGS = [
+  "clots",
+  "the anaesthetic",
+  "aids",
+  "crutches",
+  "stick",
+  "painkillers",
+  "sick note",
+  "car insurance",
+];
+export const A_THING = 2; // words, at most, that only name one
+
+// "What if I never walk again?" How it went for others says more to that than what helps in the first weeks.
+export const NEVER_AGAIN = /\bnever\b.*\bagain\b/;
+
+// "What do you want to do again?", asks the page, and "Walk the dog" answers that, as the first wish and as the next one.
+// It asks no desk for what it knows about walking. Once there are figures, "Stairs, please" does. Null when it is no such
+// answer, or the wish has been there since an earlier message.
+export function shortAnswer({ finder, joint, scene, goals: there }, words) {
+  if (!WHERE_IT_ASKS.includes(scene) || !finder.isRequest(words) || finder.asksSomething(words)) return null;
+  const { goals, unasked } = finder.match(words, joint || "knee"),
+    { text } = fold(words),
+    isAThing = finder.topicsIn(words).some((topic) => THINGS.includes(topic));
+  const wasThere = (id) =>
+    there.some(({ question, quote }) => question === id && !(quote && text.includes(fold(quote).text)));
+  const isAWish = ({ question, strong }) =>
+    (strong || !isAThing) && finder.byId.get(question).kind !== "worry" && !wasThere(question);
+  const wishes = { goals: goals.filter(isAWish), unasked: isAThing ? [] : unasked };
+  return wishes.goals.length || wishes.unasked.length ? wishes : null;
+}
+
+const isOnPage = (visit, id) => visit.goals.some(({ question, state }) => question === id && state !== "dropped");
+
+// "I also want to dance again", when dancing is not on the page yet.
+export function wishesMore(visit, words) {
+  const { goals, unasked } = shortAnswer(visit, words) ?? visit.finder.wishesIn(words, visit.joint || "knee");
+  const quotes = visit.goals.map(({ quote }) => fold(quote ?? "").text);
+  return (
+    goals.some(({ question }) => !isOnPage(visit, question)) ||
+    unasked.some(({ quote }) => !quotes.includes(fold(quote).text))
+  );
+}
+
+// "She cannot sit cross-legged for her prayers. Will the operation give this back?" The desks answer the
+// question, and only the page can take the goal.
+export const tellsAGoal = ({ finder, joint }, words) =>
+  Boolean(finder.english && finder.openly?.tellsAGoal(words, joint || "knee"));
+
+// Whether the goal finder may find something that is not on the page yet. In English our words
+// tell when somebody only speaks about their goals. In other languages they know too little.
+export function mayHoldAGoal(visit, words) {
+  const { goals, unasked } = visit.finder.match(words, visit.joint || "knee");
+  return (
+    !visit.finder.english ||
+    !goals.length ||
+    unasked.length > 0 ||
+    goals.some(({ question }) => !isOnPage(visit, question)) ||
+    visit.finder.asks("wish", words)
+  );
+}
+
+// "I'm scared I'll never walk again" names a goal that is not on the page yet.
+export function namesMore(visit, words) {
+  const { goals } = visit.finder.match(words, visit.joint || "knee");
+  return goals.some(({ question, strong }) => strong && !visit.goals.some((goal) => goal.question === question));
+}
+
+const WOULD_LIKE = /\b(?:id|would|wud|youd) (?:like|love)\b/;
+
+// As long as the page asks what they want to do again, most messages tell a wish. Pain after the operation is none, nor is
+// "My knee clicks when I walk" or "I was told never to kneel", and "When can I kneel again?" only asks.
+export function tellsAWish(visit, message) {
+  const { finder, joint, scene } = visit;
+  if (!WHERE_IT_ASKS.includes(scene)) return false;
+  const wishes = (told) =>
+      WOULD_LIKE.test(fold(told).text) ||
+      Boolean(finder.wordsFor("wish", NEVER_AGAIN.test(fold(told).text) ? told.replace(/\bagain\b/gi, "") : told)),
+    names = (topics) => finder.topicsIn(message).some((topic) => topics.includes(topic));
+  if (names(THINGS) && !wishes(message) && contentWords(message).length <= A_THING) return false; // "crutches" asks for a card
+  const isNone = (told) =>
+    !wishes(told) &&
+    (isATrouble(told) || Boolean(finder.wordsFor("saidSo", told)) || tellingTopic(visit, told) === "told not to");
+  const told = sentencesOf(message)
+      .map((one) => inHalves(one)[0])
+      .filter((one) => one && !isNone(one))
+      .join(" "),
+    isDone = hasBeenDone(finder, message);
+  const { goals, unasked } = finder.match(told, joint || "knee");
+  return (
+    unasked.length > 0 ||
+    goals.some(
+      ({ question }) => finder.byId.get(question).kind !== "worry" && !(isDone && PAINS.has(suffixOf(question))),
+    )
+  );
+}
+
+// "Again" and "too" also stand where nobody wants anything: "It weeps again."
+const NO_WISH_ALONE = /\b(?:again|also|too)\b/gi;
+export const namesAWish = (visit, message) =>
+  tellsAWish(visit, message) ||
+  sentencesOf(message).some(
+    (one) => WOULD_LIKE.test(fold(one).text) || Boolean(visit.finder.wordsFor("wish", one.replace(NO_WISH_ALONE, ""))),
+  );

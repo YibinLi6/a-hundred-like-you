@@ -10,7 +10,7 @@ import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
 import { COMPARE, LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
 import { isOnlyLife } from "./life.js";
-import { latestWords, questionIn, toolsWanted, wishIn } from "./route.js";
+import { latestWords, questionIn, toolsWanted, wishIn } from "./route/last-message.js";
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 
