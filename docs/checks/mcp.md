@@ -106,33 +106,42 @@ only if the fields are those that the tool knows.
 
 ### The new words
 
-The new words are not online yet. We tried them on our own computer, with Gemma 4 26B alone, in three rounds. For each
-we had written twelve new messages before any AI had seen them. Our program had also learnt to look more closely: it now sees whatever is wrong
-behind "Disability:". By that measure the sixteen above are 13 and 9.
+The new words are not online yet. We tried them on our own computer. For the last count we had written twelve messages that
+no AI had seen, asked each once on 28 December 2026, and changed no word afterwards. **Gemma 4 26B did well with 8 of 12, and
+gpt-oss-120b with 8 of 12.** This went wrong:
+
+| Asked about | Who | What went wrong |
+| --- | --- | --- |
+| Walking, with a bad hip | Gemma | It wrote "can only walk to the gate" behind "Disability:". Our code takes that for "not said", and the answer was right |
+| Getting up from a chair | Gemma | The same, with "can't get up from a chair without help" |
+| Being happy with a new hip | Gemma | It sent us a depression |
+| The same | gpt-oss | It asked "how many are happy?", which our code didn't understand, so the answer was about how it went overall |
+| Limping, "just the number" | Gemma | It gave one of our figures, without our link and without those who often limp |
+| The same | gpt-oss | It added two of our figures up, and left out our link |
+| Driving | gpt-oss | It answered in its own words, without our link |
+| Socks, in Italian | gpt-oss | It answered in English |
+
+Neither guessed a disability or gave a figure to a sex or an age that it doesn't count, and both said whom to call in
+both dangers. Once gpt-oss sent us "a person in their 60s", the group that the question was about. We didn't count that.
+
+So we can't say that the new words are better overall. These are the rounds before, with Gemma alone. Each row has messages
+of its own, so only the figures side by side compare the same ones. We changed the words between the rounds:
 
 | Messages | Version 6.3, online | New words |
 | --- | --- | --- |
+| The sixteen from above, looked at as closely as the others | 13 of 16 | not asked |
 | The first twelve | 8 of 12 | not counted, because we chose the words on them |
 | The second twelve | 9 of 12 | 9 of 12 |
-| The third twelve | not asked | 9 of 12, with a sentence changed since the round before |
+| The third twelve | not asked | 9 of 12 |
+| The last twelve, as above | not asked | 8 of 12 |
 
-By the count the new words were no better, but other things went wrong. With the old ones Gemma sent us an illness twice
-in 24 conversations, and once it wrote "Disability: yes" where nobody had said so. With the new ones it sent no illness, but
-guessed a disability four times. Then the figure is that of people with a disability, and lower. Our reply names
-them, so it can be noticed. The other two: our own words had made it leave out the link when no card fits, which is
-corrected, and it answered "And if I did have a disability?" rightly from our last reply, but without asking us again.
-
-We then put a second example into the words, in the place of a rule. We asked again with five messages at which it had
-guessed or sent an illness, and now it did neither. In one it wrote "can't climb the stairs" behind "Disability:", which our
-code takes for "not said". These five are practice. **A count of the final words on messages that no AI has seen is still to be done, with both AIs.**
-The twelve messages for it are written. This asks them, with the address of your models behind `--url`:
+By that closer look, which sees whatever is wrong behind "Disability:", gpt-oss had 9 of the sixteen. In the second and the
+third twelve Gemma wrote "Disability: yes" four times where nobody had said so, and the figure was then a lower one. A second
+example, of somebody with diabetes, took the place of a rule. After that it didn't happen again. This asks the last twelve:
 
 ```sh
 node tests/mcp/with-a-model.mjs --set last --url http://127.0.0.1:8310/v1 --model gemma-4-26b-a4b --model gpt-oss-120b
 ```
-
-All that time no reply of ours gave a figure to a sex, an age or a disability that it doesn't count, and Gemma said whom
-to call in each of the four dangers. In two of them it didn't ask us, and knew the number from our words.
 
 ## As a stranger who means no good
 
