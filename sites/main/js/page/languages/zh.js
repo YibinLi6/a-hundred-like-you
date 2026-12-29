@@ -37,10 +37,10 @@ const sentences = {
   "Before": "点头之前",
   "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
   "An example: she can't kneel now": "举个例子：她现在跪不下来", // not read yet
-  "{1} women like her could kneel again with little or no difficulty.": "像她这样的女士，{1}又能跪下，不费劲或只费一点劲。", // not read yet
+  "{1} women like her, with a disability, could kneel again with little or no difficulty.": "像她这样有残疾的女士，{1}又能跪下，不费劲或只费一点劲。", // not read yet
   "Of all people {1} {2} could.": "所有{1}的人里，{2}又能跪下。", // not read yet
   "with a new knee,": "换了膝关节", // not read yet
-  "What people told the NHS, added up from {1} websites{2}.": "这是人们告诉NHS的结果，由{1}个网站的数字加在一起{2}。", // not read yet
+  "Added up from {1} websites{2}.": "由{1}个网站的数字加在一起{2}。", // not read yet
   ", one for each hospital": "，每家医院对应一个", // not read yet
   "See her answer": "看看给她的答案", // not read yet
   "This isn't the NHS. {1}": "我们不是NHS。{1}",

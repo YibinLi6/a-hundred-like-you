@@ -67,9 +67,9 @@ One page, and the same hundred people on it all the time.
 *My knee* or *My hip* and then pictures. Below, the page says where the numbers come from, why it takes
 256 desks, and that it isn't the NHS.
 
-One woman in the crowd holds up an example: she can't kneel now, and 12 of 100 women like her could kneel again.
-*See her answer* (`/?example`) opens it finished, without a question first and without an AI, counted from the desks as
-every other. It is a visit in her words, so everything works in it, and the page says "her" where it would say "you".
+One woman in the crowd holds up an example: she can't kneel now, and 12 of 100 women like her,
+with a disability, could kneel again. *See her answer* (`/?example`) opens it finished, without a question first and
+without an AI, counted from the desks as every other. It is a visit in her words, so everything works in it, and the page says "her" where it would say "you".
 A white line at the top says the whole time whose it is, and leads back to one's own words.
 
 While somebody writes, a few people near the box act out what they read there: they kneel and plant tulips, or
