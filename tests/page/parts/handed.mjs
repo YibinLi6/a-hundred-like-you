@@ -342,16 +342,19 @@ export function handed(world) {
 
   // Firefox before 125 can't tell where a sentence ends.
   test("an older Firefox shows what somebody else wrote, too, and its first sentence is large there", async (t) => {
-    const said = async (before) => {
-      const page = await openPage(t, world.sites, { ...found("reply:1"), before });
+    const first = "A range, such as 0.6 to 0.9, says how sure a figure is.",
+      rest = "A wide one says little.";
+    const log = [{ ...THEIRS, reply: { text: `${first} ${rest}` } }];
+    for (const before of [undefined, (page) => page.addInitScript(() => delete Intl.Segmenter)]) {
+      const page = await openPage(t, world.sites, {
+        kept: visitWith(["knee-kneel"], { log }),
+        place: { ...NUMBER, view: "found", refs: ["reply:1"] },
+        before,
+      });
       await scene(page, "found");
-      const [whole, first] = [await textOf(page, "#found blockquote"), await textOf(page, "#found blockquote span")];
+      assert.deepEqual(await page.locator("#found blockquote q > span").allInnerTexts(), [first, rest]);
       await page.close();
-      return [whole, first];
-    };
-    const [whole, first] = await said((page) => page.addInitScript(() => delete Intl.Segmenter));
-    assert.ok(first.length > 10 && whole.startsWith(first) && whole.length > first.length, `${first} | ${whole}`);
-    assert.deepEqual([whole, first], await said());
+    }
   });
 
   test("the addresses that the desks have online fit into every window", async (t) => {
