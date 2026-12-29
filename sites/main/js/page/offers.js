@@ -223,13 +223,20 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   function keepFirst() {
     if (kept || !element.offsetHeight) return;
     kept = document.querySelector("main > :not([hidden]) .first");
-    kept?.style.setProperty("--bar", getComputedStyle(kept).getPropertyValue("--bar")); // in a low window that is less than the bar's height (ui.css)
+    if (!kept) return;
+    kept.style.setProperty("--bar", getComputedStyle(kept).getPropertyValue("--bar")); // in a low window that is less than the bar's height (ui.css)
+    stage.keep(true);
+  }
+  function letGo() {
+    if (!kept) return;
+    kept.style.removeProperty("--bar");
+    kept = null;
+    stage.keep(false);
   }
   function freeFirst() {
     if (!kept) return;
     stay(() => {
-      kept.style.removeProperty("--bar");
-      kept = null;
+      letGo();
       keepRoom();
     });
   }
@@ -331,8 +338,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
       isCounted = isKnown;
       isLater = isWhole = isSlim = false;
       opened = 0;
-      kept?.style.removeProperty("--bar");
-      kept = null;
+      letGo();
       draw();
     },
   };

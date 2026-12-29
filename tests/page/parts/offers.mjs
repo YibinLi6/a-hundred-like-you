@@ -275,7 +275,11 @@ export function offers(world) {
       await page.waitForTimeout(300);
       if (width > 700) assert.equal(await slips.isVisible(), true, `${at}: beside the number it is whole`);
       const place = () =>
-        page.evaluate(() => Math.round(document.querySelector("#limits h2").getBoundingClientRect().top + scrollY));
+        page.evaluate(() =>
+          ["#limits h2", "#stage"].map((name) =>
+            Math.round(document.querySelector(name).getBoundingClientRect().top + scrollY),
+          ),
+        );
       const look = () =>
         page.evaluate(() => {
           const what = document.querySelector("#guide .offer .what");
@@ -300,7 +304,7 @@ export function offers(world) {
         `${at}: ${JSON.stringify(folded)}, and the box has ${empty}`,
       );
       assert.equal(await slips.isVisible(), false);
-      assert.equal(await place(), before, `${at}: the page has moved`);
+      assert.deepEqual(await place(), before, `${at}: the page or its people have moved`);
       assert.deepEqual(await page.locator(".voice p").allInnerTexts(), said, "a screen reader hears nothing new");
       await scrolled(0);
       assert.equal(await slips.isVisible(), false, `${at}: it folds once`);
