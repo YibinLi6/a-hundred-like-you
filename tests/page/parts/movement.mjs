@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { offer } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, openPage, titleOf } from "../helpers/window.mjs";
+import { boxes, openPage, scene, titleOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
 
 const HER = { sex: "woman", disability: "yes" };
@@ -154,6 +154,34 @@ export function movement(world) {
       false,
       "it can't come back",
     );
+  });
+
+  test("a new scene is seen from its top, also when the guide's bar rises over a button of the one that goes", async (t) => {
+    const page = await openPage(t, world.sites, {
+      still: false,
+      kept: visitWith([], { off: true }),
+      width: 1366,
+      height: 768,
+    });
+    const rises = await page.evaluate(() => {
+      const bar = document.getElementById("guide"),
+        send = document.querySelector("#arrive [type=submit]");
+      window.met = false; // whether the bar stood over that button while it could still be seen
+      new ResizeObserver(() => {
+        const at = send.getBoundingClientRect();
+        window.met ||= at.height > 0 && at.bottom > bar.getBoundingClientRect().top;
+      }).observe(bar);
+      return send.getBoundingClientRect().bottom;
+    });
+    await page.locator("#say").fill("I live alone. I want to kneel among my tulips again. Is a new knee right for me?");
+    await page.keyboard.press("Enter");
+    await scene(page, "heard");
+    await page.waitForFunction(() => !document.documentElement.classList.contains("turning"));
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => window.met), true, `the button ended at ${rises}`);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    const [title] = await boxes(page, "#heard h1");
+    assert.ok(title.top > 0, String(title.top));
   });
 
   test("the chosen answer looks chosen before the next question comes", async (t) => {

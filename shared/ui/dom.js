@@ -64,7 +64,7 @@ export const isShown = (node) => node.getClientRects().length > 0;
 
 /**
  * When the bar at the foot of the window rises over what the visitor needs next, the page moves up with it. Where they have
- * scrolled away from that, it stays.
+ * scrolled away from that, it stays, and also while that is only fading, with a scene that has gone (page/turning.js).
  *
  * :param find: () => the element that has to be in sight now, or nothing
  */
@@ -75,7 +75,7 @@ export function keepAbove(bar, find) {
       hasGrown = height > was,
       one = find();
     was = height;
-    if (!hasGrown || !one || !isShown(one)) return;
+    if (!hasGrown || !one || !isShown(one) || one.closest("[inert]")) return;
     const at = one.getBoundingClientRect();
     if (at.bottom > top && at.top < innerHeight) one.scrollIntoView({ block: "nearest", behavior: "instant" });
   });
