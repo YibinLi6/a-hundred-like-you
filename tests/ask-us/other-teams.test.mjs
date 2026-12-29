@@ -86,7 +86,7 @@ test("every address of ours is one that we publish, and the pictures are there",
   for (const address of page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g))
     assert.ok(ours.includes(address), address);
   const pictures = [...page.matchAll(/!\[[^\]]{40,}\]\(([\w-]+\.png)\)/g)].map(([, file]) => file);
-  assert.equal(pictures.length, 2);
+  assert.equal(pictures.length, 3);
   for (const file of pictures) assert.ok(existsSync(inRoot("docs", "checks", file)), file);
 });
 
