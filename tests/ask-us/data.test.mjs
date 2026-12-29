@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { cost } from "../agents/helpers/cost.mjs";
 import { catalogue, load } from "../agents/helpers/source.mjs";
 
 const { unfold } = await load("sites/main/bridge/form.js");
@@ -145,4 +146,16 @@ test("what isn't given is not known, and never a no", () => {
   ]) {
     assert.deepEqual(read(request), { asked: ["knee-kneel"], facts: {} }, request);
   }
+});
+
+test("a word that every object in JavaScript knows is a word like any other", () => {
+  for (const request of ["assistant=constructor&user=kneel", '{"assistant": "__proto__", "user": "kneel"}'])
+    assert.equal(unfold(request).includes("native code"), false, request);
+});
+
+test("one endless word behind a question holds nobody up", () => {
+  const request = `New knee. How many can kneel? How often does she kneel? ${"a".repeat(45)}!`; // twice the time with every three letters
+  const took = cost(() => read(request));
+  assert.ok(took < 1000, `${Math.round(took)} ms`);
+  assert.ok(cost(() => read(`New knee. How many can kneel? How often does she kneel? ${"a".repeat(3900)}!`)) < 1000);
 });

@@ -485,6 +485,25 @@ test("whoever stops the message, or writes the next one, hears nothing more abou
   }
 });
 
+test("whoever stops while the page still waits for its AI is not heard after that", async () => {
+  const words = "Nobody has to carry me up these steps by Friday",
+    { said, agents, asked } = await open(),
+    { manifest } = agents;
+  let isStopped = false;
+  // The setup is not there yet when it is looked for, and they stop just then.
+  Object.defineProperty(agents, "manifest", {
+    get() {
+      if (isStopped || !agents.busy) return manifest;
+      isStopped = true;
+      agents.stop();
+      return null;
+    },
+  });
+  assert.equal((await said(words)).stopped, true);
+  await wait(3_200);
+  assert.deepEqual([isStopped, asked().length, model.heardAbout(words).length], [true, 0, 0]);
+});
+
 test("it is not asked when code has found a sign, nor when they go on after that", async () => {
   const words = "I have chest pain right now",
     { said, agents, asked } = await open();

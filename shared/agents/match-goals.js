@@ -23,6 +23,7 @@ import {
 import { jointIn } from "./joints.js";
 import { languageOf } from "./language.js";
 import { OTHER_LANGUAGES } from "./other-languages.js";
+import { saysNoWish } from "./no-wish.js";
 import { sentencesIn } from "./questions.js";
 import { clauses, fold, withoutOpening } from "./quotes.js";
 import { isTheWayToTheShops } from "./to-the-shops.js";
@@ -239,6 +240,7 @@ export class GoalMatcher {
     const unasked = [];
     for (const clause of clauses(text)) {
       const quote = withoutOpening(clause).text;
+      if (saysNoWish(clause.text, language)) continue;
       const { ids, strong } = this.questionsIn(clause.text, joint, language);
       if (this.isAboutTheChoice(clause.text) && !strong) continue;
       const closest = this.neverAsked(clause.text, joint, { weak: !strong });

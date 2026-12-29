@@ -3,6 +3,7 @@
 
 import { isBackground } from "../agents/background.js";
 import { sentencesOf } from "../agents/caption.js";
+import { saysNoWish } from "../agents/no-wish.js";
 import { clauseAt, clauses, contentWords, findExact, findNearest, fold, withoutOpening } from "../agents/quotes.js";
 
 /** A card has room for so many characters. */
@@ -71,6 +72,7 @@ export function readFinding(finder, { quote, field, asked, joint, text }) {
   }
   const typed = settled.quote;
   if (onlyAsks(typed)) return { findings };
+  if (clauses(typed).every((clause) => saysNoWish(clause.text, finder.language))) return { findings };
   const never = finder.neverAsked(typed, joint, { weak: !ids.some((id) => finder.fit(id, typed)) });
   const direct = ids.filter((id) => finder.fit(id, typed) && !never?.includes(id));
   const about = (question) => ({ quote: shorten(typed, (clause) => finder.fit(question, clause)), question });

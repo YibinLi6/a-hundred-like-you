@@ -135,6 +135,7 @@ export class Wording {
       open = !isSeen && isForeign(language) && toTranslate(text, leads);
     if (!open) return text;
     await whenReady();
+    turn.abort.signal.throwIfAborted();
     turn.onCaption(this.guarded(text, turn), { final: false });
     const translated = await translate(open, language, ask);
     return translated ? joined([open.head, translated, open.tail]) : text;

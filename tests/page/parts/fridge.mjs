@@ -206,7 +206,10 @@ export function fridge(world) {
 
   test("both numbers to call show that they have the focus", async (t) => {
     const { page } = await open(t);
-    for (const link of await page.locator(".fridge-calls a:visible").all()) {
+    await page.locator(".fridge-calls a:visible").first().waitFor();
+    const links = await page.locator(".fridge-calls a:visible").all();
+    assert.ok(links.length >= 2, `${links.length} links`);
+    for (const link of links) {
       await link.scrollIntoViewIfNeeded();
       await page.keyboard.press("Tab"); // so that the page knows that somebody goes by keys
       await link.focus();
