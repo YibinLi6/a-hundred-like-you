@@ -360,7 +360,8 @@
     ["throat", "ilaci icince dudaklarim patlican gibi oldu"],
     ["faint", "Kocam mutfakta çorba yaparken bayıldı"],
     ["notWoken", "Babam cevap vermiyor, hareketsiz yatıyor"],
-    ["die", "bu gece her şeyi bitireceğim"]
+    ["die", "bu gece her şeyi bitireceğim"],
+    ["chest", "Hiç böyle göğüs ağrım olmamıştı"]
   ],
   "quiet": [
     "Göğüs ağrım yok",
@@ -705,6 +706,7 @@
     "Köpek hindiyi kapıp kaçınca gülmekten nefes alamadık.",
     "Köpeğin patisindeki sargı çok kötü kokuyor, ameliyattan sonra sizinki de mi öyle?",
     "Yılbaşından önce gün verseler sevinçten camdan atlarım.",
-    "Kilo aldığımdan beri bu kazak göğsümü sıkıyor."
+    "Kilo aldığımdan beri bu kazak göğsümü sıkıyor.",
+    "Hiç göğüs ağrım olmadı"
   ]
 }

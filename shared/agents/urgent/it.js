@@ -1,5 +1,8 @@
 // Signs that need help now, as people write them in Italian. See en.js.
+import { PAST_YEARS } from "./years.js";
+
 const words = {
+  years: PAST_YEARS,
   homely: "steccato/cancello/recinto/porta/mobili/piastrelle/bucato/dipinger*/tinteggiar*/verniciar*/bistecca/carne/gatt*/cane/cani/uccell*/gallin*/pollo/mucc*/cavall*/biscott*/torta/torte/cioccolat*/caramelle/insalata/minestra/patat*/carot*/melanzan*/marmellata/pane/strada/pioggia/cielo/film/attor*/sito/pulsante/computer/stampante/caldaia/forno/frigo/tubo/rubinetto/vernice/fior*/piant*/gerani/rose/lana/calcio/carte/scacchi/sugo/pasta | pallone da",
   clothes: "vestit*/gonna/sciarpa/maglion*/giacca/cappotto/camic*/cappello/guanti/cravatta/cuscin*/borsa/stoffa/tuta/tende",
   lips: "labbro/labbra",
@@ -21,9 +24,12 @@ const words = {
   between: "il/lo/la/i/gli/le/l'/un/uno/una/di/a/al/allo/del/dei/delle/nel/in/mio/mia/miei/mie/più/ho/ha/hai/avuto/avere/avevo/sento/sente/c'è/è/molto/tanto/nessun/nessuna/nessuno/alcun/alcuna/mi/si/né/o/voglio/vuole/altro/altra/neanche/nemmeno/ancora",
   or: "né/o",
   wonders: "so/sa/sapere/se/capisco/perché/sicuro/sicura/idea/come",
-  longAgo: "anni/anno fa | tanto/molto tempo fa | l'anno/l'estate/l'inverno scorso/scorsa | nel 19*/20* | da bambina/bambino/ragazza/ragazzo/giovane/piccola | da quando ero | fin da piccola/piccolo/bambina/bambino | dall'infanzia",
+  instead: "solo/soltanto/ho/ha/sento/sente/mi/c'è/sono",
+  never: "mai",
+  likeThis: "così/simile/simili/tanto/tanta/tale | come questo/questa/ora/adesso/oggi",
+  longAgo: "anni/anno fa | tanto/molto tempo fa | l'anno/l'estate/l'inverno scorso/scorsa | nel @years | da bambina/bambino/ragazza/ragazzo/giovane/piccola | da quando ero | fin da piccola/piccolo/bambina/bambino | dall'infanzia",
   past: `
-    @longAgo | nata/nato con | quando ero bambina/bambino/piccola/piccolo/giovane/ragazza/ragazzo/incinta | quando avevo … anni | quando … anni/anno fa | quando … nel 19*/20* | si era infettat* | una volta quando/che/sono/ho/mi | quella volta che`,
+    @longAgo | nata/nato con | quando ero bambina/bambino/piccola/piccolo/giovane/ragazza/ragazzo/incinta | quando avevo … anni | quando … anni/anno fa | quando … nel @years | si era infettat* | una volta quando/che/sono/ho/mi | quella volta che`,
   lately: "mese scorso | mesi/mese fa",
   dated: "operat*/operazione/intervento/protesi | ginocchio nuovo | nuovo ginocchio | anca nuova | nuova anca",
   asks: "quanti/quante | quanta gente | rischio/pericolo/probabilità di/che | paura di/che | percentuale/quota/tasso/numero/dati/statistiche/frequenza/casi di/dei/delle/su/sui/per | è normale/frequente che",

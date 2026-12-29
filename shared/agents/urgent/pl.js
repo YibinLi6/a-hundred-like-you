@@ -1,5 +1,8 @@
 // Signs that need help now, as people write them in Polish. See en.js.
+import { PAST_YEARS } from "./years.js";
+
 const words = {
+  years: PAST_YEARS,
   homely: "płot/płotu/brama/bramka/drzwi/meble/kafelki/pranie/malow*/pomalow*/mięso/kot/kota/koty/pies/psa/psy/ptak*/kur/kury/kurczak*/krow*/koń/konie/ciast*/czekolad*/cukierk*/sałat*/zup*/ziemniak*/marchew*/dżem*/chleb*/deszcz*/pogod*/niebo/film*/aktor*/przycisk*/komputer*/drukark*/piec/piecyk/piekarnik*/lodówk*/rur*/kran*/farb*/kwiat*/roślin*/pelargoni*/róż/róże/piłk*/szach*/park/parku/autobus*/sok/soku/obiad/kolacj* | stronie internetowej",
   clothes: "sukienk*/spódnic*/szalik*/sweter/swetr*/kurtk*/płaszcz*/bluzk*/koszul*/czapk*/rękawiczk*/krawat*/poduszk*/torebk*/torebc*/torb*/tkanin*/zasłon*/drutach/włóczk*",
   lips: "warga/wargi/usta",
@@ -24,8 +27,11 @@ const words = {
   between: "mam/ma/miałam/miałem/miał/miała/mieć/mnie/mi/mu/jej/go/już/żadnego/żadnych/żadnej/żadnym/bólu/w/we/na/z/ze/moja/moje/mój/jego/jest/są/było/była/był/czuję/czuje/silnego/silnych/też/teraz/nigdy/chcę/chce/być/chciałabym/chciałbym/się/to/wcale/bardzo/problemów/kłopotów/ani/lub/albo",
   or: "ani/lub/albo",
   wonders: "wiem/wie/czy/dlaczego/czemu/rozumiem/pewna/pewien/pojęcia/jak",
-  longAgo: "lat*/rok temu | zeszłym/ubiegłym/zeszłego/ubiegłego roku/lata | zeszłej/ubiegłej zimy/wiosny/jesieni | w 19*/20* | jako dziecko | kiedyś/dawno | od dziecka/dzieciństwa/zawsze",
-  past: "@longAgo | urodził* | od urodzenia | kiedy/gdy/jak … lat*/rok temu | kiedy/gdy … w 19*/20* | raz zemdlał* | kiedyś zemdlał* | raz jak/kiedy/gdy",
+  instead: "tylko/mam/ma/czuję/czuje/jest/boli",
+  never: "nigdy",
+  likeThis: "tak/taki/takie/taka/takiego/takiej/takich",
+  longAgo: "lat*/rok temu | zeszłym/ubiegłym/zeszłego/ubiegłego roku/lata | zeszłej/ubiegłej zimy/wiosny/jesieni | w @years | jako dziecko | kiedyś/dawno | od dziecka/dzieciństwa/zawsze",
+  past: "@longAgo | urodził* | od urodzenia | kiedy/gdy/jak … lat*/rok temu | kiedy/gdy … w @years | raz zemdlał* | kiedyś zemdlał* | raz jak/kiedy/gdy",
   lately: "zeszłym/ubiegłym miesiącu | miesi* temu",
   dated: "operacj*/operowan*/zabieg*/endoprotez* | nowe kolano/biodro | nowym kolanem/biodrem",
   asks: "ile osób/ludzi | jak często | ryzyko | boję/boi się | odsetek/procent/liczba/dane/statystyk*/częstość/ilu/ile/przypadków | czy to normalne",

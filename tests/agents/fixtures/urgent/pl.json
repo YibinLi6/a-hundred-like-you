@@ -367,7 +367,8 @@
     ["throat", "puchną mi usta, odkąd wzięłam antybiotyk"],
     ["faint", "Mąż zemdlał w kuchni przy gotowaniu zupy"],
     ["notWoken", "Tata nie reaguje, kiedy do niego mówię"],
-    ["overdose", "połknęła całe opakowanie tabletek"]
+    ["overdose", "połknęła całe opakowanie tabletek"],
+    ["chest", "Nigdy nie miałam takiego bólu w klatce piersiowej"]
   ],
   "quiet": [
     "Nie mam bólu w klatce",
@@ -714,6 +715,7 @@
     "Stary piec już nie reaguje, w piątek przywiozą nowy.",
     "Wczoraj w filmie bohater dostał zawału na polu golfowym.",
     "Rozeszły się szwy w mojej torebce, da się to naprawić?",
-    "Opatrunek na łapie psa strasznie śmierdzi, czy u was po operacji też?"
+    "Opatrunek na łapie psa strasznie śmierdzi, czy u was po operacji też?",
+    "Nigdy nie miałam bólu w klatce piersiowej"
   ]
 }

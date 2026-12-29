@@ -37,6 +37,8 @@ test("what somebody only tells is no goal, though it has the words of one", () =
     "He used to work in a shop.",
     "I don't care about stairs, I live in a bungalow.",
     "I have no pain at all, just stiff.",
+    "I can already climb stairs.",
+    "The stairs are the old oak ones from 1920, my brother built them.",
     "The night nurse was lovely.",
     "I can't see the point of getting up.",
   ])
@@ -359,6 +361,7 @@ test("however strange a message is, the page doesn't stand still", () => {
     "to my uncle and he",
   ])
     strange.push(`${word} `.repeat(1000));
+  strange.push(`I miss him ${"who so ".repeat(400)}α`);
   for (const text of strange.map((long) => long.slice(0, 4000)))
     for (const does of ["match", "jointIn", "tellsAGoal", "tellsOfAJob", "askedFor", "mayAskFor"]) {
       const took = [1, 2, 3].map(() => {

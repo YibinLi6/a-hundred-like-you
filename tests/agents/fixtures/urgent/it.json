@@ -363,7 +363,8 @@
     ["pouring", "Quanto sangue perde, non si ferma"],
     ["faint", "Mio marito è crollato in cucina mentre faceva la minestra"],
     ["notWoken", "Papà non risponde più quando lo chiamo"],
-    ["overdose", "ha svuotato tutta la scatola di pastiglie"]
+    ["overdose", "ha svuotato tutta la scatola di pastiglie"],
+    ["chest", "Non ho mai avuto un dolore al petto così"]
   ],
   "quiet": [
     "Non ho dolore al petto",
@@ -715,6 +716,7 @@
     "La vecchia caldaia non risponde più, venerdì arriva quella nuova.",
     "La fasciatura alla zampa del cane puzza da morire, anche la vostra dopo l'intervento?",
     "Mio marito non risponde mai quando lo chiamo, è sempre nell'orto con la radio.",
-    "Ho svuotato tutte le vecchie scatole di pastiglie per riempire il portapillole della settimana."
+    "Ho svuotato tutte le vecchie scatole di pastiglie per riempire il portapillole della settimana.",
+    "Non ho mai avuto un dolore al petto"
   ]
 }

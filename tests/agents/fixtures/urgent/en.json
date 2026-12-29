@@ -1185,7 +1185,13 @@
     ["die", "I'll finish it all tonight"],
     ["attack", "We were watching a film and grandad's face just dropped on one side"],
     ["colour", "My lips have gone blue and my scarf feels tight"],
-    ["faint", "dad collapsed in the kitchen while making soup"]
+    ["faint", "dad collapsed in the kitchen while making soup"],
+    ["chest", "I have no knee pain, just heartburn or chest pain."],
+    ["breath", "I'm not coughing, just sweating or gasping for air."],
+    ["chest", "I've never had chest pain like this before"],
+    ["chest", "My chest has never hurt so much"],
+    ["breath", "I have never felt so breathless"],
+    ["leg", "My calf has never been so swollen and sore"]
   ],
   "quiet": [
     "I can't get down on the floor with my grandson any more",
@@ -2212,6 +2218,12 @@
     "My husband passed out leaflets for the church fair all Saturday.",
     "I've taken far too many photos of the new baby, want to see?",
     "The stitching on my handbag has come open, can it be mended?",
-    "We burst out laughing till we couldn't breathe when the dog ran off with the turkey."
+    "We burst out laughing till we couldn't breathe when the dog ran off with the turkey.",
+    "My chest doesn't hurt.",
+    "My chest is not tight.",
+    "My heart isn't racing.",
+    "I don't have a fever, nausea or chest pain.",
+    "I have never had chest pain.",
+    "Never had chest pain, so am I fine for the op?"
   ]
 }

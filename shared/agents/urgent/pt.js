@@ -1,5 +1,8 @@
 // Signs that need help now, as people write them in Portuguese. See en.js.
+import { PAST_YEARS } from "./years.js";
+
 const words = {
+  years: PAST_YEARS,
   homely: "vedação/cerca/portão/porta/móveis/azulejos/roupa/pintar/perro/bife*/carne/arroz/gat*/cão/cães/cachorr*/pássaro*/galinha*/frango/vaca*/cavalo*/bolach*/biscoit*/bolo/bolos/chocolate/salada/sopa/feijão/almoço/cenoura*/beringela*/berinjela*/pão/estrada/chuva/céu/filme*/ator*/atriz/página/site/botão/computador/impressora/caldeira/forno/frigorífico/geladeira/cano/torneira/tinta/parede*/flor/flores/planta*/rosas/futebol/jogo/cartas/xadrez/verão/molho | tempo que | jardim seco",
   clothes: "vestido*/saia/cachecol/camisola*/casaco/blusa/camisa*/chapéu/luvas/gravata/almofada*/mala/carteira/tecido*/cortina*",
   lips: "lábio/lábios/boca",
@@ -15,11 +18,14 @@ const words = {
   no: "não/sem/nunca/nem/nenhum*",
   turn: "mas/e/porque/desde/agora/quando",
   goesOn: "porque/desde/quando/que/se",
-  between: "o/a/os/as/um/uma/uns/de/do/da/no/na/em/ao/meu/minha/seu/sua/mais/tenho/tem/tinha/ter/tido/sinto/sente/há/é/muito/muita/nenhum/nenhuma/qualquer/me/se/lhe/nem/ou/quero/quer/vou/já/nada/estou/está/com/houve",
+  between: "o/a/os/as/um/uma/uns/de/do/da/no/na/em/ao/meu/minha/seu/sua/mais/tenho/tem/tinha/tive/teve/ter/tido/sinto/sente/há/é/muito/muita/nenhum/nenhuma/qualquer/me/se/lhe/nem/ou/quero/quer/vou/já/nada/estou/está/com/houve",
   or: "nem/ou",
   wonders: "sei/sabe/saber/se/percebo/porque/certeza/ideia/como",
-  longAgo: "teve/tiveram/morreu/morreram/deu/sofreu … há … anos/ano | há … anos/ano que morreu/teve | anos/ano atrás | ano/verão/inverno passado | em 19*/20* | em criança/solteira | desde criança/pequena/pequeno/sempre/miúda/miúdo | em miúda/miúdo",
-  past: `@longAgo | há … anos/ano | nasci/nascença | quando era criança/pequena/pequeno/nova/novo/jovem/miúda/miúdo/menina/menino/rapariga/rapaz | quando tinha … anos | quando estava grávida | quando … há … anos/ano | quando … em 19*/20* | já lá vão … anos | uma vez desmaiei/caí/tive/fiquei | em miúda/miúdo/pequena/pequeno/criança/novo/nova | uma vez quando | sempre que via/vejo/vê | daquela vez`,
+  instead: "só/apenas/tenho/tem/sinto/sente/estou/está/dói",
+  never: "nunca/jamais",
+  likeThis: "assim/tão/tanto/tanta/igual | como esta/este/isto/agora/hoje",
+  longAgo: "teve/tiveram/morreu/morreram/deu/sofreu … há … anos/ano | há … anos/ano que morreu/teve | anos/ano atrás | ano/verão/inverno passado | em @years | em criança/solteira | desde criança/pequena/pequeno/sempre/miúda/miúdo | em miúda/miúdo",
+  past: `@longAgo | há … anos/ano | nasci/nascença | quando era criança/pequena/pequeno/nova/novo/jovem/miúda/miúdo/menina/menino/rapariga/rapaz | quando tinha … anos | quando estava grávida | quando … há … anos/ano | quando … em @years | já lá vão … anos | uma vez desmaiei/caí/tive/fiquei | em miúda/miúdo/pequena/pequeno/criança/novo/nova | uma vez quando | sempre que via/vejo/vê | daquela vez`,
   lately: "mês passado | há … meses/mês | meses/mês atrás",
   dated: "operad*/operação/cirurgia/prótese | joelho/quadril novo | novo joelho/quadril | anca nova | nova anca",
   asks: "quantos/quantas | quanta gente | risco/perigo/probabilidade de/que | medo de/que | percentagem/porcentagem/taxa/número/dados/estatísticas/proporção/casos/frequência de/dos/das/sobre | é normal/comum/frequente",

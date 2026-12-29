@@ -117,7 +117,7 @@ export function patternOf(line, words = {}, inSigns = isInSigns(textOf(line), wo
       if (token.startsWith("…")) {
         const [, isOver, near] = token.match(/^…(,?)(\w+)$/),
           comma = isOver && `(?: /${space ? "" : " "})?`;
-        return `${made}(?:${comma}${space}(?:${patternOf(words[near], words)})){0,5}?${comma}`;
+        return `${made}((?:${comma}${space}(?:${patternOf(words[near], words)})){0,5}?)${comma}`;
       }
       if (token === "_") return `${made}${made && space}[^ /.~]${space && "+"}`;
       return `${made}${made && space}(?:${token.split("/").map(word).join("|")})`;

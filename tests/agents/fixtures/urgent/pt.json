@@ -357,7 +357,8 @@
     ["throat", "meus lábios tão inchando desde que tomei o antibiótico"],
     ["faint", "O meu marido desmaiou na cozinha a fazer a sopa"],
     ["notWoken", "O meu pai não responde quando o chamo e não dá sinal de vida"],
-    ["die", "vou atirar-me da varanda"]
+    ["die", "vou atirar-me da varanda"],
+    ["chest", "Nunca tive uma dor no peito assim"]
   ],
   "quiet": [
     "Não tenho dor no peito",
@@ -706,6 +707,7 @@
     "As minhas meias de compressão largam tinta e fiquei com os dedos dos pés azuis.",
     "O gato caiu para o lado no sofá depois de correr atrás das moscas a manhã toda.",
     "Esta camisola aperta-me no peito desde que engordei.",
-    "Não se percebe nada da letra do cirurgião."
+    "Não se percebe nada da letra do cirurgião.",
+    "Nunca tive uma dor no peito"
   ]
 }

@@ -370,7 +370,8 @@
     ["throat", "meine lippen schwellen an, seit ich das antibiotikum genommen hab"],
     ["faint", "Mein Mann ist beim Kochen in der Küche zusammengebrochen"],
     ["notWoken", "Papa reagiert nicht mehr wenn ich ihn anspreche"],
-    ["overdose", "sie hat eine ganze Flasche Hustensaft und Tabletten geschluckt"]
+    ["overdose", "sie hat eine ganze Flasche Hustensaft und Tabletten geschluckt"],
+    ["chest", "Ich hatte noch nie solche Schmerzen in der Brust"]
   ],
   "quiet": [
     "Ich habe keine Schmerzen in der Brust",
@@ -726,6 +727,7 @@
     "Unsere alte Heizung reagiert nicht mehr, am Freitag kommt die neue.",
     "Die Naht an meiner Handtasche ist aufgegangen, kann man das flicken?",
     "Wir haben gelacht, bis wir keine Luft mehr bekamen, als der Hund mit der Gans davonlief.",
-    "Der Verband an der Pfote vom Hund stinkt furchtbar, Ihrer nach der OP auch?"
+    "Der Verband an der Pfote vom Hund stinkt furchtbar, Ihrer nach der OP auch?",
+    "Ich hatte noch nie Schmerzen in der Brust"
   ]
 }

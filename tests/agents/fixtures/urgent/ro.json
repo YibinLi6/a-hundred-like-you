@@ -357,7 +357,8 @@
     ["throat", "mi se umflă buzele de când am luat antibioticul"],
     ["faint", "Soțul meu a leșinat în bucătărie când făcea supa"],
     ["notWoken", "Tata nu mai răspunde când îl strig"],
-    ["die", "vreau să mă arunc de la balcon"]
+    ["die", "vreau să mă arunc de la balcon"],
+    ["chest", "N-am avut niciodată o durere în piept ca asta"]
   ],
   "quiet": [
     "Nu am durere în piept",
@@ -702,6 +703,7 @@
     "Centrala veche nu mai răspunde, vineri vine cea nouă.",
     "S-a desfăcut cusătura de la geanta mea, se poate repara?",
     "Am râs până n-am mai putut respira când câinele a fugit cu friptura.",
-    "Bandajul de la laba câinelui miroase îngrozitor, și al vostru după operație?"
+    "Bandajul de la laba câinelui miroase îngrozitor, și al vostru după operație?",
+    "N-am avut niciodată o durere în piept"
   ]
 }

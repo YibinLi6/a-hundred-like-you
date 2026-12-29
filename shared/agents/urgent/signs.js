@@ -83,7 +83,7 @@ export const SIGNS = [
   { id: "wound", call: "111", or: "GP", doubt: true, when: ["wound -homely -clothes", "woundIs,weeps,-homely,-clothes,!isOver", "woundIs,hot,-homely,-clothes,!isOver", "woundIs,angry,turns,!isOver", "jointLeaks !isOver", "leaks +newJoint !isOver", "leaks +operated !isOver"] },
   { id: "numbFoot", call: "111", or: "GP", doubt: true, when: ["numbFoot +operated -usual", "numbFoot +after -usual"] },
   { id: "hotJoint", call: "111", or: "GP", doubt: true, when: ["hotJoint", "swollenJoint fever"] },
-  { id: "fever", call: "111", or: "GP", doubt: true, when: ["fever +operated", "fever +after", "fever woundIs", "fever +newJoint"] },
+  { id: "fever", call: "111", or: "GP", doubt: true, when: ["fever +operated -warmJoint", "fever +after -warmJoint", "fever woundIs", "fever +newJoint -warmJoint"] },
   { id: "hotJoint", call: "111", or: "GP", doubt: true, when: ["swollen +joint fever", "red +joint fever", "jointHot fever", "jointHot +newJoint onset", "worse +joint fever", "sore +joint fever", "warm swollen +joint unwell", "warm swollen +joint onset", "warm +joint fever", "red +joint hot sudden", "red +newJoint hot", "red +joint hot +operated"] },
   { id: "chills", call: "111", or: "GP", doubt: true, when: ["feverish chilled"] },
   { id: "suddenPain", call: "111", or: "GP", doubt: true, when: ["badHip onset -usual", "+hip badPain onset -usual"] },

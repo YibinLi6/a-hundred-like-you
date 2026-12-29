@@ -1,5 +1,8 @@
 // Signs that need help now, as people write them in Romanian. See en.js.
+import { PAST_YEARS } from "./years.js";
+
 const words = {
+  years: PAST_YEARS,
   homely: "gard*/poarta/ușa/mobila/faianța/rufe/rufele/vopsi*/vopsesc/vopsea/carne/carnea/câinel*/pisic*/vacă/vaci/vaca/pui/câine/câini/câinele/pasăre/păsări/găin*/cal/calul/biscuiț*/prăjitur*/ciocolat*/bomboane/salat*/ciorb*/supă/supa/cartof*/morcov*/dulceaț*/pâine/drum/drumul/ploaie/ploua/cerul/film*/actor*/site/buton*/calculator*/imprimant*/centrala/cuptor*/frigider*/țeav*/robinet*/vopse*/pereții/flori/florile/plant*/trandafir*/fotbal/mingea/cărți/șah/minte/rețetă | pui de | pui la | scaunul din | scaun negru | scaun nou | masa din",
   clothes: "rochi*/fust*/fular*/pulover*/jachet*/palton*/bluz*/cămaș*/pălări*/mănuși/cravat*/pern*/geant*/stof*/lână/perdele",
   lips: "buza/buze/buzele",
@@ -23,9 +26,12 @@ const words = {
   between: "am/are/aveam/avea/a/mai/nici/o/un/de/în/la/pe/cu/din/mă/îmi/își/se/i/simt/simte/avut/deloc/durere/dureri/durerea/niciun/nicio/mare/mari/multe/mult/meu/mea/lui/ei/este/e/sunt/acum/încă/vreau/vrea/să/fiu/l/probleme/și/sau/ori",
   or: "sau/ori/nici",
   wonders: "știu/știe/dacă/ce/oare/înțeleg/sigur/sigură/habar/cum",
-  longAgo: "acum … ani/an | anul/vara/iarna/primăvara/toamna trecut/trecută | în 19*/20* | în copilărie/tinerețe | ani/an în urmă | demult/cândva/odinioară | din copilărie/totdeauna/naștere | de mic/mică",
+  instead: "doar/numai/ci/am/are/simt/simte/este/mă",
+  never: "niciodată",
+  likeThis: "așa/atât/asemenea/astfel | ca asta/acum/aceasta/azi",
+  longAgo: "acum … ani/an | anul/vara/iarna/primăvara/toamna trecut/trecută | în @years | în copilărie/tinerețe | ani/an în urmă | demult/cândva/odinioară | din copilărie/totdeauna/naștere | de mic/mică",
   past: `
-    @longAgo | când eram/era mic/mică/tânăr/tânără/copil/fată/gravidă/însărcinată/studentă | când aveam … ani | născut/născută/naștere | când … acum … ani/an | când … în 19*/20* | o dată când/am | odată când/am | când eram`,
+    @longAgo | când eram/era mic/mică/tânăr/tânără/copil/fată/gravidă/însărcinată/studentă | când aveam … ani | născut/născută/naștere | când … acum … ani/an | când … în @years | o dată când/am | odată când/am | când eram`,
   lately: "luna trecută | acum … luni/lună | luni/lună în urmă",
   dated: "operat*/operația/operație/operației/intervenți*/proteza/proteză | genunchi/șold nou | genunchiul/șoldul nou",
   asks: "câți/câte/cât de | câtă lume | risc/riscul/pericolul | frică/teamă/tem să/că/de | câți/câte/procentul/procent/numărul/rata/date/statistici/cazuri/proporția | e normal/frecvent să",

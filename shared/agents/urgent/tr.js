@@ -3,7 +3,10 @@
 // Without its dots "ölüyorum" (I am dying) is "oluyorum" (I am having), so it becomes "ömekteyim" before it is read.
 // People write "geliyo" as they say it for "geliyor".
 const short = [["lüyorum", "mekteyim"], ["(\\w*)yo", "$1yor"], ["(\\w*)yom", "$1yorum"], ["(\\w*)yoz", "$1yoruz"], ["(\\w*)yon", "$1yorsun"], ["(\\w*)yolar", "$1yorlar"], ["bi", "bir"]];
+import { PAST_YEARS } from "./years.js";
+
 const words = {
+  years: PAST_YEARS,
   homely: "çit*/kapı/mobilya*/fayans*/çamaşır*/gümüş*/et/köpe*/köpeğ*/kedi*/köpe*/kuş*/tavuk*/tavuğ*/inek*/bisküvi*/kek/keke/keki/pasta*/çikolata*/şeker*/salata*/çorba*/patates*/havuç*/reçel*/kavanoz*/ekme*/yağmur*/gökyüzü/film*/oyuncu*/site/düğme/bilgisayar*/yazıcı*/kombi*/fırın*/buzdolab*/boru*/musluk*/boya*/çiçek*/çiçeğ*/bahçemiz*/gül/güller*/yün/futbol*/satranç",
   clothes: "elbise*/etek/atkı*/kazak*/kazağ*/ceket*/mont*/palto*/bluz*/gömlek*/gömleğ*/şapka*/eldiven*/kravat*/yastık*/çanta*/kumaş*/perde*/örgü* | dikiş yap*",
   lips: "dudak*/dudağ*",
@@ -29,7 +32,10 @@ const words = {
   between: "de/da/bir/benim/onun/çok/ciddi/şiddetli/ağır/öyle/böyle/bile",
   or: "ne de/ne",
   wonders: "bilmiyor*/neden/niye/niçin/acaba/anlamıyor*",
-  longAgo: "yıl/sene/yıllar önce | geçen yıl/sene/yaz/kış/bahar | 199*/200*/201*/202* | eskiden/çocukken/gençken | çocukluğumdan/çocukluktan/doğuştan/küçüklüğümden",
+  instead: "sadece/yalnızca/var",
+  never: "hiç",
+  likeThis: "böyle/bukadar | bu kadar",
+  longAgo: "yıl/sene/yıllar önce | geçen yıl/sene/yaz/kış/bahar | @years | eskiden/çocukken/gençken | çocukluğumdan/çocukluktan/doğuştan/küçüklüğümden",
   past: "@longAgo | küçükken/hamileyken/doğuştan | yıl/sene oldu | geçmiş/önceki yıllarda | bir keresinde/kere/defasında … bayıl* | küçükken/çocukken/gençken",
   lately: "geçen ay | ay/aylar önce",
   dated: "ameliyat*/protez* | yeni diz*/kalça*",

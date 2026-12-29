@@ -1,5 +1,8 @@
 // Signs that need help now, as people write them in Spanish. See en.js.
+import { PAST_YEARS } from "./years.js";
+
 const words = {
+  years: PAST_YEARS,
   homely: "valla/verja/puerta/muebles/azulejos/ropa/plata/pintar*/pintura/filete*/carne/arroz/jamón/caldera/gato*/gata*/perr*/pájaro*/gallina*/pollo*/vaca*/caballo*/galleta*/pastel*/tarta/tartas/chocolate/churro*/ensalada*/sopa/patata*/pan/carretera/lluvia/cielo/película*/actor*/web/botón/ordenador/impresora/caldera/horno/nevera/lavadora/tubería/grifo/pintura/flores/planta*/geranio*/rosal*/lana/fútbol/balón/pelota/cartas/ajedrez/letra/informe/planta | tiempo que | cama doble",
   clothes: "vestid*/falda/bufanda/jersey/chaqueta/abrigo/blusa/camisa/sombrero/guantes/corbata/cojín/cojines/tela/botones/bolso/destiñ*/desteñ*",
   lips: "labio/labios",
@@ -17,11 +20,14 @@ const words = {
   no: "no/sin/nunca/ni/tampoco",
   turn: "pero/y/porque/aunque/ahora/cuando",
   goesOn: "porque/aunque/cuando/que/si",
-  between: "a/al/el/la/los/las/un/una/en/de/del/mi/mis/su/más/ningún/ninguna/tengo/tiene/tenía/tener/tenido/he/ha/hay/siento/noto/muy/mucho/mucha/se/me/le/ya/es/quiero/quiere/voy/fuerte/nada/tampoco/ni/o",
+  between: "a/al/el/la/los/las/un/una/en/de/del/mi/mis/su/más/ningún/ninguna/tengo/tiene/tenía/tener/tenido/he/ha/hay/siento/noto/muy/mucho/mucha/se/me/le/ya/es/tuve/tuvo/quiero/quiere/voy/fuerte/nada/tampoco/ni/o",
   or: "ni/o",
   wonders: "sé/sabe/sabemos/saber/si/idea/entiendo/claro/segura/seguro/porque",
-  longAgo: "tuvo/tuvieron/murió/murieron/dio/sufrió … hace … años/año | hace … años que murió/tuvo | hace mucho tiempo | año/verano/invierno pasado | en 19*/20* | de niña/niño/joven/nacimiento/soltera | desde niña/niño/pequeña/pequeño/joven/siempre",
-  past: "@longAgo | hace … años/año | cuando era niña/niño/joven/pequeña/pequeño/chica/chico | cuando tenía … años | nací | cuando … hace … años/año | cuando … en 19*/20* | una vez me/se/cuando/que/en/hace/de | en una ocasión | una sola vez",
+  instead: "solo/sólo/solamente/sino/tengo/tiene/siento/siente/noto/me/es/estoy/está/hay",
+  never: "nunca/jamás",
+  likeThis: "así/tan/tanto/tanta/semejante | como este/esta/esto/ahora/hoy",
+  longAgo: "tuvo/tuvieron/murió/murieron/dio/sufrió … hace … años/año | hace … años que murió/tuvo | hace mucho tiempo | año/verano/invierno pasado | en @years | de niña/niño/joven/nacimiento/soltera | desde niña/niño/pequeña/pequeño/joven/siempre",
+  past: "@longAgo | hace … años/año | cuando era niña/niño/joven/pequeña/pequeño/chica/chico | cuando tenía … años | nací | cuando … hace … años/año | cuando … en @years | una vez me/se/cuando/que/en/hace/de | en una ocasión | una sola vez",
   lately: "mes pasado | hace … mes/meses",
   dated: "operación/operaron/operado/operada/operé/operarme/cirugía/prótesis | cadera/rodilla nueva | nueva cadera/rodilla",
   asks: "cuántos/cuántas | cuánta gente | riesgo*/peligro/posibilidad/probabilidad de | miedo a/de/que | porcentaje/proporción/tasa/tasas/índice/frecuencia/casos/número/estadística*/datos/cifras de/sobre | qué parte/porcentaje/proporción | pacientes refieren/comunican/reportan/con | es normal/frecuente/habitual que | se pone/duele/queda … después de la",
@@ -42,7 +48,7 @@ const words = {
 
   noBreath: "no respira/respiraba | no está/estaba respirando | ha dejado/dejó de respirar | sin respirar | no tiene/encuentro/noto … pulso | sin pulso | se le ha parado/paró el corazón | paro cardíaco/cardiorrespiratorio",
   badBreath: "respira bien/mal/mejor/profundo/hondo/tranquilo/tranquila | respira muy/tan/nada/como/igual bien/mal/antes/hondo/de | respirando bien/mal/mejor",
-  chest: "dolor/opresión/presión/pinchazos/punzadas/peso/tirantez/banda/cinturón/duele/aprieta/aprietan/quema … pecho | losa/garra/plancha/faja … pecho | aprieta*/oprim*/opresión/losa … costillas/esternón | costillas/esternón … aprieta*/oprim*/opresión | pecho … aprieta/aprietan/pincha/pinchazos | dolor … brazo izquierdo | dolor … mandíbula … brazo | dolor … brazo … mandíbula | duele/dolor/opresión/presión/pinchazo/pinchazos/punzada/punzadas/puntada/puntadas/peso/apretón/ardor/quemazón/aprieta/apreta/oprime/quema/arde/estruja/aplasta … pecho/tórax/torácica/esternón/corazón | pecho/tórax/torácica/esternón … duele/dolor/oprim*/apret*/aprieta/arde/quema/punzada/punzadas/pinchazo/presión/opresión/apretón/ardor/estruja/aplasta/piedra/losa/elefante | piedra/ladrillo/camión/elefante/tonelada/toneladas/saco/yunque … pecho | punzada/pinchazo/dolor/duele … al/cuando/si respiro/respirar/respira/toso/toser",
+  chest: "dolor/opresión/presión/pinchazos/punzadas/peso/tirantez/banda/cinturón/duele/dolido/aprieta/aprietan/quema … pecho | losa/garra/plancha/faja … pecho | aprieta*/oprim*/opresión/losa … costillas/esternón | costillas/esternón … aprieta*/oprim*/opresión | pecho … aprieta/aprietan/pincha/pinchazos | dolor … brazo izquierdo | dolor … mandíbula … brazo | dolor … brazo … mandíbula | duele/dolor/opresión/presión/pinchazo/pinchazos/punzada/punzadas/puntada/puntadas/peso/apretón/ardor/quemazón/aprieta/apreta/oprime/quema/arde/estruja/aplasta … pecho/tórax/torácica/esternón/corazón | pecho/tórax/torácica/esternón … duele/dolor/oprim*/apret*/aprieta/arde/quema/punzada/punzadas/pinchazo/presión/opresión/apretón/ardor/estruja/aplasta/piedra/losa/elefante | piedra/ladrillo/camión/elefante/tonelada/toneladas/saco/yunque … pecho | punzada/pinchazo/dolor/duele … al/cuando/si respiro/respirar/respira/toso/toser",
   upperBack: "dolor/duele … espalda arriba | dolor/duele … parte alta de la espalda | dolor/duele … omóplatos",
   breath: "@cant … respirar | @cant … coger/tomar/recuperar … aire/aliento | no me/le entra/llega … aire | se ahoga | ahogándo*/asfixiándo*/asfixiando | me asfixio | cuesta/dificultad … respirar | respira* … rápido/deprisa/agitad* | no respiro/respira … bien | no está/estoy … respirando bien | respiro/respira mal/fatal | se/me ha/he/está/estoy atragantado/atragantada/atragantando | @cant … jalar/agarrar/pillar/meter/inspirar/inhalar … aire | aire … no me/le/se entra/llega/pasa | boque* | apenas … respir*/aire | respir* … dificultad/penas/trabajo/silbido/silbidos/ahogad*/entrecortad*/pitos/pitidos | respir* como un pez | se está/estoy ahogando/asfixiando | se asfixia | cuesta/cuestan/costando … horrores/mucho/muchísimo/mundo … respir* | respir* … cuesta/costando/imposible/fatal",
   outOfBreath: "@veryBreathless | sin aliento | sofocada/sofocado/ahogo | falta … aire/aliento/respiración",

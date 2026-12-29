@@ -1,5 +1,8 @@
 // Signs that need help now, as people write them in German. See en.js.
+import { PAST_YEARS } from "./years.js";
+
 const words = {
+  years: PAST_YEARS,
   homely: "Zaun/Gartenzaun/Tor/Tür/Möbel/Fliesen/Wäsche/Silber/streichen/anstreichen/Fleisch/Hackfleisch/Steak/Katze*/Kater/Hund*/Vogel/Vögel/Huhn/Hühner*/Hähnchen*/Kuh/Pferd*/Keks*/Kuchen*/Schokolade/Bonbons/Salat*/Suppe*/Kartoffel*/Möhre*/Aubergine*/Marmelade/Brot/Straße/Wetter/Himmel/Film*/Schauspieler*/Website/Knopf/Computer/Drucker/Heizung/Ofen/Kühlschrank/Rohr/Wasserhahn/Blume*/Pflanze*/Rosen/Geranien/Wolle/Fußball/Ball/Karten/Schach/Sofa/Braten",
   clothes: "Kleid*/Rock/Schal/Wollschal/Pullover/Pulli/Jacke/Mantel/Bluse/Hemd/Hut/Handschuhe/Krawatte/Kissen/Tasche/Handtasche/Stoff/Vorhang/Vorhänge",
   lips: "Lippe/Lippen",
@@ -22,8 +25,11 @@ const words = {
   between: "ein/eine/einen/der/die/das/den/dem/des/in/im/an/am/auf/mein/meine/meinen/meiner/ihr/ihre/sein/seine/mehr/habe/hab/hat/hatte/gehabt/spüre/fühle/sehr/viel/starke/starken/so/auch/irgendwelche/noch/oder/will/möchte/mich/mir/wieder/gerade/jetzt/von/vom/mit/ist/gar/etwas/tut",
   or: "noch/oder",
   wonders: "weiß/ob/warum/wieso/verstehe/sicher/Ahnung/wie",
-  longAgo: "vor … Jahren/Jahr | letzte* Jahr/Winter/Sommer | 199*/200*/201*/202* | als Kind/Mädchen/Junge | früher/damals | seit … Kindheit/Jugend | als kleines",
-  past: "@longAgo | als ich klein/jung/schwanger/ein/noch | geboren/Geburt | als … vor … Jahren/Jahr | als … 19*/200*/201* | einmal/mal … als ich | mal umgekippt | ein einziges Mal",
+  instead: "nur/bloß/sondern/ich/er/es/habe/hab/hat/ist/fühle/spüre",
+  never: "nie/niemals",
+  likeThis: "so stark*/schlimm*/weh/heftig*/schlecht/viel/sehr/geschwollen/kurzatmig | solch*/derart* | wie jetzt/heute/diese*/diesmal",
+  longAgo: "vor … Jahren/Jahr | letzte* Jahr/Winter/Sommer | @years | als Kind/Mädchen/Junge | früher/damals | seit … Kindheit/Jugend | als kleines",
+  past: "@longAgo | als ich klein/jung/schwanger/ein/noch | geboren/Geburt | als … vor … Jahren/Jahr | als … @years | einmal/mal … als ich | mal umgekippt | ein einziges Mal",
   lately: "letzte*/vorige* Monat | vor … Monat/Monaten",
   dated: "operiert/OP/Operation/*operation/Prothese | neues Knie | neue Hüfte",
   asks: "wie viele/oft/häufig/hoch | Risiko/Gefahr/Wahrscheinlich* | Angst vor/dass | Prozent/Prozentsatz/Anteil/Rate/Raten/Quote/Anzahl/Zahlen/Statistik*/Häufigkeit/Daten der/von/zu/über/für | ist es normal/üblich dass | welcher Anteil",

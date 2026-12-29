@@ -1,5 +1,8 @@
 // Signs that need help now, as people write them in French. See en.js.
+import { PAST_YEARS } from "./years.js";
+
 const words = {
+  years: PAST_YEARS,
   homely: "clôture/portail/porte/meubles/carrelage/linge/argenterie/peindre/repeindre/steak/viande/gigot/chat/chats/chien*/oiseau*/poule*/poulet*/vache*/cheval/gâteau*/biscuit*/chocolat/bonbons/salade/soupe/patate*/carotte*/aubergine*/confiture/pain/route/temps/pluie/ciel/film*/acteur*/site/bouton/ordinateur/imprimante/chaudière/four/frigo/tuyau*/robinet/peinture/fleur*/plante*/rosier*/laine/tricot/foot/ballon/cartes/échecs/ménag*/nappe/vaisselle/tarte",
   clothes: "robe*/jupe/écharpe/pull/gilet/veste/manteau/chemise*/chapeau/gants/cravate/coussin*/sac/tissu/rideau*/tricot*/vêtement*",
   lips: "lèvre/lèvres",
@@ -20,10 +23,13 @@ const words = {
   between: "à/a/au/aux/de/du/d'/des/le/la/les/un/une/en/dans/mon/ma/mes/son/sa/ses/ai/j'ai/eu/avoir/ressens/sens/fait/fais/très/trop/beaucoup/aucune/aucun/autre/envie/veux/est/c'est/me/se/pas/plus/non/ni/ou/y",
   or: "ni/ou",
   wonders: "sais/sait/savoir/si/pourquoi/comprends/sûr/sûre/idée",
-  longAgo: "il y a … ans/années | il y a longtemps | l'an/l'année/l'été/l'hiver dernier/dernière | en 19*/20* | dans ma/sa jeunesse | depuis l'enfance/toujours/petite/petit/tout",
+  instead: "juste/seulement/j'ai/je/il/elle/c'est/sens/ressens/ressent",
+  never: "jamais",
+  likeThis: "comme ça/cela/maintenant/aujourd'hui | aussi/autant/tellement/pareil/pareille/tel/telle/telles/tels",
+  longAgo: "il y a … ans/années | il y a longtemps | l'an/l'année/l'été/l'hiver dernier/dernière | en @years | dans ma/sa jeunesse | depuis l'enfance/toujours/petite/petit/tout",
   past: `
     @longAgo | quand j'étais petite/petit/jeune/enfant/enceinte/gamine/gamin/ado/étudiante/étudiant | quand j'avais … ans
-    c'est loin | née/naissance | né avec | quand … il y a … ans/années | quand … en 19*/20* | une fois en/quand/que/où | un jour où/en/quand | une seule fois`,
+    c'est loin | née/naissance | né avec | quand … il y a … ans/années | quand … en @years | une fois en/quand/que/où | un jour où/en/quand | une seule fois`,
   lately: "mois dernier | il y a … mois",
   dated: "opéré*/opération/intervention/prothèse/posé | nouveau genou | nouvelle hanche",
   asks: "combien/risque/risques/danger | peur de/d'avoir/d'être/que | pourcentage/proportion/taux/part/nombre/chiffres/fréquence/statistiques/cas/données de/d'/des/du/sur | est-ce/est-il normal/fréquent que/d'",
