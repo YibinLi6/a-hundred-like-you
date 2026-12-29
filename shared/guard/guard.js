@@ -4,19 +4,19 @@
 // The page sets each part as text, never as HTML.
 
 import { sentencesOf } from "../agents/caption.js";
-import { callsIn } from "../agents/help.js";
-import { plain } from "../agents/phrases.js";
+import { callsForHelp, callsIn } from "../agents/help.js";
+import { inClauses, plain } from "../agents/phrases.js";
 import { fold } from "../agents/quotes.js";
 import { findAboutUs } from "./about-us.js";
 import { advises, makeRules as makeRulesOnAdvice } from "./advice.js";
 import { isAskedFor } from "./asked-or-told.js";
-import { findShares, makeRules } from "./in-words.js";
+import { findShares, makeRules, rulesFor } from "./in-words.js";
+import { besideOurs, stretchesOf } from "./figures-of-ours.js";
 import { findJudgements, isACall } from "./judgements.js";
 import { SAYS_WHOSE } from "./languages.js";
 import { findNumbers, findTimes, lengthOf, TIMES_IN_PIECES, valuesIn, without } from "./numerals.js";
-import { plainText } from "./plain-text.js";
+import { plainText, withoutInnerStops } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
-import { DIGITS, inDigits, START, valueOf } from "./numbers.js";
 import { asRead, GAP, referencesIn, splitReferences } from "./references.js";
 import { isYes } from "./stated.js";
 import { findStatistics, merged, STATISTICS_IN_PIECES } from "./statistics.js";
@@ -58,26 +58,7 @@ const LINK =
 const BARE_LINK =
   /(?<![\p{L}\p{N}@./-])(?:[\p{L}\p{N}-]{2,}\.)+(?:com|org|net|info|gov|edu|eu|uk|de|es|fr|it|pl|pt|ro|tr|cn|(?<!\.github\.)io|co|app|dev|biz|xyz|site|online|website|shop|store|click|health|care|clinic|ly|gl|gg|cc|tv|ai|nhs|ca|au|nl|ch|ie|ru)(?![\p{L}\p{N}-])(?:\/[^\s<>()[\]]*)?/gu;
 const PHONE = /(?<![\p{L}\p{N}])(?:\+\d{1,3}|0)[\d\s().-]{8,16}\d(?![\p{L}\p{N}])/gu;
-const PART_OF = new RegExp(
-  `${START}${DIGITS}\\s*(?:in|out\\s+of|of|/|de\\s+cada|sur|von|su|em\\s+cada|na|din)\\s*$`,
-  "u",
-);
-// "9[count:knee-kneel]" would show another figure, and "9 [count:knee-kneel]" says nothing that anybody has counted. But
-// "1. [count:knee-kneel] of 100" is the first line of a list, and all our figures are out of a hundred.
-const NEXT_TO_OURS = {
-  before: /\p{N}[\p{N}.,]*[-–—]?$|(?<![\p{N}.,])(?!100\s)\p{N}{1,3}(?=\s+$)/u,
-  after: /^[-–—]?[.,]?\p{N}+|(?<=^\s+)(?!100(?!\p{N}))\p{N}{1,3}(?![\p{N}.,]*\p{N})/u,
-};
-const IN_PIECES = new RegExp(`(\\p{N}[\\p{N}.,]*\\s*)${GAP}\\s*(?=(\\p{N}[\\p{N}.,]*))`, "gu"); // "8[x]5"
-const isPartOf = (text) => {
-  const { text: read, place } = inDigits(text);
-  const match = PART_OF.exec(read);
-  return match && { start: place(match.index, match.index + 1).start, end: text.length, kind: "share" };
-};
 const BARE_CARD = /(?<![\p{L}\p{N}:-])[EH]\d{2}(?![\p{L}\p{N}:-])/gu;
-const WRONG_WHOLE =
-  /^\s*(?:(?:in|out\s+of|of|de\s+cada|sur|von|su|em\s+cada|na)\s+|\/\s*)(?:every\s+)?(?!100(?!\d)|a\s+hundred|one\s+hundred|cien|cent|hundert|cento|cem|sto)(?:\d+|ten|twenty|five|diez|dix|zehn|dieci|dez|dziesięć)(?![\p{L}\p{N}])/iu;
-
 const has = (refs, ref) => {
   if (!refs) return false;
   if (refs instanceof Map || refs instanceof Set) return refs.has(ref);
@@ -89,7 +70,11 @@ const valueFor = (numbers, ref) => (numbers instanceof Map ? numbers.get(ref) : 
 const shown = (text) => text.replaceAll(GAP, " ");
 const digitsOf = (text) => text.replace(/\D/g, "");
 // What reads a text for the guard, one after the other. Each finds something else.
-const READERS = [findStatistics, findShares, findStories, findJudgements, findAboutUs];
+const READERS = [
+  findStatistics,
+  findShares,
+  ...[findStories, findJudgements, findAboutUs].map((find) => (text) => find(withoutInnerStops(text))),
+];
 const madeUp = (text) => READERS.flatMap((find) => find(text));
 
 // The second one has signs like those that many models write with. For them a browser makes every pattern once more.
@@ -225,9 +210,11 @@ function sourcesIn(text, { cards, told }) {
 function placesOfNames(text, names) {
   const { text: read, at } = fold(text);
   return names.flatMap((name) => {
-    const { text: wanted } = fold(name);
-    const from = wanted ? ` ${read} `.indexOf(` ${wanted} `) : -1;
-    return from < 0 ? [] : [{ start: at[from], end: at[from + wanted.length - 1] + 1 }];
+    const { text: wanted } = fold(name),
+      places = [];
+    for (let from = -1; wanted && (from = ` ${read} `.indexOf(` ${wanted} `, from + 1)) >= 0;)
+      places.push({ start: at[from], end: at[from + wanted.length - 1] + 1 });
+    return places;
   });
 }
 
@@ -263,9 +250,26 @@ const TAKES_ALONG = new Set([
 
 // A call for help is never crossed out with it: "That is normal, but call 111 to be sure." Only
 // what keeps somebody from calling is: "No need to call 111."
-function withoutCalls(item, text, all) {
+// "111 doctors checked this page" calls nobody.
+const countsSomebody = (clause) => {
+  const [, next = ""] = /\d{3}\s+(\p{L}.*)/su.exec(clause) ?? [];
+  return rulesFor(clause).some(({ judged }) => inClauses(next).search(judged.medic) === 0);
+};
+// Each clause that says so, and only its own part of "The NHS runs this page and you can call 111".
+const callsOf = (text) =>
+  callsIn(text)
+    .flatMap(({ start, end }) => {
+      const clause = text.slice(start, end),
+        ands = [...clause.matchAll(new RegExp(rulesFor(clause).at(-1).and, "giu"))];
+      return [...ands, { index: clause.length }].map(({ index }, i) => {
+        const from = i ? ands[i - 1].index + ands[i - 1][0].length : 0;
+        return { start: start + from, end: start + index };
+      });
+    })
+    .filter(({ start, end }) => callsForHelp(text.slice(start, end)) && !countsSomebody(text.slice(start, end)));
+function withoutCalls(item, text, every) {
   if (!TAKES_ALONG.has(item.kind)) return [item];
-  const calls = item.kind === "calm" ? all.filter(({ start, end }) => isACall(text.slice(start, end))) : all;
+  const all = item.kind === "calm" ? every.filter(({ start, end }) => isACall(text.slice(start, end))) : every;
   const cut = (pieces, call) =>
     pieces.flatMap(({ start, end }) =>
       end <= call.start || call.end <= start
@@ -275,7 +279,7 @@ function withoutCalls(item, text, all) {
             { start: call.end, end },
           ],
     );
-  return calls
+  return all
     .reduce(cut, [item])
     .filter(({ start, end }) => /[\p{L}\p{N}]/u.test(text.slice(start, end)))
     .map((piece) => ({ ...item, ...piece }));
@@ -318,12 +322,13 @@ const ENDS = /[.!?…。！？\n]/u;
 const startsSentence = (parts) => !parts.length || /[.!?…]["”»]?\s+$/u.test(parts.at(-1).text ?? "");
 const withCapital = (value) => (typeof value === "string" ? value.charAt(0).toUpperCase() + value.slice(1) : value);
 
-// beside: whether a figure of the page stands right before these words, or right after them.
+// beside: whether a figure of the page stands right before these words, or right after them, and `rest` is what the sentence
+// goes on with after that.
 // sourcesAt: the sources for a place in these words.
 function strikes(whole, names, own, sourcesAt, beside) {
   const text = without(placesOfNames(whole, names), whole);
   const found = madeUp(text);
-  const isAsked = ({ end }) => IS_ASKED.test(text.slice(end));
+  const isAsked = ({ end }) => IS_ASKED.test(withoutInnerStops(text.slice(end) + beside.rest));
   // "[count:knee-bleeding] of 100 people had bleeding" says what was counted.
   const isCounted = ({ start, end, isTopic }) =>
     isTopic && ((beside.before && !ENDS.test(text.slice(0, start))) || (beside.after && !ENDS.test(text.slice(end))));
@@ -359,7 +364,7 @@ function strikes(whole, names, own, sourcesAt, beside) {
     if (!own.link(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "link" });
   for (const match of whole.matchAll(PHONE))
     if (!own.phone(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "phone" });
-  const calls = callsIn(whole);
+  const calls = callsOf(whole);
   return merged(struck.flatMap((item) => withoutCalls(item, whole, calls)));
 }
 
@@ -385,6 +390,7 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
   const refs = numbers instanceof Map ? [...numbers.keys()] : Object.keys(numbers ?? {});
   const own = { ...visitorsOwn(visitorText), hasHospital: refs.some((ref) => /^[A-Z\d]{3}:/.test(ref)) }; // "RRF:knee-kneel"
   const figureFor = ({ kind, ref }) => (kind === "card" ? null : (valueFor(numbers, ref) ?? null));
+  const isFigure = (one) => figureFor(one) !== null;
   const isKnown = (one) => figureFor(one) !== null || (one.kind !== "number" && has(cards, one.ref));
   const parts = [];
   const addText = (words) => {
@@ -412,6 +418,14 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
     addText(piece.slice(from));
   };
 
+  const addPiece = (piece, why, isCut = false) => {
+    if (!why || !/[\p{L}\p{N}]/u.test(piece)) return addWords(piece);
+    const [, before, middle, after] = isCut ? /^(\s*)([^]*?)(\s*)$/.exec(piece) : ["", "", piece, ""];
+    addText(before);
+    parts.push({ type: "struck", text: shown(middle), why });
+    addText(after);
+  };
+
   const { text: settled, left } = asRead(settleQuotes(plainText(text), { visitorText, names }), isKnown);
   const sourcesAt = sourcesIn(settled, { cards, told: String(told ?? "") });
   const onCards = cardsIn(settled, cards).flatMap(textsOn).join("\n");
@@ -420,57 +434,35 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
     ...toldWhole(settled, asRead(String(told ?? ""), isKnown).text),
     ...toldWhole(withoutReferences(settled), onCards),
   ];
-  const pieces = splitReferences(settled).flatMap(({ refs, ...piece }) =>
-    refs ? refs.map((one) => ({ ...piece, one, isFigure: figureFor(one) !== null })) : [piece],
-  );
-  // The figure of ours that comes next on this side of some words, whatever card stands between them.
-  const nextOn = (i, step) => {
-    let at = i + step;
-    while (pieces[at] && !pieces[at].isFigure && (pieces[at].one || !pieces[at].text.trim())) at += step;
-    return pieces[at]?.isFigure ? pieces[at].one : null;
-  };
-  for (const [i, piece] of pieces.entries()) {
-    if (piece.one) {
-      addReference(piece.one);
+  for (const stretch of stretchesOf(settled, isFigure)) {
+    if (stretch.one) {
+      addReference(stretch.one);
       continue;
     }
-    let { text: rest, at } = piece;
-    // The page's numbers are out of a hundred. "[count:...] in 10" would turn one into nonsense.
-    const [ours, next] = [nextOn(i, -1), nextOn(i, 1)];
-    const wrongWhole = ours && !ours.ref.startsWith("people:") && WRONG_WHOLE.exec(rest);
-    if (wrongWhole) {
-      parts.push({ type: "struck", text: wrongWhole[0], why: WHY.share });
-      rest = rest.slice(wrongWhole[0].length);
-      at += wrongWhole[0].length;
-    }
-    const found = strikes(rest, whole, own, (place) => sourcesAt(at + place), {
+    const { words, at, cards: between, ours, next } = stretch;
+    const found = strikes(words, whole, own, (place) => sourcesAt(at + place), {
       before: ours !== null,
       after: next !== null,
+      rest: withoutReferences(settled.slice(at + words.length)),
     });
-    const strike = (match) =>
-      match && found.push({ start: match.index, end: match.index + match[0].length, kind: "number" });
-    const isTheirAge = (match) => {
-      const item = { start: match.index, end: match.index + match[0].length, value: valueOf(match[0]) };
-      return isAge(rest, item) && own.number(item, rest);
-    };
-    for (const [side, one] of Object.entries({ before: next, after: ours })) {
-      const match = one && NEXT_TO_OURS[side].exec(rest);
-      if (match && !isTheirAge(match)) strike(match);
-    }
-    for (const match of rest.matchAll(IN_PIECES)) {
-      strike({ 0: match[1].trimEnd(), index: match.index });
-      strike({ 0: match[2], index: match.index + match[0].length });
-    }
-    // Nor is it the group of a number the model made up: "5 in [count:...]".
-    const partOf = next?.kind === "number" && isPartOf(rest);
-    if (partOf) found.push(partOf);
+    found.push(...besideOurs(stretch, own));
     let from = 0;
+    // A card stays where it stood, also in the middle of what is struck.
+    const goOn = (until, why = null) => {
+      const here = between.filter(({ start }) => start >= from && start < until);
+      for (const { start, end, refs: some } of here) {
+        addPiece(words.slice(from, start), why, true);
+        some.forEach(addReference);
+        from = end;
+      }
+      addPiece(words.slice(from, until), why, here.length > 0);
+      from = Math.max(from, until);
+    };
     for (const { start, end, kind } of merged(found)) {
-      addWords(rest.slice(from, start));
-      parts.push({ type: "struck", text: shown(rest.slice(start, end)), why: WHY[kind] });
-      from = end;
+      goOn(start);
+      goOn(end, WHY[kind]);
     }
-    addWords(rest.slice(from));
+    goOn(Infinity);
   }
   return [...left.map((ref) => ({ type: "unknown", ref })), ...parts];
 }

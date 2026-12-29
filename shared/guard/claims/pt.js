@@ -70,7 +70,8 @@ export default {
   outdo: "@group … melhor/pior/devagar/depressa/dificuldade/dificuldades/bem/mal/cedo/difícil/fácil | para as/os @group … mais/menos difícil/fácil/duro | mais/menos difícil/fácil/duro para as/os @group | só/sobretudo as/os @group … têm/conseguem/podem/que | ancas/joelhos … @more … joelhos/ancas/joelho/anca | @people/doentes/pacientes/jovens … melhor/pior/depressa/rápid* | operação/cirurgia/prótese*/implante*/anestesia/robô* … melhor*/superior*/segur*/fiáve*",
   // Whether somebody has to call for help, and which kind of joint or operation does better: ../judgements.js
   near: "de/que/para/a/ao/o/os/as/à/às/um/uma/seu/sua/nenhum/nenhuma/se/lhe/isso/isto/já/agora/nem/necessário/preciso/necessidade/motivo/razão/pena/ir",
-  medic: "médico/médica/doutor/doutora/enfermeira/enfermeiro/cirurgião/cirurgiã/urgência/urgências/hospital/ambulância/111/999/112/ninguém | cuidados/ajuda/assistência/atenção médicos/médica",
+  medic: "médico/médica/doutor/doutora/enfermeira/enfermeiro/cirurgião/cirurgiã/urgência/urgências/hospital/ambulância/111/999/112 | cuidados/ajuda/assistência/atenção médicos/médica | @anybody",
+  anybody: "ninguém",
   calling: "ligar/ligue/ligues/telefon*/chamar/chame/chames | ir/vá/ver/consult*/incomod*/contact*/visit*/avis*/inform* …near @medic",
   unable: "nunca/não/nada/ninguém … sem @medic/falar/perguntar/um/consultar | não/nunca/sem/de/que espere/esperar/espera/esperes | se/quando não é/for/fosse | quanto … esperar",
   needless: "não precisa/precisas/necessita/tem/tens/há/é/vale/adianta …near @calling | não precisa/precisas/necessita …near @medic | sem necessidade/motivo …near @calling | desnecessário …near @calling | escusa/escusas/escusado …near @calling | sem médico/doutor/enfermeira/hospital/ambulância | sem um/o/ver/ligar/chamar/incomodar médico/o/um/ao | não é/são caso/assunto/coisa/nada para/de/do …near @medic | 111/999 não pode/poderá/serve/ajuda | sem @calling",

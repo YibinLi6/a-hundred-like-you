@@ -41,7 +41,8 @@ function readingsOf(text) {
 export function leavesAlone(said, words) {
   const read = inClauses(said),
     rules = rulesFor(said).map(({ judged }) => judged);
-  if (callsForHelp(said) || rules.some(({ medic }) => read.search(medic) >= 0)) return null;
+  if (callsForHelp(said) || rules.some(({ medic, anybody }) => read.replace(anybody, "~").search(medic) >= 0))
+    return null;
   const told = readingsOf(words).filter((reading) => reading.says("mark") && !reading.mentions("better"));
   if (
     told.length &&
