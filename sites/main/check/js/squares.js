@@ -18,17 +18,18 @@ export const snapTo = (dpr) => (value) => Math.round(value * dpr) / dpr;
  * :param width: the whole width
  * :param pitchY: how high a row is, with its gap
  * :param strip: the height kept free above each deck, for the words over the blocks
+ * :param lift: what stands above all of it
  * :param unit: 1 at the normal text size, more on larger screens
  * :param dpr: pixels of the screen for one CSS pixel
  * :return: { places, heads, gap, deep, field, figures }: a place for each cell, one for the words over
  *   each block, how high one deck is, all squares together, and the size of the figures in them
  */
-export function squares({ cells, width, pitchY, strip, unit, dpr }) {
+export function squares({ cells, width, pitchY, strip, lift = 0, unit, dpr }) {
   const snap = snapTo(dpr);
   const pitchX = width / cells.columns;
   const gap = Math.max(1 / dpr, snap(Math.min(2.5 * unit, pitchX * 0.07)));
   const columns = Array.from({ length: cells.columns + 1 }, (_, i) => snap(i * pitchX));
-  const rowTop = (row) => snap(strip * (Math.floor(row / cells.groups) + 1) + row * pitchY);
+  const rowTop = (row) => snap(lift + strip * (Math.floor(row / cells.groups) + 1) + row * pitchY);
   const places = Array.from({ length: cells.layout.size }, (_, cell) => {
     const { column, row } = cells.place(cell);
     const y = rowTop(row);

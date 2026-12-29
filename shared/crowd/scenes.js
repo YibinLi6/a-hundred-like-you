@@ -15,7 +15,7 @@
 // foam, no dog. The others are never shown doing something difficult: they stand upright and look like
 // themselves. `room` is the width of the pose in body units, `reach` how far people and things go to
 // the left and right of their place, `above` how many rows higher than the last one somebody may
-// stand. `paper` is what a page cuts its second buttons from, always paler than the ground, and `pen` is the colour of
+// stand, `depth` the way from row to row where they need more of it than others. `paper` is what a page cuts its second buttons from, always paler than the ground, and `pen` is the colour of
 // the words on it. `icon` names the two poses of the single picture, doing it and not, where they differ from
 // the crowd's. In a line of small figures close together `row` names the poses, where they differ from
 // `can`, and `beds` is how many beds stand one above the other. Where `turns` is set, some of them
@@ -89,7 +89,7 @@ export const SCENES = {
     ground: "#8FC6E8", ink: INK, accent: RED, quiet: "#6FACD3", pale: "#C9E4F4", paper: "#C9E4F4", pen: INK, wear: [WHITE, YELLOW, BLUE, INK],
     shade: ["#FFF2E8", "#5D93B3", "#578DAD", "#F6E1D2", "#5389A8", "#4D83A2", "#4F4037", "#659BBB", "#5F94B5",
       "#B7D6E9", "#87B5D4", "#77A6C5", "#5E8BAB", "#86AAB9"],
-    can: ["ride"], partly: ["rideHold"], cannot: ["about"], joined: true, reach: [34, 34],
+    can: ["ride"], partly: ["rideHold"], cannot: ["about"], joined: true, reach: [40, 34],
     icon: ["ride", "atStop"],
     describe: tell(["is on the bus", "are on the bus"], ["is on a bus too, holding on with both hands", "are on a bus too, holding on with both hands"], ["still stands at the stop", "still stand at the stop"]),
   },
@@ -97,7 +97,7 @@ export const SCENES = {
     ground: "#F59A23", ink: INK, accent: WHITE, quiet: "#DB800D", pale: "#FACF95", paper: "#FACF95", pen: INK, wear: [WHITE, WINE, GREEN, INK], seat: "#9A4A12",
     shade: ["#FFF2E7", "#C97A00", "#C17500", "#FFDFC6", "#BB7100", "#B36C00", "#673605", "#D38100", "#CC7B00",
       "#EDC086", "#D8943F", "#C88531", "#AF6A16", "#D78925"],
-    turns: true, can: ["walkDog", "walk", "walkScarf", "walkOther", "walkDog", "walkScarf", "walk"], partly: ["stroll", "stroll", "walkStick", "stroll", "stroll", "stroll"], cannot: ["bench"], room: 58, reach: [39, 39], above: 0.5,
+    turns: true, can: ["walkDog", "walk", "walkScarf", "walkOther", "walkDog", "walkScarf", "walk"], partly: ["stroll", "stroll", "walkStick", "stroll", "stroll", "stroll"], cannot: ["bench"], room: 58, reach: [39, 43], above: 0.5,
     icon: ["walkDog", "bench"],
     describe: tell(["strides out for a walk", "stride out for a walk"], ["walks with short steps", "walk with short steps"], ["sits on a bench", "sit on benches"]),
   },
@@ -129,7 +129,7 @@ export const SCENES = {
     ground: "#5A1F45", ink: CREAM, accent: YELLOW, quiet: "#431432", pale: "#92687A", paper: "#D6B0C7", pen: "#380F29", wear: [CREAM, PINK, YELLOW, ORANGE],
     shade: ["#AB7A79", "#470D34", "#3C012A", "#9E6863", "#40052D", "#2E001F", "#8F5550", "#300020", "#0F0007",
       "#724F65", "#66435B", "#56344C", "#3D1932", "#653840"],
-    can: ["firm"], partly: ["holdOn"], cannot: ["balance"], room: 58, reach: [31, 31], above: 0.5,
+    can: ["firm"], partly: ["holdOn"], cannot: ["balance"], room: 58, reach: [31, 34], above: 0.5,
     icon: ["firm", "buckle"],
     describe: tell(["stands firm on both feet", "stand firm on both feet"], ["holds on to a chair", "hold on to a chair"], ["feels a knee give way", "feel a knee give way"]),
   },
@@ -137,14 +137,14 @@ export const SCENES = {
     ground: "#F58FB0", ink: INK, accent: YELLOW, quiet: "#DE7097", pale: "#FAC9D9", paper: "#FAC9D9", pen: INK, wear: [WHITE, YELLOW, GREEN, INK], leaf: "#2E8B57",
     shade: ["#FFF7F2", "#D37192", "#CC6B8C", "#FFE7DB", "#C96889", "#C26283", "#75332C", "#DF7B9C", "#D77596",
       "#EFB8CB", "#DA88A7", "#CA7998", "#B15E7E", "#D97D8C"],
-    turns: true, can: ["carry", "carryOther"], partly: ["pullTrolley"], cannot: ["emptyBag"], room: 58, above: 0.5,
+    turns: true, can: ["carry", "carryOther"], partly: ["pullTrolley"], cannot: ["emptyBag"], room: 58, reach: [40, 40], above: 0.5,
     describe: tell(["carries the shopping home", "carry their shopping home"], ["pulls it home in a trolley", "pull it home in a trolley"], ["stands with an empty bag", "stand with empty bags"]),
   },
   stairs: {
     ground: "#2B3A9F", ink: CREAM, accent: YELLOW, quiet: "#202C80", pale: "#737AB5", paper: "#B8BFE9", pen: "#16206A", wear: [CREAM, YELLOW, ORANGE, INK], seat: "#5E74E0",
     shade: ["#A197AF", "#20298E", "#1A1F85", "#948499", "#1C2387", "#17187E", "#846F83", "#17197E", "#120974",
       "#5861A0", "#4B5596", "#58608E", "#232B6D", "#4A4A7B"],
-    can: { knee: ["down"], hip: ["climb"] }, partly: { knee: ["downHold"], hip: ["climbHold"] }, cannot: ["about"], reach: [44, 44], above: 0.8,
+    can: { knee: ["down"], hip: ["climb"] }, partly: { knee: ["downHold"], hip: ["climbHold"] }, cannot: ["about"], reach: [44, 44], above: 0.8, depth: 0.55,
     icon: [{ knee: "down", hip: "climb" }, "atSteps"],
     describe: tell(["is on the stairs", "are on the stairs"], ["is there too, with both hands on the rail", "are there too, with both hands on the rail"], ["stands and waits by the stairs", "stand and wait by the stairs"]),
   },
@@ -159,7 +159,7 @@ export const SCENES = {
     ground: "#FF9E80", ink: INK, accent: WHITE, quiet: "#F09173", pale: "#FFD0C2", paper: "#FFD0C2", pen: INK, wear: [WHITE, WINE, BLUE, INK],
     shade: ["#FFFAF6", "#D5785B", "#CE7255", "#FFEBDF", "#CC7053", "#C56A4E", "#783611", "#E18365", "#DA7D60",
       "#F8C8B9", "#F09173", "#D8927D", "#BF7763", "#E69571"],
-    can: ["dance"], partly: ["clap"], cannot: ["about"], room: 58, above: 0.5, pairs: true,
+    can: ["dance"], partly: ["clap"], cannot: ["about"], room: 58, reach: [38, 38], above: 0.5, pairs: true,
     icon: ["dance", "stand"],
     describe: tell(["is dancing", "are dancing"], ["claps along", "clap along"], ["stands and looks on", "stand and look on"]),
   },

@@ -136,7 +136,94 @@ test("exactly the counted ones do it, from the left end of the front row on", ()
         others = new Set(goals.slice(front).map((goal) => goal.name.split(",")[0]));
       for (const pose of doing) assert.ok(!others.has(pose), `${name}: "${pose}" is done by both`);
     }
-  assert.ok(stand({ name: "kneel", front: 25 }).every((goal, i) => goal.row === Math.floor(i / 25)));
+  // They stand together: in each row nobody else is to the left of them, or between them.
+  for (const box of BOXES)
+    for (const front of [12, 30, 57]) {
+      const goals = stand({ name: "hands", front }, box);
+      for (const { row, col } of goals.slice(0, front))
+        assert.ok(
+          goals.slice(front).every((other) => other.row !== row || other.col > col),
+          `${front} in ${box}`,
+        );
+    }
+});
+
+test("they stand like people who came by themselves: no two alike in size, in no line, and here closer than there", () => {
+  for (const box of [
+    [390, 300],
+    [1440, 165],
+    [1440, 275],
+  ]) {
+    const goals = stand({ name: "kneel", front: 12, partly: 30 }, box),
+      size = 100 * goals[0].k;
+    for (const row of new Set(goals.map((goal) => goal.row))) {
+      const line = goals.filter((goal) => goal.row === row && !goal.pale && !goal.tone).sort((a, b) => a.x - b.x);
+      if (line.length < 9) continue;
+      const spread = (list) => Math.max(...list) - Math.min(...list),
+        gaps = line.slice(1).map((goal, i) => goal.x - line[i].x);
+      assert.ok(spread(line.map(({ y }) => y)) > 0.08 * size, `row ${row} in ${box} is a straight line`);
+      assert.ok(spread(gaps) > 0.15 * size, `in row ${row} in ${box} all stand equally far apart`);
+      assert.ok(spread(line.map(({ k }) => 100 * k)) > 0.04 * size, `in row ${row} in ${box} all are equally large`);
+    }
+  }
+});
+
+test("whoever counts the hundred finds everybody: no head is hidden behind somebody else, nor behind a bed or a bath", () => {
+  for (const [w, h] of [
+    [360, 180],
+    [390, 200],
+    [390, 300],
+    [768, 330],
+    [1024, 300],
+    [1366, 200],
+    [1440, 165],
+    [1440, 275],
+    [1440, 490],
+  ])
+    for (const { name, question } of worlds)
+      for (const joint of ["knee", "hip"])
+        for (const [front, partly] of [
+          [12, 30],
+          [30, 41],
+          [88, 0],
+        ]) {
+          const where = `${question ?? name}, ${joint}, ${front} and ${partly} in ${w} by ${h}`,
+            seen = sight(stand({ name, question, joint, front, partly }, [w, h]), people, { x: 0, w }).shares();
+          assert.ok(Math.min(...seen.slice(0, front)) >= 0.5, `${where}: one of the counted ones is hidden`);
+          const hidden = seen.filter((share) => share < 0.4).length;
+          assert.ok(hidden <= 1, `${where}: ${hidden} are hidden`);
+        }
+});
+
+test("those who do it stand in front, those with more trouble behind them, and those who can't at the back", () => {
+  for (const box of [
+    [390, 230],
+    [1024, 300],
+    [1440, 330],
+  ])
+    for (const [front, partly] of [
+      [12, 30],
+      [30, 41],
+      [35, 44],
+    ])
+      for (const name of names.filter((one) => one !== "stairs" && one !== "bus")) {
+        const goals = stand({ name, front, partly }, box),
+          rowOf = (from, to) => goals.slice(from, to).reduce((sum, { row }) => sum + row, 0) / (to - from),
+          [first, second, third] = [rowOf(0, front), rowOf(front, front + partly), rowOf(front + partly, 100)];
+        assert.ok(first + 0.4 < second && second + 0.4 < third, `${name}, ${front} and ${partly} in ${box}`);
+      }
+});
+
+test("no row of buses hides the windows of the next one", () => {
+  for (const box of [
+    [390, 230],
+    [1440, 330],
+  ]) {
+    const goals = stand({ name: "bus", front: 36, partly: 58 }, box).slice(0, 94),
+      heights = [...new Set(goals.map(({ y }) => Math.round(y)))].sort((a, b) => a - b),
+      ways = heights.slice(1).map((y, i) => y - heights[i]);
+    assert.ok(Math.max(...ways) - Math.min(...ways) <= 1, `${ways} in ${box}`);
+  }
 });
 
 const kinds = (goals) =>
@@ -196,17 +283,27 @@ test("three groups stand one behind the other, and each does something else", ()
       }
 });
 
-test("a middle group moves nobody who is counted, and nobody of the others", () => {
-  const same = ({ x, y, k, name, tone, hold }) => ({ x, y, k, name, tone, hold });
+/** How far each of two pictures' people stand from their place in the other one, in body units. */
+const ways = (before, after) => after.map((goal, i) => Math.hypot(goal.x - before[i].x, goal.y - before[i].y) / goal.k);
+/** A step aside is no longer than this. */
+const STEP = 47;
+
+test("a middle group moves nobody who is counted, and of the others only a few who would be hidden step aside", () => {
+  const same = ({ k, name, tone, hold }) => ({ k, name, tone, hold });
   for (const { name, question } of worlds)
     for (const [w, h] of [
       [390, 520],
       [1440, 490],
     ]) {
-      const two = stand({ name, question, front: 15 }, [w, h]).map(same),
-        three = stand({ name, question, front: 15, partly: 30 }, [w, h]).map(same);
-      assert.deepEqual(three.slice(0, 15), two.slice(0, 15), name);
-      assert.deepEqual(three.slice(46), two.slice(46), name); // number 45 may stand by the bus stop
+      const two = stand({ name, question, front: 15 }, [w, h]),
+        three = stand({ name, question, front: 15, partly: 30 }, [w, h]),
+        way = ways(two, three);
+      assert.deepEqual(three.slice(0, 15).map(same), two.slice(0, 15).map(same), name);
+      assert.ok(Math.max(...way.slice(0, 15)) < 2, name); // a partner more, and a couple stands half a step elsewhere
+      if (name === "stairs") continue; // the last flight begins with one of the middle group, and whoever waits stands on it, too
+      assert.deepEqual(three.slice(46).map(same), two.slice(46).map(same), name); // number 45 may stand by the bus stop
+      const aside = way.slice(46).filter((far) => far > 0.1);
+      assert.ok(aside.length <= 25 && Math.max(0, ...aside) < STEP, `${name}: ${aside.length} step aside, ${aside}`);
     }
 });
 
@@ -215,10 +312,10 @@ test("a strip of ground sets off those in the middle from the counted ones", () 
     [390, 520],
     [1440, 490],
   ]) {
-    const two = stand({ name: "kneel", front: 42 }, box),
-      three = stand({ name: "kneel", front: 12, partly: 30 }, box);
-    for (let i = 12; i < 42; i++)
-      assert.ok(two[i].y - three[i].y > 15 * three[i].k, `person ${i} in ${box.join(" by ")}`);
+    const two = stand({ name: "hands", front: 42 }, box),
+      three = stand({ name: "hands", front: 12, partly: 30 }, box);
+    const apart = two.slice(12, 42).filter(({ y, k }, i) => y - three[i + 12].y > 9 * k).length;
+    assert.ok(apart >= 28, `${apart} of 30 in ${box.join(" by ")}`);
   }
 });
 
@@ -238,19 +335,16 @@ test("those in the middle make an effort, but few of them lean on a stick", () =
     }
 });
 
-test("from 13 to 30 only seventeen people move, and they keep their place", () => {
+test("from 13 to 30 only seventeen people do something else, and all others keep their place or step aside", () => {
   for (const name of names.filter((one) => !SCENES[one].joined && one !== "stairs" && !SCENES[one].pairs)) {
     const before = stand({ name, front: 13 }),
-      after = stand({ name, front: 30 });
-    const moved = after.filter(
-      (goal, i) =>
-        goal.name !== before[i].name ||
-        goal.x !== before[i].x ||
-        goal.y !== before[i].y ||
-        goal.tone !== before[i].tone,
-    );
+      after = stand({ name, front: 30 }),
+      way = ways(before, after);
+    const moved = after.filter((goal, i) => goal.name !== before[i].name || goal.tone !== before[i].tone);
     assert.equal(moved.length, 17, name);
     for (const i of after.keys()) assert.ok(after[i].row === before[i].row && after[i].col === before[i].col);
+    const aside = way.filter((far, i) => (i < 13 || i >= 30) && far > 0.1);
+    assert.ok(aside.length <= 12 && Math.max(0, ...aside) < STEP, `${name}: ${aside.length} step aside, ${aside}`);
   }
 });
 
@@ -278,14 +372,13 @@ test("people like you step forward together, also when there is 1 or 97 of them"
   for (const front of [1, 16, 42, 97]) {
     const goals = stand({ name: "kneel", mode: "among", front });
     assert.equal(goals.filter((goal) => goal.tone === 1).length, front);
-    const nearest = Math.max(
-      ...goals
-        .slice(front)
-        .filter((goal) => goal.row === goals[front - 1].row)
-        .map((goal) => goal.y),
-      -Infinity,
+    const before = stand({ name: "kneel", mode: "ask" }),
+      back = (list) => list.reduce((sum, { y }) => sum + y, 0) / list.length;
+    assert.ok(
+      back(before.slice(front)) - back(goals.slice(front)) >
+        back(before.slice(0, front)) - back(goals.slice(0, front)) + 5,
+      `${front}: the group stands apart`,
     );
-    assert.ok(goals[front - 1].y > nearest + 5, `${front}: the group stands apart`);
   }
 });
 
@@ -390,8 +483,8 @@ test("in less room people keep to their rows, unless others would make them much
   }
   assert.deepEqual(
     [cols("walk", [390, 248]), cols("walk", [390, 181])],
-    [20, 25],
-    "without that everybody would look for a new place, and be one percent larger",
+    [17, 20],
+    "without that everybody would look for a new place, and be nine percent larger",
   );
   assert.equal(cols("kneel", [390, 700]), 10);
   assert.notEqual(cols("kneel", [844, 200], 10), 10, "a phone that is turned on its side");

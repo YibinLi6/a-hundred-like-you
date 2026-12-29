@@ -87,13 +87,34 @@ export function manyPart(world) {
       assert.ok(many.bottom <= bar.top, `${many.bottom} is behind the bar at ${bar.top}`);
       const drawn = await page.locator("#many canvas").evaluateAll((all) =>
         all.map((canvas) => {
-          const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+          const { width, height } = canvas,
+            { data } = canvas.getContext("2d").getImageData(0, 0, width, height),
+            isDrawn = (x, y) => data[4 * (y * width + x) + 3] > 0;
           let count = 0;
-          for (let i = 3; i < data.length; i += 4) count += data[i] > 0;
-          return count;
+          const tops = Array.from({ length: width }, (_, x) => {
+            let top = height;
+            for (let y = height - 1; y >= 0; y -= 1)
+              if (isDrawn(x, y)) {
+                count += 1;
+                top = y;
+              }
+            return top;
+          });
+          const feet = Array.from({ length: height }, (_, y) => y).findLast((y) =>
+            Array.from({ length: width }, (__, x) => x).some((x) => isDrawn(x, y)),
+          );
+          return { count, tops, feet, height };
         }),
       );
-      assert.ok(drawn[0] > 0 && drawn[1] > 100 * drawn[0], String(drawn));
+      const [alone, crowd] = drawn;
+      assert.ok(alone.count > 0 && crowd.count > 50 * alone.count, `${alone.count} and ${crowd.count}`);
+      // Both stand on the ground, right above their bars, and in the crowd nobody is missing in a corner.
+      for (const { feet, height: deep } of drawn) assert.ok(deep - feet <= 4, `${feet} of ${deep}`);
+      const whole = crowd.tops.slice(12, -12),
+        parts = Array.from({ length: 12 }, (_, i) =>
+          Math.min(...whole.slice((i * whole.length) / 12, ((i + 1) * whole.length) / 12)),
+        );
+      assert.ok(Math.max(...parts) - Math.min(...parts) < 12, `it is as high everywhere: ${parts}`);
     });
 
   test("on a phone it comes when somebody taps the link, and until then nobody has to pass it", async (t) => {

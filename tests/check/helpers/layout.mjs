@@ -98,19 +98,23 @@ export function faults(screen) {
 }
 
 /** The first picture as it should be, as `picture` returns it. */
-export const WHOLE = { squares: true, over: [], under: true };
+export const WHOLE = { squares: true, over: [], apart: true };
 
 /** Whether the first picture is there, with its words over the squares and its people under them. */
 export function picture() {
   const boxes = (selector) =>
     [...document.querySelectorAll(`#together ${selector}`)].map((node) => node.getBoundingClientRect());
-  const squares = boxes("[role=gridcell]");
+  const squares = boxes("[role=gridcell]"),
+    people = boxes(".desks li");
   const tooHigh = [...document.querySelectorAll("#together [role=columnheader]")].filter(
     (head) => head.firstChild.offsetHeight > head.clientHeight,
   );
   return {
     squares: Math.min(...squares.map(({ height }) => height)) >= 12,
     over: tooHigh.map((head) => head.textContent),
-    under: Math.min(...boxes(".desks li").map(({ top }) => top)) > Math.max(...squares.map(({ bottom }) => bottom)),
+    apart: people.every(
+      ({ top, bottom }) =>
+        top > Math.max(...squares.map((one) => one.bottom)) || bottom < Math.min(...squares.map((one) => one.top)),
+    ), // on a phone people stand above the squares, otherwise below them
   };
 }

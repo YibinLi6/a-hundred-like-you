@@ -924,7 +924,7 @@ export function looks(world) {
       );
       await lookAround(page, WINDOWS, figures.join(" and "));
     }
-    // Two digits stand beside their name, also on a small phone.
+    // Two digits take one line below their name, also on a small phone.
     await page.locator("#answer .switch b").evaluateAll((all) =>
       all.forEach((one) => {
         one.textContent = "94";
@@ -932,15 +932,12 @@ export function looks(world) {
     );
     for (const width of [353, 360, 375, 385, 390, 430, 768, 1130, 1280, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      const beside = await page
-        .locator("#answer .switch button")
+      const lines = await page
+        .locator("#answer .switch button > span")
         .evaluateAll((all) =>
-          all.map(
-            ({ firstElementChild: name, lastElementChild: figure }) =>
-              figure.offsetTop < name.offsetTop + name.offsetHeight / 2,
-          ),
+          all.map((one) => Math.round(one.offsetHeight / parseFloat(getComputedStyle(one).lineHeight))),
         );
-      assert.deepEqual(beside, [true, true], `${width} pixels wide`);
+      assert.deepEqual(lines, [1, 1, 1, 1], `${width} pixels wide`);
     }
   });
 

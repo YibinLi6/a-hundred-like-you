@@ -69,34 +69,35 @@ export function answer(world) {
     );
   });
 
-  test("in a wide window nobody overlooks how many more could and how many could not: large type, each on one line", async (t) => {
+  test("what is counted is the heaviest, and what became of the others comes after it, on one line each where there is room", async (t) => {
     const page = await openPage(t, world.sites, EXAMPLE);
-    for (const [width, height, least] of [
-      [1280, 720, 36],
-      [1366, 768, 36],
-      [1440, 900, 44],
-      [1920, 1080, 44],
+    for (const [width, height] of [
+      [390, 844],
+      [1024, 768],
+      [1280, 720],
+      [1440, 900],
+      [1920, 1080],
     ]) {
       await page.setViewportSize({ width, height });
       await answered(page);
       await page.waitForTimeout(300);
-      const lines = await page.locator("#answer .others > span").evaluateAll((all) =>
-        all.map((line) => {
-          const size = (one) => parseFloat(getComputedStyle(one).fontSize);
-          return {
-            number: size(line.querySelector("b")),
-            words: size(line),
-            after: size(line.querySelector(".then, .aside")),
-            height: line.offsetHeight,
-          };
-        }),
-      );
-      assert.equal(lines.length, 2);
-      for (const { number, words, after, height: high } of lines)
-        assert.ok(
-          number >= least && words >= 1.3 * after && high < 1.4 * number,
-          `${width}x${height}: ${JSON.stringify(lines)}`,
-        );
+      const { counted, light, high } = await page.locator("#answer .look").evaluate((look) => {
+        const type = (one) => {
+          const { fontSize, fontWeight } = getComputedStyle(one);
+          return { size: parseFloat(fontSize), weight: Number(fontWeight) };
+        };
+        const all = (selector) => [...look.querySelectorAll(selector)];
+        return {
+          counted: all(".sentence .t-say, .rest").map(type),
+          light: all(".others > span, .pain button").map(type),
+          high: all(".others > span").map((line) => line.offsetHeight / parseFloat(getComputedStyle(line).lineHeight)),
+        };
+      });
+      const at = `${width}x${height}`;
+      assert.ok(Math.min(...counted.map(({ weight }) => weight)) >= 600, at);
+      assert.ok(Math.max(...light.map(({ weight }) => weight)) <= 450, at);
+      assert.ok(Math.max(...light.map(({ size }) => size)) < Math.min(...counted.map(({ size }) => size)), at);
+      assert.deepEqual(high.map(Math.round), [1, 1], at);
     }
   });
 

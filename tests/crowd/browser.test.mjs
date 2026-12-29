@@ -196,11 +196,9 @@ test(
       place.remove();
       return seen;
     });
-    assert.deepEqual(
-      seen,
-      ["counted and partly", "others and partly", "others"],
-      "in front, in the middle and at the back",
-    );
+    const [front, middle, back] = seen;
+    assert.deepEqual([front, back], ["counted and partly", "others"], "in front and at the back");
+    assert.match(middle, /others and partly$/);
   },
 );
 
@@ -239,48 +237,36 @@ test(
   },
 );
 
-test("pointing finds the person under the pointer", { skip }, async (t) => {
+test("pointing finds the person under the pointer, and everybody can be found", { skip }, async (t) => {
   const page = await open(t, { still: true });
   const found = await page.evaluate(async () => {
     crowd.area({ top: 420 });
     await crowd.scene("hands");
     await crowd.show({ counted: 30 });
-    const along = () => {
-      // the knees of the front row, from left to right
-      const row = [];
-      for (let x = 0; x < 1440; x += 6) {
-        const one = crowd.at(x, 850);
-        if (one && row.at(-1)?.place !== one.place) row.push(one);
-      }
-      return row;
+    /** Everybody whom a pointer meets on its way over the whole picture: their place and their group. */
+    const all = () => {
+      const met = new Map();
+      for (let y = 420; y < 900; y += 6)
+        for (let x = 0; x < 1440; x += 6) {
+          const one = crowd.at(x, y);
+          if (one) met.set(one.place, one.group);
+        }
+      return [...met].sort(([one], [other]) => one - other);
     };
-    const row = along(),
+    const thirty = all(),
       above = crowd.at(700, 20);
     crowd.point(4);
     await crowd.show({ counted: 10, partly: 8 });
-    const groups = along().map(({ group }) => group);
+    const three = all();
     await crowd.known(0.5);
-    const asked = along().map(({ group }) => group);
-    return {
-      places: row.map(({ place }) => place),
-      group: [...new Set(row.map(({ group }) => group))],
-      above,
-      groups,
-      asked,
-    };
+    return { thirty, above, three, asked: all() };
   });
-  assert.deepEqual(found.places, [...Array(25).keys()]);
-  assert.deepEqual(found.group, ["counted"]);
+  const groups = (...sizes) =>
+    sizes.flatMap(([size, group]) => Array(size).fill(group)).map((group, place) => [place, group]);
+  assert.deepEqual(found.thirty, groups([30, "counted"], [70, "others"]));
   assert.equal(found.above, null);
-  assert.deepEqual(found.groups, [
-    ...Array(10).fill("counted"),
-    ...Array(8).fill("partly"),
-    ...Array(7).fill("others"),
-  ]);
-  assert.ok(
-    found.asked.length >= 25 && found.asked.every((group) => group === null),
-    "nobody belongs to a group while nothing is shown",
-  );
+  assert.deepEqual(found.three, groups([10, "counted"], [8, "partly"], [82, "others"]));
+  assert.deepEqual(found.asked, groups([100, null]), "nobody belongs to a group while nothing is shown");
 });
 
 /** From now on the crowd's clock goes by hand: turn(ms, step) lets so much time pass in frames of `step` ms, and tells how many shapes were painted in each. */

@@ -685,7 +685,7 @@ export function comparePart(world) {
     const all = await rows(page);
     assert.equal(all.length, 5);
     assert.deepEqual(all.at(-1), ["People like you", figure]);
-    assert.match(await textOf(page, "#answer .switch"), new RegExp(`Everyone ${all[0][1]}$`));
+    assert.match(await textOf(page, "#answer .switch"), new RegExp(`Everyone ${all[0][1]} of 100$`));
     assert.match(await textOf(page, "#answer .info"), /is left out, because its figures don.t fit/);
     assert.deepEqual(await page.locator("#compare .by button").allInnerTexts(), [
       "how it was before",
