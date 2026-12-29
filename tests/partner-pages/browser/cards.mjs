@@ -166,11 +166,13 @@ test("whoever chooses a topic with a key hears it when the others fold, also one
     await page.keyboard.press("ArrowRight");
     const said = await page.locator("#count").textContent();
     assert.match(said, /: \d+ cards?$/);
+    await page.evaluate(() => {
+      const line = document.getElementById("count");
+      new MutationObserver(() => window.heard.push(line.textContent)).observe(line, { childList: true });
+    });
     for (const key of ["Enter", "Space"]) {
       await page.evaluate(() => {
-        const line = document.getElementById("count");
         window.heard = [];
-        new MutationObserver(() => window.heard.push(line.textContent)).observe(line, { childList: true });
       });
       await page.keyboard.press(key);
       assert.equal(await isOpen(), "false");
