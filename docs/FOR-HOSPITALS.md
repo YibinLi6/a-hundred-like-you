@@ -67,7 +67,7 @@ To let patients see how it went for people like them. In our records, a typical 
 
 ### Which data does it use?
 
-Answers about people's health, from before and after an operation. The kit runs on your own computer and sends us nothing. It uses only the columns that you name. It needs no names, dates or NHS numbers, so take those out first.
+Answers about people's health, from before and after an operation. The kit runs on your own computer and sends us nothing. It counts only the columns that you name. It needs no names, dates or NHS numbers, so take those out first.
 
 ### May we use the answers for this?
 
@@ -92,11 +92,11 @@ Almost certainly. The law wants one before health data are used on a large scale
 
 ### How small is too small?
 
-There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official-statistics-compliance-documents/data-management-in-official-statistics-policy). In the records we use, NHS England [blanks out](https://files.digital.nhs.uk/4D/CE1856/CSV%20Footnotes%20202324%20pdf%20for%20upload.pdf) age and sex where five or fewer people share them. In its hospital statistics it [hides counts from 1 to 7](https://digital.nhs.uk/data-and-information/data-tools-and-services/data-services/hospital-episode-statistics/disclosure-control-methodology-for-hospital-episode-statistics-and-emergency-care-data-set)\*. The kit names groups of one to five, or up to any number you give it. A large group tells something, too, if all in it gave the same answer. The kit names those as well.
+There is [no one rule](https://www.gov.uk/government/publications/ukhsa-official-statistics-compliance-documents/data-management-in-official-statistics-policy). In the records we use, NHS England [blanks out](https://files.digital.nhs.uk/4D/CE1856/CSV%20Footnotes%20202324%20pdf%20for%20upload.pdf) age and sex where five or fewer people share them. In its hospital statistics it [hides counts from 1 to 7](https://digital.nhs.uk/data-and-information/data-tools-and-services/data-services/hospital-episode-statistics/disclosure-control-methodology-for-hospital-episode-statistics-and-emergency-care-data-set)\*. The kit names each question with a group of one to five, or of fewer than the number you give it. A large group tells something, too, if all in it gave the same answer. It names those as well.
 
 ### Who is responsible for what?
 
-Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each year is published only once. One false table can make its region's total say anything, and nobody sees whose it is. Whoever adds up several regions can compare them first. Our page does that and leaves out a region that doesn't fit, but a small lie still gets through. There are systems that check hidden data without opening it, such as [Prio](https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/corrigan-gibbs). The kit has nothing like that. You decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
+Each hospital for its own answers, counts and key. Nobody holds everyone's answers, and whoever puts the tables together can't open a single one, as long as each hospital checks the list and each year is published only once. One false table can make its region's total say anything, and nobody sees whose it is. Whoever adds up several regions can compare them first. Our page does that and leaves out a region that doesn't fit, but a small lie still gets through. There are systems that check hidden data without opening it, such as [Prio](https://www.usenix.org/conference/nsdi17/technical-sessions/presentation/corrigan-gibbs). The kit has nothing like that. You decide together what is counted, and how. That may make you joint controllers, who need an arrangement about who does what ([Article 26](https://www.legislation.gov.uk/eur/2016/679/article/26)).
 
 ### How long does it last?
 
