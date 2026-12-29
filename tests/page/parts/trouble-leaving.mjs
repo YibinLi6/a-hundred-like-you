@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { gate } from "../helpers/model.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { caption, openPage, scene, textOf, write } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -94,10 +95,14 @@ export function troubleLeaving(world) {
     // The page answers by itself but for the third and the last one.
     const again = "Say that again in plain words, please.",
       asks = ["Who are these people?", "What happened to the others?", again, "Did anyone get worse?", again];
+    // The guide says whom to call unless the listener has answered by then. On a busy computer that is chance, so it never has here.
+    const listener = gate();
+    t.after(listener.open);
     const visits = await Promise.all(
       [HER, HIM].map(async (own, i) => {
         const mark = ` (${i})`,
           said = [];
+        world.sites.model.hears(mark, listener.step);
         const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"], own), place: KNEELING });
         await answered(page);
         for (const words of asks) {

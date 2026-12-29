@@ -817,7 +817,6 @@ export function first(world) {
       [390, 844],
     ]) {
       const page = await opening(t, world.sites, undefined, undefined, { width, height, javaScriptEnabled: false });
-      await page.waitForLoadState("load");
       const [notice] = await boxes(page, "noscript p");
       assert.ok(notice?.top > 0 && notice.bottom <= height, `nobody sees it at ${width} by ${height}`);
       assert.deepEqual(
@@ -977,10 +976,12 @@ export function first(world) {
   async function opening(t, sites, before, expected, options) {
     const page = await openPage(t, sites, { before, expected, whole: false, ...options });
     await page.locator("#arrive h1").waitFor();
-    // On a slow computer the words can stand there before the styles do.
-    await page.waitForFunction(() =>
-      [...document.querySelectorAll('link[rel="stylesheet"]')].every(({ sheet }) => sheet),
-    );
+    // On a slow computer the words can stand there before the styles do. Without scripts nothing in the page can wait for them.
+    if (options?.javaScriptEnabled === false) await page.waitForLoadState("load");
+    else
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('link[rel="stylesheet"]')].every(({ sheet }) => sheet),
+      );
     return page;
   }
 }
