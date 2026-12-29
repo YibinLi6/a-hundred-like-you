@@ -10,8 +10,8 @@ bridges tell any website. Whoever opens the address in a browser gets a page tha
 | `find_evidence` | our cards with research on what helps |
 | `first_weeks` | our cards with advice for getting ready and for the first weeks |
 
-Each answer is the finished text of the bridge, and beside it the same in parts, as `structuredContent`. A danger,
-such as a hot, swollen calf, gets a call for help and nothing else.
+Each figure and each card comes as the finished text of the bridge, and beside it the same in parts, as
+`structuredContent`. A danger, such as a hot, swollen calf, gets a call for help and nothing else.
 
 ## No code is written twice
 
@@ -43,9 +43,10 @@ and every tool says it to the assistant.
 - It asks our own websites for the files it needs, and those addresses name the goal, such as kneeling. No word of
   the request goes there, nor to an AI. It uses none.
 - It takes no key, no cookie and no account.
-- It lets 600 questions a minute through from one internet address. The counter gets a hash of the address and
-  the day, as at [our relay](../worker/README.md). Many people ask through the same few addresses of their
-  assistant's company, so the limit is high.
+- It lets about 600 questions a minute through from one internet address, in each of the places where
+  Cloudflare runs it. The counter gets a hash of the address and the day, as at [our
+  relay](../worker/README.md). Many people ask through the same few addresses of their assistant's company, so
+  the limit is high.
 
 ## Try it
 
@@ -61,10 +62,11 @@ back, is in [docs/checks/mcp.md](../docs/checks/mcp.md).
 
 ## Put it online
 
-In the main folder, `node tools/deploy.mjs --only main --ask` builds it and our main website, looks
-for anything private, sends both, and compares its page and one answer of each tool with the build.
-`--check` compares again. It needs no secret and no setting, but the source data (`npm run data`)
-and the edition of the desks that is online.
+In the main folder, `node tools/deploy.mjs --only main --ask` builds it and our main website, looks for
+anything private, sends both, and compares its page and one answer of each tool with the build. The same line
+with `--check` behind it only compares again. It needs no secret and no setting, but you have to be signed in
+to Cloudflare (`npx wrangler login`), and it needs the source data (`npm run data`) and the edition of the
+desks that is online.
 
 Our websites are Workers of the same account, and Cloudflare doesn't let one Worker fetch from another
 unless `global_fetch_strictly_public` is set. It is. On your own computer that makes no difference, so only the

@@ -318,7 +318,7 @@ export function asking(world) {
             (last) => document.querySelector("#about h1").innerText.replace(/\s+/g, " ").trim() !== last,
             last,
           );
-          await page.waitForLoadState("networkidle");
+          await page.waitForFunction(() => /\d/.test(document.querySelector("#about .same").innerText)); // it is counted first
           const at = `${code}, question ${nth} at ${width} by ${height}`,
             [[words], [bar], [answers]] = await Promise.all(
               ["#about .same", "#guide", "#about .ballot"].map((one) => boxes(page, one)),

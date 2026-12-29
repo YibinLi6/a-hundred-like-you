@@ -88,7 +88,8 @@ The last line begins with "OK". The warning above it, that our bridge page redir
 host leaves ".html" out of addresses, and the toolkit follows.
 
 If your site sends a Content-Security-Policy, allow our address in `connect-src` and `frame-src`. Without the
-second one the chat waits, and says nothing.
+second one the chat waits for ten seconds and then asks your visitor to open our website in a window. That
+doesn't help either: no answer comes.
 
 ### Our own words beside the answer
 
@@ -141,7 +142,7 @@ We tried our lines with real models, but none with such a line after them. So se
 A few finished sentences, in English. Every figure stands with what became of the others: how many
 could with more difficulty, and how many could not. What your visitor doesn't say, we don't guess. Most
 replies have 700 to 1000 characters. If yours has to be short, begin the request with "Please answer in one
-short sentence." Then you get two sentences and the link, about 500 characters.
+short sentence." Then you get two or three sentences and the link, about 500 characters.
 
 | When the request | the reply |
 | --- | --- |
@@ -155,8 +156,8 @@ short sentence." Then you get two sentences and the link, about 500 characters.
 | asks when somebody can drive or fly, what is safe or what helps | says that this is not counted, and has the link to our desk that knows it |
 | asks how soon people can do something again, such as kneel | says that this is not counted, and has the figure for about six months later |
 | is about a child | says that children are not counted, and has no figure |
-| asks about one hospital, such as Wigan | has the link to our page about it, and no figure |
-| asks which hospital is best | says that hospitals are not ranked, and has no figure |
+| asks about one hospital, such as "at Wigan hospital" | has the link to our page about it, and no figure |
+| asks which hospital is best for a new knee | says that hospitals are not ranked, and has no figure |
 | goes on from an earlier one, such as "And for women?" | says that every request stands alone, and has no figure |
 | asks something else, such as the cost, or whether to have the operation | has the figure for how it went overall, and says that no figure was found for the rest |
 | tells of a danger, such as a hot, swollen calf | says whom to call, and has no figure |
@@ -186,8 +187,8 @@ An AI assistant that can use an MCP server needs only an address, and no key:
 `https://ask.like-you.workers.dev/mcp`
 
 [The page there](https://ask.like-you.workers.dev) says how to add it to Claude. The assistant can then call
-`people_like`, and `find_evidence` and `first_weeks` of the two desks below. The replies are the same. It needs none of
-the lines above, because the tools say themselves when to use them and what to send.
+`people_like`, and `find_evidence` and `first_weeks` of the two desks below. The figures, the cards and their words are
+the same. It needs none of the lines above, because the tools say themselves when to use them and what to send.
 
 **This way the request does reach our server.** There is no visitor's browser that could count. Our server keeps and
 logs nothing, and it asks the assistant to send only what the question needs. We have tried it with four programs that

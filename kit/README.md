@@ -613,7 +613,8 @@ where no desk gives figures of its own:
 
 **Noise of 7 with own figures protects like noise of 5 without.** If somebody had two operations and gave the
 same answers both times, noise of 5 lets the guess be right 90 of 100 times with own figures, and 81
-without. `publish` works that out for your own questions, before it writes anything.
+without. How often it is right for somebody with one operation, `publish` works out for your own questions, before it writes
+anything.
 
 **Each desk can decide this alone.** Its own figures cost its own patients something, and nobody else's.
 

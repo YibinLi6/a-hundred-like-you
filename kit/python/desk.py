@@ -47,6 +47,8 @@ ROUND = 65_536  # every sum starts again at 0 here
 MOST_PEOPLE = 49_151  # a sum above this stands for less than nobody
 CODE = re.compile("(?!bundles$)[a-z0-9][a-z0-9-]{0,39}", re.ASCII | re.IGNORECASE)  # it becomes a folder's name
 ID = "[a-z0-9][a-z0-9-]{0,59}"  # of a region or a question, and the label of an edition
+# Signs that take up no room, though Python calls them printable: the rest of Unicode's Default_Ignorable_Code_Point.
+UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180d\u180f\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
 
 
 class Stop(Exception):
@@ -125,9 +127,13 @@ def one_line(text):
     return " ".join(text.split())
 
 
+def is_visible(text):
+    return text.isprintable() and not UNSEEN.search(text)
+
+
 def is_name(text):
     """Whether a name is just what it looks like. A sign such as 😀 counts as two here, as it does in JavaScript."""
-    return text.isprintable() and text == one_line(text) and 0 < len(text.encode("utf-16-le")) <= 200
+    return is_visible(text) and text == one_line(text) and 0 < len(text.encode("utf-16-le")) <= 200
 
 
 def shown(text):
@@ -231,21 +237,26 @@ class Row(dict):
         raise Stop(f'The file with the answers has no column "{column}".\n{HELP}')
 
 
+def is_filled(line):
+    """Whether there is anything in a line. Excel writes an empty one as nothing but separators."""
+    return any(map(str.strip, line))
+
+
 def read_csv(name, content):
     try:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError:
         raise Stop(f'{name} is not in UTF-8. In Excel, choose "CSV UTF-8" when you save it.\n{HELP}') from None
-    need(text.strip(), f"{name} is empty.")
+    need(text.strip(" \t\r\n,;"), f"{name} is empty.\n{HELP}")
 
     def fit(separator):
         """A name of a column can hold a comma, too. The right separator makes the lines below just as long."""
-        lines = filter(None, csv.reader(io.StringIO(text, newline=""), delimiter=separator))
+        lines = filter(is_filled, csv.reader(io.StringIO(text, newline=""), delimiter=separator))
         first, *others = (len(line) for line in islice(lines, 50))
         return others.count(first) if first > 1 else -1, first
 
     lines = csv.reader(io.StringIO(text, newline=""), delimiter=max("\t;,", key=fit), strict=True)
-    columns, *lines = (line for line in lines if line)
+    columns, *lines = filter(is_filled, lines)
     columns = [column.strip() for column in columns]
     need(len(set(columns)) == len(columns), f"{name} has two columns with the same name.")
     need(all(len(line) == len(columns) for line in lines),
@@ -408,7 +419,7 @@ def publish(private, roster, catalogue, answers, site, list_number, statement, a
     check_list(region, catalogue)
     me, code = check_desk(mine, region, private, site), mine["code"]
     statement = one_line(statement or f"{me['name']} counted its own answers and published this desk.")
-    need(statement.isprintable(), "The statement has signs in it that nobody can see.")
+    need(is_visible(statement), "The statement has signs in it that nobody can see.")
     print(f"{shown(me['name'])} ({code}), edition {shown(region['epoch'])}\n")
     rows, tables = read_answers(answers, catalogue, code), {}
     need(show_counts(rows, catalogue, code) or accept_unknown,

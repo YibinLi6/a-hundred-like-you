@@ -375,7 +375,8 @@ to 3 of 100 visits, depending on the AI, the visitor got no figure, or another o
 
 **How far off.** All figures of ours are counted from the two years before. The range is the middle 95% of what comes out when
 the questions are drawn again. What Granite 4.0 H Micro hands to a tool arrived packed twice, and our page can't read that. So
-our test unpacked it once. A website that gets this AI the same way has to do that, too.
+our test unpacked it once, in a small program between the page and the AI. A website that gets this AI the same way has to do
+that, too.
 
 |  | Off by, on average | Range | Off by, at worst | Which way, on average | More than 10 points off | Answers with a number |
 | --- | --- | --- | --- | --- | --- | --- |

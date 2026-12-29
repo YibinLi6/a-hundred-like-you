@@ -22,20 +22,22 @@ line. Whoever reads that language next looks for this mark.
   which signs can't wait, and when to call 111.
 - When it sounds as if somebody needs help now, the page says whom to call in twenty languages: the ten of the
   guide, and Panjabi, Urdu, Arabic, Bengali, Gujarati, Tamil, Hindi, Somali, Persian and Vietnamese. The English
-  words always stand below. In any other language they stand alone.
-- When the guide wants to ask another website, the visitor reads the question in their own language,
-  and below it the English words that would go out.
+  words always stand with them. In any other language they stand alone.
+- When the page offers to ask our two other websites, the visitor reads the question in their own language, and
+  below it the English words that would go out. When it is their own question that would go out, they read exactly that.
 - The sheet has two pages: one in their language, and the same in English for the surgeon.
 - Our websites about research and about the first weeks at home can be read in Spanish and Chinese, too. They offer
-  it in the same way, and the guide there answers in the words of these pages. A link from the main page leads to
-  them in the language that the main page is in at that moment, whatever the browser asks for.
+  it at the top to anybody whose browser asks for it, and the guide there answers in the words of these pages. From a letter
+  or an answer on the main page, a link leads to them in the language that the main page is in at that moment.
 
 ## The languages
 
 | Language | Translated by | Read by | Checked by a person |
 |---|---|---|---|
-| Spanish | an AI | an AI of another company, line by line, but not the lines marked `// not read yet` | not yet |
-| Chinese, in simplified characters | an AI | an AI of another company, line by line | not yet |
+| Spanish | an AI | an AI of another company, line by line | not yet |
+| Chinese, in simplified characters | an AI | an AI of another company, line by line, and once more for how natural it sounds | not yet |
+
+A line that is newer than its reading is marked `// not read yet`.
 
 The guide itself answers in ten languages, English included. The page follows one language at a time.
 
@@ -101,7 +103,7 @@ need people. If one of these languages is yours, please correct us.
   leaflets, so that you find them. A card that has changed since it was translated is in English, too, until somebody
   translates it again. The page says so before a visitor agrees to ask for it.
 - The notes on where each of these cards comes from.
-- What goes to other websites.
+- What the page itself writes to other websites. A visitor's own question to our two other websites goes out as they wrote it.
 - The websites of the hospitals' desks.
 - What the page says before it has loaded: that it is still on its way, or that it needs JavaScript.
 

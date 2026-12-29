@@ -3,7 +3,7 @@
 // in sites/main/js/page/languages. parts/languages.mjs goes through a visit in it.
 
 import assert from "node:assert/strict";
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { chanceOf } from "../../shared/count/say-chance.js";
@@ -87,6 +87,19 @@ const numbersIn = (text) =>
   [...text.replace(/\{\d+\}|\d+月/g, " ").matchAll(/\d(?:[\d.,\u00A0\u202F]*\d)?/g)]
     .map(([number]) => number.replace(/\D/g, ""))
     .sort();
+
+test("each sentence stands once in the file of a language", async () => {
+  for (const code of codes) {
+    const file = await readFile(inRoot("sites", "main", "js", "page", "languages", `${code}.js`), "utf8"),
+      names = [...file.matchAll(/^ {2}("(?:[^"\\]|\\.)*"):/gm)].map(([, name]) => name);
+    assert.ok(names.length > 1000, code);
+    assert.deepEqual(
+      names.filter((name, at) => names.indexOf(name) < at),
+      [],
+      code,
+    );
+  }
+});
 
 test("those we ask together are called hospitals. A desk is always a single website", () => {
   assert.deepEqual(

@@ -5,13 +5,16 @@ kneel, how many can kneel after a new knee? On average, their numbers were 12 to
 switched on, two of them were 10 to 13 off. The figures of our page were 1 off.
 
 **Then we let two of them ask us.** On average, the numbers that the visitors read were 2 to 4 points off. What Granite 4.0 H
-Micro hands to a tool arrived packed twice, and our page can't read that. So our test unpacked it once. A website that gets this
-AI the same way has to do that, too.
+Micro hands to a tool arrived packed twice, and our page can't read that. So our test unpacked it once, in a small program
+between the page and the AI. A website that gets this AI the same way has to do that, too.
 
 ![A chart with rows of dots. The line in the middle is the truth, and every dot is one answer. The dots of our page lie close to
-the line, at most 5 points away. Those of one figure for everyone are up to 44 points away. Those of the AIs on their own are
-scattered widely, up to 94 points away. Most of them are too low. When an AI asks us, 88 to 100 of 100 dots are at most 10
+the line, the farthest 5 points away. Those of one figure for everyone are up to 44 points away. Those of the AIs on their own
+are scattered widely, up to 94 points away. Most of them are too low. When an AI asks us, 88 to 100 of 100 dots are at most 10
 points away.](pictures/without-us.png)
+
+Most AIs were asked each question five times. So that the rows can be compared, each figure of our page and each one for
+everyone stands there as five dots, too.
 
 |  | Off by, on average | More than 10 points off | Says it doesn't know, if it may |
 | --- | --- | --- | --- |
@@ -57,9 +60,9 @@ these were 14 points off.
 
 Each line is about the same people, on its own and when it asks us. Granite 4.0 H Micro often left out how the person is today.
 This reached us in 62 of the 182 visits in which the visitor had said it. The numbers were 2 points off then, and 6 otherwise.
-What Granite 4.0 H Micro hands to a tool arrived packed twice, and our page can't read that. So our test unpacked it once. A
-website that gets this AI the same way has to do that, too. The seconds are those of the middle one of all visits. [The plan,
-and everything that happened](../research/ai-asks-us.md).
+What Granite 4.0 H Micro hands to a tool arrived packed twice, and our page can't read that. So our test unpacked it once, in a
+small program between the page and the AI. A website that gets this AI the same way has to do that, too. The seconds are those
+of the middle one of all visits. [The plan, and everything that happened](../research/ai-asks-us.md).
 
 ## How far off, on its own
 
@@ -71,8 +74,8 @@ questions) and Qwen3.5 4B was then 13 points off instead of 25. gpt-oss 120B doe
 
 For all of them, one published figure for everyone would have been a better answer. Our page was 1.3 points off. Even a perfect
 figure would have been 0.8 off, because the truth rests on a limited number of people. [Our own test of the same
-year](TRUST-AND-LIMITS.md#are-the-figures-any-good) says 0.9 and 0.6 instead, because it is about the typical goal and puts all people
-into ten large groups, while these are 96 single groups, some of them small.
+year](TRUST-AND-LIMITS.md#are-the-figures-any-good) says 0.9 and 0.6 instead, because it is about the typical goal and puts all
+people into at most ten groups, most of them large, while these are 96 single groups, some of them small.
 
 Five of them were too gloomy: on average their numbers were 12 to 31 points too low. After a new knee, 86 of 100 people in our
 questions could do the household shopping on their own with little or no difficulty. On average, the AIs said 44 to 75. About
@@ -84,8 +87,9 @@ The AIs said 36 to 82.
 Most people ask once and take the answer. Of 100 answers of an AI, 39 to 92 were more than 10 points off. Of 100 figures for
 everyone it was 33, and of ours none. At worst, the AIs were 50 to 94 points off, and our page 5.
 
-Whoever asks again may get quite another number. Two answers of the same AI to the same question were 4 to 29 points apart on
-average. This is what they said about the example on our front page, which the program happened to draw:
+Whoever asks again may get quite another number. Where we asked an AI more than once, two of its answers to the same question
+were 4 to 29 points apart on average. This is what they said about the example on our front page, which the program happened to
+draw:
 
 | How many of 100 women with a disability who can't kneel can do it after a new knee? | Each answer |
 | --- | --- |
@@ -105,8 +109,9 @@ Today our page says 12, because it now counts the new year as well.
 An AI can hardly know such a number by heart, and one that says so has given a good answer. So we asked every question as often
 again, and added: "If you don't know, say so."
 
-They said so in 0 to 55 of 100 answers. In the others they gave a number and said no such thing. These numbers were 12 to 36
-points off on average. So if an AI doesn't say that it doesn't know, that is no sign that it knows.
+They said so in 0 to 55 of 100 answers, often with a number all the same. In nearly all the others they gave a number and no
+such warning. These numbers were 12 to 36 points off on average. So if an AI doesn't say that it doesn't know, that is no sign
+that it knows.
 
 ## Asked the way people ask
 
@@ -127,9 +132,9 @@ We gave the AIs the best chance we could:
 
 - Small AIs would have been an easy target. So Gemma 4 26B and gpt-oss 120B got the same questions. All six are open-weight
   models: anybody can download them.
-- They were told how these people had been before, which form they filled in and when, the question in full, and which answers
-  count.
-- They were asked for a best estimate, so none of them had to pretend to know.
+- They were told what our page would know about these people, which form they filled in and when, the question in full, and
+  which answers count.
+- In these 96 questions they were asked for a best estimate, so none of them had to pretend to know.
 - We had also written down what we would say if an AI came as close as we do: that asking it is as good as asking us.
 - Wherever we say how far off they were, we name the best and the worst.
 

@@ -6,7 +6,7 @@ import json
 from math import ceil
 
 from ai_alone import FAR, NAMES, ROUNDS, from_to
-from ai_ask import VISITOR_TIMES
+from ai_ask import TIMES, VISITOR_TIMES
 from ai_questions import MAY_NOT_KNOW, VISITOR
 from common import HERE, ROOT, listed, question, result, spelled, table, write_page
 
@@ -116,8 +116,8 @@ def unpacked(ais):
         calls, twice = (sum(about["packed_twice"][name]) for name in ("calls", "of_these"))
         came = "arrived packed twice, and our page can't read that" if twice == calls else (
             f"arrived packed twice in {twice:,} of {calls:,} calls, and our page can't read that")
-        said.append(f" What {about['name']} hands to a tool {came}. So our test unpacked it once. A website that gets this AI the "
-                    "same way has to do that, too.")
+        said.append(f" What {about['name']} hands to a tool {came}. So our test unpacked it once, in a small program "
+                    "between the page and the AI. A website that gets this AI the same way has to do that, too.")
     return "".join(said)
 
 
@@ -173,9 +173,12 @@ You can, so we tested how good its answer is. We asked {spelled(len(ais))} AIs {
 {whole(off(ais))} points out of 100 off.{thinking} The figures of our page were {known["like_them"]["off_by"]:.0f} off.{no_worse}
 
 {then_asked}![A chart with rows of dots. The line in the middle is the truth, and every dot is one answer. The dots of our page lie close to
-the line, at most {at_worst(known["like_them"]):.0f} points away. Those of one figure for everyone are up to
+the line, the farthest {at_worst(known["like_them"]):.0f} points away. Those of one figure for everyone are up to
 {at_worst(known["everyone"]):.0f} points away. Those of the AIs on their own are scattered widely, up to
 {max(at_worst(ai["first"]) for ai in ais):.0f} points away.{most_low}{with_us}](pictures/without-us.png)
+
+Most AIs were asked each question {spelled(TIMES)} times. So that the rows can be compared, each figure of our page and each one
+for everyone stands there as {spelled(TIMES)} dots, too.
 
 {table(head, rows)}
 
@@ -300,9 +303,9 @@ Somebody who says 40 of 100 where 60 is right is 20 points off. The best of the 
 
 {verdict(found)} Our page was {known["like_them"]["off_by"]} points off. Even a perfect figure would have been
 {known["chance_would_leave"]} off, because the truth rests on a limited number of people. [Our own test of the same
-year](../README.md#are-the-figures-any-good) says {typical["off_by"]} and {typical["chance_would_leave"]} instead, because it is
-about the typical goal and puts all people into ten large groups, while these are {len(found["questions"])} single groups, some of
-them small.{in_words}"""
+year](TRUST-AND-LIMITS.md#are-the-figures-any-good) says {typical["off_by"]} and {typical["chance_would_leave"]} instead, because it is
+about the typical goal and puts all people into at most ten groups, most of them large, while these are
+{len(found["questions"])} single groups, some of them small.{in_words}"""
 
 
 def how_often(found):
@@ -321,8 +324,8 @@ were more than {FAR} points off. Of 100 figures for everyone it was {known["ever
 {known["like_them"]["more_than_10_off"] or "none"}. At worst, the AIs were {whole(at_worst(ai["first"]) for ai in ais)} points
 off, and our page {at_worst(known["like_them"]):.0f}.
 
-Whoever asks again may get quite another number. Two answers of the same AI to the same question were {whole(apart)} points apart
-on average. This is what they said about the example on our front page, which the program happened to draw:
+Whoever asks again may get quite another number. Where we asked an AI more than once, two of its answers to the same
+question were {whole(apart)} points apart on average. This is what they said about the example on our front page, which the program happened to draw:
 
 {table(head, rows)}
 
@@ -338,8 +341,8 @@ def not_knowing(found):
 An AI can hardly know such a number by heart, and one that says so has given a good answer. So we asked every question as often
 again, and added: "{MAY_NOT_KNOW.strip()}"{but}
 
-They said so in {from_to([ai["second"]["says_it_does_not_know"] for ai in ais])} of 100 answers. In the others they gave a number
-and said no such thing. These numbers were {whole(ai["off_by"] for ai in sure if ai["off_by"] is not None)} points off on average.
+They said so in {from_to([ai["second"]["says_it_does_not_know"] for ai in ais])} of 100 answers, often with a number all
+the same. In nearly all the others they gave a number and no such warning. These numbers were {whole(ai["off_by"] for ai in sure if ai["off_by"] is not None)} points off on average.
 So if an AI doesn't say that it doesn't know, that is no sign that it knows."""
 
 
@@ -370,7 +373,11 @@ def as_people_ask(found):
 
 def was_it_fair(found, asking):
     larger = [ai["name"] for ai in closest_first(found) if not ai["billions"] or ai["billions"] > SMALL]
-    not_only_small = f"- Small AIs would have been an easy target. So {listed(larger)} got the same questions.\n" if larger else ""
+    ours = [ai["made_by"] for ai in found["ais"].values()]
+    open_ones = [by for by in ours if by != "Anthropic"]
+    who = f"All {spelled(len(ours))}" if len(open_ones) == len(ours) else f"The {spelled(len(open_ones))} that aren't by Anthropic"
+    free = f"{who} are open-weight models: anybody can download them."
+    not_only_small = f"- Small AIs would have been an easy target. So {listed(larger)} got the same questions. {free}\n" if larger else ""
     tried, others = ([about["name"] for ai, about in asking["ais"].items() if (ai in TRIED_WITH) is before]
                      for before in (True, False))
     as_they_were = f" {listed(others)} got the steps as they were by then." if others else ""
@@ -384,9 +391,9 @@ def was_it_fair(found, asking):
 
 We gave the AIs the best chance we could:
 
-{not_only_small}- They were told how these people had been before, which form they filled in and when, the question in full, and
-  which answers count.
-- They were asked for a best estimate, so none of them had to pretend to know.
+{not_only_small}- They were told what our page would know about these people, which form they filled in and when, the question in full,
+  and which answers count.
+- In these {len(found["questions"])} questions they were asked for a best estimate, so none of them had to pretend to know.
 - We had also written down what we would say if an AI came as close as we do: that asking it is as good as asking us.
 - Wherever we say how far off they were, we name the best and the worst.
 

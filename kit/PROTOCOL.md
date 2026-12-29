@@ -71,8 +71,8 @@ For example, `{ "b": 1.0, "10": "ü", "9": null }` becomes `{"9":null,"10":"ü",
 | A table | At most 20,000 cells. One cell of the region's total holds at most 49,151 people. One cell of a desk never holds more than 32,767, and it should stay within the desk's share of the total, see [What to check](#what-to-check). |
 
 Characters that nobody can see are those in the groups Cc, Cf, Cs, Co, Zl and Zp of Unicode, and those with the
-property Default_Ignorable_Code_Point. A line end is one of them. Spaces other than the plain one are not allowed
-either.
+property Default_Ignorable_Code_Point. A line end is one of them. In a name, spaces other than the plain one are not
+allowed either.
 
 No two desks of a region have the same code, the same name or the same key. To compare two codes or names, bring
 them to the form NFKC of Unicode first, then to small letters. A key must not be there twice, not even once as
@@ -127,11 +127,11 @@ that the desks read to each other.
 | `tables` | The `id` of each question, and the hash of the desk's hidden table for it. |
 | `signature` | See [What is signed](#what-is-signed). |
 
-**`<code>/own.json`** has `format`, `code`, `epoch` and `figures`. If the desk gives no figures of its own, `figures` is
-`null`. Otherwise the README says [what is in it](README.md#a-desks-own-figures), and in `heldBack`, which may
-follow. If the list of desks has noise, a field `noise` with the same number stands before `figures`. Then each
-figure has `people`, `of100` and `giveOrTake`, as [below](#noise-in-a-desks-own-figures), and nothing else. There is
-no `heldBack` then.
+**`<code>/own.json`** has `format`, `code`, `epoch` and `figures`. If the desk gives no figures of its own,
+`figures` is `null`. Otherwise the README says [what is in it](README.md#a-desks-own-figures), and in
+`heldBack`, which may follow. If it gives figures and the list of desks has noise, a field `noise` with the
+same number stands before them. Then each figure has `people`, `of100` and `giveOrTake`, as
+[below](#noise-in-a-desks-own-figures), and nothing else. There is no `heldBack` then.
 
 **`<code>/tables/<question>.bin`** is a hidden table, and nothing else. A desk has one for each question of the
 catalogue, also for a question that leaves the desk out.
@@ -162,16 +162,16 @@ entry has at least two fields: `origin`, the web address of the folder that a re
 This has to be the same at all desks. Otherwise the random numbers cancel, but the total is wrong, and nobody
 notices.
 
-1. **The file.** CSV in UTF-8, with or without a byte order mark. Between two values stands a comma, a semicolon or
-   a tab, the same one in the whole file. Our programs take the one that cuts most lines into as many values as
-   the first. The other two are ordinary characters then. A value with a separator or a line end in it stands
-   in quotation marks, and a quotation mark inside it is written twice (RFC 4180). The first line has the names
-   of the columns. Spaces around a name don't count, but spaces around an answer do. Empty lines are no rows.
-   Each row is one person. So if a file has a row for each survey, one row has to be made out of those of each
-   patient first. A line with sums is nobody, so it must not be there, or the program has to leave it out. A
-   program may also take other files, if the same rows come out of them.
-   Stop if a line has more or fewer values than the first one. Stop as well if a column that is needed is not
-   there, or is there twice.
+1. **The file.** CSV in UTF-8, with or without a byte order mark. Between two values stands a comma, a
+   semicolon or a tab, the same one in the whole file. Our programs take the one that cuts most of the first
+   50 lines into as many values as the first. The other two are ordinary characters then. A value with a
+   separator or a line end in it stands in quotation marks, and a quotation mark inside it is written twice
+   (RFC 4180). The first line has the names of the columns. Spaces around a name don't count, but spaces
+   around an answer do. Lines that are empty, or hold only spaces and separators, are no rows. Each row is one
+   person. So if a file has a row for each survey, one row has to be made out of those of each patient first.
+   A line with sums is nobody, so it must not be there, or the program has to leave it out. A program may also
+   take other files, if the same rows come out of them. Stop if a line has more or fewer values than the first
+   one. Stop as well if a column that is needed is not there, or is there twice.
 2. **Which rows.** The catalogue may have `rows`. If there is a `column` in it, only those rows count where this
    column holds one of the texts in `keep`. If there is a `deskColumn` in it, and the file has a column of that
    name, look at the rows that count. If one of them has anything else there than the exact code of this desk,

@@ -71,8 +71,8 @@ know. They wrote for the forum and not for us, so their words are not in this fo
 - **How sure the figures are.** Of the wishes, the AI heard 148 in one run and 156 in the next. The listener's exam came out
   the same twice. But there are few messages in each language, and all of them are short.
 - **That a call for help is always heard.** One of 50 was missed here. So the first screen names 999 for everybody.
-- **Whether the word was the best one.** The listener can say that something can't wait, or that it should be today. We
-  only counted whether it said anything.
+- **Whether the word was the best one.** The listener has three words for a call for help: somebody needs to talk to
+  someone now, it can't wait, or it should be today. We only counted whether it gave any of them.
 - **That the AI helps in every language.** In English our code hears about as much. Gemini wrote 80 English messages, too,
   with 151 wishes and worries. Our code alone heard 115, and the page with the AI heard 111. Then we looked at what was
   missed and changed how the page uses the AI's answers. With the same answers it now hears 124, but that proves little:
@@ -93,6 +93,6 @@ node tests/live/run.mjs --set alarms-unseen --without-ai
 ```
 
 With an AI, leave out `--without-ai`, and say where it is with `--url` and `--model`. Any server will do that speaks the
-OpenAI protocol, such as Ollama on your computer. Both exams together are about 250 calls to the model. With Gemma on
-Cloudflare's computers that is about two cents, by [what a call takes](../worker/README.md). Please don't use our free
-AI for it. Visitors share it.
+OpenAI protocol and asks for no key, such as Ollama on your computer. Both exams together are about 250 calls to the
+model. With Gemma on Cloudflare's computers that is about two cents, by [what a call takes](../worker/README.md). Please
+don't use our free AI for it. Visitors share it.

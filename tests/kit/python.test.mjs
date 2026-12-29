@@ -151,9 +151,9 @@ function csvOf(desk, joint) {
   const columns = COLUMNS.filter(
     (column) => joint !== "knee" || !column.startsWith("kneel") || !/^(WE|ISL)/.test(desk),
   ); // they are left out, so they need no column for it
-  return [columns, ...people.map(elsewhere).map((person) => columns.map((column) => person[column]))]
-    .map(line)
-    .join("\r\n");
+  const rows = people.map(elsewhere).map((person) => columns.map((column) => person[column])),
+    empty = [columns.map(() => ""), [" "]]; // Excel leaves such lines behind
+  return [columns, ...rows.slice(0, 9), ...empty, ...rows.slice(9)].map(line).join("\r\n");
 }
 
 /** Every cell of a question's table by name, in the order of the protocol: "no / 2+ / alone / yes". */
@@ -532,6 +532,7 @@ test(
       ["a-short-line", `${saved}no\n`, /A line of \S+ is longer or shorter than the first\./],
       ["other-names", saved.replace("After", "Nachher"), /has no column "After"\./],
       ["other-words", saved.replaceAll("no", "nein"), /Too many answers are not in the catalogue\./],
+      ["nothing-in-it", ",,\r\n,,\r\n", /nothing-in-it\.csv is empty\./],
     ]) {
       write(`windows/${name}.csv`, bytes);
       const { status, said } = await run(
@@ -575,6 +576,16 @@ test("both programs clean a name in the same way, and refuse one that is too lon
       assert.equal(status, 1, said);
       assert.match(said, /between 1 and 100 signs/);
     }
+  }
+  // Signs that take up no room. One program leaves them out, and the other says so. Neither lets one through.
+  for (const sign of ["\u200b", "\ufe0f", "\u3164", "\u{e0100}"]) {
+    const keys = ["keys", "--code", "N", "--name", `North${sign} Clinic`, "--out"],
+      folder = `names/unseen-${sign.codePointAt(0)}`;
+    await must("node", ...keys, folder);
+    assert.equal(json(folder, "desk.public.json").name, "North Clinic");
+    const { status, said } = await run("python", ...keys, "names/python-none");
+    assert.equal(status, 1, sign.codePointAt(0).toString(16));
+    assert.match(said, /people can see all of them/);
   }
 });
 

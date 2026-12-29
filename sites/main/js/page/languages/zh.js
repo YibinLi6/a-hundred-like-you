@@ -39,7 +39,7 @@ const sentences = {
   "An example: she can't kneel now": "举个例子：她现在跪不下来",
   "{1} women like her, with a disability, could kneel again with little or no difficulty.": "像她这样有残疾的女性，{1}能重新跪下来，不费劲或只费一点劲。",
   "Everyone with a new knee: {1}.": "所有换膝的人：{1}。",
-  "What {1} women told the NHS, added up from {2} hospitals.": "这是{1}位女性告诉NHS的情况，由{2}家医院的数据汇总而成。", // not read yet
+  "What {1} women told the NHS, added up from {2} hospitals.": "这是{1}位女性告诉NHS的情况，由{2}家医院的数据汇总而成。",
   "See her answer": "看看给她的答案",
   "This isn't the NHS. {1}": "我们不是NHS。{1}",
   "Who made it?": "我们是谁？",
@@ -194,7 +194,7 @@ const sentences = {
   "It's for my {1}": "我是为我{1}问的",
   "Skip this one": "跳过这一题",
   "Back": "返回",
-  "We ask what changes the number most. Age does less.": "我们只问对数字影响最大的几点。年龄影响较小。", // not read yet
+  "We ask what changes the number most. Age does less.": "我们只问对数字影响最大的几点。年龄影响较小。",
   "Why these?": "为什么问这些？",
   "We tried several things people tell the NHS before the operation, and kept what changed the number most: three for each goal at most. Age is not one of them. Below each answer you see what it was at four ages.": "人们手术前告诉NHS的事情，我们试过好几项，留下了对数字影响最大的：每个目标最多三项。年龄不在里面。每个答案下面，您可以看到四个年龄段各是什么情况。",
   "Your answer stays on this page.": "您的回答留在本页。",
@@ -203,16 +203,16 @@ const sentences = {
   "“{1}.”": "“{1}。”",
   "their new knee": "换膝关节", // not read yet
   "their new hip": "换髋关节", // not read yet
-  "Before {1}, {2} of 100 people said the same.": "{1}之前，每100人中有{2}人也是这样回答的。", // not read yet
-  "Of 100 people with {1}, {2} were women.": "每100个做过{1}手术的人中，有{2}人是女性。", // not read yet
-  "Of 100 people with {1}, {2} were men.": "每100个做过{1}手术的人中，有{2}人是男性。", // not read yet
-  "Before {1}, {2} of 100 had none of these either.": "{1}之前，每100人中有{2}人也没有这些病。", // not read yet
-  "Before {1}, {2} of 100 had one of these too.": "{1}之前，每100人中有{2}人也有其中一种病。", // not read yet
-  "Before {1}, {2} of 100 had two or more of these too.": "{1}之前，每100人中有{2}人也有其中两种或更多的病。", // not read yet
+  "Before {1}, {2} of 100 people said the same.": "{1}之前，每100人中有{2}人也是这样回答的。",
+  "Of 100 people with {1}, {2} were women.": "每100个做过{1}手术的人中，有{2}人是女性。",
+  "Of 100 people with {1}, {2} were men.": "每100个做过{1}手术的人中，有{2}人是男性。",
+  "Before {1}, {2} of 100 had none of these either.": "{1}之前，每100人中有{2}人也没有这些病。",
+  "Before {1}, {2} of 100 had one of these too.": "{1}之前，每100人中有{2}人也有其中一种病。",
+  "Before {1}, {2} of 100 had two or more of these too.": "{1}之前，每100人中有{2}人也有其中两种或两种以上的病。",
 
   "Do you consider yourself to have a disability?": "您认为自己有残疾吗？",
-  "Your own view counts. The others were asked the same.": "以您自己的看法为准。其他人当时回答的也是这个问题。", // not read yet
-  "Their own view counts. The others were asked the same.": "以对方自己的看法为准。其他人当时回答的也是这个问题。", // not read yet
+  "Your own view counts. The others were asked the same.": "以您自己的看法为准。其他人当时回答的也是这个问题。",
+  "Their own view counts. The others were asked the same.": "以对方自己的看法为准。其他人当时回答的也是这个问题。",
   "Yes": "是",
   "No": "否",
   "Do you feel anxious or low today?": "您今天感到焦虑或情绪低落吗？",
@@ -511,7 +511,7 @@ const sentences = {
   "1 card": "1张卡片",
   "{1} cards": "{1}张卡片",
   "We know the result of one operation in four.": "每四台手术里，我们只知道一台的结果。",
-  "What about the others?": "其他人呢？", // not read yet
+  "What about the others?": "其他人呢？",
   "How sure is this?": "这个数字有多可靠？",
   "Check it yourself": "自己核对（英文）",
   "Give or take a few: {1} to {2}.": "大致在{1}到{2}之间。",
@@ -583,8 +583,8 @@ const sentences = {
   "{1} people": "{1}人",
   "Not quite you? Tap to change it.": "不太像您？点一下就能改。",
   "Not quite right? Tap to change it.": "不太对？点一下就能改。",
-  "At your age?": "您这个年龄呢？", // not read yet
-  "At their age?": "对方这个年龄呢？", // not read yet
+  "At your age?": "您这个年龄呢？",
+  "At their age?": "对方这个年龄呢？",
   "{1}, change this": "{1}，更改这一项",
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".
@@ -764,8 +764,8 @@ const sentences = {
   "{1} felt it more often": "{1}人这种感觉变多了",
 
   "And the pain?": "那疼痛呢？",
-  "Hip pain?": "髋部疼痛呢？", // not read yet
-  "Knee pain?": "膝盖疼痛呢？", // not read yet
+  "Hip pain?": "髋部疼痛呢？",
+  "Knee pain?": "膝盖疼痛呢？",
   "Of everyone, {1} had less than before.": "所有人里，{1}痛得比手术前轻。",
   "{1} people like you had less than before.": "像您这样的人里，{1}痛得比手术前轻。",
   "had less pain than before the operation": "的疼痛比手术前轻了",
@@ -777,8 +777,8 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。",
-  "We tried such ranges on a later year. For 96 of 100 people, their group's number fell inside. A range can't cover people who did not answer.": "我们用后来的一年试过这样的范围。每100人中，有96人所在的那一组，后来的数字落在范围之内。对没有回答的人，这样的范围说明不了什么。", // not read yet
-  "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the later number fell inside for only {4} of 100 people.": "这个数字每年都下降一点。所有人里，每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，每100人中有{4}人所在的那一组，后来的数字落在范围之内，比较少。", // not read yet
+  "We tried such ranges on a later year. For 96 of 100 people, their group's number fell inside. A range can't cover people who did not answer.": "我们用之后一年的数据检验过这样的范围。每100人中，有96人所在的那一组，后来的数字落在范围之内。对没有回答的人，这样的范围说明不了什么。",
+  "This has gone down a little each year. Of everyone it was {1} of 100, then {2}, then {3}. So here the later number fell inside for only {4} of 100 people.": "这个数字每年都下降一点。所有人里，每100人中有{1}人，后来是{2}人，再后来是{3}人。所以在这里，后来的数字落在范围之内的比较少：每100人中有{4}人所在的那一组是这样。",
   "In studies, a range like this is called a “confidence interval”.": "在研究论文里，这样的范围叫“置信区间”。",
   "{1} explains words like that.": "{1}能解释这类词。",
   "What does “confidence interval” mean in medical research?": "在医学研究里，“置信区间”是什么意思？",
@@ -1033,24 +1033,23 @@ const sentences = {
   "We sent these words and nothing else.": "我们只发了这些文字，别的都没发。",
   "The agent of another team": "另一个团队的AI助手",
   "The website of another team": "另一个团队的网站",
-  "We sent only this:": "我们只发了这些：", // not read yet
-  "Its agent answered in {1} seconds.": "它的AI助手用{1}秒作出了回答。", // not read yet
-  "It answered in {1} seconds.": "它用{1}秒作出了回答。", // not read yet
-  "CiteGuard, another team's website": "另一个团队的网站CiteGuard", // not read yet
-  "We sent only its number.": "我们只发了它的编号。", // not read yet
-  "We sent only their numbers.": "我们只发了它们的编号。", // not read yet
-  "We sent only the numbers of the studies.": "我们只发了这些研究的编号。", // not read yet
-  "Three other websites have answered.": "另外三个网站已经回答。", // not read yet
-  "{1} has answered.": "{1}已经回答。", // not read yet
-  "CiteGuard can't be reached right now.": "现在连接不上CiteGuard。", // not read yet
-  "That says nothing about the studies.": "这不说明这些研究有没有被撤回。", // not read yet
+  "We sent only this:": "我们只发了这些：",
+  "Its agent answered in {1} seconds.": "它的AI助手用了{1}秒给出回答。",
+  "It answered in {1} seconds.": "它用了{1}秒给出回答。",
+  "CiteGuard, another team's website": "另一个团队的网站CiteGuard",
+  "We sent only its number.": "我们只发了它的编号。",
+  "We sent only their numbers.": "我们只发了它们的编号。",
+  "We sent only the numbers of the studies.": "我们只发了这些研究的编号。",
+  "Three other websites have answered.": "另外三个网站已经回答。",
+  "CiteGuard can't be reached right now.": "现在连接不上CiteGuard。",
+  "That says nothing about the studies.": "这不说明这些研究有没有被撤回。",
   "The study has not been withdrawn.": "这项研究没有被撤回。", // not read yet
-  "Neither of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。", // not read yet
-  "None of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。", // not read yet
-  "{1} of the {2} studies was looked up, and it has not been withdrawn.": "{2}项研究中，查了{1}项，这一项没有被撤回。", // not read yet
-  "{1} of the {2} studies were looked up, and none of them has been withdrawn.": "{2}项研究中，查了{1}项，查过的都没有被撤回。", // not read yet
-  "One study has been withdrawn. Its card says so.": "一项研究已被撤回，它的卡片上写明了。", // not read yet
-  "{1} studies have been withdrawn. Their cards say so.": "{1}项研究已被撤回，它们的卡片上写明了。", // not read yet
+  "Neither of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。",
+  "None of the {1} studies has been withdrawn.": "这{1}项研究都没有被撤回。",
+  "{1} of the {2} studies was looked up, and it has not been withdrawn.": "{2}项研究中，查了{1}项，这一项没有被撤回。",
+  "{1} of the {2} studies were looked up, and none of them has been withdrawn.": "{2}项研究中，查了{1}项，查过的都没有被撤回。",
+  "One study has been withdrawn. Its card says so.": "有一项研究已被撤回，它的卡片上有说明。",
+  "{1} studies have been withdrawn. Their cards say so.": "有{1}项研究已被撤回，它们的卡片上有说明。",
 
   // --- After the operation: the signs that can't wait. Every word counts here -----------------------
 
@@ -1127,8 +1126,8 @@ const sentences = {
   "“{1}”": "“{1}”",
   "Everyone with a new knee": "所有换过膝关节的人",
   "Everyone with a new hip": "所有换过髋关节的人",
-  "What people said went wrong, of 100:": "病人自己说遇到的问题（每100人中的人数）：", // not read yet
-  "It can be something small or something serious. Ask the surgeon which of these matter most.": "可能是小问题，也可能是严重的问题。请问问外科医生，其中哪些最要紧。", // not read yet
+  "What people said went wrong, of 100:": "病人自己说出现过的问题（每100人中的人数）：",
+  "It can be something small or something serious. Ask the surgeon which of these matter most.": "可能是小问题，也可能是严重的问题。请问问外科医生，其中哪些最要紧。",
   "What I want to ask": "我想问的问题",
   "All of these": "以上几件事",
   "Also": "还有",
@@ -1146,7 +1145,7 @@ const sentences = {
   "Take this with you.": "请带上这张问题单。",
   "It is only on this screen, and this page sends it nowhere. If others use this phone or computer, tap “Start again” when you are done.": "这张问题单只显示在这个屏幕上，本页不会把它发到任何地方。如果别人也用这部手机或电脑，用完后请点“重新开始”。",
   "Print": "打印",
-  "Save or share it": "保存或分享", // not read yet
+  "Save or share it": "保存或分享",
   "Copy the words": "复制文字",
   "The words are copied. Paste them where you want them.": "文字已复制。请粘贴到您需要的地方。",
   "This browser does not let us copy the words. You can print the page.": "这个浏览器不允许复制文字。您可以打印本页。",
@@ -1161,8 +1160,8 @@ const sentences = {
   "Some numbers are missing, because some of our websites can't be reached right now.": "我们有些网站现在连不上，所以缺少一些数字。",
   "{1} may know more questions worth asking.": "{1}也许还知道可以问什么。",
   "It's one of our own websites. The questions it sends will be added here.": "这也是我们自己的网站。它发来的问题会加到这张单子上。",
-  "Our two other websites may know more questions worth asking.": "我们的另外两个网站也许还知道可以问什么。", // not read yet
-  "The questions they send will be added here.": "它们发来的问题会加到这张单子上。", // not read yet
+  "Our two other websites may know more questions worth asking.": "我们的另外两个网站上，也许还有值得问的问题。",
+  "The questions they send will be added here.": "它们发来的问题会加到这张单子上。",
 
   // Whether the studies behind the questions have been withdrawn: another team's website can look that up.
   "Has the study behind your questions been withdrawn?": "您的问题依据的那项研究被撤回了吗？",
@@ -1296,29 +1295,29 @@ const sentences = {
   "We send these words and nothing else.": "我们只发这些文字，别的都不发。",
   "Send it": "发送",
   "Don't send": "不发送",
-  "our two other websites": "我们的另外两个网站", // not read yet
-  "We send only these words.": "我们只发这些文字。", // not read yet
-  "Then CiteGuard, by another team, checks the studies by number.": "然后，另一个团队的CiteGuard会按编号核查这些研究。", // not read yet
-  "Ask our two other websites": "问我们的另外两个网站", // not read yet
-  "Ask our other website": "问我们的另一个网站", // not read yet
-  "Ask two other websites": "问另外两个网站", // not read yet
-  "Ask another team's website": "问另一个团队的网站", // not read yet
-  "Tips for {1}": "建议：{1}", // not read yet
-  "Tips for living alone": "一个人住的建议", // not read yet
-  "Help for carers": "给照顾者的帮助", // not read yet
-  "Tips for stairs": "建议：楼梯", // not read yet
-  "Advice on painkillers": "建议：止痛药", // not read yet
-  "Tips for a helper at home": "给家里帮手的建议", // not read yet
-  "When people drive again": "什么时候能再开车", // not read yet
-  "When people work again": "什么时候能再上班", // not read yet
-  "Choosing another hospital": "选另一家医院", // not read yet
-  "Getting ready at home": "在家里做好准备", // not read yet
-  "Care for the wound": "伤口的护理", // not read yet
-  "Help with swelling": "消肿的办法", // not read yet
-  "How long bruises last": "瘀青多久会退", // not read yet
-  "How long skin stays numb": "皮肤会麻木多久", // not read yet
-  "Is clicking usual?": "有响声正常吗？", // not read yet
-  "How long a new joint lasts": "新关节能用多久", // not read yet
+  "our two other websites": "我们的另外两个网站",
+  "We send only these words.": "我们只发这些文字。",
+  "Then CiteGuard, by another team, checks the studies by number.": "然后，另一个团队的CiteGuard会按编号核查这些研究。",
+  "Ask our two other websites": "问我们的另外两个网站",
+  "Ask our other website": "问我们的另一个网站",
+  "Ask two other websites": "问另外两个网站",
+  "Ask another team's website": "问另一个团队的网站",
+  "Tips for {1}": "关于{1}的建议",
+  "Tips for living alone": "一个人住的建议",
+  "Help for carers": "给照顾者的帮助",
+  "Tips for stairs": "关于楼梯的建议",
+  "Advice on painkillers": "关于止痛药的建议",
+  "Tips for a helper at home": "给家里帮手的建议",
+  "When people drive again": "什么时候能再开车",
+  "When people work again": "什么时候能再上班",
+  "Choosing another hospital": "选另一家医院",
+  "Getting ready at home": "在家里做好准备",
+  "Care for the wound": "伤口的护理",
+  "Help with swelling": "消肿的办法",
+  "How long bruises last": "瘀青多久会退",
+  "How long skin stays numb": "皮肤会麻木多久",
+  "Is clicking usual?": "有响声正常吗？",
+  "How long a new joint lasts": "新关节能用多久",
   "May the guide do this?": "可以让助手做这件事吗？",
   "Do it": "可以",
   "Don't do it": "不要",
@@ -1351,11 +1350,11 @@ const sentences = {
   "Heard a sign that may need help now.": "听出了可能需要马上求助的迹象。",
   "Heard no wish in it.": "没有从中听出愿望。",
   "Listener": "留意求助的助手",
-  "Looked for signs that somebody needs a doctor right now.": "留意有没有人马上需要看医生的迹象。", // not read yet
-  "There were none.": "没有发现。", // not read yet
-  "There was one.": "发现了一处。", // not read yet
-  "Found something that a nurse or a doctor should hear of today.": "发现了今天就该告诉护士或医生的情况。", // not read yet
-  "Found that somebody needs to talk to someone now.": "发现有人现在需要找人谈谈。", // not read yet
+  "Looked for signs that somebody needs a doctor right now.": "检查了有没有需要马上就医的迹象。",
+  "There were none.": "没有发现。",
+  "There was one.": "发现了这样的迹象。",
+  "Found something that a nurse or a doctor should hear of today.": "发现了今天就该告诉护士或医生的情况。",
+  "Found that somebody needs to talk to someone now.": "发现有人现在需要找人谈谈。",
   "Was asked, and gave an answer.": "被问到，并作了回答。",
   "Put that into your language.": "把它译成了您的语言。",
   "Kept that question back, because you had written “{1}”.": "没有转达那个问题，因为您写过“{1}”。",
@@ -1446,7 +1445,6 @@ const sentences = {
   "{1} of them got no answer.": "其中{1}次没有收到回答。",
   "Guide": "助手",
   "Goal finder": "找目标的助手",
-  "Listener": "留意求助的助手",
   "Sheet writer": "写问题单的助手",
   "answered in {1} seconds": "用了{1}秒回答",
   "What went out": "发出了什么",
@@ -1549,7 +1547,7 @@ const sentences = {
   "The site did not answer.": "那个网站没有回答。",
   "The site wanted more of the AI than a question is worth.": "那个网站要用掉太多AI额度，只为一个问题不值得。",
   "It took too long, so nobody waited for it.": "用的时间太长，所以没有再等。",
-  "It was slow this time, so the page went by key words.": "它这次比较慢，所以本页按关键词来找。", // not read yet
+  "It was slow this time, so the page went by key words.": "它这次比较慢，所以本页改按关键词来找。",
   "It was stopped before it had answered.": "它还没有回答，就被叫停了。",
   "The page was loaded again before an answer came.": "还没有收到回答，页面就重新加载了。",
 
@@ -1660,9 +1658,7 @@ const sentences = {
   "2 weeks": "2周",
   "first 2 weeks": "前2周",
   "Weeks 2 to 6": "第2到6周",
-  "weeks 2 to 6": "第2到6周",
   "Weeks 6 to 12": "第6到12周",
-  "weeks 6 to 12": "第6到12周",
   "3 months": "3个月",
   "after 3 months": "3个月后",
   "6 months": "6个月",

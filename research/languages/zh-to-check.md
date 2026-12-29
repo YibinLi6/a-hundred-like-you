@@ -58,7 +58,7 @@ To see them in place, write your first message on the page in Chinese.
 
 | | English | 中文 |
 |---|---|---|
-| 24 | Shall I ask two other websites? Both are ours. | 要我去问另外两个网站吗？两个都是我们自己的。 |
+| 24 | Shall I ask our two other websites? We send only these words. Then CiteGuard, by another team, checks the studies by number. | 要我去问我们的另外两个网站吗？我们只发这些文字。然后，另一个团队的CiteGuard会按编号核查这些研究。 |
 | 25 | May the guide send this? Only these words go there. | 可以让助手发送这个吗？我们只发这些文字，别的都不发。 |
 | 26 | This is somebody else's website. We don't run it and haven't checked it. | 别人的网站，不由我们管理，我们也没有检查过。 |
 

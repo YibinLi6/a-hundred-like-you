@@ -26,7 +26,7 @@ function tryTwice(t, tests) {
     file = path.join(folder, "some.test.mjs");
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   writeFileSync(file, `${HEAD}${tests}`);
-  const { NODE_TEST_CONTEXT, GITHUB_ACTIONS, ...env } = process.env; // it is no part of this run, and tells nobody at GitHub
+  const { NODE_TEST_CONTEXT, NODE_OPTIONS, GITHUB_ACTIONS, ...env } = process.env; // it is no part of this run, and tells nobody at GitHub
   const { status, stdout } = spawnSync(process.execPath, [inRoot("tests", "twice.mjs"), file], {
     env,
     encoding: "utf8",
