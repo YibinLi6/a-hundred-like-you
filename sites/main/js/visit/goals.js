@@ -7,7 +7,7 @@
 //   other    its question about the other joint, while nobody was asked that about this one
 
 import { fold } from "../../agents/quotes.js";
-import { fromItsStart } from "../proposal.js";
+import { fromItsStart, toItsEnd } from "../proposal.js";
 
 const MAX_GOALS = 6;
 
@@ -105,9 +105,19 @@ export class Goals {
     return goal;
   }
 
+  // English only: elsewhere we don't know how a sentence goes on.
+  #whole(quote, question, text) {
+    const finder = this.#finder;
+    if (!question || !finder.english) return quote;
+    const { joint } = this.#questions.get(question);
+    const isAnother = (words) =>
+      finder.questionsIn(words, joint).ids.some((id) => id !== question) || finder.neverAsked(words, joint) !== null;
+    return toItsEnd(quote, text, isAnother);
+  }
+
   /** Puts one finding on the list. `text` is all that the visitor typed. Returns { goal }, or { why } it is not on it. */
   take({ quote: found, question = null, closest = [], by }, text) {
-    const quote = fromItsStart(found, text);
+    const quote = this.#whole(fromItsStart(found, text), question, text);
     const same = question
       ? this.#all.find((goal) => goal.question === question)
       : this.#all.find((goal) => !goal.question && fold(goal.quote || "").text === fold(quote).text);

@@ -135,6 +135,32 @@ export function fromItsStart(quote, text) {
   return !isAtStart || NEVER_FIRST.test(fold(quote).text) ? quote.replace(/^\S*?[\s'’]+/u, "") : quote;
 }
 
+// What can follow "my shoes" and still be the same thing: "and socks on any more", "or tights on", "and out of the bath".
+const THINGS =
+  "socks?|stockings?|tights|shoes?|boots?|slippers|laces|trousers|jeans|pants|underwear|knickers|bath|bathtub|tub|shower|stairs|steps|car|bus|train|taxi|chair|sofa|settee|bed|toilet|loo";
+const OTHER_HALF = new RegExp(
+  "^(?:[ ]*,[ ]*(?:(?:and|or) )?| (?:and|or|nor) )(?:get(?:ting)? )?" +
+    `(?:(?:(?:back|up|down|in|out|on|off|into|onto|of|to|from|my|his|her|our|the|an?|own) )*(?:${THINGS})(?: (?:on|off|up|down))?|(?:back )?(?:up|down|in|out|on|off))` +
+    "(?: (?:again|any ?more|(?:by )?(?:my|him|her)self|on (?:my|his|her) own|without help|properly|easily|at all))*" +
+    "(?=[ ]*(?:[.,;:!?…)\\n]|$)| (?:and|or|but|because|since|so|with|after|when|now|due)\\b)",
+  "i",
+);
+/**
+ * A quote that goes on where only the other half of the same thing follows, as "I can't get my shoes" does before "and socks
+ * on". `isAnother` says whether these words name something else that is asked about.
+ */
+export function toItsEnd(quote, text, isAnother) {
+  let end = findExact(quote ?? "", text)?.end ?? 0,
+    whole = quote;
+  const start = end - (quote?.length ?? 0);
+  for (;;) {
+    const more = end > 0 && text.slice(start, end) === whole ? OTHER_HALF.exec(text.slice(end))?.[0] : null;
+    if (!more || whole.length + more.length > LONG_QUOTE || isAnother(more)) return whole;
+    end += more.length;
+    whole += more;
+  }
+}
+
 // Finds the visitor's own words for a quote.
 function settleQuote(finder, quote, ids, text) {
   const fits = (clause) => ids.some((id) => finder.fit(id, clause));
