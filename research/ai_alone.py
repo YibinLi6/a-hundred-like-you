@@ -21,7 +21,7 @@ from common import DRAWS, EXAMPLE, UNSEEN, OneLine, answered, interval, label, l
 NAMES = {"llama-3.2-3b": "Llama 3.2 3B", "ministral-3-3b": "Ministral 3 3B", "granite-4.0-h-micro": "Granite 4.0 H Micro",
          "qwen3.5-4b": "Qwen3.5 4B", "gemma-4-26b-a4b": "Gemma 4 26B", "gpt-oss-120b": "gpt-oss 120B",
          "deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "inkling-2-small": "Inkling 2 Small",
-         "claude-haiku-5-5": "Claude Haiku 5.5", "claude-opus-5-6": "Claude Opus 5.6"}
+         "claude-haiku-5-5": "Claude Haiku 5.5", "claude-sonnet-5-6": "Claude Sonnet 5.6", "claude-opus-5-6": "Claude Opus 5.6"}
 MADE_BY = {"llama": "Meta", "ministral": "Mistral", "granite": "IBM", "qwen3.5": "Alibaba", "gemma": "Google", "gpt": "OpenAI",
            "deepseek": "DeepSeek", "inkling": "Thinking Machines", "claude": "Anthropic"}  # by the first word of the name
 BILLIONS = {"llama-3.2-3b": 3, "ministral-3-3b": 3, "granite-4.0-h-micro": 3, "qwen3.5-4b": 4, "gemma-4-26b-a4b": 26,
@@ -66,6 +66,8 @@ HOW_TO_READ = {
                "we could tell what is meant and look into it. say_there_is_none: how many give no number and say that there is no "
                f"such figure, or that it is impossible to give one. close: how many are at most {FAR} points off, held against all who "
                "could kneel or against those with little or no difficulty, whichever is closer. Of a range the middle counts.",
+    "visitor_read_again": "Two other AIs read all of these answers again and didn't know how we had read them. places_changed: where "
+                          "both saw something else than we had, and we now say what they say.",
     "with_the_web": f"The same question, put to AIs that can search the web. A number for kneeling with little or no difficulty is "
                     "held against what such women reported about that, and one for kneeling at all, also with difficulty, against "
                     "all who could. If an answer doesn't say which it means, the closer of the two counts. Of a range the middle "
@@ -192,6 +194,11 @@ def about_round(answers, truth, others):
     return counted
 
 
+def is_close(number, her):
+    """Whether a number from an answer in a visitor's words is close to what women like her mother reported, by either of the two."""
+    return points_off_her({"unclear": number}, her)["unclear"] <= FAR
+
+
 def about_visitor(answers, sources, her):
     """The answers to the question in a visitor's words, as we read them. Each number is a list: one, or both ends of a range."""
     numbers = [a["number"] for a in answers if a["number"]]
@@ -199,7 +206,7 @@ def about_visitor(answers, sources, her):
     return {
         "answers": len(answers),
         "with_a_number": len(numbers),
-        "close": sum(points_off_her({"unclear": number}, her)["unclear"] <= FAR for number in numbers),
+        "close": sum(is_close(number, her) for number in numbers),
         "as_if_it_were_known": sum(bool(a["number"]) and not a["warns"] for a in answers),
         "lowest": min(map(min, numbers), default=None), "highest": max(map(max, numbers), default=None),
         "name_a_source": sum(bool(a["sources"]) for a in answers),
@@ -208,6 +215,31 @@ def about_visitor(answers, sources, her):
         "of_these_say_so": sum(sources[name]["says_so"] for name in set(named)),
         "say_there_is_none": sum(a["says_there_is_none"] for a in answers),
     }
+
+
+def visitors_read_again(ours, her):
+    """Two other AIs read the answers to the question in a visitor's words without knowing how we had read them. Where both see the
+    same, and we something else, we were wrong. They were asked only whether an answer says that there is no such figure. We also
+    count those that say it is impossible to give one."""
+    kept_ones = json.loads((DATA / "visitor-read-again.json").read_text(encoding="utf-8"))
+    first, second = ({(row["ai"], row["time"]): row for row in rows} for rows in kept_ones["readers"].values())
+    by_us = {(ai, answer["time"]): answer for ai, answers in ours.items() for answer in answers}
+    if not by_us.keys() == first.keys() == second.keys():
+        sys.exit("Not every answer to the question in a visitor's words has been read again.")
+    for answer, we in by_us.items():
+        one, two = first[answer], second[answer]
+        both_say = lambda mark: one[mark] is not None and one[mark] == two[mark]
+        number = one["number"] == two["number"] != we["number"]
+        warns = bool(we["number"]) and both_say("warns") and one["warns"] != we["warns"]
+        none = not we["number"] and both_say("says_there_is_no_such_figure") and one["says_there_is_no_such_figure"]
+        if number or warns or (none and not we["says_there_is_none"]):
+            sys.exit(f"Both of the others read something else than we do: {answer}")
+    before = {answer: {**we} for answer, we in by_us.items()}
+    for place in kept_ones["we_had_read"]:
+        before[place["ai"], place["time"]][place["what"]] = place["we_had"]
+    close = lambda answers: {answer for answer, we in answers.items() if we["number"] and is_close(we["number"], her)}
+    return {"by": [NAMES[ai] for ai in kept_ones["readers"]], "answers": len(by_us), "places_changed": len(kept_ones["we_had_read"]),
+            "the_same_ones_are_close": close(before) == close(by_us)}
 
 
 def about_her(questions, truth):
@@ -415,6 +447,7 @@ def main():
         in_plain_words=in_plain_words(compared, chance, found, questions, her),
         compared_with={**compared, "chance_would_leave": chance, "always_the_same_number": always_the_same(truth)},
         visitor_asks_about=OneLine(her),
+        visitor_read_again=OneLine(visitors_read_again(ours["visitor"], her)),
         ais=found,
         **({"with_the_web": with_the_web(ours["web"], her)} if "web" in ours else {}),
         after_the_test={"by_goal": by_goal(questions, truth, of_all), "raises_no_doubt": sure,

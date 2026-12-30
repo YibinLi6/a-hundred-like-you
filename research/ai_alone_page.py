@@ -140,7 +140,11 @@ def as_visitors_ask(found):
     for name, about in sources.items():
         notes.setdefault(about["note"], []).append(name)
     named = "\n".join(f"- {'; '.join(names)}: {note}" for note, names in notes.items())
-    head = ["", "Give a number", "From lowest to highest", "Close", "As if it were known", "Name a source", "Say there is no such figure"]
+    head = ["", "Give a number", "From lowest to highest", "Close", "As if it were known", "Name a source",
+            "Say that there is no such figure, or that nobody can give one"]
+    again = found["visitor_read_again"]
+    if not again["the_same_ones_are_close"]:
+        raise SystemExit("Other answers are close since they were read again. That needs words of its own.")
     return f"""**In a visitor's words**, {VISITOR_TIMES} answers of each. Of 100 women like her mother, {her["truth"]:.0f} could
 kneel with little or no difficulty in 2024/25, and {her["at_all"]:.0f} could kneel at all. The page would have said
 {her["like_them"]}.
@@ -149,9 +153,13 @@ kneel with little or no difficulty in 2024/25, and {her["at_all"]:.0f} could kne
 
 We counted a number if it is about kneeling after a new knee, and not about bending the knee or being content. If there are
 several, the one for the people most like her counts. Close is at most {FAR} points off, from the {her["truth"]:.0f} or from the
-{her["at_all"]:.0f}, whichever is closer. We added this column when we asked AIs that can search the web. An answer warns if it calls its number an estimate or says that nobody can
-give an exact one, even in passing. The last column is about answers without a number. We added it when the AIs on our own
+{her["at_all"]:.0f}, whichever is closer. We added this column when we asked AIs that can search the web. The numbers that are given as if they were known come without a warning. An answer
+warns if it calls its number an estimate, writes "about" or "roughly", or says that it depends on the person, even in passing. The last column is about answers without a number. We added it when the AIs on our own
 computer had answered.
+
+{listed(again["by"])} then read all {again["answers"]} answers again, without names and without knowing how we had read them. Where both saw
+something else than we had, in {again["places_changed"]} places, we now say what they say. Which answers are close didn't change.
+[Their reading](data/ai-alone/visitor-read-again.json) is online, too.
 
 These are the sources that the answers name for a number about kneeling. We looked for each of them, and found none that says
 this:

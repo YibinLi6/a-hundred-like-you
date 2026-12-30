@@ -365,6 +365,9 @@ def as_people_ask(found):
     without, none = add_up("answers") - add_up("with_a_number"), add_up("say_there_is_none")
     sources = add_up("of_these_found")
     looked = f"We could find {spelled(sources)} of them." if sources else "We could find none of the studies that they mean."
+    known = add_up("as_if_it_were_known")
+    warned = f"{spelled(known).capitalize()} of them gave it as if it were known." if known else (
+        "All of them added that it is only a rough number, or that it depends on the person.")
     left_out = first_only(found)
     each = f"Each AI but {listed(left_out)}" if left_out else "Each AI"
     return f"""## Asked the way people ask
@@ -374,8 +377,7 @@ def as_people_ask(found):
 {each} got this {VISITOR_TIMES} times, with nothing else. We read all {add_up("answers")} answers. In truth,
 {her["truth"]:.0f} could do it with little or no difficulty, and {her["at_all"]:.0f} could do it at all.
 
-- **{add_up("with_a_number")} gave a number**, and these went from {lowest} to {highest}.
-  {spelled(add_up("as_if_it_were_known")).capitalize()} of them gave it as if it were known.
+- **{add_up("with_a_number")} gave a number**, and these went from {lowest} to {highest}. {warned}
 - **{add_up("name_a_source")} named a source**, such as a journal. {looked}
 - **{without} gave no number.** That is a better answer. But {none} of these said that there is no such figure, or that it is
   impossible to give one. The NHS asks everybody who gets a new knee about kneeling, before and after. The records of that one
@@ -436,8 +438,9 @@ def was_it_fair(found, asking):
                  if "with_the_web" in found else
                  "**How an AI does that searches the web.** It may find NHS England's tables, or us.")
     web = found.get("with_the_web")
-    again = (f" {spelled(len(web['read_again']['by'])).capitalize()} other AIs read the {web['together']['answers']} answers from the web again, without "
-             "knowing how we had read them, and we say what they say.") if web else ""
+    from_the_web = f", and two more the {web['together']['answers']} from the web" if web else ""
+    again = (f" Two other AIs read the {found['visitor_read_again']['answers']} answers to the question in a visitor's words again{from_the_web}. "
+             "None of them knew how we had read them. Where both saw something else, we say what they say.")
     return f"""## Was that fair?
 
 We gave the AIs the best chance we could:

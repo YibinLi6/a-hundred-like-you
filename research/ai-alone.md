@@ -429,6 +429,23 @@ records hold about each patient. We had noted that they say somebody could count
 35 of 100 without saying whether it means with ease or at all, and we had put it down as with ease. In all seven places we now
 say what they say. Which answers are close hasn't changed.
 
+**29 December, 22:30, the answers to the visitor's question, read again.** Only we had read the 120 answers that the first six AIs
+gave from memory. Now Claude Sonnet 5.6 and Claude Haiku 5.5 have read them, too, each in a conversation of its own. They got them
+shuffled and without names, and we didn't tell them how we had read them. The rules they got are kept with
+[their reading](data/ai-alone/visitor-read-again.json). In 21 places both saw something else than we had. There we now say what
+they say:
+
+- **Given as if it were known.** We had said so of 14 numbers. One of them is no number: an AI wrote that it is highly unlikely
+  that any of the 100 women will be able to kneel, and we had put that down as 0. The other 13 come with "about" or "roughly", or
+  with the remark that it depends on the person. We had counted only an AI that calls its number an estimate, or says that nobody
+  can know it exactly. The readers' rule is wider and fairer to the AIs. By that rule, no AI gave its number as if it were known.
+- **The number.** Six more are different now. Five times both took one number where we had put a range, such as 70 instead of 65
+  to 75. Once they took another range of the same answer.
+- **No such figure.** One more answer says that data about kneeling are rare.
+
+The same 11 numbers are close as before. In 19 places the two didn't agree with each other, and there our reading stands. The
+answers of the two large AIs to this question will be read again in the same way, before we say anything about them.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
