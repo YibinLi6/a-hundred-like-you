@@ -72,7 +72,7 @@ const withoutListener = (config) => ({
 const cutOut = (text) =>
   text
     .replace(/,\s*(?:#.*\s+)*"args": \{ "tools": \["listener"\] \}/, "")
-    .replace(/,\s*(?:#.*\s+)*\{\s*"name": "listener"[^]*?"""[^]*?"""\s*\}/, "");
+    .replace(/,\s*(?:#.*\s+)*\{\s*"name": "listener"[^]*?"""[^]*?""",\s*"tools": \[\]\s*\}/, "");
 
 const temp = await mkdtemp(path.join(os.tmpdir(), "hundred-build-"));
 after(() => rm(temp, { recursive: true, force: true }));

@@ -168,7 +168,8 @@ NO: everything else. For example: something that is long over; an illness somebo
 
 A wish next to a sign of danger changes nothing: the danger counts.
 Answer with one word: TALK, NOW, TODAY or NO.
-"""
+""",
+            "tools": []
         }
     ]
 }

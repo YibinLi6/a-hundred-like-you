@@ -29,8 +29,8 @@ and nothing more. Code counts the answer in your visitor's browser, from answers
 
 **Watch it happen.** Our [garden club](https://garden-club.like-you.workers.dev) has such an assistant, and you
 need no key there. Tap the question at the top of its page, and say yes to the card that shows what would go to us. Both
-websites are ours, and the club is made up. Three websites of other teams have asked us, too.
-[What came of that](checks/other-teams.md) is written down.
+websites are ours, and the club is made up. Four websites of other teams have asked us, too. One of them is a search
+engine for agents that found us by itself. [What came of that](checks/other-teams.md) is written down.
 
 **Another kind of assistant,** such as one that you talk to yourself, can ask us [over MCP](#from-an-assistant-such-as-claude).
 

@@ -4,17 +4,19 @@ Many teams in the Open Agentic Web Challenge built tools that check agentic webs
 sites that can ask others. On 23 December 2026 we tried the ones we found on
 [the organisers' list](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/agentic_websites.md).
 We did it as a visitor would: in a browser, without a key or an account, and without arranging
-anything with the teams. Words in quotation marks are theirs.
+anything with the teams. On 29 December we looked again, this time for sites that had found us by themselves. Words in
+quotation marks are theirs.
 
-- Three other sites asked ours, and the figures arrived as we had sent them. None of the three needs a key:
-  two pay for their visitors' AI, and one uses no AI.
+- Four other sites asked ours, and the figures arrived as we had sent them. One of them is a search engine for
+  agentic websites, and it found ours by itself. The other three let any visitor enter an address, and we entered ours.
+- Four directories list our sites. We have entered them in none of these.
 - Three sites answer on ours, after a yes from the visitor. One of them does it with an agent of its own, on the
   AI that we pay for.
 - One of these three looked up our studies on 24 December, and showed us a withdrawn trial that we hadn't known of.
 - 32 tools looked at our sites, one of them the organisers' own. Below is what each one said, the bad marks
   too, with our answer.
-- We changed ten things: nine because of them, and one that we found ourselves with the program that one of
-  them runs. All of it was on the same day.
+- We changed thirteen things: twelve because of them, and one that we found ourselves with the program that one
+  of them runs. Ten were done on the day of our round, three at the end of December.
 
 These are the addresses we gave them. A tool that checks one network gets the longer one.
 
@@ -25,7 +27,32 @@ These are the addresses we gave them. A tool that checks one network gets the lo
 | Recovery desk | `https://recovery.like-you.workers.dev/` | `/recovery` |
 | One of 256 hospital desks | `https://desks-north-west.like-you.workers.dev/rrf/` | `/rrf/desk` |
 
-## Three sites asked ours
+## Four sites asked ours
+
+### Rayo, which found ours by itself
+
+[Rayo](https://akshit9162.github.io/rayo/) is a search engine for agentic websites. Its program reads the
+organisers' list every day and looks at each site. Ours came onto that list on 28 December 2026, and Rayo had
+them the day after. We picked a question that our site can answer, and typed it as somebody would who has never heard
+of us. The search needs no key.
+
+1. Type "how many people can kneel after a knee replacement" and press "Search". Of the 759 agent networks that
+   Rayo knew, four fitted. All four were ours. The first was `people_like`, the one for other websites.
+2. Press "Hand it to the top agent". From here on, Rayo needs an AI that the visitor brings. Ours was Gemma 4 26B.
+3. A card asks "Contact A Hundred Like You on your behalf?" and shows the question, word for word. Press "Allow".
+
+![Rayo's page. Over the results stands "how many people can kneel after a knee replacement". The first three are A Hundred Like You, twice, and its evidence desk.](rayo.png)
+
+The answer came after twelve seconds. A small table said that 30 of 100 could kneel and get up again with little or
+no difficulty, 41 with more difficulty, and 29 could not. Below it stood:
+
+> For those who could not kneel before the operation, 18 out of 100 could do so afterward; this dropped to 14 out
+> of 100 if they also had a disability. [...] In a smaller study of 122 people, more than twice as many could
+> actually kneel when they tried than initially thought they could. [...] These figures represent what happened to
+> others after a first operation; they are not a forecast or medical advice.
+
+At the end stood the address of our page. Every figure is one that we had sent. One thing was left out: that they
+come from NHS England's questionnaires. Rayo makes its index anew every day, so another day's order may be different.
 
 ### Shop Around
 
@@ -96,6 +123,24 @@ no AI at all.
 
 It said "PASSED" in less than a second and showed our reply in full: 12 of 100 could kneel with little or
 no difficulty, 30 more could with more difficulty, and 58 could not.
+
+## Four directories list ours
+
+We have entered our sites in the organisers' list and in no other directory. These four read that list by themselves.
+Three of them had looked at our sites before, on 23 December, when we typed the addresses into their checks (see
+[below](#the-tools-one-by-one)). Their public records say that they found ours in the organisers' list. This is what
+the four said on 29 December 2026.
+
+| Directory | How much it lists | What it says of ours |
+| --- | --- | --- |
+| [Rayo](https://akshit9162.github.io/rayo/) | 759 networks | Main site, evidence, recovery: every check that it made is passed. It hadn't tried our agents with questions yet. |
+| [Agent Atlas](https://agent-atlas-phi.vercel.app/) | 437 sites | Main site: "Conformant", 100/100. Evidence, recovery: "Conformant, with warnings", 98/100, because one agent of theirs did not say which tools it has. It has none, and now it says so. |
+| [Gatehouse](https://zuhairhalawa.github.io/gatehouse/) | 441 sites | Evidence, recovery: "Loadable and meets every checked rule." Main site: "Loadable, with minor gaps against the spec.", for the reason under "One agent" below. |
+| [BeaconGrid](https://keyrook-labs.github.io/beacongrid/) | 439 sites | Main site: "Conformant", 90/100. For the rest it wants a signature in a format of its own. |
+
+Agent Atlas has an assistant as well. We asked it, again with Gemma 4 26B: "How many people can kneel after a knee
+replacement? Find a website that knows." It looked through its list and named ours, with the address of
+`people_like` for other websites to ask.
 
 ## Three sites answer on ours
 
@@ -190,11 +235,14 @@ its cards right away, and those behind the cards of the recovery desk when that 
 | PQ Agent Trust | Our sites did not tell browsers to always come back with encryption. | They do now. |
 | Retrofit | The main site had no site map, and no text for AI agents. | It has both. |
 | ScopeGate, Shutdown Clerk | No file said that a partner site gets nothing private from ours. | The main site's file says it. |
+| Rayo, in its index | The files that say what we share each named seven others. It looks into six, so it wrote: "Its shared actions could not all be read." | They name six at most, and a test counts them. |
+| BeaconGrid, "Test-call bridge" | To see whether a site is there, it sends an empty question. Our main site gave an error back. | The answer is an example of what to ask. |
+| Agent Atlas | The agent that listens for a call for help did not say that it has no tools. | It says so. |
 
 ## The tools, one by one
 
-All results are from 23 December 2026. Where our changes made a difference, we ran the tool again, and this
-is what it said then. The link opens the tool. The words after it are the button, tab or field to use.
+All results are from 23 December 2026. Where our changes of that day made a difference, we ran the tool again, and
+this is what it said then. The link opens the tool. The words after it are the button, tab or field to use.
 
 **One agent.** Several tools want two or more agents in a network. Ours have three on our own page and one
 everywhere else, because each of those sites does one job. One agent answers faster and costs the visitor

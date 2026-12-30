@@ -232,7 +232,7 @@ of it can still get through.
 
 **Other websites can ask ours.** Any agent can put the same question to `people_like` for its own visitor,
 without a key. Our code counts in that visitor's browser. [`ASK-US.md`](ASK-US.md) says how. We tried it
-at [three other teams' sites](checks/other-teams.md).
+at [four other teams' sites](checks/other-teams.md).
 
 ## Without an AI
 

@@ -42,6 +42,12 @@ test("the figures that other sites passed on are the ones we count", { skip: NEE
     for (const number of said) assert.ok(counted.includes(number), `${number} is not in our reply to: ${request}`);
   };
 
+  const rayo = flat(under("### Rayo, which found ours by itself"));
+  await hasAllOf(
+    rayo.match(/Type "([^"]+)"/)[1],
+    rayo.slice(rayo.indexOf("A small table"), rayo.indexOf("At the end")),
+  );
+
   const shop = flat(under("### Shop Around"));
   const [, asked] = shop.match(/"Ask A Hundred Like You: ([^"]+)"/);
   await hasAllOf(
@@ -72,8 +78,9 @@ test("the numbers at the top are the numbers of rows", () => {
     ...rowsUnder("### They had a remark, or gave a worse mark"),
   ];
   assert.ok(page.includes(`- ${tools.length} tools looked at our sites`), String(tools.length));
-  assert.ok(page.includes("- We changed ten things: nine because of them, and one that we found ourselves"));
-  assert.equal(rowsUnder("## What we changed because of them").length, 10);
+  assert.ok(page.includes("- We changed thirteen things: twelve because of them, and one that we found ourselves"));
+  assert.equal(rowsUnder("## What we changed because of them").length, 13);
+  assert.equal(rowsUnder("## Four directories list ours").length, 4);
   for (const cells of tools)
     assert.ok(
       cells.every((cell) => cell.trim() !== ""),
@@ -86,7 +93,7 @@ test("every address of ours is one that we publish, and the pictures are there",
   for (const address of page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g))
     assert.ok(ours.includes(address), address);
   const pictures = [...page.matchAll(/!\[[^\]]{40,}\]\(([\w-]+\.png)\)/g)].map(([, file]) => file);
-  assert.equal(pictures.length, 3);
+  assert.equal(pictures.length, 4);
   for (const file of pictures) assert.ok(existsSync(inRoot("docs", "checks", file)), file);
 });
 
