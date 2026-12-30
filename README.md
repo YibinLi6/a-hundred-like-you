@@ -166,7 +166,7 @@ npm test                                  # everything, more than 6,000 tests: 7
 It is what happened to other people, about six months after the operation, and not a forecast for you. It is what they said about themselves, and some of them never tried. The page gives no advice on whether to have the operation. Three limits matter most:
 
 - **Three in four are missing.** We see only about one in four of those who were operated on. If the others did as much worse as people who needed help with the form, a typical figure would be about 6 of 100 lower, and the 30 of 100 for kneeling would be 25.
-- **Kneeling, the question of our own example, is our weakest.** On a year that nobody here had looked at, a typical figure was **0.9 points off, where chance alone makes 0.6**, and kneeling was 2.5 off. The ranges beside our figures held for 96 of 100 people, and for kneeling for only 71, because it goes down a little every year.
+- **Kneeling, the question of our own example, is our weakest.** On a year that nobody here had looked at, a typical figure was **0.9 points off, where chance alone makes 0.6**, and kneeling was 2.5 off. We checked the ranges beside our figures later, on that same year. They held for 96 of 100 people, but for kneeling for only 71, because it goes down a little every year.
 - **A hospital can still lie a little.** The page leaves out a region that doesn't fit the others, but a smaller lie gets through. And our totals are exact. With answers that aren't public, hospitals would have to blur them a little, because exact totals can give people away.
 
 [Trust and limits](docs/TRUST-AND-LIMITS.md) has the rest, with the two tools of universities that did something like this before us.
