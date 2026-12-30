@@ -20,7 +20,7 @@ export default {
   was: (who, n) => `Sonuç, ${who} ${n} kişiydi.`, // not read yet
   both: (who, n, could, others, m) => `${capital(who)} ${n} kişi ${could}, ${others} ise ${m} kişi.`,
   everyone: (all) => `Herkese bakıldığında ise sonuç, 100 kişiden ${all} kişiydi.`, // not read yet
-  ages: (could, a, b, c, d) => `60 yaşın altındaki 100 kişiden ${a} kişi ${could}. Sonuç, 60 ile 69 yaş arasında ${b}, 70 ile 79 yaş arasında ${c}, 80 yaş ve üzerinde ise ${d} kişiydi.`, // not read yet
+  ages: (could, a, b, c, d) => `Dört yaş grubunun hepsi şöyle: 60 yaşın altındaki 100 kişiden ${a} kişi ${could}. Sonuç, 60 ile 69 yaş arasında ${b}, 70 ile 79 yaş arasında ${c}, 80 yaş ve üzerinde ise ${d} kişiydi.`, // not read yet
   hardly: "Neredeyse hiç fark yok.",
   chance: "Bu fark yalnızca rastlantıdan da kaynaklanabilir.",
 
@@ -28,7 +28,7 @@ export default {
   ofEveryone: (n, m) => `Herkese bakıldığında ise sonuç, 100 kişiden ${n} ve ${m} kişiydi.`, // not read yet
   whoLikeYou: (age) => `ameliyattan önce sizinle benzer durumda olan, ${WHO.age[age]}`, // not read yet
   everyoneLikeYou: (all) => `Ameliyattan önce sizinle benzer durumda olanların tümünde sonuç, 100 kişiden ${all} kişiydi.`, // not read yet
-  agesLikeYou: (could, a, b, c, d) => `Ameliyattan önce sizinle benzer durumda olan, 60 yaşın altındaki 100 kişiden ${a} kişi ${could}. Sonuç, 60 ile 69 yaş arasında ${b}, 70 ile 79 yaş arasında ${c}, 80 yaş ve üzerinde ise ${d} kişiydi.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `Dört yaş grubunun hepsi şöyle: ameliyattan önce sizinle benzer durumda olan, 60 yaşın altındaki 100 kişiden ${a} kişi ${could}. Sonuç, 60 ile 69 yaş arasında ${b}, 70 ile 79 yaş arasında ${c}, 80 yaş ve üzerinde ise ${d} kişiydi.`, // not read yet
 
   noAges: "Şu anda yaşları karşılaştıramıyorum. Sayfadaki sayıda bir bölge eksik, her yaşın sayısı ise yalnızca bütün bölgeler birlikteyken var.",
 
