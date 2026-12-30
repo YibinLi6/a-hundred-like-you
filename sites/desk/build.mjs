@@ -6,6 +6,10 @@ import path from "node:path";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
 import { writePages } from "./js/page/build/pages.mjs";
 
+/** What each desk's manifest says of the sites that its agent may ask. */
+export const ASKS =
+  "After the visitor's yes, this desk asks our other websites: A Hundred Like You, the evidence desk and the recovery desk.";
+
 export default async function buildRegion({ out, region, ...built }) {
   const text = await readFile(new URL("agents/desk.hocon", import.meta.url), "utf8");
   const { main, evidence, recovery, relay } = built.origins;
@@ -30,6 +34,7 @@ export default async function buildRegion({ out, region, ...built }) {
         pageActions: ["how_did_it_go"],
         bridgeActions: [],
         peers: [main, evidence, recovery],
+        peerNote: ASKS,
         bridgeModule: "../../bridge/bridge-actions.js",
       }),
     ),
