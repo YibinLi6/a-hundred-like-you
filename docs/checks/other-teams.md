@@ -46,8 +46,8 @@ of us. The search needs no key.
 
 ![Rayo's page. Over the results stands "how many people can kneel after a knee replacement". The first three are A Hundred Like You, twice, and its evidence desk.](rayo.png)
 
-The answer came about twelve seconds after the yes. A small table said that 30 of 100 could kneel and get up again with little or
-no difficulty, 41 with more difficulty, and 29 could not. Below it stood:
+The answer came about twelve seconds after the yes. A small table said that 30 of 100 could kneel and get up again
+with little or no difficulty, 41 with more difficulty, and 29 could not. Below it stood:
 
 > For those who could not kneel before the operation, 18 out of 100 could do so afterward; this dropped to 14 out
 > of 100 if they also had a disability. [...] In a smaller study of 122 people, more than twice as many could
