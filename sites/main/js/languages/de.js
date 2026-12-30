@@ -178,7 +178,7 @@ export default {
   whichJoint: "Geht es um das Knie oder um die Hüfte?",
   choice: "Ob Sie sich operieren lassen, entscheiden Sie zusammen mit Ihrem Chirurgen.",
   ifRight: "Wenn das stimmt, gehen Sie weiter.",
-  onePerson: "Ich kann immer nur auf eine Person schauen.", // not read yet
+  onePerson: "Ich kann immer nur für eine Person nachsehen.", // not read yet
   forAnother: "Für jemand anderen beginnen Sie bitte neu und schreiben nur über diese Person.", // not read yet
   nothingHeard: "Darin habe ich nichts zum Zählen gefunden: Was möchten Sie wieder tun können?",
   ifHelpIsNeeded: "Wenn jemand sofort Hilfe braucht, rufen Sie 999 an, oder 111, wenn Sie nicht sicher sind.",

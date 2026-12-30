@@ -178,7 +178,7 @@ export default {
   whichJoint: "Este vorba despre genunchi sau despre șold?",
   choice: "Dacă vă operați sau nu decideți dumneavoastră împreună cu chirurgul.",
   ifRight: "Dacă este corect, mergeți mai departe.",
-  onePerson: "Pot să mă uit doar la o singură persoană o dată.", // not read yet
+  onePerson: "Mă pot ocupa doar de câte o persoană pe rând.", // not read yet
   forAnother: "Pentru altcineva, începeți din nou și scrieți doar despre acea persoană.", // not read yet
   nothingHeard: "Nu am găsit nimic de numărat aici: ce ați vrea să puteți face din nou?",
   ifHelpIsNeeded: "Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",

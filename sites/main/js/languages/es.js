@@ -178,7 +178,7 @@ export default {
   whichJoint: "¿Se trata de la rodilla o de la cadera?",
   choice: "Si debe operarse o no lo deciden usted y su cirujano.",
   ifRight: "Si es así, siga adelante.",
-  onePerson: "Solo puedo mirar los datos de una persona a la vez.", // not read yet
+  onePerson: "Solo puedo ocuparme de una persona a la vez.", // not read yet
   forAnother: "Para otra persona, empiece de nuevo y escriba solo sobre ella.", // not read yet
   nothingHeard: "No he encontrado ningún objetivo en eso, así que dígame: ¿qué quiere volver a poder hacer?",
   ifHelpIsNeeded: "Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",

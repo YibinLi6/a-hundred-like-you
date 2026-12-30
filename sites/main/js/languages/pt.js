@@ -178,7 +178,7 @@ export default {
   whichJoint: "É o joelho ou a anca?",
   choice: "Ser operado ou não decide-se entre si e o seu cirurgião.",
   ifRight: "Se estiver certo, continue.",
-  onePerson: "Só consigo ver uma pessoa de cada vez.", // not read yet
+  onePerson: "Só consigo responder sobre uma pessoa de cada vez.", // not read yet
   forAnother: "Para outra pessoa, comece de novo e escreva só sobre ela.", // not read yet
   nothingHeard: "Não encontrei aí nada para contar: o que gostaria de voltar a conseguir fazer?",
   ifHelpIsNeeded: "Se alguém precisa de ajuda agora mesmo, ligue para o 999, ou para o 111 se não tiver a certeza.",
