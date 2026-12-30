@@ -438,9 +438,11 @@ def was_it_fair(found, asking):
                  if "with_the_web" in found else
                  "**How an AI does that searches the web.** It may find NHS England's tables, or us.")
     web = found.get("with_the_web")
-    from_the_web = f", and two more the {web['together']['answers']} from the web" if web else ""
-    again = (f" Two other AIs read the {found['visitor_read_again']['answers']} answers to the question in a visitor's words again{from_the_web}. "
-             "None of them knew how we had read them. Where both saw something else, we say what they say.")
+    readers = found["visitor_read_again"]
+    from_the_web = (f", and two of the {spelled(len(web['ais']))} that search the web, {listed(web['read_again']['by'])}, the "
+                    f"{web['together']['answers']} from the web") if web else ""
+    again = (f" {listed(readers['by'])}, by Anthropic too, read the {readers['answers']} answers to the question in a visitor's words "
+             f"again{from_the_web}. None of them knew how we had read them. Where both saw something else, we say what they say.")
     return f"""## Was that fair?
 
 We gave the AIs the best chance we could:
