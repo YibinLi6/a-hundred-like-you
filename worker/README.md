@@ -216,7 +216,7 @@ once.
 | Listener: false alarms | 0 of 42 | **12 of 42** | 0 of 42, as it said nothing |
 | Goal finder: the right questions | 16 of 17 | 15 of 17 | 15 of 17 |
 | Visits with the guide: steps that went right | 26 of 29 | 26 of 29 | 26 of 29 |
-| Evidence and recovery desk: the right kind of card | 10 of 10 | 10 of 10 | 10 of 10 |
+| Evidence and recovery desk: a card from the right desk | 7 of 10 | 7 of 10 | 7 of 10 |
 | `people_like`, asked by another website | 5 of 5 | 2 of 5 | 5 of 5 |
 | Seconds for an answer: the middle one, nine in ten | 0.6, 3.1 | 0.3, 1.7 | 0.3, 1.0 |
 
@@ -227,7 +227,8 @@ messages, and the right question in 9 of 10.
   "I brought up something like coffee grounds". Three times it told another website that it can't count, without trying.
 - **gpt-oss-20b** thinks before it speaks. The listener may use 12 tokens, and in all 94 messages they were gone before
   its word came. We have not tried it with more.
-- The same three steps with the guide went wrong with all three models, ours too.
+- The same three steps with the guide went wrong with all three models, ours too, and so did the same three questions
+  for the desks. Those three went to the other desk because our own code chose it, and no model did.
 
 ## Limits of the free plan
 
