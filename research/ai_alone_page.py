@@ -168,7 +168,7 @@ def with_the_web(found):
     rows = [[ai["name"], ai["with_a_number"], ends(ai, "with_ease"), ends(ai, "at_all"), ai["close"], ai["name_a_source"],
              ai["say_nobody_has_published_it"], ai["say_the_records_have_it"], ai["seconds"][1]] for ai in each]
     head = ["", "Give a number for her", "Kneeling with ease", "Kneeling at all", "Close", "Name a source",
-            "Say that nobody has published it", "Say that the NHS's records have it", "Seconds of the middle answer"]
+            "Say that nobody has published it", "Say that it could be counted in the NHS's records", "Seconds of the middle answer"]
     answers = json.loads((DATA / "read-by-us.json").read_text(encoding="utf-8"))["web"]
     sources = json.loads((DATA / "read-by-us.json").read_text(encoding="utf-8"))["web_sources"]
     looked_for = "\n".join(f"- {name}: {about['note']}" for name, about in sources.items())
@@ -180,6 +180,17 @@ def with_the_web(found):
     "as many answers would be close, though not the same ones" if whole_group["close_then"] == whole_group["close"]
     else f"{whole_group['close_then']} answers would be close instead of {whole_group['close']}"}."""
     worse, then = whole_group["say_only_worse_than_everybody"], whole_group["close_if_that_counted"]
+    unclear = sum("unclear" in answer for ai in answers.values() for answer in ai)
+    unclear = "" if not unclear else f" {spelled(unclear).capitalize()} of the numbers {'is' if unclear == 1 else 'are'} in neither column, because the answer doesn't say which it means."
+    again = web["read_again"]
+    if again["they_differ_in"]:
+        raise SystemExit("The two who read the answers again differ. That needs words of its own.")
+    again = f"""
+
+{listed(again["by"])} then read all {whole_group["answers"]} answers again, without names and without knowing how we had read them. They agreed with
+each other in all {again["places"]} places, and with us in {again["places"] - again["we_had_differed_in"]}. In the other {spelled(again["we_had_differed_in"])} we now say what they say. {spelled(again["we_had_taken_for_published_nowhere"]).capitalize()} times, an answer only says that there is no
+single number, and we had taken that for "nobody has published it". Which answers are close is as it was. [Their reading](data/ai-alone/with-the-web-read-again.json) is
+online, too."""
     half = whole_group["answers"] / 2
     worse = "" if not worse else (
         f" The other {worse} answers have only that: they name an average of everybody, and say that women like her do worse. If we took "
@@ -194,8 +205,8 @@ them is at most {FAR} points away from what such women reported, which is {her["
 {table(head, rows)}
 
 Some answers say "fewer than 30 to 40", for example. We read that as 30 to 40. A number about everybody with a new knee doesn't
-count, also when the answer adds that women like her do worse. Nor does one about women whose disability is no hindrance.{worse} That some answers say the figure could be counted in the NHS's
-records we had not foreseen. So we counted it only once we had read the first ones.{finer}
+count, also when the answer adds that women like her do worse. Nor does one about women whose disability is no hindrance.{unclear}{worse} That some answers say the figure could be counted in the NHS's
+records we had not foreseen. So we counted it only once we had read the first ones.{finer}{again}
 
 These are the studies that they name most often. We looked for each of them, and found {"them all" if found_ones == len(sources) else spelled(found_ones)}:
 

@@ -231,11 +231,10 @@ test(
       `It took them ${least} to ${most} minutes.`,
       `${together.with_a_number} of ${together.answers} answers had a number for women like her, and ${together.close} of these came within ten points`,
       `The other ${together.say_only_worse_than_everybody} named an average of everybody`,
-      "All of them said that nobody has published this figure.",
+      `${together.say_nobody_has_published_it} of all ${together.answers} said that nobody has published this figure.`,
     ])
       assert.ok(text.includes(sentence), sentence);
     assert.equal(together.with_a_number + together.say_only_worse_than_everybody, together.answers);
-    assert.equal(together.say_nobody_has_published_it, together.answers);
   },
 );
 

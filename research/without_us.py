@@ -435,6 +435,9 @@ def was_it_fair(found, asking):
     searching = ("**How an AI that searches the web does with other questions.** It got only the one above."
                  if "with_the_web" in found else
                  "**How an AI does that searches the web.** It may find NHS England's tables, or us.")
+    web = found.get("with_the_web")
+    again = (f" {spelled(len(web['read_again']['by'])).capitalize()} other AIs read the {web['together']['answers']} answers from the web again, without "
+             "knowing how we had read them, and we say what they say.") if web else ""
     return f"""## Was that fair?
 
 We gave the AIs the best chance we could:
@@ -451,8 +454,7 @@ This is what the {tests} can't show:
 - {searching}{missing}{visits}
 - **How it went for the others.** Only about one in four people who were operated on are in the records.
 
-Where it says that we read answers, that was Claude, an AI by Anthropic, which also helped to write the {tests}. Every answer is
-online, so anyone can check."""
+Where it says that we read answers, that was Claude, an AI by Anthropic, which also helped to write the {tests}.{again} Every answer is online, so anyone can check."""
 
 
 def larger_ones(found):

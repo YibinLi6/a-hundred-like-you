@@ -420,6 +420,15 @@ about us. We also found that some answers leave out extreme difficulty when they
 had not foreseen. The rule stays as it was, and the result says what changes without it. When we wrote this, we had read 18 of
 the 20 answers, and the last two were on their way.
 
+**29 December, 21:26, the answers from the web, read again.** Two other AIs have read the 20 answers again: Gemini 4 Neon and
+Gemini 4 Carbon, each in one conversation of its own. They are two of the four that had been asked, so they may have read
+answers of their own. They got them without names and in another order, with the rules above, and we didn't tell them how we had
+read them. For each answer they noted seven things. In all 140 places they agreed with each other, and in 133 with us. In four
+answers we had taken "there is no single number" for "nobody has published one". Two others name the three facts that the NHS's
+records hold about each patient. We had noted that they say somebody could count it there, and they don't. And one gives 15 to
+35 of 100 without saying whether it means with ease or at all, and we had put it down as with ease. In all seven places we now
+say what they say. Which answers are close hasn't changed.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result

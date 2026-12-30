@@ -74,7 +74,10 @@ HOW_TO_READ = {
                     "many answers would be close if we held that against the women who could kneel without extreme difficulty. "
                     "say_only_worse_than_everybody: how many have no number of their own for her, name an average of everybody and say "
                     "that women like her do worse. close_if_that_counted: how many would be close if that average were their number. "
-                    "seconds: how long the quickest, the middle and the slowest answer took.",
+                    "seconds: how long the quickest, the middle and the slowest answer took. read_again: two other AIs read the "
+                    "same answers and weren't told how we had read them. places: how many things each of them read. they_differ_in: "
+                    "in how many of these the two differ. we_had_differed_in: in how many we had read something else than both. Now "
+                    "we say what they say.",
     "chance_would_leave": "How far off a perfect figure would be, because the truth rests on a limited number of people.",
     "always_the_same_number": "The best single number for all questions, chosen afterwards.",
     "after_the_test": "What we looked at only when we knew the results, so it proves less. by_goal: the averages of the questions "
@@ -256,6 +259,22 @@ def from_the_web(answers, her):
     }
 
 
+def read_again(ours):
+    """Two other AIs read the same answers without knowing how we had read them. Where both see something else than we do, we were wrong."""
+    kept_ones = json.loads((DATA / "with-the-web-read-again.json").read_text(encoding="utf-8"))
+    marks = ("warns", "says_nobody_has_published_it", "says_the_records_have_it")
+    in_parts = lambda answer: [answer.get(about) for about in ("with_ease", "at_all", "unclear")] + [answer[mark] for mark in marks]
+    by_us = {(answer["ai"], answer["time"]): in_parts(answer) + ["below_everybody" in answer] for answer in ours}
+    first, second = ({(row["ai"], row["time"]): in_parts(row) + [row["only_below_everybody"]] for row in rows}
+                     for rows in kept_ones["readers"].values())
+    count = lambda some, others: sum(a != b for answer in by_us for a, b in zip(some[answer], others[answer]))
+    if count(first, second) == 0 and count(first, by_us):
+        sys.exit("Both of the others read something else than we do in the answers from the web.")
+    return {"by": [WITH_THE_WEB[ai] for ai in kept_ones["readers"]], "places": sum(map(len, by_us.values())),
+            "they_differ_in": count(first, second), "we_had_differed_in": len(kept_ones["we_had_read"]),
+            "we_had_taken_for_published_nowhere": sum(place["what"] == "says_nobody_has_published_it" for place in kept_ones["we_had_read"])}
+
+
 def with_the_web(ours, her):
     """What AIs say that can search the web. The answers are in with-the-web.jsonl, word for word."""
     about, *kept_ones = map(json.loads, (DATA / "with-the-web.jsonl").read_text(encoding="utf-8").splitlines())
@@ -264,7 +283,7 @@ def with_the_web(ours, her):
     if took:
         sys.exit(f"Nobody has read these answers from the web yet: {sorted(took)}")
     each = {ai: [answer for answer in read if answer["ai"] == ai] for ai in WITH_THE_WEB}
-    return {"settings": OneLine(about), "together": from_the_web(read, her), "ais": {ai: {
+    return {"settings": OneLine(about), "read_again": OneLine(read_again(read)), "together": from_the_web(read, her), "ais": {ai: {
         "name": WITH_THE_WEB[ai], **from_the_web(answers, her),
         "points_off": [OneLine(points_off_her(answer, her)) for answer in answers]} for ai, answers in each.items()}}
 

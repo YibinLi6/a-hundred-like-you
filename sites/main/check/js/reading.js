@@ -116,7 +116,8 @@ export function drawModels(part, { in_plain_words: words, table }) {
 const exampleOf = (facts) => ({ people: facts["example-people"].value, can: facts["example-can"].value });
 
 /** What AIs said that can search the web, from research/ai-alone.md. */
-function ofTheWeb({ ais, together: { answers, with_a_number: numbers, close, seconds } }) {
+function ofTheWeb({ ais, together }) {
+  const { answers, with_a_number: numbers, close, say_nobody_has_published_it: nowhere, seconds } = together;
   const [least, , most] = seconds.map((all) => Math.round(all / 60));
   return {
     "web-ais": IN_WORDS[Object.keys(ais).length],
@@ -124,6 +125,7 @@ function ofTheWeb({ ais, together: { answers, with_a_number: numbers, close, sec
     "web-numbers": numbers,
     "web-close": close,
     "web-without": answers - numbers,
+    "web-nowhere": nowhere,
     "web-minutes": `${least} to ${most}`,
   };
 }
