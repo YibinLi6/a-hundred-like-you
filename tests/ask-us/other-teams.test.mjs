@@ -45,7 +45,7 @@ test("the figures that other sites passed on are the ones we count", { skip: NEE
   const rayo = flat(under("### Rayo, which found ours by itself"));
   await hasAllOf(
     rayo.match(/Type "([^"]+)"/)[1],
-    rayo.slice(rayo.indexOf("A small table"), rayo.indexOf("At the end")),
+    rayo.slice(rayo.indexOf("A small table"), rayo.indexOf("Every figure is")),
   );
 
   const shop = flat(under("### Shop Around"));

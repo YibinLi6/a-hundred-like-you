@@ -7,8 +7,9 @@ We did it as a visitor would: in a browser, without a key or an account, and wit
 anything with the teams. On 29 December we looked again, this time for sites that had found us by themselves. Words in
 quotation marks are theirs.
 
-- Four other sites asked ours, and the figures arrived as we had sent them. One of them is a search engine for
-  agentic websites, and it found ours by itself. The other three let any visitor enter an address, and we entered ours.
+- Four other sites asked ours, and every figure that they showed was one that we had sent. One of them is a search
+  engine for agentic websites, and it found ours by itself. The other three let any visitor enter an address, and we
+  entered ours.
 - Four directories list our sites. We have entered them in none of these.
 - Three sites answer on ours, after a yes from the visitor. One of them does it with an agent of its own, on the
   AI that we pay for.
@@ -36,14 +37,16 @@ organisers' list every day and looks at each site. Ours came onto that list on 2
 them the day after. We picked a question that our site can answer, and typed it as somebody would who has never heard
 of us. The search needs no key.
 
-1. Type "how many people can kneel after a knee replacement" and press "Search". Of the 759 agent networks that
-   Rayo knew, four fitted. All four were ours. The first was `people_like`, the one for other websites.
+1. Type "how many people can kneel after a knee replacement" and press "Search", or [open the results
+   directly](https://akshit9162.github.io/rayo/?q=how+many+people+can+kneel+after+a+knee+replacement#board).
+   Of the 759 agent networks that Rayo knew, four fitted. All four were ours. The first was `people_like`, the one
+   for other websites.
 2. Press "Hand it to the top agent". From here on, Rayo needs an AI that the visitor brings. Ours was Gemma 4 26B.
 3. A card asks "Contact A Hundred Like You on your behalf?" and shows the question, word for word. Press "Allow".
 
 ![Rayo's page. Over the results stands "how many people can kneel after a knee replacement". The first three are A Hundred Like You, twice, and its evidence desk.](rayo.png)
 
-The answer came after twelve seconds. A small table said that 30 of 100 could kneel and get up again with little or
+The answer came about twelve seconds after the yes. A small table said that 30 of 100 could kneel and get up again with little or
 no difficulty, 41 with more difficulty, and 29 could not. Below it stood:
 
 > For those who could not kneel before the operation, 18 out of 100 could do so afterward; this dropped to 14 out
@@ -51,8 +54,11 @@ no difficulty, 41 with more difficulty, and 29 could not. Below it stood:
 > actually kneel when they tried than initially thought they could. [...] These figures represent what happened to
 > others after a first operation; they are not a forecast or medical advice.
 
-At the end stood the address of our page. Every figure is one that we had sent. One thing was left out: that they
-come from NHS England's questionnaires. Rayo makes its index anew every day, so another day's order may be different.
+At the end stood the address of our page. Every figure is one that we had sent, but some of our words got lost on the
+way. The 18 and the 14, too, could kneel "with little or no difficulty". Our count became "a study". Nothing said who
+had asked the patients, or that some people never try to kneel.
+
+Rayo makes its index anew every day, so another day's order may be different.
 
 ### Shop Around
 
@@ -129,14 +135,14 @@ no difficulty, 30 more could with more difficulty, and 58 could not.
 We have entered our sites in the organisers' list and in no other directory. These four read that list by themselves.
 Three of them had looked at our sites before, on 23 December, when we typed the addresses into their checks (see
 [below](#the-tools-one-by-one)). Their public records say that they found ours in the organisers' list. This is what
-the four said on 29 December 2026.
+the four said in the night from 29 to 30 December 2026.
 
 | Directory | How much it lists | What it says of ours |
 | --- | --- | --- |
-| [Rayo](https://akshit9162.github.io/rayo/) | 759 networks | Main site, evidence, recovery: every check that it made is passed. It hadn't tried our agents with questions yet. |
+| [Rayo](https://akshit9162.github.io/rayo/) | 759 networks | Main site, evidence, recovery: every check that it made is passed. It hadn't tried our agents with questions yet, which counts for 30 of 100 points. In its ranking of all networks, ours stood at places 467 to 470. |
 | [Agent Atlas](https://agent-atlas-phi.vercel.app/) | 437 sites | Main site: "Conformant", 100/100. Evidence, recovery: "Conformant, with warnings", 98/100, because one agent of theirs did not say which tools it has. It has none, and now it says so. |
 | [Gatehouse](https://zuhairhalawa.github.io/gatehouse/) | 441 sites | Evidence, recovery: "Loadable and meets every checked rule." Main site: "Loadable, with minor gaps against the spec.", for the reason under "One agent" below. |
-| [BeaconGrid](https://keyrook-labs.github.io/beacongrid/) | 439 sites | Main site: "Conformant", 90/100. For the rest it wants a signature in a format of its own. |
+| [BeaconGrid](https://keyrook-labs.github.io/beacongrid/) | 439 sites | Main site, after a press on "Probe live": "Conformant", 90/100. The missing 10 points are for a signed statement, which the rules of the challenge don't ask for. |
 
 Agent Atlas has an assistant as well. We asked it, again with Gemma 4 26B: "How many people can kneel after a knee
 replacement? Find a website that knows." It looked through its list and named ours, with the address of
