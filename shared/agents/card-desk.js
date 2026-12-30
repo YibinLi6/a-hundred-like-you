@@ -160,13 +160,17 @@ export function searchAction({
       const request = `${typed()} ${about}`.trim();
       await words.learn(request);
       const wanted = { joint: words.jointIn(request) ?? (joint === "not said" ? undefined : joint), about: request };
-      const questions = questionsIn(request, words),
+      // An agent often repeats what they typed. That makes one question no two, which would each be read without the rest.
+      const questions = questionsIn(typed() || about, words),
         isLetter = questions.length > 1,
         answer = back?.cardFor(request);
+      const forEach = isLetter
+        ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH)))
+        : [];
       const picked = answer
         ? cards.filter(({ ref }) => ref === answer)
-        : isLetter
-          ? inTurn(questions.map((about) => findCards(cards, words, { ...wanted, about }).slice(0, OF_EACH)))
+        : forEach.length
+          ? forEach
           : findCards(cards, words, wanted);
       // Whoever answers us is asked nothing more, and neither is a site that only sends key words.
       const mayAsk = picked.length > 0 && !answer && (!share || /[?？]/.test(request)),
@@ -225,7 +229,7 @@ export class CardDesk extends Agents {
     // The visitor's last words, what we have for them, and what the agent found.
     let last = { typed: "", words: null, fitting: [], known: null, asked: false, found: [] };
     const found = (cards, { question }) => {
-      last.found = cards;
+      Object.assign(last, { found: cards, hasLooked: true });
       desk.question = question;
       desk.show(cards.map((card) => card.ref));
     };
@@ -246,6 +250,8 @@ export class CardDesk extends Agents {
       }
       // An answer that names no card may be about anything. What stands on the cards it found is about this.
       if (last.found.length) return sayAbout(last.found);
+      // What it looked for was on no card, and what the visitor typed is.
+      if (last.hasLooked && last.fitting.length) return sayAbout(last.fitting);
       if (isStruck()) return isStruck("calm") ? notHarmless(desk.language?.code) : say(SAYS.noCard);
       return isAdvice(said, { asked: last.asked, language: desk.language?.code, visitorText: desk.typed })
         ? notOurs(about, desk.language)

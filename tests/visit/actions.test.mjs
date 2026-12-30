@@ -289,6 +289,26 @@ test("the sheet takes questions for what is on the page and refuses the rest", a
   assert.deepEqual([right.ok, right.report, visit.scene], [true, sentencesIn("en").sheetReady, "sheet"]);
 });
 
+test("a question on how it went for others is about the hospital of the one who gets it", async () => {
+  const OURS = sentencesIn("en").askHospital;
+  for (const [ask, stands] of [
+    ["How did it go for people like her who wanted to kneel down and get up again?", OURS],
+    ["Can others kneel again?", OURS],
+    ["How did kneeling go for people like her that you operated on?", null],
+    ["How did kneeling go for people here?", null],
+    ["What helps with learning to kneel again?", null],
+  ]) {
+    const { visit, tools } = await openTools("My mum needs a new knee. She wants to kneel in her garden again.");
+    visit.matchWords();
+    for (const { id } of visit.goals) visit.keep(id);
+    visit.setHospital("RRF");
+    assert.ok(await visit.showHospital("RRF:knee-kneel"), "the hospital's figure is on the page");
+    await tools.write_sheet({ language: "en", questions: [{ source: "hospital:knee-kneel", ask }] });
+    const line = [...visit.sheet.questions, ...visit.sheet.more].find(({ kind }) => kind === "hospital");
+    assert.equal(line.ask, stands ?? ask, ask);
+  }
+});
+
 // --- For every tool --------------------------------------------------------------------------------
 
 test("reports hold no instruction and no count, and schemas are small and flat", async () => {

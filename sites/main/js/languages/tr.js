@@ -103,6 +103,7 @@ export default {
   says: (site) => `${site} şöyle diyor:`,
   othersSay: (site) => `Bize ait olmayan ${site} sitesi şöyle diyor:`,
   nothingThere: (site) => `${site}: bu konuda bir bilgi yok.`,
+  mayKnow: "Cerrahınız ya da fizyoterapistiniz biliyor olabilir.", // not read yet
 
   whenIsIt: "Ameliyat hangi ayda?",
   whichMonth: "Hangi ayı kastediyorsunuz?",
@@ -178,6 +179,8 @@ export default {
   whichJoint: "Dizinizle mi, kalçanızla mı ilgili?",
   choice: "Ameliyat olup olmamaya siz ve cerrahınız karar verirsiniz.",
   ifRight: "Doğruysa devam edin.",
+  onePerson: "Aynı anda yalnızca bir kişiye bakabilirim.", // not read yet
+  forAnother: "Başka biri için lütfen yeniden başlayın ve yalnızca onun hakkında yazın.", // not read yet
   nothingHeard: "Bunda sayılacak bir şey bulamadım: yeniden ne yapabilmek istiyorsunuz?",
   ifHelpIsNeeded: "Şu anda birinin yardıma ihtiyacı varsa 999'u arayın, emin değilseniz 111'i.",
   thereAlready: "Bu zaten sayfada.",

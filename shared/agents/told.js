@@ -15,6 +15,8 @@ export const alreadyTold = (text) => `The visitor has been told: ${text}`;
 const IN_DOUBT = /\b(?:not|no|never|unclear|still|less|hardly)\b|n['’]t\b/i;
 const isInDoubt = ({ title }) => IN_DOUBT.test(title);
 
+const MAY_KNOW = "Your surgeon or physiotherapist may know.";
+
 /**
  * What a desk says, from the cards it named: { text, brief, lead }. Where a title is no answer, the site
  * picks sentences from the cards. Else it is the best title, and one that says something else if there is
@@ -24,9 +26,12 @@ const isInDoubt = ({ title }) => IN_DOUBT.test(title);
  * :param shown: the cards the page shows, the best one first. `said` is a title in the visitor's language, if there is one
  * :param says: what the site picked, [{ ref, text }], if it did. brief is the same in brief
  * :param lead: what stands in front, in the visitor's language: "Nuestra página sobre la investigación médica dice:"
- * :param nothing: the sentence for a desk without cards on this, in the visitor's language
+ * :param nothing: what is said for a desk without cards on this, in the visitor's language
  */
-export function sayDesk(name, { shown = [], says, brief = says, lead, nothing = `${name} has nothing on this.` }) {
+export function sayDesk(
+  name,
+  { shown = [], says, brief = says, lead, nothing = `${name} has nothing on this. ${MAY_KNOW}` },
+) {
   if (!shown.length) return { text: nothing };
   const say = (lines) => joined([lead ?? `${name} says:`, ...lines.map(({ ref, text }) => withReference(text, ref))]);
   if (says?.length) return { text: say(says), brief: say(brief), lead };

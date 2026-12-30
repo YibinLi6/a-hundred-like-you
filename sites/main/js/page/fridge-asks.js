@@ -128,7 +128,7 @@ export function fridgeAsks(page) {
       it = isAsked() && goal && figure(visit, visit.questions.get(goal.question), page.whose);
     if (!it) return null;
     const { desks } = visit.shown(goal.question).answer,
-      text = together(it.of, it.some);
+      text = together(it.of, it.did);
     return { id: `count ${text} ${desks}`, who: "hospitals", tells: true, text, by: desksOf(desks), desks };
   }
 

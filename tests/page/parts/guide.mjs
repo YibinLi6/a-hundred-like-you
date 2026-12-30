@@ -436,6 +436,7 @@ export function guide(world) {
     kept.agents.log = [
       { id: 1, ...reply("A lesson helped a little [E01, E99]. Nobody tested more [E98].") },
       { id: 2, ...reply("Nothing yet.") },
+      { id: 3, ...reply("[E01] shows how a lesson went.") },
     ];
     const page = await openPage(t, world.sites, { kept, place: KNEELING });
     await page.locator("#asked").click();
@@ -445,6 +446,11 @@ export function guide(world) {
       /It answered: A lesson helped a little \(One kneeling lesson helped after a partial new knee\)\. Nobody tested more\.\s+Its exact words$/,
     );
     assert.match(replies[1], /It answered: Nothing yet\.$/);
+    assert.match(
+      replies[2],
+      /It answered: “One kneeling lesson helped after a partial new knee” shows how a lesson went\.\s+Its exact words$/,
+      "a title that begins a sentence is quoted",
+    );
   });
 
   test("an answer in Arabic begins on the right, and an English one with Arabic in it on the left", async (t) => {

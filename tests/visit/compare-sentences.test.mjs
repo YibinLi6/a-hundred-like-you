@@ -110,6 +110,20 @@ test("every language has a file, and those that the page reads have all of it", 
   }
 });
 
+test("where the page can't read which age somebody names, it says that all four come before it begins with the first", () => {
+  const ofAll = ["null", "hardly", "chance", "like you, null"].map((away) => `by ${AGE}, ${away}`);
+  for (const code of ALL.filter((one) => one !== "en" && !asks.LANGUAGES.includes(one)))
+    for (const question of catalogue.questions) {
+      const said = everything(question, code);
+      for (const name of ofAll)
+        assert.match(
+          said[name],
+          /^[^[\].:]*(?:vier|quatre|quattro|cztery|quatro|patru|Dört)[^[\].:]*: /,
+          `${code}, ${name}`,
+        );
+    }
+});
+
 for (const code of ALL) {
   test(`${code}: whatever is said about other people has all its figures and is whole`, () => {
     for (const question of catalogue.questions) {

@@ -11,7 +11,7 @@ const { hasBeenDone, learnLife, lifeIn } = await load("sites/main/js/life.js");
 const { requestForDesk } = await load("sites/main/js/requests.js");
 const { sentencesIn } = await load("sites/main/js/sentences.js");
 const { isInTrouble } = await load("sites/main/js/told-and-asked.js");
-const { fromItsStart } = await load("sites/main/js/proposal.js");
+const { fromItsStart, toItsEnd } = await load("sites/main/js/proposal.js");
 const { isPersonal } = await load("shared/agents/personal.js");
 const { topicsIn } = await load("shared/agents/topics.js");
 after(close);
@@ -370,6 +370,46 @@ test("a quote begins where its clause does", () => {
     ["Estoy harta de dolor cuando ando", "de dolor", "Estoy harta de dolor cuando ando"],
   ])
     assert.equal(fromItsStart(quote, text), whole, text);
+});
+
+test("a quote runs on to the other half of the same thing, and never into another wish", async () => {
+  const quoteOf = async (text, question) => {
+    const { visit } = await openVisit({ words: [text] });
+    await visit.finder.learn(text);
+    const joint = question.split("-")[0];
+    visit.setJoint(joint);
+    visit.matchWords(text);
+    return visit.goals.find((goal) => goal.question === question)?.quote;
+  };
+  for (const [question, text, whole] of [
+    [
+      "hip-socks",
+      "I can't get my shoes and socks on any more, it's my hip",
+      "I can't get my shoes and socks on any more",
+    ],
+    ["hip-socks", "I can't get my socks or tights on. It is my hip.", "I can't get my socks or tights on"],
+    ["hip-socks", "I can't put my shoes, socks or trousers on, hip", "I can't put my shoes, socks or trousers on"],
+    [
+      "hip-wash",
+      "I can't get into the bath and out of the bath, my hip",
+      "I can't get into the bath and out of the bath",
+    ],
+    [
+      "knee-stairs",
+      "I can't get up the stairs and down the stairs. Knee",
+      "I can't get up the stairs and down the stairs",
+    ],
+    ["knee-stairs", "I want to climb the stairs and sleep through, my knee", "climb the stairs"],
+    ["hip-stairs", "I can't get up the stairs or into the bath, hip", "I can't get up the stairs"],
+    ["hip-stand", "I can't get out of a chair and out of the car. My hip", "I can't get out of a chair"],
+    ["hip-stairs", "I want to get up the stairs and dance, hip", "get up the stairs"],
+  ])
+    assert.equal(await quoteOf(text, question), whole, text);
+  const never = () => false;
+  assert.equal(toItsEnd("my shoes", "my shoes and socks in the garden", never), "my shoes");
+  assert.equal(toItsEnd("my shoes", "my shoes\nand socks", never), "my shoes", "another message");
+  assert.equal(toItsEnd("not there", "my shoes and socks", never), "not there");
+  assert.equal(toItsEnd(null, "my shoes and socks", never), null);
 });
 
 // --- A letter that code words -------------------------------------------------------------------------------

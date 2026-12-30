@@ -14,8 +14,9 @@ import { latestWords, questionIn, toolsWanted, wishIn } from "./route/last-messa
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 
-// What was heard, in two sentences a visitor can be told. The page shows it in large letters already. So whoever asks
-// whether to have the operation gets the answer to that first.
+// What was heard, in two or three sentences a visitor can be told. The page shows it in large letters already. So whoever
+// asks whether to have the operation gets the answer to that first, and whoever asks for two others that the page can't.
+const MOST = 3;
 function heard(goals, visit) {
   const say = sentencesIn(visit.finder.language);
   // About socks only people with a new hip were asked. Until the joint is known, nobody says "never".
@@ -40,7 +41,10 @@ function heard(goals, visit) {
     asked,
     never.map(({ quote }) => quote),
   );
-  return joined([isOnTheChoice ? say.choice : "", what, next]);
+  const isForTwo = Boolean(visit.finder.openly?.asksForTwo(latestWords(visit)));
+  const all = [isForTwo ? say.onePerson : "", isOnTheChoice ? say.choice : "", what, next].filter(Boolean);
+  if (all.length > MOST) all.splice(visit.joint ? MOST : 1, 1); // which joint it is matters more than whose choice it is
+  return joined(all);
 }
 
 // What the page is and where its figures come from, for a guide that is asked about that.

@@ -47,7 +47,7 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
  * :param bridgeActions: the names of the reads it shares with every site
  * :param about: what each of these actions does and takes, for compileNetwork
  * :param bridgeModule: the module with those reads, from the bridge folder
- * :param peers: the origins its agents may contact, and peerNote: who they are
+ * :param peers: the origins its agents may contact, and peerNote: who they are. Whoever has some has to say so
  * :param relay: the address of our free AI allowance, if this site may use it
  * :param links: the site's links.json, if it has link slots
  */
@@ -63,11 +63,12 @@ export async function publishAgents({
   about = {},
   bridgeModule = "./bridge-actions.js",
   peers = [],
-  peerNote = "This site calls no other site.",
+  peerNote = "",
   relay = null,
   theme = "#F9C22E",
   links = null,
 }) {
+  if (peers.length && !peerNote) throw new Error(`${brand} may ask other sites, and its manifest has to say which.`);
   const agentTools = [...pageActions, ...bridgeActions];
   const networks = [{ ...network, aliases }, ...more].map((one) => ({
     aliases: [],
@@ -92,7 +93,7 @@ export async function publishAgents({
       ...(relay ? { publisher_funded: true } : {}),
     },
     allowed_peers: peers,
-    peer_policy: { mode: "closed", deny_origins: [], note: peerNote },
+    peer_policy: { mode: "closed", deny_origins: [], note: peerNote || "This site calls no other site." },
     agent_mcp: {
       protocol: "nsdeploy-agent-mcp/v1",
       network: name,

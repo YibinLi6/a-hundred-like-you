@@ -128,11 +128,12 @@ const NEUTRAL = [
 ].map((pattern) => long(new RegExp(pattern, "g")));
 const THEMSELVES = /\b(?:i|me|my|mine|myself|we|us|our|ours|ourselves)\b/;
 /** "Mum and dad", "me and the wife", "his hip and her knee". */
+const HIS_AND_HERS = `\\b(?:his|him) ${WHICH}(?:the )?${WHICH}(?:knees?|hips?)\\b[^.;!?]*\\bher ${WHICH}(?:knees?|hips?)\\b|\\bher ${WHICH}(?:knees?|hips?)\\b[^.;!?]*\\bhis ${WHICH}(?:knees?|hips?)\\b`;
 const TWO = long(new RegExp([
   `\\b${PERSON} (?:and|or|&) (?:${MY}${PERSON}|me|myself|i both)\\b|\\b(?:me|myself|i) (?:and|&) ${MY}${PERSON}\\b`,
   `^${PERSON}, (?:and )?${PERSON}\\b`, // "Husband, father, 72"
   "\\b(?:both of (?:us|them)|(?:we|they|us|them) both|(?:us|the) two of (?:us|them)|us two|pair of (?:us|them)|my parents)\\b",
-  `\\b(?:his|him) ${WHICH}(?:the )?${WHICH}(?:knees?|hips?)\\b[^.;!?]*\\bher ${WHICH}(?:knees?|hips?)\\b|\\bher ${WHICH}(?:knees?|hips?)\\b[^.;!?]*\\bhis ${WHICH}(?:knees?|hips?)\\b`,
+  HIS_AND_HERS,
 ].join("|")));
 /** "Sister Beverley", "Auntie Pearl": everybody calls them that. */
 const TITLE = /(?<!\b(?:[Mm]y|[Oo]ur|[Mm]e) )\b(?:[Ss]ister|[Bb]rother|[Ff]ather|[Mm]other|[Aa]unt(?:ie)?|[Uu]ncle|[Nn]an(?:a|na)?|[Gg]ran(?:ny)?) (?=[A-Z][a-z])/g;
@@ -271,6 +272,10 @@ function whoIn(standsFor, places) {
 /** "Mother is 86 ... Mum won't have help": that is one person. */
 const kinOf = (who) => who.replace(/^m[uao]m(?=$|-)|^mommy$|^mummy$/, "mother").replace(/^dad(?:dy)?(?=$|-)/, "father").replace(/^(?:gran(?:ny|dma)?|nan(?:n?a)?)$/, "grandmother");
 
+const sentenceAt = (plain, at) => [...plain.matchAll(/[^.;!?]+/g)].findLast(({ index }) => index <= at)?.[0] ?? "";
+/** Everybody whom these places name, each of them once. */
+const kinIn = (standsFor, places) => new Set(places.map((place) => whoIn(standsFor, [place])).filter((who) => who !== THEM).map(kinOf));
+
 /** What each place that tells of somebody is worth: "clear", "open", or "over" for a story to compare with. */
 function worthOf(plain, standsFor) {
   const isOver = once((sentence) => OVER.test(sentence) && !LATELY.test(sentence)), hasBody = once((sentence) => sentence.split(PARTS).some((part) => THEIR_BODY.test(part) && !I_SAY.test(part)));
@@ -302,16 +307,22 @@ function worthOf(plain, standsFor) {
   };
 }
 
-/** Whom a text asks for, and whether that is certain: { person: "mum", isSure }. Without a person it is about whoever wrote it. */
-const read = once((text) => {
-  if (!isInEnglish(text)) return { person: null, isSure: true }; // "mam 68 lat"
+/** What a text tells of others, for each kind in ABOUT_THEM: { plain, standsFor, isNotAsked, told }. `told` has each place with what it is worth. */
+const toldOfThem = once((text) => {
   const plain = inPlain(text), standsFor = pronounsIn(plain);
   /** Whether the place speaks of the dog, of a child or of whoever treats them. */
   const isNotAsked = (place) => Boolean(standsFor(place).who?.not);
   const found = ABOUT_THEM.map((patterns) => patterns.flatMap((pattern) => matchesOf(plain, pattern).filter((place) => !isNotAsked(place))));
-  const worth = worthOf(plain, standsFor), told = found.map((places, kind) => places.map((place) => [place, worth(place, kind)]));
+  const worth = worthOf(plain, standsFor);
+  return { plain, standsFor, isNotAsked, told: found.map((places, kind) => places.map((place) => [place, worth(place, kind)])) };
+});
+
+/** Whom a text asks for, and whether that is certain: { person: "mum", isSure }. Without a person it is about whoever wrote it. */
+const read = once((text) => {
+  if (!isInEnglish(text)) return { person: null, isSure: true }; // "mam 68 lat"
+  const { plain, standsFor, isNotAsked, told } = toldOfThem(text);
   const [asksFor, joint, needs, been] = told.map((places) => places.filter(([, is]) => is === "clear").length);
-  const all = found.flat(), clear = asksFor + joint + needs + been, mine = ofMine(plain, asksFor > 0);
+  const all = told.flat().map(([place]) => place), clear = asksFor + joint + needs + been, mine = ofMine(plain, asksFor > 0);
   if (!all.length) {
     const [said = ""] = HAS_IT_TOO.map((find) => find.exec(plain)?.[1]).filter(Boolean), isAThird = (PROFILE.test(plain) && OF_A_THIRD.test(plain)) || (THEIR_BODY.test(said) && !WITH_ME.test(said));
     if (isAThird && mine < 2) return { person: THEM, isSure: false };
@@ -326,8 +337,8 @@ const read = once((text) => {
   if (TWO.test(plain)) return mine > 1 ? { person: null, isSure: true } : { person: THEM, isSure: false };
   if (mine > 1 && (!clear || (!asksFor && !joint && (mine > 2 || !needs)))) return { person: null, isSure: true };
   if (!clear) return mine && told.flat().every(([, is]) => is === "over") ? { person: null, isSure: true } : { person: whoIn(standsFor, all), isSure: false };
-  const places = told.flat().filter(([, is]) => is !== "over").map(([place]) => place), whom = (some) => new Set(some.map((place) => whoIn(standsFor, [place])).filter((who) => who !== THEM).map(kinOf));
-  if (whom(found[1]).size > 1) return { person: THEM, isSure: false }; // "Mum's hip and dad's knees"
+  const places = told.flat().filter(([, is]) => is !== "over").map(([place]) => place), whom = (some) => kinIn(standsFor, some);
+  if (whom(told[1].map(([place]) => place)).size > 1) return { person: THEM, isSure: false }; // "Mum's hip and dad's knees"
   const person = !asksFor && whom(places).size > 1 ? THEM : whoIn(standsFor, places);
   if (I_WANT.test(withoutNeutral(plain))) return { person, isSure: false };
   const ages = told[3].filter(([, is]) => is === "open").length;
@@ -348,4 +359,28 @@ export function askedFor(text) {
 export function mayAskFor(text) {
   const { person, isSure } = read(text);
   return isSure ? null : person;
+}
+
+const A_BAD = "(?:bad|sore|dodgy|worn|painful|arthritic|terrible|awful)";
+/** "Dad needs a new knee", "Mum is 81, has been offered a new hip": the joint of one of them. */
+const NEEDS_ONE = long(new RegExp(`\\b(?<person>${PERSON})(?:'?s)?\\b(?:(?!\\b(?:${PERSON}|i|me|we|us)\\b)[^.;!?])*?\\b(?:(?:needs?|wants?|having|getting|due|offered|booked|listed|waiting|down|in)(?: for| in for)? ${A_NEW}|(?:has|has got|'s got) (?:(?:a|two|very|really) )*${A_BAD} )(?:knees?|hips?|op|operation|surgery|replacement)\\b`, "g"));
+const BOTH = `(?:my parents|(?:both|the two) of them|they both|them both|${MY}${PERSON} and ${MY}${PERSON})`;
+/** "I'm asking for both my parents", "Mum and dad can't walk far" */
+const BOTH_NEED = long(new RegExp(`\\b(?:asking|writing|enquiring|question|it's|it is|this is) (?:for|about|on behalf of) (?:both )?${BOTH}\\b|\\b${BOTH}(?:(?!\\b(?:i|me|we|us|help\\w*)\\b)[^.;!?])*?\\b(?:can't|struggle|need|suffer|limp|waiting for|offered|having|(?:have|got) (?:(?:very|really) )?${A_BAD}) ?(?:(?!\\b(?:i|me|we|us|help\\w*)\\b)[^.;!?])*(?=[.;!?]|$)|${HIS_AND_HERS}`));
+
+/** Whether a text asks for two others at once: "Mum needs a new hip and Dad a new knee". "My mum and I" are not two others. */
+export function asksForTwo(text) {
+  if (!isInEnglish(text)) return false;
+  const { plain, standsFor, told } = toldOfThem(text);
+  if (ofMine(plain, true) > 1) return false;
+  const joints = told[1].filter(([, is]) => is === "clear").map(([place]) => place), isPast = (place) => OVER.test(sentenceAt(plain, place.index));
+  return BOTH_NEED.test(plain) || kinIn(standsFor, [...joints, ...matchesOf(plain, NEEDS_ONE).filter((place) => !isPast(place))]).size > 1;
+}
+
+/** Whether a text has told of the one that a question is about, beside others: "And what about Dad?", after what Mum and Dad each want. */
+export function hasToldOf(question, text) {
+  if (!isInEnglish(text)) return false;
+  const { standsFor, told } = toldOfThem(text), clear = [...told[1], ...told[2]].filter(([, is]) => is === "clear").map(([place]) => place);
+  const kin = kinIn(standsFor, [...clear, ...matchesOf(toldOfThem(text).plain, NEEDS_ONE)]), asked = matchesOf(inPlain(question), NAMED).filter(({ groups }) => groups.person);
+  return kin.size > 1 && asked.some((place) => kin.has(kinOf(whoIn(standsFor, [place]))));
 }

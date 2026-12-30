@@ -42,7 +42,6 @@ export function figure(visit, question, whose) {
     partly: mine.partly,
     of: asMe(mine.among, whose),
     did: together(t`${mine.did}.`, ...mine.others.map(({ text }) => text)),
-    some: together(t`${mine.did}.`, ...mine.others.slice(0, -1).map(({ text }) => text)), // without those who could not
     change: hadPain && changeOf(question, visit.count.change(question.id, answer.about)),
     range: together(
       t`Give or take a few: ${Math.floor(group.low * 100)} to ${Math.ceil(group.high * 100)} of 100.`,

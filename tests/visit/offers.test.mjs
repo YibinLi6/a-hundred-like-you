@@ -192,10 +192,17 @@ test("a death that says that they live alone is not read back to them as the rea
 });
 
 test("help for a carer before their own operation is offered to the one who has the operation", async () => {
-  const mother = "My mother is 81 and her hip is very bad";
+  const mother = "My mother is 81 and her hip is very bad",
+    parents = "I'm asking for both my parents";
   for (const [words, told, may] of [
     [`${mother}. She would love to put on her own stockings again.`, mother, false],
+    [
+      `${parents}. Mum is 81, has been offered a new hip and can't get out of her chair without help. Dad needs a new knee and wants to go back to his bowls. Is it worth it for them?`,
+      parents,
+      false,
+    ],
     ["I look after my husband and I want to kneel again, it's my knee.", "I look after my husband", true],
+    ["I'm a carer for my wife. I want to kneel again after my new knee.", "I'm a carer for my wife", true],
   ]) {
     const { visit, agents } = await visiting(words, { told: [["caring", told]] });
     await learnLife(visit.finder, words);

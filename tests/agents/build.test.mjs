@@ -10,6 +10,7 @@ import { after, test } from "node:test";
 import { promisify } from "node:util";
 import { agentIn, compileNetwork, questionList } from "../../shared/agents/build/network.mjs";
 import { publishAgents } from "../../shared/agents/build/publish.mjs";
+import { ASKS } from "../../sites/desk/build.mjs";
 import { staysAsItIs } from "../../tools/comments.mjs";
 import { AgentNetwork } from "../../vendor/skills/agentify-website/runtime/kernel.js";
 import { bodyHasKey } from "../../worker/src/keys.js";
@@ -116,6 +117,7 @@ for (const name of Object.keys(SITES)) {
       pageActions: page,
       bridgeActions: bridge,
       peers: Object.keys(labels).map((address) => new URL(address).origin),
+      peerNote: Object.values(labels).join(", "),
     });
     await writeFile(path.join(folder, "bridge", "bridge-actions.js"), "export function registerActions() {}\n");
     const made = path.join(folder, `${name}.network.json`);
@@ -301,6 +303,28 @@ test("the module that the manifests name lists every action they name, on the bu
   for (const { page, bridge } of Object.values(SITES))
     for (const name of [...page, ...bridge]) assert.ok(module.includes(`"${name}"`), name);
   assert.ok(staysAsItIs("agents/page-actions.js"), "the names stand in its comments, which the build would take out");
+});
+
+test("a manifest says which other sites its agents may ask, and only one without any says that it asks none", async () => {
+  const { file, fill, labels, page } = SITES.desk,
+    out = path.join(temp, "peers");
+  await mkdir(out, { recursive: true });
+  const noteOf = async (options) =>
+    (
+      await publishAgents({
+        out,
+        brand: "A desk",
+        network: { name: "desk", text: read(file), fill, labels },
+        pageActions: page,
+        bridgeActions: [],
+        ...options,
+      })
+    ).manifest.peer_policy.note;
+  const peers = Object.keys(labels).map((address) => new URL(address).origin);
+  assert.equal(await noteOf({}), "This site calls no other site.");
+  await assert.rejects(noteOf({ peers }), /has to say which/);
+  assert.equal(await noteOf({ peers, peerNote: ASKS }), ASKS);
+  for (const name of Object.values(labels)) assert.ok(ASKS.includes(name.replace(/^The /, "the ")), name);
 });
 
 test("a manifest for every hospital takes seconds, not a process each", async () => {

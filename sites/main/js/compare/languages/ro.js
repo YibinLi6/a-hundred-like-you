@@ -24,7 +24,7 @@ export default {
   was: (who, n) => `Din 100 de ${who}, au fost ${n}.`, // not read yet
   both: (who, n, could, others, m) => `Din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`,
   everyone: (all) => `La toți oamenii la un loc, cifra a fost ${all} din 100.`,
-  ages: (could, a, b, c, d) => `Din 100 de oameni sub 60 de ani, ${a} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`,
+  ages: (could, a, b, c, d) => `Iată toate cele patru grupe de vârstă: din 100 de oameni sub 60 de ani, ${a} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`, // not read yet
   hardly: "Aproape că nu este nicio diferență.",
   chance: "Diferența aceasta poate veni și numai din întâmplare.",
 
@@ -32,7 +32,7 @@ export default {
   ofEveryone: (n, m) => `La toți oamenii la un loc, cifrele au fost ${n} și ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`, // not read yet
   everyoneLikeYou: (all) => `Cifra a fost ${all} din 100 la toți oamenii ${ALIKE}.`, // not read yet
-  agesLikeYou: (could, a, b, c, d) => `${a} din 100 de oameni sub 60 de ani ${ALIKE} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `Iată toate cele patru grupe de vârstă: ${a} din 100 de oameni sub 60 de ani ${ALIKE} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`, // not read yet
 
   noAges: "Acum nu pot compara vârstele. Din cifra de pe pagină lipsește o regiune, iar cifrele pe vârste există numai pentru toate regiunile împreună.",
 

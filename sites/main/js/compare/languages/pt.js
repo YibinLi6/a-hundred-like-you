@@ -20,7 +20,7 @@ export default {
   was: (who, n) => `Em 100 ${who}, o número foi ${n}.`,
   both: (who, n, could, others, m) => `Em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`,
   everyone: (all) => `Entre todas as pessoas, o número foi ${all} em 100.`,
-  ages: (could, a, b, c, d) => `Em 100 pessoas com menos de 60 anos, ${a} ${could}. Entre os 60 e os 69 anos, o número foi ${b}; entre os 70 e os 79, ${c}; e a partir dos 80, ${d}.`,
+  ages: (could, a, b, c, d) => `Aqui estão os quatro grupos etários: em 100 pessoas com menos de 60 anos, ${a} ${could}. Entre os 60 e os 69 anos, o número foi ${b}; entre os 70 e os 79, ${c}; e a partir dos 80, ${d}.`, // not read yet
   hardly: "Quase não há diferença.",
   chance: "Essa diferença pode dever-se apenas ao acaso.",
 
@@ -28,7 +28,7 @@ export default {
   ofEveryone: (n, m) => `Entre todas as pessoas, os números foram ${n} e ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`,
   everyoneLikeYou: (all) => `O número foi ${all} em 100 entre todas as pessoas ${ALIKE}.`, // not read yet
-  agesLikeYou: (could, a, b, c, d) => `${a} em cada 100 pessoas com menos de 60 anos ${ALIKE} ${could}. Entre os 60 e os 69 anos, o número foi ${b}; entre os 70 e os 79, ${c}; e a partir dos 80, ${d}.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `Aqui estão os quatro grupos etários: ${a} em cada 100 pessoas com menos de 60 anos ${ALIKE} ${could}. Entre os 60 e os 69 anos, o número foi ${b}; entre os 70 e os 79, ${c}; e a partir dos 80, ${d}.`, // not read yet
 
   noAges: "Agora não posso comparar idades. Falta uma região no número que aparece na página, e os números por idade só existem para todas as regiões em conjunto.",
 

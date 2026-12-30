@@ -112,6 +112,10 @@ export class Comparison {
   async tell(question, { namesIt = false, ...asked }) {
     const say = this.#sentences(question);
     if (asked.by === UNASKED) return say.notTold(asked.value);
+    if (this.#isOfAnother(question, asked)) {
+      const { onePerson, forAnother } = sentencesIn(this.#visit.finder.language);
+      return joined([onePerson, forAnother]);
+    }
     const { missing, held } = this.#heldOf(question, asked);
     if (!missing) return this.#tellAll(question, asked);
     const first = missing === AGE ? say.noAges : say.notBy(missing);
@@ -127,6 +131,16 @@ export class Comparison {
         : first;
     const rest = await this.#tellAll(question, held);
     return rest && this.#tell(joined([first, rest]), () => joined([first, this.withTheTaps(rest)]));
+  }
+
+  /**
+   * "And what about Dad?" Where a figure can be split into women and men, that asks for the men. But not where it can't, nor
+   * when they have told that Dad needs something else than Mum.
+   */
+  #isOfAnother(question, { isPartner = false }) {
+    if (!isPartner) return false;
+    const { finder, words, text } = this.#visit;
+    return !this.canCount(question, "sex") || Boolean(finder.openly?.hasToldOf(words.at(-1) ?? "", text));
   }
 
   /** The first thing that a question can't be counted by, or null, and what is left of `asked` without it, or null. */
@@ -240,7 +254,7 @@ export class Comparison {
     stopping?.throwIfAborted();
     if (!isStill()) return { shown: false, report: say.whatNext }; // they have said that it is the other joint
     if (!report) return { shown: false, report: say.noneReadable };
-    if (visit.shown(id)) {
+    if (visit.shown(id) && !this.#isOfAnother(question, asked)) {
       visit.go("answer", id);
       const { by, value = null, match = null } = this.#heldOf(question, asked).held ?? { by: WHY },
         isByFact = by in GROUPS && !match;
