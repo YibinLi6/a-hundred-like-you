@@ -410,6 +410,15 @@ the 96 questions, or the visitor's, yet.
 - **What we'll say.** The three sentences of the plan hold for these two as for any other. Wherever we name the best and the
   worst, we mean the best and the worst of all eight then.
 
+**29 December, 20:52, what else the four that search the web were told.** The note of 18:30 says that they get the question and
+nothing else. That isn't quite right. One of the answers ended with advice for Claude, so we looked at the small program that hands
+our questions to Antigravity. It puts a few sentences before each of them: that they are assisting another AI, Claude, that they
+may read files, search the web and open pages, that they can't run commands or change anything, and that they shall give the full
+answer in their reply. So they knew that an AI was asking and not a daughter, and that they may search. And none of them could have
+counted anything in the NHS's records. We can't leave these sentences out. They say nothing about knees, or about us. We also found that some answers leave out extreme difficulty when they say how many can kneel at all, which our
+rule had not foreseen. The rule stays as it was, and the result says what changes without it. When we wrote this, we had read 18 of
+the 20 answers, and the last two were on their way.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
