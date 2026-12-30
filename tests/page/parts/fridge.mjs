@@ -85,7 +85,7 @@ const SAYS = {
       ],
       [
         "September after 6 months",
-        /^\d+ of 100 people like me could kneel down and get up again with little or no difficulty\. \d+ more could, but with more difficulty\.$/,
+        /^\d+ of 100 people like me could kneel down and get up again with little or no difficulty\. \d+ more could, but with more difficulty\. \d+ could not\.$/,
       ],
     ],
   },
@@ -107,7 +107,7 @@ const SAYS = {
         "¿El médico lo permite? Arrodíllese en algo blando.",
         "Ya sin heladas, siembre judías, girasoles y albahaca.",
       ],
-      ["Septiembre a los 6 meses", /^\d+ de cada 100 personas como yo /],
+      ["Septiembre a los 6 meses", /^\d+ de cada 100 personas como yo .+ \d+ no podían\.$/],
     ],
   },
   zh: {
@@ -124,7 +124,7 @@ const SAYS = {
       ["四月 第2到6周"],
       ["五月 第6到12周"],
       ["六月 3个月后", "医生同意了吗？在软的东西上试着跪一跪。", "最后一次霜冻之后，播种豆角、向日葵和罗勒。"],
-      ["九月 6个月后", /^每100个像我这样的人中，有\d+人/],
+      ["九月 6个月后", /^每100个像我这样的人中，有\d+人.+\d+人做不到。$/],
     ],
   },
 };
