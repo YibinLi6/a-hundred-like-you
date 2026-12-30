@@ -203,7 +203,7 @@ export function saySheet(visit, { lines, known = null, pain = null, whose = null
       counted.length === 0
         ? ""
         : counted.some(({ partly }) => partly > 0)
-          ? t`In the drawings, black is the first number, striped the next, and empty the rest.`
+          ? t`In the drawings, black is the first number, grey the next, and empty the rest.`
           : t`In the drawings, black is the first number, and empty the rest.`,
     source:
       counted.length > 0

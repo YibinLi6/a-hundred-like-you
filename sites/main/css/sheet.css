@@ -47,11 +47,12 @@
 
 /* Two goals stand side by side. One that has the line for itself has its words beside its people. */
 .goals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(2 * var(--u)); }
+.goals > :nth-child(even) { margin-inline-start: calc(-2 * var(--u)); padding-inline-start: calc(2 * var(--u)); } /* its line reaches the one on the left */
 .goals > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .goals > :last-child:nth-child(odd):has(img) { display: grid; grid-template-columns: subgrid; column-gap: calc(2 * var(--u)); }
 .goals > :last-child:nth-child(odd):has(img) > h3 { grid-column: 1 / -1; }
 .goals > :last-child:nth-child(odd) > .deep { width: 100%; }
-.goals img { display: block; width: calc(21 * var(--u)); max-width: 100%; height: auto; margin: calc((.7 - .2 * var(--close)) * var(--u)) 0 calc(.2 * var(--u)); }
+.goals img { display: block; width: calc(22.4 * var(--u)); max-width: 100%; height: auto; margin: calc((.7 - .2 * var(--close)) * var(--u)) 0 calc(.2 * var(--u)); }
 .goals .flat, .many .deep { display: none; }
 .many .flat { display: block; width: 100%; }
 
@@ -78,9 +79,9 @@
 .paper .other-sites .from-site { display: block; padding: 0; border: 0; }
 .other-sites .given { display: block; }
 .other-sites .visitor { display: none; }
-.other-sites .clerk { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0 0 .25rem; }
-.other-sites .clerk img { order: 1; height: 4.5rem; margin-inline-start: -.5rem; }
-.other-sites .sign { margin: 0; padding: .5rem 1.25rem; }
+.other-sites .clerk { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0; }
+.other-sites .clerk img { order: 1; height: 4.5rem; margin-block-end: -1px; margin-inline-start: -.1875rem; }
+.other-sites .sign { margin: 0 0 .25rem; padding: .5rem 1.25rem; }
 .other-sites .sign::before { content: none; }
 .other-sites .leaf { padding: 1rem 1.25rem 1.125rem; font-size: 1.5rem; }
 @media (min-width: 58.01rem) { .other-sites { --side: 3.5rem; } } /* the paper has edges of its own there */
@@ -129,6 +130,7 @@
   .table .paper header p { margin-top: .6rem; text-align: start; white-space: normal; }
   .table .paper h1 { font-size: min(2.5rem, 13.5vw); }
   .table .goals, .table .goals > section, .table .all { display: block; }
+  .table .goals > section { margin-inline-start: 0; padding-inline-start: 0; }
   .table .goals .deep { display: block; width: 100%; }
   .table .goals .flat { display: none; }
   .table .all ul { display: block; }

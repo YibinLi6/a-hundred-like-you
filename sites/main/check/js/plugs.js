@@ -62,7 +62,7 @@ function cables(y, wires) {
 }
 
 function draw({ who, wires = 1, isSwapped = false }) {
-  const pose = { who: cast()[who], pose: "give", facing: "left", size: SIZE, colours: COLOURS };
+  const pose = { who: cast()[who], pose: "pull", facing: "left", size: SIZE, colours: COLOURS };
   const { left } = drawPerson(new SvgPen(1, 1), pose),
     y = GROUND + left.y;
   const pen = new SvgPen(WIDTH, HEIGHT);

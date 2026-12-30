@@ -62,7 +62,7 @@ export function loneFigure(page, back) {
     element,
     /** `world` is the scene of the crowd whose colours it has. */
     show(own, world) {
-      fill(sender, taker({ who: CLERKS.hospital, colours: SCENES[world], desk: SCENES[world].accent }));
+      fill(sender, taker({ who: CLERKS.hospital, colours: SCENES[world], desk: SCENES[world].accent, waits: true }));
       fill(place, large(own));
       if (!own.figure) return page.stage.stand(null);
       place.firstChild.append(stand);
