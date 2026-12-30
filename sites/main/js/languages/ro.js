@@ -56,11 +56,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "întrebați " : ""}la aproximativ șase luni după o proteză ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Din 100 de oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, ${n} ${could}, ${when}.`, // not read yet
+  likeYou: (n, could, when) => `${n} din 100 de oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră ${could}, ${when}.`, // not read yet
   everyone: (n, could, when) => `Din 100 de oameni, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Din 100 de oameni operați la ${place}, ${n} ${could}, ${when}.`,
   inEngland: (n, could) => `În toată Anglia, din 100 de oameni, ${n} ${could}.`,
-  compared: (n, could, all) => `Din 100 de oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, ${n} ${could}. La toți oamenii la un loc, cifra a fost ${all} din 100.`, // not read yet
+  compared: (n, could, all) => `${n} din 100 de oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră ${could}. La toți oamenii la un loc, cifra a fost ${all} din 100.`, // not read yet
 
   between: [", ", ", iar ", "."],
   thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],

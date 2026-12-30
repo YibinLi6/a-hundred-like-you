@@ -91,6 +91,18 @@ const DESKS = {
   "giving way": EITHER,
 };
 
+// Of what both desks know, the recovery desk has a card on how to do it.
+const STEPS = new Set(
+  "stairs/kneeling/driving/back to work/shopping/shower/a bath/getting dressed/aids/precautions/further/limping/sleeping/insomnia".split(
+    "/",
+  ),
+);
+// On these the evidence desk knows more, whatever else is said.
+const TESTED = ["lasting pain", "a fall", "balance", "strength"];
+/** Whether the recovery desk can tell how to get through one of these topics that the evidence desk has a card on, too. */
+export const hasStepsFor = (topics) =>
+  topics.some((topic) => STEPS.has(topic)) && !topics.some((topic) => TESTED.includes(topic));
+
 /** Whether a topic often only tells when, where or with what: "The tablets make me dizzy". */
 export const isAside = (topic) => ASIDE.includes(topic);
 

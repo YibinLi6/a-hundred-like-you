@@ -16,7 +16,7 @@ export default {
   who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `pessoas que antes da operação estavam ${isTheirs ? "na sua situação atual" : BEFORE[value]} neste aspeto` : WHO[fact][value]), // not read yet
   bySex: (could, sex) => (sex === "man" ? could.replace("sozinhas", "sozinhos") : could),
 
-  of: (who, n, could) => `Em 100 ${who}, ${n} ${could}.`,
+  of: (who, n, could) => (who.includes(ALIKE) ? `${n} em cada 100 ${who} ${could}.` : `Em 100 ${who}, ${n} ${could}.`), // not read yet
   was: (who, n) => `Em 100 ${who}, o número foi ${n}.`,
   both: (who, n, could, others, m) => `Em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`,
   everyone: (all) => `Entre todas as pessoas, o número foi ${all} em 100.`,
@@ -24,11 +24,11 @@ export default {
   hardly: "Quase não há diferença.",
   chance: "Essa diferença pode dever-se apenas ao acaso.",
 
-  bothLikeYou: (who, n, could, others, m) => `Entre quem, antes da operação, estava em tudo o resto numa situação como a sua, em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`, // not read yet
+  bothLikeYou: (who, n, could, others, m) => `Em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}, entre quem, antes da operação, estava em tudo o resto numa situação como a sua.`, // not read yet
   ofEveryone: (n, m) => `Entre todas as pessoas, os números foram ${n} e ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`,
-  everyoneLikeYou: (all) => `Entre todas as pessoas ${ALIKE}, o número foi ${all} em 100.`,
-  agesLikeYou: (could, a, b, c, d) => `Em 100 pessoas com menos de 60 anos ${ALIKE}, ${a} ${could}. Entre os 60 e os 69 anos, o número foi ${b}; entre os 70 e os 79, ${c}; e a partir dos 80, ${d}.`,
+  everyoneLikeYou: (all) => `O número foi ${all} em 100 entre todas as pessoas ${ALIKE}.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `${a} em cada 100 pessoas com menos de 60 anos ${ALIKE} ${could}. Entre os 60 e os 69 anos, o número foi ${b}; entre os 70 e os 79, ${c}; e a partir dos 80, ${d}.`, // not read yet
 
   noAges: "Agora não posso comparar idades. Falta uma região no número que aparece na página, e os números por idade só existem para todas as regiões em conjunto.",
 

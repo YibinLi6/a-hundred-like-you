@@ -6,6 +6,8 @@
 //   without                 what comes of it without the operation, which that desk has a card on
 //   may, howTo              for the desk that knows the weeks before and after: whether and when one may do
 //                           something, and how to go about it
+//   getBy                   how to get through it, in the first weeks or at home: see isToGetBy
+//   training                exercises and lessons, a part of others
 //   hospital, went, worse   for the hospital's own desk
 //   there, notThere         "there" for a place, and the ways to say it that mean none: "Are there any?" See Words.saysThere
 //   itsFigure               why a hospital's figure is what it is, and how it compares, beside the name of the hospital
@@ -33,6 +35,8 @@
 //   coward, afraid          somebody needs a kind word first
 //   ai                      which AI answers, where it runs, who pays for it and what it costs
 //   owner, source, guide, page, privacy   the page itself
+//   being                   what may be answering here: a person, a doctor, a robot. "Is" has to stand close before it. In
+//                           some languages it is also "and" or "to have" once the accents are gone
 //   wish                    somebody tells what they want, which is no question
 //   hello, thanks           nothing but that: see Words.isOnly
 //   bare                    words that say nothing about a subject, as in "What helps most?"
@@ -40,6 +44,9 @@
 //   pointing                words such as "it" and "that", which mean what was told: "Any truth in that?"
 //   no, noAfter             before or after one of the line "may", they make a remark of it
 //   quiet, and, n, …        parts of the others, or how to read them. What is quiet doesn't count
+//
+// A line that ends in Last counts only at the end: "The surgeon says six weeks, is it true?" asks us, and "Is it true that
+// most people can kneel?" asks about what follows.
 //
 // A line that ends in Alone counts only when it is all they wrote: "What is this?" Three lines tell what makes no
 // difference to that:
@@ -53,9 +60,10 @@
 import { isBackground, namesSomebody } from "./background.js";
 import { LanguageFiles } from "./language-files.js";
 import { HAN, Line, patternOf, plain, readAs, shareIn, vocabularyOf } from "./phrases.js";
+import { isOpenQuestion } from "./questions.js";
 import { contentWords } from "./quotes.js";
 import { remembering } from "./remember.js";
-import { desksOn, linesIn, topicsIn } from "./topics.js";
+import { desksOn, hasStepsFor, linesIn, topicsIn } from "./topics.js";
 import { Reading } from "./urgent/reading.js";
 
 const PHRASES = new LanguageFiles(
@@ -107,7 +115,9 @@ export const isJust = (line, question, codes) =>
 
 /** Whether a question has a phrase of a line in it, in one of these languages. */
 export const isAsked = (line, question, codes) =>
-  here(codes).some((code) => reading(question, code).mentions(line)) || isJust(line, question, codes);
+  here(codes).some(
+    (code) => reading(question, code).mentions(line) || reading(question, code).endsWith(`${line}Last`),
+  ) || isJust(line, question, codes);
 
 const lines = new Map(); // "en bare" > the phrases of this line
 function lineFor(line, code) {
@@ -302,36 +312,60 @@ function soundsLike(part, code, isQuestion) {
   return WAYS.find(([line]) => (line !== "howTo" || isQuestion) && has(line))?.[1];
 }
 
+// "How do I manage the shower?" "What helps with the stairs in the first days?" Both sound like research, and yet somebody
+// wants to know how to do it, which the other desk's card tells. "Does a grab rail help in the first days?" and "Which
+// exercises help at home?" ask whether something works.
+//
+// :param setting: words that a part without a way to ask has put before it: "In the first days, what helps with stairs?"
+function isToGetBy(part, code, topics, setting) {
+  const read = reading(part, code),
+    rest = ` ${without("getBy", part, code).replace(/^[ /]+/, "")} `;
+  return (
+    hasStepsFor(topics) &&
+    (read.mentions("getBy") || setting) &&
+    (isOpenQuestion(rest) || (code === "tr" && / ne /.test(rest))) && // Turkish has its "what" before the verb
+    !read.mentions("science") &&
+    !read.mentions("training")
+  );
+}
+
 // The desk that a part of a question is for, or null. "What helps against constipation?" sounds like research, and
 // "How long does a new knee last?" like the first weeks. But where only the other desk has a card on it, it goes
-// there. `told` are the topics that it means when it names none: see toldIn.
-function deskOf(part, code, isQuestion, told = []) {
+// there. `told` are the topics that it means when it names none: see toldIn. `before` are those of the sentences around it.
+function deskOf(part, code, isQuestion, { told = [], before = [], setting = false } = {}) {
   const desk = soundsLike(part, code, isQuestion),
     named = topicsIn(part),
-    able = desksOn(named.length ? named : told);
+    topics = named.length ? named : told,
+    able = desksOn(topics);
   if (!desk) return null;
+  if (desk === "evidence" && isToGetBy(part, code, topics.length ? topics : before, setting)) return "recovery";
   return !able.length || able.includes(desk) || reading(part, code).mentions("science") ? desk : able[0];
 }
 
 // "My scar itches, what helps?" is about the scar. But in "What helps, and when can I drive?" each part asks for itself.
 function toldIn(question, parts, code, isQuestion) {
-  const asked = parts.filter((part) => soundsLike(part, code, isQuestion)).flatMap((part) => topicsIn(part));
-  return topicsIn(question).filter((topic) => !asked.includes(topic));
+  // "头几天" has "几天" in it, which asks for how many days.
+  const isSetting = (part) =>
+    reading(part, code).mentions("getBy") && !soundsLike(without("getBy", part, code), code, isQuestion);
+  const asks = (part) => soundsLike(part, code, isQuestion) && !isSetting(part),
+    asked = parts.filter(asks).flatMap((part) => topicsIn(part));
+  return { told: topicsIn(question).filter((topic) => !asked.includes(topic)), setting: parts.some(isSetting) };
 }
 
 /**
  * The desks that can answer a question: "evidence", "recovery", both or none.
  *
  * :param isQuestion: false for a remark such as "I live alone", which asks for nothing by itself
+ * :param before: the topics of the whole message, for "The stairs are hard. What helps in the first days?"
  */
-export function desksFor(question, codes, isQuestion) {
+export function desksFor(question, codes, isQuestion, before = []) {
   return [
     ...new Set(
       here(codes).flatMap((code) => {
         const parts = partsOf(question, code).map(({ text }) => text),
-          told = toldIn(question, parts, code, isQuestion);
-        const found = parts.map((part) => deskOf(part, code, isQuestion, told)).filter(Boolean);
-        return found.length ? found : [deskOf(question, code, isQuestion)].filter(Boolean); // "bath or shower?"
+          around = { ...toldIn(question, parts, code, isQuestion), before };
+        const found = parts.map((part) => deskOf(part, code, isQuestion, around)).filter(Boolean);
+        return found.length ? found : [deskOf(question, code, isQuestion, { before })].filter(Boolean); // "bath or shower?"
       }),
     ),
   ];
@@ -346,14 +380,14 @@ export function partFor(desk, question, codes) {
   for (const code of here(codes)) {
     const groups = []; // what belongs to no desk by itself goes with the part before it: "with sleep and pain"
     const parts = partsOf(question, code),
-      told = toldIn(
+      around = toldIn(
         question,
         parts.map(({ text }) => text),
         code,
         true,
       );
     for (const { from, to, text } of parts) {
-      const whose = deskOf(text, code, true, told),
+      const whose = deskOf(text, code, true, around),
         last = groups.at(-1);
       if (last && (!whose || !last.whose || last.whose === whose))
         Object.assign(last, { to, whose: last.whose ?? whose });

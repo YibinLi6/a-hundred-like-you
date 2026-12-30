@@ -12,11 +12,13 @@ const WHO = {
 // From the worst of the five answers to the best. Each question has words of its own for them.
 const BEFORE = ["andava nel modo peggiore", "andava male", "andava così così", "andava abbastanza bene", "andava bene"];
 
+const ALIKE = "che prima dell'operazione erano in una situazione simile alla sua"; // not read yet
+
 export default {
   who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `persone per cui prima dell'operazione ${isTheirs ? "era come per lei" : BEFORE[value]}` : WHO[fact][value]),
   bySex: (could, sex) => (sex === "man" ? could.replace("da sole", "da soli") : could),
 
-  of: (who, n, could) => `Su 100 ${who}, ${n} ${could}.`,
+  of: (who, n, could) => (who.includes(ALIKE) ? `${n} su 100 ${who}, ${could}.` : `Su 100 ${who}, ${n} ${could}.`), // not read yet
   was: (who, n) => `Su 100 ${who}, la cifra era ${n}.`,
   both: (who, n, could, others, m) => `Su 100 ${who}, ${n} ${could}, e su 100 ${others}, ${m}.`,
   everyone: (all) => `Fra tutte le persone, la cifra era ${all} su 100.`,
@@ -24,11 +26,11 @@ export default {
   hardly: "Non c'è quasi differenza.",
   chance: "Questa differenza potrebbe essere dovuta solo al caso.",
 
-  bothLikeYou: (who, n, could, others, m) => `Fra le persone che prima dell'operazione erano in una situazione per il resto simile alla sua, su 100 ${who}, ${n} ${could}, e su 100 ${others}, ${m}.`, // not read yet
+  bothLikeYou: (who, n, could, others, m) => `Su 100 ${who}, ${n} ${could}, e su 100 ${others}, ${m}, fra le persone che prima dell'operazione erano in una situazione per il resto simile alla sua.`, // not read yet
   ofEveryone: (n, m) => `Fra tutte le persone, le cifre erano ${n} e ${m}.`,
-  whoLikeYou: (age) => `${WHO.age[age]} che prima dell'operazione erano in una situazione simile alla sua`, // not read yet
-  everyoneLikeYou: (all) => `Fra tutte le persone che prima dell'operazione erano in una situazione simile alla sua, la cifra era ${all} su 100.`, // not read yet
-  agesLikeYou: (could, a, b, c, d) => `Su 100 persone sotto i 60 anni che prima dell'operazione erano in una situazione simile alla sua, ${a} ${could}. Fra i 60 e i 69 anni la cifra era ${b}, fra i 70 e i 79 era ${c}, e dagli 80 in su ${d}.`, // not read yet
+  whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`, // not read yet
+  everyoneLikeYou: (all) => `La cifra era ${all} su 100 fra tutte le persone ${ALIKE}.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `${a} persone sotto i 60 anni su 100, fra quelle ${ALIKE}, ${could}. Fra i 60 e i 69 anni la cifra era ${b}, fra i 70 e i 79 era ${c}, e dagli 80 in su ${d}.`, // not read yet
 
   noAges: "Adesso non posso confrontare le età. Alla cifra sulla pagina manca una regione, e le cifre per età esistono solo per tutte le regioni insieme.",
 

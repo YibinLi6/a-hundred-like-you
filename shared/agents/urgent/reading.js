@@ -122,6 +122,11 @@ export class Reading {
     return this.#find(line).length > 0;
   }
 
+  /** Whether a text ends with a phrase of a line. */
+  endsWith(line) {
+    return this.#find(line).some(({ to }) => to === this.text.length);
+  }
+
   /**
    * Whether a line with an operation is there, and not only in a question about how others got on. sign: the line of what
    * is wrong. Where it follows in the same sentence, the operation is somebody's own: "How many get this, she can't stand

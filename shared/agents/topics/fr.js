@@ -54,7 +54,7 @@ export default {
   "the alarm at the airport": "portique/portiques/détecteur/détecteurs | sonner/sonne/sonnera/biper/bipe/bipera … portique/aéroport/sécurité/contrôle/détecteur/douane | contrôle/contrôles de sécurité | aéroport … sonne/sonner/sonnera/alarme/sécurité | alarme … aéroport/portique",
   "long trips": "voyage/voyages/voyager/trajet/trajets/excursion/excursions/caravane/autoroute | long/longue/longs/longues route/routes/trajet/trajets/distance | heures … voiture/train/car/bus/assise/assis | voiture/train/car/bus … heures/longtemps | partir/pars en voyage/vacances/weekend | train/trains/tgv/car/autocar",
   "long trips not": "voyage/voyages/voyager en avion",
-  stairs: `escalier/escaliers/rampe/étage/étages/palier/monte escalier/ascenseur | marche/marches … monter/descendre/maison/escalier/devant/entrée/combien | monter/descendre/monte/descends … marche/marches/étage/trottoir | les marches | des marches | quel/quelle pied/jambe … premier/première/abord/monter/descendre/avancer | jambe/pied … premier/première/abord … monter/descendre
+  stairs: `escalier/escaliers/rampe/étage/étages/palier/ascenseur | monte escalier | marche/marches … monter/descendre/maison/escalier/devant/entrée/combien | monter/descendre/monte/descends … marche/marches/étage/trottoir | les marches | des marches | quel/quelle pied/jambe … premier/première/abord/monter/descendre/avancer | jambe/pied … premier/première/abord … monter/descendre
     bonne/bon/mauvaise/mauvais/opérée/opéré jambe/pied … premier/première/abord | jambe/pied opérée/opéré/valide/malade/sain/saine … premier/première/abord | premier/deuxième/second/troisième/quatrième/cinquième étage | chambre … haut/étage | dormir … haut/étage | bordure/trottoir`,
   "stairs not": "jambe/pied … pantalon/culotte/chaussette/habiller/enfiler | sans/à marche",
 
@@ -96,7 +96,7 @@ export default {
   "cycling not": "pédale … frein/embrayage/accélérateur",
   dancing: "danser/danse/danses/danserai/dansé/valse/tango/zumba/bal/salsa",
   running: "courir/cours/courait/couru/courrai/footing/jogging/running/marathon/marathons/trottiner/sauter/saute/sauts",
-  "running not": "courir/cours … risque/risques/danger | au cours/en cours | cours de/d/collectif/collectifs",
+  "running not": "courir/cours … risque/risques/danger | au cours/en cours | cours de/d/pour/collectif/collectifs | les/des/un cours",
   sport: `sport/sports/sportif/sportive/sportifs/golf/tennis/badminton/pétanque/boules/football/foot/rugby/basket/volley/handball/ski/skis/skier/patiner/patinage/patins/aérobic/pilates/yoga/gymnase/surf/judo/karaté/boxe/aviron/ramer/athlétisme/équitation | tai chi | salle de sport/gym | m entraîner | ping pong`,
 
   "numb skin": `engourdi/engourdie/engourdissement/engourdissements/insensible/insensibilité/fourmille/fourmillement/fourmillements/fourmis/picotement/picotements | endormie/endormi … peau/zone/côté/cicatrice/jambe/genou | peau/zone/côté/cicatrice/jambe/genou/cuisse … endormie/endormi/insensible | sens/sent/sentir … plus/pas/rien … peau/jambe/pied/cicatrice/genou/côté/zone
@@ -171,7 +171,7 @@ export default {
   further: `plus loin/longtemps | jusqu où … marcher/marche/aller | combien … marcher/marche/pas | marcher/marche/marches/promener/balader … kilomètre/kilomètres/loin/longtemps/jour/tous/dehors/minutes/heures/trop/beaucoup/plus/campagne/chien/distance/mieux | distance/distances/kilomètre/kilomètres/essoufflé/essoufflée/essouffle/endurance/randonnée/randonnées/randonner/promenade/promenades/balade/balades/côte/côtes/colline/collines/montagne
     promener/balader | quelques pas`,
   "further not": "marcher … lendemain | marcher … jour même | combien … marcher … après/seul/opération/normalement/remarcher | mettre de côté | à côté | quand … remarcher/marcher",
-  physiotherapy: `kiné/kinés/kinésithérapie/kinésithérapeute/kinésithérapeutes/physio/physiothérapie/exercice/exercices/rééducation/rééduquer/gym/gymnastique/séance/séances/étirement/étirements/étirer/assouplir/entraînement/entraînements/raide/raides/raideur/balnéothérapie/balnéo | cours collectif/collectifs/de
+  physiotherapy: `kiné/kinés/kinésithérapie/kinésithérapeute/kinésithérapeutes/physio/physiothérapie/exercice/exercices/rééducation/rééduquer/gym/gymnastique/séance/séances/étirement/étirements/étirer/assouplir/entraînement/entraînements/raide/raides/raideur/balnéothérapie/balnéo | cours collectif/collectifs/de/pour
     récupér*/guéri*/remett*/rétabli*/remis … vite/rapidement/tôt | plus vite/rapidement/tôt … récupér*/guéri*/remett*/rétabli*/debout | accélérer/accélère | plier/plie/tendre/fléchir/déplier … genou/jambe | genou/jambe … plier/plie/tendre/fléchir/raide | être/remettre en forme`,
   "physiotherapy not": "jusqu où … plier/fléchir | genou … plie tout",
   "first steps": `premier/premiers/première/premières pas/fois/lever | me/m/se/s/nous lever/lève/lèverai/lèvent/levé/lèvera/relever | quand/combien/après … marcher/remarcher/marche/marcherai/remarcherai/debout | sortir/sors/quitter/rester/reste/mettre/entrer/monter/coucher du/au/dans/le lit | hors du lit | debout | réapprendre/recommencer/recommence/apprendre à marcher
@@ -183,7 +183,7 @@ export default {
   insomnia: `insomnie/insomnies/insomniaque | pas/plus/peu/mal/mieux/jamais … dormir/dors/dort/dormi/dorme/sommeil | dormir/dors/dort/dormi/sommeil … mal/mieux/bien/peu/pas/plus/nuit/nuits/problème/problèmes/heures/difficile/profondément/aide | aider/aide/arrive/arriver/difficulté/peine/trouver/améliorer … dormir/sommeil/endormir | réveille/réveiller/réveillée/réveillé … nuit/nuits/douleur/mal/heures
     somnifère/somnifères | mal/douleur/douleurs … la/cette/chaque nuit | mes/mauvaise/mauvaises/chaque nuit/nuits | nuit blanche | m endormir`,
   "insomnia not": "combien … nuits | première nuit | passer … nuit | jour et nuit | bonne nuit | endormie/endormi ou",
-  sleeping: "dormir/dors/dort/dormi/dormirai/oreiller/oreillers/coussin/coussins/allonger/allonge/allongée/allongé/couchée/couché | sur le/un/mon côté/dos/ventre | position … dormir/nuit/lit | me coucher/couche | tourner/retourner … lit",
+  sleeping: "sommeil | dormir/dors/dort/dormi/dormirai/oreiller/oreillers/coussin/coussins/allonger/allonge/allongée/allongé/couchée/couché | sur le/un/mon côté/dos/ventre | position … dormir/nuit/lit | me coucher/couche | tourner/retourner … lit",
   "sleeping not": "coussin … chaise/fauteuil | dormir à l hôpital",
   recovery: `récupération/récupérer/récupère/récupéré/récupérée/rétablir/rétablissement/remettre/remise/remis/convalescence/guérison/guérir/guérie/guéri/fatigue/fatiguée/fatigué/fatigués/épuisée/épuisé/crevée/crevé | combien … normal/normale/mieux/remettre/dure/faut/durera … temps/tout | quand … normal/normale/mieux/moi même/remis/remise/remettre/comme
     comme avant | vie normale | semaines/mois/jours après/plus | que/quoi … attendre … premiers/premières/après | premiers/premières/premier/première jours/semaines/mois/semaine/jour | se passe … après/ensuite | plus mal/pire avant | repos/reposer`,

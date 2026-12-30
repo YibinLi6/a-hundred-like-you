@@ -57,11 +57,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "interrogées " : ""}environ six mois après la pose d'une prothèse ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Sur 100 personnes qui étaient dans la même situation que vous avant l'opération, ${n} ${could}, ${when}.`, // not read yet
+  likeYou: (n, could, when) => `${n} personnes sur 100, parmi celles qui étaient dans la même situation que vous avant l'opération, ${could}, ${when}.`, // not read yet
   everyone: (n, could, when) => `Sur 100 personnes, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Sur 100 personnes opérées à ${place}, ${n} ${could}, ${when}.`,
   inEngland: (n, could) => `Dans toute l'Angleterre, sur 100 personnes, ${n} ${could}.`,
-  compared: (n, could, all) => `Sur 100 personnes qui étaient dans la même situation que vous avant l'opération, ${n} ${could}. Pour l'ensemble des personnes, c'était ${all} sur 100.`, // not read yet
+  compared: (n, could, all) => `${n} personnes sur 100, parmi celles qui étaient dans la même situation que vous avant l'opération, ${could}. Pour l'ensemble des personnes, c'était ${all} sur 100.`, // not read yet
 
   between: [", ", ", et ", "."],
   thanBefore: ["pour {n} sur 100, c'était mieux qu'avant l'opération", "pour {n} c'était pareil", "pour {n} c'était moins bien", "pour {n} sur 100, c'était comme avant l'opération", "pour personne ce n'était moins bien"],

@@ -4,6 +4,7 @@
 import { sentencesOf } from "../../agents/caption.js";
 import { isPersonal } from "../../agents/personal.js";
 import { fold } from "../../agents/quotes.js";
+import { isOpenQuestion } from "../../agents/questions.js";
 import { desksOn, topicsIn, TROUBLES } from "../../agents/topics.js";
 import { asksAtAPlace } from "../hospital-desk.js";
 import { inHalves } from "../told-and-asked.js";
@@ -118,15 +119,6 @@ export function toolsFrom(visit, words, about, isForOne) {
   return tools.length ? tools : byTopic(visit, about);
 }
 
-// "What helps?" and "Who can I ask?" are open. "Is it the answer for me?" and "Is that how it goes?" are not.
-const BEFORE_IT =
-  "and but so then or to for with in on at from by y pero o a de con por para en hasta desde et mais ou avec par pour dans sur und aber oder mit auf fur zu bei an von ab bis um e ma di da per su mas com em i ale z na w do po dla od si dar pe cu la din pentru ve ama"
-    .split(" ")
-    .join("|");
-const OPEN = new RegExp(
-  `^(?:(?:${BEFORE_IT}) ){0,2}(?:what|whats|how|who|where|which|when|que|como|quien|donde|cual|cuales|cuando|quoi|comment|qui|ou|quel\\w*|quand|qu|was|wie|wer|wem|wo|welche\\w*|wann|wohin|cosa|che|come|chi|dove|quali?|quando|quem|onde|quais|co|jak|kto|gdzie|jaki\\w*|kiedy|ce|cum|cine|unde|care|cand|ne|kim)\\b|\\b(?:nasil|nerede\\w*|hangi\\w*|neler|kime|kimden|ne yap\\w*)\\b|[什怎谁誰哪啥]|如何`,
-);
-
 const IS_NORMAL = /\bnormal\w*|\busual\b|正常/;
 
 /**
@@ -153,7 +145,7 @@ export function mayBeAskedApart(visit, words, message) {
   const hasASubject = sentencesOf(told).some(
     (one) => !finder.wordsFor("wish", one) && topicsIn(one).some((topic) => topic !== "living alone"),
   );
-  const isOpen = (one) => OPEN.test(fold(one).text),
+  const isOpen = isOpenQuestion,
     isOnThat = (one) => hasASubject && finder.asksFor(one).length > 0;
   const isOnTheChoice = (one) =>
     finder.asksWhetherToOperate(one) ||

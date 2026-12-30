@@ -311,11 +311,12 @@ export class Words extends GoalMatcher {
       ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
     const open = requestsIn(text).filter((request) => !isOurs(request));
     // "It hurts so much at night. What can I do?" Which desks have a card on it is in what they told.
-    const able = this.asksOneThing(text) ? desksOn(this.topicsIn(text)) : [];
+    const told = this.asksOneThing(text) ? this.topicsIn(text) : [],
+      able = desksOn(told);
     const found = new Set(
       open.flatMap((request) => {
         const isHospital = isAsked("hospital", request, codes);
-        const asked = desksFor(request, codes, !isHospital && !this.#isRemark(request));
+        const asked = desksFor(request, codes, !isHospital && !this.#isRemark(request), told);
         const isOpen = asked.length && able.length && !topicsIn(request).length;
         const desks = isOpen && !(asked.includes("evidence") && able.includes("evidence")) ? [able[0]] : asked;
         if (!desks.length && isQuestion(request) && isOnTheirOwn(request)) return ["recovery"];
