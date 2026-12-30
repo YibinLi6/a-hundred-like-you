@@ -329,6 +329,20 @@ function isToGetBy(part, code, topics, setting) {
   );
 }
 
+// "Does a check-up help when the pain stays?" Where one of these is named as well, the evidence desk has a card on it.
+const ALSO_TESTED = new Set([
+  "lasting pain",
+  "back to work",
+  "balance",
+  "more help",
+  "approach",
+  "goals",
+  "strength",
+  "limping",
+  "exercise before the operation",
+  "precautions",
+]);
+
 // The desk that a part of a question is for, or null. "What helps against constipation?" sounds like research, and
 // "How long does a new knee last?" like the first weeks. But where only the other desk has a card on it, it goes
 // there. `told` are the topics that it means when it names none: see toldIn. `before` are those of the sentences around it.
@@ -337,9 +351,13 @@ function deskOf(part, code, isQuestion, { told = [], before = [], setting = fals
     named = topicsIn(part),
     topics = named.length ? named : told,
     able = desksOn(topics);
+  // "Which position is best in the first weeks?" No line knows every such way to ask.
+  if ((desk === "evidence" || (!desk && isQuestion)) && isToGetBy(part, code, topics.length ? topics : before, setting))
+    return "recovery";
   if (!desk) return null;
-  if (desk === "evidence" && isToGetBy(part, code, topics.length ? topics : before, setting)) return "recovery";
-  return !able.length || able.includes(desk) || reading(part, code).mentions("science") ? desk : able[0];
+  // "Does a check-up help when the pain stays?" The second topic has a card there, though the first has none.
+  const isKnown = able.includes(desk) || (desk === "evidence" && topics.some((topic) => ALSO_TESTED.has(topic)));
+  return !able.length || isKnown || reading(part, code).mentions("science") ? desk : able[0];
 }
 
 // "My scar itches, what helps?" is about the scar. But in "What helps, and when can I drive?" each part asks for itself.

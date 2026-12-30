@@ -24,6 +24,7 @@ import {
   EATING_AND,
   NAMES_THE_OPERATION,
   OF_OURS,
+  OF_OURS_ELSEWHERE,
   WILL_A_NEW_ONE_HELP,
 } from "./everyday-words.js";
 import { jointIn, namesOnlyAJoint } from "./joints.js";
@@ -34,6 +35,9 @@ import { asksOpenly, isQuestion, requestsIn, sentencesIn, SHORT, toldIn } from "
 import { clauses, fold } from "./quotes.js";
 import { byRank, desksOn, hasNoCard, learnTopics, topicsIn } from "./topics.js";
 
+// The page and its AI, in ten languages.
+const THE_PAGE =
+  /\b(?:ai|ia|ki|page|site|website|web|app|service|chatbot|model\w*|modell\w*|pagin\w*|seite|stron\w*|sayfa\w*|sitio|sito)\b|[网網][站页頁]|页面|模型|人工智能/;
 // What people ask about the page itself: which AI answers and who pays for it, whose the page is, where its
 // figures come from, who is answering, and what it is for. asks.js has the words for all they may ask.
 const ABOUT_THE_PAGE = ["ai", "owner", "source", "guide", "page"];
@@ -378,11 +382,28 @@ export class Words extends GoalMatcher {
     const isAboutTheirs = (request) =>
       isOnTheirOwn(request) ||
       (last(request).trim() !== text.trim() &&
-        !OF_OURS.test(fold(text).text) &&
+        !(OF_OURS.test(fold(text).text) || OF_OURS_ELSEWHERE.test(fold(text).text)) &&
         hasNoSubject(last(request), this.codes) &&
-        this.topicsIn(text).length > 0);
+        (this.topicsIn(text).length > 0 || isAsked("saidSo", text, this.codes)));
     const requests = requestsIn(text).filter((request) => !isAboutTheirs(request));
-    return ABOUT_THE_PAGE.find((kind) => requests.some((request) => isAsked(kind, request, this.codes))) ?? null;
+    // "If I have physio at home, is it free?" is about the physio, and "Is the AI free after my operation?" is not.
+    const isOne = (kind, request) =>
+      isAsked(kind, request, this.codes) && !(kind === "ai" && this.#asksWhatATreatmentCosts(request));
+    return ABOUT_THE_PAGE.find((kind) => requests.some((request) => isOne(kind, request))) ?? null;
+  }
+
+  #asksWhatATreatmentCosts(request) {
+    return (
+      ["costs", "treatment"].every((kind) => isAsked(kind, request, this.codes)) &&
+      !THE_PAGE.test(fold(firstOf("ai", request, this.codes)).text)
+    );
+  }
+
+  /** A text without a question at its end whether something is true: "My sister says … Stimmt das?" */
+  withoutIsItTrue(text) {
+    const parts = clauses(text),
+      last = parts.at(-1);
+    return parts.length > 1 && isJust("isItTrue", last.text, this.codes) ? text.slice(0, last.start) : text;
   }
 
   /** Whether only a doctor can tell: what goes with their illness or their medicines, and what they may eat. */

@@ -193,6 +193,8 @@ export const WHAT_IF = /^(?:and |but |so )?(?:what (?:if|happens)|y (?:que )?si|
 
 // "You say 37 of 100" is about our figures.
 export const OF_OURS = /\b\d+ (?:of|in|out of|von|de|su|z|din) (?:every )?100\b|\b(?:you|it|this|page|site|website) (?:say|says|said|claim|claims)\b|你[们們]?[说說写寫]|[网網][站页頁]|\d+%/;
+// The same in the other languages: "Ustedes dicen ocho. ¿Es verdad?"
+export const OF_OURS_ELSEWHERE = /\b(?:sie (?:sagen|schreiben)|ustedes dicen|usted dice|vous (?:dites|ecrivez)|voi dite|dite voi|panstwo (?:mowia|pisza)|piszecie|mowicie|voces dizem|aqui diz|(?:dumneavoastra|voi) spuneti|siz\w* .{0,30}(?:diyorsunuz|yaziyorsunuz))\b/;
 // What to eat only a doctor can tell, also with one of these on their mind: "Can I drink wine with my tablets?"
 // Next to another topic food is not what they ask about: "How do I carry my breakfast with crutches?"
 export const EATING_AND = new Set(["painkillers", "pain", "feeling sick", "clots", "stitches", "wound", "bleeding", "swelling", "bruising", "sleeping", "insomnia", "recovery", "strength", "physiotherapy", "exercise before the operation", "full knee", "partial knee"]);

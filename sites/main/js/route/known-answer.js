@@ -12,7 +12,7 @@ import { whatElse, withWhatElse } from "../what-else.js";
 import { byTopic, plainlyWanted } from "./desks.js";
 import { comparisonAsked, figureMeant, sayFigure } from "./figures.js";
 import { findsGoals, isAWish, startsWithGoals } from "./goals-first.js";
-import { asksAboutThePage, hasACard, IS_IT_TRUE, namesMore, neverAsked, wishesMore } from "./kinds.js";
+import { asksAboutThePage, hasACard, namesMore, neverAsked, wishesMore, withoutIsItTrue } from "./kinds.js";
 import { cardMeant, latestWords, questionBesides, questionIn } from "./last-message.js";
 
 // Our sentence for each thing people ask about the page. Asked "Is this the NHS?", a small model
@@ -175,7 +175,7 @@ function askedOfThePage({ visit, finder, words }) {
   const isOnTheirs =
     about === "source" &&
     whatElse(finder, words).told &&
-    finder.asksAboutThePage(words.replace(IS_IT_TRUE, " ")) !== "source";
+    finder.asksAboutThePage(withoutIsItTrue(finder, words)) !== "source";
   return isOnTheirs ? null : about;
 }
 

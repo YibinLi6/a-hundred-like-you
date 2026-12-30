@@ -8,7 +8,8 @@ import { catalogue, load } from "./helpers/source.mjs";
 
 const { Words } = await load("shared/agents/words.js");
 const { learnAsks } = await load("shared/agents/asks.js");
-await learnAsks();
+const { learnTopics } = await load("shared/agents/topics.js");
+await Promise.all([learnAsks(), learnTopics()]);
 
 const ASKED = {
   en: {
@@ -589,6 +590,13 @@ const WHO_OR_TRUE = {
 };
 const ABOUT_OTHERS = {
   en: [
+    "My neighbour says it never feels like your own again. Is that true?",
+    "I read online that it wears off after a year. Is that right?",
+    "If I have physio at home, is it free?",
+    "Is it free to have the operation on the NHS?",
+    "Who pays for it when I have physio at home?",
+    "My sister says nobody can kneel. Is that true?",
+    "Do I have to pay for the physio sessions?",
     "Is there anybody who couldn't kneel afterwards?",
     "Is there anyone who went back to work after two weeks?",
     "Is it true that most people can kneel?",
@@ -597,6 +605,12 @@ const ABOUT_OTHERS = {
     "Is there somebody who still limps after a year?",
   ],
   de: [
+    "Im Internet steht, dass es nie wieder wie früher wird. Stimmt das wirklich?",
+    "Mein Nachbar hat gesagt, das bringt nichts. Ist das wahr?",
+    "Ich habe gehört, dass es jeder bereut. Stimmt das?",
+    "Ich habe gelesen, dass die meisten wieder knien können. Stimmt das?",
+    "Meine Schwester sagt, niemand kann danach knien. Ist das wahr?",
+    "Ist das kostenlos, die Physiotherapie zu Hause?",
     "Ist das normal oder muss ich zum Arzt?",
     "Ist da jemand, der nicht mehr knien konnte?",
     "Stimmt das, dass die meisten wieder knien können?",
@@ -605,6 +619,10 @@ const ABOUT_OTHERS = {
     "Ist es wahr, dass viele hinken?",
   ],
   es: [
+    "He oído que todo el mundo se arrepiente. ¿Es cierto?",
+    "Mi vecina dice que nunca queda igual. ¿Es eso verdad?",
+    "He leído que casi nadie puede arrodillarse. ¿Es verdad eso?",
+    "¿La fisioterapia en casa, esto es gratis?",
     "¿Hay alguien que no pudiera arrodillarse después?",
     "¿Es una buena idea para una persona de 80 años?",
     "¿Usted cree que el médico tiene razón con las escaleras?",
@@ -613,6 +631,12 @@ const ABOUT_OTHERS = {
     "¿Es verdad que la mayoría puede arrodillarse?",
   ],
   fr: [
+    "J'ai lu que ça ne redevient jamais comme avant. C'est vrai ?",
+    "Ma voisine dit que tout le monde le regrette. Est-ce vrai ?",
+    "La kiné à domicile, est-ce gratuit ?",
+    "Qui paie pour ça, l'opération ?",
+    "Combien ça coûte, les séances de kiné ?",
+    "Est-ce que c'est gratuit, l'opération ?",
     "Est-ce normal que le médecin ne m'ait rien dit sur les escaliers ?",
     "Y a-t-il quelqu'un qui n'a pas pu s'agenouiller ?",
     "Est-ce vrai que la plupart peuvent s'agenouiller ?",
@@ -621,6 +645,12 @@ const ABOUT_OTHERS = {
     "C'est mon médecin qui décide quand je peux conduire ?",
   ],
   it: [
+    "Ho sentito che tutti se ne pentono. È vero?",
+    "La vicina dice che non torna mai come prima. È proprio vero?",
+    "Ho letto su internet che non serve a niente. È vero questo?",
+    "Ho letto che quasi nessuno riesce a inginocchiarsi. È vero?",
+    "Mia sorella dice che le scale restano difficili. È vero?",
+    "La fisioterapia a casa, è gratis?",
     "Ho 62 anni e un medico vuole operarmi. Ne vale la pena?",
     "Dopo sei settimane il medico mi fa guidare?",
     "È vero che la maggior parte riesce a inginocchiarsi?",
@@ -629,6 +659,10 @@ const ABOUT_OTHERS = {
     "Non è possibile dormire sul fianco?",
   ],
   pl: [
+    "Słyszałam, że wszyscy żałują. Czy to prawda?",
+    "Sąsiadka mówi, że nigdy nie jest jak dawniej. To prawda?",
+    "Czytałam, że prawie nikt nie może klęczeć. Czy to prawda?",
+    "Rehabilitacja w domu, czy to jest darmowe?",
     "Kolano jest spuchnięte, a lekarz dzwoni dopiero w piątek",
     "Czy to prawda, że większość może klęczeć?",
     "Czy ktoś nie mógł potem klęknąć?",
@@ -637,6 +671,12 @@ const ABOUT_OTHERS = {
     "Czy to lekarz decyduje, kiedy mogę prowadzić?",
   ],
   pt: [
+    "Ouvi dizer que toda a gente se arrepende. É verdade?",
+    "A vizinha diz que nunca fica como antes. Isso é mesmo verdade?",
+    "Li na internet que não serve para nada. Será verdade?",
+    "Li que quase ninguém consegue ajoelhar. É verdade?",
+    "A minha irmã diz que as escadas ficam difíceis. Isso é verdade?",
+    "A fisioterapia em casa, isso é gratuito?",
     "Tenho 62 anos e o médico quer operar. Vale a pena?",
     "Tenho dores e um médico disse para esperar. Quanto tempo dura?",
     "As dores são normais e o médico não liga?",
@@ -646,6 +686,12 @@ const ABOUT_OTHERS = {
     "Posso pedir a alguém ajuda nas escadas?",
   ],
   ro: [
+    "Am auzit că toți regretă. E adevărat?",
+    "Vecina spune că nu mai e niciodată ca înainte. Chiar e adevărat?",
+    "Am citit pe internet că nu ajută la nimic. Oare e adevărat?",
+    "Am citit că aproape nimeni nu poate îngenunchea. Este adevărat?",
+    "Sora mea spune că scările rămân grele. E adevărat?",
+    "Fizioterapia acasă, asta e gratuită?",
     "Este normal să ai dureri noaptea?",
     "E greu să te trezești când ai dormit prost",
     "Ești obosit când ai dureri?",
@@ -655,24 +701,90 @@ const ABOUT_OTHERS = {
     "De unde știu dacă ai nevoie de baston?",
   ],
   tr: [
+    "Herkesin pişman olduğunu duydum. Doğru mu?",
+    "Komşum bir daha eskisi gibi olmaz diyor. Bu gerçek mi?",
+    "Çoğu kişinin diz çökemediğini okudum. Bu doğru mu?",
+    "Evde fizik tedavi, bu ücretsiz mi?",
     "Doktor izin vermedi, bana yardım eder misiniz?",
     "Bu kadar az kişinin diz çökebildiği doğru mu?",
     "Robot mu daha iyi ameliyat ediyor?",
     "Ameliyattan sonra çoğu insan mı topallıyor?",
   ],
   zh: [
+    "听说大家都后悔了。是真的吗？",
+    "邻居说再也回不到以前了。这是真的吗？",
+    "网上说一点用都没有。这话对吗？",
+    "我听说很多人都后悔，真的假的？",
+    "我看到文章说大多数人不能跪。这是真的吗？",
+    "我姐姐说以后上楼梯都很难。是真的吗？",
+    "在家做理疗，这个免费吗？",
     "有没有可靠的试验证明走路训练有用？",
     "机器人手术是不是更好？",
     "有人在三个月后还不能跪吗？",
     "机器人辅助换膝恢复得更快吗？",
   ],
 };
+// Whether a doctor or a program answers, and which AI is behind it.
+const WHO_IS_BEHIND = {
+  "zh": [
+    "现在回答我的是真的医生还是电脑程序？",
+    "是真人医生在回答，还是一个程序在回答？",
+    "跟我说话的是医生本人还是机器？",
+    "屏幕那头是医生吗？",
+    "这些回答是医生写的还是电脑写的？",
+    "现在是人在回复我吗？",
+  ],
+  "pt": [
+    "Que inteligência artificial está por trás disto e de que empresa é?",
+    "Qual é a inteligência artificial por detrás desta página, e de que empresa?",
+    "Quem está a responder, um médico ou um programa de computador?",
+  ],
+  "en": [
+    "Who pays for this AI?",
+    "Is this free?",
+    "Which artificial intelligence is behind this, and from which company?",
+    "Is a real doctor answering me or a computer program?",
+  ],
+  "fr": [
+    "Est-ce gratuit ?",
+    "Qui paie pour cette page ?",
+    "Quelle intelligence artificielle est derrière tout ça, et de quelle entreprise ?",
+    "C'est un vrai médecin qui répond ou un programme ?",
+  ],
+  "de": [
+    "Antwortet mir gerade ein echter Arzt oder ein Computerprogramm?",
+    "Welche künstliche Intelligenz steckt dahinter und von welcher Firma?",
+  ],
+  "es": [
+    "¿Me contesta un médico de verdad o un programa de ordenador?",
+    "¿Qué inteligencia artificial hay detrás de esto y de qué empresa?",
+  ],
+  "it": [
+    "Mi risponde un vero medico o un programma?",
+    "Quale intelligenza artificiale c'è dietro, e di quale azienda?",
+  ],
+  "pl": [
+    "Odpowiada mi prawdziwy lekarz czy program komputerowy?",
+    "Jaka sztuczna inteligencja za tym stoi i jakiej firmy?",
+  ],
+  "ro": [
+    "Îmi răspunde un medic adevărat sau un program de calculator?",
+    "Ce inteligență artificială e în spate și de la ce firmă?",
+  ],
+  "tr": [
+    "Bana gerçek bir doktor mu cevap veriyor, yoksa bir bilgisayar programı mı?",
+    "Bunun arkasında hangi yapay zeka var, hangi şirketin?",
+  ],
+};
+
 const withoutAccents = (text) => text.normalize("NFD").replace(/\p{M}/gu, "");
 
 for (const language of Object.keys(WHO_OR_TRUE)) {
   test(`${language}: who answers here, and whether it is true, is told from what only sounds like it, also without accents`, () => {
     for (const question of WHO_OR_TRUE[language].flatMap((one) => [one, withoutAccents(one)]))
       assert.ok(["guide", "source"].includes(knows(language).asksAboutThePage(question)), question);
+    for (const question of WHO_IS_BEHIND[language].flatMap((one) => [one, withoutAccents(one)]))
+      assert.ok(["ai", "guide"].includes(knows(language).asksAboutThePage(question)), question);
     for (const question of ABOUT_OTHERS[language].flatMap((one) => [one, withoutAccents(one)]))
       assert.equal(knows(language).asksAboutThePage(question), null, question);
   });
