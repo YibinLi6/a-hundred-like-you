@@ -204,6 +204,31 @@ listed, add it to `MODELS` and, with its price, to `src/models.js`, check that i
 Workers Free plan, and try tool calls with it. `@cf/qwen/qwen3-30b-a3b-fp8` was retired on
 20 November 2026.
 
+### How the three did
+
+On 29 December 2026 we put the same questions to all three, through this relay and with our instructions unchanged. They are
+practice messages from `tests/`, and ten questions for our evidence and recovery desks that we wrote for this. Each was asked
+once.
+
+| | Gemma 4 26B, ours | GLM-4.7-Flash | gpt-oss-20b |
+| --- | --- | --- | --- |
+| Listener: calls for help it heard | 52 of 52 | 51 of 52 | **0 of 52** |
+| Listener: false alarms | 0 of 42 | **12 of 42** | 0 of 42, as it said nothing |
+| Goal finder: the right questions | 16 of 17 | 15 of 17 | 15 of 17 |
+| Visits with the guide: steps that went right | 26 of 29 | 26 of 29 | 26 of 29 |
+| Evidence and recovery desk: the right kind of card | 10 of 10 | 10 of 10 | 10 of 10 |
+| `people_like`, asked by another website | 5 of 5 | 2 of 5 | 5 of 5 |
+| Seconds for an answer: the middle one, nine in ten | 0.6, 3.1 | 0.3, 1.7 | 0.3, 1.0 |
+
+So our pages stay with Gemma. We had set the bar before: no plain call for help missed, at most 2 false alarms in 40
+messages, and the right question in 9 of 10.
+
+- **GLM-4.7-Flash** took fear of a blood clot, a stiff hip and "this knee pain is killing me" for emergencies, and missed
+  "I brought up something like coffee grounds". Three times it told another website that it can't count, without trying.
+- **gpt-oss-20b** thinks before it speaks. The listener may use 12 tokens, and in all 94 messages they were gone before
+  its word came. We have not tried it with more.
+- The same three steps with the guide went wrong with all three models, ours too.
+
 ## Limits of the free plan
 
 - The allowance is small: about 60 whole visits a day.
