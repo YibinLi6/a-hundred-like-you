@@ -56,11 +56,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "secondo quanto hanno raccontato " : ""}circa sei mesi dopo una protesi ${JOINT[joint].at}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Su 100 persone che prima dell'operazione erano in una situazione simile alla sua, ${n} ${could}, ${when}.`, // not read yet
+  likeYou: (n, could, when) => `${n} persone su 100, fra quelle che prima dell'operazione erano in una situazione simile alla sua, ${could}, ${when}.`, // not read yet
   everyone: (n, could, when) => `Su 100 persone, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Su 100 persone operate a ${place}, ${n} ${could}, ${when}.`,
   inEngland: (n, could) => `In tutta l'Inghilterra, su 100 persone, ${n} ${could}.`,
-  compared: (n, could, all) => `Su 100 persone che prima dell'operazione erano in una situazione simile alla sua, ${n} ${could}. Fra tutte le persone, la cifra era ${all} su 100.`, // not read yet
+  compared: (n, could, all) => `${n} persone su 100, fra quelle che prima dell'operazione erano in una situazione simile alla sua, ${could}. Fra tutte le persone, la cifra era ${all} su 100.`, // not read yet
 
   between: [", ", ", e ", "."],
   thanBefore: ["per {n} su 100 andava meglio di prima dell'operazione", "per {n} era uguale", "per {n} andava peggio", "per {n} su 100 era come prima dell'operazione", "per nessuno andava peggio"],

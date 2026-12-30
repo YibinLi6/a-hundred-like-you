@@ -12,11 +12,13 @@ const WHO = {
 // From the worst of the five answers to the best. Each question has words of its own for them.
 const BEFORE = ["allait très mal", "allait mal", "allait plus ou moins bien", "allait assez bien", "allait bien"];
 
+const ALIKE = "qui étaient dans la même situation que vous avant l'opération"; // not read yet
+
 export default {
   who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `personnes ${isTheirs ? "dans la même situation que vous" : `pour qui cela ${BEFORE[value]}`} avant l'opération` : WHO[fact][value]),
   bySex: (could, sex) => (sex === "man" ? could.replace("seules", "seuls") : could),
 
-  of: (who, n, could) => `Sur 100 ${who}, ${n} ${could}.`,
+  of: (who, n, could) => (who.includes(ALIKE) ? `${n} personnes sur 100, parmi les ${who}, ${could}.` : `Sur 100 ${who}, ${n} ${could}.`), // not read yet
   was: (who, n) => `Sur 100 ${who}, c'était ${n}.`,
   both: (who, n, could, others, m) => `Sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`,
   everyone: (all) => `Pour l'ensemble des personnes, c'était ${all} sur 100.`,
@@ -24,11 +26,11 @@ export default {
   hardly: "Il n'y a presque pas de différence.",
   chance: "Le hasard seul pourrait expliquer cette différence.",
 
-  bothLikeYou: (who, n, could, others, m) => `Parmi les personnes qui étaient dans la même situation que vous avant l'opération sur tous les autres points, sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`, // not read yet
+  bothLikeYou: (who, n, could, others, m) => `Sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}, parmi les personnes qui étaient dans la même situation que vous avant l'opération sur tous les autres points.`, // not read yet
   ofEveryone: (n, m) => `Pour l'ensemble des personnes, c'était ${n} et ${m}.`,
-  whoLikeYou: (age) => `${WHO.age[age]} qui étaient dans la même situation que vous avant l'opération`, // not read yet
-  everyoneLikeYou: (all) => `Pour l'ensemble des personnes qui étaient dans la même situation que vous avant l'opération, c'était ${all} sur 100.`, // not read yet
-  agesLikeYou: (could, a, b, c, d) => `Sur 100 personnes de moins de 60 ans qui étaient dans la même situation que vous avant l'opération, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`, // not read yet
+  whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`, // not read yet
+  everyoneLikeYou: (all) => `C'était ${all} sur 100 pour l'ensemble des personnes ${ALIKE}.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `${a} personnes de moins de 60 ans sur 100, parmi celles ${ALIKE}, ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`, // not read yet
 
   noAges: "Je ne peux pas comparer les âges pour l'instant. Il manque une région dans le chiffre de la page, et les chiffres par âge ne sont disponibles que pour toutes les régions réunies.",
 

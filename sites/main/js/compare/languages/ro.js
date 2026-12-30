@@ -13,12 +13,14 @@ const WHO = {
 // From the worst of the five answers to the best. Each question has words of its own for them.
 const BEFORE = ["era cel mai rău", "era rău", "nu era nici bine, nici rău", "era destul de bine", "era bine"];
 
+const ALIKE = "care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră"; // not read yet
+
 export default {
   who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `oameni ${isTheirs ? "care din acest punct de vedere erau înainte de operație într-o situație asemănătoare cu a dumneavoastră" : `la care înainte de operație ${BEFORE[value]}`}` : WHO[fact][value]), // not read yet
   // "singuri" is said of men, and of people of both kinds.
   bySex: (could, sex) => (sex === "woman" ? could.replace("singuri", "singure").replace("îi încurca", "le încurca") : could),
 
-  of: (who, n, could) => `Din 100 de ${who}, ${n} ${could}.`,
+  of: (who, n, could) => (who.includes(ALIKE) ? `${n} din 100 de ${who} ${could}.` : `Din 100 de ${who}, ${n} ${could}.`), // not read yet
   was: (who, n) => `Din 100 de ${who}, au fost ${n}.`, // not read yet
   both: (who, n, could, others, m) => `Din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`,
   everyone: (all) => `La toți oamenii la un loc, cifra a fost ${all} din 100.`,
@@ -26,11 +28,11 @@ export default {
   hardly: "Aproape că nu este nicio diferență.",
   chance: "Diferența aceasta poate veni și numai din întâmplare.",
 
-  bothLikeYou: (who, n, could, others, m) => `Printre oamenii care înainte de operație erau în rest într-o situație asemănătoare cu a dumneavoastră, din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`, // not read yet
+  bothLikeYou: (who, n, could, others, m) => `Din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}, printre oamenii care înainte de operație erau în rest într-o situație asemănătoare cu a dumneavoastră.`, // not read yet
   ofEveryone: (n, m) => `La toți oamenii la un loc, cifrele au fost ${n} și ${m}.`,
-  whoLikeYou: (age) => `${WHO.age[age]} care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră`, // not read yet
-  everyoneLikeYou: (all) => `La toți oamenii care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, cifra a fost ${all} din 100.`, // not read yet
-  agesLikeYou: (could, a, b, c, d) => `Din 100 de oameni sub 60 de ani care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, ${a} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`, // not read yet
+  whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`, // not read yet
+  everyoneLikeYou: (all) => `Cifra a fost ${all} din 100 la toți oamenii ${ALIKE}.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `${a} din 100 de oameni sub 60 de ani ${ALIKE} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`, // not read yet
 
   noAges: "Acum nu pot compara vârstele. Din cifra de pe pagină lipsește o regiune, iar cifrele pe vârste există numai pentru toate regiunile împreună.",
 

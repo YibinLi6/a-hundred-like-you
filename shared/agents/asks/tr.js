@@ -1,9 +1,11 @@
 // What people ask in Turkish. asks.js says what the lines are for, and phrases.js how they are written.
 export default {
+  treatment: "@training/ameliyat*/tedavi*/terapi*/protez*/seans*",
+  costs: "ücretsiz/bedava/ücretli/paralı/ödüyor*/öde*/para/lira/ücret*",
   quiet: "yeni diz*/kalça* … işe/yarar/yardım* | ameliyat … işe/yarar/yardım*/düzel*",
   training: "egzersiz*/fizik/fizyoterapi*/rehabilitasyon*/antrenman*/ders/dersi/dersler/jimnastik/denge/ağırlık*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
-  verdict: "normal/olağan/sık/tehlikeli/ciddi/kötü/sorun/problem/endişe*/merak/doğru/geçer/geçecek/geçiyor/kalıcı/sürer/sürecek/döner/neden/sebep/risk/mümkün/serbest/mi/mı/mu/mü/bu",
+  verdict: "bu/bunlar gerçek/gerçekten mi/doğru-mu | normal/olağan/sık/tehlikeli/ciddi/kötü/sorun/problem/endişe*/merak/doğru/geçer/geçecek/geçiyor/kalıcı/sürer/sürecek/döner/neden/sebep/risk/mümkün/serbest/mi/mı/mu/mü/bu",
   pointing: "bu/bunu/buna/bunun/bundan/şu/onu/ona/onun/böyle/öyle",
   fillers: "ve/peki/tamam/lütfen/ama/ya/ee/evet/hayır/merhaba/şimdi/yani/acaba/pardon/tam | o zaman | yardım edin/et | bana yardım edin/et | herkese",
   openings: `affedersiniz/affedersin/ayrıca/önce/bakın/söyleyin/söyle/şey/ah/oh/hım | bu arada | özür dilerim | kusura bakmayın/bakma | @canTell | bana @canTell | biliyor musunuz/musun | merak ediyorum | sormak istiyorum/istedim/isterim | emin olmak için
@@ -25,13 +27,17 @@ export default {
   itsFigure: "bu/o kadar düşük/az/kötü/yüksek | neden/niye/niçin … düşük/az/kötü/yüksek/iyi/farklı | göre nasıl/iyi/kötü/düşük/yüksek | kıyasla* | karşılaştır*",
   lives: "oturuyor*/yaşıyor*/oturur*/ikamet",
 
-  science: "kanıt*/kanıtlan*/araştırma*/çalışmalar*/bilimsel*",
+  science: "ne/neler biliniyor | kanıt*/kanıtlan*/araştırma*/çalışmalar*/bilimsel*",
   without: "ameliyat olmazsam/olmazsa/olmazsak/olmasam/olmasa/olmadan/yerine | ameliyatsız | ameliyattan kaçın*/kurtul* | alternatif* | hiçbir şey yapma* | ertele* | böyle devam/kalırsam/bırakırsam/kalsa/yaşasam | beklersem/beklersek/beklesem/beklersek | daha beklesem/bekleyeyim",
-  evidence: `ne/neler/hangi … yardımcı/iyi/yarar/yarıyor/faydalı | iyi gelir/geliyor | işe yarar/yarıyor/yarıyor | @training … işe/faydalı/faydası/yararlı/yarar/değer/yardımcı/gerekli | faydası/faydalı/yararlı/yararı var/mı/mi | @science | @without | doğru mu | daha iyi … yoksa/mi/mı | hangisi daha
-    daha hızlı/çabuk | nasıl daha/öğren*/geliştir*/güçlen* … | bekleme listesi*/süresi* | ne kadar bekle* | hastane* … seç*/değiştir* | başka hastane*/bir | kaç/çoğu/çok/başka/diğer kişi/insan/insanlar*/hasta/hastalar* | insanların/hastaların/kişilerin çoğu/kaçı/yüzde* | iyileşme*/iyileşmeyi hızlandır* | hızlandır* | farklı ne/yap* | neyi farklı | nasıl öğren*/başar* | nasıl … öğren*/başar* | püf noktası | bir yolu/yöntemi var | forma gir*`,
+  evidence: `yararı/faydası/etkisi var/oluyor/olur | bir işe/şey yarar/yarıyor/değiştiriyor/değiştirir | kanıtlandı/kanıtlanmış/ispatlandı/ispatlanmış | kılavuz*/kılavuza … göre/diyor/öneriyor | kaç kişi/hasta/insan … araba*/direksiyon* | ne/neler/hangi … yardımcı/iyi/yarar/yarıyor/faydalı | iyi gelir/geliyor | işe yarar/yarıyor/yarıyor | @training … işe/faydalı/faydası/yararlı/yarar/değer/yardımcı/gerekli | faydası/faydalı/yararlı/yararı var/mı/mi | @science | @without | doğru mu | daha iyi … yoksa/mi/mı | hangisi daha
+    daha hızlı/çabuk | nasıl daha/öğren*/geliştir*/güçlen* … | bekleme listesi*/süresi* | ne kadar bekle* | hastane* … seç*/değiştir* | başka hastane*/bir | kaç/çoğu/çok/başka/diğer kişi/insan/insanlar*/hasta/hastalar* | insanların/hastaların/kişilerin çoğu/kaçı/yüzde* | iyileşme*/iyileşmeyi hızlandır* | hızlandır* | farklı ne/yap* | neyi farklı | nasıl öğren*/başar* | nasıl … öğren*/başar* | püf noktası | bir yolu/yöntemi var | forma gir*
+    gerçekten/sahiden/hakikaten … yarar/yarıyor/yardımcı/yardım/faydalı/fayda/etkili/değiş*/azalt*/daha/fark | fark/farkı yarat*/yapar/yapıyor | etkisi/faydası/yararı var/olur/oluyor | etkili mi | işe yarar/yarıyor/yarayor/yaradı/yaramış | azaltır/azaltıyor/azaltıyor/hafifletir/hafifletiyor/kısaltır/kısaltıyor/kolaylaştır*/önler/önlüyor/iyileştir*
+    daha erken/çabuk/hızlı/iyi/kısa … dön*/iyileş*/yürü*/ol*/mi/mı | hiç/daha … test*/denen*/incelen*/araştırıl*/ölçül*/karşılaştırıl* | doğru mu/mudur | gerçek mi | biliniyor mu/mi | kayıtlar*/veriler* … göster*/söyle*
+    çoğu/çoğunluk* | genellikle/genelde/çoğunlukla/ortalama … düzel*/iyileş*/geçer/geçiyor/iyi/kötü | bu/o kadar az/çok kişi/insan/hasta | hafta*/haftada … kaç kişi/insan/hasta | yoksa daha/sonra`,
   may: `ne zaman | ne kadar sür*/zaman/süre/sonra/kalır*/kalacağ* | kaç gün/hafta/ay/gece | güvenli/tehlikeli/normal/sakıncalı/zararlı/yasak/serbest mi/mı/midir | sakıncası/zararı/tehlikesi var/olur | izin var/verir*/veriliyor | caiz mi | @can … hemen/artık/şimdi | çok erken | olursa/yaparsam ne | ne olur | kimi aramalı*/arayayım/ara* | aramalı/arasam mıyım/mı/iyi
     şimdi/artık/hemen … miyim/mıyım/muyum/müyüm | yapabilir/kullanabilir/yatabilir/çökebilir/binebilir/uyuyabilir/içebilir miyim/mıyım | zarar ver*/verir*/görür/verebilir* … mi/mı/mu/mü | protez*/diz*/kalça*/eklem* … zarar*/bozul*/boz*/aşın* | tuvalete/büyük çıkamıyorum/gidemiyorum/çıkamadım/gidemedim/abdestimi | alerjim/alerjisi/alerjiğim`,
   can: "yapabilir/kullanabilir/yatabilir/çökebilir/binebilir/uyuyabilir/içebilir/yürüyebilir/çıkabilir",
+  getBy: "idare | başa çık* | üstesinden | ilk gün*/gece*/hafta*/zaman*/ay | evde/evdeyken | eve dön*/gel*/gid*/çık* | başlangıçta/başlarda | hemen sonra",
   howTo: `nasıl yap*/in*/çık*/bin*/yat*/uyu*/giy*/yıkan*/bak*/kalk*/otur*/hazırlan*/yardım* | ne/neler yapmalı*/almalı*/gerek*/lazım*/hazırla*/getir*/yapayım/yapacağım/yapmam | neye/nelere ihtiyac*/dikkat | ihtiyacım/ihtiyacı var/olur/olacak | gerekir/gerekiyor/gerek/lazım/şart mı/mi/var | yapmalı/kullanmalı/almalı/yatmalı/aramalı mıyım/mı
     hangi bacak*/ayak*/ayağ*/taraf*/pozisyon*/ayakkab* | kim bakacak/yardım/bakar | başa/başımın çık*/çare* | idare ede*`,
 
@@ -186,17 +192,19 @@ export default {
   owner: `nhs … mi/mı/mu/nin/ye | bunu/sayfayı/siteyi/bu kim/kimler yaptı/hazırladı/yönetiyor/işletiyor/yapıyor | kim/kimler … bunu/sayfayı/siteyi | size/sana kim … ödüyor | satıyor*/satmaya/satmak/satacak*
     dolandırıcılık/resmi/reklam/güvenilir mi/mı/mu/site* | hastaneden/hastanenin misiniz/mi/sitesi`,
   theAi: "yapay zeka* | ai",
-  ai: `kim ödüyor/finanse/karşılıyor bunu/ediyor/bu | bunu/bunun … kim ödüyor/öder/karşılıyor/finanse | @theAi … kim ödüyor/öder/karşılıyor/finanse/yaptı/geliştirdi | sayfa*/site* … kim ödüyor/öder/karşılıyor/finanse | bu/burası/hepsi/sayfa/site ücretsiz/bedava/ücretli/paralı mı/mi | @theAi … ücretsiz/bedava/ücretli/paralı mı/mi
+  ai: `zeka/zekâ … arkasında/şirket* | kim ödüyor/finanse/karşılıyor bunu/ediyor/bu | bunu/bunun … kim ödüyor/öder/karşılıyor/finanse | @theAi … kim ödüyor/öder/karşılıyor/finanse/yaptı/geliştirdi | sayfa*/site* … kim ödüyor/öder/karşılıyor/finanse | bu/burası/hepsi/sayfa/site ücretsiz/bedava/ücretli/paralı mı/mi | @theAi … ücretsiz/bedava/ücretli/paralı mı/mi
     kaç para/lira bu | hangi model/modeli/modelle bu/mi/kullan*/yanıt*/cevap*/çalış* | bu hangi model | hangi @theAi | ne tür @theAi | modeli/modelin ne/nedir/hangisi | chatgpt/gpt/gemini/claude/openai mi/mı/mu/musun/misin/mısın/musunuz/misiniz/mısınız/kullan* | açık kaynak*/model*/kod* | model* … açık mı
     @theAi … nerede … çalış*/barın* | sayfa/site/model/bu nerede çalış*/barın* | nerede çalışıyor bu/@theAi | size kaça/ne mal/kadara/kadar | size maliyeti | size … mal oluyor | ziyaret*/sohbet*/konuşma* … mal oldu/oluyor | ziyaret*/sohbet*/konuşma* … kaç/ne para/lira/kadar tuttu | token*/jeton*`,
   aiAlone: "ücretli/ücretsiz/bedava/paralı mı/mi | ücretli/ücretsiz/bedava/paralı mı/mi bu | bu ücretli/ücretsiz/bedava/paralı mı/mi | kaç para | bu kaç para | para ödeyecek miyim | ödeme yapmam gerekiyor mu | para ödemem gerekiyor mu | kim ödüyor | hangi model",
-  source: `nereden geliyor*/gelir/alındı*/aldı*/biliyor*/çıktı* | kaynağ* ne/nedir/nereden | kaynak* ne/nedir/neler | bu/doğru … doğru/olamaz | olamaz | emin mi* | kim … hesapladı/saydı/hesaplıyor/sayıyor | gerçek insan*/hasta*/kişi* | ne zaman … sorul*/sordunuz/topland* | hangi yıl*
+  sourceLast: "olamaz",
+  source: `nereden geliyor*/gelir/alındı*/aldı*/biliyor*/çıktı* | kaynağ* ne/nedir/nereden | kaynak* ne/nedir/neler | bu doğru | bu gerçekten doğru | bu/böyle/doğru olamaz | emin mi* | kim … hesapladı/saydı/hesaplıyor/sayıyor | gerçek insan*/hasta*/kişi* | ne zaman … sorul*/sordunuz/topland* | hangi yıl*
     | rakam*/sayılar/sayıları/veriler/verileri/istatistik* … doğru/gerçek/güvenilir/uydurma/yalan | rakam*/sayılara/verilere/istatistik* … inanmıyor*/inanamıyor*/güvenmiyor* | ne zaman ameliyat olmuş*/oldular/edilmiş*/edildiler | hangi yıl/yılda/yıllarda … ameliyat olmuş*/oldular/edilmiş*/edildiler
     | türkiyeden/ülkemden/ülkemizden/yurtdışından/almanyadan/türkiye-den/almanya-dan/yurt-dışından … insan*/hasta*/kişi*/biri/kimse/olan*`,
-  sourceAlone: "kaynak/kaynağı/kaynaklar/kaynağınız | kaynağı/kaynağınız ne/nedir | kim diyor/söylüyor | bunu kim diyor/söylüyor/söyledi | kanıt/kanıtı | kanıtı/kanıtınız ne/nedir",
-  guide: `insan/kişi/robot/doktor/hemşire/makine/zeka/bilgisayar/yapay/gerçek … mısın/misin/musun/müsün/mısınız/misiniz/musunuz/müsünüz | insan/robot/makine/bilgisayar/zeka mı/mi/mu | kimsin/kimsiniz | sen/siz kim* | kiminle konuş*/yaz*/görüş* | insanla/biriyle/doktorla konuş*/görüş* | orada/burada kimse/biri var | sana/size güven*/inan*
+  sourceAlone: "doğru mu/mudur | gerçekten doğru mu | kaynak/kaynağı/kaynaklar/kaynağınız | kaynağı/kaynağınız ne/nedir | kim diyor/söylüyor | bunu kim diyor/söylüyor/söyledi | kanıt/kanıtı | kanıtı/kanıtınız ne/nedir",
+  being: "insan/kişi/robot/doktor/hemşire/makine/zeka/bilgisayar/yapay/gerçek",
+  guide: `gerçek/gerçekten … doktor/hemşire/kişi … cevap*/yanıt* | bilgisayar/program/programı/robot/makine … cevap*/yanıt* | doktor/insan … cevap*/yanıt* … bilgisayar/program*/makine/robot | kim cevap*/yanıt* | @being mısın/misin/musun/müsün/mısınız/misiniz/musunuz/müsünüz | @being _ mısın/misin/musun/müsün/mısınız/misiniz/musunuz/müsünüz | bu/burası/karşımdaki @being mı/mi/mu | bu/burası/karşımdaki _ @being mı/mi/mu | insan mı/mi yoksa/robot/makine/bilgisayar/yapay | robot/makine/bilgisayar mı/mi/mu yoksa/insan insan/bir/mı/mi | kimsin/kimsiniz | sen/siz kim* | kiminle konuş*/yaz*/görüş* | insanla/biriyle/doktorla konuş*/görüş* | orada/burada kimse/biri var | sana/size güven*/inan*
     insan/makine/robot/bilgisayar mi … cevap*/yanıt*/yaz* | cevap/yanıt veren* … insan/makine/robot/bilgisayar`,
-  guideAlone: "ya sen/siz",
+  guideAlone: "@being mı/mi/mu | bir @being mı/mi/mu | gerçek bir @being mı/mi/mu | ya sen/siz",
   page: "nasıl çalışıyor/çalışır/kullanılır | ne işe yarar/yarıyor | burada ne/neler yapabilirim/yapılır/yapabiliriz | bu sayfa/site ne/nedir/niye | benim için ne/neler yapabilir*",
   pageAlone: "bu/burası ne/nedir | bu/burası sayfa/site ne/nedir | ne yapabilirsin/yapabilirsiniz/yapabilir | neler yapabilirsin/yapabilirsiniz | peki bu ne/nedir | ne sorabilirim | neler sorabilirim | sana/size ne/neler sorabilirim | burada ne/neler sorabilirim",
   privacy: `kim/kimler gör*/oku*/bil* | kim … görüyor/görebilir/okuyor/okuyabilir/görür | gizli*/mahrem*/anonim* | saklıyor*/kaydediyor*/paylaşıyor*/satıyor* … | nereye gidiyor/gider | doktorum*/cerrahım*/hastane*/ailem*/patronum* … görüyor*/görebil*/görür*/görecek*/gördü*/görmüş*/oku*/öğren* … mü/mu/mi/mı

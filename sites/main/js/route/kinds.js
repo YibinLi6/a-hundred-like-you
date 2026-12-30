@@ -19,10 +19,11 @@ export const isCourtesy = (words) => !/[?？]/.test(words) && words.length <= 40
 
 // What they ask about the page itself. "The nurse said never cross your legs again. Is that right?" asks about the
 // nurse, as long as nothing stands on the page yet: our source would read like a yes.
-export const IS_IT_TRUE = /\bis (?:it|this|that) (?:really |actually )?(?:true|right|correct)\b/i;
+const IS_IT_TRUE = /\bis (?:it|this|that) (?:really |actually )?(?:true|right|correct)\b/i;
+export const withoutIsItTrue = (finder, words) => finder.withoutIsItTrue(words.replace(IS_IT_TRUE, " "));
 
 export function asksAboutThePage({ finder, goals, words: { length } }, words) {
-  const rest = length > 1 || goals.length ? words : words.replace(IS_IT_TRUE, " ");
+  const rest = length > 1 || goals.length ? words : withoutIsItTrue(finder, words);
   return finder.asksAboutThePage(/\p{L}/u.test(rest) ? rest : words);
 }
 
