@@ -198,6 +198,7 @@ function readIn(language, words) {
     const before = { disability: "stick", conditions: "illness", [AGE]: "tooOld" }[found.by];
     return {
       ...found,
+      isPartner: found.by === "sex" && said.has("partner", "sex"),
       ending: found.by === UNASKED ? null : said.has("because") ? "noCause" : said.has("whatIf") ? "noPromise" : null,
       before:
         before && has(before) ? { stick: "noStick", illness: "howManyIllnesses", tooOld: "choice" }[before] : null,
@@ -234,6 +235,7 @@ function withoutGoals(language, words) {
  *   value    the group they name, such as "man", or what nobody was asked about
  *   match    all of it, when they name several things: { sex: "woman", disability: "yes" }
  *   ending, before   sentences that belong to their way of asking (languages/): that nobody knows a cause, or that nobody was asked about a stick
+ *   isPartner   they name somebody else, such as their husband
  *   few      they say that the figure is low
  *   nextTo   what else they say next to a mere "Why?", and that can be about something else: "It's swollen. Why?"
  *   isPlain  they only want both figures side by side

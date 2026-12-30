@@ -537,17 +537,18 @@ export class VisitAgents extends Agents {
     if (desks.length) return desks.map(({ host, kind }) => ({ host, request: requestForDesk(visit, kind) }));
     const { understood, why, say } = heard || visit.matchWords(words),
       isSetUp = code !== "no-ai";
-    const { byWords, check, leaveOut, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, choice, sorry } =
-      sentencesIn(visit.finder.language);
-    const onTheChoice = visit.finder.isAboutTheChoice(words) ? choice : "";
+    const sentences = sentencesIn(visit.finder.language),
+      { byWords, check, leaveOut, noAi, needsAi, askLater, setOneUp, nothingNew, thereAlready, sorry } = sentences;
+    const isForTwo = Boolean(visit.finder.openly?.asksForTwo(words)),
+      first = isForTwo ? sentences.onePerson : visit.finder.isAboutTheChoice(words) ? sentences.choice : "";
     if (besides) {
       const goals = visit.goals.length > before ? [isSetUp ? byWords : noAi, this.#onceInSight(check)] : [];
-      return joined([onTheChoice, ...goals, this.#known() ?? joined([needsAi, isSetUp ? askLater : setOneUp])]);
+      return joined([first, ...goals, this.#known() ?? joined([needsAi, isSetUp ? askLater : setOneUp])]);
     }
     if (visit.goals.length > before)
       return joined([
         visit.finder.tellsOfADeath(words) ? sorry : "",
-        onTheChoice,
+        first,
         asksADesk ? needsAi : isSetUp ? byWords : noAi,
         this.#onceInSight(asksADesk ? leaveOut : check),
       ]);

@@ -102,6 +102,7 @@ export default {
   says: (site) => `${site} dice:`,
   othersSay: (site) => `${site}, un sito che non è nostro, dice:`,
   nothingThere: (site) => `${site} non ha nulla su questo.`,
+  mayKnow: "Forse lo sa il suo chirurgo o il suo fisioterapista.", // not read yet
 
   whenIsIt: "In quale mese è l'operazione?",
   whichMonth: "Quale mese intende?",
@@ -177,6 +178,8 @@ export default {
   whichJoint: "Si tratta del ginocchio o dell'anca?",
   choice: "Se operarsi o no lo decide lei con il suo chirurgo.",
   ifRight: "Se è giusto, vada avanti.",
+  onePerson: "Posso guardare solo una persona alla volta.", // not read yet
+  forAnother: "Per un'altra persona, ricominci e scriva solo di lei.", // not read yet
   nothingHeard: "Qui non ho trovato niente da contare: che cosa vorrebbe poter fare di nuovo?",
   ifHelpIsNeeded: "Se qualcuno ha bisogno di aiuto subito, chiami il 999, o il 111 se non è sicuro.",
   thereAlready: "È già nella pagina.",

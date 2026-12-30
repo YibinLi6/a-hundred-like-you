@@ -72,6 +72,7 @@ export default {
   says: (site) => `${site} says:`,
   othersSay: (site) => `${site}, somebody else's website, says:`,
   nothingThere: (site) => `${site} has nothing on this.`,
+  mayKnow: "Your surgeon or physiotherapist may know.", // stands behind it for our own two desks
 
   // What to sow depends on the month, and the month on when somebody may kneel or work in the garden again.
   whenIsIt: "In which month is the operation?",
@@ -150,6 +151,9 @@ export default {
   whichJoint: "Is it about your knee or your hip?",
   choice: "Whether to have it is for you and your surgeon to decide.",
   ifRight: "If that is right, go on.",
+  // "I'm asking for both my parents." "And what about Dad?"
+  onePerson: "I can only look at one person at a time.",
+  forAnother: "For somebody else, start again and write only about them.",
   nothingHeard: "I found nothing in that to count, so what do you want to be able to do again?",
   ifHelpIsNeeded: "If somebody needs help right now, call 999, or 111 if you are not sure.",
   thereAlready: "That is on the page already.",

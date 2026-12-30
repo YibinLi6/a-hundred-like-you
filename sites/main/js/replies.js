@@ -27,7 +27,8 @@ export async function showReply(visit, { site, request, refs, failed, isTooMuch,
   if (failed) return { tell: topicsIn(request).includes("how long it lasts") ? say.lasts : say.noAnswer(site.short) };
   if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
   const reply = await showCards(visit, site, { request, refs });
-  return speaks(language) ? { ...reply, lead: say.says(site.short), nothing: say.nothingThere(site.short) } : reply;
+  const nothing = joined([say.nothingThere(site.short), site.kind in LETTERS ? say.mayKnow : ""]);
+  return { ...reply, ...(speaks(language) && { lead: say.says(site.short) }), nothing };
 }
 
 /** What a card says, in the guide's language if all of it has come in that one, too. Otherwise it stays as it is. */
@@ -71,7 +72,7 @@ async function showFigures(visit, site, { request, refs }) {
     .map(({ ref, question }) => ({ ref, title: visit.questions.get(question).name }));
   const [closest] = asked.length ? [] : unasked.flatMap((one) => one.closest);
   if (closest) return { shown, tell: `${say.notAsked} ${say.closestTo(visit.questions.get(closest))}` };
-  if (!figures.length) return {};
+  if (!figures.length) return { nothing: say.nothingThere(site.short) };
   // With what is usual next to it, one figure fills the caption. The page shows them all.
   const [first] = figures;
   const last = visit.words.at(-1) ?? "",

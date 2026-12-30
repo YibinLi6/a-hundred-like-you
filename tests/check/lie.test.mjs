@@ -224,7 +224,8 @@ const titleOf = (ref) => cards.find((card) => card.ref === ref).title;
 
 test("a hostile desk can only name cards that exist, and the guide hears nothing else", { skip }, async (t) => {
   const page = await open(t);
-  const nothing = "The visitor has been told: The evidence desk has nothing on this.";
+  const nothing =
+    "The visitor has been told: The evidence desk has nothing on this. Your surgeon or physiotherapist may know.";
   await untilText(page, "#hostile [data-told]", nothing);
   assert.match(
     await textOf(page, "#hostile [data-card]"),

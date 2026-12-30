@@ -61,7 +61,7 @@ test("a desk is called by its name in the visitor's language, and so is what it 
     [
       ["E07"],
       "Nuestra página sobre la investigación médica dice:",
-      "Nuestra página sobre la investigación médica no tiene nada sobre esto.",
+      "Nuestra página sobre la investigación médica no tiene nada sobre esto. Quizá lo sepa su cirujano o su fisioterapeuta.",
     ],
   );
   assert.equal(sayDesk(evidence.short, { shown, lead, nothing }).text, `${lead} ${shown[0].title} [E07].`);
@@ -76,6 +76,17 @@ test("a desk is called by its name in the visitor's language, and so is what it 
     "other people's websites keep their name",
   );
   assert.equal(named(EVIDENCE, "nl").short, "The evidence desk", "a language without a file");
+});
+
+test("where one of our two desks has nothing, somebody hears who may know, and nobody says that for another website", async () => {
+  const { visit } = await openVisit();
+  await visit.finder.learn("What helps with kneeling after a new knee?");
+  const said = async (site) => sayDesk(site.short, { ...(await reply(visit, site, "Nothing here.")), shown: [] }).text;
+  const MAY_KNOW = "Your surgeon or physiotherapist may know.";
+  assert.equal(await said(EVIDENCE), `The evidence desk has nothing on this. ${MAY_KNOW}`);
+  assert.equal(await said(RECOVERY), `The recovery desk has nothing on this. ${MAY_KNOW}`);
+  assert.equal(await said({ kind: "partner", short: "Sow Clock" }), "Sow Clock has nothing on this.");
+  assert.equal(sayDesk("The evidence desk", {}).text, `The evidence desk has nothing on this. ${MAY_KNOW}`);
 });
 
 test("a hospital's desk shows what our request asked for, whatever it answers", async () => {

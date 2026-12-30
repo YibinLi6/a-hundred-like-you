@@ -100,6 +100,7 @@ export default {
   says: (site) => `${site}说：`,
   othersSay: (site) => `${site}（不是我们的网站）说：`,
   nothingThere: (site) => `${site}没有这方面的内容。`,
+  mayKnow: "您的外科医生或理疗师也许知道。", // not read yet
 
   whenIsIt: "手术在几月？",
   whichMonth: "您指的是哪个月？",
@@ -176,6 +177,8 @@ export default {
   whichJoint: "是膝关节，还是髋关节（胯部）？",
   choice: "做不做手术由您和您的外科医生决定。",
   ifRight: "如果没错，请继续。",
+  onePerson: "我一次只能看一个人的情况。", // not read yet
+  forAnother: "如果是另一个人，请重新开始，只写那个人的情况。", // not read yet
   nothingHeard: "我没有从中找到可以统计的内容，您希望能重新做什么？",
   ifHelpIsNeeded: "如果现在有人需要帮助，请拨打999；如果不确定，请拨打111。",
   thereAlready: "这已经在页面上了。",

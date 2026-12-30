@@ -102,6 +102,7 @@ export default {
   says: (site) => `${site} spune:`,
   othersSay: (site) => `${site}, un site care nu este al nostru, spune:`,
   nothingThere: (site) => `${site} nu are nimic despre asta.`,
+  mayKnow: "Poate că știe chirurgul sau fizioterapeutul dumneavoastră.", // not read yet
 
   whenIsIt: "În ce lună este operația?",
   whichMonth: "La ce lună vă referiți?",
@@ -177,6 +178,8 @@ export default {
   whichJoint: "Este vorba despre genunchi sau despre șold?",
   choice: "Dacă vă operați sau nu decideți dumneavoastră împreună cu chirurgul.",
   ifRight: "Dacă este corect, mergeți mai departe.",
+  onePerson: "Pot să mă uit doar la o singură persoană o dată.", // not read yet
+  forAnother: "Pentru altcineva, începeți din nou și scrieți doar despre acea persoană.", // not read yet
   nothingHeard: "Nu am găsit nimic de numărat aici: ce ați vrea să puteți face din nou?",
   ifHelpIsNeeded: "Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",
   thereAlready: "Este deja pe pagină.",
