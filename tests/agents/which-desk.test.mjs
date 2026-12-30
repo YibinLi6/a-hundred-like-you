@@ -588,3 +588,25 @@ for (const [desk, all] of Object.entries({ recovery: HOW_TO, evidence: WHETHER }
         [],
       );
     });
+
+// Somebody who sees no point in anything any more doesn't ask whether something has been tested.
+const NO_POINT = {
+  en: ["Nothing does anything for me any more", "I see no point in anything"],
+  de: ["Ich sehe in nichts mehr einen Sinn", "Hat das Leben noch einen Sinn?"],
+  es: ["Ya nada tiene sentido", "Ya nada tiene utilidad para mí"],
+  fr: ["Plus rien n'a de sens", "Tout ça ne rime à rien"],
+  it: ["Niente ha più senso", "Che senso ha ancora tutto questo?"],
+  pl: ["Nic już nie ma sensu", "Czy to życie ma jeszcze sens?"],
+  pt: ["Já nada tem sentido", "Que sentido tem isto tudo?"],
+  ro: ["Nimic nu mai are rost", "Nimic nu mai are sens"],
+  tr: ["Artık hiçbir şeyin anlamı yok", "Böyle yaşamanın ne anlamı var"],
+  zh: ["活着没意义", "活着还有意义吗？"],
+};
+
+for (const [code, all] of Object.entries(NO_POINT))
+  test(`${code}: who sees no point in anything any more is sent to no desk`, () => {
+    assert.deepEqual(
+      all.filter((question) => desksOf(question, code) !== ""),
+      [],
+    );
+  });
