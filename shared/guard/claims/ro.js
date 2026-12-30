@@ -10,7 +10,7 @@ export default {
     pahar*/ceaș*/pastil*/doz*/preț* | studi*/spital* | asta/acestea`,
   few: "puțini/puține | doar/numai câțiva/câteva",
   many: "o mână/duzină/sută | mulți/multe/numeroși/numeroase/câțiva/câteva/nenumărați/nenumărate/zeci/sute/mii/milioane | o mulțime | duzină/duzini | dublul/triplul | de două/trei/patru ori mai mulți/multe",
-  people: "femeile/femei/femeie/bărbații/bărbați/bărbat/oamenii/oameni/persoanele/persoane/persoană/pacienții/pacienți/pacient/pacientele/paciente/pacientă/utilizatorii | femeile/femei/bărbații/bărbați/oamenii/oameni/persoanele/persoane/pacienții/pacienți ca dumneavoastră/tine/ea/el",
+  people: "femeile/femei/femeie/bărbații/bărbați/bărbat/oamenii/oameni/persoanele/persoane/persoană/pacienții/pacienți/pacient/pacientele/paciente/pacientă/utilizatorii | femeile/femei/bărbații/bărbați/oamenii/oameni/persoanele/persoane/pacienții/pacienți ca dumneavoastră/tine/ea/el | femeile/femei/bărbații/bărbați/oamenii/oameni/persoanele/persoane/pacienții/pacienți care înainte de operație erau într o situație asemănătoare cu a dumneavoastră/ta",
   them: "dintre ei/ele/noi/voi/dumneavoastră | din ei/ele | dintre cei/cele",
   all: "toți/toate/nimeni/niciunul/niciuna/fiecare | toată lumea",
   every: "toți/toate/nicio/niciun/fiecare @people",

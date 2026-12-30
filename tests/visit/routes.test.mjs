@@ -208,7 +208,7 @@ test("what the page can answer needs no tool", async () => {
     assert.equal(route(visit, words).known, answer, words);
   assert.match(
     route(visit, "¿Qué quiere decir esto para mi madre?").known,
-    /^\[count:hip-socks\] de cada 100 personas como usted/,
+    /^\[count:hip-socks\] de cada 100 personas que estaban como usted antes de la operación/,
   );
   assert.equal(route(visit, "¿Debería operarse?").known, spanish.notOurs);
 });

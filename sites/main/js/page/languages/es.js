@@ -743,7 +743,7 @@ const sentences = {
   "rarely or never felt that the knee might give way": "rara vez o nunca sentían que la rodilla les podía fallar",
 
   // Why somebody's own answers are not all in it.
-  "Too few people started out like you to say something fair, so this is everyone. {1}": "Son muy pocas las personas como usted para poder decir algo fiable, así que esta cifra es la de todas las personas. {1}",
+  "Too few people started out like you to say something fair, so this is everyone. {1}": "Son muy pocas las personas que antes de la operación estaban como usted para poder decir algo fiable, así que esta cifra es la de todas las personas. {1}", // not read yet
   "Too few women said the same as you, so this figure counts women and men together.": "Muy pocas mujeres respondieron lo mismo que usted, así que esta cifra cuenta juntos a mujeres y hombres.",
   "Too few men said the same as you, so this figure counts women and men together.": "Muy pocos hombres respondieron lo mismo que usted, así que esta cifra cuenta juntos a mujeres y hombres.",
   "Too few people {1}, so we left that answer out.": "Muy pocas personas {1}, así que dejamos fuera esa respuesta.",

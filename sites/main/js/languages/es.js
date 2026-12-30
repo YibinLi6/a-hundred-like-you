@@ -56,11 +56,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "según contaron " : ""}unos seis meses después de recibir una prótesis ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `${n} de cada 100 personas como usted ${could}, ${when}.`,
+  likeYou: (n, could, when) => `${n} de cada 100 personas que estaban como usted antes de la operación ${could}, ${when}.`, // not read yet
   everyone: (n, could, when) => `${n} de cada 100 personas ${could}, ${when}.`,
   there: (n, place, could, when) => `${n} de cada 100 personas operadas en ${place} ${could}, ${when}.`,
   inEngland: (n, could) => `En toda Inglaterra, ${n} de cada 100 personas ${could}.`,
-  compared: (n, could, all) => `${n} de cada 100 personas como usted ${could}. Entre todas las personas, la cifra fue ${all} de cada 100.`,
+  compared: (n, could, all) => `${n} de cada 100 personas que estaban como usted antes de la operación ${could}. Entre todas las personas, la cifra fue ${all} de cada 100.`, // not read yet
 
   between: [", ", ", y ", "."],
   thanBefore: ["para {n} de cada 100 fue mejor que antes de la operación", "para {n} fue igual", "para {n} fue peor", "para {n} de cada 100 fue igual que antes de la operación", "para nadie fue peor"],
@@ -69,7 +69,7 @@ export default {
   within: (usual, low, high) => `Una cifra así puede deberse solo al azar: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`,
   outside: (usual, low, high) => `El azar no suele llegar tan lejos: ${usual}, y solo por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}, aunque no todos.`,
   far: (usual, low, high) => `El azar por sí solo casi no explica la diferencia: ${usual}, y por azar la mayoría de los hospitales con este número de respuestas quedan entre ${low} y ${high}.`,
-  usual: (n, alike) => `lo habitual ${alike ? "entre personas que estaban en una situación parecida antes de la operación" : "en toda Inglaterra"} es ${n} de cada 100`,
+  usual: (n, alike) => `${alike ? "lo habitual entre personas que estaban en una situación parecida antes de la operación sería" : "lo habitual en toda Inglaterra es"} ${n} de cada 100`, // not read yet
   form: (usual) => `${usual}, pero la diferencia puede venir del formulario: muchos de este hospital parecen haberse recogido de otra manera.`,
   noUsual: "Esta página no puede decir qué sería lo habitual allí, así que la cifra sola dice poco.",
   everybodyThere: "Esa cifra es de todas las personas que respondieron allí. La página de un hospital nunca la da solo para una parte de ellas, porque así se podría reconocer a alguien.",
@@ -81,11 +81,11 @@ export default {
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
     `${when}, ${wound} de cada 100 personas dijeron haber tenido problemas con la herida, ${urine} problemas para orinar, ${allergy} una reacción a un medicamento y ${bleeding} sangrado; ${readmitted} habían vuelto al hospital y ${again} habían tenido otra operación en ${JOINT[joint].same}.`,
-  withHips: (figures) => `Con una prótesis de cadera, las cifras fueron ${figures}, y aquí nadie contó cuántas murieron.`,
+  withHips: (figures) => `Con una prótesis de cadera, las cifras fueron ${figures}, y aquí nadie contó cuántas personas murieron.`, // not read yet
   notCounted: "Aquí nadie contó cuántas murieron ni cómo les fue a quienes no respondieron.",
 
   notAForecast: "Eso es lo que les pasó a otras personas, no lo que le pasará a usted.",
-  tooFew: "Son muy pocas las personas como usted para poder decir algo fiable, así que esta cifra es la de todas las personas.",
+  tooFew: "Son muy pocas las personas que antes de la operación estaban como usted para poder decir algo fiable, así que esta cifra es la de todas las personas.", // not read yet
   tooFewThere: (place) => `Son muy pocas las personas operadas en ${place} que respondieron a esto para poder decir algo fiable.`,
   notUsed: (place) => `Las respuestas de las personas operadas en ${place} no se usan para esto, porque algo falló al registrarlas.`,
   unreadable: "Ahora mismo no se pueden leer las cifras de ese hospital. Inténtelo de nuevo dentro de un momento.",
@@ -113,7 +113,7 @@ export default {
   plants: { "bush-bean": "judías", sunflower: "girasoles", basil: "albahaca", zucchini: "calabacines", cucumber: "pepinos", pumpkin: "calabazas", "sweet-corn": "maíz dulce", pea: "guisantes", carrot: "zanahorias", lettuce: "lechugas", radish: "rábanos", spinach: "espinacas", kale: "col rizada" },
 
   whomToCall: "Dolor en el pecho, falta de aire o una mala caída: llame al 999. Cualquier otra cosa que no pueda esperar: llame al 111.", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "Esta página muestra cómo les fue a personas de Inglaterra que recibieron una prótesis de cadera o de rodilla. Dígame qué quiere volver a poder hacer y vea cuántas de cada 100 personas como usted podían hacerlo.",
+  whatThisIs: "Esta página muestra cómo les fue a personas de Inglaterra que recibieron una prótesis de cadera o de rodilla. Dígame qué quiere volver a poder hacer y vea cuántas de cada 100 personas que estaban como usted antes de la operación podían hacerlo después.", // not read yet
   whereFrom: "El NHS de Inglaterra hizo las mismas preguntas antes de la primera prótesis de cadera o de rodilla y unos seis meses después. NHS England publica las respuestas sin nombres, y esta página las cuenta: operaciones de abril de 2022 a marzo de 2025.",
   whoseIsIt: "Esto no es el NHS: es una página independiente, y ningún hospital la gestiona ni la ha revisado. Cuenta las respuestas que los pacientes dieron al NHS y no vende nada.",
   whoAmI: "Soy un programa de ordenador, una IA, no una persona ni un médico. Puedo mostrarle cómo les fue a otras personas y ayudarle a escribir las preguntas para su cirujano.",
@@ -181,7 +181,7 @@ export default {
   ifHelpIsNeeded: "Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",
   thereAlready: "Eso ya está en la página.",
   ofEveryone: "Eso vale para todas las personas.",
-  thenLikeYou: "Para personas como usted, responda a las preguntas sobre usted en la página, tocando las respuestas.",
+  thenLikeYou: "Para ver cómo les fue a personas que estaban como usted antes de la operación, responda a las preguntas sobre usted en la página, tocando las respuestas.", // not read yet
   tapFirst: "Responda primero a las preguntas sobre usted en la página, tocando las respuestas. Esas respuestas nunca salen de esta página.",
   sheetReady: "Su hoja está en la página. Léala, cambie lo que quiera e imprímala.",
   whatAgain: "¿Qué quiere volver a poder hacer?",

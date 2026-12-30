@@ -57,20 +57,20 @@ export default {
   when: ({ joint }) => `${JOINT[joint].word} protezinden yaklaşık altı ay sonra`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Sizinle benzer durumda olan 100 kişiden ${n} kişi, ${when} ${could}.`,
+  likeYou: (n, could, when) => `Ameliyattan önce sizinle benzer durumda olan 100 kişiden ${n} kişi, ${when} ${could}.`, // not read yet
   everyone: (n, could, when) => `100 kişiden ${n} kişi, ${when} ${could}.`,
   there: (n, place, could, when) => `${place} hastanesinde ameliyat olan 100 kişiden ${n} kişi, ${when} ${could}.`,
   inEngland: (n, could) => `Tüm İngiltere'de 100 kişiden ${n} kişi ${could}.`,
-  compared: (n, could, all) => `Sizinle benzer durumda olan 100 kişiden ${n} kişi ${could}. Herkes arasında bu, 100 kişiden ${all} kişiydi.`,
+  compared: (n, could, all) => `Ameliyattan önce sizinle benzer durumda olan 100 kişiden ${n} kişi ${could}. Herkese bakıldığında ise sonuç, 100 kişiden ${all} kişiydi.`, // not read yet
 
   between: [", ", ", ", "."],
   thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi", "kimsede daha kötü değildi"],
   worseFirst: (joint) => [`${JOINT[joint].word} sorunlarının eskisiyle aynı ya da daha kötü olduğunu söyledi`, "{n} kişi çok daha iyi dedi"],
 
   within: (usual, low, high) => `Böyle bir sayı yalnızca rastlantıyla da ortaya çıkabilir: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç yalnızca rastlantıyla ${low} ile ${high} arasında çıkar.`,
-  outside: (usual, low, high) => `Bu kadar uzak bir sayı yalnızca rastlantıyla pek sık çıkmaz: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç yalnızca rastlantıyla ${low} ile ${high} arasında çıkar, ama hepsinde değil.`,
-  far: (usual, low, high) => `Rastlantı tek başına farkı pek açıklamıyor: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç yalnızca rastlantıyla ${low} ile ${high} arasında çıkar.`,
-  usual: (n, alike) => `${alike ? "ameliyattan önce benzer durumda olan kişilerde" : "tüm İngiltere'de"} olağan olan 100 kişiden ${n} kişi`,
+  outside: (usual, low, high) => `Olağan sonuçtan bu kadar uzak bir sayı yalnızca rastlantıyla pek sık çıkmaz: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç yalnızca rastlantıyla ${low} ile ${high} arasında çıkar, ama hepsinde değil.`, // not read yet
+  far: (usual, low, high) => `Tek başına rastlantı bu farkı açıklamaya yetmez: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç rastlantıyla ${low} ile ${high} arasında çıkar.`, // not read yet
+  usual: (n, alike) => `${alike ? "ameliyattan önce benzer durumda olanlarda" : "tüm İngiltere'de"} olağan sonuç 100 kişiden ${n} kişidir`, // not read yet
   form: (usual) => `${usual}, ama fark formdan kaynaklanabilir: bu hastanenin birçok formu herhalde başka bir yolla toplanmış.`,
   noUsual: "Bu sayfa orada neyin olağan olacağını söyleyemez, bu yüzden sayı tek başına az şey anlatır.",
   everybodyThere: "Bu sayı, orada yanıt veren herkesi kapsıyor. Hiçbir hastanenin sayfası bunu yalnızca bir kısmı için vermez, çünkü birinin kim olduğu anlaşılabilir.",
@@ -86,7 +86,7 @@ export default {
   notCounted: "Kaç kişinin öldüğünü ve yanıt vermeyenlerde nasıl olduğunu burada kimse saymadı.",
 
   notAForecast: "Bu, başkalarında nasıl olduğunu gösterir, size ne olacağını söylemez.",
-  tooFew: "Sizinle benzer durumda olanlar, güvenilir bir şey söylemek için çok az, bu yüzden bu sayı herkesi kapsıyor.",
+  tooFew: "Ameliyattan önce sizinle benzer durumda olanların sayısı güvenilir bir şey söylemek için çok az; bu yüzden bu sayı herkesi kapsıyor.", // not read yet
   tooFewThere: (place) => `${place} hastanesinde ameliyat olanlardan çok azı bunu yanıtladı, bu yüzden güvenilir bir şey söylenemez.`,
   notUsed: (place) => `${place} hastanesinde ameliyat olanların yanıtları burada kullanılmıyor, çünkü kaydedilirken bir şey ters gitti.`,
   unreadable: "O hastanenin sayıları şu anda okunamıyor. Lütfen biraz sonra yeniden deneyin.",
@@ -114,7 +114,7 @@ export default {
   plants: { "bush-bean": "fasulye", sunflower: "ayçiçeği", basil: "fesleğen", zucchini: "kabak", cucumber: "salatalık", pumpkin: "bal kabağı", "sweet-corn": "tatlı mısır", pea: "bezelye", carrot: "havuç", lettuce: "marul", radish: "turp", spinach: "ıspanak", kale: "karalahana" },
 
   whomToCall: "Göğüs ağrısı, nefes darlığı veya ciddi bir düşme durumunda 999'u arayın. Bekleyemeyecek başka bir durum varsa 111'i arayın.", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi yazın ve sizinle benzer durumda olan 100 kişiden kaçının bunu yapabildiğini görün.",
+  whatThisIs: "Bu sayfa, İngiltere'de yeni bir kalça ya da diz takılan kişilerde sonucun nasıl olduğunu gösterir. Yeniden ne yapabilmek istediğinizi söyleyin ve ameliyattan önce sizinle benzer durumda olan 100 kişiden kaçının sonra bunu yapabildiğini görün.", // not read yet
   whereFrom: "İngiltere'de NHS, ilk kalça ya da diz protezinden önce ve yaklaşık altı ay sonra aynı soruları sordu. NHS England yanıtları isimsiz yayımlıyor, bu sayfa da onları sayıyor: Nisan 2022 ile Mart 2025 arasındaki ameliyatlar.",
   whoseIsIt: "Burası NHS değil: bağımsız bir sayfadır, hiçbir hastane onu yönetmiyor ya da denetlemedi. Hastaların NHS'ye verdiği yanıtları sayar ve hiçbir şey satmaz.",
   whoAmI: "Ben bir bilgisayar programıyım, bir yapay zekâyım, insan ya da doktor değilim. Başkalarında nasıl olduğunu gösterebilir ve cerrahınıza soracağınız soruları yazmanıza yardım edebilirim.",
@@ -160,10 +160,10 @@ export default {
   notWithdrawn: (n, name) => (n === 1 ? `Bu çalışma geri çekilmemiş: ${name}.` : `Bu ${n} çalışmanın hiçbiri geri çekilmemiş.`),
   withdrawn: (name) => `Bu çalışma geri çekilmiş: ${name}. Bu çalışmaya güvenmeyin.`,
   lookedOn: (day) => `Başka bir ekibin sitesi olan CiteGuard ${day} tarihinde baktı.`,
-  citesWithdrawn: (name) => `${name}, geri çekilmiş bir araştırmayı kaynak gösteriyor ama bu, tek başına bir çalışmanın yanlış olduğu anlamına gelmez.`,
-  halfLooked: "Her iki araştırma kaydına da her zaman bakamadı.",
-  noWordOn: (n) => (n === 1 ? "Bir çalışma hakkında daha yanıt vermedi ve bu durum o çalışma hakkında bir bilgi vermez." : `${n} çalışma hakkında daha yanıt vermedi ve bu durum o çalışmalar hakkında bir bilgi vermez.`),
-  noCiteGuard: "CiteGuard'a şu anda ulaşılamıyor ve bu durum çalışmalar hakkında bir bilgi vermez.",
+  citesWithdrawn: (name) => `${name}, geri çekilmiş bir araştırmayı kaynak gösteriyor ama bu tek başına, bir çalışmanın yanlış olduğu anlamına gelmez.`, // not read yet
+  halfLooked: "Her zaman iki araştırma kaydına da bakamadı.", // not read yet
+  noWordOn: (n) => (n === 1 ? "Bir çalışma için daha yanıt vermedi; bundan o çalışma hakkında bir sonuç çıkarılamaz." : `${n} çalışma için daha yanıt vermedi; bundan o çalışmalar hakkında bir sonuç çıkarılamaz.`), // not read yet
+  noCiteGuard: "CiteGuard'a şu anda ulaşılamıyor; bundan çalışmalar hakkında bir sonuç çıkarılamaz.", // not read yet
 
   and: "ve",
   or: "veya",
@@ -182,7 +182,7 @@ export default {
   ifHelpIsNeeded: "Şu anda birinin yardıma ihtiyacı varsa 999'u arayın, emin değilseniz 111'i.",
   thereAlready: "Bu zaten sayfada.",
   ofEveryone: "Bu, herkes içindir.",
-  thenLikeYou: "Sizinle benzer durumda olanlar için lütfen sayfadaki sizinle ilgili soruları dokunarak yanıtlayın.",
+  thenLikeYou: "Ameliyattan önce sizinle benzer durumda olanların sonuçlarını görmek için lütfen sayfadaki sizinle ilgili soruları dokunarak yanıtlayın.", // not read yet
   tapFirst: "Lütfen önce sayfadaki sizinle ilgili soruları dokunarak yanıtlayın. Bu yanıtlar sayfadan hiç çıkmaz.",
   sheetReady: "Soru kâğıdınız sayfada. Okuyun, istediğinizi değiştirin ve yazdırın.",
   whatAgain: "Yeniden ne yapabilmek istiyorsunuz?",

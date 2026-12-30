@@ -1,7 +1,6 @@
 // What the guide says in Romanian when it has counted a figure again for other people. See en.js.
 
 const aged = (people) => ({ "under 60": `${people} sub 60 de ani`, "60 to 69": `${people} între 60 și 69 de ani`, "70 to 79": `${people} între 70 și 79 de ani`, "80 or over": `${people} de 80 de ani sau mai mult` });
-const AGED_LIKE_YOU = aged("oameni ca dumneavoastră");
 // They all stand behind "din 100 de".
 const WHO = {
   disability: { yes: "oameni cu un handicap", no: "oameni fără handicap" },
@@ -15,33 +14,33 @@ const WHO = {
 const BEFORE = ["era cel mai rău", "era rău", "nu era nici bine, nici rău", "era destul de bine", "era bine"];
 
 export default {
-  who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `oameni la care înainte de operație ${isTheirs ? "era ca la dumneavoastră" : BEFORE[value]}` : WHO[fact][value]),
+  who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `oameni ${isTheirs ? "care din acest punct de vedere erau înainte de operație într-o situație asemănătoare cu a dumneavoastră" : `la care înainte de operație ${BEFORE[value]}`}` : WHO[fact][value]), // not read yet
   // "singuri" is said of men, and of people of both kinds.
   bySex: (could, sex) => (sex === "woman" ? could.replace("singuri", "singure").replace("îi încurca", "le încurca") : could),
 
   of: (who, n, could) => `Din 100 de ${who}, ${n} ${could}.`,
-  was: (who, n) => `Din 100 de ${who}, cifra a fost ${n}.`,
+  was: (who, n) => `Din 100 de ${who}, au fost ${n}.`, // not read yet
   both: (who, n, could, others, m) => `Din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`,
   everyone: (all) => `La toți oamenii la un loc, cifra a fost ${all} din 100.`,
   ages: (could, a, b, c, d) => `Din 100 de oameni sub 60 de ani, ${a} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`,
   hardly: "Aproape că nu este nicio diferență.",
   chance: "Diferența aceasta poate veni și numai din întâmplare.",
 
-  bothLikeYou: (who, n, could, others, m) => `Printre oamenii care în rest sunt ca dumneavoastră, din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Printre oamenii care înainte de operație erau în rest într-o situație asemănătoare cu a dumneavoastră, din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`, // not read yet
   ofEveryone: (n, m) => `La toți oamenii la un loc, cifrele au fost ${n} și ${m}.`,
-  whoLikeYou: (age) => AGED_LIKE_YOU[age],
-  everyoneLikeYou: (all) => `La toți oamenii ca dumneavoastră, cifra a fost ${all} din 100.`,
-  agesLikeYou: (could, a, b, c, d) => `Din 100 de oameni ca dumneavoastră sub 60 de ani, ${a} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`,
+  whoLikeYou: (age) => `${WHO.age[age]} care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră`, // not read yet
+  everyoneLikeYou: (all) => `La toți oamenii care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, cifra a fost ${all} din 100.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `Din 100 de oameni sub 60 de ani care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, ${a} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`, // not read yet
 
   noAges: "Acum nu pot compara vârstele. Din cifra de pe pagină lipsește o regiune, iar cifrele pe vârste există numai pentru toate regiunile împreună.",
 
-  counted: (all) => `Am numărat din nou pentru oamenii care au câte un lucru în comun cu dumneavoastră, iar pagina arată ce se îndepărtează cel mai mult de cifra pentru toți, ${all} din 100. Nimeni nu poate spune de unde vine asta.`,
+  counted: (all) => `Am numărat din nou, pe rând, după câte un lucru în comun cu dumneavoastră, iar pagina arată ce se îndepărtează cel mai mult de cifra pentru toți, ${all} din 100. Nimeni nu poate spune de unde vine asta.`, // not read yet
   largest: "Este cea mai mare diferență de aici și nimeni nu poate spune de unde vine.",
   equal: "Nicio altă diferență de aici nu este mai mare și nimeni nu poate spune de unde vin aceste diferențe.",
   alone: "Nimeni nu poate spune de unde vine asta.",
-  butOf: (who, n) => `Dar din 100 de ${who}, cifra a fost ${n}.`,
-  butOfBoth: (who, n, others, m) => `Dar din 100 de ${who}, cifra a fost ${n}, iar din 100 de ${others}, ${m}.`,
-  asEveryone: "La oamenii ca dumneavoastră a fost aproape la fel ca la toți.",
+  butOf: (who, n) => `Dar din 100 de ${who}, au fost ${n}.`, // not read yet
+  butOfBoth: (who, n, others, m) => `Dar din 100 de ${who}, au fost ${n}, iar din 100 de ${others}, ${m}.`, // not read yet
+  asEveryone: "La oamenii care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră a fost aproape la fel ca la toți.", // not read yet
   littleDifference: "Numărând după câte un lucru pe rând, a fost tot aproape la fel.",
   untold: "Nu ați spus nimic despre dumneavoastră aici, de aceea cifra de pe pagină este pentru toți.",
   onlyAges: (all) => `La această întrebare, pagina numără doar după vârstă. La toți oamenii la un loc, cifra a fost ${all} din 100.`,

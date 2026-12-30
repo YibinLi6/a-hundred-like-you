@@ -1,7 +1,6 @@
 // What the guide says in French when it has counted a figure again for other people. See en.js.
 
 const aged = (people) => ({ "under 60": `${people} de moins de 60 ans`, "60 to 69": `${people} de 60 à 69 ans`, "70 to 79": `${people} de 70 à 79 ans`, "80 or over": `${people} de 80 ans ou plus` });
-const AGED_LIKE_YOU = aged("personnes comme vous âgées");
 const WHO = {
   disability: { yes: "personnes ayant un handicap", no: "personnes sans handicap" },
   conditions: { 0: "personnes sans autre maladie", 1: "personnes ayant une autre maladie", "2+": "personnes ayant au moins deux autres maladies" },
@@ -25,11 +24,11 @@ export default {
   hardly: "Il n'y a presque pas de différence.",
   chance: "Le hasard seul pourrait expliquer cette différence.",
 
-  bothLikeYou: (who, n, could, others, m) => `Parmi les personnes comme vous sur tous les autres points, sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Parmi les personnes qui étaient dans la même situation que vous avant l'opération sur tous les autres points, sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`, // not read yet
   ofEveryone: (n, m) => `Pour l'ensemble des personnes, c'était ${n} et ${m}.`,
-  whoLikeYou: (age) => AGED_LIKE_YOU[age],
-  everyoneLikeYou: (all) => `Pour l'ensemble des personnes comme vous, c'était ${all} sur 100.`,
-  agesLikeYou: (could, a, b, c, d) => `Sur 100 personnes comme vous âgées de moins de 60 ans, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`,
+  whoLikeYou: (age) => `${WHO.age[age]} qui étaient dans la même situation que vous avant l'opération`, // not read yet
+  everyoneLikeYou: (all) => `Pour l'ensemble des personnes qui étaient dans la même situation que vous avant l'opération, c'était ${all} sur 100.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `Sur 100 personnes de moins de 60 ans qui étaient dans la même situation que vous avant l'opération, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`, // not read yet
 
   noAges: "Je ne peux pas comparer les âges pour l'instant. Il manque une région dans le chiffre de la page, et les chiffres par âge ne sont disponibles que pour toutes les régions réunies.",
 
@@ -39,7 +38,7 @@ export default {
   alone: "Personne ne peut dire à quoi cela tient.",
   butOf: (who, n) => `Mais sur 100 ${who}, c'était ${n}.`,
   butOfBoth: (who, n, others, m) => `Mais sur 100 ${who}, c'était ${n}, et sur 100 ${others}, ${m}.`,
-  asEveryone: "Pour les personnes comme vous, c'était à peu près comme pour tout le monde.",
+  asEveryone: "Pour les personnes qui étaient dans la même situation que vous avant l'opération, c'était à peu près comme pour tout le monde.", // not read yet
   littleDifference: "En ne prenant qu'un seul critère à la fois, c'était aussi à peu près pareil.",
   untold: "Vous n'avez rien indiqué à votre sujet pour cette question : le chiffre de la page est donc celui de tout le monde.",
   onlyAges: (all) => `Pour cette question, cette page ne tient compte que de l'âge. Pour l'ensemble des personnes, c'était ${all} sur 100.`,

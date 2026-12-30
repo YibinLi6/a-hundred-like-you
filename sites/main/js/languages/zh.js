@@ -54,11 +54,11 @@ export default {
   when: ({ kind, joint }) => `换${JOINT[joint]}约六个月后${kind === "worry" ? "问起时" : ""}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `${when}，每100个像您这样的人中，有${n}人${could}。`,
+  likeYou: (n, could, when) => `手术前情况和您相近的人里，${when}，每100人中有${n}人${could}。`, // not read yet
   everyone: (n, could, when) => `${when}，每100人中有${n}人${could}。`,
   there: (n, place, could, when) => `${when}，在${place}做手术的每100人中，有${n}人${could}。`,
   inEngland: (n, could) => `在整个英格兰，每100人中有${n}人${could}。`,
-  compared: (n, could, all) => `每100个像您这样的人中，有${n}人${could}。在所有人中，每100人有${all}人。`,
+  compared: (n, could, all) => `手术前情况和您相近的人里，每100人中有${n}人${could}。所有人里，每100人中有${all}人。`, // not read yet
 
   between: ["；", "；", "。"],
   thanBefore: ["每100人中有{n}人比手术前好", "{n}人和手术前一样", "{n}人比手术前差", "每100人中有{n}人和手术前一样", "没有人比手术前差"],
@@ -67,7 +67,7 @@ export default {
   within: (usual, low, high) => `单是因为偶然因素，就可能出现这样的数字：${usual}，而在回答人数和这里差不多的医院里，单看偶然因素，大多数医院的数字会在${low}到${high}之间。`,
   outside: (usual, low, high) => `单靠偶然因素很少会差这么多：${usual}，而在回答人数和这里差不多的医院里，单看偶然因素，大多数医院的数字会在${low}到${high}之间，不过也有例外。`,
   far: (usual, low, high) => `单靠偶然因素很难解释这个差别：${usual}，而在回答人数和这里差不多的医院里，单看偶然因素，大多数医院的数字会在${low}到${high}之间。`,
-  usual: (n, alike) => `${alike ? "手术前情况差不多的人中" : "在整个英格兰"}，通常每100人中有${n}人`,
+  usual: (n, alike) => `${alike ? "手术前情况差不多的人里" : "在整个英格兰"}，通常每100人中有${n}人`, // not read yet
   form: (usual) => `${usual}，但差别可能来自问卷：这家医院的许多问卷似乎是用另一种方式收集的。`,
   noUsual: "本页无法说明那里通常是多少，所以单看这个数字说明不了什么。",
   everybodyThere: "这个数字是把那里所有回答了问卷的人合在一起算的。没有哪家医院的网站会单独显示其中一部分人的情况，因为那样可能会让人认出是谁。",
@@ -83,7 +83,7 @@ export default {
   notCounted: "这里没有人统计过有多少人去世，也没有统计没回答的人后来怎么样。",
 
   notAForecast: "这是其他人的情况，不代表您会怎样。",
-  tooFew: "手术前情况和您相似的人太少，得不出可靠的数字，所以这是所有人的数字。",
+  tooFew: "手术前情况和您相近的人太少，得不出可靠的数字，所以这是所有人的数字。", // not read yet
   tooFewThere: (place) => `在${place}做手术的人中，回答这个问题的太少，得不出可靠的数字。`,
   notUsed: (place) => `在${place}做手术的人的回答没有用在这里，因为记录时出了差错。`,
   unreadable: "现在读不到那家医院的数字。请过一会儿再试。",
@@ -111,7 +111,7 @@ export default {
   plants: { "bush-bean": "豆角", sunflower: "向日葵", basil: "罗勒", zucchini: "西葫芦", cucumber: "黄瓜", pumpkin: "南瓜", "sweet-corn": "甜玉米", pea: "豌豆", carrot: "胡萝卜", lettuce: "生菜", radish: "樱桃萝卜", spinach: "菠菜", kale: "羽衣甘蓝" },
 
   whomToCall: "胸口痛、呼吸困难或摔得很重：请拨打999。其他不能等的情况：请拨打111。", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "本页显示英格兰换过髋关节或膝关节的人后来怎么样。请告诉我您想重新做什么，看看每100个像您这样的人中有多少人能做到。",
+  whatThisIs: "本页显示英格兰换过髋关节或膝关节的人后来怎么样。请告诉我您想重新做什么，看看手术前情况和您相近的人里，每100人中有多少人后来能做到。", // not read yet
   whereFrom: "人们第一次换髋关节或膝关节之前，以及手术后大约六个月，英格兰的NHS都问了他们同样的问题。NHS England公布这些回答，不带姓名，本页统计的是2022年4月至2025年3月的手术。",
   whoseIsIt: "这里不是NHS，而是一个独立的网页，没有哪家医院管理或检查过它。它统计的是患者给NHS的回答，不卖任何东西。",
   whoAmI: "我是一个电脑程序，是人工智能（AI），不是真人，也不是医生。我可以让您看到其他人后来怎么样，也可以帮您写下要问外科医生的问题。",
@@ -180,7 +180,7 @@ export default {
   ifHelpIsNeeded: "如果现在有人需要帮助，请拨打999；如果不确定，请拨打111。",
   thereAlready: "这已经在页面上了。",
   ofEveryone: "这是所有人的情况。",
-  thenLikeYou: "想看和您情况相似的人，请在页面上点选，回答关于您自己的问题。",
+  thenLikeYou: "想看手术前情况和您相近的人后来怎么样，请在页面上点选，回答关于您自己的问题。", // not read yet
   tapFirst: "请先在页面上点选，回答关于您自己的问题。这些回答永远不会离开本页。",
   sheetReady: "您的问题单已经在页面上了。请看一看，修改您想改的地方，然后打印。",
   whatAgain: "您希望能重新做什么？",

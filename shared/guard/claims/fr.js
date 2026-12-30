@@ -11,7 +11,7 @@ export default {
     verre/tasse/comprimé*/dose/prix | étude*/hôpital/hôpitaux | cela/ça/ceci`,
   few: "peu | très peu",
   many: "une poignée/vingtaine/dizaine/trentaine/centaine | vingtaine/dizaine/trentaine/centaine | beaucoup/plusieurs/nombreux/nombreuses/nombre/dizaines/centaines/milliers/millions/quelques | quelques unes/uns | seulement/juste quelques | douzaine/douzaines | le double/triple",
-  people: "femmes/femme/hommes/homme/personnes/personne/patients/patientes/patient/patiente/gens/usagers/utilisateurs | femmes/femme/hommes/homme/personnes/personne/patients/patientes/gens comme vous/elle/lui/toi",
+  people: "femmes/femme/hommes/homme/personnes/personne/patients/patientes/patient/patiente/gens/usagers/utilisateurs | femmes/femme/hommes/homme/personnes/personne/patients/patientes/gens comme vous/elle/lui/toi | femmes/hommes/personnes/patients/patientes/gens qui étaient dans la même situation que vous/elle/lui/toi | femmes/hommes/personnes/patients/patientes/gens qui étaient dans la même situation que vous/elle/lui/toi avant l opération",
   them: "d entre elles/eux/vous/nous | d elles/eux | de ceux/celles qui",
   all: "tous/toutes/chacun/chacune/personne/aucun/aucune | tout le monde",
   every: "personne ne/n | tous/toutes les @people | aucun/aucune/chaque @people",

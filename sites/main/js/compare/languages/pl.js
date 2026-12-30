@@ -13,7 +13,7 @@ const WHO = {
 const BEFORE = ["najgorzej", "źle", "średnio", "dość dobrze", "dobrze"];
 /** "osób, które ... miały ten problem, mogło ..." */
 const closed = (who) => (who.includes(", ") ? `${who},` : who);
-const ALIKE = "które były w podobnej sytuacji";
+const ALIKE = "które przed operacją były w podobnej sytuacji jak Pani lub Pan"; // not read yet
 
 export default {
   who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `osób, u których przed operacją było ${isTheirs ? "tak samo" : BEFORE[value]}` : WHO[fact][value]),
@@ -26,7 +26,7 @@ export default {
   hardly: "To prawie żadna różnica.",
   chance: "Taka różnica może być zwykłym przypadkiem.",
 
-  bothLikeYou: (who, n, could, others, m) => `Wśród osób, które poza tym były w podobnej sytuacji, ${n} na 100 ${closed(who)} ${could}, a wśród 100 ${closed(others)} było to ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Wśród osób, które poza tym były przed operacją w podobnej sytuacji jak Pani lub Pan, ${n} na 100 ${closed(who)} ${could}, a wśród 100 ${closed(others)} było to ${m}.`, // not read yet
   ofEveryone: (n, m) => `Wśród wszystkich było to ${n} i ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]}, ${ALIKE}`,
   everyoneLikeYou: (all) => `Wśród wszystkich osób, ${ALIKE}, było to ${all} na 100.`,
