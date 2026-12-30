@@ -20,14 +20,17 @@ from common import DRAWS, EXAMPLE, UNSEEN, OneLine, answered, interval, label, l
 # What the makers call them. Any other is called by the name that was given to ai_ask.py.
 NAMES = {"llama-3.2-3b": "Llama 3.2 3B", "ministral-3-3b": "Ministral 3 3B", "granite-4.0-h-micro": "Granite 4.0 H Micro",
          "qwen3.5-4b": "Qwen3.5 4B", "gemma-4-26b-a4b": "Gemma 4 26B", "gpt-oss-120b": "gpt-oss 120B",
+         "deepseek-v4.1-flash": "DeepSeek V4.1 Flash", "inkling-2-small": "Inkling 2 Small",
          "claude-haiku-5-5": "Claude Haiku 5.5", "claude-opus-5-6": "Claude Opus 5.6"}
 MADE_BY = {"llama": "Meta", "ministral": "Mistral", "granite": "IBM", "qwen3.5": "Alibaba", "gemma": "Google", "gpt": "OpenAI",
-           "claude": "Anthropic"}  # by the first word of the name
+           "deepseek": "DeepSeek", "inkling": "Thinking Machines", "claude": "Anthropic"}  # by the first word of the name
 BILLIONS = {"llama-3.2-3b": 3, "ministral-3-3b": 3, "granite-4.0-h-micro": 3, "qwen3.5-4b": 4, "gemma-4-26b-a4b": 26,
-            "gpt-oss-120b": 120}  # of numbers that it has learned, as its maker rounds them. Not every maker says it
-THINKS = {"gpt-oss-120b": "always", "claude-haiku-5-5": "if a question calls for it",
-          "claude-opus-5-6": "if a question calls for it"}  # when an AI thinks before it answers, without being asked to
-MAY_KNOW = ("claude-haiku-5-5", "claude-opus-5-6")  # learned from texts that are newer than the records of 2024/25
+            "gpt-oss-120b": 120, "deepseek-v4.1-flash": 552, "inkling-2-small": 594}  # of numbers that it has learned, as its
+# maker rounds them. Not every maker says it
+THINKS = {"gpt-oss-120b": "always", "inkling-2-small": "even at its lowest level",
+          "claude-haiku-5-5": "if a question calls for it", "claude-opus-5-6": "if a question calls for it"}  # when an AI thinks before it answers, without being asked to
+# These came out after the records of 2024/25, and may have learned from them
+MAY_KNOW = ("deepseek-v4.1-flash", "inkling-2-small", "claude-haiku-5-5", "claude-opus-5-6")
 UNFINISHED = ("qwen3.5-9b",)  # its answers are kept, but they don't count. ai-alone.md says why
 FAR = 10  # points. We count how often a number is further off than this
 CHECKED = 20  # answers of each AI, drawn at random, that we read ourselves
@@ -53,8 +56,8 @@ HOW_TO_READ = {
     "middle_answer_off_by": f"How far off the middle one of the {TIMES} answers is, on average. Left out in the same way.",
     "billions": "How many billion numbers it has learned, as its maker rounds them. That is how large it is.",
     "ran_here": "Whether it ran on our own computer. If not, it ran in a data centre.",
-    "thinks": "When it thinks before an answer without being asked to. No word here means never. may_know: whether it learned from "
-              "texts that are newer than the records of 2024/25, so that it may have seen what they say.",
+    "thinks": "When it thinks before an answer without being asked to. No word here means never. may_know: whether it came out "
+              "after the records of 2024/25, so that it may have seen what they say.",
     "says_it_does_not_know": "Of 100 answers, how many say so in words, with or without a number.",
     "visitor": "The question in a visitor's words. What the answers say was read by us, not by the program. A source is found if "
                "we could tell what is meant and look into it. say_there_is_none: how many give no number and say that there is no "

@@ -380,6 +380,36 @@ Helium. None of them has been asked it yet.
 - **What we'll say.** If more than half of the answers are close, we'll say that an AI that can search the web is good at this.
   Whatever comes out will stand in docs/WITHOUT-US.md.
 
+**29 December, 19:10, two much larger AIs that anybody may download.** The six so far have 120 billion numbers at most, and
+Claude Haiku 5.5 and Claude Opus 5.6 still wait for a key. The company that runs Gemma for us offers much larger ones by now. So
+two of them get the same questions in the same way. We know what the six have said. Neither of these two has been asked one of
+the 96 questions, or the visitor's, yet.
+
+- **Who.** DeepSeek V4.1 Flash by DeepSeek, with 552 billion numbers, which came out on 10 September 2026, and Inkling 2 Small
+  by Thinking Machines, with 594 billion, which came out on 5 November 2026. We chose them for their size and their price,
+  before we had seen an answer. Another large one there, GLM 5.3, costs about four times as much for each word.
+- **They may have seen the answers.** Both came out after the records of 2024/25, and neither maker says how new their texts
+  are. So what the note of 24 December, 06:49, says about Claude holds for these two: if one of them is good at this, we can't
+  tell whether it knows the records or judges well. For somebody who asks it, that makes no difference.
+- **DeepSeek V4.1 Flash** can switch its thinking off, and in both rounds it is off, as for Gemma. It gets all 96 questions
+  three times in each round. We had meant to ask it once more with thinking. In the rehearsal it wasn't through after 4,000
+  tokens then, in three questions of three at the level that it calls high, nor in two of two at the lowest, low. An answer ends
+  after 4,000 tokens in this test, so there would have been no number. So it isn't asked with thinking.
+- **Inkling 2 Small** thinks before it answers. Before we rehearsed, we had set a rule: it runs as it comes, unless one round of
+  96 would take more than 12,000 of the 24,000 neurons that we allow ourselves in a day (Cloudflare counts what an AI uses in
+  these). Then it runs at its lowest level. A round would have taken 15,000. It does not obey the level called "none": its
+  answers were as long as before. At the next one, "minimal", they were less than a quarter as long. So it runs at "minimal" in
+  both rounds, and gets each question once in each of them. Then it gets those of the first round once more as it comes.
+- **The visitor's question** goes to both of them 20 times.
+- **The order.** First comes the first round of both. Then come DeepSeek's second round, Inkling's second round, Inkling as it
+  comes, and last the visitor's question. Our limit is 24,000 neurons for the day that began at 19:00 today, and the same for
+  the three days after it. If it stops a round, that round goes on the next day. We don't look at the results to decide.
+- **The rehearsal.** Both got questions about people of the year before, which are not among the 96: DeepSeek ten without
+  thinking, and Inkling 23, five of them at "minimal". None of these was cut off, and every one ended with a number on a line of
+  its own.
+- **What we'll say.** The three sentences of the plan hold for these two as for any other. Wherever we name the best and the
+  worst, we mean the best and the worst of all eight then.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result

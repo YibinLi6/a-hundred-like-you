@@ -192,7 +192,8 @@ def may_know(ais):
     newer = [ai["name"] for ai in ais if ai["may_know"]]
     if not newer:
         return "The AIs had learned all they know before that."
-    return f"{listed(newer)} may have seen it, because they learned later than that. The others had learned all they know before."
+    return (f"{listed(newer)} came out later than that, so {'it' if len(newer) == 1 else 'they'} may have seen it. The others had "
+            "learned all they know before.")
 
 
 def when_it_asks(found, asking):
