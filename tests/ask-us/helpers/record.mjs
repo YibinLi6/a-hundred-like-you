@@ -12,4 +12,4 @@ export async function keep(name, counted, file = RECORD) {
   await writeWhole(file, `${JSON.stringify(saved, null, 2)}\n`);
 }
 
-export const today = () => new Date().toISOString().slice(0, 10);
+export const today = () => new Date().toLocaleDateString("sv"); // the date where it is run, as 2026-12-29

@@ -29,17 +29,18 @@ people it counted, so your visitor can notice that.
 ## Does a model ask at the right moment?
 
 An AI wrote 38 messages for this that had never seen our lines. We
-gave each of them to three models, once, on 28 December 2026. Our lines have changed a little since then: they now say what
-to do about a danger, and what stands behind "Disability:". We have not measured them again. The last column is for a site
-that asks all four of our places. We only looked at whom a model asked at once.
+gave each of them to three models, once, on 29 December 2026, with our lines as they stand in [Ask us](../ASK-US.md) now.
+The day before, with lines that said a little less, each of these counts was the same, or one or two apart. The last column
+is for a site that asks all four of our places. We only looked at whom a model asked at once.
 
 | | For us: it asked us | Not for us: it left us alone | For one of four: it asked that one |
 | --- | --- | --- | --- |
-| Gemma 4 26B | 11 of 12 | 9 of 10 | 11 of 16 |
-| GLM 4.7 Flash | 12 of 12 | 8 of 10 | 10 of 16 |
-| Granite 4.0 H Micro | 11 of 12 | 3 of 10 | 10 of 16 |
+| Gemma 4 26B | 11 of 12 | 9 of 10 | 12 of 16 |
+| GLM 4.7 Flash | 12 of 12 | 6 of 10 | 11 of 16 |
+| Granite 4.0 H Micro | 11 of 12 | 4 of 10 | 9 of 16 |
 
-Granite is a very small model, and it asks us about nearly everything. Then our reply says what we can't answer.
+Granite is a very small model, and it asks us about most of what isn't for us, too. Then our reply says what we can't
+answer.
 We had chosen the words of our lines on other messages. On those, each of the three asked us in 12 of 12, and
 left us alone in 8 to 10 of 10. So new messages are harder, and yours will be, too.
 
