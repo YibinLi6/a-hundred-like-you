@@ -147,9 +147,7 @@ export const WRITE_SHEET = {
 const COUNT_PEOPLE_LIKE = {
   name: "count_people_like",
   description: "Counts how it went for people like someone after a first hip or knee replacement in England.",
-  inputSchema: object({
-    request: text("The whole request, word for word, every sentence.", { minLength: 1, maxLength: 4000 }),
-  }),
+  inputSchema: object({ request: text("The whole request, word for word, every sentence.", { maxLength: 4000 }) }),
 };
 
 /** { action: { description, parameters } }, the way a network file says it. */

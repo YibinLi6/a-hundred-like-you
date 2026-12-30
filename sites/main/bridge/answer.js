@@ -6,6 +6,7 @@ import { askedAboutUs, isAboutBoth } from "../agents/for-others.js";
 import { languageOf } from "../agents/language.js";
 import { isAboutChild, notCounted, onLater, saysFirst } from "../agents/not-counted.js";
 import { speaksOfDying } from "../agents/dying.js";
+import { readAsk } from "../count/ask.js";
 import { askedIn } from "./asked.js";
 import { unfold } from "./form.js";
 import { ALL_OF_ENGLAND, atHospital, atSeveral, hospitalsAsked } from "./hospital.js";
@@ -149,10 +150,12 @@ export async function answerRequest(asked, { count, words, site, sites = {} }) {
 /**
  * Answers one of our own desks, which asks in one of the sentences of count/ask.js.
  *
- * :param question: what it asks about, from the catalogue
- * :param facts: about whom
+ * :param asked: what it asks
+ * :return: a report, with numbers for a picture. Null when these are other words than ours
  */
-export async function answerDesk({ question, facts }, { count, site }) {
+export async function answerDesk(asked, { count, site }) {
+  const { question, facts } = readAsk(asked, count.catalogue) ?? {};
+  if (!question) return null;
   const read = await readFor(question, { facts }, count);
   return forDesk(sayRead({ read: [read], link: `${site}#${question.id}` }), read);
 }

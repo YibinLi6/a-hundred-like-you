@@ -93,7 +93,7 @@ test("a desk gets the numbers of the count, and they are those of what is said",
     ["knee-urine", { sex: "man" }, null],
     ["hip-better", {}, "conditions"],
   ]) {
-    const { report, counted, ...more } = await answerDesk({ question: question(id), facts }, { count, site: SITE });
+    const { report, counted, ...more } = await answerDesk(sayAsk(question(id), facts), { count, site: SITE });
     const { steps, chosen, everyone, desks } = count.answer(id, facts),
       step = steps[chosen] ?? everyone;
     const {
@@ -130,7 +130,7 @@ test("a desk gets the numbers of the count, and they are those of what is said",
 
 test("too few people like that even in all of England: it counts a wider group, and says which", when, async () => {
   const facts = { now: "4", disability: "yes", conditions: "2+" };
-  const { counted } = await answerDesk({ question: question("hip-stairs"), facts }, { count, site: SITE });
+  const { counted } = await answerDesk(sayAsk(question("hip-stairs"), facts), { count, site: SITE });
   const { steps, chosen } = count.answer("hip-stairs", facts);
   assert.ok(Object.keys(steps[chosen].match).length < 3, "or this test needs a rarer group");
   assert.deepEqual([counted.group, counted.people, counted.next], [steps[chosen].match, steps[chosen].people, []]);
@@ -139,10 +139,10 @@ test("too few people like that even in all of England: it counts a wider group, 
 test("a region that is missing is named, and without any region there is no figure", when, async () => {
   const facts = { sex: "woman" },
     ask = async () =>
-      answerDesk(
-        { question: question("knee-kneel"), facts },
-        { count: await Count.open({ base: SITE, fetch: world.fetch, patience: 500 }), site: SITE },
-      );
+      answerDesk(sayAsk(question("knee-kneel"), facts), {
+        count: await Count.open({ base: SITE, fetch: world.fetch, patience: 500 }),
+        site: SITE,
+      });
   try {
     world.break("http://london.test/bundles/knee-kneel.bin", "missing");
     const { counted } = await ask();
@@ -179,6 +179,8 @@ test("only our own desks get numbers for a picture, and they get a finished repo
     );
     assert.deepEqual(Object.keys(inOtherWords), ["report", "sly_data"]);
     assert.match(inOtherWords.report, /^About six months after a new knee, \d+ of 100 women could kneel/);
+    const { reply } = await execute({ request: "" }); // some send nothing, to see whether we are there
+    assert.match(reply, /^Only first operations on a hip or a knee are counted here\. Ask, for example, how many/);
   } finally {
     globalThis.fetch = real;
   }

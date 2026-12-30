@@ -15,6 +15,7 @@ import {
   whatItAsks,
   WHOSE_AI,
 } from "./for-others.js";
+import "./words.js"; // whoever needs a reply asks something, so the key words needn't wait for the cards
 
 const COPY = "word for word, from its first word to its link";
 const ONE = `Answer with this reply, ${COPY}.`;

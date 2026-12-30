@@ -7,7 +7,6 @@
 
 import { callFor, MOST_CHARACTERS, PASS_ON } from "../agents/for-others.js";
 import { Words } from "../agents/words.js";
-import { readAsk } from "../count/ask.js";
 import { Count } from "../count/count.js";
 import { answerDesk, answerRequest } from "./answer.js";
 import { inFull, inShort } from "./reply.js";
@@ -31,7 +30,6 @@ export function registerActions({ register }) {
         request: {
           type: "string",
           description: "The whole request, word for word, every sentence.",
-          minLength: 1,
           maxLength: MOST_CHARACTERS,
         },
       },
@@ -45,8 +43,8 @@ export function registerActions({ register }) {
       const count = await Count.open({ base: SITE });
       const isOurs = count.regions.some(({ origin }) => new URL(origin).origin === callerOrigin);
       // Our desks ask in sentences that code can read, and show the answer on their own page.
-      const asked = isOurs && readAsk(request, count.catalogue);
-      if (asked) return answerDesk(asked, { count, site: SITE });
+      const toDesk = isOurs && (await answerDesk(request, { count, site: SITE }));
+      if (toDesk) return toDesk;
       const said = await answerRequest(request, { count, words: new Words(count.catalogue), site: SITE, sites: SITES });
       const reply = inFull(said);
       // A report ends the work of the agent that asked, so on our own pages no model has to repeat it.

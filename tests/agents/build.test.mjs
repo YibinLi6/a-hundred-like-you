@@ -211,6 +211,17 @@ test("the network file describes the page's actions in the page's own words", as
   assert.deepEqual(entries, IN_THE_NETWORK);
 });
 
+// Rayo, a search engine for agentic websites, reads these files as text. It looks into six others that a
+// file names, and of a file with seven it says: "Its shared actions could not all be read."
+test("what a site shares can be read without running it, in a file that names six others at most", () => {
+  for (const site of ["main", "evidence", "recovery", "desk"]) {
+    const code = read(`sites/${site}/bridge/bridge-actions.js`),
+      others = [...code.matchAll(/(?:^import|\bfrom) "(\.{1,2}\/[^"]+)"/gm)].map(([, file]) => file);
+    assert.ok(others.length > 0 && others.length <= 6, `${site}: ${others.join(", ")}`);
+    assert.doesNotMatch(code, /^export\b.* from |\bimport\(/m, `${site}: it doesn't look into those`);
+  }
+});
+
 test("a network that breaks a rule is not built, and the reason is plain", () => {
   const text = read(SITES.evidence.file);
   const build =
