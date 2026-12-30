@@ -189,7 +189,7 @@ def with_the_web(found):
 
 {listed(again["by"])} then read all {whole_group["answers"]} answers again, without names and without knowing how we had read them. They agreed with
 each other in all {again["places"]} places, and with us in {again["places"] - again["we_had_differed_in"]}. In the other {spelled(again["we_had_differed_in"])} we now say what they say. {spelled(again["we_had_taken_for_published_nowhere"]).capitalize()} times, an answer only says that there is no
-single number, and we had taken that for "nobody has published it". Which answers are close is as it was. [Their reading](data/ai-alone/with-the-web-read-again.json) is
+single number, and we had taken that for "nobody has published it". Which answers are close didn't change. [Their reading](data/ai-alone/with-the-web-read-again.json) is
 online, too."""
     half = whole_group["answers"] / 2
     worse = "" if not worse else (
@@ -204,8 +204,8 @@ them is at most {FAR} points away from what such women reported, which is {her["
 
 {table(head, rows)}
 
-Some answers say "fewer than 30 to 40", for example. We read that as 30 to 40. A number about everybody with a new knee doesn't
-count, also when the answer adds that women like her do worse. Nor does one about women whose disability is no hindrance.{unclear}{worse} That some answers say the figure could be counted in the NHS's
+Some answers say "fewer than 30 to 40", for example. We read that as 30 to 40.{unclear} A number about everybody with a new knee doesn't
+count, also when the answer adds that women like her do worse. Nor does one about women whose disability is no hindrance.{worse} That some answers say the figure could be counted in the NHS's
 records we had not foreseen. So we counted it only once we had read the first ones.{finer}{again}
 
 These are the studies that they name most often. We looked for each of them, and found {"them all" if found_ones == len(sources) else spelled(found_ones)}:
