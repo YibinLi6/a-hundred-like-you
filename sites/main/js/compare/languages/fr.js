@@ -26,11 +26,11 @@ export default {
   hardly: "Il n'y a presque pas de différence.",
   chance: "Le hasard seul pourrait expliquer cette différence.",
 
-  bothLikeYou: (who, n, could, others, m) => `Sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}, parmi les personnes qui étaient dans la même situation que vous avant l'opération sur tous les autres points.`, // not read yet
+  bothLikeYou: (who, n, could, others, m) => `Parmi les personnes qui étaient dans la même situation que vous avant l'opération sur tous les autres points, sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`, // not read yet
   ofEveryone: (n, m) => `Pour l'ensemble des personnes, c'était ${n} et ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`, // not read yet
   everyoneLikeYou: (all) => `C'était ${all} sur 100 pour l'ensemble des personnes ${ALIKE}.`, // not read yet
-  agesLikeYou: (could, a, b, c, d) => `${a} personnes de moins de 60 ans sur 100, parmi celles ${ALIKE}, ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `Sur 100 personnes de moins de 60 ans ${ALIKE}, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`, // not read yet
 
   noAges: "Je ne peux pas comparer les âges pour l'instant. Il manque une région dans le chiffre de la page, et les chiffres par âge ne sont disponibles que pour toutes les régions réunies.",
 

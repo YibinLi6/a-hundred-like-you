@@ -28,7 +28,7 @@ export default {
   hardly: "Aproape că nu este nicio diferență.",
   chance: "Diferența aceasta poate veni și numai din întâmplare.",
 
-  bothLikeYou: (who, n, could, others, m) => `Din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}, printre oamenii care înainte de operație erau în rest într-o situație asemănătoare cu a dumneavoastră.`, // not read yet
+  bothLikeYou: (who, n, could, others, m) => `Printre oamenii care înainte de operație erau în rest într-o situație asemănătoare cu a dumneavoastră, din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`, // not read yet
   ofEveryone: (n, m) => `La toți oamenii la un loc, cifrele au fost ${n} și ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`, // not read yet
   everyoneLikeYou: (all) => `Cifra a fost ${all} din 100 la toți oamenii ${ALIKE}.`, // not read yet

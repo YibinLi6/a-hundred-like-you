@@ -24,7 +24,7 @@ export default {
   hardly: "Quase não há diferença.",
   chance: "Essa diferença pode dever-se apenas ao acaso.",
 
-  bothLikeYou: (who, n, could, others, m) => `Em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}, entre quem, antes da operação, estava em tudo o resto numa situação como a sua.`, // not read yet
+  bothLikeYou: (who, n, could, others, m) => `Entre quem, antes da operação, estava em tudo o resto numa situação como a sua, em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`, // not read yet
   ofEveryone: (n, m) => `Entre todas as pessoas, os números foram ${n} e ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`,
   everyoneLikeYou: (all) => `O número foi ${all} em 100 entre todas as pessoas ${ALIKE}.`, // not read yet

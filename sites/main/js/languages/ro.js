@@ -17,7 +17,7 @@ const COULD = {
   limp: ({ because }) => `nu șchiopătau ${because}, sau doar din când în când`,
   work: () => "puteau să își facă munca obișnuită și treburile casei, iar durerea îi încurca puțin sau deloc",
   giveway: () => "nu simțeau că genunchiul ar putea ceda, sau doar din când în când",
-  socks: () => "puteau să își pună singuri șosetele sau ciorapii cu dificultate mică sau fără dificultate",
+  socks: () => "puteau să își pună singuri șosetele, ciorapii sau dresurile cu dificultate mică sau fără dificultate", // not read yet
   shop: () => "puteau să facă singuri cumpărăturile pentru casă cu dificultate mică sau fără dificultate",
   stairs: ({ at }) => `puteau să ${at === JOINT.knee.at ? "coboare" : "urce"} un rând de scări cu dificultate mică sau fără dificultate`,
   better: ({ at }) => `au spus că problemele ${at} erau mult mai mici decât înainte`,
@@ -170,7 +170,7 @@ export default {
   heardBut: (words, others) => `Am auzit ${words}, dar nimeni nu a fost întrebat despre ${others}.`,
   nobodyAsked: (others) => `Nimeni nu a fost întrebat despre ${others}.`,
   notAsked: "Nimeni nu a fost întrebat despre asta.",
-  onlyThere: { kneel: "dacă puteau să îngenuncheze", giveway: "dacă simțeau că genunchiul ar putea ceda", sudden: "dacă aveau dureri bruște și puternice", socks: "dacă puteau să își pună singuri șosetele sau ciorapii" },
+  onlyThere: { kneel: "dacă puteau să îngenuncheze", giveway: "dacă simțeau că genunchiul ar putea ceda", sudden: "dacă aveau dureri bruște și puternice", socks: "dacă puteau să își pună singuri șosetele, ciorapii sau dresurile" }, // not read yet
   notWith: (joint, topics) => `Oamenii cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou nu au fost întrebați ${topics}.`,
   whatElse: "Ce altceva contează pentru dumneavoastră?",
   closest: (question, could) => `Cea mai apropiată întrebare: câți oameni ${could}?`,

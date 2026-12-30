@@ -17,7 +17,7 @@ const COULD = {
   limp: ({ because }) => `não coxeavam por causa ${because}, ou só de vez em quando`,
   work: () => "conseguiam fazer o seu trabalho habitual e as tarefas de casa com pouca ou nenhuma dor a atrapalhar",
   giveway: () => "não sentiam que o joelho podia falhar, ou só de vez em quando",
-  socks: () => "conseguiam calçar sozinhas meias ou collants com pouca ou nenhuma dificuldade",
+  socks: () => "conseguiam calçar sozinhas as meias ou a meia-calça com pouca ou nenhuma dificuldade", // not read yet
   shop: () => "conseguiam fazer sozinhas as compras da casa com pouca ou nenhuma dificuldade",
   stairs: ({ inside }) => `conseguiam ${inside === JOINT.knee.inside ? "descer" : "subir"} um lance de escadas com pouca ou nenhuma dificuldade`,
   better: ({ inside }) => `disseram que os seus problemas ${inside} estavam muito melhores do que antes`,
@@ -53,7 +53,7 @@ const BY_AGE = { young: ", e abaixo dos 60 anos este número era um pouco mais b
 export default {
   label: { knee: "Prótese do joelho", hip: "Prótese da anca" },
   could: ({ id, joint }) => COULD[id.slice(joint.length + 1)]?.(JOINT[joint]),
-  when: ({ kind, joint }) => `${kind === "worry" ? "segundo contaram " : ""}cerca de seis meses depois de uma prótese ${JOINT[joint].because}`,
+  when: ({ kind, joint }) => `${kind === "worry" ? "segundo contaram " : ""}cerca de seis meses depois de uma prótese ${JOINT[joint].because}${joint === "hip" ? " (quadril)" : ""}`, // not read yet
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
   likeYou: (n, could, when) => `${n} em cada 100 pessoas que antes da operação estavam numa situação como a sua ${could}, ${when}.`, // not read yet
@@ -170,7 +170,7 @@ export default {
   heardBut: (words, others) => `Ouvi ${words}, mas ninguém foi questionado sobre ${others}.`,
   nobodyAsked: (others) => `Ninguém foi questionado sobre ${others}.`,
   notAsked: "Ninguém foi questionado sobre isso.",
-  onlyThere: { kneel: "se conseguiam ajoelhar-se", giveway: "se sentiam que o joelho podia falhar", sudden: "se tinham dores súbitas e fortes", socks: "se conseguiam calçar sozinhas meias ou collants" },
+  onlyThere: { kneel: "se conseguiam ajoelhar-se", giveway: "se sentiam que o joelho podia falhar", sudden: "se tinham dores súbitas e fortes", socks: "se conseguiam calçar sozinhas as meias ou a meia-calça" }, // not read yet
   notWith: (joint, topics) => `Às pessoas com ${{ knee: "um joelho novo", hip: "uma anca nova" }[joint]} não se perguntou ${topics}.`,
   whatElse: "O que mais é importante para si?",
   closest: (question, could) => `A pergunta mais próxima: quantas pessoas ${could}?`,
