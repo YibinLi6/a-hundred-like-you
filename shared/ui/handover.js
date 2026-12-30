@@ -61,12 +61,12 @@ export function taker({ who = 26, colours = FLOOR, desk = "#F9C22E", waits = fal
     pose = { who, pose: waits ? "attend" : "take", facing: "left", size: SIZE, colours };
   const { left } = drawPerson(new SvgPen(1, 1), pose);
   drawPerson(pen, { ...pose, x: (waits ? ON_DESK : 0) - left.x, y: FEET });
-  // The desk, with a gap in the ground colour where it stands in front of the person.
+  // The desk, with a gap in the ground colour where it stands in front of the person. The gap also hides the tip of a shoe.
   const box = (x, y, width, height, colour) => {
     pen.fillStyle = colour;
     pen.fillRect(x, y, width, height);
   };
-  box(22, 116, 188, 94, colours.ground);
+  box(18, 116, 192, 94, colours.ground);
   for (const [x, y, width, height] of [
     [26, 120, 184, 12],
     [38, 136, 172, 74],
