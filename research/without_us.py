@@ -285,8 +285,8 @@ def how_far_off(found):
                    f"{goals[high]['truth']} of 100 {question(high)['can']}. The AIs said {whole(said(high))}.")
     thought = [ai for ai in ais if off([ai], "thinking")]
     helps = all(ai["thinking"]["off_by"] < ai["thinking"]["off_by_without_it"] for ai in thought)
-    then = [f"{ai['name']} was then {ai['thinking']['off_by']:.0f} points off instead of {ai['thinking']['off_by_without_it']:.0f}"
-            f"{some_of(ai['thinking'], found)}" for ai in thought]
+    then = [f"{ai['name']} {'' if n else 'was '}{ai['thinking']['off_by']:.0f} {'' if n else 'points off '}instead of "
+            f"{ai['thinking']['off_by_without_it']:.0f}{some_of(ai['thinking'], found)}" for n, ai in enumerate(thought)]
     others = {}
     for ai in ais:
         if ai["thinks"]:
@@ -294,7 +294,7 @@ def how_far_off(found):
     anyway = "".join(f" {listed(names)} {'does' if len(names) == 1 else 'do'} so {when}." for when, names in others.items())
     thinking = "" if not thought else (
         f"\n\n**Thinking first {'helps, but it' if helps else 'does not help all of them, and it'} takes many times as long.** "
-        f"{listed(then)}.{anyway}")
+        f"With it, {listed(then)}.{anyway}")
     in_words = "\n\n" + " ".join(way) if way else ""
     return f"""## How far off, on its own
 
