@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isDeepStrictEqual } from "node:util";
 import { cutByBar, faultsOf, goTo, lettersOf, spaceOut } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
 import { letter } from "../helpers/offers.mjs";
@@ -96,6 +97,22 @@ const peopleIn = (page) =>
 /** Two pictures of the page, so that everything has found its place. */
 const settled = (page) =>
   page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+/**
+ * The box of an element once it stands still. After a window has changed its size, the page measures itself and moves again,
+ * and on a busy computer each picture of it takes a while.
+ */
+async function atRest(page, selector) {
+  let last = null;
+  for (let i = 0; i < 25; i += 1) {
+    await page.waitForTimeout(80);
+    await settled(page);
+    const [now] = await boxes(page, selector);
+    if (isDeepStrictEqual(now, last)) break;
+    last = now;
+  }
+  return last;
+}
 
 /** What the guide's bar cuts in two, once the last words have come. While they change nothing moves. */
 async function cutAtRest(page) {
@@ -835,8 +852,7 @@ export function looks(world) {
           const [width, height] = size.split("x").map(Number),
             at = `${id} at ${size}, ${start ? "already true" : "not yet"}, ${shown ? "from everyone" : "to everyone"}`;
           await page.setViewportSize({ width, height });
-          await page.waitForTimeout(80);
-          const [people] = await boxes(page, "#answer .stand");
+          const people = await atRest(page, "#answer .stand");
           // Whoever can do it already hears what they could lose, too, and that takes a line or two.
           assert.ok(people.height >= (start ? enough - 35 : enough), `${at}: people have ${people.height} pixels`);
           const places = () => Promise.all(["#answer .switch", "#answer .stand"].map((part) => boxes(page, part)));
