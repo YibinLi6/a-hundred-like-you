@@ -228,7 +228,8 @@ messages, and the right question in 9 of 10.
 - **gpt-oss-20b** thinks before it speaks. The listener may use 12 tokens, and in all 94 messages they were gone before
   its word came. We have not tried it with more.
 - The same three steps with the guide went wrong with all three models, ours too, and so did the same three questions
-  for the desks. Those three went to the other desk because our own code chose it, and no model did.
+  for the desks. Those three went to the other desk because our own code chose it, and no model did. We have mended
+  that code since, and it now sends all ten to the right desk. The table stands as we measured it that day.
 
 ## Limits of the free plan
 
