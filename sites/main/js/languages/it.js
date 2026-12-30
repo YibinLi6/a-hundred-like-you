@@ -56,11 +56,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "secondo quanto hanno raccontato " : ""}circa sei mesi dopo una protesi ${JOINT[joint].at}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Su 100 persone simili a lei, ${n} ${could}, ${when}.`,
+  likeYou: (n, could, when) => `Su 100 persone che prima dell'operazione erano in una situazione simile alla sua, ${n} ${could}, ${when}.`, // not read yet
   everyone: (n, could, when) => `Su 100 persone, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Su 100 persone operate a ${place}, ${n} ${could}, ${when}.`,
   inEngland: (n, could) => `In tutta l'Inghilterra, su 100 persone, ${n} ${could}.`,
-  compared: (n, could, all) => `Su 100 persone simili a lei, ${n} ${could}. Fra tutte le persone, la cifra era ${all} su 100.`,
+  compared: (n, could, all) => `Su 100 persone che prima dell'operazione erano in una situazione simile alla sua, ${n} ${could}. Fra tutte le persone, la cifra era ${all} su 100.`, // not read yet
 
   between: [", ", ", e ", "."],
   thanBefore: ["per {n} su 100 andava meglio di prima dell'operazione", "per {n} era uguale", "per {n} andava peggio", "per {n} su 100 era come prima dell'operazione", "per nessuno andava peggio"],
@@ -68,11 +68,11 @@ export default {
 
   within: (usual, low, high) => `Una cifra così può uscire anche solo per caso: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte avrebbe risultati fra ${low} e ${high}.`,
   outside: (usual, low, high) => `Di rado il solo caso porta a una cifra così: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte avrebbe risultati fra ${low} e ${high}, ma non tutti.`,
-  far: (usual, low, high) => `Il caso da solo spiega poco la differenza: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte avrebbe risultati fra ${low} e ${high}.`,
+  far: (usual, low, high) => `Difficilmente il solo caso basta a spiegare la differenza: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte avrebbe risultati fra ${low} e ${high}.`, // not read yet
   usual: (n, alike) => `${alike ? "fra persone che prima dell'operazione erano in una situazione simile," : "in tutta l'Inghilterra"} il valore abituale è ${n} su 100`,
   form: (usual) => `${usual}, ma la differenza può venire dal modulo: molti moduli di questo ospedale sembrano essere stati raccolti in un altro modo.`,
   noUsual: "Questa pagina non può dire che cosa sarebbe abituale lì, quindi la cifra da sola dice poco.",
-  everybodyThere: "Questa cifra vale per tutte le persone che hanno risposto lì. Nessun sito di ospedale la riporta solo per una parte di loro, perché si potrebbe riconoscere qualcuno.",
+  everybodyThere: "Questa cifra vale per tutte le persone che hanno risposto lì. Il sito di un ospedale non la riporta mai solo per una parte di loro, perché si potrebbe riconoscere qualcuno.", // not read yet
 
   topics: { now: "com'era prima dell'operazione", disability: "avere o no una disabilità", conditions: "altre malattie", sex: "essere donna o uomo", long: "da quanto tempo durava il problema", anxious: "sentirsi in ansia o giù" },
   sameAnswers: (n, topics) => `Sono ${n} persone che hanno risposto come lei su questi punti: ${topics}.`,
@@ -85,7 +85,7 @@ export default {
   notCounted: "Qui nessuno ha contato quante sono morte, né com'è andata a chi non ha risposto.",
 
   notAForecast: "È quello che è successo ad altri, non quello che succederà a lei.",
-  tooFew: "Ci sono troppo poche persone simili a lei per dire qualcosa di affidabile, quindi questa cifra riguarda tutti.",
+  tooFew: "Troppo poche persone prima dell'operazione erano in una situazione simile alla sua per dire qualcosa di affidabile, quindi questa cifra riguarda tutti.", // not read yet
   tooFewThere: (place) => `Troppo poche persone operate a ${place} hanno risposto a questo per dire qualcosa di affidabile.`,
   notUsed: (place) => `Le risposte delle persone operate a ${place} non si usano per questo, perché qualcosa è andato storto quando sono state registrate.`,
   unreadable: "In questo momento non si possono leggere le cifre di quell'ospedale. Riprovi fra poco.",
@@ -93,7 +93,7 @@ export default {
   missing: (regions) => `Questo è senza contare ${regions}: in questo momento non si possono usare le cifre di lì.`,
   notSent: (site) => `Non è stato inviato niente, quindi non so che cosa direbbe quel sito. Può chiedermelo di nuovo o aprire da sé la sua pagina: ${site}.`,
   noAnswer: (site) => `Quel sito non ha risposto, quindi non so che cosa direbbe. Riprovi fra poco o apra da sé la sua pagina: ${site}.`,
-  tooMuch: (site) => `${site} richiedeva troppo lavoro all'IA per una sola domanda, quindi ho interrotto. Può aprire la sua pagina direttamente.`,
+  tooMuch: (site) => `Quel sito chiedeva troppo all'IA per una sola domanda, quindi ho interrotto. Può aprirne la pagina da sé: ${site}.`, // not read yet
   noHospital: "Non ha scelto nessun ospedale, quindi non è stato chiesto a nessuno. Me lo chieda di nuovo quando vuole sceglierne uno.",
   takeToo: "Allora prenda anche questa scheda.",
   notNeeded: "Allora quella scheda non le serve.",
@@ -113,7 +113,7 @@ export default {
   plants: { "bush-bean": "fagioli", sunflower: "girasoli", basil: "basilico", zucchini: "zucchine", cucumber: "cetrioli", pumpkin: "zucche", "sweet-corn": "mais dolce", pea: "piselli", carrot: "carote", lettuce: "lattuga", radish: "ravanelli", spinach: "spinaci", kale: "cavolo riccio" },
 
   whomToCall: "Dolore al petto, fiato corto o una brutta caduta: chiami il 999. Per qualsiasi altra cosa che non può aspettare, chiami il 111.", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "Questa pagina mostra com'è andata a persone in Inghilterra che hanno ricevuto un'anca o un ginocchio nuovo. Mi dica che cosa vuole poter fare di nuovo, e veda quante su 100 persone simili a lei ci riuscivano.",
+  whatThisIs: "Questa pagina mostra com'è andata a persone in Inghilterra che hanno ricevuto un'anca o un ginocchio nuovo. Mi dica che cosa vuole poter fare di nuovo, e vedrà quante persone su 100, fra quelle che prima dell'operazione erano in una situazione simile alla sua, ci riuscivano dopo.", // not read yet
   whereFrom: "In Inghilterra il NHS ha fatto le stesse domande prima di una prima protesi d'anca o di ginocchio e circa sei mesi dopo. NHS England pubblica le risposte senza nomi, e questa pagina le conta: operazioni da aprile 2022 a marzo 2025.",
   whoseIsIt: "Questo non è il NHS: è una pagina indipendente, e nessun ospedale la gestisce o l'ha controllata. Conta le risposte che i pazienti hanno dato al NHS e non vende niente.",
   whoAmI: "Sono un programma per computer, un'IA, non una persona né un medico. Posso mostrarle com'è andata ad altri e aiutarla a scrivere le domande per il suo chirurgo.",
@@ -159,7 +159,7 @@ export default {
   notWithdrawn: (n, name) => (n === 1 ? `Questo studio non è stato ritirato: ${name}.` : `Nessuno di questi ${n} studi è stato ritirato.`),
   withdrawn: (name) => `Questo studio è stato ritirato: ${name}. Non ci faccia affidamento.`,
   lookedOn: (day) => `CiteGuard, il sito di un altro gruppo, ha controllato in data ${day}.`,
-  citesWithdrawn: (name) => `Questo studio (${name}) cita un lavoro che è stato ritirato, ma questo da solo non lo rende sbagliato.`,
+  citesWithdrawn: (name) => `Lo studio (${name}) cita un lavoro che è stato ritirato, ma questo da solo non rende sbagliato uno studio.`, // not read yet
   halfLooked: "Non sempre ha potuto consultare entrambi i registri della ricerca.",
   noWordOn: (n) => (n === 1 ? "Su un altro studio non ha risposto, e questo non dice nulla al riguardo." : `Su altri ${n} studi non ha risposto, e questo non dice nulla al riguardo.`),
   noCiteGuard: "In questo momento CiteGuard non è raggiungibile, e questo non dice nulla sugli studi.",
@@ -181,7 +181,7 @@ export default {
   ifHelpIsNeeded: "Se qualcuno ha bisogno di aiuto subito, chiami il 999, o il 111 se non è sicuro.",
   thereAlready: "È già nella pagina.",
   ofEveryone: "Questo vale per tutti.",
-  thenLikeYou: "Per vedere persone simili a lei, risponda alle domande su di lei nella pagina, toccando le risposte.",
+  thenLikeYou: "Per vedere com'è andata alle persone che prima dell'operazione erano in una situazione simile alla sua, risponda alle domande su di lei nella pagina, toccando le risposte.", // not read yet
   tapFirst: "Risponda prima alle domande su di lei nella pagina, toccando le risposte. Quelle risposte non lasciano mai questa pagina.",
   sheetReady: "Il suo foglio è nella pagina. Lo legga, cambi quello che vuole e lo stampi.",
   whatAgain: "Che cosa vorrebbe poter fare di nuovo?",

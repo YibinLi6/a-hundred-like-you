@@ -249,6 +249,16 @@ const LIKE_YOU = [
   "Sizinle benzer durumda olan kişiler genellikle diz çökebiliyor.",
   "Size benzeyen kişiler genellikle diz çökebiliyor.",
   "很多像您这样的人可以跪下。",
+  "Viele Menschen, denen es vor der Operation ähnlich ging wie Ihnen, können wieder knien.",
+  "95 von 100 Menschen, denen es vor der Operation ähnlich ging wie Ihnen, konnten knien.",
+  "Muchas personas que estaban como usted antes de la operación podían arrodillarse.",
+  "Beaucoup de personnes qui étaient dans la même situation que vous avant l'opération pouvaient s'agenouiller.",
+  "Molte persone che prima dell'operazione erano in una situazione simile alla sua riuscivano a inginocchiarsi.",
+  "Wiele osób, które przed operacją były w podobnej sytuacji jak Pani lub Pan, mogło uklęknąć.",
+  "Muitas pessoas que antes da operação estavam numa situação como a sua conseguiam ajoelhar-se.",
+  "Mulți oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră puteau îngenunchea.",
+  "Ameliyattan önce sizinle benzer durumda olan kişiler genellikle diz çökebiliyor.",
+  "很多手术前情况和您相近的人可以跪下。",
 ];
 
 test("a share of people like the visitor is struck in the words of our own sentences", () => {

@@ -11,7 +11,7 @@ export default {
   few: "wenige/wenigen/wenigsten | nur/bloß ein paar | nur einige",
   many: "eine Handvoll | Handvoll | ein paar/Dutzend | viele/vielen/mehrere/etliche/zahlreiche/zahllose/unzählige/Dutzende/Hunderte/Tausende/Millionen/Unmengen | eine Menge | Dutzend | das Doppelte/Dreifache | die doppelte/dreifache Zahl/Anzahl/Menge",
   people: "Frauen/Frau/Männer/Mann/Menschen/Mensch/Leute/Personen/Person/Patienten/Patient/Patientinnen/Patientin/Teilnehmer/Betroffenen/Operierten | Frauen/Frau/Männer/Mann/Menschen/Leute/Personen/Patienten/Patientinnen wie Sie/Ihnen/du/dir/ihr/er/ihm | Frauen/Männer/Menschen/Leute/Personen/Patienten/Patientinnen @likeYou",
-  likeYou: "die Ihnen/dir/euch/ihr/ihm ähnlich sind/waren | die Ihnen/dir/euch/ihr/ihm sonst/sehr ähnlich sind/waren",
+  likeYou: "die Ihnen/dir/euch/ihr/ihm ähnlich sind/waren | die Ihnen/dir/euch/ihr/ihm sonst/sehr ähnlich sind/waren | denen es ähnlich ging wie Ihnen/dir/ihr/ihm | denen es vor der Operation ähnlich ging wie Ihnen/dir/ihr/ihm | denen es vor der Operation sonst ähnlich ging wie Ihnen/dir/ihr/ihm",
   them: "von ihnen/uns/denen/diesen | derer | der Operierten/Betroffenen/Befragten",
   all: "alle/jede/jeder/keine/keiner/niemand",
   every: "alle/jede/jeder/keine/kein @people",

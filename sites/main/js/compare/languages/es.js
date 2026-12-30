@@ -16,7 +16,7 @@ const AFTERWARDS = {
 };
 const EASILY = "podían hacerlo después, con poca o ninguna dificultad";
 const aged = (people) => ({ "under 60": `${people} menores de 60 años`, "60 to 69": `${people} de 60 a 69 años`, "70 to 79": `${people} de 70 a 79 años`, "80 or over": `${people} de 80 años o más` });
-const AGED = aged("personas"), AGED_LIKE_YOU = aged("personas como usted");
+const AGED = aged("personas");
 /** A group as the page calls it: "personas que antes de la operación no podían arrodillarse". */
 const named = (question, match) => String(new Sentence(() => groupOf(question, { match }).say(page)));
 
@@ -31,15 +31,15 @@ export default {
   was: (who, n) => `De cada 100 ${who}, la cifra fue ${n}.`,
   both: (who, n, could, others, m) => `De cada 100 ${who}, ${n} ${could}, y de cada 100 ${others}, ${m}.`,
   everyone: (all) => `Entre todas las personas, la cifra fue ${all} de cada 100.`,
-  ages: (could, a, b, c, d) => `De cada 100 personas menores de 60 años, ${a} ${could}. Entre los 60 y los 69 años, ${b}; entre los 70 y los 79, ${c}, y a partir de los 80, ${d}.`,
+  ages: (could, a, b, c, d) => `De cada 100 personas menores de 60 años, ${a} ${could}. Entre los 60 y los 69 años, la cifra fue ${b}; entre los 70 y los 79, ${c}, y a partir de los 80, ${d}.`, // not read yet
   hardly: "Apenas hay diferencia.",
   chance: "Esa diferencia podría deberse solo al azar.",
 
-  bothLikeYou: (who, n, could, others, m) => `Entre quienes son como usted en todo lo demás, de cada 100 ${who}, ${n} ${could}, y de cada 100 ${others}, ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Entre las personas que en todo lo demás estaban como usted antes de la operación, de cada 100 ${who}, ${n} ${could}, y de cada 100 ${others}, ${m}.`, // not read yet
   ofEveryone: (n, m) => `Entre todas las personas, las cifras fueron ${n} y ${m}.`,
-  whoLikeYou: (age) => AGED_LIKE_YOU[age],
-  everyoneLikeYou: (all) => `Entre todas las personas como usted, la cifra fue ${all} de cada 100.`,
-  agesLikeYou: (could, a, b, c, d) => `De cada 100 personas como usted menores de 60 años, ${a} ${could}. Entre los 60 y los 69 años, ${b}; entre los 70 y los 79, ${c}, y a partir de los 80, ${d}.`,
+  whoLikeYou: (age) => `${AGED[age]} que estaban como usted antes de la operación`, // not read yet
+  everyoneLikeYou: (all) => `Entre todas las personas que estaban como usted antes de la operación, la cifra fue ${all} de cada 100.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `De cada 100 personas menores de 60 años que estaban como usted antes de la operación, ${a} ${could}. Entre los 60 y los 69 años, la cifra fue ${b}; entre los 70 y los 79, ${c}, y a partir de los 80, ${d}.`, // not read yet
 
   tooFew: (who) => `Aquí se cuentan menos de 100 ${who}, y con tan poca gente la cifra no sería fiable.`,
   noAges: "Ahora mismo no puedo comparar edades. A la cifra de la página le falta una región, y las cifras por edad solo existen para todas las regiones juntas.",
@@ -50,9 +50,9 @@ export default {
   alone: "Nadie puede decir a qué se debe.",
   butOf: (who, n) => `Pero de cada 100 ${who}, la cifra fue ${n}.`,
   butOfBoth: (who, n, others, m) => `Pero de cada 100 ${who}, la cifra fue ${n}, y de cada 100 ${others}, ${m}.`,
-  asEveryone: "Para las personas como usted fue casi igual que para todo el mundo.",
+  asEveryone: "Para las personas que estaban como usted antes de la operación fue casi igual que para todo el mundo.", // not read yet
   littleDifference: "Al contar cada cosa por separado, también fue casi igual.",
-  untold: "Para esta pregunta no ha dicho nada sobre usted, así que la cifra de la página es la de todas las personas.",
+  untold: "No ha dicho nada sobre usted para esto, así que la cifra de la página es la de todas las personas.", // not read yet
   onlyAges: (all) => `En esta pregunta, la página solo separa las cifras por edad. Entre todas las personas, la cifra fue ${all} de cada 100.`,
   oneForAll: (all) => `En esta pregunta hay una sola cifra, la de todas las personas: ${all} de cada 100.`,
 
@@ -62,7 +62,7 @@ export default {
   notTold: (what) => `Los registros en los que se basan estas cifras no dicen nada sobre ${what}.`,
   untoldOf: { weight: "el peso de las personas", smoking: "el tabaco", drinking: "el alcohol", job: "el trabajo de las personas ni sobre el dinero que tienen", skin: "el color de piel de las personas ni sobre su fe" },
   askThem: "Pregúnteselo a su cirujano o a su médico de cabecera.",
-  onTheirOwn: "A las personas se les preguntó si vivían solas, pero esta página no separa las cifras según eso.",
+  onTheirOwn: "A las personas se les preguntó si vivían solas, pero esta página no separa las cifras según ese dato.", // not read yet
 
   noCause: "Nadie puede decir a qué se debe la diferencia.",
   noPromise: "Eso muestra cómo les fue a unas personas y a otras, no lo que cambiaría para usted.",

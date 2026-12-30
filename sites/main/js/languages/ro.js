@@ -56,25 +56,25 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "întrebați " : ""}la aproximativ șase luni după o proteză ${JOINT[joint].of}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Din 100 de oameni ca dumneavoastră, ${n} ${could}, ${when}.`,
+  likeYou: (n, could, when) => `Din 100 de oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, ${n} ${could}, ${when}.`, // not read yet
   everyone: (n, could, when) => `Din 100 de oameni, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Din 100 de oameni operați la ${place}, ${n} ${could}, ${when}.`,
   inEngland: (n, could) => `În toată Anglia, din 100 de oameni, ${n} ${could}.`,
-  compared: (n, could, all) => `Din 100 de oameni ca dumneavoastră, ${n} ${could}. La toți oamenii la un loc, cifra a fost ${all} din 100.`,
+  compared: (n, could, all) => `Din 100 de oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, ${n} ${could}. La toți oamenii la un loc, cifra a fost ${all} din 100.`, // not read yet
 
   between: [", ", ", iar ", "."],
   thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],
   worseFirst: (joint) => [`au spus că problemele ${JOINT[joint].at} erau la fel ca înainte sau mai mari`, "{n} au spus că erau mult mai mici"],
 
-  within: (usual, low, high) => `O cifră ca aceasta poate apărea și numai din întâmplare: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar fi între ${low} și ${high}.`,
-  outside: (usual, low, high) => `Rareori se ajunge atât de departe numai din întâmplare: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar fi între ${low} și ${high}, dar nu toate.`,
-  far: (usual, low, high) => `Întâmplarea singură abia dacă explică diferența: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar fi între ${low} și ${high}.`,
-  usual: (n, alike) => `${alike ? "la oameni care înainte de operație erau într-o situație asemănătoare," : "în toată Anglia"} obișnuit este ${n} din 100`,
+  within: (usual, low, high) => `O cifră ca aceasta poate apărea și numai din întâmplare: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar avea rezultate între ${low} și ${high}.`, // not read yet
+  outside: (usual, low, high) => `Rareori se ajunge atât de departe numai din întâmplare: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar avea rezultate între ${low} și ${high}, dar nu toate.`, // not read yet
+  far: (usual, low, high) => `Numai întâmplarea cu greu explică diferența: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar avea rezultate între ${low} și ${high}.`, // not read yet
+  usual: (n, alike) => `${alike ? "într-o situație asemănătoare înainte de operație, cifra obișnuită ar fi" : "în toată Anglia, cifra obișnuită este"} ${n} din 100`, // not read yet
   form: (usual) => `${usual}, dar diferența poate veni de la formular: multe formulare ale acestui spital par să fi fost adunate altfel.`,
   noUsual: "Această pagină nu poate spune ce ar fi obișnuit acolo, așa că cifra singură spune puțin.",
   everybodyThere: "Această cifră este pentru toți cei care au răspuns acolo, luați la un loc. Niciun site de spital nu o arată doar pentru o parte dintre ei, pentru că așa cineva ar putea fi recunoscut.",
 
-  topics: { now: "cum era înainte de operație", disability: "dacă au sau nu un handicap", conditions: "alte boli", sex: "dacă sunt femei sau bărbați", long: "de cât timp exista problema", anxious: "dacă erau neliniștiți sau abătuți" },
+  topics: { now: "cum era înainte de operație", disability: "dacă există sau nu un handicap", conditions: "alte boli", sex: "sexul (femeie sau bărbat)", long: "de cât timp exista problema", anxious: "stările de neliniște sau de tristețe" }, // not read yet
   sameAnswers: (n, topics) => `Dintre oamenii care au răspuns, ${n} au dat aceleași răspunsuri ca dumneavoastră despre: ${topics}.`,
   everybody: (n, joint) => `Sunt toți oamenii cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou care au răspuns la această întrebare: ${n}.`,
   ages: ({ joint, byAge }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani${BY_AGE[byAge]}.`,
@@ -85,7 +85,7 @@ export default {
   notCounted: "Nimeni nu a numărat aici câți au murit sau cum a fost pentru cei care nu au răspuns.",
 
   notAForecast: "Așa a fost pentru alții, nu ce vi se va întâmpla dumneavoastră.",
-  tooFew: "Sunt prea puțini oameni ca dumneavoastră pentru a spune ceva de încredere, de aceea cifra este pentru toți.",
+  tooFew: "Au fost prea puțini oameni într-o situație asemănătoare cu a dumneavoastră înainte de operație pentru a vă putea da o cifră de încredere, de aceea aceasta este cifra pentru toți.", // not read yet
   tooFewThere: (place) => `Prea puțini oameni operați la ${place} au răspuns la asta pentru a spune ceva de încredere.`,
   notUsed: (place) => `Răspunsurile oamenilor operați la ${place} nu sunt folosite aici, pentru că ceva nu a mers bine când au fost înregistrate.`,
   unreadable: "Cifrele acelui spital nu pot fi citite acum. Încercați din nou peste puțin timp.",
@@ -93,7 +93,7 @@ export default {
   missing: (regions) => `Aici nu sunt numărate ${regions}: cifrele de acolo nu pot fi folosite acum.`,
   notSent: (site) => `Nu s-a trimis nimic, așa că nu știu ce ar spune acel site. Mă puteți întreba din nou sau puteți deschide singur pagina lui: ${site}.`,
   noAnswer: (site) => `Acel site nu a răspuns, așa că nu știu ce ar spune. Încercați din nou peste puțin timp sau deschideți singur pagina lui: ${site}.`,
-  tooMuch: (site) => `${site} voia să folosească AI-ul mai mult decât merită o întrebare, așa că l-am oprit. Îi puteți deschide pagina chiar dumneavoastră.`,
+  tooMuch: (site) => `${/^Punctul /.test(site) ? "" : "Site-ul "}${site} voia să folosească inteligența artificială mai mult decât merită o întrebare, așa că l-am oprit. Îi puteți deschide pagina chiar dumneavoastră.`, // not read yet
   noHospital: "Nu ați ales niciun spital, așa că nu a fost întrebat nimeni. Întrebați-mă din nou când vreți să alegeți unul.",
   takeToo: "Atunci luați și această fișă.",
   notNeeded: "Atunci nu aveți nevoie de acea fișă.",
@@ -113,14 +113,14 @@ export default {
   plants: { "bush-bean": "fasole", sunflower: "floarea-soarelui", basil: "busuioc", zucchini: "dovlecei", cucumber: "castraveți", pumpkin: "dovleci", "sweet-corn": "porumb dulce", pea: "mazăre", carrot: "morcovi", lettuce: "salată", radish: "ridichi", spinach: "spanac", kale: "varză kale" },
 
   whomToCall: "Durere în piept, respirație grea sau o căzătură urâtă: sunați la 999. Orice altceva care nu poate aștepta: sunați la 111.", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni ca dumneavoastră puteau.",
+  whatThisIs: "Pagina aceasta arată cum a fost pentru oameni din Anglia care au primit un șold sau un genunchi nou. Spuneți-mi ce ați vrea să puteți face din nou și vedeți câți din 100 de oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră puteau după aceea.", // not read yet
   whereFrom: "În Anglia, NHS a pus aceleași întrebări înainte de prima proteză de șold sau de genunchi și la aproximativ șase luni după. NHS England publică răspunsurile fără nume, iar pagina aceasta le numără: operații din aprilie 2022 până în martie 2025.",
   whoseIsIt: "Acesta nu este NHS: este o pagină independentă, pe care niciun spital nu o administrează și nu a verificat-o. Numără răspunsurile pe care pacienții le-au dat NHS-ului și nu vinde nimic.",
   whoAmI: "Sunt un program de calculator, o inteligență artificială, nu o persoană și nici medic. Vă pot arăta cum a fost pentru alții și vă pot ajuta să scrieți întrebările pentru chirurg.",
   whoSees: "Când AI-ul este pornit, citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
   aboutDesks: "Fiecare punct de informare este un mic site al nostru care vorbește pentru oamenii operați la un spital. Când vă uitați la un obiectiv, numără toate împreună.",
   whoRuns: (all) => `Niciun spital nu îl administrează încă pe al lui. Noi le-am făcut pe toate${all ? ` cele ${all}` : ""} dintr-o listă publică, așa că știm ce este în fiecare tabel. Când spitalele le vor administra pe ale lor, nimeni nu va putea citi niciunul dintre aceste tabele, nici noi.`,
-  slow: "M-am ghidat după cuvinte-cheie, pentru că AI-ul este lent acum.",
+  slow: "M-am ghidat după cuvinte-cheie, pentru că inteligența artificială este lentă acum.", // not read yet
   noAi: "Fără AI, am căutat cuvintele pe care le cunosc.",
   needsAi: "Fără un AI nu pot răspunde la asta.",
   askLater: "Întrebați-mă din nou mai târziu, vă rog.",
@@ -181,7 +181,7 @@ export default {
   ifHelpIsNeeded: "Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",
   thereAlready: "Este deja pe pagină.",
   ofEveryone: "Asta este pentru toți.",
-  thenLikeYou: "Pentru oameni ca dumneavoastră, răspundeți la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile.",
+  thenLikeYou: "Pentru a vedea cum a fost la oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, răspundeți la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile.", // not read yet
   tapFirst: "Răspundeți mai întâi la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile. Acele răspunsuri nu părăsesc niciodată pagina.",
   sheetReady: "Foaia dumneavoastră este pe pagină. Citiți-o, schimbați ce doriți și tipăriți-o.",
   whatAgain: "Ce ați vrea să puteți face din nou?",

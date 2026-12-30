@@ -713,7 +713,7 @@ const sentences = {
   "rarely or never felt that the knee might give way": "很少或从不觉得膝关节可能突然发软",
 
   // Why somebody's own answers are not all in it.
-  "Too few people started out like you to say something fair, so this is everyone. {1}": "手术前情况和您相似的人太少，得不出可靠的数字，所以这是所有人的数字。{1}",
+  "Too few people started out like you to say something fair, so this is everyone. {1}": "手术前情况和您相近的人太少，得不出可靠的数字，所以这是所有人的数字。{1}", // not read yet
   "Too few women said the same as you, so this figure counts women and men together.": "和您回答相同的女性太少，所以这个数字把女性和男性合在一起算。",
   "Too few men said the same as you, so this figure counts women and men together.": "和您回答相同的男性太少，所以这个数字把女性和男性合在一起算。",
   "Too few people {1}, so we left that answer out.": "{1}的人太少，所以我们没有考虑这一项。",

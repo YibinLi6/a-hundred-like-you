@@ -2,7 +2,7 @@
 
 const WHO = {
   disability: { yes: "pessoas com deficiência", no: "pessoas sem deficiência" },
-  conditions: { 0: "pessoas sem outras doenças", 1: "pessoas com outra doença", "2+": "pessoas com pelo menos duas outras doenças" },
+  conditions: { 0: "pessoas sem outras doenças", 1: "pessoas com mais uma doença", "2+": "pessoas com pelo menos duas outras doenças" }, // not read yet
   sex: { woman: "mulheres", man: "homens" },
   long: { no: "pessoas que antes da operação tinham o problema havia cinco anos ou menos", yes: "pessoas que antes da operação tinham o problema havia seis anos ou mais" },
   anxious: { no: "pessoas que antes da operação não sentiam ansiedade nem desânimo", yes: "pessoas que antes da operação sentiam ansiedade ou desânimo" },
@@ -10,10 +10,10 @@ const WHO = {
 };
 // From the worst of the five answers to the best. Each question has words of its own for them.
 const BEFORE = ["na pior situação", "numa situação difícil", "numa situação intermédia", "numa situação razoável", "na melhor situação"];
-const ALIKE = "numa situação como a sua";
+const ALIKE = "que antes da operação estavam numa situação como a sua"; // not read yet
 
 export default {
-  who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `pessoas que antes da operação estavam ${isTheirs ? ALIKE : BEFORE[value]} neste aspeto` : WHO[fact][value]),
+  who: (question, fact, value, { isTheirs = false } = {}) => (fact === "now" ? `pessoas que antes da operação estavam ${isTheirs ? "na sua situação atual" : BEFORE[value]} neste aspeto` : WHO[fact][value]), // not read yet
   bySex: (could, sex) => (sex === "man" ? could.replace("sozinhas", "sozinhos") : could),
 
   of: (who, n, could) => `Em 100 ${who}, ${n} ${could}.`,
@@ -24,7 +24,7 @@ export default {
   hardly: "Quase não há diferença.",
   chance: "Essa diferença pode dever-se apenas ao acaso.",
 
-  bothLikeYou: (who, n, could, others, m) => `Entre as pessoas que em tudo o resto estavam numa situação como a sua, em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Entre quem, antes da operação, estava em tudo o resto numa situação como a sua, em 100 ${who}, ${n} ${could}, e em 100 ${others}, ${m}.`, // not read yet
   ofEveryone: (n, m) => `Entre todas as pessoas, os números foram ${n} e ${m}.`,
   whoLikeYou: (age) => `${WHO.age[age]} ${ALIKE}`,
   everyoneLikeYou: (all) => `Entre todas as pessoas ${ALIKE}, o número foi ${all} em 100.`,

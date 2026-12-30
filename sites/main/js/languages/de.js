@@ -56,20 +56,20 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "befragt " : ""}etwa sechs Monate nach dem Einsetzen eines neuen ${JOINT[joint].joint}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `${n} von 100 Menschen, die Ihnen ähnlich sind, ${could}, ${when}.`,
+  likeYou: (n, could, when) => `${n} von 100 Menschen, denen es vor der Operation ähnlich ging wie Ihnen, ${could}, ${when}.`, // not read yet
   everyone: (n, could, when) => `${n} von 100 Menschen ${could}, ${when}.`,
   there: (n, place, could, when) => `${n} von 100 Menschen, die in ${place} operiert wurden, ${could}, ${when}.`,
   inEngland: (n, could) => `${n} von 100 Menschen in ganz England ${could}.`,
-  compared: (n, could, all) => `${n} von 100 Menschen, die Ihnen ähnlich sind, ${could}. Unter allen waren es ${all} von 100.`,
+  compared: (n, could, all) => `${n} von 100 Menschen, denen es vor der Operation ähnlich ging wie Ihnen, ${could}. Bei allen zusammen waren es ${all} von 100.`, // not read yet
 
   between: [", ", ", und ", "."],
   thanBefore: ["bei {n} von 100 war es besser als vor der Operation", "bei {n} war es gleich", "bei {n} war es schlechter", "bei {n} von 100 war es so wie vor der Operation", "bei niemandem war es schlechter"],
   worseFirst: (joint) => [`sagten, ihre ${JOINT[joint].trouble} seien gleich geblieben oder schlechter geworden`, "{n} nannten sie viel besser"],
 
-  within: (usual, low, high) => `So eine Zahl kann allein durch Zufall entstehen: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`,
-  outside: (usual, low, high) => `So eine Zahl entsteht nicht oft allein durch Zufall: ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}, aber nicht alle.`,
-  far: (usual, low, high) => `Zufall allein erklärt den Unterschied kaum: ${usual}, und durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`,
-  usual: (n, alike) => `${alike ? "bei Menschen, denen es vor der Operation ähnlich ging," : "in ganz England"} sind ${n} von 100 üblich`,
+  within: (usual, low, high) => `So eine Zahl kann allein durch Zufall entstehen, denn ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`, // not read yet
+  outside: (usual, low, high) => `So eine Zahl entsteht nicht oft allein durch Zufall, denn ${usual}, und allein durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}, aber nicht alle.`, // not read yet
+  far: (usual, low, high) => `Zufall allein erklärt den Unterschied kaum, denn ${usual}, und durch Zufall liegen die meisten Krankenhäuser mit so vielen Antworten zwischen ${low} und ${high}.`, // not read yet
+  usual: (n, alike) => `${alike ? "bei ähnlicher Ausgangslage vor der Operation" : "in ganz England"} sind ${n} von 100 üblich`, // not read yet
   form: (usual) => `${usual}, aber der Unterschied kann vom Formular kommen: Viele Bögen dieses Krankenhauses wurden offenbar auf andere Weise eingesammelt.`,
   noUsual: "Diese Seite kann nicht sagen, was dort üblich wäre, deshalb sagt die Zahl allein wenig.",
   everybodyThere: "Diese Zahl gilt für alle zusammen, die dort geantwortet haben. Keine Klinikseite nennt sie nur für einen Teil von ihnen, weil man sonst jemanden erkennen könnte.",
@@ -85,7 +85,7 @@ export default {
   notCounted: "Wie viele gestorben sind und wie es denen ging, die nicht geantwortet haben, hat hier niemand gezählt.",
 
   notAForecast: "So ging es anderen, und es sagt nicht, wie es Ihnen gehen wird.",
-  tooFew: "Es gibt zu wenige Menschen, die Ihnen ähnlich sind, um etwas Verlässliches zu sagen, deshalb ist das die Zahl für alle zusammen.",
+  tooFew: "Für Menschen, denen es vor der Operation ähnlich ging wie Ihnen, gibt es zu wenige Antworten für eine verlässliche Zahl, deshalb ist das die Zahl für alle zusammen.", // not read yet
   tooFewThere: (place) => `Zu wenige Menschen, die in ${place} operiert wurden, haben darauf geantwortet, um etwas Verlässliches zu sagen.`,
   notUsed: (place) => `Die Antworten der Menschen, die in ${place} operiert wurden, werden hierfür nicht benutzt, weil beim Erfassen etwas schiefgegangen ist.`,
   unreadable: "Die Zahlen dieses Krankenhauses lassen sich gerade nicht lesen. Bitte versuchen Sie es gleich noch einmal.",
@@ -113,7 +113,7 @@ export default {
   plants: { "bush-bean": "Bohnen", sunflower: "Sonnenblumen", basil: "Basilikum", zucchini: "Zucchini", cucumber: "Gurken", pumpkin: "Kürbisse", "sweet-corn": "Zuckermais", pea: "Erbsen", carrot: "Karotten", lettuce: "Kopfsalat", radish: "Radieschen", spinach: "Spinat", kale: "Grünkohl" },
 
   whomToCall: "Schmerzen in der Brust, Atemnot oder ein schlimmer Sturz: Rufen Sie 999 an. Alles andere, was nicht warten kann: Rufen Sie 111 an.", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "Diese Seite zeigt, wie es Menschen in England ging, die eine neue Hüfte oder ein neues Knie bekommen haben. Sagen Sie mir, was Sie wieder tun möchten, und sehen Sie, wie viele von 100 Menschen, die Ihnen ähnlich sind, es konnten.",
+  whatThisIs: "Diese Seite zeigt, wie es Menschen in England ging, die eine neue Hüfte oder ein neues Knie bekommen haben. Sagen Sie mir, was Sie wieder tun möchten, und Sie sehen, wie viele von 100 Menschen, denen es vor der Operation ähnlich ging wie Ihnen, das danach konnten.", // not read yet
   whereFrom: "Der NHS in England hat Menschen vor der ersten Hüft- oder Knieprothese und etwa sechs Monate danach dieselben Fragen gestellt. NHS England veröffentlicht die Antworten ohne Namen, und diese Seite zählt sie: Operationen von April 2022 bis März 2025.",
   whoseIsIt: "Das ist nicht der NHS: Es ist eine unabhängige Seite, und kein Krankenhaus betreibt sie oder hat sie geprüft. Sie zählt Antworten, die Patienten dem NHS gegeben haben, und verkauft nichts.",
   whoAmI: "Ich bin ein Computerprogramm, eine KI, kein Mensch und kein Arzt. Ich kann Ihnen zeigen, wie es anderen ging, und Ihnen helfen, die Fragen für Ihren Chirurgen aufzuschreiben.",
@@ -181,7 +181,7 @@ export default {
   ifHelpIsNeeded: "Wenn jemand sofort Hilfe braucht, rufen Sie 999 an, oder 111, wenn Sie nicht sicher sind.",
   thereAlready: "Das steht schon auf der Seite.",
   ofEveryone: "Das gilt für alle zusammen.",
-  thenLikeYou: "Um Menschen zu sehen, die Ihnen ähnlich sind, beantworten Sie bitte die Fragen zu Ihnen auf der Seite, durch Antippen.",
+  thenLikeYou: "Für die Zahlen zu Menschen, denen es vor der Operation ähnlich ging wie Ihnen, beantworten Sie bitte die Fragen zu Ihrer Person auf der Seite durch Antippen.", // not read yet
   tapFirst: "Bitte beantworten Sie zuerst die Fragen zu Ihnen auf der Seite, durch Antippen. Diese Antworten verlassen die Seite nie.",
   sheetReady: "Ihr Blatt steht auf der Seite. Lesen Sie es, ändern Sie, was Sie möchten, und drucken Sie es aus.",
   whatAgain: "Was möchten Sie wieder tun können?",

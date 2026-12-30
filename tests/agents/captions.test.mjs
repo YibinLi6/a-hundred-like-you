@@ -213,6 +213,36 @@ const WRONG = [
     "[everyone:hip-socks] of 100 people could put on their own socks.",
     "Size benzeyen 100 kişiden [everyone:hip-socks] kişi çoraplarını giyebiliyordu.",
   ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "[everyone:hip-socks] von 100 Menschen, denen es vor der Operation ähnlich ging wie Ihnen, konnten sich die Socken anziehen.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "[everyone:hip-socks] de cada 100 personas que estaban como usted antes de la operación podían ponerse los calcetines.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "Sur 100 personnes qui étaient dans la même situation que vous avant l'opération, [everyone:hip-socks] pouvaient mettre leurs chaussettes.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "Su 100 persone che prima dell'operazione erano in una situazione simile alla sua, [everyone:hip-socks] riuscivano a mettersi i calzini.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "Din 100 de oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, [everyone:hip-socks] puteau să își pună șosetele.",
+  ],
+  [
+    "people like you made of everyone, in our own words",
+    "[everyone:hip-socks] of 100 people could put on their own socks.",
+    "手术前情况和您相近的人里，每100人中有[everyone:hip-socks]人能自己穿袜子。",
+  ],
   ["no source left", DESK, "Een knielles kan helpen na een nieuwe knie."],
   ["a quote translated", HEARD, 'Ik hoorde "knielen in mijn tuin". Bewaar het als het klopt.'],
   ["still English", SOCKS, SOCKS],

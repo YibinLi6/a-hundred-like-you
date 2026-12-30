@@ -56,11 +56,11 @@ export default {
   when: ({ kind, joint }) => `${kind === "worry" ? "segundo contaram " : ""}cerca de seis meses depois de uma prótese ${JOINT[joint].because}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `Em 100 pessoas numa situação como a sua, ${n} ${could}, ${when}.`,
+  likeYou: (n, could, when) => `Em 100 pessoas que antes da operação estavam numa situação como a sua, ${n} ${could}, ${when}.`, // not read yet
   everyone: (n, could, when) => `Em 100 pessoas, ${n} ${could}, ${when}.`,
   there: (n, place, could, when) => `Em 100 pessoas operadas em ${place}, ${n} ${could}, ${when}.`,
   inEngland: (n, could) => `Em toda a Inglaterra, em 100 pessoas, ${n} ${could}.`,
-  compared: (n, could, all) => `Em 100 pessoas numa situação como a sua, ${n} ${could}. Entre todas as pessoas, o número foi ${all} em 100.`,
+  compared: (n, could, all) => `Em 100 pessoas que antes da operação estavam numa situação como a sua, ${n} ${could}. Entre todas as pessoas, o número foi ${all} em 100.`, // not read yet
 
   between: [", ", ", e ", "."],
   thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação", "para ninguém foi pior"],
@@ -69,7 +69,7 @@ export default {
   within: (usual, low, high) => `Um número assim pode dever-se só ao acaso: ${usual}, e, se dependesse só do acaso, a maioria dos hospitais com este número de respostas ficaria entre ${low} e ${high}.`,
   outside: (usual, low, high) => `O acaso, por si só, raramente dá um número tão afastado: ${usual}, e, se dependesse só do acaso, a maioria dos hospitais com este número de respostas ficaria entre ${low} e ${high}, mas não todos.`,
   far: (usual, low, high) => `O acaso sozinho mal explica a diferença: ${usual}, e, se dependesse só do acaso, a maioria dos hospitais com este número de respostas ficaria entre ${low} e ${high}.`,
-  usual: (n, alike) => `${alike ? "entre pessoas que antes da operação estavam numa situação semelhante," : "em toda a Inglaterra"} o habitual é ${n} em 100`,
+  usual: (n, alike) => `${alike ? "para pessoas que antes da operação estavam nas mesmas condições, o habitual seria" : "em toda a Inglaterra o habitual é"} ${n} em 100`, // not read yet
   form: (usual) => `${usual}, mas a diferença pode vir do formulário: muitos deste hospital parecem ter sido recolhidos de outra forma.`,
   noUsual: "Esta página não pode dizer o que seria habitual ali, por isso o número sozinho diz pouco.",
   everybodyThere: "Esse número junta todas as pessoas que responderam lá. Nenhum site de hospital o mostra só para uma parte delas, porque isso poderia identificar alguém.",
@@ -85,7 +85,7 @@ export default {
   notCounted: "Aqui ninguém contou quantas morreram, nem como correu com quem não respondeu.",
 
   notAForecast: "Foi assim com outras pessoas, e não diz o que lhe vai acontecer.",
-  tooFew: "São muito poucas as pessoas numa situação como a sua para se dizer algo fiável, por isso este número é o de todas as pessoas.",
+  tooFew: "Foram muito poucas as pessoas que antes da operação estavam numa situação como a sua para se dizer algo fiável, por isso este número é o de todas as pessoas.", // not read yet
   tooFewThere: (place) => `Muito poucas pessoas operadas em ${place} responderam a isto para se dizer algo fiável.`,
   notUsed: (place) => `As respostas das pessoas operadas em ${place} não são usadas para isto, porque algo correu mal quando foram registadas.`,
   unreadable: "Neste momento não é possível ler os números desse hospital. Tente de novo daqui a pouco.",
@@ -93,7 +93,7 @@ export default {
   missing: (regions) => `Isto é sem contar ${regions}: neste momento não é possível usar os números de lá.`,
   notSent: (site) => `Não foi enviado nada, por isso não sei o que esse site diria. Pode voltar a perguntar-me ou abrir a página dele: ${site}.`,
   noAnswer: (site) => `Esse site não respondeu, por isso não sei o que diria. Tente de novo daqui a pouco ou abra a página dele: ${site}.`,
-  tooMuch: (site) => `${site} estava a pedir demasiado à IA para uma só pergunta, por isso interrompi o pedido. Pode abrir a página diretamente.`,
+  tooMuch: (site) => `${/^O /.test(site) ? "" : "O site "}${site} pediu mais à inteligência artificial do que se justifica para uma só pergunta, por isso interrompi o pedido. Pode abrir a página diretamente.`, // not read yet
   noHospital: "Não escolheu nenhum hospital, por isso não se perguntou a ninguém. Volte a perguntar-me quando quiser escolher um.",
   takeToo: "Então leve também esta ficha.",
   notNeeded: "Então não precisa dessa ficha.",
@@ -113,7 +113,7 @@ export default {
   plants: { "bush-bean": "feijão", sunflower: "girassóis", basil: "manjericão", zucchini: "curgetes", cucumber: "pepinos", pumpkin: "abóboras", "sweet-corn": "milho-doce", pea: "ervilhas", carrot: "cenouras", lettuce: "alface", radish: "rabanetes", spinach: "espinafres", kale: "couve-frisada" },
 
   whomToCall: "Dor no peito, falta de ar ou uma queda grave: ligue para o 999. Qualquer outra coisa que não possa esperar: ligue para o 111.", // written by an AI, checked by another one, no person has read it
-  whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer, e veja quantas em 100 pessoas numa situação como a sua o conseguiam.",
+  whatThisIs: "Esta página mostra como correu com pessoas em Inglaterra que receberam uma anca ou um joelho novo. Diga-me o que quer voltar a conseguir fazer e veja, em 100 pessoas que antes da operação estavam numa situação como a sua, quantas conseguiam depois.", // not read yet
   whereFrom: "Em Inglaterra, o NHS fez as mesmas perguntas antes da primeira prótese da anca ou do joelho e cerca de seis meses depois. O NHS England publica as respostas sem nomes, e esta página conta-as: operações de abril de 2022 a março de 2025.",
   whoseIsIt: "Isto não é o NHS: é uma página independente, e nenhum hospital a gere nem a verificou. Conta as respostas que os doentes deram ao NHS e não vende nada.",
   whoAmI: "Sou um programa de computador, uma IA, não uma pessoa nem um médico. Posso mostrar-lhe como correu com outras pessoas e ajudar a escrever as perguntas para o seu cirurgião.",
@@ -159,7 +159,7 @@ export default {
   notWithdrawn: (n, name) => (n === 1 ? `Este estudo não foi retirado: ${name}.` : `Nenhum destes ${n} estudos foi retirado.`),
   withdrawn: (name) => `Este estudo foi retirado: ${name}. Não confie nele.`,
   lookedOn: (day) => `O CiteGuard, um site de outra equipa, fez a verificação no dia ${day}.`,
-  citesWithdrawn: (name) => `Este estudo (${name}) cita um trabalho que foi retirado, mas isso, por si só, não o torna errado.`,
+  citesWithdrawn: (name) => `Um estudo (${name}) cita um trabalho que foi retirado, mas isso, por si só, não quer dizer que um estudo esteja errado.`, // not read yet
   halfLooked: "Nem sempre conseguiu consultar os dois registos de investigação.",
   noWordOn: (n) => (n === 1 ? "Não deu resposta quanto a mais um estudo, e isso não diz nada sobre ele." : `Não deu resposta quanto a mais ${n} estudos, e isso não diz nada sobre eles.`),
   noCiteGuard: "O CiteGuard não está acessível neste momento, e isso não diz nada sobre os estudos.",
@@ -181,7 +181,7 @@ export default {
   ifHelpIsNeeded: "Se alguém precisa de ajuda agora mesmo, ligue para o 999, ou para o 111 se não tiver a certeza.",
   thereAlready: "Isso já está na página.",
   ofEveryone: "Isto vale para todas as pessoas.",
-  thenLikeYou: "Para pessoas numa situação como a sua, responda às perguntas sobre si na página, tocando nas respostas.",
+  thenLikeYou: "Para ver como correu com pessoas que antes da operação estavam numa situação como a sua, responda às perguntas sobre si na página, tocando nas respostas.", // not read yet
   tapFirst: "Responda primeiro às perguntas sobre si na página, tocando nas respostas. Essas respostas nunca saem desta página.",
   sheetReady: "A sua folha está na página. Leia-a, mude o que quiser e imprima-a.",
   whatAgain: "O que gostaria de voltar a conseguir fazer?",

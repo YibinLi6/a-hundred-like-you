@@ -1,7 +1,6 @@
 // What the guide says in Italian when it has counted a figure again for other people. See en.js.
 
 const aged = (people) => ({ "under 60": `${people} sotto i 60 anni`, "60 to 69": `${people} fra i 60 e i 69 anni`, "70 to 79": `${people} fra i 70 e i 79 anni`, "80 or over": `${people} dagli 80 anni in su` });
-const AGED_LIKE_YOU = aged("persone simili a lei");
 const WHO = {
   disability: { yes: "persone con una disabilità", no: "persone senza disabilità" },
   conditions: { 0: "persone senza altre malattie", 1: "persone con un'altra malattia", "2+": "persone con due o più altre malattie" },
@@ -25,11 +24,11 @@ export default {
   hardly: "Non c'è quasi differenza.",
   chance: "Questa differenza potrebbe essere dovuta solo al caso.",
 
-  bothLikeYou: (who, n, could, others, m) => `Fra le persone per il resto simili a lei, su 100 ${who}, ${n} ${could}, e su 100 ${others}, ${m}.`,
+  bothLikeYou: (who, n, could, others, m) => `Fra le persone che prima dell'operazione erano in una situazione per il resto simile alla sua, su 100 ${who}, ${n} ${could}, e su 100 ${others}, ${m}.`, // not read yet
   ofEveryone: (n, m) => `Fra tutte le persone, le cifre erano ${n} e ${m}.`,
-  whoLikeYou: (age) => AGED_LIKE_YOU[age],
-  everyoneLikeYou: (all) => `Fra tutte le persone simili a lei, la cifra era ${all} su 100.`,
-  agesLikeYou: (could, a, b, c, d) => `Su 100 persone simili a lei sotto i 60 anni, ${a} ${could}. Fra i 60 e i 69 anni la cifra era ${b}, fra i 70 e i 79 era ${c}, e dagli 80 in su ${d}.`,
+  whoLikeYou: (age) => `${WHO.age[age]} che prima dell'operazione erano in una situazione simile alla sua`, // not read yet
+  everyoneLikeYou: (all) => `Fra tutte le persone che prima dell'operazione erano in una situazione simile alla sua, la cifra era ${all} su 100.`, // not read yet
+  agesLikeYou: (could, a, b, c, d) => `Su 100 persone sotto i 60 anni che prima dell'operazione erano in una situazione simile alla sua, ${a} ${could}. Fra i 60 e i 69 anni la cifra era ${b}, fra i 70 e i 79 era ${c}, e dagli 80 in su ${d}.`, // not read yet
 
   noAges: "Adesso non posso confrontare le età. Alla cifra sulla pagina manca una regione, e le cifre per età esistono solo per tutte le regioni insieme.",
 
@@ -39,11 +38,11 @@ export default {
   alone: "Nessuno può dire da che cosa dipenda.",
   butOf: (who, n) => `Ma su 100 ${who}, la cifra era ${n}.`,
   butOfBoth: (who, n, others, m) => `Ma su 100 ${who}, la cifra era ${n}, e su 100 ${others}, ${m}.`,
-  asEveryone: "Per le persone simili a lei è andata quasi come per tutti.",
+  asEveryone: "Per le persone che prima dell'operazione erano in una situazione simile alla sua è andata quasi come per tutti.", // not read yet
   littleDifference: "Anche contando per una sola cosa alla volta è andata quasi allo stesso modo.",
   untold: "Su questo non ha detto nulla di sé, quindi la cifra sulla pagina riguarda tutti.",
-  onlyAges: (all) => `In questa domanda la pagina conta solo in base all'età. Fra tutte le persone, la cifra era ${all} su 100.`,
-  oneForAll: (all) => `In questa domanda c'è una sola cifra, quella di tutte le persone: ${all} su 100.`,
+  onlyAges: (all) => `Per questa domanda la pagina conta solo in base all'età. Fra tutte le persone, la cifra era ${all} su 100.`, // not read yet
+  oneForAll: (all) => `Per questa domanda c'è una sola cifra, quella di tutte le persone: ${all} su 100.`, // not read yet
 
   notBy: (topic, topics) => `Non posso fare il confronto in base a questo: ${topic}. Posso farlo solo in base a quanto segue: ${topics}.`,
   age: "l'età",
