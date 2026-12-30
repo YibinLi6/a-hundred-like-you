@@ -159,11 +159,15 @@ export function judge({ step, before, after, turn, log }) {
       after.compared?.by === step.compares,
       `compares by ${after.compared?.by ?? "nothing"}, not by ${step.compares}`,
     );
-  if (step.card)
+  if (step.card) {
+    // A card that an earlier step brought is no answer to this one.
+    const named = turn.parts.filter((part) => part.type === "card").map((part) => part.ref),
+      brought = after.cards.filter((ref) => !before.cards.includes(ref));
     need(
-      after.cards.some((ref) => ref.startsWith(step.card)),
-      `no ${step.card} card on the page`,
+      [...named, ...brought].some((ref) => ref.startsWith(step.card)),
+      `no ${step.card} card in the answer`,
     );
+  }
   if (step.figure)
     need(
       after.figures.some((ref) => ref.endsWith(`:${step.figure}`)),
