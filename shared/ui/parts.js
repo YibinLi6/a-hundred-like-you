@@ -34,9 +34,10 @@ const IS_CHARACTER = /[\p{L}\p{N}]/u;
  * `card(ref)` says what a reference on the page stands for: { title, names?, href?, onClick? } or null.
  * `names` are other ways an agent may have written the title. It is shown once, as the link.
  * With `isScribbled` nobody can read what the model made up, by eye or by ear (ui.css). Otherwise it is only crossed out.
+ * With `isQuoted` a title that is itself a part of a sentence stands in quotation marks: “Climb stairs” shows how it went.
  * What is left out between two characters doesn't join them: "8", a card that isn't here and "5" are no 85.
  */
-export function nodesOf(parts, { card = () => null, isScribbled = false } = {}) {
+export function nodesOf(parts, { card = () => null, isScribbled = false, isQuoted = false } = {}) {
   const nodes = [];
   let last = null; // the words that nodes ends with, which can hold the name of a card
   let end = ""; // what the last part ends with, and whether something was left out since then
@@ -72,7 +73,7 @@ export function nodesOf(parts, { card = () => null, isScribbled = false } = {}) 
       rest = withoutName(words, [String(title), ...(known.names ?? []).map(curly)]);
     if (rest !== null) nodes.splice(-1, 1, ...(rest ? [before.say(rest)] : []), link);
     else if (/[\p{L}\p{N})）]\s*$/u.test(words)) nodes.push("(", link, ")");
-    else nodes.push(link);
+    else nodes.push(isQuoted ? t`“${link}”` : link);
   }
   return nodes;
 }

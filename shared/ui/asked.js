@@ -200,7 +200,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     const parts = splitReferences(clear).flatMap(({ text: words, refs = [] }) =>
       words ? { type: "text", text: words, lang } : refs.map(({ ref }) => ({ type: "card", ref })),
     );
-    const said = el("p", {}, say.sites.back, SPACE, nodesOf(parts, { card: below }));
+    const said = el("p", {}, say.sites.back, SPACE, nodesOf(parts, { card: below, isQuoted: true }));
     if (whose === "partner") return [said, text.includes("[…]") && el("p", {}, say.sites.left)];
     return [
       said,
