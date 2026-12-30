@@ -125,6 +125,14 @@ export function secondTap(world) {
         JSON.stringify(all),
       );
       await inWindow(page, "#found .leaf", height > 720 ? 60 : 20);
+      if (width >= 1366) {
+        const ends = await page.evaluate(() => {
+          const all = document.createRange();
+          all.selectNodeContents(document.querySelector("#found .leaf > p"));
+          return all.getBoundingClientRect().bottom;
+        });
+        assert.ok(ends <= bar.top, `the advice on it ends at ${ends}, and the bar begins at ${bar.top}`);
+      }
       assert.deepEqual(
         (await logOf(page)).map(([what]) => what),
         [numbers.join(", ")],

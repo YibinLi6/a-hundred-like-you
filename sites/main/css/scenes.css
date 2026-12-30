@@ -337,6 +337,16 @@
 .bubble.kept::after { content: none; }
 .dots { display: flex; gap: .625rem; justify-self: center; }
 .dots i { border: .4375rem solid; border-radius: 50%; }
+/* In a low window all the advice on the first paper is to be in sight. So whatever stands above it moves together a little. */
+@media (min-width: 60.01rem) and (max-height: 56rem) {
+  .answered { padding-bottom: 0; }
+  .answered li { padding-block: .25rem; }
+  .answered:lang(es) .first-card { display: none; } /* it takes three lines there */
+  .over { gap: .5rem; }
+  .from-site:has(.bubble) { row-gap: .5rem; }
+  .bubble { padding-block: .75rem .875rem; line-height: 1.25; }
+  .question { row-gap: .375rem; }
+}
 
 .leaf { display: flex; flex-direction: column; padding: 1.125rem 1.625rem .75rem; border-radius: var(--cut-sheet); font-size: 1.25rem; line-height: 1.42; scroll-margin-top: .75rem; }
 .leaf:not(.quoted) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
