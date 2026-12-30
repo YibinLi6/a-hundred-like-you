@@ -21,6 +21,9 @@ const WINDOWS = [
 const holding = (page, pictures, side, papers) =>
   page.evaluate(
     async ([pictures, side, papers]) => {
+      // On a busy computer the panel may still be on its way up when the first thing in it is measured.
+      const moves = document.getAnimations().filter((one) => one.effect.getComputedTiming().endTime < 5000);
+      await Promise.all(moves.map((one) => one.finished.catch(() => {})));
       const shown = (selector) => [...document.querySelectorAll(selector)].filter((one) => one.checkVisibility());
       const hand = async (img) => {
         await img.decode();

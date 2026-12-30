@@ -54,7 +54,7 @@ export default {
   when: ({ kind, joint }) => `换${JOINT[joint]}约六个月后${kind === "worry" ? "问起时" : ""}`,
   others: ({ id, joint }) => OTHERS[id.slice(joint.length + 1)] ?? NOT_SO,
 
-  likeYou: (n, could, when) => `手术前情况和您相近的人里，${when}，每100人中有${n}人${could}。`, // not read yet
+  likeYou: (n, could, when) => `手术前情况和您相近的人里，每100人中有${n}人${could}（${when}）。`, // not read yet
   everyone: (n, could, when) => `${when}，每100人中有${n}人${could}。`,
   there: (n, place, could, when) => `${when}，在${place}做手术的每100人中，有${n}人${could}。`,
   inEngland: (n, could) => `在整个英格兰，每100人中有${n}人${could}。`,
