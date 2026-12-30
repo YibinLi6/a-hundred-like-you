@@ -49,6 +49,9 @@ test("every number in the text is there, and the text never says undefined", { s
     "failed",
     "years-from",
     "years-to",
+    "ai-count",
+    "web-ais",
+    "web-minutes",
   ];
   for (const [name, text] of read)
     assert.match(text, words.includes(name) ? /^[\w ,.']+$/ : /^\d[\d,./]*$/, `${name} is "${text}"`);
@@ -213,6 +216,28 @@ test("how far off chatbots are stands there as in the results, and which of them
   for (const { name } of Object.values(chatbotsAsking.ais).filter((ai) => ai.packed_twice))
     assert.match(text, new RegExp(`What ${name} hands to a tool arrived packed twice, and our test unpacked it once`));
 });
+
+test(
+  "what AIs that search the web said stands there, too, and how many of their numbers were close",
+  { skip },
+  async (t) => {
+    const page = await open(t);
+    await page.locator('.answers a[href="#chatbot"]').click();
+    const { ais, together } = chatbots.with_the_web,
+      [least, , most] = together.seconds.map((all) => Math.round(all / 60));
+    const text = await textOf(page, "#chatbot");
+    for (const sentence of [
+      `Then ${["no", "one", "two", "three", "four", "five", "six"][Object.keys(ais).length]} AIs by Google that search the web got this question, too.`,
+      `It took them ${least} to ${most} minutes.`,
+      `${together.with_a_number} of ${together.answers} answers had a number for women like her, and ${together.close} of these came within ten points`,
+      `The other ${together.say_only_worse_than_everybody} named an average of everybody`,
+      "All of them said that nobody has published this figure.",
+    ])
+      assert.ok(text.includes(sentence), sentence);
+    assert.equal(together.with_a_number + together.say_only_worse_than_everybody, together.answers);
+    assert.equal(together.say_nobody_has_published_it, together.answers);
+  },
+);
 
 test(
   "the row of large numbers has the test in it and no score, which could be taken for a mark out of 100",

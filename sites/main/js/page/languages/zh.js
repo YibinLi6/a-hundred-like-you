@@ -90,7 +90,7 @@ const sentences = {
   "An AI finds the words.": "AI只管文字。",
   "It never counts.": "它从不计数。",
   "It reads what you type and finds the questions that people were asked. It asks other websites only if you say yes, and you read every word before it goes there.": "它读您写的内容，从当时问过人们的问题里找出相关的。只有您同意，它才会去问别的网站；每个字您都先看到，然后才会发出去。",
-  "We asked six open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "我们问过六个开源AI模型，让它们给出这类数字。平均每100人里，它们会差{1}到{2}人，本页差{3}人。所以在这里，数字由本页自己来算。本页还会留意AI编造的数字，一发现就划掉。",
+  "We asked eight open AI models for figures like these. On average they were off by {1} to {2} people in 100, and this page by {3}. So here the page does the counting. It also looks for figures that the AI makes up, and crosses them out.": "我们问过八个开源AI模型，让它们给出这类数字。平均每100人里，它们会差{1}到{2}人，本页差{3}人。所以在这里，数字由本页自己来算。本页还会留意AI编造的数字，一发现就划掉。",
   "Play the AI and try to make it lie": "您来当AI，试试能不能骗过本页（英文）",
   "Your website can ask, too.": "您的网站也可以来问。",
   "Give your agent our address. When it asks, our agent runs on your page, in your visitor's browser.": "把我们的地址告诉您的AI助手。它来问的时候，我们的AI助手就在您的网页上、在访客的浏览器里运行。", // not read yet

@@ -23,7 +23,7 @@ poster(async (pen, { width, height }) => {
     { name: "A Hundred Like You", about: "people like them", strips: [ours] },
     { name: "One figure for everyone", about: "whoever they are", strips: [everyone] },
     ...ais.map(({ name, maker, asking, thinking, alone }) => ({ name, about: maker ? `by ${maker}` : "", strips: [asking, thinking, alone].filter(Boolean) })),
-  ], { left: SIDE, right: width - SIDE, from: 560, to: 1256, top: 312, bottom: end, text: TEXT, names: 35, numbers: 48, dot: 3, off: 1364, far: width - SIDE });
+  ], { left: SIDE, right: width - SIDE, from: 588, to: 1264, top: 312, bottom: end, text: TEXT, names: 35, numbers: 48, dot: 3, off: 1364, far: width - SIDE });
   say("Right is what these people reported after operations in 2024/25.", SIDE, end + 46, { size: TEXT });
   const partly = ais.some(({ alone, asking }) => alone.partly || asking?.partly);
   say(`Our figures were counted from the two years before.${partly ? " In brackets: so many of the people only." : ""}`, SIDE, end + 84, { size: TEXT });
