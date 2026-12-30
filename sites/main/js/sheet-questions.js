@@ -196,6 +196,12 @@ function isAbout(ask, { line, own, english, typed, finder }) {
   );
 }
 
+// "How did it go for people like her?" The page has said how it went across England. The surgeon is asked about their own hospital.
+const ON_OTHERS = /\b(?:people|others|someone|somebody|anyone|women|men)\b/i;
+const HERE =
+  /\b(?:here|(?:at|in|of) (?:this|your) (?:\w+ )?(?:hospital|ward|unit|clinic|trust)|you(?:['’]ve| have| and your team)? (?:\w+ )?(?:operated|treated|operate|treat|see|saw|seen))\b/i;
+const leavesOutHere = (ask, { kind }) => kind === "hospital" && ON_OTHERS.test(ask) && !HERE.test(ask);
+
 // The language the sheet is in: the visitor's, unless they wanted another one. Small models give
 // the wrong code, so what they wrote decides.
 function languageFor({ language, questions }, theirs) {
@@ -306,7 +312,9 @@ export class Paper {
       // unless it is about something else: honest questions in nine languages have words that we don't know.
       const isUnread = () => !inEnglish && !topicsIn(ask).length && !finder.readRequest(ask).asked.length;
       const fits = () => isAbout(ask, { ...about, own, english }) || (!own && (isGoodEnglish || isUnread()));
-      if (ask && !isSame(ask, own) && (isCopy || !isQuestion(ask, { english, typed, line }) || !fits())) ask = own;
+      const isOurs = () =>
+        isCopy || !isQuestion(ask, { english, typed, line }) || !fits() || (english && leavesOutHere(ask, line));
+      if (ask && !isSame(ask, own) && isOurs()) ask = own;
       const askEn = english ? ask : isGoodEnglish ? inEnglish : line.ask;
       if (ask === null) refuse("Leave out numbers and shares.");
       else if (!ask) refuse("Write a question for the surgeon in the visitor's language, not what the visitor said.");
