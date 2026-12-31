@@ -155,6 +155,25 @@ test("a few words that answer what the page asks are a wish, and no letter to a 
   );
 });
 
+test("a calf that hurts before the operation is told next to a wish, and asks no desk", async () => {
+  for (const words of [
+    "My knee and calf ache when I walk and I want to walk my dog again",
+    "My calves ache on hills. I want to walk my dog again.",
+    "My leg cramps at night and I want to sleep through again",
+    "I get breathless and my knee hurts. I'd love to go dancing again.",
+    "I want to climb the stairs without getting out of breath",
+    "My knee hurts more every day. I want to play bowls again",
+    "Me duele la pantorrilla al andar y quiero volver a pasear",
+    "我小腿疼，想再去散步",
+  ]) {
+    const { visit } = await openVisit();
+    assert.equal(route(visit, words).needed.tool, "goal_finder", words);
+    visit.matchWords();
+    assert.ok(visit.goals.length, words);
+    assert.equal(toolNeeded(visit, { used: new Set(["goal_finder"]), named: [], said: "" }), null, words);
+  }
+});
+
 // Somebody has said one wish, and the page shows what it heard.
 async function hearing() {
   const { visit } = await openVisit({ words: ["I want to kneel in my garden again"] });

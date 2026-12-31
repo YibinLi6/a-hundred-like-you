@@ -1,0 +1,318 @@
+{
+  "en": {
+    "H14": [
+      "Should my calf be sore as well?",
+      "my calf hurts",
+      "pain in my calf",
+      "My calves are aching",
+      "my shin aches",
+      "the back of my leg hurts",
+      "my leg is sore below the knee",
+      "my lower leg is tender",
+      "Is calf pain normal?",
+      "my calfs are sore",
+      "It hurts in my calf when I walk",
+      "my calf muscle hurts",
+      "I've got a painful left calf",
+      "pain down the back of my right leg",
+      "My calf feels sore when I press it",
+      "My calf hurts, can I take ibuprofen?",
+      "how long will my calf hurt?",
+      "my calf still hurts after 3 weeks",
+      "My hip is fine but my calf hurts",
+      "My calf hurts when I do calf raises",
+      "My calf hurts. When can I drive?",
+      "Can I have a bath? My calf is a bit sore"
+    ],
+    "H11": [
+      "my calf throbs",
+      "cramp in my calf",
+      "my leg throbs",
+      "Are leg cramps normal?",
+      "I get cramp in my leg",
+      "my leg is throbbing",
+      "my legs cramp at night",
+      "Should my leg cramp as well?",
+      "Why does my leg keep cramping?",
+      "charley horse in my leg"
+    ],
+    "others": [
+      "Are calf raises good after a new knee?",
+      "Can I do calf raises if my knee hurts?",
+      "calf exercises for a sore knee",
+      "How do I strengthen my calves without pain?",
+      "There is a bruise on my calf",
+      "my calf is purple",
+      "Do I wear flight socks on a plane?",
+      "How do I put the stockings over my calf?",
+      "I have cramp in my stomach",
+      "Do the tablets give you stomach cramps when you lift your leg?",
+      "my knee aches",
+      "my leg hurts",
+      "my thigh hurts",
+      "My knee hurts. My calf is fine.",
+      "Does it hurt to sit in the back of the car with a new leg?",
+      "I feed the calves on our farm. When can I go back to work?",
+      "My knee hurts in cramped seats"
+    ]
+  },
+  "es": {
+    "H14": [
+      "¿Es normal que me duela la pantorrilla?",
+      "me duele la pantorrilla",
+      "me duelen mucho los gemelos",
+      "dolor en el gemelo",
+      "Tengo la pantorrilla dolorida",
+      "me duele la pantorilla al andar",
+      "me duele la parte de atrás de la pierna",
+      "me duele la pierna por debajo de la rodilla",
+      "Me molesta la espinilla, ¿es normal?",
+      "me duele la canilla",
+      "tengo los gemelos muy sensibles",
+      "Me duele la pantorrilla. ¿Cuándo puedo conducir?"
+    ],
+    "H11": [
+      "tengo calambres en la pantorrilla",
+      "calambres en las piernas por la noche",
+      "me late la pierna",
+      "¿Es normal que me den calambres en la pierna?",
+      "me palpita la pantorrilla"
+    ],
+    "others": [
+      "¿Qué ejercicios para los gemelos puedo hacer si me duele la rodilla?",
+      "Tengo un moratón en la pantorrilla",
+      "calambres en el estómago",
+      "me duele la rodilla",
+      "me duele el muslo",
+      "Me duele la rodilla, la pantorrilla está bien"
+    ]
+  },
+  "fr": {
+    "H14": [
+      "Est-ce normal d'avoir mal au mollet ?",
+      "j'ai mal au mollet",
+      "mon mollet me fait mal",
+      "douleur dans le mollet gauche",
+      "mes mollets sont douloureux",
+      "j'ai mal au molet",
+      "j'ai mal derrière la jambe",
+      "douleur en bas de la jambe",
+      "j'ai mal à la jambe sous le genou",
+      "j'ai mal au tibia",
+      "Mon mollet est sensible quand j'appuie",
+      "J'ai mal au mollet. Quand puis-je conduire ?"
+    ],
+    "H11": [
+      "j'ai des crampes au mollet",
+      "crampes dans les jambes la nuit",
+      "ma jambe me lance",
+      "Est-ce normal d'avoir des crampes à la jambe ?"
+    ],
+    "others": [
+      "Quels exercices pour les mollets quand on a mal au genou ?",
+      "J'ai un bleu sur le mollet",
+      "j'ai des crampes d'estomac",
+      "j'ai mal au genou",
+      "j'ai mal à la cuisse"
+    ]
+  },
+  "de": {
+    "H14": [
+      "Ist es normal, dass mir die Wade wehtut?",
+      "Meine Wade tut weh",
+      "Schmerzen in der Wade",
+      "Mir tun die Waden weh",
+      "Ich habe Wadenschmerzen",
+      "Mein Unterschenkel schmerzt",
+      "Das Schienbein tut mir weh",
+      "Die Wade ist druckempfindlich",
+      "Muskelkater in der Wade",
+      "Schmerzen unterhalb vom Knie",
+      "Es zieht in der Wade",
+      "Meine Wade tut weh. Wann darf ich Auto fahren?"
+    ],
+    "H11": [
+      "Ich habe Wadenkrämpfe",
+      "Krämpfe im Bein",
+      "mein Bein pocht",
+      "Krampf in der Wade in der Nacht",
+      "Ist es normal, dass das Bein pocht?"
+    ],
+    "others": [
+      "Welche Übungen für die Waden gibt es, wenn das Knie weh tut?",
+      "Ich habe einen blauen Fleck an der Wade",
+      "Ich habe Magenkrämpfe",
+      "Mein Knie tut weh",
+      "Mein Oberschenkel tut weh"
+    ]
+  },
+  "it": {
+    "H14": [
+      "È normale che mi faccia male il polpaccio?",
+      "mi fa male il polpaccio",
+      "dolore al polpaccio",
+      "ho i polpacci doloranti",
+      "mi fanno male i polpacci",
+      "male al polpacio",
+      "mi fa male dietro la gamba",
+      "ho dolore alla gamba sotto il ginocchio",
+      "dolore allo stinco",
+      "il polpaccio mi duole",
+      "Mi fa male il polpaccio. Quando posso guidare?"
+    ],
+    "H11": [
+      "ho i crampi al polpaccio",
+      "crampi alle gambe di notte",
+      "mi pulsa la gamba",
+      "È normale avere crampi alla gamba?"
+    ],
+    "others": [
+      "Quali esercizi per i polpacci posso fare se mi fa male il ginocchio?",
+      "Ho un livido sul polpaccio",
+      "ho i crampi allo stomaco",
+      "mi fa male il ginocchio",
+      "mi fa male la coscia"
+    ]
+  },
+  "pt": {
+    "H14": [
+      "É normal doer a panturrilha?",
+      "dói-me a barriga da perna",
+      "dor na panturrilha",
+      "minha panturrilha está doendo",
+      "Tenho dores nos gémeos",
+      "minha panturilha dói",
+      "dói a batata da perna",
+      "dor na parte de trás da perna",
+      "dói-me a perna abaixo do joelho",
+      "Tenho a panturrilha dolorida",
+      "dor na canela",
+      "Dói-me a barriga da perna. Quando posso conduzir?"
+    ],
+    "H11": [
+      "tenho cãibras na barriga da perna",
+      "câimbra na panturrilha",
+      "cãibras nas pernas à noite",
+      "a minha perna lateja",
+      "É normal ter cãibras na perna?"
+    ],
+    "others": [
+      "Que exercícios para a panturrilha posso fazer se me dói o joelho?",
+      "Tenho uma nódoa negra na barriga da perna",
+      "dor de barriga",
+      "dói-me o joelho",
+      "dói-me a coxa"
+    ]
+  },
+  "pl": {
+    "H14": [
+      "Czy to normalne, że boli mnie łydka?",
+      "łydka mnie boli",
+      "ból łydki",
+      "bolą mnie łydki",
+      "Mam obolałą łydkę",
+      "ból w łydce po operacji",
+      "boli mnie goleń",
+      "boli mnie noga pod kolanem",
+      "ból z tyłu nogi",
+      "lydka boli przy chodzeniu",
+      "Boli mnie łydka. Kiedy mogę prowadzić samochód?"
+    ],
+    "H11": [
+      "mam skurcze łydki",
+      "skurcze nóg w nocy",
+      "noga mi pulsuje",
+      "Czy skurcze w nodze są normalne?"
+    ],
+    "others": [
+      "Jakie ćwiczenia na łydki mogę robić, gdy boli kolano?",
+      "Mam siniaka na łydce",
+      "skurcze żołądka",
+      "boli mnie kolano",
+      "boli mnie udo"
+    ]
+  },
+  "ro": {
+    "H14": [
+      "E normal să mă doară gamba?",
+      "mă doare gamba",
+      "durere în gambă",
+      "mă dor gambele",
+      "mă doare pulpa piciorului",
+      "am dureri la pulpă",
+      "gamba e dureroasă",
+      "mă doare piciorul sub genunchi",
+      "mă doare tibia",
+      "ma doare gamba cand merg",
+      "Mă doare gamba. Când pot să conduc?"
+    ],
+    "H11": [
+      "am cârcei la picior",
+      "crampe la gambă",
+      "cârcei noaptea la picioare",
+      "îmi zvâcnește piciorul",
+      "E normal să am crampe la picior?"
+    ],
+    "others": [
+      "Ce exerciții pentru gambe pot face dacă mă doare genunchiul?",
+      "Am o vânătaie pe gambă",
+      "crampe la stomac",
+      "mă doare genunchiul",
+      "mă doare coapsa"
+    ]
+  },
+  "tr": {
+    "H14": [
+      "Baldırımın ağrıması normal mi?",
+      "baldırım ağrıyor",
+      "baldır ağrısı",
+      "baldırımda ağrı var",
+      "Baldırlarım acıyor",
+      "baldirim agriyor",
+      "bacağımın arkası ağrıyor",
+      "dizimin altı ağrıyor",
+      "kaval kemiğim ağrıyor",
+      "Baldırım hassas, normal mi?",
+      "Baldırım ağrıyor. Ne zaman araba kullanabilirim?"
+    ],
+    "H11": [
+      "baldırıma kramp giriyor",
+      "bacağıma kramp giriyor",
+      "geceleri bacak krampı",
+      "bacağım zonkluyor",
+      "Bacağıma kramp girmesi normal mi?"
+    ],
+    "others": [
+      "Dizim ağrıyorsa hangi baldır egzersizlerini yapabilirim?",
+      "Baldırımda morluk var",
+      "mide krampı",
+      "dizim ağrıyor",
+      "uyluğum ağrıyor"
+    ]
+  },
+  "zh": {
+    "H14": [
+      "小腿也会疼吗？",
+      "小腿疼",
+      "我的小腿很痛",
+      "小腿肚子疼正常吗？",
+      "腿肚子疼",
+      "小腿酸痛",
+      "小腿一按就痛",
+      "膝盖以下的腿疼",
+      "腿后面疼",
+      "疼的是小腿",
+      "小腿疼了三天",
+      "小腿疼。我什么时候可以开车？"
+    ],
+    "H11": ["小腿抽筋", "腿抽筋正常吗？", "晚上腿老抽筋", "我的腿一跳一跳的"],
+    "others": [
+      "膝盖疼的时候怎么锻炼小腿？",
+      "小腿上有淤青",
+      "肚子抽筋",
+      "膝盖疼",
+      "大腿疼",
+      "膝盖疼，小腿不疼"
+    ]
+  }
+}

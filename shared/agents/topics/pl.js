@@ -61,6 +61,12 @@ export default {
   "painkillers not": "tabletk*/lek/leki … nasenn*/sen/spanie/zaparci*/przeczyszcz*/ciśnieni*/serc*/rozrzedz*/przeciwzakrzep* | leki rozrzedzające/przeciwzakrzepowe",
   pain: "ból/bólu/bóle/bóli/bólem/boli/bolą/boleć/bolał*/boląc*/bolesn*/obolał*/cierpi*/cierpieć",
   "pain not": "ból/bólu/bóle/boli/bolą … pleców/plecy/krzyż*/głow*/szyj*/gardł*/brzuch*/żołąd*/bark*/ramion*/nadgarst*/uch*/uszy/zęb*/ząb/ręk*/ręc*/dłoni*/łok*/stop*/kark* | plecy/krzyż/głowa/szyja/gardło/brzuch/bark/ramię/nadgarstek/ucho/ząb/ręka/ręce/dłonie/łokieć/stopa/kark … boli/bolą/ból | rwa kulszowa",
+  "a sore calf": `łydk*/łydc*/łydek/goleń/goleni/golenie … ból/bólu/bóle/boli/bolą/boleć/bolał*/boląc*/bolesn*/obolał*/tkliw*/wrażliw*/ciągnie | ból/bólu/bóle/boli/bolą/boleć/bolał*/boląc*/bolesn*/obolał*/zakwas* … łydk*/łydc*/łydek/goleń/goleni/golenie
+    ból/bólu/bóle/boli/bolą … tył/tyłu/tyle nogi/nóg/nodze | tył/tyłu/tyle nogi/nóg/nodze … ból/bólu/boli/bolą | ból/bólu/boli/bolą … pod/poniżej kolanem/kolana | pod/poniżej kolanem/kolana … ból/boli/bolą`,
+  "a sore calf not": "ćwicz*/rozciągani* na/dla łydki/łydkę/łydek | rozciągani* łydki/łydek",
+  "leg cramps": "skurcz*/kurcz*/pulsuj*/tętni … nog*/nodz*/nóg/łydk*/łydc*/łydek | nog*/nodz*/nóg/łydk*/łydc*/łydek … skurcz*/kurcz*/pulsuj*/tętni",
+  "signs of danger": "zadyszk*/zdyszan*/zasapan*/duszno/dusznoś*/dusznos* | bez tchu | brak*/trudno/ciężko/problem*/trudności … oddych*/tchu/powietrza/oddech* | klat*/piersi*/klatc* … boli/ból/bólu/ścisk*/ucisk* | boli/ból/bólu/ścisk*/ucisk* … klat*/piersi*/klatc* | ból/boli/bólu/opuchlizna … gorzej/silniejszy/nasila/narasta/mocniej",
+  "signs of danger not": "bez … zadyszk*/dusznoś* | świeże/świeżego/świeżym powietrze/powietrza/powietrzu",
   allergy: "uczulon*/uczuleni*/uczula*/alergi*/alergiczn* | nietoleranc* | nie toler* | reakcj* … lek*/tabletk*/alergiczn* | źle … znoszę/reaguję … lek*/tabletk*/kodein*/morfin*/tramadol*",
   "feeling sick": "nudności/mdłości/mdli*/niedobrze/wymiot*/wymiotować/zwymiot*/zawrot*/słabo/oszołom*/otępiał* | kręci … głow* | głow* … kręci/kołuje | skutk*/działani* uboczn*/niepożądan* | żołąd* … lek*/tabletk*",
   wound: `rana/rany/ranę/raną/ranie/blizn*/bliźnie/zabliźni*/goi/goić/gojeni*/zagoi*/opatrun*/plaster/plastra/plastry/bandaż*/gazik*/strup*/ropa/ropę/ropieje/sączy/sącz*/swędz*/swędzi/zaczerwien*/czerwon*/cięci*/nacięci*/szew/zakażeni*/zakażon*/infekcj* | mokr*/zmoczyć/zamoczyć/moczyć`,

@@ -124,8 +124,13 @@ export const TROUBLES = [
 /** These only say with which kind of joint it is, which is no question yet. */
 export const SETTINGS = ["partial knee", "full knee"];
 const LATER = [...ASIDE, ...SETTINGS];
+/**
+ * What may be a blood clot, or something else that can't wait: "Should my calf be sore as well?" Each of these stands only
+ * on cards that say whom to call. The main page takes none of them for a trouble, because a calf aches before an operation, too.
+ */
+export const DANGERS = ["a sore calf", "leg cramps", "signs of danger"];
 // Whoever asks about signs of something wants to know when to call, wherever that stands: "髋关节脱位有什么征兆？"
-const FIRST = ["warning signs"],
+const FIRST = ["warning signs", ...DANGERS],
   TOLD = "told not to";
 const rankOf = (topic) => (FIRST.includes(topic) ? -2 : LATER.indexOf(topic)); // -1 for all in between
 
