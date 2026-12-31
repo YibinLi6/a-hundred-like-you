@@ -7,7 +7,7 @@ import { catalogue, load, read } from "./helpers/source.mjs";
 
 const { learnAsks } = await load("shared/agents/asks.js");
 const { findCards } = await load("shared/agents/cards.js");
-const { learnTopics, topicsIn } = await load("shared/agents/topics.js");
+const { DANGERS, learnTopics, topicsIn } = await load("shared/agents/topics.js");
 const { urgentSign } = await load("shared/agents/urgent.js");
 const { Words } = await load("shared/agents/words.js");
 await Promise.all([learnAsks(), learnTopics()]);
@@ -58,6 +58,8 @@ const firstCard = (text, joint) => {
   words.hear(text);
   return findCards(CARDS.H, words, { joint: words.jointIn(text) ?? joint, about: text })[0]?.ref ?? "none";
 };
+
+const dangersIn = (text) => topicsIn(text).filter((topic) => DANGERS.includes(topic));
 
 // A blood clot hurts in the calf. The card on painkillers says nothing of that.
 for (const [code, { H14, H11, others }] of Object.entries(JSON.parse(read("tests/agents/fixtures/sore-calf.json")))) {
@@ -116,6 +118,7 @@ test("whoever only names a word of such a sign gets the card on what they ask", 
     "I feel awful about asking my daughter for help",
     "How many still have sudden sharp pains after a new hip?",
     "Be free of sudden sharp pains",
+    "never gets a sudden sharp pain",
     "How many have no sudden, severe pain any more after a new hip?",
     "My knee hurts but my chest is fine.",
     "Boli mnie kolano, gdy wchodzę po klatce schodowej",
@@ -146,7 +149,7 @@ test("whoever only names a word of such a sign gets the card on what they ask", 
     "要拍胸片吗？",
     "膝盖发热正常吗？",
   ])
-    assert.ok(!topicsIn(text).includes("signs of danger"), text);
+    assert.ok(!dangersIn(text).some((topic) => topic.startsWith("signs")), text);
 });
 
 test("a pain that gets worse from day to day, or in the chest, is a sign, whatever else stands beside it", () => {
@@ -166,7 +169,7 @@ test("a pain that gets worse from day to day, or in the chest, is a sign, whatev
     "Ağrım artıyor",
     "一天比一天疼",
   ])
-    assert.ok(topicsIn(text).includes("signs of danger"), text);
+    assert.ok(dangersIn(text).length, text);
 });
 
 test("what is for 999 comes before a sore calf, whichever of them somebody says first", () => {
@@ -232,7 +235,7 @@ test("a leg that is hot or red is a sign, and a new knee that feels warm is not"
     "Darf ich mit dem Bein warm duschen?",
     "腿可以热敷吗？",
   ])
-    assert.ok(!topicsIn(text).includes("signs of danger"), text);
+    assert.ok(!dangersIn(text).some((topic) => topic.startsWith("signs")), text);
   for (const text of ["My new knee feels warm", "Mi rodilla nueva está caliente", "我的新膝盖热热的"])
     assert.equal(firstCard(text, "knee"), "H27", text);
 });
@@ -244,5 +247,27 @@ test("a sore calf comes first next to a question about something else, and its c
     const refs = findCards(CARDS.H, words, { joint: "hip", about: text }).map(({ ref }) => ref);
     assert.equal(refs[0], "H14", text);
     assert.ok(refs.includes(text.includes("drive") ? "H19" : "H12"), `${text} ${refs}`);
+  }
+});
+
+const NOW = Object.values(JSON.parse(read("tests/agents/fixtures/before-and-after.json")));
+const saysWhomToCall = (text) => ["knee", "hip"].every((joint) => ["H01", "H02"].includes(firstCard(text, joint)));
+
+test("a leg that is swollen and warm leads to whom to call, and a knee that is both to what is normal", () => {
+  for (const { hotLeg, warmKnee, behindKnee, notBehind } of NOW) {
+    for (const text of hotLeg) assert.ok(saysWhomToCall(text), text);
+    for (const text of warmKnee) assert.ok(["H27", "H14"].includes(firstCard(text)), text);
+    for (const text of behindKnee) assert.equal(firstCard(text), "H14", text);
+    for (const text of [...warmKnee, ...notBehind]) assert.deepEqual(dangersIn(text), [], text);
+  }
+});
+
+test("what is a sign only once the operation has been done is none while it is still to come", () => {
+  for (const { stillToCome, done, always } of NOW) {
+    for (const text of stillToCome) {
+      assert.deepEqual(dangersIn(text), [], text);
+      assert.ok(!saysWhomToCall(text), text);
+    }
+    for (const text of [...done, ...always]) assert.ok(saysWhomToCall(text), text);
   }
 });

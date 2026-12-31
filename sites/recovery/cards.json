@@ -7,7 +7,7 @@
     "goals": [],
     "situations": ["after"],
     "when": "urgent",
-    "topics": ["warning signs", "a fall", "giving way", "signs of danger"],
+    "topics": ["warning signs", "a fall", "giving way", "signs of danger", "signs after the operation"],
     "signs": [
       {
         "call": "Call 999 or go to A&E",
@@ -84,7 +84,7 @@
     "goals": [],
     "situations": ["after"],
     "when": "urgent",
-    "topics": ["warning signs", "a fall", "signs of danger"],
+    "topics": ["warning signs", "a fall", "signs of danger", "signs after the operation"],
     "signs": [
       {
         "call": "Call 999 or go to A&E",

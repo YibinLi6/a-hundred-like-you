@@ -33,7 +33,7 @@ import { GoalMatcher, WITHOUT } from "./match-goals.js";
 import { HAN } from "./phrases.js";
 import { asksOpenly, isQuestion, requestsIn, sentencesIn, SHORT, toldIn } from "./questions.js";
 import { clauses, fold } from "./quotes.js";
-import { byRank, desksOn, hasNoCard, learnTopics, topicsIn } from "./topics.js";
+import { byRank, CANT_WAIT, desksOn, hasNoCard, learnTopics, topicsIn, topicsNow } from "./topics.js";
 
 // The page and its AI, in ten languages.
 const THE_PAGE =
@@ -125,7 +125,7 @@ export class Words extends GoalMatcher {
    * dog?" is about none of the topics, whatever they told before it.
    */
   subjectsIn(text) {
-    const topicsOf = (one) => (hasNoCard(one) ? [] : topicsIn(one));
+    const topicsOf = (one) => (hasNoCard(one) ? [] : topicsNow(topicsIn(one), text));
     const sentences = sentencesIn(text),
       asking = sentences.flatMap((one, i) => (isQuestion(one) ? [i] : []));
     if (asking.length && sentences.length === 1) return this.#subjectsOf(text, topicsOf);
@@ -143,7 +143,7 @@ export class Words extends GoalMatcher {
     const isOnWhatTheyTold = (one) => pointsBack(one, this.codes) && !hasNoCard(one) && !this.#isOnTheChoice(one);
     return asking.every((i) => isOnWhatTheyTold(sentences[i]))
       ? { asked: told, told: [], question: text }
-      : { asked: [], told: [], question };
+      : { asked: [], told: told.filter((topic) => topic === CANT_WAIT), question }; // "My chest hurts. Can I bring my dog?"
   }
 
   // "My knee is swollen. Should I have the operation?" is about the choice, and so is "I can't get my socks on. Will a new
