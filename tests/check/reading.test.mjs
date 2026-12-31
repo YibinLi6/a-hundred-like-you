@@ -214,7 +214,10 @@ test("how far off chatbots are stands there as in the results, and which of them
   // Granite's calls came wrapped once too often. Nobody may read its number without that.
   const text = await textOf(page, "#chatbot");
   for (const { name } of Object.values(chatbotsAsking.ais).filter((ai) => ai.packed_twice))
-    assert.match(text, new RegExp(`The requests of ${name} arrived wrapped once too often, and our test unwrapped them`));
+    assert.match(
+      text,
+      new RegExp(`The requests of ${name} arrived wrapped once too often, and our test unwrapped them`),
+    );
 });
 
 test(
