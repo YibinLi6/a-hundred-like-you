@@ -134,6 +134,13 @@ export default {
   whatAgentsAre: "Agent to AI z jednym zadaniem: tutaj jeden znajduje cele, drugi czuwa, czy nie dzieje się coś nagłego, trzeci pisze pytania do chirurga, a ja, przewodnik, pytam agentów z innych stron.", // not read yet
   othersCanAsk: "Agent innej strony też może nas zapytać: wystarczy podać mu nasz adres, a nasz agent odpowie tam, w przeglądarce osoby, która ją odwiedza. Jak to zrobić, mówi \"How to ask us\" na naszej pierwszej stronie.", // not read yet
   codeIsOpen: "Wszystko tu jest otwarte: \"Source code\" na samym dole naszej pierwszej strony prowadzi do kodu, a każdy może go używać na licencji Apache.", // not read yet
+  changeAnswers: "Przy liczbie wystarczy dotknąć słów, które się nie zgadzają, a strona policzy od nowa. Krok wstecz robi przycisk Wstecz w przeglądarce.", // not read yet
+  howToStartAgain: "Wystarczy dotknąć \"A Hundred Like You\" na górze, a potem \"Start again\". To usuwa wszystko, co zostało napisane i dotknięte.", // not read yet
+  howToListen: "Wystarczy dotknąć \"Read this aloud\" pod liczbą. Strona czyta po angielsku.", // not read yet
+  howToEnlarge: "Na telefonie wystarczy rozsunąć dwa palce na stronie, a na komputerze przytrzymać Ctrl lub Cmd i nacisnąć klawisz plus.", // not read yet
+  anyLanguage: "Można pisać w swoim języku, a ja w nim odpowiem. Po hiszpańsku i po chińsku zmienia się też cała strona.", // not read yet
+  oneMoreGoal: "Wystarczy napisać, co jeszcze ma znów być możliwe, a dodam to do listy.", // not read yet
+  thePicture: "Obrazek pokazuje sto osób, a te w kolorze to te, które liczy wynik. Osoby, którym szło to trudniej, stoją w bledszym świetle, a pozostałe w cieniu.", // not read yet
   otherSites: (all) => `Dla każdego ${all ? `z ${all} szpitali` : "szpitala"} jest mała strona, do tego jedna o badaniach i jedna o rekonwalescencji, wszystkie zrobione przez nas. Za zgodą mogę też zapytać trzy strony innych zespołów: CiteGuard o badania, Endpoint Primer o pojęcia z badań, a Sow Clock o siew.`, // not read yet
   noCookies: "Nie ma tu kont ani plików cookie i nie liczymy odwiedzin.", // not read yet
   slow: "Kieruję się tu słowami kluczowymi, bo AI działa teraz wolno.",

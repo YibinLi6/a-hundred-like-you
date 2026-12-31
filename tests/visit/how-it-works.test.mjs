@@ -1,6 +1,6 @@
 // "Does the AI make things up?" "Which agents are working here?" "Do you use cookies?" Whoever wants to know how this page
 // works asks such things. Our own sentences answer, in ten languages: small models said "I do not know what agents are
-// working here".
+// working here". And to "How do I change my answers?" they said "Your surgeon may know".
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -21,6 +21,13 @@ const SAYS = {
   agents: (say) => joined([say.whatAgentsAre, say.otherSites(HOSPITALS)]),
   askUs: (say) => say.othersCanAsk,
   openCode: (say) => say.codeIsOpen,
+  fixing: (say) => say.changeAnswers,
+  startAgain: (say) => say.howToStartAgain,
+  aloud: (say) => say.howToListen,
+  bigger: (say) => say.howToEnlarge,
+  tongue: (say) => say.anyLanguage,
+  addOne: (say) => say.oneMoreGoal,
+  picture: (say) => say.thePicture,
   otherSites: (say) => say.otherSites(HOSPITALS),
   tracks: (say) => joined([say.noCookies, say.whoSees]),
   whoRuns: (say) => say.whoRuns(HOSPITALS),

@@ -28,7 +28,9 @@ export default {
 
   it: "sei | siete | è lei | lei è | è un/una",
 
-  sheet: "domanda/domande per | domande da fare | cosa/che … chiedere/chiedergli/chiederle/domandare/chiedo | scriv*/prepar*/stamp* … foglio/domande/lista | cosa/che … dire/dirgli/dirle/raccontare … medico/chirurgo/dottore/dottoressa",
+  sheet: `domanda/domande per | domande da fare | cosa/che … chiedere/chiedergli/chiederle/domandare/chiedo | scriv*/prepar*/stamp* … foglio/domande/lista | cosa/che … dire/dirgli/dirle/raccontare … medico/chirurgo/dottore/dottoressa
+    stampar*/stampa/stampo/stampato | su carta | una copia | posso/possiamo/potrei/come/vorrei/voglio … mostrare/portare/salvare/scaricare/condividere/mandare/inviare/copiare/far-vedere questo/questa-pagina/la-pagina/questo-foglio
+    posso/possiamo/potrei/come/vorrei/voglio … mostrarlo/mostrarla/salvarlo/salvarla/scaricarlo/scaricarla/condividerlo/condividerla/mandarlo/mandarla/inviarlo/inviarla/farlo-vedere/farla-vedere | portarlo/portarla al/alla/dal/dalla`,
   hospital: "mio/nostro/suo ospedale",
   there: "laggiù",
   notThere: `fin/fino/da/per/proprio/giusto/ancora/sempre/di/sin/già/tutto/tutta lì/là | fino a lì/là | lì per/dentro/sotto/sopra/dietro/davanti | là dentro/sotto/sopra/dietro/dove | al di là
@@ -262,6 +264,20 @@ export default {
   askUs: `come/può/possono/posso/potrebbe … mio/altro/altri/nostro/un sito/siti/agente/agenti/assistente/app … chiedere/chiedervi/interrogare/interrogarvi/usare/usarvi/collegarsi/collegare/integrare
     mio/altro/nostro/un agente/sito/assistente … può/potrebbe … chiedere/chiedervi/interrogare/interrogarvi/usare/usarvi | chiedervi/usarvi/integrare/collegare … dal/nel/sul/al mio/nostro sito | da un altro sito | api | mcp`,
   openCode: "codice sorgente/aperto | open source | vedere/leggere/copiare/trovare/scaricare … il/vostro/questo codice | github | repository | licenza … codice/software/progetto/apache",
+  fixing: `toccato/premuto/cliccato/scelto/scritto/segnato … sbagliato/sbagliata/errore/per-sbaglio | tasto/pulsante/risposta/casella sbagliato/sbagliata | sbagliato risposta/pulsante/tasto
+    come/posso/potrei/dove/vorrei … cambiare/cambio/correggere/correggo/modificare/modifico/annullare … risposta/risposte/dati/età/sesso/scelta/scelte/detto/scritto/messo | tornare alla pagina/domanda/schermata | tornare indietro di | pagina/schermata precedente`,
+  fixingAlone: "come torno indietro | come si torna indietro | come tornare indietro",
+  startAgain: "azzerare/resettare/reset | cancellare tutto/le-risposte/le-mie-risposte | anca/ginocchio invece/al-posto | invece … anca/ginocchio",
+  startAgainLast: "ricominciare … capo/zero/inizio | ripartire da zero/capo",
+  startAgainAlone: "ricominciare | come ricomincio | posso ricominciare | voglio/vorrei ricominciare | come si ricomincia",
+  aloud: `può/puoi/potrebbe/legga/leggi/leggerlo/leggerla/leggermi … voce alta | può/puoi/potrebbe/legga/leggi/leggerlo/leggerla/leggermi … alta voce | leggermelo | leggermi … pagina/testo/risposta/questo | me lo legge/leggi | ascoltare … pagina/testo/risposta/questo
+    in audio`,
+  bigger: "testo/lettere/caratteri/carattere/scritte/scritta/pagina/schermo … grande/grandi/piccolo/piccola/piccoli/piccole/ingrandire | ingrandire/ingrandisco/ingrandirla/ingrandirlo | zoom",
+  tongues: "italiano/inglese/spagnolo/francese/tedesco/portoghese/polacco/rumeno/turco/cinese/arabo/russo/ucraino",
+  tongue: "parl*/capisc*/capite/scriv*/rispond* … @tongues/altre-lingue/altra-lingua/mia-lingua | in @tongues | quali/che/altra/altre/cambiare-la/cambiare/quante/mia lingua/lingue | tradu*/traduzione",
+  addOne: "aggiung* … altro/altra/altri/obiettivo/obiettivi/cosa/desiderio/qualcosa | altro/secondo/più-di-un/più/due obiettivo/obiettivi/desiderio/desideri",
+  picture: `cosa/che/chi/perché … il/questo/la/quest/i/gli/le/l disegno/disegni/immagine/immagini/illustrazione/figurine/omini | disegno/disegni/immagine/immagini … mostra/mostrano/significa/significano/rappresenta
+    i/gli/quelli/le verdi/arancioni/gialli/colorati/colorate/a-colori/pallidi | colori … significano/vogliono | che … colori`,
   otherSites: `quali/chi/cosa/che sono … altri/questi siti/agenti | quali/che altri siti/agenti | quanti siti/agenti | altri siti/agenti … chiedete/chiedi/interrogate/consultate/parlate | chiedete/interrogate/consultate/parlate … altri siti/agenti | i/questi/quei @n siti
     web agentico | a chi altro chiedete/chiedi`,
   tracks: "cookie/cookies | tracciate/tracciamento/tracciati | gdpr | protezione dei dati | cancellare/eliminare/cancello/elimino … miei/i/la dati/risposte/cronologia/conversazione/informazioni/messaggi | creare/serve/bisogno-di/avere un account/password",

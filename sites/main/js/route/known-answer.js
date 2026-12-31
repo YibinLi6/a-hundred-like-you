@@ -101,6 +101,13 @@ const ON_HOW_IT_WORKS = {
   agents: ({ visit, say }) => joined([say.whatAgentsAre, say.otherSites(hospitals(visit))]),
   askUs: ({ say }) => say.othersCanAsk,
   openCode: ({ say }) => say.codeIsOpen,
+  fixing: ({ say }) => say.changeAnswers,
+  startAgain: ({ say }) => say.howToStartAgain,
+  aloud: ({ say }) => say.howToListen,
+  bigger: ({ say }) => say.howToEnlarge,
+  tongue: ({ say }) => say.anyLanguage,
+  addOne: ({ say }) => say.oneMoreGoal,
+  picture: ({ say }) => say.thePicture,
   otherSites: ({ visit, say }) => say.otherSites(hospitals(visit)),
   tracks: ({ say }) => joined([say.noCookies, say.whoSees]),
 };

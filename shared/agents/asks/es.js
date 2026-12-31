@@ -28,7 +28,10 @@ export default {
   wish: "quiero/quiere/queremos/quisiera/querría/gustaría/encantaría/volver/vuelva/poder/pueda/extraño/extraña/sueño/sueña/deseo/desea/espero/ojalá/también | otra vez | de nuevo | echo/echa de menos",
   doing: "arrodillarme/arrodillarse/dormir/conducir/manejar/caminar/andar/subir/bajar/hacer/doblar/apoyar/apoyarme/cruzar/levantar/levantarme/agacharme/ducharme/bañarme/darme/lavarme/tomar/tener/sentir/estar/viajar/volar/nadar/bailar/usar/llevar/quitar/quitarme",
 
-  sheet: "pregunta/preguntas para | pregunta/preguntas que puedo/debo/debe/podemos | qué … preguntar*/pregunto/pregunte | escrib*/haz/imprim* … hoja/preguntas/lista | qué … decir/decirle/digo/cuento/contar/contarle … médico/médica/cirujano/cirujana/doctor/doctora",
+  sheet: `pregunta/preguntas para | pregunta/preguntas que puedo/debo/debe/podemos | qué … preguntar*/pregunto/pregunte | escrib*/haz/imprim* … hoja/preguntas/lista | qué … decir/decirle/digo/cuento/contar/contarle … médico/médica/cirujano/cirujana/doctor/doctora
+    imprimir*/imprimo/imprime/imprima/impreso/impresa | en papel | una copia | se puede guardar/descargar/compartir/enviar
+    puedo/puede/podemos/podría/cómo/quiero/quisiera … enseñar/enseñarle/mostrar/mostrarle/llevar/llevarle/guardar/descargar/compartir/enviar/enviarle/mandar/mandarle/copiar esto/eso/esta-página/la-página/esta-hoja
+    puedo/podemos/podría/cómo/quiero … enseñárselo/mostrárselo/llevárselo/enviárselo/mandárselo/guardarlo/descargarlo/compartirlo/enviarlo/copiarlo/llevármelo | se lo puedo/podría enseñar/mostrar/llevar/enviar/mandar`,
   hospital: "mi/nuestro/su hospital",
   there: "ahí/allí/allá",
   notThere: `por/hasta/justo/mismo ahí/allí/allá | más allá | de/desde ahí/allí en/a/hacia/hasta | a partir de ahí/allí | ahí/allí mismo/dentro/abajo/arriba/debajo | allá por
@@ -216,6 +219,20 @@ export default {
     cómo/puede/pueden/podría/puedo … mi/otro/otros/un agente/agentes/asistente … preguntar/preguntarles/preguntaros/preguntarte/preguntarle/consultar/consultarles/usar/conectarse | preguntar/preguntarles/usar/usarlos/integrar/conectar … desde/en mi/otra/nuestra página/web
     api | mcp`,
   openCode: "código fuente/abierto | open source | ver/leer/copiar/encontrar/descargar … el/su/este/vuestro código | github | repositorio | licencia … código/software/proyecto/apache",
+  fixing: `toqué/pulsé/marqué/elegí/escribí/apreté … mal/equivocado/equivocada | botón/respuesta/opción/casilla equivocado/equivocada/incorrecta | equivoqué/equivocado … botón/respuesta/opción/tocar/pulsar
+    cómo/puedo/podría/dónde/quiero … cambiar/cambio/corregir/corrijo/modificar/modifico/editar/deshacer … respuesta/respuestas/datos/edad/sexo/elección/dicho/puesto/tocado | deshacer | volver/ir atrás un/una | volver a la página/pantalla/pregunta/cifra
+    página/pantalla anterior`,
+  fixingAlone: "cómo vuelvo atrás | cómo volver atrás | volver atrás",
+  startAgain: "reiniciar | borrar todo/mis-respuestas/la-página | cadera/rodilla en vez/lugar de | en vez/lugar de … cadera/rodilla",
+  startAgainLast: "de cero | desde cero | desde el principio",
+  startAgainAlone: "volver a empezar | cómo vuelvo a empezar | cómo empiezo de nuevo | puedo volver a empezar | puedo empezar de nuevo | quiero empezar de nuevo | empezar de nuevo",
+  aloud: "puede/puedes/podría/lee/lea/léelo/léalo/leerlo/leerla/leerme … voz alta | leérmelo/léamelo/léemelo | escuchar/oír … página/esto/texto/respuesta | en audio",
+  bigger: "letra/letras/texto/fuente/pantalla/página … grande/grandes/pequeña/pequeñas/pequeño/pequeños/agrandar/ampliar/aumentar | agrandar/ampliar/aumentar … letra/letras/texto/fuente/tamaño/página/pantalla | zoom",
+  tongues: "español/castellano/inglés/francés/alemán/italiano/portugués/polaco/rumano/turco/chino/árabe/catalán/gallego/euskera/ruso/ucraniano",
+  tongue: "habla*/entiende*/escribe*/responde*/contesta* … @tongues/otro-idioma/otros-idiomas/mi-idioma | en @tongues | otro/otros/qué/cuántos/cambiar-el/cambiar-de/mi idioma/idiomas/lengua/lenguas | traducir*/traducción",
+  addOne: "añadir*/agregar*/sumar/incluir … otro/otra/otros/más/algo/objetivo/objetivos/meta/cosa/cosas/deseo | más de un/una objetivo/meta/cosa | otro/otra/segundo/segunda objetivo/meta",
+  picture: `qué/quién/quiénes/por-qué … el/la/este/esta/los/las/estos/estas dibujo/dibujos/imagen/imágenes/ilustración/muñecos/figuras/figuritas/monigotes | dibujo/dibujos/imagen … muestra/muestran/significa/significan/representa
+    los/las verdes/naranjas/de-colores/en-color/pálidos/pálidas | qué … colores`,
   otherSites: `qué/quién/quiénes/cuáles son … otras/esas/estas páginas/webs/sitios/agentes | qué/cuáles/quiénes otras/otros páginas/webs/sitios/agentes | cuántas/cuántos páginas/webs/sitios/agentes | pregunta/preguntan/preguntas/consulta/consultan/habla/hablan … otras/otros páginas/webs/sitios/agentes | otras/otros páginas/webs/sitios/agentes … pregunta/preguntan/preguntas/consulta/consultan
     las/estas/esas @n páginas/webs | web agéntica | a quién más pregunta/preguntan/preguntas/consulta/consultan`,
   tracks: `cookie/cookies | rastrea/rastrean/rastreo/rastreáis/rastrear | rgpd | protección de datos | borrar/borro/eliminar/elimino/suprimir … mis/los/mi datos/respuestas/información/historial/conversación/mensajes | borrar/eliminar … que/todo he/lo escrito/que

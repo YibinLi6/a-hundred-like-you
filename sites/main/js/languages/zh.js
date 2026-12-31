@@ -126,6 +126,13 @@ export default {
   whatAgentsAre: "智能体就是专做一件事的AI助手：找目标的助手找出您的目标，听急事的助手留意有没有人马上需要帮助，写问题单的助手写要问医生的问题，我负责去问其他网站的智能体。", // not read yet
   othersCanAsk: "其他网站的智能体也可以来问我们：把我们的网址告诉它，我们的智能体就会在那边、在访客的浏览器里回答。做法见首页的“怎样向我们提问”。", // not read yet
   codeIsOpen: "这里的一切都是开源的：首页最下面的“源代码”通向代码，任何人都可以按Apache许可证使用。", // not read yet
+  changeAnswers: "在数字旁边，点一下不对的词，本页就会重新统计。要退回一步，请用浏览器的返回按钮。", // not read yet
+  howToStartAgain: "请点最上面的“A Hundred Like You”，再点“重新开始”。这样会清除您说过和点过的一切。", // not read yet
+  howToListen: "请点数字下面的“读给我听”。如果没有这个按钮，说明您的浏览器没有这种语言的声音。", // not read yet
+  howToEnlarge: "在手机上，用两根手指在页面上向外张开；在电脑上，按住Ctrl或Cmd，再按加号键。", // not read yet
+  anyLanguage: "请直接用您自己的语言写，我就用它回答。用西班牙文和中文时，整个页面也会跟着变。", // not read yet
+  oneMoreGoal: "请告诉我您还想重新做什么，我就把它加进您的清单。", // not read yet
+  thePicture: "图上有一百个人，全彩色的就是数字统计的那些人。做起来更吃力的人颜色淡一些，其余的人在暗处。", // not read yet
   otherSites: (all) => `我们为${all ? `${all}家医院各` : "每家医院"}做了一个小网站，另外还有一个讲医学研究，一个讲康复。如果您同意，我还可以去问其他团队的三个网站：CiteGuard查研究，Endpoint Primer解释研究术语，Sow Clock查播种。`, // not read yet
   noCookies: "这里没有账号，也没有Cookie，我们也不统计您的访问。", // not read yet
   slow: "AI现在比较慢，所以我先按关键词来找。",

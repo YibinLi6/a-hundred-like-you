@@ -27,7 +27,10 @@ export default {
 
   it: "sind sie | bist du | seid ihr | ist das | ist hier | ist da | spreche ich | rede ich | schreibe ich",
 
-  sheet: "frage/fragen für/an | was … fragen | schreib*/druck* … fragen/liste/blatt | fragen aufschreiben | was … arzt/ärztin/chirurg/chirurgin/hausarzt … sagen/erzählen/erwähnen",
+  sheet: `frage/fragen für/an | was … fragen | schreib*/druck* … fragen/liste/blatt | fragen aufschreiben | was … arzt/ärztin/chirurg/chirurgin/hausarzt … sagen/erzählen/erwähnen
+    drucken/ausdrucken/ausdrucke/drucke/ausgedruckt/ausdruck/gedruckt | auf papier | eine kopie
+    kann/könnte/darf/wie/möchte/will … das/dies/dieses/diese-seite/die-seite meinem/meiner/dem/der/unserem/unserer/zum/zur/per/mit … zeigen/mitnehmen/mitbringen/schicken/senden/weiterleiten
+    kann/könnte/darf/wie/möchte/will … das/dies/dieses/diese-seite/die-seite speichern/herunterladen/teilen/kopieren/mitnehmen/mitbringen/weiterleiten/verschicken/abspeichern`,
   hospital: "mein/meine/meinem/meiner/unser/unserem/unserer/sein/seinem/ihr/ihrem krankenhaus/klinik/spital",
   there: "dort | da operier*/operiert* | sich da | es/gings/liefs/lief/ging/kann/können/konnte/konnten/schaffen/schafften/kamen/kommen da",
   notThere: `noch/ab/genau/gerade/immer/wieder/schon/bis da/dort | da/dort hin/rein/rauf/runter/hinauf/hinunter/hinein/drin/unten/oben/drinnen/entlang | hier und da/dort | von da/dort an/ab/aus
@@ -305,6 +308,21 @@ export default {
   askUs: `wie/kann/können/könnte/darf … meine/unsere/eine/andere/anderen/mein/unser/ein website/webseite/internetseite/websites/agent/agenten/assistent/app … fragen/befragen/nutzen/einbinden/anbinden/verbinden | von meiner/einer/unserer website/webseite/internetseite aus
     in/auf meine/unsere/eine/meiner/unserer website/webseite/internetseite einbauen/einbinden/nutzen | api/schnittstelle | mcp`,
   openCode: "quellcode/quelltext | open source | quelloffen* | den/euren/ihren/diesen code sehen/ansehen/lesen/anschauen/kopieren/finden/einsehen/herunterladen | github | lizenz … code/software/projekt/apache | code/software/projekt … lizenz",
+  fixing: `falsch*/verkehrt*/versehentlich … getippt/angetippt/gedrückt/geklickt/angeklickt/gewählt/ausgewählt/angekreuzt/eingegeben | vertippt/verklickt/verdrückt | falsche/falschen/falscher taste/knopf/antwort/feld/button
+    wie/kann/könnte/wo/möchte … antwort/antworten/angaben/angabe/alter/geschlecht/auswahl … ändern/korrigieren/berichtigen/verbessern/bearbeiten
+    rückgängig | schritt/seite zurück | zurück zur/zum vorigen/letzten/vorherigen/seite/frage/zahl | vorige/vorherige/letzte seite`,
+  fixingAlone: "wie komme/gehe ich zurück | wie geht es zurück",
+  startAgain: "zurücksetzen | alles löschen/leeren | hüfte/knie statt/stattdessen | statt … knie/hüfte",
+  startAgainLast: "von vorn/vorne anfangen/beginnen/starten | noch-einmal/nochmal/noch-mal von/anfangen/beginnen/neu | neu anfangen/beginnen/starten",
+  aloud: `können/könnten/kannst/könntest/würden/würdest sie/du … vorlesen | mir … vorlesen/vorliest/vorlies/vorgelesen | das/die-seite/den-text/die-antwort/es … vorlesen/vorgelesen | vorlesen lassen | wird/werden … vorgelesen | anhören … seite/text/antwort/das
+    seite/text/antwort/das … anhören | als audio`,
+  aloudAlone: "vorlesen",
+  bigger: "schrift/text/buchstaben/seite/bildschirm/zeichen … größer/groß/klein/vergrößern/winzig/kleine | größere/größer/große schrift/buchstaben/text | vergrößern/zoomen/heranzoomen/zoom",
+  tongues: "deutsch/englisch/spanisch/französisch/italienisch/portugiesisch/polnisch/rumänisch/türkisch/chinesisch/arabisch/russisch/ukrainisch/niederländisch",
+  tongue: `sprichst/sprecht/sprechen-sie/verstehst/verstehen-sie/verstehen/schreibst/schreiben-sie/antwortest/antworten/antwortet … @tongues/andere-sprachen/meine-sprache/meiner-sprache | auf @tongues
+    welche/andere/anderen/wie-viele/meine/meiner/anderer sprache/sprachen | sprache … ändern/wechseln/umstellen/einstellen | übersetz*`,
+  addOne: "noch/weitere/weiteres/weiterer/anderes/mehr/zweites … ziel/ziele/wunsch/wünsche … hinzufügen/angeben/eingeben/nennen/aufnehmen | hinzufügen/ergänzen | mehrere/zwei/weitere/weiteres/zweites/noch-ein ziele/ziel/wünsche/wunsch",
+  picture: "was/wer/warum … bild/bilder/zeichnung/männchen/figuren | bild/bilder/zeichnung … zeigt/zeigen/bedeutet/bedeuten | die grünen/gelben/orangen/orangenen/bunten/farbigen/blassen/hellen/dunklen | farben/farbe … bedeuten/bedeutet | was … farben",
   otherSites: `welche/wer/was sind … anderen/diese websites/webseiten/internetseiten/agenten | welche anderen/andere websites/webseiten/internetseiten/agenten | wie viele websites/webseiten/internetseiten/agenten
     andere/anderen websites/webseiten/internetseiten/agenten … fragt/fragen/fragst/befragt | fragt/fragen/fragst/befragt … andere/anderen websites/webseiten/internetseiten/agenten | die/diese @n websites/webseiten | wen fragen/fragst/fragt sie/du/ihr … noch/sonst`,
   tracks: `cookie/cookies | trackt/tracken/tracking/getrackt | dsgvo | datenschutz | löschen/lösche/gelöscht … daten/antworten/angaben/verlauf/gespräch/eingaben | daten/antworten/angaben/verlauf/gespräch/eingaben … löschen/gelöscht

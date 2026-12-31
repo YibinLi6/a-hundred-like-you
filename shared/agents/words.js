@@ -50,6 +50,13 @@ const HOW_IT_WORKS = [
   "agents",
   "askUs",
   "openCode",
+  "fixing",
+  "startAgain",
+  "aloud",
+  "bigger",
+  "tongue",
+  "addOne",
+  "picture",
   "otherSites",
   "tracks",
 ];

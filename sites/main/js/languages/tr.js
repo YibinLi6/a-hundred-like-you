@@ -129,6 +129,13 @@ export default {
   whatAgentsAre: "Ajan, tek bir işi olan bir yapay zekâdır: burada biri hedeflerinizi bulur, biri acil durumlara kulak verir, biri cerrahınız için sorular yazar, ben de rehber olarak başka sitelerin ajanlarına sorarım.", // not read yet
   othersCanAsk: "Başka bir sitenin ajanı da bize sorabilir: adresimizi bilmesi yeter, ajanımız orada, ziyaretçinin tarayıcısında yanıtlar. Nasıl yapılacağı ilk sayfamızdaki \"How to ask us\" bölümünde yazar.", // not read yet
   codeIsOpen: "Buradaki her şey açık: ilk sayfamızın en altındaki \"Source code\" koda götürür ve onu herkes Apache lisansıyla kullanabilir.", // not read yet
+  changeAnswers: "Sayının yanında doğru olmayan sözcüklere dokunun, sayfa yeniden sayar. Bir adım geri gitmek için tarayıcınızın geri düğmesini kullanın.", // not read yet
+  howToStartAgain: "Yukarıdaki \"A Hundred Like You\" yazısına, sonra \"Start again\" düğmesine dokunun. Bu, söylediğiniz ve dokunduğunuz her şeyi siler.", // not read yet
+  howToListen: "Sayının altındaki \"Read this aloud\" düğmesine dokunun. Sayfa İngilizce okunur.", // not read yet
+  howToEnlarge: "Telefonda iki parmağınızı sayfanın üzerinde açın; bilgisayarda Ctrl ya da Cmd tuşunu basılı tutup artı tuşuna basın.", // not read yet
+  anyLanguage: "Kendi dilinizde yazın, ben de o dilde yanıtlarım. İspanyolca ve Çincede sayfanın tamamı da değişir.", // not read yet
+  oneMoreGoal: "Yeniden yapmak istediğiniz başka ne varsa bana yazın, listenize ekleyeyim.", // not read yet
+  thePicture: "Resimde yüz kişi var ve renkli olanlar, sayının gösterdiği kişilerdir. Daha zor yapabilenler daha soluk bir ışıkta, ötekiler gölgede durur.", // not read yet
   otherSites: (all) => `${all ? `${all} hastanenin her biri` : "Her hastane"} için küçük bir site var, ayrıca biri araştırmalar, biri de iyileşme hakkında; hepsini biz yaptık. Evet derseniz başka ekiplerin üç sitesine de sorabilirim: çalışmaları CiteGuard'a, araştırma terimlerini Endpoint Primer'a, ekimi Sow Clock'a.`, // not read yet
   noCookies: "Burada hesap da çerez de yok, ziyaretinizi de saymıyoruz.", // not read yet
   slow: "Anahtar sözcüklere göre baktım, çünkü yapay zekâ şu anda yavaş.",

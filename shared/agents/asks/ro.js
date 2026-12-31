@@ -25,7 +25,8 @@ export default {
   noAfter: "ridic/așez/întind/aplec/mișc/trezesc/întorc/culc/îngenunchez/doare",
   wish: "vreau/vrea/doresc/dorește/sper/speră/visez/visează/iarăși/iar | aș/ar vrea/dori/plăcea | din nou | dor de/să",
 
-  sheet: "întrebări/întrebare pentru | întrebări de pus | ce … întreb/întrebe/întrebăm/întreba | scrie*/pregăt*/tipăr* … foaia/foaie/întrebări*/lista | ce … spun/spune/spună/zic/zică … medic*/doctor*/chirurg*",
+  sheet: `întrebări/întrebare pentru | întrebări de pus | ce … întreb/întrebe/întrebăm/întreba | scrie*/pregăt*/tipăr* … foaia/foaie/întrebări*/lista | ce … spun/spune/spună/zic/zică … medic*/doctor*/chirurg*
+    tipări*/tipăresc/printa*/printez/imprima* | pe hârtie | o copie | pot/putem/cum/vreau … arăta/arăt/duce/duc/salva/salvez/descărca/descarc/trimite/trimit/copia asta/aceasta/pagina/această-pagină/acest-lucru`,
   hospital: "spitalul/spitalului meu/nostru/ei/lui",
   there: "acolo",
   notThere: `pe/până/chiar/tot/încă/mai/fix/exact/cam acolo | de acolo înainte/încolo/în/până | ici și/pe acolo | acolo unde/sus/jos/înăuntru
@@ -239,6 +240,18 @@ export default {
   askUs: `cum/poate/pot … alt-site/alte-site-uri/site-ul/agent/agentul/asistent/asistentul/aplicație/aplicația … întreba/întrebe/întreb/folosi/folosească/conecta/integra | agentul/asistentul/alt-site … poate … întreba/întrebe/folosi
     întreba/întreb/folosi/integra … de-pe/pe/în site-ul/alt-site | api | mcp`,
   openCode: "cod/codul sursă/deschis | open source | văd/vedea/citi/citesc/copia/descărca … codul | github | licență/licența … cod*/software/proiect*/apache",
+  fixing: `atins/apăsat/ales/scris/bifat … greșit/greșeală/greșită | buton/butonul/răspuns/răspunsul greșit | greșit butonul/răspunsul
+    cum/pot/aș-putea/unde/vreau … schimb/schimba/modific/modifica/corecta/corectez/anula … răspuns/răspunsul/răspunsurile/date/datele/vârsta/sexul/alegerea | pagina/ecranul anterioară/anterior/precedentă`,
+  fixingAlone: "cum mă întorc | cum merg înapoi | cum dau înapoi | înapoi",
+  startAgain: "reseta*/resetez | șterg/șterge tot/toate/răspunsurile | șold/șoldul/genunchi/genunchiul în-loc/în-schimb | în loc … genunchi*/șold*",
+  startAgainLast: "de la capăt/zero",
+  startAgainAlone: "pot să încep din nou | încep din nou | cum încep din nou | vreau să încep din nou | cum o iau de la început | pot începe din nou",
+  aloud: "puteți/poți/ați-putea/citiți/citește/citești/citească … voce-tare/cu-voce-tare/tare | asculta/ascult … pagina/textul/asta/răspunsul",
+  bigger: "text/textul/litere/literele/scris/scrisul/pagina/ecranul/fontul … mare/mari/mic/mici/mică/mări/măresc/mărește | mări/măresc/mărește … text/textul/litere/literele/scrisul/pagina/fontul/ecranul | zoom",
+  tongues: "română/românește/engleză/spaniolă/franceză/germană/italiană/maghiară/turcă/chineză/rusă/ucraineană",
+  tongue: "vorb*/înțeleg*/scri*/răspund* … @tongues/alte-limbi/altă-limbă/limba-mea | în @tongues | ce/alte/altă/schimb/schimba/câte limbi/limbă/limba | tradu*/traducere",
+  addOne: "adaug/adăuga/adăugăm … alt/altă/încă/obiectiv/obiective/ceva/dorință | alt/al-doilea/încă-un/mai-multe/două obiectiv/obiective/dorință/dorințe",
+  picture: "ce/cine/de-ce … desen/desenul/desene/desenele/imaginea/imaginile/figurile/omuleții | desenul/desenele/imaginea/imaginile … arată/înseamnă/reprezintă | cei/cele verzi/portocalii/galbeni/colorați/colorate/în-culori/palizi | culorile … înseamnă | ce … culorile",
   otherSites: `care/cine/ce sunt … celelalte/alte/aceste site-uri/site-urile/agenți/pagini | ce/care alte site-uri/agenți/pagini | câte site-uri/agenți/pagini | alte site-uri/agenți/pagini … întrebați/întreabă/întrebi | întrebați/întreabă/întrebi … alte site-uri/agenți/pagini
     cele @n site-uri/de-site-uri | cele @n de site-uri | pe cine altcineva/mai întrebați/întreabă/întrebi`,
   tracks: "cookie/cookies | cookie uri/urile | mă urmăriți/urmărește/urmăriti | gdpr | protecția datelor | șterge/șterg/ștergeți … datele/răspunsurile/istoricul/conversația/mesajele/informațiile | fac/creez/face/am/nevoie-de un cont | parolă",

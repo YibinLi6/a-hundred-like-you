@@ -128,6 +128,13 @@ export default {
   whatAgentsAre: "Un agente es una IA con una sola tarea: el buscador de objetivos busca lo que usted quiere volver a hacer, otro está atento a las urgencias, el redactor de la hoja escribe preguntas para su cirujano, y yo, la guía, pregunto a los agentes de otras páginas web.", // not read yet
   othersCanAsk: "El agente de otra página web también puede preguntarnos: dele nuestra dirección y nuestro agente responderá allí, en el navegador de quien la visite. En nuestra primera página, \"Cómo preguntarnos\" explica cómo.", // not read yet
   codeIsOpen: "Todo esto es abierto: \"Código fuente\", al pie de nuestra primera página, lleva hasta el código, y cualquiera puede usarlo con la licencia Apache.", // not read yet
+  changeAnswers: "Junto a la cifra, toque las palabras que no sean correctas y la página volverá a contar. Para volver un paso atrás, use el botón de retroceso de su navegador.", // not read yet
+  howToStartAgain: "Toque \"A Hundred Like You\" arriba y después \"Empezar de nuevo\". Eso borra todo lo que ha dicho y tocado.", // not read yet
+  howToListen: "Toque \"Leer en voz alta\" debajo de la cifra. Si no aparece, su navegador no tiene voz para este idioma.", // not read yet
+  howToEnlarge: "En el teléfono, separe dos dedos sobre la página; en el ordenador, mantenga pulsada la tecla Ctrl o Cmd y pulse la tecla más.", // not read yet
+  anyLanguage: "Escriba en su idioma y le respondo en él. En español y en chino cambia también la página entera.", // not read yet
+  oneMoreGoal: "Dígame qué más quiere volver a hacer y lo añado a su lista.", // not read yet
+  thePicture: "El dibujo muestra cien personas, y las que están a todo color son las que cuenta la cifra. Las que podían hacerlo con más dificultad aparecen en un tono más pálido, y las demás, en la sombra.", // not read yet
   otherSites: (all) => `Hay una pequeña página web para cada ${all ? `uno de los ${all} hospitales` : "hospital"}, una sobre la investigación médica y otra sobre la recuperación, todas hechas por nosotros. Si usted dice que sí, también puedo preguntar en tres páginas web de otros equipos: CiteGuard sobre estudios, Endpoint Primer sobre las palabras de la investigación y Sow Clock sobre siembra.`, // not read yet
   noCookies: "Aquí no hay cuentas ni cookies, y no registramos su visita.", // not read yet
   slow: "Me he guiado por palabras clave, porque la IA va lenta en este momento.",

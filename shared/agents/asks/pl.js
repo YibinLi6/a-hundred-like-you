@@ -24,7 +24,9 @@ export default {
   no: "nie/nigdy",
   wish: "chcę/chce/chciałabym/chciałbym/chciałaby/chciałby/marzę/marzy/pragnę/pragnie/znowu/znów/ponownie/też/także/móc | brakuje mi/jej/mu",
 
-  sheet: "pytania na/do/dla | o co … pytać/zapytać/spytać | co … zapytać/spytać | napisz*/przygotuj*/wydrukuj* … pytania/listę/kartkę | co … powiedzieć/mówić/powiem … lekarz*/chirurg*/ortoped* | co … lekarz*/chirurg*/ortoped* … powiedzieć/mówić/powiem",
+  sheet: `pytania na/do/dla | o co … pytać/zapytać/spytać | co … zapytać/spytać | napisz*/przygotuj*/wydrukuj* … pytania/listę/kartkę | co … powiedzieć/mówić/powiem … lekarz*/chirurg*/ortoped* | co … lekarz*/chirurg*/ortoped* … powiedzieć/mówić/powiem
+    wydrukowa*/wydrukuj*/drukowa*/drukuj*/wydruk* | na papierze | kopię | mogę/możemy/można/jak/chcę/chciałbym/chciałabym … to/tę-stronę/stronę … pokaza*/zabra*/pobra*/udostępni*/wysła*/skopiowa*/przesła*
+    mogę/możemy/można/jak/chcę … pokaza*/zabra*/zapisa*/pobra*/udostępni*/wysła*/skopiowa*/przesła* to/tę-stronę/stronę | tę-stronę/stronę zapisa*`,
   hospital: "mój/mojego/moim/nasz/naszym/naszego/swoim/swojego szpital*",
   there: "tam",
   notThere: `jakiś/jakaś/jakieś/jakichś/jakiejś/mniejsza/co/kto/coś/gdzieś/aż/dalej/nadal/wciąż/ciągle/jeszcze/dokładnie/właśnie/tu i tam | tam i z | tam gdzie/dalej/dołu/góry/środku/jest/są/był*
@@ -255,6 +257,20 @@ export default {
   agents: "co to/robi/robią/znaczy … agent/agenci/agentowy/agentowa | jacy/którzy agenci | ilu … agentów | kim/czym są/jest … agenci/agent | agentow*",
   askUs: "jak/czy … moja/nasza/inna/mój/inny/nasz/inne strona/strony/witryna/agent/asystent/aplikacja … zapytać/pytać/was/skorzystać/korzystać/połączyć/podłączyć | zapytać/pytać/użyć/korzystać … z/na/ze mojej/innej/naszej/swojej strony/stronie | api | mcp",
   openCode: "kod/kodu źródłowy/źródłowego | open source | otwarty/otwartego/otwartym kod/kodu/kodzie/źródle | zobaczyć/przeczytać/skopiować/pobrać/obejrzeć … kod | github | repozytorium | licencj* … kod*/oprogramowani*/projekt*/apache",
+  fixing: `źle/błędnie/przypadkiem/niechcący/omyłkowo … dotknęł*/dotknął*/kliknęł*/kliknął*/nacisnęł*/nacisnął*/wybrał*/zaznaczył*/wpisał* | dotknęł*/kliknęł*/nacisnęł*/nacisnął*/kliknął*/wybrał*/zaznaczył*/wpisał* … źle/błędnie/zły/złą | zły/złą/złej przycisk/odpowiedź
+    pomylił* … przycisk*/odpowied*
+    jak/mogę/można/gdzie/chcę … zmienić/poprawić/cofnąć/edytować … odpowiedź/odpowiedzi/dane/wiek/płeć/wybór | poprzednia/poprzedniej/poprzednią/poprzedniego strona/strony/stronę/ekran/ekranu | krok wstecz`,
+  fixingAlone: "jak wrócić | jak się cofnąć | jak mogę wrócić | wstecz",
+  startAgain: "wyczyścić/skasować/usunąć wszystko/odpowiedzi/moje-odpowiedzi | biodro/kolano zamiast | zamiast … kolana/biodra | zresetować/reset",
+  startAgainLast: "zacząć/zaczynać/zaczynam … od-nowa/od-początku/od-zera",
+  startAgainAlone: "zacząć jeszcze raz | jak zacząć jeszcze raz | czy mogę zacząć jeszcze raz",
+  aloud: "możesz/może/można/mógłbyś/mogłabyś/proszę/przeczytaj/czytaj/przeczyta … głośno/na-głos | posłuchać/odsłuchać … strony/tekstu/tego/odpowiedzi",
+  bigger: "tekst/litery/liter/czcionka/czcionkę/czcionki/druk/strona/stronę/ekran/napisy … większe/większy/większa/większą/powiększyć/małe/mały/mała/drobne/drobny | większe/większy/większą/powiększyć litery/tekst/czcionkę/druk/stronę | powiększyć/zoom",
+  tongues: "polsku/angielsku/hiszpańsku/niemiecku/francusku/włosku/ukraińsku/rosyjsku/chińsku/turecku/rumuńsku/portugalsku",
+  tongue: "mówi*/rozumie*/pisze*/pisać/odpowiada* … językach/języki/języku/językiem | po @tongues | jakie/jakich/inny/innym/inne/innych/zmienić/ile/moim/swoim język/języki/językach/języku/języków | przetłumacz*/tłumacz*",
+  addOne: "dodać/dopisać/dołożyć … cel/cele/inny/kolejny/jeszcze/coś/drugi/rzecz | coś/cel/więcej … dodać/dopisać/dołożyć | kolejny/drugi/inny/więcej-niż-jeden/kilka/dwa cel/cele/celów/życzenie",
+  picture: `co/kto/dlaczego/kim … obrazek/obrazku/obrazka/obrazki/rysunek/rysunku/rysunki/ludziki/postacie/postaci/figurki | obrazek/rysunek/obrazki/rysunki … pokazuje/pokazują/znaczy/oznacza/przedstawia
+    ci/te zieloni/zielone/pomarańczowi/pomarańczowe/kolorowi/kolorowe/żółte/bladzi | kolory … znaczą/oznaczają | co … kolory`,
   otherSites: `jakie/kto/co/które to/są … inne/te strony/witryny/agenci | jakie/które inne strony/witryny/agenci | ile stron/witryn/agentów | ile jest/macie stron/witryn/agentów | inne/innych strony/stron/witryny/witryn/agentów … pytacie/pyta/pytasz
     pytacie/pyta/pytasz … inne/innych strony/stron/witryny/witryn/agentów | te/tych/wszystkie @n stron/strony/witryn | kogo jeszcze pytacie/pyta/pytasz`,
   tracks: "cookie/cookies/ciasteczka/ciasteczek | śledzicie/śledzi/śledzenie/śledzą | rodo | ochrona danych | usunąć/skasować/usunę/skasuję … dane/odpowiedzi/danych/historię/rozmowę/wiadomości | założyć/potrzebuję/muszę/potrzebne … konto/konta | muszę … zalogować/logować/hasło",

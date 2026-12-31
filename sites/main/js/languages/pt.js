@@ -128,6 +128,13 @@ export default {
   whatAgentsAre: "Um agente é uma IA com uma só tarefa: aqui um encontra os seus objetivos, outro está atento a emergências, outro escreve perguntas para o seu cirurgião, e eu, o guia, pergunto aos agentes de outros sites.", // not read yet
   othersCanAsk: "O agente de outro site também nos pode perguntar: dê-lhe o nosso endereço, e o nosso agente responde lá, no navegador de quem o visita. Na nossa primeira página, \"How to ask us\" explica como.", // not read yet
   codeIsOpen: "Tudo isto é aberto: \"Source code\", no fundo da nossa primeira página, leva ao código, e qualquer pessoa pode usá-lo com a licença Apache.", // not read yet
+  changeAnswers: "Junto ao número, toque nas palavras que não estão certas, e a página volta a contar. Para voltar um passo atrás, use o botão de retroceder do seu navegador.", // not read yet
+  howToStartAgain: "Toque em \"A Hundred Like You\" no topo e depois em \"Start again\". Isso apaga tudo o que disse e tocou.", // not read yet
+  howToListen: "Toque em \"Read this aloud\" por baixo do número. A leitura é em inglês.", // not read yet
+  howToEnlarge: "No telemóvel, afaste dois dedos sobre a página; no computador, mantenha premida a tecla Ctrl ou Cmd e prima a tecla mais.", // not read yet
+  anyLanguage: "Escreva na sua língua, e eu respondo nela. Em espanhol e em chinês, muda também a página inteira.", // not read yet
+  oneMoreGoal: "Diga-me o que mais quer voltar a fazer, e eu junto-o à sua lista.", // not read yet
+  thePicture: "O desenho mostra cem pessoas, e as que estão a cores são as que o número conta. As que o faziam com mais dificuldade estão numa luz mais pálida, e as outras, na sombra.", // not read yet
   otherSites: (all) => `Há um pequeno site para cada ${all ? `um dos ${all} hospitais` : "hospital"}, um sobre os estudos e um sobre a recuperação, todos feitos por nós. Se disser que sim, também posso perguntar a três sites de outras equipas: ao CiteGuard sobre estudos, ao Endpoint Primer sobre as palavras da investigação e ao Sow Clock sobre sementeiras.`, // not read yet
   noCookies: "Aqui não há contas nem cookies, e não contamos a sua visita.", // not read yet
   slow: "Guiei-me por palavras-chave, porque a IA está lenta neste momento.",

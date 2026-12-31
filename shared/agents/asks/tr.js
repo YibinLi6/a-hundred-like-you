@@ -20,7 +20,9 @@ export default {
     | bu/şu/o/var/yok/öneri*/önerir*/tavsiye*/fikir/fikri/siz/size`,
   wish: "istiyor*/isterim/ister/isterdi*/umuyor*/özledim/özledi/özlüyor*/hayal*/yeniden/tekrar/yine",
 
-  sheet: "randevu* … soru* | soru* … yaz*/hazırla* | ne sormalı*/sorma*/sormam/sorsam/sorabilir*/sorayım | neler sormalı*/sorabilir*/sorayım | doktora ne/neler | doktor*/cerrah* … ne/neler/neyi söyle*/anlat*/demeliyim",
+  sheet: `randevu* … soru* | soru* … yaz*/hazırla* | ne sormalı*/sorma*/sormam/sorsam/sorabilir*/sorayım | neler sormalı*/sorabilir*/sorayım | doktora ne/neler | doktor*/cerrah* … ne/neler/neyi söyle*/anlat*/demeliyim
+    yazdır*/yazıcı*/çıktısını | kâğıda/kağıda | bunu/bunları/sayfayı/bu-sayfayı … gösterebil*/kaydedebil*/kaydederim/indirebil*/paylaşabil*/gönderebil*/gönderirim/kopyalayabil*/götürebil*
+    bunu/bunları/sayfayı/bu-sayfayı … göstermek/kaydetmek/indirmek/paylaşmak/göndermek/götürmek isti*`,
   hospital: "hastanem*/hastanemiz* | benim/bizim hastane*",
   there: "orada/orda/oradaki*/ordaki*/oranın",
   notThere: "orada burada | orda burda | burada orada | hâlâ/hala/tam/hep orada/orda | orada/orda kal*/dur*/mi/mı/yok/var",
@@ -220,6 +222,16 @@ export default {
   agents: "ajan* … ne/nedir/neler/kim/kaç/demek | hangi/kaç/ne ajan* | ajansal/ajanlı",
   askUs: "başka/benim/kendi/bizim/diğer/bir site*/ajan*/uygulama*/asistan* … size/sizi/buraya/sizinle … sor*/bağlan*/kullan* | sitem*/ajanım*/uygulamam* … size/bunu/sizi/buna … sor*/bağla*/kullan*/ekle* | api | mcp",
   openCode: "kaynak kod* | açık kaynak* | kodu/kodunuzu/koda … gör*/oku*/indir*/kopyala*/bak* | github | lisans* … kod*/yazılım*/proje* | kod*/yazılım*/proje* … lisans*",
+  fixing: "yanlış* … dokundum/tıkladım/seçtim/işaretledim/yazdım/girdim | yanlış düğme*/yanıt*/cevap*/seçim* | yanıt*/cevap*/bilgilerim*/yaşım*/cinsiyet*/seçim* … değiştir*/düzelt*/düzenle* | önceki sayfa*/ekran*/soru* | bir adım geri",
+  fixingAlone: "nasıl geri dönerim | geri dön | nasıl geri giderim | geri nasıl dönerim",
+  startAgain: "baştan başla* | en baştan | sıfırdan başla* | sıfırla* | her şeyi/hepsini/yanıtlarımı sil* | kalça/diz yerine | yerine kalça/diz",
+  startAgainAlone: "yeniden başla | yeniden başlayabilir miyim | nasıl yeniden başlarım | yeniden başlamak istiyorum",
+  aloud: "sesli okuyabilir/okur/okuyun/oku/okuyor | sesli okuyabilir misin/misiniz | yüksek sesle okuyabilir/okur/okuyun/oku | bana oku/okur/okuyun/okuyabilir | sayfa*/metni/bunu/yanıtı … dinle*",
+  bigger: "yazı*/harf*/metin/metni/metnin/punto*/sayfa*/ekran* … büyü*/büyük/küçük | büyük/büyüt*/daha-büyük yazı*/harf*/metin/metni | yakınlaştır*/zoom",
+  tongues: "türkçe/ingilizce/ispanyolca/almanca/fransızca/arapça/kürtçe/çince/rusça/italyanca",
+  tongue: "@tongues … konuş*/bil*/yaz*/yanıt*/cevap*/anla*/var/çevir*/olarak | hangi/başka/kendi/kaç dil* | dili … değiştir*/seç* | çeviri*/tercüme*",
+  addOne: "başka/bir-tane-daha/ikinci/yeni/daha-fazla/birden-fazla hedef*/istek*/şey … ekle*/yaz* | hedef*/istek* … ekle* | başka/ikinci/birden-fazla/bir hedef* | ekleyebilir miyim",
+  picture: "resim*/resmin/resmi/çizim*/görsel* … ne/neyi/kim*/neden/anlam*/göster* | ne … resim*/resimde/çizim* | yeşil*/turuncu*/sarı*/renkli*/soluk* … kim*/ne/olanlar/kişiler | renkler* … anlam*/ne | hangi renk*",
   otherSites: "diğer/başka/bu siteler/ajanlar/sayfalar … kim/ne/neler/hangi/hangileri/kimler/kimin | hangi diğer/başka site/siteler/ajanlar | kaç site/ajan/web-sitesi | diğer/başka sitelere/ajanlara/sayfalara … sor* | başka kime/kimlere … sor* | bu @n site",
   tracks: "çerez*/cookie/cookies | beni izliyor/takip … musunuz/ediyor/mu | kvkk/gdpr | verilerimi/yanıtlarımı/cevaplarımı/bilgilerimi/geçmişimi/mesajlarımı/konuşmayı … sil* | hesap aç*/gerek*/lazım/oluştur* | üye ol*",
   being: "insan/kişi/robot/doktor/hemşire/makine/zeka/bilgisayar/yapay/gerçek",

@@ -129,6 +129,13 @@ export default {
   whatAgentsAre: "Un agent est une IA qui a une seule tâche : ici, l'un trouve vos objectifs, un autre guette les urgences, un autre écrit des questions pour votre chirurgien, et moi, le guide, j'interroge les agents d'autres sites.", // not read yet
   othersCanAsk: "L'agent d'un autre site peut aussi nous interroger : donnez-lui notre adresse, et notre agent répond là-bas, dans le navigateur du visiteur. Sur notre première page, \"How to ask us\" explique comment faire.", // not read yet
   codeIsOpen: "Tout ceci est ouvert : \"Source code\", en bas de notre première page, mène au code, et chacun peut l'utiliser sous la licence Apache.", // not read yet
+  changeAnswers: "À côté du chiffre, touchez les mots qui ne sont pas justes, et la page recompte. Pour revenir d'un pas en arrière, utilisez le bouton Retour de votre navigateur.", // not read yet
+  howToStartAgain: "Touchez \"A Hundred Like You\" en haut, puis \"Start again\". Cela efface tout ce que vous avez dit et touché.", // not read yet
+  howToListen: "Touchez \"Read this aloud\" sous le chiffre. La page est lue en anglais.", // not read yet
+  howToEnlarge: "Sur un téléphone, écartez deux doigts sur la page ; sur un ordinateur, maintenez Ctrl ou Cmd et appuyez sur la touche plus.", // not read yet
+  anyLanguage: "Écrivez dans votre langue, et je vous réponds dans cette langue. En espagnol et en chinois, la page entière change aussi.", // not read yet
+  oneMoreGoal: "Dites-moi ce que vous voulez refaire d'autre, et je l'ajoute à votre liste.", // not read yet
+  thePicture: "Le dessin montre cent personnes, et celles qui sont en couleurs sont celles que compte le chiffre. Celles qui y arrivaient avec plus de difficulté sont plus pâles, et les autres restent dans l'ombre.", // not read yet
   otherSites: (all) => `Il y a un petit site pour chacun des ${all ? `${all} ` : ""}hôpitaux, un sur les études et un sur la convalescence, tous faits par nous. Si vous dites oui, je peux aussi interroger trois sites d'autres équipes : CiteGuard sur les études, Endpoint Primer sur les mots de la recherche et Sow Clock sur les semis.`, // not read yet
   noCookies: "Ici, il n'y a ni comptes ni cookies, et nous ne comptons pas votre visite.", // not read yet
   slow: "J'ai fait une recherche par mots clés, parce que l'IA est lente en ce moment.",

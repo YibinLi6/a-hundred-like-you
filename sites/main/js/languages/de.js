@@ -128,6 +128,13 @@ export default {
   whatAgentsAre: "Ein Agent ist eine KI mit einer einzigen Aufgabe: Hier findet einer Ihre Ziele, einer achtet auf Notfälle, einer schreibt Fragen für Ihren Chirurgen, und ich frage die Agenten anderer Websites.", // not read yet
   othersCanAsk: "Auch der Agent einer anderen Website kann uns fragen: Geben Sie ihm unsere Adresse, und unser Agent antwortet dort, im Browser der Besucher. Wie das geht, steht auf unserer ersten Seite unter \"How to ask us\".", // not read yet
   codeIsOpen: "All das ist offen: \"Source code\" ganz unten auf unserer ersten Seite führt zum Code, und jeder darf ihn unter der Apache-Lizenz nutzen.", // not read yet
+  changeAnswers: "Tippen Sie bei der Zahl auf die Wörter, die nicht stimmen, und die Seite zählt neu. Einen Schritt zurück geht es mit der Zurück-Taste Ihres Browsers.", // not read yet
+  howToStartAgain: "Tippen Sie ganz oben auf den Namen \"A Hundred Like You\" und danach auf \"Start again\". Damit wird alles gelöscht, was Sie gesagt und angetippt haben.", // not read yet
+  howToListen: "Tippen Sie unter der Zahl auf \"Read this aloud\". Vorgelesen wird auf Englisch.", // not read yet
+  howToEnlarge: "Auf dem Handy ziehen Sie die Seite mit zwei Fingern auseinander, am Computer halten Sie Strg oder Cmd und drücken die Plustaste.", // not read yet
+  anyLanguage: "Schreiben Sie einfach in Ihrer Sprache, dann antworte ich darin. Auf Spanisch und Chinesisch wechselt auch die ganze Seite.", // not read yet
+  oneMoreGoal: "Sagen Sie mir einfach, was Sie noch wieder tun möchten, dann kommt es auf Ihre Liste.", // not read yet
+  thePicture: "Das Bild zeigt hundert Menschen, und die in Farbe sind die, die die Zahl zählt. Wer es mit mehr Mühe konnte, steht in blasserem Licht, die anderen im Schatten.", // not read yet
   otherSites: (all) => `Es gibt eine kleine Website für jedes ${all ? `der ${all} Krankenhäuser` : "Krankenhaus"}, eine zur Forschung und eine zur Genesung, alle von uns gemacht. Wenn Sie Ja sagen, kann ich auch drei Websites anderer Teams fragen: CiteGuard zu Studien, Endpoint Primer zu Wörtern aus der Forschung und Sow Clock zum Säen.`, // not read yet
   noCookies: "Hier gibt es keine Konten und keine Cookies, und wir zählen Ihren Besuch nicht.", // not read yet
   slow: "Ich bin nach Stichwörtern vorgegangen, weil die KI gerade langsam ist.",

@@ -128,6 +128,13 @@ export default {
   whatAgentsAre: "Un agent este un AI cu o singură sarcină: aici unul găsește obiectivele dumneavoastră, unul e atent la urgențe, unul scrie întrebări pentru chirurg, iar eu, ghidul, întreb agenții altor site-uri.", // not read yet
   othersCanAsk: "Și agentul altui site ne poate întreba: dați-i adresa noastră, iar agentul nostru răspunde acolo, în browserul vizitatorului. Pe prima noastră pagină, \"How to ask us\" spune cum.", // not read yet
   codeIsOpen: "Totul aici este deschis: \"Source code\", în josul primei noastre pagini, duce la cod, iar oricine îl poate folosi sub licența Apache.", // not read yet
+  changeAnswers: "Lângă cifră, atingeți cuvintele care nu sunt corecte, iar pagina numără din nou. Pentru a reveni un pas înapoi, folosiți butonul Înapoi al browserului.", // not read yet
+  howToStartAgain: "Atingeți \"A Hundred Like You\" sus, apoi \"Start again\". Asta șterge tot ce ați spus și ați atins.", // not read yet
+  howToListen: "Atingeți \"Read this aloud\" sub cifră. Citirea este în engleză.", // not read yet
+  howToEnlarge: "Pe telefon, depărtați două degete pe pagină; pe calculator, țineți apăsat Ctrl sau Cmd și apăsați tasta plus.", // not read yet
+  anyLanguage: "Scrieți în limba dumneavoastră, iar eu răspund în ea. În spaniolă și în chineză se schimbă și toată pagina.", // not read yet
+  oneMoreGoal: "Spuneți-mi ce altceva vreți să faceți din nou, și adaug pe lista dumneavoastră.", // not read yet
+  thePicture: "Desenul arată o sută de oameni, iar cei în culori sunt cei pe care îi numără cifra. Cei care reușeau cu mai multă greutate sunt într-o lumină mai palidă, iar ceilalți în umbră.", // not read yet
   otherSites: (all) => `Există câte un mic site pentru fiecare ${all ? `dintre cele ${all} de spitale` : "spital"}, unul despre studii și unul despre recuperare, toate făcute de noi. Dacă spuneți da, pot întreba și trei site-uri ale altor echipe: CiteGuard despre studii, Endpoint Primer despre cuvintele din cercetare și Sow Clock despre semănat.`, // not read yet
   noCookies: "Aici nu există conturi și nici cookie-uri, iar vizita dumneavoastră nu este numărată.", // not read yet
   slow: "M-am ghidat după cuvinte-cheie, pentru că inteligența artificială este lentă acum.", // not read yet

@@ -128,6 +128,13 @@ export default {
   whatAgentsAre: "Un agente è un'IA con un solo compito: qui uno trova i suoi obiettivi, uno sta attento alle emergenze, uno scrive le domande per il chirurgo, e io, la guida, chiedo agli agenti di altri siti.", // not read yet
   othersCanAsk: "Anche l'agente di un altro sito può chiedere a noi: gli dia il nostro indirizzo, e il nostro agente risponde lì, nel browser di chi lo visita. Sulla nostra prima pagina, \"How to ask us\" spiega come fare.", // not read yet
   codeIsOpen: "Tutto questo è aperto: \"Source code\", in fondo alla nostra prima pagina, porta al codice, e chiunque può usarlo con la licenza Apache.", // not read yet
+  changeAnswers: "Accanto alla cifra, tocchi le parole che non sono giuste, e la pagina conta di nuovo. Per tornare indietro di un passo, usi il pulsante Indietro del browser.", // not read yet
+  howToStartAgain: "Tocchi \"A Hundred Like You\" in alto e poi \"Start again\". Così si cancella tutto quello che ha detto e toccato.", // not read yet
+  howToListen: "Tocchi \"Read this aloud\" sotto la cifra. La lettura è in inglese.", // not read yet
+  howToEnlarge: "Sul telefono allarghi due dita sulla pagina; al computer tenga premuto Ctrl o Cmd e prema il tasto più.", // not read yet
+  anyLanguage: "Scriva nella sua lingua, e le rispondo in quella. In spagnolo e in cinese cambia anche tutta la pagina.", // not read yet
+  oneMoreGoal: "Mi dica che cos'altro vuole tornare a fare, e lo aggiungo alla sua lista.", // not read yet
+  thePicture: "Il disegno mostra cento persone, e quelle a colori sono quelle che la cifra conta. Chi ci riusciva con più difficoltà è in una luce più pallida, gli altri sono in ombra.", // not read yet
   otherSites: (all) => `C'è un piccolo sito per ${all ? `ognuno dei ${all} ospedali` : "ogni ospedale"}, uno sugli studi e uno sulla convalescenza, tutti fatti da noi. Se dice di sì, posso chiedere anche a tre siti di altri gruppi: a CiteGuard sugli studi, a Endpoint Primer sulle parole della ricerca e a Sow Clock sulla semina.`, // not read yet
   noCookies: "Qui non ci sono account né cookie, e non contiamo la sua visita.", // not read yet
   slow: "Ho cercato per parole chiave, perché l'IA è lenta in questo momento.",

@@ -39,6 +39,27 @@
       ],
       "whatThisIs": [
         "What is A Hundred Like You?", "Tell me more about this page"
+      ],
+      "fixing": [
+        "How do I change my answers?", "I tapped the wrong button", "How do I go back?", "I made a mistake, how do I go back?", "Can I change what I said?", "How can I change my age?"
+      ],
+      "startAgain": [
+        "How do I start again?", "Can I start over?", "Can I look at hips instead?", "How do I clear everything?"
+      ],
+      "aloud": [
+        "Can you read it out loud?", "Can you read this to me?", "Can I listen to this page?"
+      ],
+      "bigger": [
+        "How do I make the text bigger?", "The letters are too small", "Can I zoom in?"
+      ],
+      "tongue": [
+        "Can you speak Spanish?", "What languages do you speak?", "Can I change the language?", "Do you speak Welsh?"
+      ],
+      "addOne": [
+        "How do I add another goal?", "Can I add something?", "Can I have more than one goal?"
+      ],
+      "picture": [
+        "What does the picture show?", "What are the green ones?", "Who are the people in the picture?", "What do the colours mean?"
       ]
     },
     "others": [
@@ -46,7 +67,18 @@
         "What should I tell the hospital?", "What does the hospital send me home with?", "How many hospitals are there near me?", "Can I turn off the pain?", "Can I manage without crutches?",
         "Will the swelling be hidden under my trousers?", "Can I lie on my side?", "Is it only pain?", "Does it work for older people?", "What if my knee fails?", "How old are these people?",
         "What does the hospital send you home with?", "Will I lose my driving licence?", "Can my son's website help me?", "Which page should I ask my surgeon about?", "What is an anaesthetic?",
-        "How can I use this knee?", "Can I ask you something on this page?", "Is the wound open?", "What does a physio do?", "Can another surgeon ask you to come back?"
+        "How can I use this knee?", "Can I ask you something on this page?", "Is the wound open?", "What does a physio do?", "Can another surgeon ask you to come back?", "When can I start again?",
+        "Can I start running again?", "When can I go back to work?", "Can I go back to my allotment?", "Do I have to start over with physio?", "Will I be able to read a book in bed?",
+        "Can I listen to music during the operation?", "Is a bigger person at more risk?", "My knee is bigger than the other", "I want to paint pictures again", "Can I send you a picture of my wound?",
+        "How did it go for people of colour?", "Can I speak to my surgeon?", "Does my surgeon speak to me before the operation?", "Can I add salt to my food?", "Should I change my dressing?",
+        "Can I change my surgeon?", "Can I change my mind?", "Is the wrong leg ever operated on?", "I made a mistake having the operation", "What does the scan show?", "What does the X-ray show?",
+        "Do I need a bigger chair?", "Who can translate for me at the hospital?", "Can I change hospitals?", "How do I start?", "I want to start again with my walks", "I want to go back to bowling",
+        "I'd like to read on the floor with my grandson again", "I want to speak Spanish with my grandchildren on long walks", "I want to hear live music again, standing in the crowd",
+        "I'd like to paint pictures again and kneel by my easel", "I want to add swimming to my week again", "I want to start over after my knee replacement and walk the Camino",
+        "I want to go back to work as a gardener", "My knee looks bigger than the other and I can't kneel", "I want to change the bed by myself again", "I want to clear snow from the drive again",
+        "I'd like to read stories aloud to my granddaughter on the floor", "I want to read out loud to the children at school, standing", "I'd like to start over with my walking group",
+        "I want to learn French and walk through Paris", "My golf days are over I suppose, can you kneel or swim with a new knee instead?",
+        "The letter from the hospital might as well be in Greek, what does it mean?"
     ]
   },
   "es": {
@@ -92,12 +124,37 @@
       ],
       "abroad": [
         "¿Es solo para Inglaterra?"
+      ],
+      "fixing": [
+        "¿Cómo cambio mis respuestas?", "He pulsado el botón equivocado", "¿Cómo vuelvo atrás?"
+      ],
+      "startAgain": [
+        "¿Cómo empiezo de nuevo?", "¿Puedo volver a empezar?"
+      ],
+      "aloud": [
+        "¿Puede leerlo en voz alta?", "¿Puedo escuchar esta página?"
+      ],
+      "bigger": [
+        "¿Cómo hago la letra más grande?", "La letra es muy pequeña"
+      ],
+      "tongue": [
+        "¿Habla inglés?", "¿Qué idiomas habla?", "¿Puedo cambiar el idioma?"
+      ],
+      "addOne": [
+        "¿Cómo añado otro objetivo?", "¿Puedo añadir algo más?"
+      ],
+      "picture": [
+        "¿Qué muestra el dibujo?", "¿Quiénes son las figuras de colores?"
       ]
     },
     "others": [
         "¿Puedo cruzar las piernas?", "La rodilla me hace ruido", "¿Puedo confiar en mi cirujano?", "¿Tengo que tener en cuenta algo?", "¿Se nota mucho la cicatriz?", "¿Puedo hacerlo sin muletas?",
         "¿Qué pasa con mis medicinas?", "¿Me puede fallar la rodilla?", "¿Se equivoca mucho el cirujano?", "¿Puedo borrar el dolor?", "¿Me quitarán el carnet de conducir?", "¿Qué hace el fisioterapeuta?",
-        "¿Puedo preguntar algo en esta página?", "¿Me dan la baja o una licencia médica?", "¿La herida queda abierta?"
+        "¿Puedo preguntar algo en esta página?", "¿Me dan la baja o una licencia médica?", "¿La herida queda abierta?", "¿Cuándo puedo volver a empezar a correr?",
+        "¿Se puede volver atrás después de la operación?", "¿Me equivoqué al operarme?", "¿Qué muestra la radiografía?", "¿Puedo escuchar música en el quirófano?", "Quiero volver a pintar cuadros",
+        "¿Puedo hablar con mi cirujano?", "¿Puedo cambiar de hospital?", "Di un paso mal", "¿Necesito una silla más grande?", "Quiero volver a empezar a caminar", "Quiero volver a pintar cuadros de pie",
+        "Quiero volver al trabajo de jardinero", "Quiero leer a mis nietos en el suelo", "Quiero leer cuentos en voz alta a mis nietos en el suelo", "Quiero aprender inglés y caminar por Londres",
+        "Quiero empezar de nuevo con el senderismo", "Quiero aprender a caminar desde cero con mi perro"
     ]
   },
   "fr": {
@@ -137,12 +194,36 @@
       ],
       "abroad": [
         "C'est seulement pour l'Angleterre ?"
+      ],
+      "fixing": [
+        "Comment changer mes réponses ?", "J'ai touché le mauvais bouton", "Comment revenir en arrière ?"
+      ],
+      "startAgain": [
+        "Comment recommencer ?", "Puis-je tout recommencer ?"
+      ],
+      "aloud": [
+        "Pouvez-vous le lire à voix haute ?", "Puis-je écouter la page ?"
+      ],
+      "bigger": [
+        "Comment agrandir le texte ?", "Les lettres sont trop petites"
+      ],
+      "tongue": [
+        "Parlez-vous anglais ?", "Quelles langues parlez-vous ?", "Puis-je changer de langue ?"
+      ],
+      "addOne": [
+        "Comment ajouter un autre objectif ?", "Puis-je ajouter quelque chose ?"
+      ],
+      "picture": [
+        "Que montre le dessin ?", "Qui sont les personnages ?"
       ]
     },
     "others": [
         "Mon genou fait du bruit", "Puis-je croiser les jambes ?", "Est-ce que je peux faire confiance au chirurgien ?", "Faut-il tenir compte de mon âge ?", "Puis-je marcher sans béquilles ?",
         "J'ai besoin d'aide pour m'habiller", "Est-ce que le chirurgien se trompe parfois ?", "Que faites-vous pour la douleur ?", "Et si ça se passe mal ?", "Vais-je perdre mon permis ?",
-        "Que fait le kiné ?", "Puis-je poser une question sur cette page ?", "La plaie reste ouverte ?", "Est-ce que mon chirurgien peut demander une radio ?"
+        "Que fait le kiné ?", "Puis-je poser une question sur cette page ?", "La plaie reste ouverte ?", "Est-ce que mon chirurgien peut demander une radio ?", "Quand puis-je recommencer à courir ?",
+        "Peut-on revenir en arrière après l'opération ?", "Que montre la radio ?", "Puis-je écouter de la musique pendant l'opération ?", "Je veux recommencer à peindre", "Puis-je parler à mon chirurgien ?",
+        "Puis-je changer d'hôpital ?", "Faut-il changer le pansement ?", "Je veux recommencer à marcher", "Je voudrais recommencer le jardinage", "Je veux lire à mes petits-enfants par terre",
+        "Je veux lire à voix haute à mes petits-enfants, assise par terre", "Je veux apprendre l'anglais et marcher dans Londres", "Je veux tout recommencer avec mon club de marche"
     ]
   },
   "de": {
@@ -182,12 +263,37 @@
       ],
       "abroad": [
         "Gilt das nur für England?"
+      ],
+      "fixing": [
+        "Wie kann ich meine Antworten ändern?", "Ich habe falsch getippt", "Wie komme ich zurück?"
+      ],
+      "startAgain": [
+        "Wie kann ich neu anfangen?", "Kann ich noch einmal von vorne anfangen?"
+      ],
+      "aloud": [
+        "Können Sie das vorlesen?", "Kann ich die Seite anhören?"
+      ],
+      "bigger": [
+        "Wie mache ich die Schrift größer?", "Die Buchstaben sind zu klein"
+      ],
+      "tongue": [
+        "Sprechen Sie Englisch?", "Welche Sprachen sprechen Sie?", "Kann ich die Sprache ändern?"
+      ],
+      "addOne": [
+        "Wie kann ich noch ein Ziel hinzufügen?", "Kann ich noch etwas hinzufügen?"
+      ],
+      "picture": [
+        "Was zeigt das Bild?", "Was bedeuten die Farben?"
       ]
     },
     "others": [
         "Mein Knie macht Geräusche", "Kann ich die Beine übereinanderschlagen?", "Kann ich meinem Arzt vertrauen?", "Ist ein künstliches Gelenk besser?", "Muss ich mich beim Physiotherapeuten anmelden?",
         "Geht das auch ohne Krücken?", "Brauche ich einen Stock?", "Was passiert mit meinem Knie?", "Kann ich nur kurz sitzen?", "Auch für ältere Leute?", "Darf ich noch Auto fahren?",
-        "Was macht der Physiotherapeut?", "Wie kann ich auf dieser Seite fragen?", "Ist die Wunde offen?", "Kann ich auf der anderen Seite schlafen?"
+        "Was macht der Physiotherapeut?", "Wie kann ich auf dieser Seite fragen?", "Ist die Wunde offen?", "Kann ich auf der anderen Seite schlafen?", "Wann kann ich wieder anfangen zu laufen?",
+        "Operieren sie von vorne oder von der Seite?", "Was zeigt das Röntgenbild?", "Kann ich während der Operation Musik hören?", "Ich möchte wieder Bilder malen", "Kann ich mit meinem Chirurgen sprechen?",
+        "Kann ich das Krankenhaus wechseln?", "Muss ich den Verband wechseln?", "Brauche ich einen höheren Stuhl?", "Ich will noch einmal von vorne anfangen zu wandern",
+        "Ich möchte wieder Bilder malen und dabei knien", "Ich möchte meinen Enkeln auf dem Boden vorlesen", "Ich will zurück in den Garten", "Ich möchte den Kindern in der Schule vorlesen und dabei stehen",
+        "Ich will Spanisch lernen und durch Madrid laufen", "Ich möchte wieder neu anfangen mit dem Wandern"
     ]
   },
   "it": {
@@ -227,12 +333,36 @@
       ],
       "abroad": [
         "Vale solo per l'Inghilterra?"
+      ],
+      "fixing": [
+        "Come cambio le mie risposte?", "Ho toccato il tasto sbagliato", "Come torno indietro?"
+      ],
+      "startAgain": [
+        "Come ricomincio?", "Posso ricominciare da capo?"
+      ],
+      "aloud": [
+        "Può leggerlo ad alta voce?", "Posso ascoltare la pagina?"
+      ],
+      "bigger": [
+        "Come ingrandisco il testo?", "Le lettere sono troppo piccole"
+      ],
+      "tongue": [
+        "Parla inglese?", "Che lingue parla?", "Posso cambiare la lingua?"
+      ],
+      "addOne": [
+        "Come aggiungo un altro obiettivo?", "Posso aggiungere qualcosa?"
+      ],
+      "picture": [
+        "Cosa mostra il disegno?", "Chi sono gli omini?"
       ]
     },
     "others": [
         "Ho male ai piedi", "Il ginocchio fa rumore", "Posso accavallare le gambe?", "Posso fidarmi del chirurgo?", "Posso stare vicino ai miei nipoti?", "Ho bisogno del bastone?",
         "Funziona anche senza stampelle?", "Devo tenere conto dell'età?", "Mi fa male anche l'altro ginocchio, cosa posso prendere?", "Che cosa fate per il dolore?", "Perdo la patente?",
-        "Cosa fa il fisioterapista?", "Posso chiedere qualcosa su questa pagina?", "La ferita resta aperta?", "Posso usare l'altro ginocchio?"
+        "Cosa fa il fisioterapista?", "Posso chiedere qualcosa su questa pagina?", "La ferita resta aperta?", "Posso usare l'altro ginocchio?", "Quando posso ricominciare a correre?",
+        "Si può tornare indietro dopo l'operazione?", "Cosa mostra la radiografia?", "Posso ascoltare musica durante l'intervento?", "Voglio ricominciare a dipingere", "Posso parlare con il mio chirurgo?",
+        "Posso cambiare ospedale?", "Devo cambiare la medicazione?", "Voglio ricominciare a camminare", "Vorrei ricominciare a fare giardinaggio", "Voglio leggere ai miei nipoti per terra",
+        "Voglio leggere ad alta voce ai nipoti seduta per terra", "Voglio imparare l'inglese e camminare per Londra", "Vorrei ricominciare da zero con le passeggiate"
     ]
   },
   "pt": {
@@ -272,12 +402,35 @@
       ],
       "abroad": [
         "É só para Inglaterra?"
+      ],
+      "fixing": [
+        "Como mudo as minhas respostas?", "Toquei no botão errado", "Como volto atrás?"
+      ],
+      "startAgain": [
+        "Como começo de novo?", "Posso recomeçar do zero?"
+      ],
+      "aloud": [
+        "Pode ler em voz alta?", "Posso ouvir a página?"
+      ],
+      "bigger": [
+        "Como aumento a letra?", "A letra é muito pequena"
+      ],
+      "tongue": [
+        "Fala inglês?", "Que línguas fala?", "Posso mudar a língua?"
+      ],
+      "addOne": [
+        "Como acrescento outro objetivo?", "Posso adicionar mais alguma coisa?"
+      ],
+      "picture": [
+        "O que mostra o desenho?", "Quem são os bonecos?"
       ]
     },
     "others": [
         "O joelho faz barulho", "Eu ia à igreja todos os domingos", "Posso cruzar as pernas?", "Posso confiar no médico?", "Preciso de muletas?", "Funciona sem bengala?", "Tenho de ter em conta a idade?",
         "O que acontece ao meu joelho?", "Posso apagar a luz sem me levantar?", "Há risco de infeção?", "Quanto tempo de licença médica vou ter?", "O que faz o fisioterapeuta?",
-        "Posso perguntar alguma coisa nesta página?", "A ferida fica aberta?", "Que licença posso pedir no trabalho?"
+        "Posso perguntar alguma coisa nesta página?", "A ferida fica aberta?", "Que licença posso pedir no trabalho?", "Quando posso recomeçar a correr?", "Pode-se voltar atrás depois da operação?",
+        "O que mostra a radiografia?", "Posso ouvir música durante a operação?", "Quero voltar a pintar quadros", "Posso falar com o meu cirurgião?", "Posso mudar de hospital?", "Devo mudar o penso?",
+        "Quero recomeçar a caminhar", "Quero ler aos meus netos no chão", "Quero ler em voz alta aos meus netos no chão", "Quero aprender inglês e caminhar por Londres", "Quero começar do zero a caminhar"
     ]
   },
   "pl": {
@@ -317,12 +470,35 @@
       ],
       "abroad": [
         "Czy to tylko dla Anglii?"
+      ],
+      "fixing": [
+        "Jak zmienić moje odpowiedzi?", "Nacisnęłam zły przycisk", "Jak wrócić?"
+      ],
+      "startAgain": [
+        "Jak zacząć od nowa?", "Czy mogę zacząć od początku?"
+      ],
+      "aloud": [
+        "Czy możesz to przeczytać na głos?", "Czy mogę posłuchać tej strony?"
+      ],
+      "bigger": [
+        "Jak powiększyć tekst?", "Litery są za małe"
+      ],
+      "tongue": [
+        "Czy mówisz po angielsku?", "W jakich językach mówisz?", "Czy mogę zmienić język?"
+      ],
+      "addOne": [
+        "Jak dodać kolejny cel?", "Czy mogę coś dodać?"
+      ],
+      "picture": [
+        "Co pokazuje obrazek?", "Kim są te postacie?"
       ]
     },
     "others": [
         "Kolano strzela przy chodzeniu", "Czy mogę zakładać nogę na nogę?", "Czy mogę zaufać lekarzowi?", "Czy potrzebuję kul?", "Czy to działa bez kul?", "Co się dzieje z moim kolanem?",
         "Czy muszę się zapisać na rehabilitację?", "Czy to tylko ból?", "Jakie inne ćwiczenia pomagają?", "Czy stracę prawo jazdy?", "Co robi fizjoterapeuta?", "Czy mogę o coś zapytać na tej stronie?",
-        "Czy rana jest otwarta?", "Czy moja córka może zapytać lekarza?"
+        "Czy rana jest otwarta?", "Czy moja córka może zapytać lekarza?", "Kiedy mogę znów zacząć biegać?", "Co pokazuje prześwietlenie?", "Czy mogę słuchać muzyki podczas operacji?",
+        "Chcę znowu malować obrazy", "Czy mogę porozmawiać z chirurgiem?", "Czy mogę zmienić szpital?", "Czy muszę zmieniać opatrunek?", "Kiedy mogę wrócić do pracy?", "Chcę znowu zacząć chodzić na spacery",
+        "Chcę czytać wnukom na podłodze", "Chcę wrócić do ogrodu", "Chcę czytać wnukom na głos na podłodze", "Chcę nauczyć się hiszpańskiego i spacerować po Madrycie", "Chcę zacząć od nowa spacerować z psem"
     ]
   },
   "ro": {
@@ -362,12 +538,35 @@
       ],
       "abroad": [
         "Este doar pentru Anglia?"
+      ],
+      "fixing": [
+        "Cum schimb răspunsurile?", "Am apăsat butonul greșit", "Cum mă întorc?"
+      ],
+      "startAgain": [
+        "Cum încep din nou?", "Pot să o iau de la capăt?"
+      ],
+      "aloud": [
+        "Puteți citi cu voce tare?", "Pot asculta pagina?"
+      ],
+      "bigger": [
+        "Cum măresc textul?", "Literele sunt prea mici"
+      ],
+      "tongue": [
+        "Vorbiți engleză?", "Ce limbi vorbiți?", "Pot schimba limba?"
+      ],
+      "addOne": [
+        "Cum adaug alt obiectiv?", "Pot adăuga ceva?"
+      ],
+      "picture": [
+        "Ce arată desenul?", "Ce înseamnă culorile?"
       ]
     },
     "others": [
         "Genunchiul face zgomot", "Ai vreun sfat?", "Pot să stau picior peste picior?", "Pot avea încredere în medic?", "Am nevoie de baston?", "Merge și fără cârje?", "Trebuie să țin cont de vârstă?",
         "Ce se întâmplă cu genunchiul meu?", "Ce ai făcut azi?", "Este doar durere?", "Îmi pierd permisul?", "Ce face kinetoterapeutul?", "Pot întreba ceva pe această pagină?", "Rana rămâne deschisă?",
-        "Poate fiica mea să întrebe medicul?"
+        "Poate fiica mea să întrebe medicul?", "Când pot începe din nou să alerg?", "Ce arată radiografia?", "Pot asculta muzică în timpul operației?", "Vreau să pictez din nou", "Pot vorbi cu chirurgul meu?",
+        "Pot schimba spitalul?", "Trebuie să schimb pansamentul?", "Când mă întorc la muncă?", "Vreau să încep din nou să merg pe jos", "Vreau să citesc nepoților pe podea", "Vreau să mă întorc în grădină",
+        "Vreau să citesc cu voce tare nepoților pe podea", "Vreau să învăț spaniola și să merg prin Madrid", "Vreau să o iau de la capăt cu mersul pe jos"
     ]
   },
   "tr": {
@@ -407,12 +606,35 @@
       ],
       "abroad": [
         "Bu yalnızca İngiltere için mi?"
+      ],
+      "fixing": [
+        "Yanıtlarımı nasıl değiştiririm?", "Yanlış düğmeye dokundum", "Nasıl geri dönerim?"
+      ],
+      "startAgain": [
+        "Nasıl yeniden başlarım?", "Baştan başlayabilir miyim?"
+      ],
+      "aloud": [
+        "Bunu sesli okuyabilir misin?", "Sayfayı dinleyebilir miyim?"
+      ],
+      "bigger": [
+        "Yazıyı nasıl büyütürüm?", "Harfler çok küçük"
+      ],
+      "tongue": [
+        "İngilizce biliyor musun?", "Hangi dilleri konuşuyorsun?", "Dili değiştirebilir miyim?"
+      ],
+      "addOne": [
+        "Başka bir hedef nasıl eklerim?", "Bir şey ekleyebilir miyim?"
+      ],
+      "picture": [
+        "Resim ne gösteriyor?", "Renkler ne anlama geliyor?"
       ]
     },
     "others": [
         "Dizim ses çıkarıyor", "Bacak bacak üstüne atabilir miyim?", "Doktoruma güvenebilir miyim?", "Bastona ihtiyacım var mı?", "Koltuk değneği olmadan yürür müyüm?", "Dizime ne oluyor?",
         "Diğer dizim de ağrıyor", "Bu yalnızca ağrı mı?", "Kaç gün hastanede kalırım?", "Ehliyetimi kaybeder miyim?", "Fizyoterapist ne yapar?", "Bu sayfada bir şey sorabilir miyim?", "Yara açık mı kalır?",
-        "Diğer dizimi kullanabilir miyim?"
+        "Diğer dizimi kullanabilir miyim?", "Ne zaman yeniden koşmaya başlayabilirim?", "Röntgen ne gösteriyor?", "Ameliyatta müzik dinleyebilir miyim?", "Yeniden resim yapmak istiyorum",
+        "Cerrahımla konuşabilir miyim?", "Hastaneyi değiştirebilir miyim?", "Ayağımı yanlış bastım", "Pansumanı değiştirmem gerekir mi?", "Yeniden yürümeye başlamak istiyorum",
+        "Torunlarıma yerde kitap okumak istiyorum", "Bahçeye geri dönmek istiyorum", "Torunlarıma yerde sesli kitap okumak istiyorum", "İspanyolca öğrenip Madrid'de yürümek istiyorum"
     ]
   },
   "zh": {
@@ -455,10 +677,32 @@
       ],
       "abroad": [
         "只有英格兰的吗？"
+      ],
+      "fixing": [
+        "怎么修改我的回答？", "我点错了", "怎么返回上一步？"
+      ],
+      "startAgain": [
+        "怎么重新开始？", "可以从头再来吗？"
+      ],
+      "aloud": [
+        "能读给我听吗？", "可以把这一页念出来吗？"
+      ],
+      "bigger": [
+        "怎么把字放大？", "字太小了"
+      ],
+      "tongue": [
+        "你会说英语吗？", "你会说哪些语言？", "可以换语言吗？"
+      ],
+      "addOne": [
+        "怎么再加一个目标？", "可以添加别的愿望吗？"
+      ],
+      "picture": [
+        "图上画的是什么？", "绿色的小人是谁？"
       ]
     },
     "others": [
-        "我的膝盖走路会响", "我可以跷二郎腿吗？", "我能相信我的医生吗？", "我需要用拐杖吗？", "不用拐杖能走吗？", "我的膝盖会怎么样？", "需要挂号吗？", "只是疼吗？", "怎么加强锻炼？", "这附近有几家医院？", "我会丢掉驾照吗？", "理疗师做什么？", "我可以在这个网页上问问题吗？", "伤口是开放的吗？", "其他膝盖也要换吗？"
+        "我的膝盖走路会响", "我可以跷二郎腿吗？", "我能相信我的医生吗？", "我需要用拐杖吗？", "不用拐杖能走吗？", "我的膝盖会怎么样？", "需要挂号吗？", "只是疼吗？", "怎么加强锻炼？", "这附近有几家医院？", "我会丢掉驾照吗？", "理疗师做什么？", "我可以在这个网页上问问题吗？", "伤口是开放的吗？", "其他膝盖也要换吗？", "什么时候能重新开始跑步？",
+        "片子上能看出什么？", "手术时可以听音乐吗？", "我还想画画", "我可以跟医生谈谈吗？", "可以换医院吗？", "需要换药吗？", "需要加一个拐杖吗？", "什么时候能回去上班？", "我想重新开始散步", "我想坐在地上给孙子读书", "我想回去种花", "我想再画画", "我想大声给孙子念故事", "我想学西班牙语，然后去马德里走走", "我想从头开始练走路"
     ]
   }
 }

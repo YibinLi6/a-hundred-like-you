@@ -26,7 +26,9 @@ export default {
   wish: "quero/quer/queria/gostava/gostaria/adorava/adoraria/espero/espera/sonho/sonha/voltar/novamente/poder/saudades | de novo | outra vez | e/mas/eu também | também o/a/os/as/de/quero/gostava/gostaria/poder/*ar/*er/*ir",
   doing: "ajoelhar*/dormir/conduzir/dirigir/andar/caminhar/subir/descer/fazer/dobrar/cruzar/levantar*/lavar*/tomar/ter/sentir/estar/viajar/voar/nadar/dançar/usar/levar/tirar/pôr",
 
-  sheet: "pergunta/perguntas para/ao/à | perguntas a fazer | que … perguntar/pergunto | escrev*/prepar*/imprim* … folha/perguntas/lista | que … dizer/digo/contar/dizer … médico/médica/cirurgião/cirurgiã/doutor/doutora",
+  sheet: `pergunta/perguntas para/ao/à | perguntas a fazer | que … perguntar/pergunto | escrev*/prepar*/imprim* … folha/perguntas/lista | que … dizer/digo/contar/dizer … médico/médica/cirurgião/cirurgiã/doutor/doutora
+    imprimir*/imprimo/imprime/impresso/impressa | em papel | uma cópia | posso/podemos/poderia/como/quero/gostaria … mostrar/levar/guardar/descarregar/baixar/partilhar/compartilhar/enviar/mandar/copiar isto/isso/esta-página/a-página/esta-folha
+    posso/podemos/poderia/como/quero … mostrá/levá/guardá/descarregá/partilhá/compartilhá/enviá/mandá/copiá lo/la`,
   hospital: "meu/nosso/seu hospital",
   there: "ali/acolá | e/mulheres/homens/pessoas/doentes/pacientes/idosos/foi/correu aí",
   notThere: `até/para/por/mesmo/logo/ainda/já/sei/vá lá/ali/aí | a partir daí/dali | de lá para | lá para/pelo/pela/pelos/pelas/grande/muito/em/dentro/fora/atrás/está/estão | não … lá grande/muito
@@ -252,6 +254,19 @@ export default {
   askUs: `como/pode/podem/posso/poderia … meu/outro/outros/nosso/um site/sites/agente/agentes/assistente … perguntar/consultar/usar/ligar/integrar/vos/lhe | meu/outro/nosso/um agente/site/assistente … pode/podem/poderia … perguntar/consultar/usar/ligar
     como/pode/podem/posso … minha/outra página/aplicação … perguntar/consultar/usar/ligar/integrar | perguntar/usar/integrar/ligar … no/do/ao/a-partir-do meu/nosso site | de outro site | api | mcp`,
   openCode: "código fonte/aberto/livre | open source | ver/ler/copiar/encontrar/descarregar/baixar … o/vosso/seu/este código | github | repositório | licença … código/software/projeto/apache",
+  fixing: `toquei/carreguei/cliquei/escolhi/marquei/escrevi/apertei … errado/errada/engano/mal | botão/resposta/opção errado/errada | enganei … resposta/botão/opção/tocar/carregar/clicar
+    como/posso/poderia/onde/quero/gostaria … mudar/mudo/alterar/altero/corrigir/corrijo/editar/desfazer … resposta/respostas/dados/idade/sexo/escolha/escolhas/disse/escrevi/pus | desfazer | voltar à página/pergunta | página/ecrã/tela anterior`,
+  fixingAlone: "como volto atrás | como voltar atrás | como volto para trás | como voltar",
+  startAgain: "reiniciar | apagar/limpar tudo/as-respostas/as-minhas-respostas | anca/quadril/joelho em vez | em vez … anca/joelho/quadril",
+  startAgainLast: "começar/recomeçar … zero/início/princípio",
+  startAgainAlone: "recomeçar | começar de novo | como começo de novo | posso começar de novo | posso recomeçar | quero começar de novo | como recomeço | quero recomeçar",
+  aloud: "pode/podes/podia/poderia/leia/lê/lê-lo/lê-la/lerem/ser … voz alta | ler me/mo/isto | ouvir … página/texto/resposta/isto | em áudio",
+  bigger: "texto/letra/letras/página/ecrã/tela/fonte … maior/maiores/grande/grandes/pequeno/pequena/pequenas/pequenos/aumentar/ampliar | aumentar/aumento/ampliar/amplio … letra/letras/texto/página/fonte/ecrã/tela/tamanho | zoom",
+  tongues: "português/inglês/espanhol/francês/alemão/italiano/polaco/polonês/romeno/turco/chinês/árabe/russo/ucraniano",
+  tongue: "fala*/entende*/escrev*/respond* … @tongues/outras-línguas/outra-língua/minha-língua | em @tongues | que/quais/outra/outras/mudar-a/mudar-de/mudar-o/quantas/minha língua/línguas/idioma/idiomas | traduz*/tradução",
+  addOne: "acrescentar*/adicionar*/juntar … outro/outra/mais/algo/objetivo/objetivos/coisa/desejo | outro/segundo/mais-de-um/mais-um/vários/dois objetivo/objetivos/desejo/desejos",
+  picture: `que/quem/porque/porquê … o/este/a/esta/os/as/estes desenho/desenhos/imagem/imagens/ilustração/bonecos/figuras/figurinhas | desenho/desenhos/imagem/imagens … mostra/mostram/significa/significam/representa
+    os/as verdes/laranjas/amarelos/coloridos/coloridas/a-cores/pálidos | cores … significam/querem | que … cores`,
   otherSites: `quais/quem/que são … outros/esses/estes/outras sites/agentes/páginas | quais/que outros/outras sites/agentes/páginas | quantos/quantas sites/agentes/páginas | outros sites/agentes … perguntam/pergunta/consultam/consulta/falam/fala
     perguntam/pergunta/consultam/consulta/falam/fala … outros sites/agentes | os/estes/esses @n sites | web agêntica | a quem mais pergunta/perguntam`,
   tracks: "cookie/cookies | rastreiam/rastreia/rastrear/rastreio | rgpd/lgpd | proteção de dados | apagar/eliminar/apago/elimino … meus/os/minhas/as/a dados/respostas/histórico/conversa/informações/mensagens | criar/ter/preciso-de/abrir uma conta/senha",

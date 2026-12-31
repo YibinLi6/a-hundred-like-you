@@ -29,7 +29,11 @@ export default {
   us: "i/we/she/he/they/mum/mom/dad/mother/father/husband/wife/somebody/someone",
 
   sheet: `question/questions for the/my/our/her/his/a/when | question/questions to ask/take | question/questions i/we can/could/should ask | what should/can/could/do/does/shall @us … ask
-    write/make/print … sheet/questions/list | what should/shall/can/could/must/do/does @us … tell/say/mention … doctor/surgeon/gp/consultant`,
+    write/make/print … sheet/questions/list | what should/shall/can/could/must/do/does @us … tell/say/mention … doctor/surgeon/gp/consultant
+    print/prints/printed/printing … this/it/that/these/them/page/everything/answer/picture/figures/numbers | print/printing out | printout/printouts | on paper
+    can/could/may/how/want/like … i/we/to show/take/bring/give/hand this/it/that/these/them/this-page/the-page/the-answer to my/the/our/a/his/her surgeon/doctor/doctors/gp/consultant/physio/physiotherapist/nurse/appointment/clinic/hospital/family/daughter/son/wife/husband/partner/sister/brother/mother/mum/father/dad/friend/friends
+    can/could/may/how/want/like … i/we/to save/download/share/send/email/mail/text/forward/copy this/it/that/these/this-page/the-page/the-answer | get/have/make a copy`,
+  sheetAlone: "print/printing",
   hospital: "my/our/her/his/their hospital | my/our/her/his/their own/local hospital",
   there: "there",
   notThere: `there is/are/was/were/isnt/arent/wasnt/werent a/an/any/no/not/some/many/much/more/other/others/something/somebody/someone/anything/anyone/nothing/always/also/really/still/times/days/lots/plenty/only/just/two/three/four/five/six/ten/1*/people/women/men/patients/few/those | there be | theres
@@ -263,6 +267,25 @@ export default {
     ask/use/call/query/embed/add/put/connect/integrate you/this/yours/your/it from/on/in/into/to/with my/our/another/a/other website/site/sites/page/app/agent/agents | your/an api | mcp`,
   openCode: `is/are this/it/that/you/everything/page/site/website/project/code/all/these/they open source/sourced | open source code/page/site/project/website/software | source code | see/read/look-at/get/find/copy/show/share/download/view/inspect the/your/this/its/some code
     github/gitlab/repo/repository | what/which licence/license is this/it/that/the | licence/license … code/software/project/apache/mit`,
+  fixing: `tapped/pressed/clicked/hit/chose/picked/selected/ticked/entered/typed … wrong | wrong button/answer/answers/box | how/can/could/where/want … change/correct/edit/redo/undo/alter … answer/answers/details/choice/choices/age/sex/gender
+    how/can/could/where/want … change/correct/edit/redo/undo what i/ive said/tapped/put/chose/told/written | undo | mistake … go back | go back a/one step/page/screen | go back to the/my last/previous/figure/question/questions | previous page/screen/step`,
+  fixingAlone: "how do/can i/we go back | how do/can i get back",
+  startAgain: `start/begin again from | start/begin from scratch/the-beginning/the-start | restart/reset | clear/erase/wipe/delete everything/it-all/all-this/my-answers/the-page | look-at/see/show/count/try/about/switch-to … hip/hips/knee/knees instead
+    switch/change … to hip/hips/knee/knees/the-hip/the-knee | back to the start/beginning/home/first page/screen`,
+  startAgainLast: "can/could/may/how … start/begin over",
+  startAgainAlone: `start/begin over | i want/need to start/begin over | id like to start/begin over | let me start over | start again | can/could/may i/we start again | how do/can i/we start again | i want to start again | id like to start again | let me start again
+    begin again | ~ again`,
+  aloud: `you/it/this/page/be/have … read/say/speak/spoken … aloud/loud | read/say this/it/that/the-page/the-answer/the-text aloud/loud/out | read this/it/that/the-page/the-answer/the-text … aloud/loud | read … to me | read this/it/that/page/the-page out
+    can/could/may i/we listen/hear … this/it/page/answer/text | audio/sound/voice version/button/option`,
+  bigger: "text/letters/lettering/print/writing/font/type/words/numbers/screen/page … bigger/larger/small/tiny/enlarge/zoom | bigger/larger/big/large text/letters/print/writing/font/type/words | enlarge/zoom | cant/cannot/hard/difficult … read … small",
+  tongues: "spanish/french/german/italian/portuguese/polish/romanian/turkish/chinese/mandarin/cantonese/arabic/hindi/urdu/punjabi/bengali/gujarati/welsh/gaelic/irish/russian/ukrainian/dutch/somali/tamil/japanese/korean/vietnamese/farsi/persian/hungarian/czech/swedish",
+  tongue: `you/it/this/page/guide/anyone/somebody/someone … speak/speaks/talk/understand/understands/write/answer/reply/read/know … @tongues | only/just/dont/doesnt/cant/cannot … speak/speaks/read/reads/understand/understands … @tongues | in/into @tongues
+    what/which/how-many/other/another/different/more/my/own language/languages | change/switch/choose/set/pick … language | translate this/it/that/the-page/page/your/into/to | translated/translation`,
+  addOne: `add/include … another/more/other/second/new/extra/else goal/goals/thing/things/wish/wishes/activity/activities/one | add something/anything/more/another/one | add … else | more than one goal/thing/wish/activity | two/several/many goals/wishes
+    another/second goal`,
+  picture: `what/whats/who/why/how … the/this/that/your/these/those picture/pictures/drawing/drawings/image/images/illustration/graphic/cartoon | the/this/that/your picture/pictures/drawing/drawings/image/images … show/shows/mean/means/stand
+    green/yellow/orange/pale/paler/grey/dark/darker/coloured/colored/colourful/colorful ones/figures/persons
+    green/orange people | what … colours/colors … mean/stand/show | little/small/tiny/drawn people/figures/men/women | people at-the-bottom/in-the-picture/on-the-picture/in-colour/in-color/in-green/drawn/standing-there | who are all these/those people`,
   otherSites: `who/which/what/whose are/is … other website/websites/site/sites/agent/agents | who/which/what/whose other/these/those website/websites/site/sites/agent/agents | how many website/websites/site/sites/agent/agents | other website/websites/site/sites/agent/agents … you/talk/ask/work/involved
     do/does/can/will/did you/it/this … ask/talk/speak/connect/contact … other/another/any website/websites/site/sites/agent/agents | who else do/does/did/can/will you/it … ask/talk/contact/work | the/these/those/all @n website/websites/agents/sites | agentic web/website/websites`,
   tracks: `cookie/cookies | tracker/trackers | track/tracks/tracking/tracked me/us/people/visitors/users | analytics | gdpr | data protection | you/site/page/website/this/ai collect/collects/collecting/harvest … data/information/details/anything | what/which/any data/information/details do/does you/this/it/they collect/gather/harvest/track

@@ -42,6 +42,8 @@
 //   agents                  what an agent is, and which ones work here
 //   askUs                   how another website can ask this one
 //   openCode                whether they may see the code
+//   fixing, startAgain, aloud, bigger, tongue, addOne, picture   how to use the page: to change an answer, to start
+//                           again, to have it read out, larger letters, other languages, one more goal, what is drawn
 //   otherSites              which other websites this one asks
 //   tracks                  cookies, accounts, and whether we keep anything that can be deleted
 //   theAi                   the words for an AI, a part of these
