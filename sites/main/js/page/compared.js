@@ -26,6 +26,8 @@ const COUNTED_BY = {
   anxious: [t`Anxious or low before the operation`, t`feeling anxious or low`],
   [AGE]: [t`What was it at my age?`, t`age`],
 };
+/** Whom the four ages are counted from, unless they are people like the visitor. */
+const EVERYONE = { knee: t`Everyone with a new knee`, hip: t`Everyone with a new hip` };
 /** In the order of AGES in count/ages.js. */
 const AGED = [t`Under 60`, t`60 to 69`, t`70 to 79`, t`80 or over`];
 
@@ -187,7 +189,8 @@ export async function compared(page, { part, title, body, stage }) {
       hasFew = all.some((row) => row.step && row.step.people < FEW);
     body.classList.toggle("to-come", isWaiting);
     fill(title, titleOf(shown, { by, match }));
-    fill(about, isLikeYou && forWhom(t`People otherwise like you`, page.whose));
+    const whom = isAges && EVERYONE[question.joint];
+    fill(about, isLikeYou ? forWhom(t`People otherwise like you`, page.whose) : whom);
     const now = JSON.stringify([question.id, by, match, isLikeYou]);
     if (now !== last) rows.classList.remove("seen"); // so they come in once more
     last = isWaiting ? "" : now;

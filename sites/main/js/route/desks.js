@@ -39,10 +39,10 @@ export function plainlyWanted(visit, words) {
   return asksAtAPlace(visit, words) ? ["my_hospital_desk", ...tools] : tools;
 }
 
-// Whoever tells one of these asks for help, without a question. But a knee swells before the operation, too, so that counts
-// only after it. And "I live alone" only tells about them when it stands next to what they want to do again.
-const SWELLING = "swelling",
-  ASKS_FOR_HELP = [...TROUBLES.filter((topic) => topic !== SWELLING), "told not to", "more help"];
+// Whoever tells one of these asks for help, without a question. But a knee swells and gives way before the operation, too, so
+// that counts only after it. And "I live alone" only tells about them when it stands next to what they want to do again.
+const ONCE_IT_IS_DONE = ["swelling", "giving way"],
+  ASKS_FOR_HELP = [...TROUBLES.filter((topic) => !ONCE_IT_IS_DONE.includes(topic)), "told not to", "more help"];
 const ASKS_ALONE = ["living alone", "a fall"];
 
 // "I limp" is what should change. "I still limp after eight weeks" asks what to do, and no study says that.
@@ -59,7 +59,7 @@ function asksByTelling(visit, words, topics) {
   const { goals, unasked } = visit.finder.match(words, visit.joint || "knee"),
     isAlone = !goals.length && !unasked.length;
   const asksForHelp = (topic) =>
-    ASKS_FOR_HELP.includes(topic) || (topic === SWELLING && isDone(words)) || isStillThere(words, topic);
+    ASKS_FOR_HELP.includes(topic) || (ONCE_IT_IS_DONE.includes(topic) && isDone(words)) || isStillThere(words, topic);
   return topics.some(
     (topic) => (asksForHelp(topic) && (isAlone || visit.goals.length > 0)) || (isAlone && ASKS_ALONE.includes(topic)),
   );
