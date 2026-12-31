@@ -211,10 +211,10 @@ test("how far off chatbots are stands there as in the results, and which of them
     (await textOf(page, ".answers .alone b")).trim(),
     `${Math.round(memory[0])} to ${Math.round(memory.at(-1))}`,
   );
-  // Granite's calls came packed twice. Nobody may read its number without that.
+  // Granite's calls came wrapped once too often. Nobody may read its number without that.
   const text = await textOf(page, "#chatbot");
   for (const { name } of Object.values(chatbotsAsking.ais).filter((ai) => ai.packed_twice))
-    assert.match(text, new RegExp(`What ${name} hands to a tool arrived packed twice, and our test unpacked it once`));
+    assert.match(text, new RegExp(`The requests of ${name} arrived wrapped once too often, and our test unwrapped them`));
 });
 
 test(
