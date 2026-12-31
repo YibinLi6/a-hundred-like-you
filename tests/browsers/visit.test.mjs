@@ -28,9 +28,11 @@ const { values: options } = parseArgs({
   options: { url: { type: "string" }, in: { type: "string" }, pictures: { type: "string" } },
 });
 const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
+/** Two registers of studies. CiteGuard, one of these websites, asks them in the visitor's browser. */
+const REGISTERS = ["https://api.openalex.org", "https://api.crossref.org"];
 /** Websites of other teams that our page asks by itself after a yes. Whether they work says nothing about ours. */
 const { byCode } = await readJson(inRoot("sites", "main", "neighbours.json")),
-  STRANGERS = byCode.map(({ url }) => new URL(url).origin),
+  STRANGERS = [...byCode.map(({ url }) => new URL(url).origin), ...REGISTERS],
   isTheirs = (address) => STRANGERS.some((origin) => address.startsWith(origin));
 
 const BROWSERS = {
@@ -49,6 +51,8 @@ const FINE = [
   /preloaded with link preload was not used within a few seconds/, // Firefox still has this font from the page before
   /was preloaded using link preload but not used within a few seconds/, // Safari on a busy computer: it had not come to these scripts yet
   /downloadable font: download failed .* status=2152398850 /, // that is Firefox's number for a file it gave up, because the visitor went on
+  // A register was asked too often at once, and says so without the header that would let the page read it. Firefox puts that down to the page.
+  /Cross-Origin Request Blocked: .* https:\/\/api\.(openalex|crossref)\.org\/.* Status code: (429|5\d\d)\./,
 ];
 /** The most that anything may take. On a busy computer Safari's engine sometimes stands still for half a minute. */
 const PATIENCE = 90_000;
