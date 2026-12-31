@@ -121,9 +121,13 @@ export default {
   whoSees: "Quando a IA está ligada, lê o que escreve e os objetivos da sua lista. As suas respostas sobre si nunca saem desta página, e pergunto-lhe antes de enviar alguma coisa para outro site.",
   aboutDesks: "Cada balcão é um pequeno site nosso que fala pelas pessoas operadas num hospital. Quando vê um objetivo, contam todos em conjunto.",
   whoRuns: (all) => `Ainda nenhum hospital gere o seu. Fomos nós que os fizemos${all ? `, os ${all},` : " todos"} a partir de uma lista pública, por isso sabemos o que está em cada tabela. Quando os hospitais gerirem o seu, ninguém poderá ler uma única dessas tabelas, nem nós.`,
-  neverCounts: "Uma IA pode inventar coisas, por isso aqui encontra as palavras e nunca conta: é a própria página que conta as respostas que as pessoas deram. A página também procura os números que uma IA inventa, e risca-os.", // not read yet
+  neverCounts: "Uma IA pode inventar coisas, por isso aqui encontra as palavras e nunca conta: é a própria página que conta as respostas que as pessoas deram.", // not read yet
+  crossesOut: "A página procura os números que uma IA inventa, e risca-os.", // not read yet
   withoutAi: "Pode desligar a IA e continuar a tocar nos botões: a página conta da mesma forma.", // not read yet
   hidesTables: "O site de cada hospital esconde a sua tabela sob números aleatórios, e só se consegue ler a soma de uma região inteira.", // not read yet
+  whatAgentsAre: "Um agente é uma IA com uma só tarefa: aqui um encontra os seus objetivos, outro está atento a emergências, outro escreve perguntas para o seu cirurgião, e eu, o guia, pergunto aos agentes de outros sites.", // not read yet
+  othersCanAsk: "O agente de outro site também nos pode perguntar: dê-lhe o nosso endereço, e o nosso agente responde lá, no navegador de quem o visita. Na nossa primeira página, \"How to ask us\" explica como.", // not read yet
+  codeIsOpen: "Tudo isto é aberto: \"Source code\", no fundo da nossa primeira página, leva ao código, e qualquer pessoa pode usá-lo com a licença Apache.", // not read yet
   otherSites: (all) => `Há um pequeno site para cada ${all ? `um dos ${all} hospitais` : "hospital"}, um sobre os estudos e um sobre a recuperação, todos feitos por nós. Se disser que sim, também posso perguntar a três sites de outras equipas: ao CiteGuard sobre estudos, ao Endpoint Primer sobre as palavras da investigação e ao Sow Clock sobre sementeiras.`, // not read yet
   noCookies: "Aqui não há contas nem cookies, e não contamos a sua visita.", // not read yet
   slow: "Guiei-me por palavras-chave, porque a IA está lenta neste momento.",

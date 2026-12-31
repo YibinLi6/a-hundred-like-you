@@ -122,9 +122,13 @@ export default {
   whoSees: "Yapay zekâ açıkken yazdıklarınızı ve listenizdeki hedefleri okur. Kendinizle ilgili yanıtlarınız bu sayfadan hiç çıkmaz ve başka bir siteye bir şey göndermeden önce size sorarım.",
   aboutDesks: "Her danışma, bir hastanede ameliyat olan kişiler adına konuşan küçük bir sitemizdir. Bir hedefe baktığınızda hepsi birlikte sayar.",
   whoRuns: (all) => `Henüz hiçbir hastane kendi danışmasını yürütmüyor. ${all ? `${all} danışmanın hepsini` : "Hepsini"} herkese açık bir listeden biz yaptık, bu yüzden her tabloda ne olduğunu biliyoruz. Hastaneler kendi danışmalarını yürüttüğünde bu tabloların tek birini bile kimse okuyamaz, biz de okuyamayız.`,
-  neverCounts: "Yapay zekâ bir şeyler uydurabilir, bu yüzden burada sözcükleri bulur, hiçbir şey saymaz: insanların verdiği yanıtları sayfanın kendisi sayar. Sayfa, yapay zekânın uydurduğu sayıları da arar ve üstlerini çizer.", // not read yet
+  neverCounts: "Yapay zekâ bir şeyler uydurabilir, bu yüzden burada sözcükleri bulur, hiçbir şey saymaz: insanların verdiği yanıtları sayfanın kendisi sayar.", // not read yet
+  crossesOut: "Sayfa, yapay zekânın uydurduğu sayıları arar ve üstlerini çizer.", // not read yet
   withoutAi: "Yapay zekâyı kapatıp dokunarak devam edebilirsiniz: sayfa aynı şekilde sayar.", // not read yet
   hidesTables: "Her hastanenin sitesi tablosunu rastgele sayıların altına gizler ve yalnızca bütün bir bölgenin toplamı okunabilir.", // not read yet
+  whatAgentsAre: "Ajan, tek bir işi olan bir yapay zekâdır: burada biri hedeflerinizi bulur, biri acil durumlara kulak verir, biri cerrahınız için sorular yazar, ben de rehber olarak başka sitelerin ajanlarına sorarım.", // not read yet
+  othersCanAsk: "Başka bir sitenin ajanı da bize sorabilir: adresimizi bilmesi yeter, ajanımız orada, ziyaretçinin tarayıcısında yanıtlar. Nasıl yapılacağı ilk sayfamızdaki \"How to ask us\" bölümünde yazar.", // not read yet
+  codeIsOpen: "Buradaki her şey açık: ilk sayfamızın en altındaki \"Source code\" koda götürür ve onu herkes Apache lisansıyla kullanabilir.", // not read yet
   otherSites: (all) => `${all ? `${all} hastanenin her biri` : "Her hastane"} için küçük bir site var, ayrıca biri araştırmalar, biri de iyileşme hakkında; hepsini biz yaptık. Evet derseniz başka ekiplerin üç sitesine de sorabilirim: çalışmaları CiteGuard'a, araştırma terimlerini Endpoint Primer'a, ekimi Sow Clock'a.`, // not read yet
   noCookies: "Burada hesap da çerez de yok, ziyaretinizi de saymıyoruz.", // not read yet
   slow: "Anahtar sözcüklere göre baktım, çünkü yapay zekâ şu anda yavaş.",

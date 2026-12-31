@@ -1,5 +1,6 @@
-// "Does the AI make things up?" "What is secure aggregation?" "Do you use cookies?" Whoever wants to know how this page
-// works asks such things. Our own sentences answer, in ten languages, so that no AI has to say what it is.
+// "Does the AI make things up?" "Which agents are working here?" "Do you use cookies?" Whoever wants to know how this page
+// works asks such things. Our own sentences answer, in ten languages: small models said "I do not know what agents are
+// working here".
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -13,9 +14,13 @@ const { asksAboutUs } = await load("sites/main/js/route/kinds.js");
 const TEXTS = JSON.parse(read("tests/visit/fixtures/how-it-works.json"));
 const HOSPITALS = 256;
 const SAYS = {
-  madeUp: (say) => say.neverCounts,
+  crossedOut: (say) => joined([say.crossesOut, say.neverCounts]),
+  madeUp: (say) => joined([say.neverCounts, say.crossesOut]),
   withoutAi: (say) => say.withoutAi,
   hiding: (say) => joined([say.hidesTables, say.whoRuns(HOSPITALS)]),
+  agents: (say) => joined([say.whatAgentsAre, say.otherSites(HOSPITALS)]),
+  askUs: (say) => say.othersCanAsk,
+  openCode: (say) => say.codeIsOpen,
   otherSites: (say) => say.otherSites(HOSPITALS),
   tracks: (say) => joined([say.noCookies, say.whoSees]),
   whoRuns: (say) => say.whoRuns(HOSPITALS),

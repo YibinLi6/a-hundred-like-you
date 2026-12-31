@@ -42,7 +42,17 @@ const THE_PAGE =
 // figures come from, who is answering, and what it is for. asks.js has the words for all they may ask.
 const ABOUT_THE_PAGE = ["ai", "owner", "source", "guide", "page"];
 // And what they ask about how it works. The main page has a sentence of its own for each.
-const HOW_IT_WORKS = ["madeUp", "withoutAi", "hiding", "otherSites", "tracks"];
+const HOW_IT_WORKS = [
+  "crossedOut",
+  "madeUp",
+  "withoutAi",
+  "hiding",
+  "agents",
+  "askUs",
+  "openCode",
+  "otherSites",
+  "tracks",
+];
 // The recovery desk has a card on this. "Does somebody come to my home and help?" is not about who is
 // talking here, and "Can I have it if I live alone?" is not for a doctor.
 const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living alone" || topic === "help at home");
@@ -396,7 +406,7 @@ export class Words extends GoalMatcher {
     return ABOUT_THE_PAGE.find((kind) => requests.some((request) => isOne(kind, request))) ?? null;
   }
 
-  /** Whether they ask how the page works: "madeUp", "withoutAi", "hiding", "otherSites", "tracks", or null. */
+  /** Whether they ask how the page works: the first of HOW_IT_WORKS that they ask about, or null. */
   asksHowItWorks(text) {
     return HOW_IT_WORKS.find((kind) => this.asks(kind, text)) ?? null;
   }

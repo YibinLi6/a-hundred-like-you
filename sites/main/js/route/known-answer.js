@@ -92,11 +92,15 @@ const isAboutACard = ({ visit, finder, words, named }) =>
 const hospitals = (visit) => visit.partners?.hospitals().length || null;
 const sayWhoRuns = ({ visit, say }) => say.whoRuns(hospitals(visit));
 
-// "Does the AI make things up?" "Why are the tables hidden?" "Do you use cookies?" See Words.asksHowItWorks.
+// "Does the AI make things up?" "Which agents are working here?" "Do you use cookies?" See Words.asksHowItWorks.
 const ON_HOW_IT_WORKS = {
-  madeUp: ({ say }) => say.neverCounts,
+  crossedOut: ({ say }) => joined([say.crossesOut, say.neverCounts]),
+  madeUp: ({ say }) => joined([say.neverCounts, say.crossesOut]),
   withoutAi: ({ say }) => say.withoutAi,
   hiding: (message) => joined([message.say.hidesTables, sayWhoRuns(message)]),
+  agents: ({ visit, say }) => joined([say.whatAgentsAre, say.otherSites(hospitals(visit))]),
+  askUs: ({ say }) => say.othersCanAsk,
+  openCode: ({ say }) => say.codeIsOpen,
   otherSites: ({ visit, say }) => say.otherSites(hospitals(visit)),
   tracks: ({ say }) => joined([say.noCookies, say.whoSees]),
 };

@@ -121,9 +121,13 @@ export default {
   whoSees: "Când AI-ul este pornit, citește ce scrieți și obiectivele din lista dumneavoastră. Răspunsurile despre dumneavoastră nu părăsesc niciodată această pagină, iar înainte să trimit ceva către alt site vă întreb.",
   aboutDesks: "Fiecare punct de informare este un mic site al nostru care vorbește pentru oamenii operați la un spital. Când vă uitați la un obiectiv, numără toate împreună.",
   whoRuns: (all) => `Niciun spital nu îl administrează încă pe al lui. Noi le-am făcut pe toate${all ? ` cele ${all}` : ""} dintr-o listă publică, așa că știm ce este în fiecare tabel. Când spitalele le vor administra pe ale lor, nimeni nu va putea citi niciunul dintre aceste tabele, nici noi.`,
-  neverCounts: "Un AI poate inventa lucruri, de aceea aici găsește cuvintele și nu numără niciodată: pagina însăși numără răspunsurile pe care le-au dat oamenii. Pagina caută și cifrele pe care le inventează un AI și le taie.", // not read yet
+  neverCounts: "Un AI poate inventa lucruri, de aceea aici găsește cuvintele și nu numără niciodată: pagina însăși numără răspunsurile pe care le-au dat oamenii.", // not read yet
+  crossesOut: "Pagina caută cifrele pe care le inventează un AI și le taie.", // not read yet
   withoutAi: "Puteți opri AI-ul și puteți continua atingând butoanele: pagina numără la fel.", // not read yet
   hidesTables: "Site-ul fiecărui spital își ascunde tabelul sub numere aleatorii și se poate citi doar suma unei regiuni întregi.", // not read yet
+  whatAgentsAre: "Un agent este un AI cu o singură sarcină: aici unul găsește obiectivele dumneavoastră, unul e atent la urgențe, unul scrie întrebări pentru chirurg, iar eu, ghidul, întreb agenții altor site-uri.", // not read yet
+  othersCanAsk: "Și agentul altui site ne poate întreba: dați-i adresa noastră, iar agentul nostru răspunde acolo, în browserul vizitatorului. Pe prima noastră pagină, \"How to ask us\" spune cum.", // not read yet
+  codeIsOpen: "Totul aici este deschis: \"Source code\", în josul primei noastre pagini, duce la cod, iar oricine îl poate folosi sub licența Apache.", // not read yet
   otherSites: (all) => `Există câte un mic site pentru fiecare ${all ? `dintre cele ${all} de spitale` : "spital"}, unul despre studii și unul despre recuperare, toate făcute de noi. Dacă spuneți da, pot întreba și trei site-uri ale altor echipe: CiteGuard despre studii, Endpoint Primer despre cuvintele din cercetare și Sow Clock despre semănat.`, // not read yet
   noCookies: "Aici nu există conturi și nici cookie-uri, iar vizita dumneavoastră nu este numărată.", // not read yet
   slow: "M-am ghidat după cuvinte-cheie, pentru că inteligența artificială este lentă acum.", // not read yet

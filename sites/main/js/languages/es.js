@@ -121,9 +121,13 @@ export default {
   whoSees: "Cuando la IA está activada, lee lo que usted escribe y los objetivos de su lista. Sus respuestas sobre usted nunca salen de esta página, y le pregunto antes de enviar algo a otra página web.",
   aboutDesks: "Para cada hospital hay una pequeña página nuestra que habla por las personas operadas allí. Cuando usted mira un objetivo, todas cuentan juntas.",
   whoRuns: (all) => `Ningún hospital gestiona todavía la suya. Las hemos hecho nosotros${all ? `, las ${all},` : " todas"} a partir de una lista pública, así que sabemos lo que hay en cada tabla. Cuando los hospitales gestionen las suyas, nadie podrá leer ni una sola de esas tablas, y nosotros tampoco.`,
-  neverCounts: "Una IA puede inventarse cosas, por eso aquí pone las palabras y nunca cuenta: es la propia página la que cuenta las respuestas que dio la gente. Además, la página busca las cifras que una IA se inventa y las tacha.", // not read yet
+  neverCounts: "Una IA puede inventarse cosas, por eso aquí pone las palabras y nunca cuenta: es la propia página la que cuenta las respuestas que dio la gente.", // not read yet
+  crossesOut: "La página busca las cifras que una IA se inventa y las tacha.", // not read yet
   withoutAi: "Puede desactivar la IA y seguir tocando los botones: la página cuenta igual.", // not read yet
   hidesTables: "La página web de cada hospital esconde su tabla bajo números al azar, y solo se puede leer la suma de toda una región.", // not read yet
+  whatAgentsAre: "Un agente es una IA con una sola tarea: el buscador de objetivos busca lo que usted quiere volver a hacer, otro está atento a las urgencias, el redactor de la hoja escribe preguntas para su cirujano, y yo, la guía, pregunto a los agentes de otras páginas web.", // not read yet
+  othersCanAsk: "El agente de otra página web también puede preguntarnos: dele nuestra dirección y nuestro agente responderá allí, en el navegador de quien la visite. En nuestra primera página, \"Cómo preguntarnos\" explica cómo.", // not read yet
+  codeIsOpen: "Todo esto es abierto: \"Código fuente\", al pie de nuestra primera página, lleva hasta el código, y cualquiera puede usarlo con la licencia Apache.", // not read yet
   otherSites: (all) => `Hay una pequeña página web para cada ${all ? `uno de los ${all} hospitales` : "hospital"}, una sobre la investigación médica y otra sobre la recuperación, todas hechas por nosotros. Si usted dice que sí, también puedo preguntar en tres páginas web de otros equipos: CiteGuard sobre estudios, Endpoint Primer sobre las palabras de la investigación y Sow Clock sobre siembra.`, // not read yet
   noCookies: "Aquí no hay cuentas ni cookies, y no registramos su visita.", // not read yet
   slow: "Me he guiado por palabras clave, porque la IA va lenta en este momento.",

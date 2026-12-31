@@ -1,14 +1,26 @@
 {
   "en": {
     "asked": {
+      "crossedOut": [
+        "Why are some words crossed out?", "Why is that number struck out?"
+      ],
       "madeUp": [
-        "Does the AI make things up?", "What if the AI is wrong?", "Can I trust the AI?", "Why are some words crossed out?", "How is this different from ChatGPT?"
+        "Does the AI make things up?", "What if the AI is wrong?", "Can I trust the AI?", "How is this different from ChatGPT?"
       ],
       "withoutAi": [
         "Do I need the AI?", "Can I turn the AI off?", "What happens if the free AI is used up?"
       ],
       "hiding": [
-        "What is secure aggregation?", "Why are the tables hidden?", "How do the hospitals add up their numbers?"
+        "What is secure aggregation?", "Why are the tables hidden?", "How do the hospitals add up their numbers?", "What does the hospital send you?", "What do the hospitals send?"
+      ],
+      "agents": [
+        "What is an agent?", "Which agents are working here?", "What does agentic mean?", "What do the agents do?", "What is the Open Agentic Web?", "How many agents are there?"
+      ],
+      "askUs": [
+        "How can another website ask you?", "Can my agent ask you?", "Do you have an API?", "Can I use this on my website?"
+      ],
+      "openCode": [
+        "Can I see the code?", "Is this open source?", "Where is the source code?", "What licence is this under?"
       ],
       "otherSites": [
         "Who are the other websites?", "Which other websites do you ask?", "How many websites are there?"
@@ -32,20 +44,33 @@
     "others": [
         "My knee makes a noise when I walk", "Do I need to sign up for physio?", "Can I sit with my legs crossed?", "Can the robot make a mistake?", "Can I trust my surgeon?",
         "What should I tell the hospital?", "What does the hospital send me home with?", "How many hospitals are there near me?", "Can I turn off the pain?", "Can I manage without crutches?",
-        "Will the swelling be hidden under my trousers?", "Can I lie on my side?", "Is it only pain?", "Does it work for older people?", "What if my knee fails?", "How old are these people?"
+        "Will the swelling be hidden under my trousers?", "Can I lie on my side?", "Is it only pain?", "Does it work for older people?", "What if my knee fails?", "How old are these people?",
+        "What does the hospital send you home with?", "Will I lose my driving licence?", "Can my son's website help me?", "Which page should I ask my surgeon about?", "What is an anaesthetic?",
+        "How can I use this knee?", "Can I ask you something on this page?", "Is the wound open?", "What does a physio do?", "Can another surgeon ask you to come back?"
     ]
   },
   "es": {
     "asked": {
+      "crossedOut": [
+        "¿Por qué hay palabras tachadas?"
+      ],
       "madeUp": [
-        "¿La IA se inventa cosas?", "¿Y si la IA se equivoca?", "¿Me puedo fiar de la IA?", "¿Por qué hay palabras tachadas?", "¿Qué hace la IA aquí?", "¿En qué se diferencia de ChatGPT?",
-        "¿Cómo evitan que la IA se invente cifras?"
+        "¿La IA se inventa cosas?", "¿Y si la IA se equivoca?", "¿Me puedo fiar de la IA?", "¿Qué hace la IA aquí?", "¿En qué se diferencia de ChatGPT?", "¿Cómo evitan que la IA se invente cifras?"
       ],
       "withoutAi": [
         "¿Necesito la IA?", "¿Puedo desactivar la IA?", "¿Funciona sin IA?"
       ],
       "hiding": [
         "¿Qué es la agregación segura?", "¿Por qué están ocultas las tablas?", "¿Cómo suman los hospitales sus cifras?"
+      ],
+      "agents": [
+        "¿Qué es un agente?", "¿Qué agentes trabajan aquí?", "¿Cuántos agentes hay?"
+      ],
+      "askUs": [
+        "¿Cómo puede otra página web preguntarles?", "¿Puede mi agente preguntarles?"
+      ],
+      "openCode": [
+        "¿Puedo ver el código?", "¿Es de código abierto?", "¿Dónde está el código fuente?"
       ],
       "otherSites": [
         "¿Cuáles son las otras páginas web?", "¿A qué otras páginas preguntan?", "¿Cuántas páginas web hay?"
@@ -71,19 +96,32 @@
     },
     "others": [
         "¿Puedo cruzar las piernas?", "La rodilla me hace ruido", "¿Puedo confiar en mi cirujano?", "¿Tengo que tener en cuenta algo?", "¿Se nota mucho la cicatriz?", "¿Puedo hacerlo sin muletas?",
-        "¿Qué pasa con mis medicinas?", "¿Me puede fallar la rodilla?", "¿Se equivoca mucho el cirujano?", "¿Puedo borrar el dolor?"
+        "¿Qué pasa con mis medicinas?", "¿Me puede fallar la rodilla?", "¿Se equivoca mucho el cirujano?", "¿Puedo borrar el dolor?", "¿Me quitarán el carnet de conducir?", "¿Qué hace el fisioterapeuta?",
+        "¿Puedo preguntar algo en esta página?", "¿Me dan la baja o una licencia médica?", "¿La herida queda abierta?"
     ]
   },
   "fr": {
     "asked": {
+      "crossedOut": [
+        "Pourquoi y a-t-il des mots barrés ?"
+      ],
       "madeUp": [
-        "Est-ce que l'IA invente des choses ?", "Et si l'IA se trompe ?", "Puis-je faire confiance à l'IA ?", "Pourquoi y a-t-il des mots barrés ?", "Que fait l'IA ici ?", "Quelle différence avec ChatGPT ?"
+        "Est-ce que l'IA invente des choses ?", "Et si l'IA se trompe ?", "Puis-je faire confiance à l'IA ?", "Que fait l'IA ici ?", "Quelle différence avec ChatGPT ?"
       ],
       "withoutAi": [
         "Est-ce que j'ai besoin de l'IA ?", "Puis-je désactiver l'IA ?", "Ça marche sans IA ?"
       ],
       "hiding": [
         "Pourquoi les tableaux sont-ils cachés ?", "Comment les hôpitaux additionnent-ils leurs chiffres ?", "Qu'est-ce que l'agrégation sécurisée ?"
+      ],
+      "agents": [
+        "Qu'est-ce qu'un agent ?", "Quels agents travaillent ici ?", "Combien d'agents y a-t-il ?"
+      ],
+      "askUs": [
+        "Comment un autre site peut-il vous interroger ?", "Est-ce que mon agent peut vous interroger ?"
+      ],
+      "openCode": [
+        "Puis-je voir le code ?", "Où est le code source ?", "Est-ce open source ?"
       ],
       "otherSites": [
         "Quels sont les autres sites ?", "Combien de sites y a-t-il ?"
@@ -103,20 +141,32 @@
     },
     "others": [
         "Mon genou fait du bruit", "Puis-je croiser les jambes ?", "Est-ce que je peux faire confiance au chirurgien ?", "Faut-il tenir compte de mon âge ?", "Puis-je marcher sans béquilles ?",
-        "J'ai besoin d'aide pour m'habiller", "Est-ce que le chirurgien se trompe parfois ?", "Que faites-vous pour la douleur ?", "Et si ça se passe mal ?"
+        "J'ai besoin d'aide pour m'habiller", "Est-ce que le chirurgien se trompe parfois ?", "Que faites-vous pour la douleur ?", "Et si ça se passe mal ?", "Vais-je perdre mon permis ?",
+        "Que fait le kiné ?", "Puis-je poser une question sur cette page ?", "La plaie reste ouverte ?", "Est-ce que mon chirurgien peut demander une radio ?"
     ]
   },
   "de": {
     "asked": {
+      "crossedOut": [
+        "Warum sind Wörter durchgestrichen?"
+      ],
       "madeUp": [
-        "Erfindet die KI Dinge?", "Was ist, wenn die KI falsch liegt?", "Kann ich der KI vertrauen?", "Warum sind Wörter durchgestrichen?", "Was macht die KI hier?", "Was ist der Unterschied zu ChatGPT?",
-        "Kann sich die KI irren?"
+        "Erfindet die KI Dinge?", "Was ist, wenn die KI falsch liegt?", "Kann ich der KI vertrauen?", "Was macht die KI hier?", "Was ist der Unterschied zu ChatGPT?", "Kann sich die KI irren?"
       ],
       "withoutAi": [
         "Brauche ich die KI?", "Kann ich die KI ausschalten?", "Geht das auch ohne KI?"
       ],
       "hiding": [
         "Warum sind die Tabellen versteckt?", "Wie werden die Tabellen der Krankenhäuser zusammengezählt?", "Was ist sichere Aggregation?"
+      ],
+      "agents": [
+        "Was ist ein Agent?", "Welche Agenten arbeiten hier?", "Wie viele Agenten gibt es?"
+      ],
+      "askUs": [
+        "Wie kann eine andere Website euch fragen?", "Kann mein Agent Sie fragen?"
+      ],
+      "openCode": [
+        "Kann ich den Code sehen?", "Ist das Open Source?", "Wo ist der Quellcode?"
       ],
       "otherSites": [
         "Welche anderen Websites fragen Sie?", "Wie viele Websites gibt es?"
@@ -136,19 +186,32 @@
     },
     "others": [
         "Mein Knie macht Geräusche", "Kann ich die Beine übereinanderschlagen?", "Kann ich meinem Arzt vertrauen?", "Ist ein künstliches Gelenk besser?", "Muss ich mich beim Physiotherapeuten anmelden?",
-        "Geht das auch ohne Krücken?", "Brauche ich einen Stock?", "Was passiert mit meinem Knie?", "Kann ich nur kurz sitzen?", "Auch für ältere Leute?"
+        "Geht das auch ohne Krücken?", "Brauche ich einen Stock?", "Was passiert mit meinem Knie?", "Kann ich nur kurz sitzen?", "Auch für ältere Leute?", "Darf ich noch Auto fahren?",
+        "Was macht der Physiotherapeut?", "Wie kann ich auf dieser Seite fragen?", "Ist die Wunde offen?", "Kann ich auf der anderen Seite schlafen?"
     ]
   },
   "it": {
     "asked": {
+      "crossedOut": [
+        "Perché ci sono parole barrate?"
+      ],
       "madeUp": [
-        "L'IA inventa le cose?", "E se l'IA sbaglia?", "Posso fidarmi dell'IA?", "Perché ci sono parole barrate?", "Che cosa fa l'IA qui?", "Che differenza c'è con ChatGPT?"
+        "L'IA inventa le cose?", "E se l'IA sbaglia?", "Posso fidarmi dell'IA?", "Che cosa fa l'IA qui?", "Che differenza c'è con ChatGPT?"
       ],
       "withoutAi": [
         "Ho bisogno dell'IA?", "Posso spegnere l'IA?", "Funziona senza IA?"
       ],
       "hiding": [
         "Perché le tabelle sono nascoste?", "Come si sommano i numeri degli ospedali?"
+      ],
+      "agents": [
+        "Che cos'è un agente?", "Quali agenti lavorano qui?", "Quanti agenti ci sono?"
+      ],
+      "askUs": [
+        "Come può un altro sito chiedervi qualcosa?", "Il mio agente può chiedervi qualcosa?"
+      ],
+      "openCode": [
+        "Posso vedere il codice?", "È open source?", "Dov'è il codice sorgente?"
       ],
       "otherSites": [
         "Quali sono gli altri siti?", "Quanti siti ci sono?"
@@ -168,19 +231,32 @@
     },
     "others": [
         "Ho male ai piedi", "Il ginocchio fa rumore", "Posso accavallare le gambe?", "Posso fidarmi del chirurgo?", "Posso stare vicino ai miei nipoti?", "Ho bisogno del bastone?",
-        "Funziona anche senza stampelle?", "Devo tenere conto dell'età?", "Mi fa male anche l'altro ginocchio, cosa posso prendere?", "Che cosa fate per il dolore?"
+        "Funziona anche senza stampelle?", "Devo tenere conto dell'età?", "Mi fa male anche l'altro ginocchio, cosa posso prendere?", "Che cosa fate per il dolore?", "Perdo la patente?",
+        "Cosa fa il fisioterapista?", "Posso chiedere qualcosa su questa pagina?", "La ferita resta aperta?", "Posso usare l'altro ginocchio?"
     ]
   },
   "pt": {
     "asked": {
+      "crossedOut": [
+        "Porque há palavras riscadas?"
+      ],
       "madeUp": [
-        "A IA inventa coisas?", "E se a IA se enganar?", "Posso confiar na IA?", "Porque há palavras riscadas?", "O que faz a IA aqui?", "Qual é a diferença para o ChatGPT?"
+        "A IA inventa coisas?", "E se a IA se enganar?", "Posso confiar na IA?", "O que faz a IA aqui?", "Qual é a diferença para o ChatGPT?"
       ],
       "withoutAi": [
         "Preciso da IA?", "Posso desligar a IA?", "Funciona sem IA?"
       ],
       "hiding": [
         "Porque é que as tabelas estão escondidas?", "Como somam os hospitais os seus números?"
+      ],
+      "agents": [
+        "O que é um agente?", "Que agentes trabalham aqui?", "Quantos agentes há?"
+      ],
+      "askUs": [
+        "Como pode outro site perguntar-vos?", "O meu agente pode perguntar-vos?"
+      ],
+      "openCode": [
+        "Posso ver o código?", "É de código aberto?", "Onde está o código fonte?"
       ],
       "otherSites": [
         "Quais são os outros sites?", "Quantos sites há?"
@@ -200,19 +276,32 @@
     },
     "others": [
         "O joelho faz barulho", "Eu ia à igreja todos os domingos", "Posso cruzar as pernas?", "Posso confiar no médico?", "Preciso de muletas?", "Funciona sem bengala?", "Tenho de ter em conta a idade?",
-        "O que acontece ao meu joelho?", "Posso apagar a luz sem me levantar?", "Há risco de infeção?"
+        "O que acontece ao meu joelho?", "Posso apagar a luz sem me levantar?", "Há risco de infeção?", "Quanto tempo de licença médica vou ter?", "O que faz o fisioterapeuta?",
+        "Posso perguntar alguma coisa nesta página?", "A ferida fica aberta?", "Que licença posso pedir no trabalho?"
     ]
   },
   "pl": {
     "asked": {
+      "crossedOut": [
+        "Dlaczego niektóre słowa są skreślone?"
+      ],
       "madeUp": [
-        "Czy AI zmyśla?", "A jeśli AI się myli?", "Czy mogę zaufać AI?", "Dlaczego niektóre słowa są skreślone?", "Co tu robi AI?", "Czym to się różni od ChatGPT?"
+        "Czy AI zmyśla?", "A jeśli AI się myli?", "Czy mogę zaufać AI?", "Co tu robi AI?", "Czym to się różni od ChatGPT?"
       ],
       "withoutAi": [
         "Czy potrzebuję AI?", "Czy mogę wyłączyć AI?", "Czy to działa bez AI?"
       ],
       "hiding": [
         "Dlaczego tabele są ukryte?", "Jak szpitale sumują swoje liczby?"
+      ],
+      "agents": [
+        "Co to jest agent?", "Jacy agenci tu pracują?", "Ilu jest agentów?"
+      ],
+      "askUs": [
+        "Jak inna strona może was zapytać?", "Czy mój agent może was zapytać?"
+      ],
+      "openCode": [
+        "Czy mogę zobaczyć kod?", "Czy to open source?", "Gdzie jest kod źródłowy?"
       ],
       "otherSites": [
         "Jakie inne strony pytacie?", "Ile jest stron?"
@@ -232,19 +321,32 @@
     },
     "others": [
         "Kolano strzela przy chodzeniu", "Czy mogę zakładać nogę na nogę?", "Czy mogę zaufać lekarzowi?", "Czy potrzebuję kul?", "Czy to działa bez kul?", "Co się dzieje z moim kolanem?",
-        "Czy muszę się zapisać na rehabilitację?", "Czy to tylko ból?", "Jakie inne ćwiczenia pomagają?"
+        "Czy muszę się zapisać na rehabilitację?", "Czy to tylko ból?", "Jakie inne ćwiczenia pomagają?", "Czy stracę prawo jazdy?", "Co robi fizjoterapeuta?", "Czy mogę o coś zapytać na tej stronie?",
+        "Czy rana jest otwarta?", "Czy moja córka może zapytać lekarza?"
     ]
   },
   "ro": {
     "asked": {
+      "crossedOut": [
+        "De ce sunt cuvinte tăiate?"
+      ],
       "madeUp": [
-        "Inteligența artificială inventează lucruri?", "Și dacă AI-ul greșește?", "Pot avea încredere în AI?", "De ce sunt cuvinte tăiate?", "Ce face AI-ul aici?", "Care e diferența față de ChatGPT?"
+        "Inteligența artificială inventează lucruri?", "Și dacă AI-ul greșește?", "Pot avea încredere în AI?", "Ce face AI-ul aici?", "Care e diferența față de ChatGPT?"
       ],
       "withoutAi": [
         "Am nevoie de AI?", "Pot opri AI-ul?", "Merge și fără AI?"
       ],
       "hiding": [
         "De ce sunt ascunse tabelele?", "Cum se adună cifrele spitalelor?"
+      ],
+      "agents": [
+        "Ce este un agent?", "Ce agenți lucrează aici?", "Câți agenți sunt?"
+      ],
+      "askUs": [
+        "Cum poate alt site să vă întrebe?", "Poate agentul meu să vă întrebe?"
+      ],
+      "openCode": [
+        "Pot vedea codul?", "Este open source?", "Unde este codul sursă?"
       ],
       "otherSites": [
         "Care sunt celelalte site-uri?", "Câte site-uri sunt?"
@@ -264,19 +366,32 @@
     },
     "others": [
         "Genunchiul face zgomot", "Ai vreun sfat?", "Pot să stau picior peste picior?", "Pot avea încredere în medic?", "Am nevoie de baston?", "Merge și fără cârje?", "Trebuie să țin cont de vârstă?",
-        "Ce se întâmplă cu genunchiul meu?", "Ce ai făcut azi?", "Este doar durere?"
+        "Ce se întâmplă cu genunchiul meu?", "Ce ai făcut azi?", "Este doar durere?", "Îmi pierd permisul?", "Ce face kinetoterapeutul?", "Pot întreba ceva pe această pagină?", "Rana rămâne deschisă?",
+        "Poate fiica mea să întrebe medicul?"
     ]
   },
   "tr": {
     "asked": {
+      "crossedOut": [
+        "Neden bazı sözcüklerin üstü çizili?"
+      ],
       "madeUp": [
-        "Yapay zekâ bir şeyler uyduruyor mu?", "Ya yapay zekâ yanılırsa?", "Yapay zekâya güvenebilir miyim?", "Neden bazı sözcüklerin üstü çizili?", "Yapay zekâ burada ne yapıyor?", "ChatGPT'den farkı ne?"
+        "Yapay zekâ bir şeyler uyduruyor mu?", "Ya yapay zekâ yanılırsa?", "Yapay zekâya güvenebilir miyim?", "Yapay zekâ burada ne yapıyor?", "ChatGPT'den farkı ne?"
       ],
       "withoutAi": [
         "Yapay zekâya ihtiyacım var mı?", "Yapay zekâyı kapatabilir miyim?", "Yapay zekâ olmadan çalışır mı?"
       ],
       "hiding": [
         "Tablolar neden gizli?", "Hastanelerin sayıları nasıl toplanıyor?"
+      ],
+      "agents": [
+        "Ajan nedir?", "Burada hangi ajanlar çalışıyor?", "Kaç ajan var?"
+      ],
+      "askUs": [
+        "Başka bir site size nasıl sorabilir?", "Benim ajanım size sorabilir mi?"
+      ],
+      "openCode": [
+        "Kodu görebilir miyim?", "Bu açık kaynak mı?", "Kaynak kodu nerede?"
       ],
       "otherSites": [
         "Diğer siteler hangileri?", "Kaç site var?"
@@ -296,19 +411,32 @@
     },
     "others": [
         "Dizim ses çıkarıyor", "Bacak bacak üstüne atabilir miyim?", "Doktoruma güvenebilir miyim?", "Bastona ihtiyacım var mı?", "Koltuk değneği olmadan yürür müyüm?", "Dizime ne oluyor?",
-        "Diğer dizim de ağrıyor", "Bu yalnızca ağrı mı?", "Kaç gün hastanede kalırım?"
+        "Diğer dizim de ağrıyor", "Bu yalnızca ağrı mı?", "Kaç gün hastanede kalırım?", "Ehliyetimi kaybeder miyim?", "Fizyoterapist ne yapar?", "Bu sayfada bir şey sorabilir miyim?", "Yara açık mı kalır?",
+        "Diğer dizimi kullanabilir miyim?"
     ]
   },
   "zh": {
     "asked": {
+      "crossedOut": [
+        "为什么有些字被划掉了？"
+      ],
       "madeUp": [
-        "AI会编造吗？", "如果AI错了怎么办？", "我能相信AI吗？", "为什么有些字被划掉了？", "AI在这里做什么？", "这和ChatGPT有什么区别？", "你们怎么防止AI编造数字？"
+        "AI会编造吗？", "如果AI错了怎么办？", "我能相信AI吗？", "AI在这里做什么？", "这和ChatGPT有什么区别？", "你们怎么防止AI编造数字？"
       ],
       "withoutAi": [
         "我需要用AI吗？", "可以关掉AI吗？", "没有AI能用吗？"
       ],
       "hiding": [
         "什么是安全聚合？", "为什么要把表格藏起来？", "医院的数字是怎么加起来的？"
+      ],
+      "agents": [
+        "什么是智能体？", "这里有哪些智能体在工作？", "有几个智能体？", "智能体是什么意思？"
+      ],
+      "askUs": [
+        "别的网站怎么来问你们？", "我的智能体可以问你们吗？", "你们有API吗？"
+      ],
+      "openCode": [
+        "可以看代码吗？", "这是开源的吗？", "源代码在哪里？"
       ],
       "otherSites": [
         "其他网站是哪些？", "你们还问哪些网站？", "一共有多少个网站？"
@@ -330,7 +458,7 @@
       ]
     },
     "others": [
-        "我的膝盖走路会响", "我可以跷二郎腿吗？", "我能相信我的医生吗？", "我需要用拐杖吗？", "不用拐杖能走吗？", "我的膝盖会怎么样？", "需要挂号吗？", "只是疼吗？", "怎么加强锻炼？", "这附近有几家医院？"
+        "我的膝盖走路会响", "我可以跷二郎腿吗？", "我能相信我的医生吗？", "我需要用拐杖吗？", "不用拐杖能走吗？", "我的膝盖会怎么样？", "需要挂号吗？", "只是疼吗？", "怎么加强锻炼？", "这附近有几家医院？", "我会丢掉驾照吗？", "理疗师做什么？", "我可以在这个网页上问问题吗？", "伤口是开放的吗？", "其他膝盖也要换吗？"
     ]
   }
 }

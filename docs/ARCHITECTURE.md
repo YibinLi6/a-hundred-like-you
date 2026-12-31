@@ -728,7 +728,7 @@ order, and `route/` has a file for each decision:
 | File | What it decides |
 |---|---|
 | `last-message.js` | what in the message may hold a goal, which question came next to it, and what of it is for a desk |
-| `known-answer.js` | whether the page answers by itself, by a list of rules in their order |
+| `known-answer.js` | whether the page answers by itself, by a list of rules in their order. It does when somebody asks about the page: which AI it uses, whether that makes things up, how the tables are hidden, what we keep. An AI that is asked such things guesses |
 | `figures.js` | which figure is meant, and what the page says of it |
 | `goals-first.js` | whether the goal finder comes before anything else |
 | `desks.js` | which desk some words ask for |
