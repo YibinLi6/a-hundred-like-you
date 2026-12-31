@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { read } from "../agents/helpers/source.mjs";
 import { close, model, openPage } from "../agents/helpers/web.mjs";
 import { openHalf } from "./helpers/understanding.mjs";
 import { load, openVisit } from "./helpers/world.mjs";
@@ -307,6 +308,15 @@ test("the page knows whether the operation has been, in ten languages", async ()
     [NOT_DONE, false],
   ])
     for (const words of list) assert.equal(hasBeenDone(await finderFor(words), words), is, words);
+});
+
+test("whoever tells of a new joint has had the operation, and who wants one or waits for it has not", async () => {
+  for (const { done, not } of Object.values(JSON.parse(read("tests/visit/fixtures/new-joints.json"))))
+    for (const [list, is] of [
+      [done, true],
+      [not, false],
+    ])
+      for (const words of list) assert.equal(hasBeenDone(await finderFor(words), words), is, words);
 });
 
 test("an AI may tick what the words rule out, and then it doesn't count", async () => {

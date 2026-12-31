@@ -1,0 +1,245 @@
+{
+  "en": {
+    "done": [
+      "I got my new right knee three weeks ago",
+      "New knee three weeks ago",
+      "New left knee, operated on three weeks ago",
+      "My new knee is three weeks old",
+      "They put in my new knee last month",
+      "I'm three weeks into my new hip",
+      "I've had a new hip since June",
+      "Since they did my hip I can't sleep",
+      "Six weeks on from my knee op",
+      "I was given a new knee in October",
+      "I got a new hip in May",
+      "New hip last Tuesday"
+    ],
+    "not": [
+      "I want a new knee before I'm 70 years old",
+      "I'm getting my new knee in three weeks",
+      "My new knee is due in three weeks",
+      "Will a new knee last 20 years",
+      "How long does a new hip last?",
+      "My friend got a new knee three weeks ago",
+      "They said I need a new knee two years ago",
+      "They offered me a new hip three weeks ago",
+      "I first asked for a new knee two years ago",
+      "I should have had a new knee years ago",
+      "I'll get my new hip in May",
+      "Is a new knee worth it at 70 years old?",
+      "They suggested a new knee two years ago",
+      "The new doctor looked at my knee two weeks ago",
+      "My new knee brace came three weeks ago",
+      "I've had new hip pain since June",
+      "Since they changed my tablets I sleep badly",
+      "I spent three weeks in my garden",
+      "They want to put in a new knee"
+    ]
+  },
+  "es": {
+    "done": [
+      "Me pusieron la rodilla nueva hace tres semanas",
+      "Rodilla nueva hace tres semanas",
+      "Tengo la cadera nueva desde junio",
+      "Llevo tres semanas con la rodilla nueva",
+      "Mi rodilla nueva tiene tres semanas",
+      "Me operaron la rodilla hace tres semanas",
+      "Tres semanas de la operación",
+      "Hace tres semanas de mi operación de rodilla"
+    ],
+    "not": [
+      "Quiero una rodilla nueva",
+      "Me van a poner la rodilla nueva dentro de tres semanas",
+      "Me dijeron hace dos años que necesito una rodilla nueva",
+      "A mi vecina le pusieron la rodilla nueva hace tres semanas",
+      "¿Cuánto dura una rodilla nueva?",
+      "Me operan en mayo",
+      "Estoy en lista para una cadera nueva desde junio",
+      "Me recomendaron una prótesis hace dos años",
+      "¿Una rodilla nueva hace ruido?"
+    ]
+  },
+  "fr": {
+    "done": [
+      "J'ai eu mon nouveau genou il y a trois semaines",
+      "Nouveau genou il y a trois semaines",
+      "J'ai ma nouvelle hanche depuis juin",
+      "On m'a mis une prothèse il y a trois semaines",
+      "Mon nouveau genou a trois semaines",
+      "Opérée du genou il y a trois semaines",
+      "Prothèse de hanche posée en mai",
+      "Ça fait trois semaines que j'ai ma prothèse"
+    ],
+    "not": [
+      "Je voudrais un nouveau genou",
+      "J'aurai mon nouveau genou dans trois semaines",
+      "On m'a dit il y a deux ans qu'il me faut un nouveau genou",
+      "Ma voisine a eu son nouveau genou il y a trois semaines",
+      "Combien de temps dure un nouveau genou ?",
+      "On m'opère en mai",
+      "Je suis sur la liste pour une prothèse depuis juin",
+      "On m'a conseillé une prothèse il y a deux ans",
+      "Il me faut une nouvelle hanche"
+    ]
+  },
+  "de": {
+    "done": [
+      "Ich habe vor drei Wochen mein neues Knie bekommen",
+      "Neues Knie vor drei Wochen",
+      "Ich habe seit Juni eine neue Hüfte",
+      "Mein neues Knie ist drei Wochen alt",
+      "Neue Hüfte seit drei Wochen",
+      "Vor drei Wochen neues Knie",
+      "Sie haben mir im Mai eine neue Hüfte eingesetzt",
+      "Drei Wochen mit dem neuen Knie",
+      "Knie-OP vor drei Wochen"
+    ],
+    "not": [
+      "Ich möchte ein neues Knie",
+      "Ich bekomme in drei Wochen mein neues Knie",
+      "Vor zwei Jahren hieß es, ich brauche ein neues Knie",
+      "Meine Nachbarin hat vor drei Wochen ein neues Knie bekommen",
+      "Wie lange hält ein neues Knie?",
+      "Ich werde im Mai operiert",
+      "Ich warte seit Juni auf eine neue Hüfte",
+      "Mir wurde vor zwei Jahren ein neues Knie empfohlen",
+      "Ich habe Angst vor dem neuen Knie",
+      "Im Mai wird mir eine neue Hüfte eingesetzt"
+    ]
+  },
+  "it": {
+    "done": [
+      "Ho il ginocchio nuovo da tre settimane",
+      "Ginocchio nuovo tre settimane fa",
+      "Mi hanno messo l'anca nuova a maggio",
+      "Il mio ginocchio nuovo ha tre settimane",
+      "Protesi al ginocchio tre settimane fa",
+      "Tre settimane fa mi hanno operato al ginocchio",
+      "Sono tre settimane che ho l'anca nuova"
+    ],
+    "not": [
+      "Vorrei un ginocchio nuovo",
+      "Mi mettono il ginocchio nuovo tra tre settimane",
+      "Due anni fa mi hanno detto che mi serve un ginocchio nuovo",
+      "La mia vicina ha il ginocchio nuovo da tre settimane",
+      "Quanto dura un ginocchio nuovo?",
+      "Mi operano a maggio",
+      "Sono in lista per un'anca nuova da giugno",
+      "Mi hanno consigliato una protesi due anni fa",
+      "Con un ginocchio nuovo posso correre?"
+    ]
+  },
+  "pt": {
+    "done": [
+      "Tenho o joelho novo há três semanas",
+      "Joelho novo há três semanas",
+      "Puseram-me a anca nova em maio",
+      "O meu joelho novo tem três semanas",
+      "Prótese no joelho há três semanas",
+      "Há três semanas pus um joelho novo",
+      "Coloquei a prótese de quadril em maio",
+      "Estou com a prótese há três semanas"
+    ],
+    "not": [
+      "Queria um joelho novo",
+      "Vou pôr o joelho novo daqui a três semanas",
+      "Disseram-me há dois anos que preciso de um joelho novo",
+      "A minha vizinha tem o joelho novo há três semanas",
+      "Quanto tempo dura um joelho novo?",
+      "Sou operada em maio",
+      "Estou na lista para uma anca nova desde junho",
+      "Recomendaram-me uma prótese há dois anos",
+      "Com um joelho novo posso correr?"
+    ]
+  },
+  "pl": {
+    "done": [
+      "Trzy tygodnie temu dostałam nowe kolano",
+      "Nowe kolano trzy tygodnie temu",
+      "Mam nowe biodro od czerwca",
+      "Moje nowe kolano ma trzy tygodnie",
+      "Trzy tygodnie z nowym kolanem",
+      "Trzy tygodnie temu wstawili mi endoprotezę",
+      "Mam endoprotezę od trzech tygodni"
+    ],
+    "not": [
+      "Chcę nowe kolano",
+      "Za trzy tygodnie dostanę nowe kolano",
+      "Dwa lata temu powiedzieli, że potrzebuję nowego kolana",
+      "Sąsiadka dostała nowe kolano trzy tygodnie temu",
+      "Jak długo wytrzyma nowe kolano?",
+      "Mam operację w maju",
+      "Czekam na nowe biodro od czerwca",
+      "Dwa lata temu zaproponowali mi nowe kolano",
+      "Czy z nowym kolanem można klękać?"
+    ]
+  },
+  "ro": {
+    "done": [
+      "Am genunchiul nou de trei săptămâni",
+      "Genunchi nou acum trei săptămâni",
+      "Mi-au pus șoldul nou în mai",
+      "Genunchiul meu nou are trei săptămâni",
+      "Proteză de genunchi acum trei săptămâni",
+      "Acum trei săptămâni mi-au pus proteză",
+      "Am proteză de șold din mai",
+      "Trei săptămâni cu genunchiul nou"
+    ],
+    "not": [
+      "Vreau un genunchi nou",
+      "Îmi pun genunchiul nou peste trei săptămâni",
+      "Acum doi ani mi-au spus că am nevoie de un genunchi nou",
+      "Vecina are genunchiul nou de trei săptămâni",
+      "Cât ține un genunchi nou?",
+      "Mă operează în mai",
+      "Sunt pe listă pentru un șold nou din iunie",
+      "Mi-au recomandat o proteză acum doi ani",
+      "Pot să alerg cu un genunchi nou?"
+    ]
+  },
+  "tr": {
+    "done": [
+      "Üç hafta önce yeni dizim takıldı",
+      "Üç haftadır yeni dizim var",
+      "Yeni kalçam üç haftalık",
+      "Mayısta kalça protezi taktılar",
+      "Yeni dizimle üç hafta oldu",
+      "Üç hafta önce diz protezi oldum",
+      "Dizime üç hafta önce protez takıldı"
+    ],
+    "not": [
+      "Yeni bir diz istiyorum",
+      "Üç hafta sonra yeni dizim takılacak",
+      "İki yıl önce yeni diz gerektiğini söylediler",
+      "Komşuma üç hafta önce yeni diz takıldı",
+      "Yeni diz ne kadar dayanır?",
+      "Mayısta ameliyat olacağım",
+      "Hazirandan beri yeni kalça bekliyorum",
+      "İki yıl önce protez önerdiler",
+      "Yeni dizle koşabilir miyim?"
+    ]
+  },
+  "zh": {
+    "done": [
+      "三周前换了新膝盖",
+      "我的新膝盖三周了",
+      "五月换的髋关节",
+      "换膝三周了",
+      "三个星期前做的膝关节置换",
+      "装了新关节一个月",
+      "新换的膝盖三周了",
+      "我换完膝盖三周"
+    ],
+    "not": [
+      "我想换个新膝盖",
+      "三周后换膝盖",
+      "两年前医生说我要换膝盖",
+      "邻居三周前换了新膝盖",
+      "新膝盖能用多久？",
+      "我五月做手术",
+      "从六月开始排队等换髋",
+      "两年前医生建议换膝盖",
+      "换了新膝盖能跑步吗？"
+    ]
+  }
+}
