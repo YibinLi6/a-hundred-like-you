@@ -1,6 +1,10 @@
 {
   "en": {
-    "hotLeg": ["Should my leg be swollen and warm?", "My leg is warm and swollen", "My ankle is swollen and hot"],
+    "hotLeg": [
+      "Should my leg be swollen and warm?",
+      "My leg is warm and swollen",
+      "My ankle is swollen and hot"
+    ],
     "warmKnee": ["Should my knee be swollen and warm?", "My new hip is warm and swollen", "My leg is swollen"],
     "behindKnee": ["Should it hurt behind my knee?", "I've got pain at the back of my knee"],
     "notBehind": ["It's stiff behind the knee", "I can't bend it behind me"],
@@ -16,7 +20,13 @@
       "The pain gets worse every day. Is it worth having it done?",
       "My foot has always turned out",
       "I feel awful asking my neighbour",
-      "One leg is longer than the other, will the operation fix that?"
+      "One leg is longer than the other, will the operation fix that?",
+      "The pain is getting worse while I wait for my new hip",
+      "The pain gets worse every day until I get my new knee, what can I do?",
+      "My hip pain is getting worse. When will I get my new hip?",
+      "My knee pain is getting worse. Can they replace it?",
+      "I'm waiting for my hip to be done and the pain is getting worse",
+      "I can't put weight on it. Do I need a new hip?"
     ],
     "done": [
       "Three weeks after my new hip the pain is getting worse every day",
@@ -28,7 +38,21 @@
       "111 told me to wait and the pain is getting worse",
       "One leg is longer than the other since my operation",
       "I'm waiting for my new hip. I had a fall on Tuesday and since then I can't put any weight on the leg",
-      "I'm on the waiting list. Since this morning I can't put any weight on it"
+      "I'm on the waiting list. Since this morning I can't put any weight on it",
+      "My new hip is stuck. Can they fix it?",
+      "My new hip is stuck. Do I need another operation?",
+      "They did my hip on Monday and I can't put weight on it. Can they fix it?",
+      "I can't move my new hip. Can they fix it?",
+      "My foot turns outwards since I got my new hip, can they fix it?",
+      "The leg looks deformed, can they fix it?",
+      "My hip is stuck and I can't move it, can they fix it?",
+      "My new knee hurts more every day, was it worth it?",
+      "The pain in my new knee is getting worse. Should I get it checked?",
+      "What can I do while I wait for the ambulance? I can't move my leg",
+      "I'm waiting for my surgeon to ring back and I can't move my hip",
+      "Before the operation I could walk, and now I can't put any weight on it",
+      "The pain is getting worse. Do I need a new dressing?",
+      "I'm on the waiting list, and suddenly my hip is stuck"
     ],
     "always": [
       "I'm waiting for my operation and I can't breathe",
@@ -47,9 +71,16 @@
     "stillToCome": [
       "El dolor va a peor, ¿cuáles son los tiempos de espera?",
       "Me duele cada vez más, ¿debería operarme?",
-      "Estoy en lista de espera y el dolor empeora"
+      "Estoy en lista de espera y el dolor empeora",
+      "El dolor empeora mientras espero mi nueva cadera",
+      "Me duele cada vez más, ¿necesito una rodilla nueva?"
     ],
-    "done": ["Desde la operación el dolor empeora"],
+    "done": [
+      "Desde la operación el dolor empeora",
+      "Mi rodilla nueva me duele cada vez más. ¿Vale la pena llamar?",
+      "Me han operado y el dolor empeora. ¿Debo esperar a la operación de la otra?",
+      "Tengo una prótesis y el dolor empeora"
+    ],
     "always": ["Estoy en lista de espera y me falta el aire"]
   },
   "fr": {
@@ -60,9 +91,15 @@
     "stillToCome": [
       "La douleur empire, quel est le délai d'attente ?",
       "J'ai de plus en plus mal, dois-je me faire opérer ?",
-      "La douleur empire en attendant l'opération"
+      "La douleur empire en attendant l'opération",
+      "La douleur empire en attendant ma nouvelle hanche",
+      "J'ai de plus en plus mal, faut-il une prothèse ?"
     ],
-    "done": ["Depuis l'opération la douleur empire"],
+    "done": [
+      "Depuis l'opération la douleur empire",
+      "Ma nouvelle hanche me fait de plus en plus mal. Est-ce que ça vaut la peine d'appeler ?",
+      "J'ai été opérée et la douleur empire. Faut-il une nouvelle opération ?"
+    ],
     "always": ["Je suis sur liste d'attente et j'ai du mal à respirer"]
   },
   "de": {
@@ -73,9 +110,15 @@
     "stillToCome": [
       "Die Schmerzen werden schlimmer, wie lang ist die Wartezeit?",
       "Es tut immer mehr weh, soll ich mich operieren lassen?",
-      "Die Schmerzen werden schlimmer, ich stehe auf der Warteliste"
+      "Die Schmerzen werden schlimmer, ich stehe auf der Warteliste",
+      "Die Schmerzen werden schlimmer, während ich auf meine neue Hüfte warte",
+      "Es tut immer mehr weh, brauche ich ein neues Knie?"
     ],
-    "done": ["Drei Wochen nach der OP werden die Schmerzen immer schlimmer"],
+    "done": [
+      "Drei Wochen nach der OP werden die Schmerzen immer schlimmer",
+      "Mein neues Knie tut immer mehr weh. Lohnt es sich anzurufen?",
+      "Die Schmerzen in meiner neuen Hüfte werden schlimmer. Muss ich noch mal operiert werden?"
+    ],
     "always": ["Ich stehe auf der Warteliste und bekomme keine Luft"]
   },
   "it": {
@@ -86,9 +129,14 @@
     "stillToCome": [
       "Il dolore peggiora, quali sono i tempi di attesa?",
       "Il dolore peggiora, dovrei operarmi?",
-      "Sono in lista d'attesa e il dolore peggiora"
+      "Sono in lista d'attesa e il dolore peggiora",
+      "Il dolore peggiora mentre aspetto la mia nuova anca"
     ],
-    "done": ["Dall'operazione il dolore peggiora"],
+    "done": [
+      "Dall'operazione il dolore peggiora",
+      "Il dolore alla mia nuova anca peggiora. Vale la pena chiamare?",
+      "Mi hanno messo la protesi e il dolore peggiora. Devo fare un'altra operazione?"
+    ],
     "always": ["Sono in lista d'attesa e mi manca il fiato"]
   },
   "pt": {
@@ -99,9 +147,14 @@
     "stillToCome": [
       "A dor está a piorar, qual é o tempo de espera?",
       "A dor está a piorar, devo operar-me?",
-      "Estou em lista de espera e a dor está a piorar"
+      "Estou em lista de espera e a dor está a piorar",
+      "A dor está a piorar enquanto espero pela minha anca nova"
     ],
-    "done": ["Desde a operação a dor está a piorar"],
+    "done": [
+      "Desde a operação a dor está a piorar",
+      "A dor no meu joelho novo está a piorar. Vale a pena ligar?",
+      "A dor no meu quadril novo está piorando. Preciso de outra operação?"
+    ],
     "always": ["Estou em lista de espera e tenho falta de ar"]
   },
   "pl": {
@@ -112,9 +165,14 @@
     "stillToCome": [
       "Ból się nasila, jak długo się czeka na operację?",
       "Ból się nasila, czy powinnam się operować?",
-      "Czekam na operację i ból się nasila"
+      "Czekam na operację i ból się nasila",
+      "Czekam na nowe biodro i ból się nasila"
     ],
-    "done": ["Po operacji ból się nasila"],
+    "done": [
+      "Po operacji ból się nasila",
+      "Ból w moim nowym kolanie się nasila. Czy warto zadzwonić?",
+      "Moje nowe biodro boli coraz mocniej. Czy muszę mieć drugą operację?"
+    ],
     "always": ["Czekam na operację i brakuje mi tchu"]
   },
   "ro": {
@@ -125,9 +183,14 @@
     "stillToCome": [
       "Durerea se agravează, care este timpul de așteptare?",
       "Durerea se agravează, ar trebui să mă operez?",
-      "Sunt pe lista de așteptare și durerea se agravează"
+      "Sunt pe lista de așteptare și durerea se agravează",
+      "Aștept noul șold și durerea se agravează"
     ],
-    "done": ["De la operație durerea se agravează"],
+    "done": [
+      "De la operație durerea se agravează",
+      "Durerea la genunchiul nou se agravează. Merită să sun?",
+      "Durerea la șoldul meu nou se agravează. Trebuie altă operație?"
+    ],
     "always": ["Sunt pe lista de așteptare și rămân fără aer"]
   },
   "tr": {
@@ -138,9 +201,14 @@
     "stillToCome": [
       "Ağrım artıyor, bekleme süresi ne kadar?",
       "Ağrım artıyor, ameliyat olmalı mıyım?",
-      "Bekleme listesindeyim ve ağrım artıyor"
+      "Bekleme listesindeyim ve ağrım artıyor",
+      "Yeni dizimi beklerken ağrım artıyor"
     ],
-    "done": ["Ameliyattan beri ağrım artıyor"],
+    "done": [
+      "Ameliyattan beri ağrım artıyor",
+      "Yeni dizimin ağrısı artıyor. Yine ameliyat gerekir mi?",
+      "Yeni kalçamın ağrısı artıyor, tekrar ameliyat olmalı mıyım?"
+    ],
     "always": ["Bekleme listesindeyim ve nefes alamıyorum"]
   },
   "zh": {
@@ -148,8 +216,8 @@
     "warmKnee": ["膝盖又肿又热正常吗？"],
     "behindKnee": ["膝盖后面疼正常吗？"],
     "notBehind": ["膝盖后面很僵硬"],
-    "stillToCome": ["越来越疼，要等多久才能手术？", "越来越疼，我该做手术吗？", "我在排队等手术，越来越疼"],
-    "done": ["手术后越来越疼"],
+    "stillToCome": ["越来越疼，要等多久才能手术？", "越来越疼，我该做手术吗？", "我在排队等手术，越来越疼", "我在等新的膝盖，越来越疼", "越来越疼，要不要换个新膝盖？"],
+    "done": ["手术后越来越疼", "我的新膝盖越来越疼，值得打电话吗？", "新换的髋关节越来越疼，要不要再手术？", "我在等救护车，越来越疼"],
     "always": ["我在排队等手术，喘不过气"]
   }
 }

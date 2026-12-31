@@ -4,13 +4,13 @@
 //
 // topics/ has one file per language. On the left is a topic as the cards have it, in English in every
 // file, and on the right how people say it. A line whose name ends in "not" has what only sounds like its
-// topic: "washing up" is no shower. Some lines are no topics:
+// topic: "washing up" is no shower. Some lines are no topics, and those two about the operation have a "not", too:
 //
 //   quiet       sounds like one topic or another and is none: "in the long run"
 //   none        what no card tells, though its topic has one: "how much sick pay", "cream on the scar"
 //   elsewhere   an operation on another part of the body, which no card is about either
 //   ahead       the operation is still to come
-//   done        it has been done, whatever else they tell
+//   done        it has been done, or something has just happened, whatever else they tell: "my new hip", "suddenly"
 //   us, joint   parts of the others: the words that may stand around "a new knee" in "How long …joint last?"
 //
 // phrases.js explains how the phrases are written.
@@ -171,8 +171,9 @@ function linesOf(code) {
       quiet: line(said.quiet),
       none: line(said.none),
       elsewhere: line(said.elsewhere),
-      ahead: line(said.ahead),
-      done: line(said.done),
+      ...Object.fromEntries(
+        ["ahead", "done"].flatMap((name) => [name, `${name}${NOT}`]).map((name) => [name, line(said[name])]),
+      ),
       finds,
     });
   }
@@ -266,16 +267,27 @@ const says = (line) =>
     (text) =>
       groupsFor(text)
         .flat()
-        .some((code) => linesOf(code)[line]?.for(plain(text))?.test(plain(text))),
+        .some((code) => {
+          const { [line]: phrases, [`${line}${NOT}`]: not } = linesOf(code),
+            said = without(not, plain(text), ".");
+          return phrases?.for(said)?.test(said);
+        }),
     howMany,
   );
 /** Whether a text is about an operation on another part of the body. It may name a knee or a hip, too. */
 export const isElsewhere = says("elsewhere");
-const isAhead = says("ahead"),
-  isDone = says("done");
-/** The topics of a part of a text, without those that are none while the operation is still to come, as the whole text tells. */
+const isAhead = says("ahead");
+/** Whether a text tells that the operation has been done, or that something has just happened: "my new hip", "suddenly". */
+export const isDone = says("done");
+/**
+ * The topics of a part of a text, without those that are none while the operation is still to come, as the whole text
+ * tells. In doubt they stay: "The leg looks deformed, can they fix it?" may be about a new hip that has slipped out.
+ */
 export const topicsNow = (topics, text) =>
   topics.includes(ONCE_DONE) && isAhead(text) && !isDone(text) ? topics.filter((topic) => topic !== ONCE_DONE) : topics;
+/** Of the troubles that a text tells next to a question about something else, those that can't wait. */
+export const cantWait = (topics, text) =>
+  topics.filter((topic) => topic === CANT_WAIT || (topic === ONCE_DONE && isDone(text)));
 /** Whether a text asks for something that no card tells, though there is one on its topic: "How much sick pay will I get?" */
 export const hasNoCard = says("none");
 

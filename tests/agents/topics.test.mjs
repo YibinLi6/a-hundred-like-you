@@ -60,7 +60,9 @@ test("each language has words for the same topics", async () => {
       code,
     );
     assert.deepEqual(
-      Object.keys(own).filter((line) => !HELPERS.has(line) && !TOPICS.includes(line.replace(/ not$/, ""))),
+      Object.keys(own)
+        .map((line) => line.replace(/ not$/, ""))
+        .filter((line) => !HELPERS.has(line) && !TOPICS.includes(line)),
       [],
       code,
     );
