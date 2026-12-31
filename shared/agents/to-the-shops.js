@@ -9,7 +9,7 @@ const HOW_FAR = long(
     [
       "\\b(?:miles?|minutes?|mins|yards?|blocks?|half an hour|an hour|minutos?|cuadras|minuten?|minuti|minut[ey]?|dakika\\w*|(?:kilo)?met(?:re|er|ro|ri|row|ros)s?|km|chilometr\\w*|quilometros?)\\b",
       "(?<!\\bas )\\bfar\\b|\\b(?:and back|long way|in one go|ida y vuelta|aller retour|hin und zuruck|andata e ritorno|ida e volta|lejos|loin|weit|lontano|longe|daleko|departe|uzak\\w*)\\b",
-      "\\b(?:without|sin|sans|ohne|senza|sem|bez|fara) (?:\\w+ ){0,2}(?:stopping|resting|rest|break|sitting|parar(?:me)?|descansar|arreter|pause|fermar\\w*|parar|odpoczynku|oprire|pauza)\\b",
+      "\\b(?:without|sin|sans|ohne|senza|sem|bez|fara) (?:\\w+ ){0,2}(?:stop{1,2}ing|stop|resting|rest|break|sitting|parar(?:me)?|descansar|arreter|pause|fermar\\w*|parar|odpoczynku|oprire|pauza)\\b",
       "公里|分[钟鐘]|[远遠]|[\\d一二三四五六七八九十百几幾两兩] ?[米里]|一口[气氣]",
     ].join("|"),
   ),

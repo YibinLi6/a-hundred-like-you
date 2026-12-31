@@ -408,3 +408,18 @@ test("going to bed, or getting up for the toilet, is no pain at night", () => {
   ])
     assert.ok(heard(text).includes("night"), text);
 });
+
+test("how far they want to walk is heard with a typing mistake in 'without stopping'", () => {
+  for (const text of [
+    "walk to the shops wihtout stoping",
+    "walk to the shops without stoping",
+    "walk to the shops wihtout stopping",
+    "walk to the shops without stopping",
+    "I want to walk to the shop without stoping",
+    "walk to the shops without stopping for a rest",
+    "walk to the shops without a stop",
+  ])
+    assert.deepEqual(heard(text).sort(), ["shop", "walk"], text);
+  for (const text of ["walk to the shops", "walk to the shops on my own", "I want to walk to the shops again"])
+    assert.deepEqual(heard(text), ["shop"], text);
+});
