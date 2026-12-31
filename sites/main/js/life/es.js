@@ -1,6 +1,6 @@
 // What people tell about their life beside their goals, in Spanish. ../life.js says what the lines are for.
 export default {
-  quiet: `cuido/cuida/cuidar de/a/del mi/mis/su/la/el/los/las … jardín/huerto/casa/rodilla/cadera/salud/perro/gato/plantas/nietos/nietas/nieto/nieta | andar/caminar/pasear … sola/solo | no me/nos apaño/apañamos/arreglo/arreglamos/manejo sin coche/carro | no/nunca conduzco/manejo mucho/lejos/siempre/todos/cada | no/nunca conduzco/manejo de noche | no/nunca conduzco/manejo por/en autopista/autopistas/autovía/carretera/ciudad
+  quiet: `trabajar/trabajando en el/mi/la/su jardín/huerto/huerta | cuido/cuida/cuidar de/a/del mi/mis/su/la/el/los/las … jardín/huerto/casa/rodilla/cadera/salud/perro/gato/plantas/nietos/nietas/nieto/nieta | andar/caminar/pasear … sola/solo | no me/nos apaño/apañamos/arreglo/arreglamos/manejo sin coche/carro | no/nunca conduzco/manejo mucho/lejos/siempre/todos/cada | no/nunca conduzco/manejo de noche | no/nunca conduzco/manejo por/en autopista/autopistas/autovía/carretera/ciudad
     no vivo/vivimos en la/una planta | no vivo/vivimos en un bajo | no estoy/soy jubilada/jubilado/pensionista | no estoy aún/todavía jubilada/jubilado | casi/esté/estar jubilada/jubilado`,
   who: "hija/hijas/hijo/hijos/marido/mujer/esposa/esposo/pareja/hermana/hermano/madre/nieta/nieto/vecina/vecino/amiga/amigo/familia/alguien",
   month: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre/setiembre", "octubre", "noviembre", "diciembre"],

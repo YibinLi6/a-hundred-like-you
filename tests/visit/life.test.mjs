@@ -403,6 +403,7 @@ test("whoever wants to do their job again has one, also when they ask it", async
     "Will the new hip work for me?",
     "I hope the tablets work again.",
     "I want to do my housework again",
+    "¿Cuándo puedo volver a trabajar en el huerto?",
     "Will I be able to work in my garden again?",
     "Can people get back to work?",
     "Can my daughter get back to work?",

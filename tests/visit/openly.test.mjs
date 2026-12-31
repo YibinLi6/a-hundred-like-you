@@ -401,6 +401,7 @@ test("going to bed, or getting up for the toilet, is no pain at night", () => {
     "My knee is worse when I get into bed at night",
     "I can't get comfortable when I get into bed at night",
     "I want to sleep through the night",
+    "I'm so tired by evening I just want to go to bed and not think about my knee",
     "I want to get into bed and sleep all night",
     "The pain in bed at night",
     "I'm up half the night with it",

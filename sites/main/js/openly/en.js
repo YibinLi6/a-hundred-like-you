@@ -76,7 +76,7 @@ const GETTING_UP = { only: /\b(?:up|out of|off|from|rise|rising|stand|standing) 
 
 // Wanting to get up to bed at night is about getting there, and "to get up at night for the toilet" too: nothing hurts.
 const NOTHING_HURTS = "^(?!.*\\b(?:pain\\w*|hurt\\w*|ach(?:e\\w*|ing)|throb\\w*|agony|cramp\\w*|stiff\\w*|sore|kill\\w*|wors\\w*|bad|uncomfortabl\\w*|comfortabl\\w*|comfy|settle|rest|turn\\w*|sleep\\w*|slept|asleep|wak\\w+|woke\\w*|awake)\\b).*";
-const TO_BED = "\\b(?:up to|into|onto|(?:get|gets|getting|go|goes|going|gone|climb\\w*) (?:(?:up|back) )?(?:in|to)) (?:(?:my|his|her|the|their|our|own) )*bed\\b";
+const TO_BED = "\\b(?:up to|into|onto|(?:get|gets|getting|go|goes|going|gone|climb\\w*) (?:(?:up|back) )?in|(?:get|gets|getting) (?:(?:up|back) )?to|(?:go|goes|going|gone) up to) (?:(?:my|his|her|the|their|our|own) )*bed\\b";
 const UP_FOR_THE_TOILET = "\\bget(?:s|ting)? up (?:(?:at|in the|during the) )?night (?:\\w+ ){0,4}(?:toilet|loo|wee|bathroom)\\b";
 const orBedtime = (not) => new RegExp(`${not.source}|${NOTHING_HURTS}\\bto (?:\\w+ ){0,3}?(?:${TO_BED}|${UP_FOR_THE_TOILET})`);
 
