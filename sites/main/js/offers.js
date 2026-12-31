@@ -312,8 +312,8 @@ export class Offers {
   // One for each desk that knows something about what they told.
   #aboutLife() {
     const { finder, text } = this.#visit;
-    // Help for a carer before their own operation is nothing for whoever writes about their mother's, or perhaps does.
-    const isForOthers = () => Boolean(finder.openly?.askedFor(text) ?? finder.openly?.mayAskFor(text)),
+    // Help for a carer before their own operation is nothing for whoever writes about their mother's, or about both parents'.
+    const isForOthers = () => Boolean(finder.openly?.askedFor(text) || finder.openly?.asksForTwo(text)),
       isTheirs = (kind) => kind !== "caring" || !(finder.english && isForOthers());
     const open = ABOUT.filter((kind) => this.#told.has(kind) && this.#isOpen(kind) && isTheirs(kind));
     return DESKS.flatMap((desk) => {

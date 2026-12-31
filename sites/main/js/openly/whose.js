@@ -364,9 +364,14 @@ export function mayAskFor(text) {
 const A_BAD = "(?:bad|sore|dodgy|worn|painful|arthritic|terrible|awful)";
 /** "Dad needs a new knee", "Mum is 81, has been offered a new hip": the joint of one of them. */
 const NEEDS_ONE = long(new RegExp(`\\b(?<person>${PERSON})(?:'?s)?\\b(?:(?!\\b(?:${PERSON}|i|me|we|us)\\b)[^.;!?])*?\\b(?:(?:needs?|wants?|having|getting|due|offered|booked|listed|waiting|down|in)(?: for| in for)? ${A_NEW}|(?:has|has got|'s got) (?:(?:a|two|very|really) )*${A_BAD} )(?:knees?|hips?|op|operation|surgery|replacement)\\b`, "g"));
+/** "Mum needs a new hip and Dad a new knee": the second of them, without a verb. */
+const AND_ONE = long(new RegExp(`\\b(?:and|but|while|whereas) ${MY}(?<person>${PERSON}) (?:(?:a|one|two|both|his|her) )*(?:new|total|full|partial) (?:knees?|hips?)\\b`, "g"));
+const needing = (plain) => [...matchesOf(plain, NEEDS_ONE), ...matchesOf(plain, AND_ONE)];
+/** "I live with my mum and dad and can't kneel": they are only told of. */
+const NOT_BESIDE = "(?<!\\b(?:with|after|care for|caring for|carer for|cook for|shop for|help|helping|visit|visiting|see|seeing|to|of|than|by|from|at|near|like) (?:(?:my|our|the) )?)";
 const BOTH = `(?:my parents|(?:both|the two) of them|they both|them both|${MY}${PERSON} and ${MY}${PERSON})`;
 /** "I'm asking for both my parents", "Mum and dad can't walk far" */
-const BOTH_NEED = long(new RegExp(`\\b(?:asking|writing|enquiring|question|it's|it is|this is) (?:for|about|on behalf of) (?:both )?${BOTH}\\b|\\b${BOTH}(?:(?!\\b(?:i|me|we|us|help\\w*)\\b)[^.;!?])*?\\b(?:can't|struggle|need|suffer|limp|waiting for|offered|having|(?:have|got) (?:(?:very|really) )?${A_BAD}) ?(?:(?!\\b(?:i|me|we|us|help\\w*)\\b)[^.;!?])*(?=[.;!?]|$)|${HIS_AND_HERS}`));
+const BOTH_NEED = long(new RegExp(`\\b(?:asking|writing|enquiring|question|it's|it is|this is) (?:for|about|on behalf of) (?:both )?${BOTH}\\b|${NOT_BESIDE}\\b${BOTH}(?:(?!\\b(?:i|me|we|us|help\\w*)\\b)[^.;!?])*?\\b(?:can't(?! (?:believe|understand|wait|agree|decide))|struggle|need(?! to know)|suffer|limp|waiting for|offered(?! to)|having|(?:have|got) (?:(?:very|really) )?${A_BAD}) ?(?:(?!\\b(?:i|me|we|us|help\\w*)\\b)[^.;!?])*(?=[.;!?]|$)|${HIS_AND_HERS}`));
 
 /** Whether a text asks for two others at once: "Mum needs a new hip and Dad a new knee". "My mum and I" are not two others. */
 export function asksForTwo(text) {
@@ -374,13 +379,21 @@ export function asksForTwo(text) {
   const { plain, standsFor, told } = toldOfThem(text);
   if (ofMine(plain, true) > 1) return false;
   const joints = told[1].filter(([, is]) => is === "clear").map(([place]) => place), isPast = (place) => OVER.test(sentenceAt(plain, place.index));
-  return BOTH_NEED.test(plain) || kinIn(standsFor, [...joints, ...matchesOf(plain, NEEDS_ONE).filter((place) => !isPast(place))]).size > 1;
+  return BOTH_NEED.test(plain) || kinIn(standsFor, [...joints, ...needing(plain).filter((place) => !isPast(place))]).size > 1;
 }
 
 /** Whether a text has told of the one that a question is about, beside others: "And what about Dad?", after what Mum and Dad each want. */
 export function hasToldOf(question, text) {
   if (!isInEnglish(text)) return false;
   const { standsFor, told } = toldOfThem(text), clear = [...told[1], ...told[2]].filter(([, is]) => is === "clear").map(([place]) => place);
-  const kin = kinIn(standsFor, [...clear, ...matchesOf(toldOfThem(text).plain, NEEDS_ONE)]), asked = matchesOf(inPlain(question), NAMED).filter(({ groups }) => groups.person);
+  const kin = kinIn(standsFor, [...clear, ...needing(toldOfThem(text).plain)]), asked = matchesOf(inPlain(question), NAMED).filter(({ groups }) => groups.person);
   return kin.size > 1 && asked.some((place) => kin.has(kinOf(whoIn(standsFor, [place]))));
+}
+
+/** Whether a question names the one whom the text asks for: "Is it worse for my mum?", after "My mother needs a new knee". */
+export function asksForTheSame(question, text) {
+  if (!isInEnglish(text)) return false;
+  const person = askedFor(text) ?? mayAskFor(text), { standsFor } = toldOfThem(text);
+  if (!person || person === THEM) return false;
+  return matchesOf(inPlain(question), NAMED).some((place) => place.groups.person && kinOf(whoIn(standsFor, [place])) === kinOf(person));
 }

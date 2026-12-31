@@ -135,12 +135,15 @@ export class Comparison {
 
   /**
    * "And what about Dad?" Where a figure can be split into women and men, that asks for the men. But not where it can't, nor
-   * when they have told that Dad needs something else than Mum.
+   * when they have told that Dad needs something else than Mum. Whoever asks for their mother and says "for my mum" once
+   * more doesn't mean another one.
    */
   #isOfAnother(question, { isPartner = false }) {
     if (!isPartner) return false;
-    const { finder, words, text } = this.#visit;
-    return !this.canCount(question, "sex") || Boolean(finder.openly?.hasToldOf(words.at(-1) ?? "", text));
+    const { finder, words, text } = this.#visit,
+      last = words.at(-1) ?? "";
+    if (finder.openly?.hasToldOf(last, text)) return true;
+    return !this.canCount(question, "sex") && !finder.openly?.asksForTheSame(last, words.slice(0, -1).join("\n"));
   }
 
   /** The first thing that a question can't be counted by, or null, and what is left of `asked` without it, or null. */

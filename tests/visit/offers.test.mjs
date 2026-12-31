@@ -203,6 +203,9 @@ test("help for a carer before their own operation is offered to the one who has 
     ],
     ["I look after my husband and I want to kneel again, it's my knee.", "I look after my husband", true],
     ["I'm a carer for my wife. I want to kneel again after my new knee.", "I'm a carer for my wife", true],
+    ["I look after my mum, she can't walk. I want to kneel again.", "I look after my mum", true],
+    ["I care for my disabled husband. Can't get up the stairs.", "I care for my disabled husband", true],
+    ["I look after my mum and dad and can't kneel any more.", "I look after my mum and dad", true],
   ]) {
     const { visit, agents } = await visiting(words, { told: [["caring", told]] });
     await learnLife(visit.finder, words);

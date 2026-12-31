@@ -8,7 +8,7 @@ import { load, openVisit, tapAll } from "./helpers/world.mjs";
 const { sentencesOf } = await load("shared/agents/caption.js");
 const { visitActions } = await load("sites/main/js/actions.js");
 const { learnLife } = await load("sites/main/js/life.js");
-const { asksForTwo, hasToldOf } = await load("sites/main/js/openly/whose.js");
+const { asksForTheSame, asksForTwo, hasToldOf } = await load("sites/main/js/openly/whose.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
 
 const PARENTS =
@@ -23,6 +23,10 @@ test("two people are meant where each of them has a knee or a hip that somebody 
     "Mum's hip and dad's knees, both on the list",
     "My mother needs a new knee and my husband is waiting for a new hip.",
     "This is for my parents. They want to walk to the shops.",
+    "Mum needs a new hip and Dad a new knee.",
+    "My mum and dad both need new knees.",
+    "My parents can't manage the stairs.",
+    "It's for my mum and dad, who can't climb the stairs.",
   ])
     assert.equal(asksForTwo(text), true, text);
   for (const text of [
@@ -34,6 +38,12 @@ test("two people are meant where each of them has a knee or a hip that somebody 
     "Mum had her hip done last year. Dad needs a new knee.",
     "My parents want me to have the operation.",
     "I look after my mum and dad and I need a new knee.",
+    "I look after my mum and dad and can't kneel any more.",
+    "I live with my mum and dad and can't climb the stairs.",
+    "Can't keep up with my husband and sister on walks, need a new knee.",
+    "My mum lives with my sister and brother and can't manage the stairs.",
+    "My mum wants to kneel again. My brother and sister need to know if it works.",
+    "Mum can't climb stairs. My husband and brother offered to carry her.",
     "Mis padres necesitan una prótesis de cadera.",
   ])
     assert.equal(asksForTwo(text), false, text);
@@ -43,6 +53,22 @@ test("two people are meant where each of them has a knee or a hip that somebody 
   );
   assert.equal(hasToldOf("And my husband?", "My mum needs a new hip."), false);
   assert.equal(hasToldOf("And for men?", PARENTS), false);
+  assert.equal(hasToldOf("And what about Dad?", "Mum needs a new hip and Dad a new knee."), true);
+});
+
+test("whoever asks for their mother may name her again", async () => {
+  const mother = "My mother needs a new hip. She wants to get out of her chair without help.";
+  for (const [question, same] of [
+    ["Is it worse for my mum?", true],
+    ["Is it higher for my mother?", true],
+    ["And my husband?", false],
+    ["And for women?", false],
+  ])
+    assert.equal(asksForTheSame(question, mother), same, question);
+  assert.equal(asksForTheSame("And my mum?", "I need a new hip. I want to get out of my chair again."), false);
+  const { report } = await told(mother, "hip-stand", "Is it worse for my mum?");
+  assert.match(report, /^I can't compare this by being a woman or a man/);
+  assert.equal((await told(mother, "hip-stand", "And my husband?")).report, START_AGAIN);
 });
 
 /** A visit in which somebody wrote this, with its actions by name. */

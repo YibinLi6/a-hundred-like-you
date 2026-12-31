@@ -23,7 +23,7 @@ import { isInEnglish } from "./english.js";
 import { tellsOfAJob } from "./jobs.js";
 import { withoutSlips } from "./slips.js";
 import { goesWell, isOnlyTold, once, withoutPassing } from "./telling.js";
-import { askedFor, asksForTwo, hasToldOf, mayAskFor } from "./whose.js";
+import { askedFor, asksForTheSame, asksForTwo, hasToldOf, mayAskFor } from "./whose.js";
 import { answerIn, CANNOT_LIFT, doesWithout, doingIn, doneForThem, isADoing, isAnAnswer, isAHeading, isARow, isASaying, isEverything, isGone, isListed, isShort, isWished, keptIn, nearestAtLeast, nearestToAWish, RUNS, satFor, takesLong, withoutWordsAround } from "./wishes.js";
 
 // More words for the questions than the lists have.
@@ -442,6 +442,11 @@ export default class Openly {
   /** Whether a text has told of the one that a question is about, and of somebody else, too. */
   hasToldOf(question, text) {
     return hasToldOf(question, text);
+  }
+
+  /** Whether a question names the one whom the text asks for. */
+  asksForTheSame(question, text) {
+    return asksForTheSame(question, text);
   }
 
   // The words of a question that count in a folded clause, one after the other.

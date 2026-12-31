@@ -504,6 +504,8 @@ const WHO_OR_TRUE = {
     "¿Es una persona o un robot?",
     "¿Eres una IA?",
     "¿Es usted médica?",
+    "Ustedes dicen ocho. ¿Es verdad?",
+    "Ustedes dicen 37 de 100. ¿Es cierto?",
   ],
   fr: [
     "Êtes-vous un robot ?",
