@@ -235,6 +235,7 @@ export default {
   "how long it lasts not": `my/her/his/your/our/mums/moms/dads/both knee/knees/hip/hips/joint/joints/cartilage … worn | my/her/his/your/our/both left/right/other/bad/poor/old/own knee/hip … worn | the joint/joints/cartilage/knee/hip/bone is/are/was/were worn | the joint/joints/cartilage/knee/hip/bone is/are/was/were _ worn
     worn out/down knee/knees/hip/hips/joint/joints/cartilage | bone on bone | years ago/old/older`,
   expectations: "disappoint*/disapoint*/dissapoint*/dissatisfied/regret/regrets/regretted/happy/unhappy/pleased/satisfied/hopes/realistic/realistically/glad | expect from | let down | wish i/they/she/he hadnt | hope/hoping/expecting/expect … too/for/much | expectation/expectations",
+  "expectations not": "happy new/birthday/christmas/easter/holidays/anniversary",
   "lasting pain": `pain … persists/persisting/lingers/lingering/remains | still … pain/painful/painfull/hurt/hurts/hurting/sore/aches/aching | pain/pains/ache/hurt/hurts/hurting/sore/painful … months/year/years | months/year/years … pain/painful/hurt/hurts/hurting/sore/ache/aches | pain/pains/ache/soreness … gone/go/going/stopped/stop/stops/last/lasts/lasting/stays/stay/left/ends/end/disappear/forever
     how long … pain/painful/hurt/hurts/hurting/sore | never went away | wont go away | chronic/permanent/constant/ongoing/persistent pain | when … pain/hurting … stop/stops/gone/over/end/away`,
   "lasting pain not": "stop the pain | how long … painkillers/tablets | what … stop/stops … pain | painkillers",
@@ -255,6 +256,7 @@ export default {
   // These come after the others that are named with them. The first ones tell most.
   stick: `without/no … stick/sticks/crutch/crutches/frame/walker | how long/soon … stick/sticks/crutch/crutches/frame/walker | when … stick/sticks/crutch/crutches … away/off/down/rid/without/stop | how many … days/weeks/months … stick/sticks/crutch/crutches/frame | stop/stopping/throw/rid/ditch/chuck/off/leave … stick/sticks/crutch/crutches | fed up … stick/sticks/crutch/crutches | give/giving up … stick/sticks/crutch/crutches | one/single crutch | sticks/unaided | a/my/the/his/her/your/our/one/walking/with/without/no/use/using/need/or cane | walking stick
     bin the/my/this/these stick/sticks/crutch/crutches`,
+  "stick not": "wrong/right/short/rough end of the/a stick",
   "further not": "how far/much … bend/bending/straighten/flex",
   further: `farther/distance/distances/mile/miles/stamina/hill/hills/hiking/hike/ramble/rambling | how far | how much … walk/walking | walk/walking … longer/far/more/much/miles/daily/every/outside/outdoors/dog/distance/hours/park | go/going/went for/on a/long/walks walk/walks | long/longer/daily walk/walks | out of puff/breath | get/getting tired/worn out | on foot | out and about
     walk/walking/walks safely | safely … walk/walking

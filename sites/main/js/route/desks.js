@@ -2,13 +2,14 @@
 // else by what they are about.
 
 import { sentencesOf } from "../../agents/caption.js";
+import { isAboutAPage } from "../../agents/on-a-screen.js";
 import { isPersonal } from "../../agents/personal.js";
 import { fold } from "../../agents/quotes.js";
 import { isOpenQuestion } from "../../agents/questions.js";
 import { desksOn, isDone, topicsIn, TROUBLES } from "../../agents/topics.js";
 import { asksAtAPlace } from "../hospital-desk.js";
-import { inHalves, isInTroubleToday } from "../told-and-asked.js";
-import { OTHER_JOINT, whatElse } from "../what-else.js";
+import { inHalves, IS_NORMAL, isInTroubleToday } from "../told-and-asked.js";
+import { isInTheFirstWeeks, OTHER_JOINT, whatElse } from "../what-else.js";
 import {
   asksAboutUs,
   asksForAFigure,
@@ -74,6 +75,7 @@ const asksOrTells = (visit, words, topics) =>
 const isForNoDesk = (visit, words) =>
   isForThePage(visit, words) ||
   asksAboutUs(visit, words) ||
+  isAboutAPage(words) ||
   visit.finder.asksADoctor(words) ||
   visit.finder.asksAboutDying(words);
 
@@ -92,11 +94,12 @@ const isOnAFigure = (visit, words) =>
 export function byTopic(visit, words) {
   const { finder } = visit,
     topics = finder.topicsIn(words),
-    telling = tellingTopic(visit, words);
+    telling = tellingTopic(visit, words),
+    isSoon = isInTheFirstWeeks(finder, words); // nobody was asked then, and one desk has cards on it
   if (
     !asksOrTells(visit, words, topics) ||
     isForNoDesk(visit, words) ||
-    (!telling && isOnAFigure(visit, words)) ||
+    (!telling && !isSoon && isOnAFigure(visit, words)) ||
     (finder.asks("went", words) && neverAsked(visit, words))
   )
     return [];
@@ -104,7 +107,9 @@ export function byTopic(visit, words) {
   // "How big is the scar?" "Is a half knee better?" The desk for such things says itself that it has nothing on this,
   // if it may read these words. In ours it would tell of the scar what nobody asked.
   const instead = finder.asksWhatNoCardTells(words) && !isPersonal(words, finder.language) ? topicsIn(words) : [];
-  const [desk = topics.length ? "evidence" : undefined] = desksOn(telling ? [telling] : [...topics, ...instead]);
+  const able = desksOn(telling ? [telling] : [...topics, ...instead]);
+  if (isSoon && able.includes("recovery")) return ["recovery"];
+  const [desk = topics.length ? "evidence" : undefined] = able;
   return desk ? [desk] : [];
 }
 
@@ -122,8 +127,6 @@ export function toolsFrom(visit, words, about, isForOne) {
     return [...byTopic(visit, about), ...tools];
   return tools.length ? tools : byTopic(visit, about);
 }
-
-const IS_NORMAL = /\bnormal\w*|\busual\b|正常/;
 
 /**
  * Whether some words ask a desk for something. Whoever says what they want to do again may tell much else that there

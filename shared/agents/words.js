@@ -30,6 +30,7 @@ import {
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { firstGuess, languagesOf, likeliestOf } from "./language.js";
 import { GoalMatcher, WITHOUT } from "./match-goals.js";
+import { isAboutAPage } from "./on-a-screen.js";
 import { HAN } from "./phrases.js";
 import { asksOpenly, isQuestion, requestsIn, sentencesIn, SHORT, toldIn } from "./questions.js";
 import { clauses, fold } from "./quotes.js";
@@ -359,6 +360,7 @@ export class Words extends GoalMatcher {
       this.asksAboutThePage(request) ||
       this.asksHowItWorks(request) ||
       this.asksADoctor(request) ||
+      isAboutAPage(request) ||
       ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
     const open = requestsIn(text).filter((request) => !isOurs(request));
     // "It hurts so much at night. What can I do?" Which desks have a card on it is in what they told.

@@ -102,6 +102,19 @@ export function whatElse(finder, words) {
   };
 }
 
+// The recovery desk has cards on the first weeks, and nobody was asked about them: "Is it normal that it still hurts after a fortnight?"
+const IN_WEEKS = { day: 1 / 7, week: 1, fortnight: 2, month: 4.35 },
+  FIRST_WEEKS = 12;
+/** Whether the time that they ask about lies in the first weeks. */
+export function isInTheFirstWeeks(finder, words) {
+  const asking = finder.asking(words),
+    times = (asking.length ? asking : [words]).flatMap(timesIn);
+  return (
+    times.length > 0 &&
+    times.every(({ unit, values }) => unit in IN_WEEKS && Math.max(...values) * IN_WEEKS[unit] <= FIRST_WEEKS)
+  );
+}
+
 /** Fetches what the page has to know for whatElse(). It never fails: without it a figure of theirs is passed over, or ours is left out. */
 export async function learnWhatElse(finder, words) {
   readers ??= await fetchReaders();

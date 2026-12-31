@@ -64,7 +64,7 @@ const isOnHowLikely = (words) => ASKS_HOW_LIKELY.test(fold(words).text);
 
 // "Is that normal?" "What helps?" "Is it the tablets?" Such a question is about what stands before it.
 const A_FEW = { en: 3, others: 5 }; // words of its own, at most, for what only points back. Elsewhere small words count, too
-const IS_NORMAL = /\bnormal\w*|\busual(?:ly)?\b|正常/;
+export const IS_NORMAL = /\bnormal\w*|\busual(?:ly)?\b|正常/;
 
 // "What do you say to somebody like that?" wants to hear what we think.
 const TO_US = /\b(?:do|would|can|could) you\b(?! (?:think|know|reckon)\b)/;

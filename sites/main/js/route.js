@@ -9,6 +9,7 @@
 //   5. Only for the rest the AI chooses, among the tools that can be of use.
 // What kind of words these are, a wish, a worry or a question for the page, is in route/kinds.js.
 
+import { isAboutAPage } from "../agents/on-a-screen.js";
 import { fold } from "../agents/quotes.js";
 import { referencesIn } from "../guard/references.js";
 import { OTHER_PEOPLE } from "./action-list.js";
@@ -50,12 +51,15 @@ export function toolsFor(visit, tools, { used, named }) {
   if (cardMeant(visit, named)) return only("website_look");
   // What they ask for is plain, so no model has to choose.
   if (PARTNERS.includes(wanted[0]) || (wanted[0] === "sheet_writer" && visit.material().length)) return only(wanted[0]);
+  const isForADesk = () => !isAboutAPage(words);
   const isUseful = {
     goal_finder: () => mayHoldAGoal(visit, words),
     website_look: () => visit.cards.length > 0 || fitsNothing(visit, words),
     website_show_answer: () => visit.goals.some((goal) => goal.question && goal.state !== "dropped"),
     website_compare: () => visit.counted().length > 0,
-    my_hospital_desk: () => !wanted.length && visit.goals.length > 0,
+    evidence: isForADesk,
+    recovery: isForADesk,
+    my_hospital_desk: () => !wanted.length && visit.goals.length > 0 && isForADesk(),
     sheet_writer: () => visit.material().length > 0 && MAY_MEAN_THE_SHEET.test(fold(words).text),
   };
   return tools.filter((tool) => isUseful[tool]?.() ?? true);

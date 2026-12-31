@@ -4,12 +4,12 @@
 import { joined, sentencesOf } from "../agents/caption.js";
 import { asksOpenly } from "../agents/questions.js";
 import { fold } from "../agents/quotes.js";
-import { topicsIn } from "../agents/topics.js";
+import { desksOn, topicsIn } from "../agents/topics.js";
 import { overallOf, sentencesIn } from "./sentences.js";
 import { pointsBack } from "./besides.js";
 import { askingIn, isAboutAHospital } from "./hospital-desk.js";
-import { asksIt } from "./told-and-asked.js";
-import { whatElse } from "./what-else.js";
+import { asksIt, IS_NORMAL } from "./told-and-asked.js";
+import { isInTheFirstWeeks, whatElse } from "./what-else.js";
 
 // A question that has another one in it: whoever gets down on their knees gets up again, too. And nearly every one of
 // them has the pain in it: "stand up without it hurting".
@@ -37,6 +37,10 @@ export const isAForecast = (asked) => ["willI", "canI"].includes(asked?.how);
 const MAY_BE_FOR_A_DESK = ["doThey", "others", "likeMe"];
 const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 
+/** "Is it normal that it still hurts after a fortnight?" is for the desk that has cards on those weeks. Nobody was asked then. */
+const isOnTheFirstWeeks = (finder, words) =>
+  isInTheFirstWeeks(finder, words) && desksOn(topicsIn(words)).includes("recovery");
+
 /**
  * What somebody wants the figure for, or null when they ask for something else:
  *   ids          questions of the catalogue. While nobody has said which joint it is, the same one for both
@@ -54,6 +58,8 @@ export function figureAsked(visit, words) {
   const asked = finder.asksForAFigure(asking.join(" ")) ?? needsAFigure(finder, words),
     isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene))) return null;
+  if ((MAY_BE_FOR_A_DESK.includes(asked.how) || IS_NORMAL.test(fold(words).text)) && isOnTheFirstWeeks(finder, words))
+    return null;
   if (
     MAY_BE_FOR_A_DESK.includes(asked.how) &&
     ["evidence", "recovery"].some((desk) => finder.asksFor(words).includes(desk))
@@ -121,6 +127,7 @@ function needsAFigure(finder, words) {
   const { told, theirs, then } = whatElse(finder, words),
     isForADesk = finder.asksFor(words).some((what) => !["compare", "meaning"].includes(what));
   if ((isForADesk && !theirs) || (!told && finder.asks("early", words))) return null; // "Will I be able to climb stairs after a week?"
+  if (!told && isOnTheFirstWeeks(finder, words)) return null;
   const about = told ? finder.sentencesWith("saidSo", words) : then ? finder.asking(words).filter(asksOpenly) : []; // "Sore knee four months on" asks for help
   // "The physio" and "a study" say who told them. "My surgeon told me never to kneel" is no figure.
   if (

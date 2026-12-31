@@ -2,6 +2,7 @@
 
 import { breathe } from "../../agents/language-files.js";
 import { learnGroups } from "../../agents/named-groups.js";
+import { isAboutAPage } from "../../agents/on-a-screen.js";
 import { fold } from "../../agents/quotes.js";
 import { readReference } from "../../guard/references.js";
 import { countWhatIsAsked, figureAsked, sayWhatIsAsked } from "../figure-asked.js";
@@ -36,6 +37,7 @@ export function comparisonAsked(visit, named) {
   if (
     !asked ||
     startsWithGoals(visit) ||
+    isAboutAPage(words) || // "Has anyone tested this on older people?"
     asksAtAPlace(visit, words) || // "And for men at Wigan?" No figure of the page is about Wigan's men, and England's would look like it
     ["asksADoctor", "asksAboutDying", "asksWhetherToOperate"].some((kind) => visit.finder[kind](words))
   )
