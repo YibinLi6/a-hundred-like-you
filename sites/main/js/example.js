@@ -62,7 +62,7 @@ export const kept = ({ off = false } = {}) => ({
 
 /** Returns her visit for whoever comes by a link, and null after a reload or on the way back: then the page has kept it. */
 export function openExample() {
-  const { off } = memory.read()?.agents ?? {};
+  const off = memory.isAiOff;
   keepApart("example");
   sayAlways("example", (language) => SAYS[language] ?? SAYS.en);
   return history.state?.place ? null : kept({ off });

@@ -277,6 +277,17 @@ test("while the page shows everyone because it hasn't asked yet, no figure is to
     );
 });
 
+test("a part of the page keeps its whole name, also for whoever asks with nearly the same words", async () => {
+  for (const [asked, name] of [
+    ["How sure is that number? What is the confidence interval?", /under "How sure is this\?" on this page\.$/],
+    ["¿Es fiable esa cifra? ¿Cuál es el intervalo de confianza?", /"¿Es fiable esta cifra\?" de esta página\.$/],
+    ["这个数字可靠吗？置信区间是多少？", /“这个数字有多可靠”。$/],
+  ]) {
+    const { said } = await withFigure();
+    assert.match(read(await said(asked)), name);
+  }
+});
+
 test("before a figure is on the page, such words bring no comparison", async () => {
   const { said, visit } = await openPage({ none: true });
   await said("Why is it so much lower for me?");

@@ -31,9 +31,9 @@ const ending = (words) => /[\s.,;:!?…。，！？]*$/u.exec(words)[0];
 export function settleQuotes(text, { visitorText = "", names = [] } = {}) {
   const known = new Set(names.map((name) => fold(name).text));
   const settle = (whole, words) => {
+    if (known.has(fold(words).text)) return whole; // "How sure is this?", also for whoever wrote "How sure is that number?"
     const typed = findExact(words, visitorText) ?? findClose(words, visitorText);
-    if (typed) return whole.replace(words, () => typed.text + ending(words));
-    return known.has(fold(words).text) ? whole : words;
+    return typed ? whole.replace(words, () => typed.text + ending(words)) : words;
   };
   return PAIRS.reduce((settled, pair) => settled.replace(pair, settle), text);
 }

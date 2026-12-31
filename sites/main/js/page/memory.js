@@ -4,7 +4,8 @@ const ITEM = "hundred-visit",
   SHOWN = "hundred-shown",
   LANGUAGE = "hundred-language",
   WRITTEN = "hundred-written",
-  TO_SEND = "hundred-to-send";
+  TO_SEND = "hundred-to-send",
+  NO_AI = "hundred-no-ai";
 let last = null; // what this page kept last
 let isOver = false; // after "Clear it" this page lives until the new one is there, and a desk may still answer
 
@@ -34,11 +35,26 @@ export const memory = {
       return false;
     }
   },
+  /**
+   * Whether they have turned the AI off. It stays off when they start again, as the page stays in their language: what
+   * they write next may be about somebody else, and no AI reads that before they turn one on.
+   */
+  get isAiOff() {
+    const agents = this.read()?.agents;
+    if (agents) return Boolean(agents.off);
+    try {
+      return sessionStorage.getItem(NO_AI) !== null;
+    } catch {
+      return false;
+    }
+  },
   /** Clears the visit. A new one can begin with `words`: they are sent as soon as the page is there again. */
   forget(words = "") {
     isOver = true;
+    const { isAiOff } = this;
     try {
-      for (const item of [ITEM, SHOWN, WRITTEN, TO_SEND]) sessionStorage.removeItem(item);
+      for (const item of [ITEM, SHOWN, WRITTEN, TO_SEND, NO_AI]) sessionStorage.removeItem(item);
+      if (isAiOff) sessionStorage.setItem(NO_AI, "yes");
       if (!words) return;
       sessionStorage.setItem(WRITTEN, words);
       sessionStorage.setItem(TO_SEND, "yes");

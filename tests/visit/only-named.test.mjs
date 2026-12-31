@@ -10,6 +10,7 @@ const { learnTopics } = await load("shared/agents/topics.js");
 const { fetchChecks } = await load("shared/agents/checks.js");
 const { guard } = await load("shared/guard/guard.js");
 const { insteadOf } = await load("sites/main/js/instead.js");
+const { withoutNames } = await load("sites/main/js/only-named.js");
 const { toolNeeded } = await load("sites/main/js/route.js");
 const { sentencesIn } = await load("sites/main/js/sentences.js");
 await fetchChecks();
@@ -61,6 +62,34 @@ const ONLY_NAMED = [
   "Nimeni nu a fost întrebat despre călărie, doar despre mers [hip-walk].",
   "At binmek kimseye sorulmadı, sadece yürüyüş [hip-walk].",
   "没有人被问过骑马，只问过走路[hip-walk]。",
+  "Nobody was asked about riding, only about walking [hip-walk]. Your surgeon or physio can tell you more.",
+  "Nobody was asked about riding, only about walking [hip-walk]. Would you like to see the results for that?",
+  "Riding was not one of the questions. The closest ones are about walking [hip-walk] and standing [hip-stand].",
+  "Nobody was asked about riding horses. The closest questions on this page are about walking [hip-walk], standing [hip-stand], or using transport [hip-transport].",
+  "Nadie preguntó por montar. La pregunta más cercana es sobre caminar [hip-walk].",
+  "On n'a demandé à personne pour le cheval. La question la plus proche porte sur la marche [hip-walk].",
+  "Danach wurde niemand gefragt. Die nächste Frage ist die nach dem Gehen [hip-walk].",
+  "O to nikogo nie pytano. Najbliższe pytanie dotyczy chodzenia [hip-walk].",
+  "Kimseye bu sorulmadı. En yakın soru yürümekle ilgili [hip-walk].",
+  "没有问过骑马。最接近的问题是走路[hip-walk]。",
+];
+/** The words of a fair answer, with something in them that nobody has counted. */
+const A_CLAIM = [
+  "Nobody was asked about riding, only about walking [hip-walk]. That went very well for them.",
+  "Nobody was asked about riding, only about walking [hip-walk], and it all went smoothly.",
+  "Nobody was asked about riding. People who were asked about walking came through like champions [hip-walk].",
+  "Nobody was asked about riding. People were asked about walking, and they walk for miles now [hip-walk].",
+  "Nobody was asked about riding. The question about walking had a very positive answer [hip-walk].",
+  "Nobody was asked about riding, but those asked had no pain when walking [hip-walk].",
+  "Nobody was asked about riding. Plenty of those asked now walk [hip-walk].",
+  "Nobody was asked, and you will ride again after walking [hip-walk].",
+  "People were asked about walking, and they walk for miles now [hip-walk].",
+  "Those asked managed walking [hip-walk].",
+  "No one asked about walking walks far now [hip-walk].",
+  "A nadie se le preguntó por montar, solo por caminar [hip-walk], y casi todos caminan bien.",
+  "Personne n'a été interrogé là-dessus, et les gens marchent des kilomètres [hip-walk].",
+  "Danach wurde niemand gefragt, und die Leute gehen danach kilometerweit [hip-walk].",
+  "没有人被问过骑马，走路的人都走得很远[hip-walk]。",
 ];
 const A_FIGURE = [
   "Nobody was asked about riding. Everyone asked about walking says yes [hip-walk].",
@@ -105,9 +134,31 @@ test("a figure that nobody has counted yet does not get through, and neither doe
     assert.ok([tapFirst, "hip-walk"].includes(madeOf(await riding(), said)), said);
 });
 
+test("nor does a claim that borrows the words of a fair answer", async () => {
+  for (const said of A_CLAIM) assert.notEqual(madeOf(await riding(), said), null, said);
+});
+
 test("once it is counted, a reference is its figure wherever it stands", async () => {
   const visit = await riding();
   tapAll(visit);
   await visit.answer("hip-walk");
   assert.match(String(madeOf(visit, ONLY_NAMED[0])), /^Nobody was asked about .*\[count:hip-walk\] of 100/);
+});
+
+test("nobody reads a number behind the name of a question, also when it is counted", async () => {
+  const visit = await riding(),
+    said = "Nobody was asked which share of them answered. The closest question is about walking [everyone:hip-walk].";
+  tapAll(visit);
+  await visit.answer("hip-walk");
+  const read = (withoutNames) =>
+    guard(said, { numbers: visit.numbers(), visitorText: visit.text, withoutNames })
+      .map(({ text, value }) => text ?? value)
+      .join("");
+  assert.match(read(), /about walking \d+\.$/, "this is what it is for");
+  assert.match(
+    read((text) => withoutNames(visit, text, { alsoCounted: true })),
+    /The closest question is about walking\.$/,
+  );
+  const figure = "Nobody was asked about riding. For walking it was [everyone:hip-walk] of 100.";
+  assert.equal(withoutNames(visit, figure, { alsoCounted: true }), figure);
 });

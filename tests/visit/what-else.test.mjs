@@ -61,6 +61,7 @@ test("what the records don't tell is said, and no figure passes for it", async (
     [],
     [
       "Is a partial knee better for kneeling than a full one?",
+      "Is it easier with an Oxford knee?",
       "¿Es mejor una prótesis parcial para arrodillarse?",
       "半膝置换是不是更容易跪？",
     ],
@@ -141,6 +142,48 @@ test("whoever asks how reliable this is hears first how many answered, in the wo
   }
 });
 
+/** Which share answered at all, and next to it a share of people of whom something is true. */
+const HOW_MANY_ANSWERED = {
+  en: [
+    [
+      "What share of patients answered?",
+      "What percentage of patients replied?",
+      "What proportion of people sent it back?",
+      "How many of them filled it in?",
+      "How many took part?",
+      "Which percentage answered the questionnaire?",
+    ],
+    [
+      "What percentage of patients can kneel?",
+      "What share of people like me answered that they can kneel?",
+      "How many went back to work?",
+    ],
+  ],
+  es: [
+    ["¿Qué porcentaje de pacientes contestó?"],
+    ["¿Qué porcentaje de personas como yo contestó que podía arrodillarse?"],
+  ],
+  fr: [["Quel pourcentage de patients a répondu ?"], ["Combien ont répondu qu'ils pouvaient s'agenouiller ?"]],
+  de: [["Welcher Anteil der Patienten hat geantwortet?"], ["Wie viele haben geantwortet, dass sie knien können?"]],
+  it: [["Che percentuale di pazienti ha risposto?"], ["Quanti hanno risposto che riescono a inginocchiarsi?"]],
+  pt: [["Que percentagem das pessoas respondeu ao questionário?"], ["Quantos responderam que conseguem ajoelhar-se?"]],
+  pl: [["Jaki odsetek pacjentów odpowiedział?"], ["Ile osób odpowiedziało, że może klękać?"]],
+  ro: [["Ce procent dintre pacienți a răspuns?"], ["Câți au răspuns că pot îngenunchea?"]],
+  tr: [["Hastaların yüzde kaçı cevap verdi?"], ["Kaç kişi diz çökebiliyorum diye cevap verdi?"]],
+  zh: [["有百分之多少的病人回答了？"], ["多少人回答说能跪下？"]],
+};
+for (const [code, [answered, others]] of Object.entries(HOW_MANY_ANSWERED))
+  test(`${code}: whoever asks which share answered hears that it was about one in four`, async () => {
+    for (const asked of answered) {
+      const { said, say } = await toldTo(asked);
+      assert.ok(said.includes(say.whoAnswered), `${asked}\n  -> ${said}`);
+    }
+    for (const asked of others) {
+      const { said, say } = await toldTo(asked);
+      assert.ok(!said?.includes(say.whoAnswered), `${asked}\n  -> ${said}`);
+    }
+  });
+
 test("whoever trusts what the page shows, or not, hears what is known, and whoever trusts their knee has a goal", async () => {
   for (const asked of [
     "Can I trust that?",
@@ -196,6 +239,7 @@ test("what only sounds like it gets none of these sentences", async () => {
     "Can I still go for a walk?",
     "What can I do while I wait?",
     "They gave me codeine.",
+    "How was my Oxford knee score worked out?",
     "I've told my daughter about it.",
     "Will I be able to kneel?",
     "Should I wait another year?",

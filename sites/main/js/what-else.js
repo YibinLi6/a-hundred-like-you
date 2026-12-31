@@ -30,7 +30,8 @@ const isAboutTheLeg = (sentence) => {
   return LEG.test(text) && !OF_FIGURES.test(text);
 };
 /** Whether somebody asks what our figures are worth when most people did not answer. */
-const doubtsTheFigures = (finder, words) => finder.sentencesWith("doubt", words).some((one) => !isAboutTheLeg(one));
+const doubtsTheFigures = (finder, words) =>
+  finder.asks("howManyAnswered", words) || finder.sentencesWith("doubt", words).some((one) => !isAboutTheLeg(one));
 
 // The guard's readers of shares and times. They come with the first message, as all of the guard does, so that the page
 // opens fast. Until then nothing is found.

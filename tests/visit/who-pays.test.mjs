@@ -120,3 +120,29 @@ for (const code of Object.keys(FIRST)) {
     for (const asked of ON_WHO_IS_COUNTED[code]) assert.equal(await toldTo(asked, code), sentencesIn(code).paid, asked);
   });
 }
+
+/** Who made this page, and next to it who made the knee. */
+const WHO_MADE = {
+  en: [
+    ["Who made this page?", "Which company runs this?"],
+    ["Which company makes the knee?", "Who makes the implant?", "Who made this knee?", "Who makes these knees?"],
+  ],
+  es: [["¿Quién ha hecho esta página?"], ["¿Quién ha hecho esta prótesis?"]],
+  fr: [["Qui a fait ce site ?"], ["Qui a fait cette prothèse ?"]],
+  de: [["Wer hat diese Seite gemacht?"], ["Wer hat dieses Knie gemacht?"]],
+  it: [["Chi ha fatto questo sito?"], ["Chi ha fatto questa protesi?"]],
+  pt: [["Quem fez esta página?"], ["Quem fez esta prótese?"]],
+  pl: [["Kto zrobił tę stronę?"], ["Kto zrobił tę protezę?"]],
+  ro: [["Cine a făcut pagina asta?"], ["Cine a făcut proteza asta?"]],
+  tr: [["Bu sayfayı kim yaptı?"], ["Bu protezi kim yaptı?"]],
+  zh: [["这个网站是谁做的？"], ["这个手术是谁做的？", "膝盖是哪家公司做的？"]],
+};
+for (const [code, [page, joint]] of Object.entries(WHO_MADE))
+  test(`${code}: who made the page is about us, and who makes a knee is not`, async () => {
+    for (const asked of page) assert.equal(await toldTo(asked, code), sentencesIn(code).whoseIsIt, asked);
+    for (const asked of joint) {
+      const told = await toldTo(asked, code),
+        { whoseIsIt, whereFrom } = sentencesIn(code);
+      for (const ofThePage of [whoseIsIt, whereFrom]) assert.notEqual(told, ofThePage, asked);
+    }
+  });
