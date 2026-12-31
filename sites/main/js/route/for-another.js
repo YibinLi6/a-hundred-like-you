@@ -16,7 +16,7 @@ export function forAnother(visit) {
     { openly } = finder;
   if (!finder.english || !openly || !goals.some(({ quote, state }) => quote && state === "kept")) return null;
   const latest = latestWords(visit),
-    person = openly.askedFor(latest);
+    person = latest !== visit.saidOfTheSame && openly.askedFor(latest);
   // "She wants to climb the stairs, too" goes on about the same one, for all that the page can tell.
   if (!person || person === "them" || openly.asksForTheSame(latest, words.slice(0, -1).join("\n"))) return null;
   const say = sentencesIn(finder.language);

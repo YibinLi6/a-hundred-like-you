@@ -88,6 +88,7 @@ export function comingBack(page) {
       if (await urgentSign(box.value, page.visit.finder.language).catch(() => true)) return true;
       return new Promise((goOn) => {
         const yes = () => {
+          page.visit.saidOfTheSame = box.value.trim();
           calm();
           goOn(true);
         };

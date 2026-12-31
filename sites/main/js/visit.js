@@ -42,6 +42,8 @@ export class Visit extends Emitter {
   #studies = new Studies();
   #sheet;
   #jointByTap = false;
+  /** Words of which they have said that they are still about the same person and the same joint: page/again.js. */
+  saidOfTheSame = "";
   #before = null; // how it was before the last message: { joint, jointByTap, goals, question, isStill }
   #partners = null;
 

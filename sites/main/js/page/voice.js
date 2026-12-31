@@ -239,8 +239,8 @@ export function openVoice(page, { base, saved = null }) {
         guide.hush(); // it stands there large, and whole
       else if (isOldNews(turn)) guide.hush();
       else if (sent.length === 0) {
-        const way = figure.after(turn);
-        if (way) guide.show(parts, { ways: [way] });
+        const way = figure.after(turn) ?? toAnother(turn);
+        if (way) guide.show(parts, { ways: [way, turn.error && waysOn(turn)] });
       }
       if (note) late = { parts, say: () => translated(parts, note) };
       return;
@@ -351,6 +351,17 @@ export function openVoice(page, { base, saved = null }) {
           ? t`See the card`
           : t`See the ${refs.length} cards`,
     );
+
+  /** To "For somebody else, start again and write only about them": the first screen, which asks before it clears anything. */
+  function toAnother({ text }) {
+    if (!text?.includes(sentencesIn(visit.finder.language).forAnother)) return null;
+    const words = visit.words.at(-1);
+    const go = () => {
+      page.places.go({ scene: "arrive" });
+      page.arrive.send(words);
+    };
+    return el("button", { class: "btn small", type: "button", onClick: go }, t`Start again`);
+  }
 
   let sent = []; // what this message has brought on stage, as references
   let later = []; // what came when the visitor had gone on to something else

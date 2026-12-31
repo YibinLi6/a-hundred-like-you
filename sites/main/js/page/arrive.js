@@ -5,7 +5,7 @@ import { fill, fitToText, keepAbove, label, onResize } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
 import { nothingToSend } from "../early.js";
 
-/** Returns { section, stand, write(words), putBack(words), focus(), readBy(ai), open(page) }. */
+/** Returns { section, stand, write(words), send(words), putBack(words), focus(), readBy(ai), open(page) }. */
 export function arrive() {
   const section = document.getElementById("arrive");
   const form = section.querySelector("form");
@@ -58,6 +58,11 @@ export function arrive() {
     section,
     stand: section.querySelector("[data-stand]"),
     write,
+    /** The same as if they had written these words here, and pressed the button. */
+    send(words) {
+      write(words);
+      form.requestSubmit();
+    },
     /** Words that were sent, and are theirs again. */
     putBack: (words) => {
       if (!box.value) write(words);

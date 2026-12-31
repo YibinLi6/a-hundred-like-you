@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { visitWith } from "../helpers/visits.mjs";
-import { openPage, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
+import { openPage, scene, textOf, titleOf, wayOn, write } from "../helpers/window.mjs";
 
 const HUSBAND = "Now for my husband: his hip hurts at night and he can't tie his shoes.";
 const CLEARS = "Starting again clears your answers and your sheet.";
@@ -60,6 +60,29 @@ export function another(world) {
       /^You were here before, in this tab\. Go on where you were Start again$/,
     );
     assert.equal(await page.locator("#say").inputValue(), "");
+  });
+
+  test("in the guide's box, too, somebody else's knee takes a visit of its own, and one tap leads there", async (t) => {
+    const HIS = "Now for my husband: his knee hurts at night",
+      kneel = { quote: "kneel in my garden", question: "knee-kneel" };
+    const page = await openPage(t, world.sites, {
+      ...came([kneel]),
+      place: { scene: "answer", question: "knee-kneel" },
+    });
+    await write(page, HIS);
+    await page.keyboard.press("Enter");
+    await page.locator("#guide .caption", { hasText: "I can only look at one person at a time." }).waitFor();
+    assert.equal((await visitIn(page)).goals.length, 1);
+    await page.locator("#guide").getByRole("button", { name: "Start again" }).click();
+    await page.locator("#again-says", { hasText: "Is this still about your new knee?" }).waitFor();
+    assert.equal(await page.locator("#say").inputValue(), HIS);
+    // Whoever says that it is about the same one after all is believed.
+    await page.getByRole("button", { name: "Yes, go on" }).click();
+    await scene(page, "heard");
+    assert.deepEqual(
+      (await visitIn(page)).goals.map(({ question }) => question),
+      ["knee-kneel", "knee-night"],
+    );
   });
 
   test("whoever needs help now waits for no question", async (t) => {
