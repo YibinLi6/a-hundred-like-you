@@ -20,7 +20,7 @@ const {
   },
 });
 const indented = (text) => text.replace(/^/gm, "    ");
-const browser = await openBrowser();
+const browser = await openBrowser({ online: true }); // the club, our agent and its AI are on the internet
 let good = 0;
 try {
   console.log(`At ${at}, "${MOTHER}"`);

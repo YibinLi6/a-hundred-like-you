@@ -337,7 +337,7 @@ const openRelay = async ({ main }) => {
 const sites = options.page
   ? null
   : await openSites({ sampleCards: !options["real-cards"], before: options.free ? openRelay : undefined });
-const browser = await openBrowser();
+const browser = await openBrowser({ online: Boolean(options.page) }); // that page can be on the internet
 let code = 0;
 try {
   const address = options.page || `${sites.origins.main}/dev/agents`;
