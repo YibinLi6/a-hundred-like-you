@@ -1824,6 +1824,16 @@
   "text": "11 of 100",
   "how": "How many of 100 such women could kneel afterwards, in the year that nobody had used (research/ai-alone.md)"
  },
+ "ai-alone-kneel-at-all": {
+  "value": 41.4,
+  "text": "41 of 100",
+  "how": "The same, if those count, too, who found it extremely difficult (research/ai-alone.md)"
+ },
+ "ai-alone-kneel-close": {
+  "value": 31,
+  "text": "31",
+  "how": "How many of these answers came within ten points of what they mean: of kneeling with little or no difficulty, or of kneeling at all (research/ai-alone.md)"
+ },
  "ai-asks-us-visits": {
   "value": 192,
   "text": "192",

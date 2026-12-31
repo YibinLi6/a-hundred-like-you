@@ -652,6 +652,17 @@ async function addAiAlone(add) {
     `How many of 100 such women could kneel afterwards, in the year that nobody had used ${source}`,
     share(her.truth),
   );
+  add(
+    "ai-alone-kneel-at-all",
+    her.at_all,
+    `The same, if those count, too, who found it extremely difficult ${source}`,
+    share(her.at_all),
+  );
+  add(
+    "ai-alone-kneel-close",
+    total(all("close", visits)),
+    `How many of these answers came within ten points of what they mean: of kneeling with little or no difficulty, or of kneeling at all ${source}`,
+  );
 }
 
 /** How the facts about each AI that may ask us begin. The first one is what visitors of our own page talk to. */

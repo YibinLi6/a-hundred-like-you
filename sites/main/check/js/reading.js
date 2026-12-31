@@ -249,7 +249,7 @@ function numbersOf({ questions, facts, unseen, asking, against, quality, who, ag
     "ai-least": facts["ai-alone-memory-least"].text,
     "ai-most": facts["ai-alone-memory-most"].text,
     ...Object.fromEntries(
-      ["answers", "numbers", "lowest", "highest", "truth", "sources"].map((name) => [
+      ["answers", "numbers", "lowest", "highest", "truth", "at-all", "close", "sources"].map((name) => [
         `ai-${name}`,
         Math.round(facts[`ai-alone-kneel-${name}`].value),
       ]),
