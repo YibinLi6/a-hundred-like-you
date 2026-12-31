@@ -45,6 +45,27 @@ export function another(world) {
     assert.equal(await page.locator("#say").inputValue(), "", "it was sent, and still stands in the box");
   });
 
+  test("whoever has turned the AI off starts again without one, and no AI gets the new words", async (t) => {
+    const { model } = world.sites,
+      hers = "Now for my wife: her hip hurts at night and she can't tie her shoes.";
+    for (const off of [true, false]) {
+      const page = await openPage(t, world.sites, {
+        kept: visitWith(["knee-kneel"], { off }),
+        place: { scene: "arrive" },
+      });
+      const before = model.askedAbout(hers).length;
+      await send(page, hers);
+      await page.getByRole("button", { name: "No, start again" }).click();
+      await scene(page, "heard");
+      await page.reload(); // what they chose holds for the new visit, too
+      await scene(page, "heard");
+      const button = off ? "Set up the AI guide" : "AI guide: on";
+      await page.locator("#ai", { hasText: button }).waitFor();
+      assert.equal(model.askedAbout(hers).length > before, !off, button);
+      await page.close();
+    }
+  });
+
   test("after a yes the new words belong to the same visit", async (t) => {
     const page = await openPage(t, world.sites, came());
     await send(page, "I also want to climb the stairs");

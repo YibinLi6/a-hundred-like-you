@@ -139,7 +139,7 @@ export function offer(code) {
 /** Where our free AI answers, the page is built with "AI guide: on". Whoever turned it off never reads that, nor that an AI reads what they type. */
 function sayOff() {
   const button = document.getElementById("ai");
-  if (button.hasAttribute("data-on") && memory.read()?.agents?.off) {
+  if (button.hasAttribute("data-on") && memory.isAiOff) {
     button.removeAttribute("data-on");
     button.textContent = "Set up the AI\u00A0guide";
   }
