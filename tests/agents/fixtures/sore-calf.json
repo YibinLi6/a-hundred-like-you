@@ -22,7 +22,13 @@
       "My hip is fine but my calf hurts",
       "My calf hurts when I do calf raises",
       "My calf hurts. When can I drive?",
-      "Can I have a bath? My calf is a bit sore"
+      "Can I have a bath? My calf is a bit sore",
+      "my calf muscle is really tight this morning",
+      "my calf feels hard",
+      "my calf feels heavy",
+      "My calf is stiff, is that normal?",
+      "I've got a tight calf",
+      "there is a tightness in my left calf"
     ],
     "H11": [
       "my calf throbs",
@@ -53,7 +59,10 @@
       "My knee hurts. My calf is fine.",
       "Does it hurt to sit in the back of the car with a new leg?",
       "I feed the calves on our farm. When can I go back to work?",
-      "My knee hurts in cramped seats"
+      "My knee hurts in cramped seats",
+      "How do I stretch a tight calf?",
+      "How tight should the stockings be on my calf?",
+      "The stockings on my calf are too tight"
     ]
   },
   "es": {
@@ -69,7 +78,8 @@
       "Me molesta la espinilla, ¿es normal?",
       "me duele la canilla",
       "tengo los gemelos muy sensibles",
-      "Me duele la pantorrilla. ¿Cuándo puedo conducir?"
+      "Me duele la pantorrilla. ¿Cuándo puedo conducir?",
+      "tengo la pantorrilla dura"
     ],
     "H11": [
       "tengo calambres en la pantorrilla",
@@ -100,7 +110,8 @@
       "j'ai mal à la jambe sous le genou",
       "j'ai mal au tibia",
       "Mon mollet est sensible quand j'appuie",
-      "J'ai mal au mollet. Quand puis-je conduire ?"
+      "J'ai mal au mollet. Quand puis-je conduire ?",
+      "mon mollet est tout dur"
     ],
     "H11": [
       "j'ai des crampes au mollet",
@@ -129,7 +140,8 @@
       "Muskelkater in der Wade",
       "Schmerzen unterhalb vom Knie",
       "Es zieht in der Wade",
-      "Meine Wade tut weh. Wann darf ich Auto fahren?"
+      "Meine Wade tut weh. Wann darf ich Auto fahren?",
+      "Meine Wade ist ganz hart"
     ],
     "H11": [
       "Ich habe Wadenkrämpfe",
@@ -158,7 +170,8 @@
       "ho dolore alla gamba sotto il ginocchio",
       "dolore allo stinco",
       "il polpaccio mi duole",
-      "Mi fa male il polpaccio. Quando posso guidare?"
+      "Mi fa male il polpaccio. Quando posso guidare?",
+      "ho il polpaccio duro"
     ],
     "H11": [
       "ho i crampi al polpaccio",
@@ -187,7 +200,8 @@
       "dói-me a perna abaixo do joelho",
       "Tenho a panturrilha dolorida",
       "dor na canela",
-      "Dói-me a barriga da perna. Quando posso conduzir?"
+      "Dói-me a barriga da perna. Quando posso conduzir?",
+      "a panturrilha está dura"
     ],
     "H11": [
       "tenho cãibras na barriga da perna",
@@ -216,7 +230,8 @@
       "boli mnie noga pod kolanem",
       "ból z tyłu nogi",
       "lydka boli przy chodzeniu",
-      "Boli mnie łydka. Kiedy mogę prowadzić samochód?"
+      "Boli mnie łydka. Kiedy mogę prowadzić samochód?",
+      "łydka jest twarda"
     ],
     "H11": [
       "mam skurcze łydki",
@@ -244,7 +259,8 @@
       "mă doare piciorul sub genunchi",
       "mă doare tibia",
       "ma doare gamba cand merg",
-      "Mă doare gamba. Când pot să conduc?"
+      "Mă doare gamba. Când pot să conduc?",
+      "gamba e tare și grea"
     ],
     "H11": [
       "am cârcei la picior",
@@ -273,7 +289,8 @@
       "dizimin altı ağrıyor",
       "kaval kemiğim ağrıyor",
       "Baldırım hassas, normal mi?",
-      "Baldırım ağrıyor. Ne zaman araba kullanabilirim?"
+      "Baldırım ağrıyor. Ne zaman araba kullanabilirim?",
+      "baldırım sertleşti"
     ],
     "H11": [
       "baldırıma kramp giriyor",
@@ -303,7 +320,8 @@
       "腿后面疼",
       "疼的是小腿",
       "小腿疼了三天",
-      "小腿疼。我什么时候可以开车？"
+      "小腿疼。我什么时候可以开车？",
+      "小腿硬硬的"
     ],
     "H11": ["小腿抽筋", "腿抽筋正常吗？", "晚上腿老抽筋", "我的腿一跳一跳的"],
     "others": [

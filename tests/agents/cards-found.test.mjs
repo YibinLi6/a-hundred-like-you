@@ -85,9 +85,11 @@ test("whoever asks shyly about a sign of danger reads whom to call", async () =>
   for (const [sign, { also, asked: texts }] of Object.entries(asked).flatMap(([, signs]) => Object.entries(signs)))
     for (const text of texts) {
       if (await urgentSign(text)) continue; // the notice says it before any card does
-      for (const { ref, joints } of owners.filter((card) => signsOf(card).includes(sign))) {
+      const theirs = owners.filter((card) => signsOf(card).includes(sign)); // one for a knee and one for a hip, or either
+      for (const { joints } of theirs) {
         const found = firstCard(text, joints[0]);
-        if (![ref, ...also].includes(found)) wrong.push(`"${text}" asks about "${sign}", and finds ${found}`);
+        if (![...theirs.map(({ ref }) => ref), ...also].includes(found))
+          wrong.push(`"${text}" asks about "${sign}", and finds ${found}`);
       }
     }
   assert.deepEqual(wrong, []);
@@ -107,9 +109,27 @@ test("whoever only names a word of such a sign gets the card on what they ask", 
     "I was told I can't put weight on it yet. How do I do the stairs?",
     "How do I move my knee in bed?",
     "What shape is the new knee?",
+    "My pain gets worse every month. What if I wait?",
+    "The pain has got worse over the years",
+    "It hurts more each winter",
+    "Every year the pain gets worse",
+    "I feel awful about asking my daughter for help",
+    "I feel dreadful for leaving my husband alone",
+    "It hurts when I pull my knee to my chest",
+    "How do I bring my knee up to my chest?",
+    "There's a numb patch next to my scar",
     "Is it normal to feel low?",
     "The plaster is stuck to my skin, how do I get it off?",
     "My arthritis is getting worse every day. When will I get my date?",
+    "El dolor empeora cada año",
+    "La douleur empire chaque année",
+    "Die Schmerzen werden jedes Jahr schlimmer",
+    "Il dolore peggiora ogni anno",
+    "A dor piora a cada ano",
+    "Ból nasila się z roku na rok",
+    "Durerea se agravează în fiecare an",
+    "Ağrım her yıl artıyor",
+    "这几年膝盖越来越疼",
     "¿Qué ejercicios de respiración hago?",
     "¿Hace falta una radiografía de pecho?",
     "¿A qué temperatura me ducho?",
@@ -118,6 +138,26 @@ test("whoever only names a word of such a sign gets the card on what they ask", 
     "膝盖发热正常吗？",
   ])
     assert.ok(!topicsIn(text).includes("signs of danger"), text);
+});
+
+test("a pain that gets worse from day to day, or in the chest, is a sign, whatever else stands beside it", () => {
+  for (const text of [
+    "The pain is getting worse every day",
+    "My hip hurts more than yesterday",
+    "I've felt awful for three days",
+    "When I lift my leg my chest hurts",
+    "Since the injection I feel a pain in my chest",
+    "El dolor empeora cada día",
+    "Die Schmerzen werden immer schlimmer",
+    "La douleur augmente depuis hier",
+    "Il dolore peggiora da ieri",
+    "A dor está a piorar",
+    "Ból nasila się od wczoraj",
+    "Durerea se agravează",
+    "Ağrım artıyor",
+    "一天比一天疼",
+  ])
+    assert.ok(topicsIn(text).includes("signs of danger"), text);
 });
 
 test("a sore calf comes first next to a question about something else, and its card is not lost", () => {

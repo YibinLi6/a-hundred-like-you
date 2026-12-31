@@ -30,7 +30,9 @@
       "asked": [
         "Is it normal that my chest hurts?",
         "Should my upper back hurt as well?",
-        "Is it normal to have pain between my shoulder blades?"
+        "Is it normal to have pain between my shoulder blades?",
+        "The pain moved from my knee to my chest",
+        "The ache has spread from my hip up into my chest"
       ]
     },
     "your heart is beating very fast, or you have passed out": {
@@ -71,7 +73,10 @@
       "asked": [
         "Is it normal that my lips are blue?",
         "Is blotchy skin normal?",
-        "Should I look this pale?"
+        "Should I look this pale?",
+        "My toes have gone blue",
+        "my foot has gone blue",
+        "Is it normal that my foot is white?"
       ]
     },
     "you have a rash that does not fade when you press it": {
@@ -254,7 +259,11 @@
       "also": [],
       "asked": [
         "My leg tingles since I fell, is that normal?",
-        "My leg is numb after a fall, is that ok?"
+        "My leg is numb after a fall, is that ok?",
+        "my foot has gone numb",
+        "I can't feel my toes",
+        "I can't feel my left foot, is that normal?",
+        "no feeling in my foot"
       ]
     },
     "you are not sure whether to call 999": {
@@ -281,7 +290,8 @@
       "asked": [
         "¿Es normal que me duela el pecho?",
         "¿Tiene que doler también el pecho?",
-        "Noto presión en el pecho, ¿es normal?"
+        "Noto presión en el pecho, ¿es normal?",
+        "El dolor me ha pasado de la rodilla al pecho"
       ]
     },
     "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": {
@@ -326,7 +336,8 @@
       "asked": [
         "胸口疼正常吗？",
         "胸口也会疼吗？",
-        "有点胸闷，正常吗？"
+        "有点胸闷，正常吗？",
+        "疼从膝盖转到胸口了"
       ]
     },
     "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": {
