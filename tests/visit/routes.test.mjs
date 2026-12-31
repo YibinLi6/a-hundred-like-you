@@ -174,6 +174,18 @@ test("a calf that hurts before the operation is told next to a wish, and asks no
   }
 });
 
+test("a swollen calf after the operation is for the desk, though they name a wish next to it", async () => {
+  const words =
+    "Had my left knee done on Saturday. Today the calf is very swollen and warm and it hurts when I press. Is this usual? I wanted to start stairs.";
+  const { visit } = await openVisit({ words: ["I want to kneel in my garden again with my new knee"] });
+  visit.matchWords();
+  for (const { id } of visit.goals) visit.keep(id);
+  tapAll(visit);
+  await visit.answer("knee-kneel");
+  visit.go("answer", "knee-kneel");
+  assert.equal(route(visit, words).needed?.tool, "recovery");
+});
+
 test("whether a sign of danger is normal is for the desk that knows whom to call, also next to pain", async () => {
   for (const words of [
     "Today the calf is very swollen and warm and it hurts when I press. Is this usual?",

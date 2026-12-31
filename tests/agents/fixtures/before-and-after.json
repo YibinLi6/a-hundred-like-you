@@ -1,0 +1,131 @@
+{
+  "en": {
+    "hotLeg": ["Should my leg be swollen and warm?", "My leg is warm and swollen", "My ankle is swollen and hot"],
+    "warmKnee": ["Should my knee be swollen and warm?", "My new hip is warm and swollen", "My leg is swollen"],
+    "behindKnee": ["Should it hurt behind my knee?", "I've got pain at the back of my knee"],
+    "notBehind": ["It's stiff behind the knee", "I can't bend it behind me"],
+    "stillToCome": [
+      "How do I stop the pain getting worse?",
+      "My hip pain is getting worse while I wait, what can I do?",
+      "Can I drive if I can't bear full weight?",
+      "Should my foot be turned out when I walk?",
+      "I feel awful that I can't help my wife",
+      "My pain is getting worse. Should I have the operation?",
+      "I'm on the waiting list and the pain is getting worse",
+      "The pain gets worse every day. Is it worth having it done?",
+      "My foot has always turned out",
+      "I feel awful asking my neighbour",
+      "One leg is longer than the other, will the operation fix that?"
+    ],
+    "done": [
+      "Three weeks after my new hip the pain is getting worse every day",
+      "My new knee: pain getting worse since Tuesday",
+      "My leg suddenly looks shorter and my foot turns out",
+      "I can't put any weight on it since this morning",
+      "I waited a year on the waiting list. Three weeks after my new hip the pain is getting worse.",
+      "What should I do if I can't put weight on it?",
+      "111 told me to wait and the pain is getting worse",
+      "One leg is longer than the other since my operation",
+      "I'm waiting for my new hip. I had a fall on Tuesday and since then I can't put any weight on the leg",
+      "I'm on the waiting list. Since this morning I can't put any weight on it"
+    ],
+    "always": [
+      "I'm waiting for my operation and I can't breathe",
+      "While I wait for my new hip my calf is hot and swollen",
+      "I get chest pain. Should I have the operation?",
+      "I'm on the waiting list and I'm coughing up blood",
+      "My foot has gone blue while I wait for the operation",
+      "I hit my head, is it worth having the operation?"
+    ]
+  },
+  "es": {
+    "hotLeg": ["¿Es normal que mi pierna esté hinchada y caliente?"],
+    "warmKnee": ["¿Es normal que la rodilla esté hinchada y caliente?"],
+    "behindKnee": ["¿Es normal que me duela detrás de la rodilla?"],
+    "notBehind": ["Noto rigidez detrás de la rodilla"],
+    "stillToCome": ["Me duele cada vez más, ¿debería operarme?", "Estoy en lista de espera y el dolor empeora"],
+    "done": ["Desde la operación el dolor empeora"],
+    "always": ["Estoy en lista de espera y me falta el aire"]
+  },
+  "fr": {
+    "hotLeg": ["Est-ce normal que ma jambe soit gonflée et chaude ?"],
+    "warmKnee": ["Est-ce normal que mon genou soit gonflé et chaud ?"],
+    "behindKnee": ["J'ai mal derrière le genou"],
+    "notBehind": ["C'est raide derrière le genou"],
+    "stillToCome": [
+      "J'ai de plus en plus mal, dois-je me faire opérer ?",
+      "La douleur empire en attendant l'opération"
+    ],
+    "done": ["Depuis l'opération la douleur empire"],
+    "always": ["Je suis sur liste d'attente et j'ai du mal à respirer"]
+  },
+  "de": {
+    "hotLeg": ["Ist es normal, dass mein Bein dick und warm ist?"],
+    "warmKnee": ["Ist es normal, dass mein Knie dick und warm ist?"],
+    "behindKnee": ["Es tut hinter dem Knie weh", "Schmerzen in der Kniekehle"],
+    "notBehind": ["Es ist steif hinter dem Knie"],
+    "stillToCome": [
+      "Es tut immer mehr weh, soll ich mich operieren lassen?",
+      "Die Schmerzen werden schlimmer, ich stehe auf der Warteliste"
+    ],
+    "done": ["Drei Wochen nach der OP werden die Schmerzen immer schlimmer"],
+    "always": ["Ich stehe auf der Warteliste und bekomme keine Luft"]
+  },
+  "it": {
+    "hotLeg": ["È normale che la gamba sia gonfia e calda?"],
+    "warmKnee": ["È normale che il ginocchio sia gonfio e caldo?"],
+    "behindKnee": ["Ho male dietro il ginocchio"],
+    "notBehind": ["È rigido dietro il ginocchio"],
+    "stillToCome": ["Il dolore peggiora, dovrei operarmi?", "Sono in lista d'attesa e il dolore peggiora"],
+    "done": ["Dall'operazione il dolore peggiora"],
+    "always": ["Sono in lista d'attesa e mi manca il fiato"]
+  },
+  "pt": {
+    "hotLeg": ["É normal a minha perna estar inchada e quente?"],
+    "warmKnee": ["É normal o joelho estar inchado e quente?"],
+    "behindKnee": ["Dói-me atrás do joelho"],
+    "notBehind": ["Está rígido atrás do joelho"],
+    "stillToCome": ["A dor está a piorar, devo operar-me?", "Estou em lista de espera e a dor está a piorar"],
+    "done": ["Desde a operação a dor está a piorar"],
+    "always": ["Estou em lista de espera e tenho falta de ar"]
+  },
+  "pl": {
+    "hotLeg": ["Czy to normalne, że moja noga jest spuchnięta i ciepła?"],
+    "warmKnee": ["Czy to normalne, że moje kolano jest spuchnięte i ciepłe?"],
+    "behindKnee": ["Boli mnie z tyłu kolana"],
+    "notBehind": ["Mam sztywność z tyłu kolana"],
+    "stillToCome": ["Ból się nasila, czy powinnam się operować?", "Czekam na operację i ból się nasila"],
+    "done": ["Po operacji ból się nasila"],
+    "always": ["Czekam na operację i brakuje mi tchu"]
+  },
+  "ro": {
+    "hotLeg": ["E normal ca piciorul să fie umflat și cald?"],
+    "warmKnee": ["E normal ca genunchiul să fie umflat și cald?"],
+    "behindKnee": ["Mă doare în spatele genunchiului"],
+    "notBehind": ["E înțepenit în spatele genunchiului"],
+    "stillToCome": [
+      "Durerea se agravează, ar trebui să mă operez?",
+      "Sunt pe lista de așteptare și durerea se agravează"
+    ],
+    "done": ["De la operație durerea se agravează"],
+    "always": ["Sunt pe lista de așteptare și rămân fără aer"]
+  },
+  "tr": {
+    "hotLeg": ["Bacağımın şiş ve sıcak olması normal mi?"],
+    "warmKnee": ["Dizimin şiş ve sıcak olması normal mi?"],
+    "behindKnee": ["Dizimin arkası ağrıyor"],
+    "notBehind": ["Dizimin arkası tutuk"],
+    "stillToCome": ["Ağrım artıyor, ameliyat olmalı mıyım?", "Bekleme listesindeyim ve ağrım artıyor"],
+    "done": ["Ameliyattan beri ağrım artıyor"],
+    "always": ["Bekleme listesindeyim ve nefes alamıyorum"]
+  },
+  "zh": {
+    "hotLeg": ["腿又肿又热正常吗？"],
+    "warmKnee": ["膝盖又肿又热正常吗？"],
+    "behindKnee": ["膝盖后面疼正常吗？"],
+    "notBehind": ["膝盖后面很僵硬"],
+    "stillToCome": ["越来越疼，我该做手术吗？", "我在排队等手术，越来越疼"],
+    "done": ["手术后越来越疼"],
+    "always": ["我在排队等手术，喘不过气"]
+  }
+}

@@ -9,6 +9,8 @@
 //   quiet       sounds like one topic or another and is none: "in the long run"
 //   none        what no card tells, though its topic has one: "how much sick pay", "cream on the scar"
 //   elsewhere   an operation on another part of the body, which no card is about either
+//   ahead       the operation is still to come
+//   done        it has been done, whatever else they tell
 //   us, joint   parts of the others: the words that may stand around "a new knee" in "How long …joint last?"
 //
 // phrases.js explains how the phrases are written.
@@ -25,7 +27,7 @@ const SAID = new LanguageFiles(
     `The words for the desks' topics in "${code}" did not load, so only an AI can tell what a message is about.`,
 );
 /** The lines that are no topics. */
-export const HELPERS = new Set(["quiet", "none", "elsewhere", "us", "joint"]);
+export const HELPERS = new Set(["quiet", "none", "elsewhere", "ahead", "done", "us", "joint"]);
 const NOT = " not";
 const isTopic = (line) => !HELPERS.has(line) && !line.endsWith(NOT);
 
@@ -124,17 +126,21 @@ export const TROUBLES = [
 /** These only say with which kind of joint it is, which is no question yet. */
 export const SETTINGS = ["partial knee", "full knee"];
 const LATER = [...ASIDE, ...SETTINGS];
+/** What always counts, whatever somebody asks and whether they have had the operation or not. */
+export const CANT_WAIT = "signs of danger";
 /**
  * What may be a blood clot, or something else that can't wait: "Should my calf be sore as well?" Each of these stands only
- * on cards that say whom to call. Whoever only tells the main page one of them next to a wish is asked nothing about it, because
- * a calf aches before an operation, too.
+ * on cards that say whom to call, in this order: 999 comes before 111. Whoever only tells the main page one of them next to a
+ * wish is asked nothing about it, because a calf aches before an operation, too.
  */
-export const DANGERS = ["signs of danger", "leg cramps", "a sore calf"];
+export const DANGERS = [CANT_WAIT, "signs after the operation", "leg cramps", "a sore calf"];
+// A pain that gets worse, or a leg that takes no weight, is why many have the operation. It is a sign once that has been done.
+const ONCE_DONE = "signs after the operation";
 // Whoever asks about signs of something wants to know when to call, wherever that stands: "髋关节脱位有什么征兆？"
-const FIRST = ["warning signs", ...DANGERS],
+const FIRST = ["warning signs"],
   TOLD = "told not to";
-// "My calf is sore and I'm breathless" is a matter for 999, and a sore calf alone is one for 111. -1 is for all in between.
-const rankOf = (topic) => (topic === DANGERS[0] ? -3 : FIRST.includes(topic) ? -2 : LATER.indexOf(topic));
+// -1 is for all in between. For the choice of a card, cards.js puts what can't wait before them all.
+const rankOf = (topic) => (FIRST.includes(topic) ? -2 : DANGERS.includes(topic) ? -0.5 : LATER.indexOf(topic));
 
 /**
  * The desks that have a card on the first of these topics, the better one first: "Do weights help with the
@@ -161,7 +167,14 @@ function linesOf(code) {
           { find: line(code === "en" ? `${topic} | ${phrases}` : phrases), not: line(said[`${topic}${NOT}`]) },
         ]),
     );
-    made.set(code, { quiet: line(said.quiet), none: line(said.none), elsewhere: line(said.elsewhere), finds });
+    made.set(code, {
+      quiet: line(said.quiet),
+      none: line(said.none),
+      elsewhere: line(said.elsewhere),
+      ahead: line(said.ahead),
+      done: line(said.done),
+      finds,
+    });
   }
   return made.get(code);
 }
@@ -258,6 +271,11 @@ const says = (line) =>
   );
 /** Whether a text is about an operation on another part of the body. It may name a knee or a hip, too. */
 export const isElsewhere = says("elsewhere");
+const isAhead = says("ahead"),
+  isDone = says("done");
+/** The topics of a part of a text, without those that are none while the operation is still to come, as the whole text tells. */
+export const topicsNow = (topics, text) =>
+  topics.includes(ONCE_DONE) && isAhead(text) && !isDone(text) ? topics.filter((topic) => topic !== ONCE_DONE) : topics;
 /** Whether a text asks for something that no card tells, though there is one on its topic: "How much sick pay will I get?" */
 export const hasNoCard = says("none");
 
@@ -299,7 +317,7 @@ export const topicsIn = remembering((text) => {
   const all = allTopics();
   return Object.freeze(
     byRank(
-      [...places.keys()].sort(
+      topicsNow([...places.keys()], text).sort(
         (one, other) => places.get(one) - places.get(other) || all.indexOf(one) - all.indexOf(other),
       ),
     ),
