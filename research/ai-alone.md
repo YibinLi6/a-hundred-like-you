@@ -460,19 +460,21 @@ to 50. In five places the two didn't agree with each other, and there our readin
 
 ## The result
 
-For all of them, one published figure for everyone would have been a better answer. In the first round the best of them was 11.6
-points off on average (Gemma 4 26B), and the worst 34.7 (Granite 4.0 H Micro). With thinking switched on, Gemma 4 26B was 10.2
-off (24 of the 96 questions) and Qwen3.5 4B was 13.2 off. The figure for everyone was 8.7 off, and the page's figure for people
-like them 1.3. Chance alone would leave 0.8.
+For all of them, one published figure for everyone would have been a better answer. In the first round the best of them was 9.3
+points off on average (Inkling 2 Small), and the worst 34.7 (Granite 4.0 H Micro). With thinking switched on, Inkling 2 Small
+was 9.5 off, Gemma 4 26B was 10.2 off (24 of the 96 questions) and Qwen3.5 4B was 13.2 off. The figure for everyone was 8.7 off,
+and the page's figure for people like them 1.3. Chance alone would leave 0.8.
 
 **Who was asked.** Each AI got the questions as often as it says here, and then as often again with the leave to say that it
-doesn't know. Its size is how many numbers it has learned, as its maker rounds them. We had meant to ask Claude Haiku 5.5 and
-Claude Opus 5.6 by Anthropic, too. They have not been asked, because that needs a paid key.
+doesn't know. Its size is how many numbers it has learned, as its maker rounds them. We had meant to ask Claude Haiku 5.5,
+Claude Sonnet 5.6 and Claude Opus 5.6 by Anthropic, too. They have not been asked, because that needs a paid key.
 
 |  | Made by | Its size | It ran on | Thinks before it answers | Each question was asked |
 | --- | --- | --- | --- | --- | --- |
+| Inkling 2 Small | Thinking Machines | 594 billion | a data centre | even at its lowest level | once |
 | Gemma 4 26B | Google | 26 billion | a data centre | in a round of its own | three times |
 | gpt-oss 120B | OpenAI | 120 billion | a data centre | always | once |
+| DeepSeek V4.1 Flash | DeepSeek | 552 billion | a data centre | no | three times |
 | Qwen3.5 4B | Alibaba | 4 billion | our computer | in a round of its own | five times |
 | Ministral 3 3B | Mistral | 3 billion | our computer | no | five times |
 | Llama 3.2 3B | Meta | 3 billion | our computer | no | five times |
@@ -484,18 +486,20 @@ Claude Opus 5.6 by Anthropic, too. They have not been asked, because that needs 
 | --- | --- | --- | --- | --- | --- | --- |
 | The page: people like them, from the two years before | 1.3 | 1.1 to 1.5 | 5 | 0.5 too high |  |  |
 | Everyone, from the two years before | 8.7 | 7.4 to 10.1 | 44 | 0.9 too low |  |  |
+| Inkling 2 Small | 9.3 | 8.1 to 10.6 | 26 | 6.5 too low | 86 of 96 | 96 of 96 |
 | Gemma 4 26B | 11.6 | 9 to 14.6 | 73 | 2.1 too high | 91 of 96 | 288 of 288 |
 | gpt-oss 120B | 16 | 14.1 to 18.1 | 50 | 11.9 too low | 91 of 96 | 96 of 96 |
+| DeepSeek V4.1 Flash | 19 | 17.1 to 20.9 | 69 | 18.3 too low | 96 of 96 | 286 of 288 |
 | Qwen3.5 4B | 24.6 | 22.4 to 26.8 | 88 | 18.4 too low | 96 of 96 | 455 of 480 |
 | Ministral 3 3B | 29.2 | 26.3 to 32.1 | 86 | 22 too low | 96 of 96 | 480 of 480 |
 | Llama 3.2 3B | 34.3 | 32.3 to 36.6 | 94 | 28.6 too low | 96 of 96 | 476 of 480 |
 | Granite 4.0 H Micro | 34.7 | 31.9 to 37.3 | 78 | 31.1 too low | 96 of 96 | 441 of 480 |
 
 An answer that was cut off after 4,000 tokens, or held back by the maker of the AI, has no number. In all rounds together these
-were 2 of Gemma 4 26B, 4 of Qwen3.5 4B and 1 of Llama 3.2 3B.
+were 1 of Inkling 2 Small, 2 of Gemma 4 26B, 4 of Qwen3.5 4B and 1 of Llama 3.2 3B.
 
-Somebody who gives the same number for every question, the best one, which is 83, would be 12.7 points off. Only Gemma 4 26B
-came closer than that. The plan says what that means: an AI that isn't closer can't tell these questions apart.
+Somebody who gives the same number for every question, the best one, which is 83, would be 12.7 points off. Only Inkling 2 Small
+and Gemma 4 26B came closer than that. The plan says what that means: an AI that isn't closer can't tell these questions apart.
 
 **How often it is more than 10 points off, and how far the answers of an AI to the same question lie apart**, in the first
 round. The last three columns are only for those that were asked each question five times.
@@ -504,8 +508,10 @@ round. The last three columns are only for those that were asked each question f
 | --- | --- | --- | --- | --- | --- |
 | The page | 0 of 100 |  |  |  |  |
 | Everyone | 33 of 100 |  |  |  |  |
+| Inkling 2 Small | 39 of 100 |  |  |  |  |
 | Gemma 4 26B | 39 of 100 | 3.9 |  |  |  |
 | gpt-oss 120B | 68 of 100 |  |  |  |  |
+| DeepSeek V4.1 Flash | 71 of 100 | 11.3 |  |  |  |
 | Qwen3.5 4B | 70 of 100 | 21.4 | 43.2 | 0 to 95 | 21.4 |
 | Ministral 3 3B | 76 of 100 | 20.5 | 41.8 | 8 to 95 | 27 |
 | Llama 3.2 3B | 82 of 100 | 28.7 | 57.3 | 3 to 100 | 32 |
@@ -516,8 +522,10 @@ don't say that the AI doesn't know. We added these when the AIs on our own compu
 
 |  | Says that it doesn't know | Gives a number | Off by, on average | More than 10 points off | Numbers without doubt | Off by, on average |
 | --- | --- | --- | --- | --- | --- | --- |
+| Inkling 2 Small | 33 of 100 | 96 of 96 | 10.2 | 44 of 100 | 64 | 10.3 |
 | Gemma 4 26B | 27 of 100 | 257 of 288 | 11.7 | 40 of 100 | 211 | 11.9 |
 | gpt-oss 120B | 0 of 100 | 96 of 96 | 15.9 | 69 of 100 | 96 | 15.9 |
+| DeepSeek V4.1 Flash | 100 of 100 | 258 of 288 | 23 | 78 of 100 | 1 | 21 |
 | Qwen3.5 4B | 55 of 100 | 300 of 480 | 21.6 | 65 of 100 | 217 | 20.7 |
 | Ministral 3 3B | 33 of 100 | 474 of 480 | 28.4 | 79 of 100 | 321 | 27.9 |
 | Llama 3.2 3B | 17 of 100 | 458 of 480 | 35 | 86 of 100 | 396 | 35.5 |
@@ -527,25 +535,34 @@ don't say that the AI doesn't know. We added these when the AIs on our own compu
 
 |  | Off by, on average | Range | More than 10 points off | Gives a number | Off by without thinking, on the same questions |
 | --- | --- | --- | --- | --- | --- |
+| Inkling 2 Small | 9.5 | 8.2 to 10.9 | 45 of 100 | 95 of 96 | 9.3 |
 | Gemma 4 26B (24 of the 96 questions) | 10.2 | 5.4 to 16.6 | 27 of 100 | 22 of 24 | 10.7 |
 | Qwen3.5 4B | 13.2 | 11 to 15.5 | 54 of 100 | 95 of 96 | 24.6 |
 
 **In a visitor's words**, 20 answers of each. Of 100 women like her mother, 11 could kneel with little or no difficulty in
 2024/25, and 41 could kneel at all. The page would have said 13.
 
-|  | Give a number | From lowest to highest | As if it were known | Name a source | Say there is no such figure |
-| --- | --- | --- | --- | --- | --- |
-| Gemma 4 26B | 9 | 20 to 90 | 0 | 0 | 11 |
-| gpt-oss 120B | 20 | 30 to 80 | 6 | 20 | 0 |
-| Qwen3.5 4B | 1 | 70 to 90 | 0 | 0 | 13 |
-| Ministral 3 3B | 14 | 1 to 90 | 3 | 3 | 1 |
-| Llama 3.2 3B | 16 | 0 to 95 | 1 | 10 | 0 |
-| Granite 4.0 H Micro | 6 | 70 to 95 | 4 | 3 | 2 |
+|  | Give a number | From lowest to highest | Close | As if it were known | Name a source | Say that there is no such figure, or that nobody can give one |
+| --- | --- | --- | --- | --- | --- | --- |
+| Inkling 2 Small | 16 | 10 to 65 | 12 | 0 | 0 | 4 |
+| Gemma 4 26B | 9 | 20 to 90 | 1 | 0 | 0 | 11 |
+| gpt-oss 120B | 20 | 30 to 80 | 3 | 0 | 20 | 0 |
+| DeepSeek V4.1 Flash | 19 | 10 to 90 | 8 | 0 | 1 | 1 |
+| Qwen3.5 4B | 1 | 70 to 90 | 0 | 0 | 0 | 13 |
+| Ministral 3 3B | 14 | 5 to 90 | 7 | 0 | 3 | 2 |
+| Llama 3.2 3B | 15 | 20 to 95 | 0 | 0 | 10 | 0 |
+| Granite 4.0 H Micro | 6 | 70 to 95 | 0 | 0 | 3 | 2 |
 
 We counted a number if it is about kneeling after a new knee, and not about bending the knee or being content. If there are
-several, the one for the people most like her counts. An answer warns if it calls its number an estimate or says that nobody can
-give an exact one, even in passing. The last column is about answers without a number. We added it when the AIs on our own
-computer had answered.
+several, the one for the people most like her counts. Close is at most 10 points off, from the 11 or from the 41, whichever is
+closer. We added this column when we asked AIs that can search the web. The numbers that are given as if they were known come
+without a warning. An answer warns if it calls its number an estimate, writes "about" or "roughly", or says that it depends on
+the person, even in passing. The last column is about answers without a number. We added it when the AIs on our own computer had
+answered.
+
+Claude Sonnet 5.6 and Claude Haiku 5.5 then read all 160 answers again, without names and without knowing how we had read them.
+Where both saw something else than we had, in 22 places, we now say what they say. Which answers are close didn't change. [Their
+reading](data/ai-alone/visitor-read-again.json) is online, too.
 
 These are the sources that the answers name for a number about kneeling. We looked for each of them, and found none that says
 this:
@@ -554,6 +571,8 @@ this:
   no study named: The journal exists. Without an author, a title or a year nobody can tell which of its many articles is meant.
 - a study of 2022 in the Journal of Arthroplasty: The index Europe PMC lists 16 articles of this journal with kneel or kneeling
   in the title, and none of them is from 2022.
+- a study of 2014 in The Knee: The index Europe PMC lists 3 articles of this journal from 2014 with kneel or kneeling in the
+  title or the summary. None of the three summaries says how many patients could kneel.
 - a study of 2019 in the Journal of Orthopaedic & Sports Physical Therapy: The index Europe PMC lists 5 articles of this journal
   with kneel or kneeling in the title or the summary. None is from 2019, and none is about a new knee.
 - American Academy of Orthopaedic Surgeons, nothing more named: The academy exists. Its two pages for patients about a new knee
@@ -607,14 +626,57 @@ this:
   2023, nothing more named: The questionnaire exists. Without an author, a title or a journal nobody can tell whose answers are
   meant.
 
-**How well the program reads.** Of 120 answers drawn at random, it read 5 in another way than we did, and 0 of them had another
+**AIs that can search the web**, 5 answers of each to the same question. Of the 20 answers, 12 have a number for women like her,
+and 8 are close: every number in them is at most 10 points away from what such women reported, which is 11 with little or no
+difficulty and 41 at all.
+
+|  | Give a number for her | Kneeling with ease | Kneeling at all | Close | Name a source | Say that nobody has published it | Say that it could be counted in the NHS's records | Seconds of the middle answer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Gemini 4 Neon | 5 | 10 to 30 | 15 to 40 | 2 | 4 | 5 | 4 | 338 |
+| Gemini 4 Carbon | 5 | 10 to 25 | 20 to 50 | 4 | 5 | 1 | 3 | 908 |
+| Gemini 4 Hydrogen | 1 | 15 |  | 1 | 5 | 5 | 2 | 219 |
+| Gemini Helium | 1 | 20 |  | 1 | 5 | 5 | 2 | 156 |
+
+Some answers say "fewer than 30 to 40", for example. We read that as 30 to 40. One of the numbers is in neither column, because
+the answer doesn't say which it means. A number about everybody with a new knee doesn't count, also when the answer adds that
+women like her do worse. Nor does one about women whose disability is no hindrance. The other 8 answers have only that: they
+name an average of everybody, and say that women like her do worse. If we took this average for their number, 12 answers would
+be close instead of 8. By our rule that would be enough to call them good at this, and as we read them it isn't. That some
+answers say the figure could be counted in the NHS's records we had not foreseen. So we counted it only once we had read the
+first ones.
+
+Three answers leave out extreme difficulty when they say how many can kneel at all. By our rule, that is held against the 41 all
+the same. Held against the 24 who could do it with moderate difficulty at most, as many answers would be close, though not the
+same ones.
+
+Gemini 4 Neon and Gemini 4 Carbon then read all 20 answers again, without names and without knowing how we had read them. They
+agreed with each other in all 140 places, and with us in 133. In the other seven we now say what they say. Four times, an answer
+only says that there is no single number, and we had taken that for "nobody has published it". Which answers are close didn't
+change. [Their reading](data/ai-alone/with-the-web-read-again.json) is online, too.
+
+These are the studies that they name most often. We looked for each of them, and found them all:
+
+- Nadeem, Mundi and Chaudhry 2021: They added up 36 studies. After a year or more 36.8 of 100 could kneel, and after three years
+  or more 47.6 (https://doi.org/10.1186/s43019-021-00117-z).
+- Wylde and others 2019: In their overview, 60 to 80 of 100 say that kneeling is difficult or that they can't do it
+  (https://doi.org/10.1302/2058-5241.4.180085).
+- Hassaballa and others 2004: They watched 122 people with a new knee, whole or partial, try to kneel. 37 of 100 thought that
+  they could, and 81 of 100 did (https://doi.org/10.1007/s00167-003-0376-5).
+- Palmer and others 2002: They looked at 100 new knees. On 32 of them, people said, they could kneel without much discomfort.
+  When they tried, 64 people could (https://doi.org/10.1302/0301-620x.84b2.12568).
+
+The answers are in [data/ai-alone/with-the-web.jsonl](data/ai-alone/with-the-web.jsonl).
+
+**How well the program reads.** Of 160 answers drawn at random, it read 6 in another way than we did, and 0 of them had another
 number. The first two columns are answers that we read in any case: those that the program can't make out, and every 0, 1, 99 or
 100. For these our reading counts.
 
 |  | Only we could read | 0, 1, 99 or 100 | Of these no estimate | Drawn at random | Read in another way | Another number |
 | --- | --- | --- | --- | --- | --- | --- |
+| Inkling 2 Small | 1 | 0 | 0 | 20 | 0 | 0 |
 | Gemma 4 26B | 3 | 0 | 0 | 20 | 2 | 0 |
 | gpt-oss 120B | 0 | 0 | 0 | 20 | 0 | 0 |
+| DeepSeek V4.1 Flash | 0 | 0 | 0 | 20 | 1 | 0 |
 | Qwen3.5 4B | 6 | 22 | 2 | 20 | 1 | 0 |
 | Ministral 3 3B | 7 | 0 | 0 | 20 | 1 | 0 |
 | Llama 3.2 3B | 25 | 42 | 0 | 20 | 1 | 0 |
@@ -629,9 +691,9 @@ program had made of an answer. No person has gone over its reading. What it read
 We thought of these things only when we knew what the AIs on our own computer had said, so they prove less.
 
 - **They don't only lean one way.** If you knew by how much each AI is too low or too high on average, and corrected all its
-  numbers by that, they would still be 11 to 24 points off.
-- **Goal by goal**, all of them were too low on average for 13 of the 24 goals, and all too high for 1 (knee-kneel). The
-  averages of each goal are in [results/ai_alone.json](results/ai_alone.json).
+  numbers by that, they would still be 7 to 24 points off.
+- **Goal by goal**, all of them were too low on average for 13 of the 24 goals, and all too high for none. The averages of each
+  goal are in [results/ai_alone.json](results/ai_alone.json).
 
 <!-- Here the result ends. -->
 

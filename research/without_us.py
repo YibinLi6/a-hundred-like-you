@@ -177,8 +177,8 @@ the line, the farthest {at_worst(known["like_them"]):.0f} points away. Those of 
 {at_worst(known["everyone"]):.0f} points away. Those of the AIs on their own are scattered widely, up to
 {max(at_worst(ai["first"]) for ai in ais):.0f} points away.{most_low}{with_us}](pictures/without-us.png)
 
-Most AIs were asked each question {spelled(TIMES)} times. So that the rows can be compared, each figure of our page and each one
-for everyone stands there as {spelled(TIMES)} dots, too.
+Each AI was asked each question up to {spelled(TIMES)} times. So that the rows can be compared, each figure of our page and each
+one for everyone stands there as {spelled(TIMES)} dots.
 
 {table(head, rows)}
 
@@ -399,6 +399,12 @@ def if_it_searches(found):
         f"\n- **The other {worse} named an average of everybody**, and said that women like her do worse. If we took that average for "
         f"their number, {total['close_if_that_counted']} would be close.")
     from_memory = lambda key: sum(ai["visitor"][key] for ai in found["ais"].values() if "visitor" in ai)
+    # So that nobody takes the web for better than it was: the AIs that came close as often without it are named
+    as_often = sorted((ai for ai in found["ais"].values() if "visitor" in ai and ai["visitor"]["close"] * total["answers"]
+                       >= total["close"] * ai["visitor"]["answers"]), key=lambda ai: -ai["visitor"]["close"])
+    rest = {key: from_memory(key) - sum(ai["visitor"][key] for ai in as_often) for key in ("close", "answers")}
+    parts = [f"{ai['visitor']['close']} of {ai['visitor']['answers']} by {ai['name']}" for ai in as_often]
+    by_whom = f": {listed([*parts, f'{rest["close"]} of {rest["answers"]} by the others'])}" if parts else ""
     counted = total["counted_it_in_the_records"]
     who_counted = f"{spelled(counted).capitalize()} of them did count it." if counted else (
         "They couldn't do that themselves: where we asked them, an AI can open pages but run no programs. Our page counts it.")
@@ -409,7 +415,7 @@ None of the AIs above could look anything up, and the chatbots that many people 
 that another AI was asking, and that they may search the web and open pages. It took them {minutes} minutes.
 
 - **{total["with_a_number"]} of the {total["answers"]} answers had a number for women like her**, and {total["close"]} were close, so at most {FAR} points off.{good}
-  Of the {from_memory("answers")} answers from memory, {from_memory("close")} were.{others}
+  Of the {from_memory("answers")} answers from memory, {from_memory("close")} were{by_whom}.{others}
 - **They name studies that exist.** We looked for the {spelled(len(sources))} that they name most often, and found {"them all" if found_ones == len(sources) else spelled(found_ones)}. But these
   are about everybody with a new knee. The AIs said that women like her do worse, and guessed how much.
 - **{"All " * (total["say_nobody_has_published_it"] == total["answers"])}{total["say_nobody_has_published_it"]} said that nobody has published this figure, and {total["say_the_records_have_it"]} that somebody could count it in the NHS's records.**

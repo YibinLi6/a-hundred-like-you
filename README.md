@@ -82,9 +82,11 @@ In short: ECDH on P-256 between every two desks of a region, HKDF-SHA-256 and AE
 
 ## Why not just ask a chatbot?
 
-![How far off, of 100 people, on average: six AIs on their own 12 to 35, one figure for everyone 9, our page 1. Gemma 4 26B went from 12 to 2 once it could ask us.](docs/pictures/without-us.png)
+![How far off, of 100 people, on average: eight AIs on their own 9 to 35, one figure for everyone 9, our page 1. Gemma 4 26B went from 12 to 2 once it could ask us.](docs/pictures/without-us.png)
 
-We asked six AIs how many of 100 women like the one above could kneel again. They said anything from 15 to 80. In the newest year's records it was 11, and our page, which had to do without that year, said 13. Over 96 such questions the best AI was 12 points off on average and the worst 35. Our page was 1 off. When the best AI could ask us, its error fell from 12 points to 2. [The questions, the answers, and what this doesn't show](docs/WITHOUT-US.md).
+We asked eight AIs how many of 100 women like the one above could kneel again. They said anything from 6 to 80. In the newest year's records it was 11, and our page, which had to do without that year, said 13. Over 96 such questions the best AI was 9 points off on average, which is no closer than one figure for everyone. The worst was 35 off, and our page 1. When Gemma 4 26B could ask us, its error fell from 12 points to 2. [The questions, the answers, and what this doesn't show](docs/WITHOUT-US.md).
+
+An AI that searches the web has to guess, too. We put the first question to four of them. It took them 2 to 18 minutes. Of their 20 answers, 8 came within 10 points of the truth, 4 were further off, and 8 had no number for women like her. The studies that they found are about everybody with a new knee, so they guessed what that means for her.
 
 ## What an AI may do here, and what only code does
 

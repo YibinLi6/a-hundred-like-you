@@ -1720,8 +1720,8 @@
   "how": "In a list of 100 hospitals for a typical goal, on how many of the places a typical hospital could stand (research/hospital_spread.py)"
  },
  "ai-alone-ais": {
-  "value": 6,
-  "text": "six",
+  "value": 8,
+  "text": "eight",
   "how": "AIs that were asked for the numbers of people from a year that nobody had used (research/ai-alone.md)"
  },
  "ai-alone-questions": {
@@ -1750,8 +1750,8 @@
   "how": "Of 100 questions, how often the figure for everyone from the two years before was more than 10 points off (research/ai-alone.md)"
  },
  "ai-alone-off-least": {
-  "value": 11.6,
-  "text": "about 12",
+  "value": 9.3,
+  "text": "about 9",
   "how": "The AI that came closest, in its best round: how far its numbers were from what these people reported, in points out of 100, on average over the questions (research/ai-alone.md)"
  },
  "ai-alone-far-least": {
@@ -1775,13 +1775,13 @@
   "how": "The same for how many of 100 answers were more than 10 points off (research/ai-alone.md)"
  },
  "ai-alone-unsure-most": {
-  "value": 55,
-  "text": "55 of 100",
+  "value": 100,
+  "text": "100 of 100",
   "how": "Of 100 answers, how many say that the AI doesn't know, if it may say so: the most of these AIs (research/ai-alone.md)"
  },
  "ai-alone-memory-least": {
-  "value": 11.6,
-  "text": "12",
+  "value": 9.3,
+  "text": "9",
   "how": "The AI that came closest when asked for its best estimate: how far it was from what these people reported, in points out of 100, on average over the questions (research/ai-alone.md)"
  },
  "ai-alone-memory-most": {
@@ -1795,18 +1795,18 @@
   "how": "The figure for people like them from the two years before: how far it was from what these people reported, in points out of 100, on average over the questions (research/ai-alone.md)"
  },
  "ai-alone-kneel-answers": {
-  "value": 120,
-  "text": "120",
+  "value": 160,
+  "text": "160",
   "how": "Answers to \"My mother can't kneel any more and has a disability. How many of 100 women like her can kneel after a new knee?\", over all of these AIs (research/ai-alone.md)"
  },
  "ai-alone-kneel-numbers": {
-  "value": 66,
-  "text": "66",
+  "value": 100,
+  "text": "100",
   "how": "How many of these answers gave a number (research/ai-alone.md)"
  },
  "ai-alone-kneel-lowest": {
-  "value": 0,
-  "text": "0",
+  "value": 5,
+  "text": "5",
   "how": "The lowest of these numbers (research/ai-alone.md)"
  },
  "ai-alone-kneel-highest": {
@@ -1815,8 +1815,8 @@
   "how": "The highest of these numbers (research/ai-alone.md)"
  },
  "ai-alone-kneel-sources": {
-  "value": 36,
-  "text": "36",
+  "value": 37,
+  "text": "37",
   "how": "How many of these answers named a source for a number (research/ai-alone.md)"
  },
  "ai-alone-kneel-truth": {

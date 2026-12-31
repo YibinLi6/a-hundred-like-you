@@ -37,7 +37,7 @@ export const PICTURES = [
   // In the README.
   { name: "answer", width: 1440, height: 900, density: 2, most: 1200, live: true, to: "docs/pictures/answer.png" },
   { name: "who-asks-whom", width: 1600, height: 1804, most: 1000, to: "docs/pictures/who-asks-whom.png" },
-  { name: "without-us", width: 1600, height: 1330, most: 1000, to: "docs/pictures/without-us.png" },
+  { name: "without-us", width: 1600, height: 1700, most: 1000, to: "docs/pictures/without-us.png" },
   // In the README of the guard that others can take, and for our entry.
   { name: "guard", width: 960, height: 640, density: 1.5625, most: 1000, to: "docs/pictures/guard.png" },
   // For our entry, and for its video.
