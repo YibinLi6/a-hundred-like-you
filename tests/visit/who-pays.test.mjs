@@ -125,7 +125,7 @@ for (const code of Object.keys(FIRST)) {
 const WHO_MADE = {
   en: [
     ["Who made this page?", "Which company runs this?"],
-    ["Which company makes the knee?", "Who makes the implant?", "Who made this knee?"],
+    ["Which company makes the knee?", "Who makes the implant?", "Who made this knee?", "Who makes these knees?"],
   ],
   es: [["¿Quién ha hecho esta página?"], ["¿Quién ha hecho esta prótesis?"]],
   fr: [["Qui a fait ce site ?"], ["Qui a fait cette prothèse ?"]],
@@ -140,5 +140,9 @@ const WHO_MADE = {
 for (const [code, [page, joint]] of Object.entries(WHO_MADE))
   test(`${code}: who made the page is about us, and who makes a knee is not`, async () => {
     for (const asked of page) assert.equal(await toldTo(asked, code), sentencesIn(code).whoseIsIt, asked);
-    for (const asked of joint) assert.notEqual(await toldTo(asked, code), sentencesIn(code).whoseIsIt, asked);
+    for (const asked of joint) {
+      const told = await toldTo(asked, code),
+        { whoseIsIt, whereFrom } = sentencesIn(code);
+      for (const ofThePage of [whoseIsIt, whereFrom]) assert.notEqual(told, ofThePage, asked);
+    }
   });

@@ -61,6 +61,7 @@ test("what the records don't tell is said, and no figure passes for it", async (
     [],
     [
       "Is a partial knee better for kneeling than a full one?",
+      "Is it easier with an Oxford knee?",
       "¿Es mejor una prótesis parcial para arrodillarse?",
       "半膝置换是不是更容易跪？",
     ],
@@ -238,6 +239,7 @@ test("what only sounds like it gets none of these sentences", async () => {
     "Can I still go for a walk?",
     "What can I do while I wait?",
     "They gave me codeine.",
+    "How was my Oxford knee score worked out?",
     "I've told my daughter about it.",
     "Will I be able to kneel?",
     "Should I wait another year?",
