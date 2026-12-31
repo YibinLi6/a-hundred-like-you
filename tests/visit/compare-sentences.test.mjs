@@ -28,7 +28,7 @@ const FOR_OWN_WORDS = [
   "noStick",
   "howManyIllnesses",
 ];
-const AS_THE_LANGUAGE_NEEDS = ["afterwards", "bySex"];
+const AS_THE_LANGUAGE_NEEDS = ["afterwards", "bySex", "ofAll"];
 
 for (const code of ALL) await Promise.all([main.learn(code), learn(code)]);
 
@@ -108,6 +108,34 @@ test("every language has a file, and those that the page reads have all of it", 
     for (const name of Object.keys(own))
       assert.ok(name in english || AS_THE_LANGUAGE_NEEDS.includes(name), `${code}: nobody uses ${name}`);
   }
+});
+
+const EVERYBODY = {
+  en: /^(?:Among everyone counted here,|Of everyone under 60,|Of all people) /,
+  es: /^Entre todas las personas\b/,
+  fr: /l'ensemble des personnes\b/,
+  de: /\b(?:Bei allen|für alle) zusammen:/,
+  it: /\btutte le persone\b/i,
+  pt: /\btodas as pessoas\b/i,
+  pl: /\bwszystkich osób\b/i,
+  ro: /\btoți oamenii\b/i,
+  tr: /\bherkese bakıldığında/i,
+  zh: /^从所有人来看/,
+};
+
+test("figures for groups say whose they are: everybody's, or those of the people like the visitor", () => {
+  for (const code of ALL)
+    for (const question of catalogue.questions) {
+      const said = everything(question, code),
+        facts = [...question.traits.filter((fact) => fact !== "now"), AGE];
+      for (const fact of facts) {
+        for (const away of ["null", "hardly"])
+          assert.match(said[`by ${fact}, ${away}`], EVERYBODY[code], `${code} ${fact}`);
+        if (said[`by ${fact}, like you, null`])
+          assert.notEqual(EVERYBODY[code].exec(said[`by ${fact}, like you, null`])?.index, 0, `${code} ${fact}`);
+      }
+      if (code === "en") assert.match(said[`by ${AGE}, 80 or over`], EVERYBODY.en);
+    }
 });
 
 test("where the page can't read which age somebody names, it says that all four come before it begins with the first", () => {

@@ -104,7 +104,7 @@ const BEFORE_THE_DESKS = {
   },
   "what a desk is": { when: ({ asks }) => asks("desks"), says: ({ say }) => say.aboutDesks },
   "who runs the desks": {
-    when: ({ asks }) => asks("whoRuns"),
+    when: ({ asks }) => asks("whoRuns") && !asks("behindPage"),
     says: ({ visit, say }) => say.whoRuns(visit.partners?.hospitals().length || null),
   },
   "a desk has a card on it, so not what follows": { when: ({ visit, words }) => hasACard(visit, words) },

@@ -21,8 +21,9 @@ export default {
   of: (who, n, could) => (who.includes(ALIKE) ? `${n} su 100 ${who}, ${could}.` : `Su 100 ${who}, ${n} ${could}.`), // not read yet
   was: (who, n) => `Su 100 ${who}, la cifra era ${n}.`,
   both: (who, n, could, others, m) => `Su 100 ${who}, ${n} ${could}, e su 100 ${others}, ${m}.`,
+  bothOfAll: (who, n, could, others, m) => `Fra tutte le persone, su 100 ${who}, ${n} ${could}, e su 100 ${others}, ${m}.`, // not read yet
   everyone: (all) => `Fra tutte le persone, la cifra era ${all} su 100.`,
-  ages: (could, a, b, c, d) => `Ecco tutte e quattro le fasce d'età: su 100 persone sotto i 60 anni, ${a} ${could}. Fra i 60 e i 69 anni la cifra era ${b}, fra i 70 e i 79 era ${c}, e dagli 80 in su ${d}.`, // not read yet
+  ages: (could, a, b, c, d) => `Ecco tutte e quattro le fasce d'età, fra tutte le persone: su 100 persone sotto i 60 anni, ${a} ${could}. Fra i 60 e i 69 anni la cifra era ${b}, fra i 70 e i 79 era ${c}, e dagli 80 in su ${d}.`, // not read yet
   hardly: "Non c'è quasi differenza.",
   chance: "Questa differenza potrebbe essere dovuta solo al caso.",
 

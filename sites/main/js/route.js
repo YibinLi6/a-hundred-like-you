@@ -12,6 +12,7 @@
 import { fold } from "../agents/quotes.js";
 import { referencesIn } from "../guard/references.js";
 import { OTHER_PEOPLE } from "./action-list.js";
+import { withoutNames } from "./only-named.js";
 import { PARTNERS } from "./route/desks.js";
 import { toCompare } from "./route/figures.js";
 import { findsGoals, startsWithGoals } from "./route/goals-first.js";
@@ -78,7 +79,7 @@ export function toolNeeded(visit, { used, named, said }) {
   // It named a number that nobody has counted yet.
   const [uncounted] = used.size
     ? []
-    : referencesIn(said).filter(
+    : referencesIn(withoutNames(visit, said)).filter(
         ({ kind, question }) => kind === "number" && visit.questions.has(question) && !visit.shown(question),
       );
   return uncounted ? { tool: "website_show_answer", input: { question: uncounted.question } } : null;

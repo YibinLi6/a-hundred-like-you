@@ -291,7 +291,8 @@ test("while the page hasn't asked about a goal, nobody is like the visitor there
 
 // --- One fact, whoever asks -----------------------------------------------------------------------------------
 
-const OF_ALL = "Of 100 women, 47 could kneel down and get up again with little or no difficulty, and of 100 men, 53.";
+const OF_ALL =
+  "Among everyone counted here, 47 of 100 women could kneel down and get up again with little or no difficulty, and 53 of 100 men.";
 
 test("women and men: those who are like them otherwise first, as in the rows on the page, and then everyone", async () => {
   const visit = await visitTo(KNEEL, byAll, { taps: HERS });
@@ -304,6 +305,14 @@ test("women and men: those who are like them otherwise first, as in the rows on 
     await shownFor(visit, "women and men"),
     "Among people otherwise like you, 22 of 100 women could kneel down and get up again with little or no difficulty, and 28 of 100 men. Nobody can say what caused the difference.",
   );
+});
+
+test("what is put into a language without a file says that it is of everyone, while the list is of people like them", async () => {
+  const visit = await visitTo(KNEEL, byAll, { taps: HERS });
+  visit.say("А як це було у чоловіків?");
+  const { report } = await actionsOf(visit).compare({ by: "women and men", question: "" });
+  assert.match(report, /^Among everyone counted here, \S+ of 100 women could /);
+  assert.ok(!visit.comparison.open.ofAll);
 });
 
 test("two groups of people like them that lie close together: it says so, and nobody asks for a cause", async () => {
@@ -354,7 +363,7 @@ test("women and men: only everyone for somebody who told nothing else, who looks
     taps: HERS,
     people: ({ now, disability, sex }) => (now === "0" && disability === "yes" && sex === "man" ? 60 : 1000),
   });
-  assert.match(await shownFor(few, "women and men"), /^Of 100 women, 47 could /);
+  assert.match(await shownFor(few, "women and men"), /^Among everyone counted here, 47 of 100 women could /);
   assert.equal(few.comparison.open.ofAll, true);
 });
 
@@ -462,12 +471,12 @@ test("each age, and one alone that somebody names", async () => {
   );
   assert.equal(
     await at("I'm 82, does that matter?", "80 or over"),
-    "Of 100 people aged 80 or over, 30 could kneel down and get up again with little or no difficulty. Of everyone, it was 50.",
+    "Of all people aged 80 or over, 30 of 100 could kneel down and get up again with little or no difficulty. Of everyone, it was 50.",
     "too few like them at that age",
   );
   assert.match(
     await at("I'm 74, does that matter?", null, {}),
-    /^Of 100 people aged 70 to 79, 50 could .* Of everyone, it was 50\. That is hardly a difference\.$/,
+    /^Of all people aged 70 to 79, 50 of 100 could .* Of everyone, it was 50\. That is hardly a difference\.$/,
   );
   assert.match(
     await at("What was it at my age?"),
@@ -475,7 +484,7 @@ test("each age, and one alone that somebody names", async () => {
   );
   assert.match(
     await at("What was it at my age?", "under 60"),
-    /^Of 100 people under 60, 48 could .*\. Between 60 and 69 it was 49, between 70 and 79 it was 50, and from 80 on it was 30\.$/,
+    /^Of everyone under 60, 48 of 100 could .*\. Between 60 and 69 it was 49, between 70 and 79 it was 50, and from 80 on it was 30\.$/,
   );
 });
 

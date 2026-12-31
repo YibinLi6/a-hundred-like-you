@@ -30,8 +30,9 @@ export default {
   of: (who, n, could) => `${who}里，每100人中有${n}人${could}。`, // not read yet
   was: (who, n) => `${who}里，每100人中有${n}人。`, // not read yet
   both: (who, n, could, others, m) => `${who}里，每100人中有${n}人${could}；${others}里，每100人中有${m}人。`, // not read yet
+  bothOfAll: (who, n, could, others, m) => `从所有人来看，${who}每100人中有${n}人${could}；${others}每100人中有${m}人。`, // not read yet
   everyone: (all) => `所有人里，每100人中有${all}人。`, // not read yet
-  ages: (could, a, b, c, d) => `60岁以下的人里，每100人中有${a}人${could}。60到69岁有${b}人，70到79岁有${c}人，80岁及以上有${d}人。`, // not read yet
+  ages: (could, a, b, c, d) => `从所有人来看，60岁以下每100人中有${a}人${could}。60到69岁有${b}人，70到79岁有${c}人，80岁及以上有${d}人。`, // not read yet
   hardly: "几乎没有差别。",
   chance: "单是偶然因素，也可能造成这样的差别。",
 

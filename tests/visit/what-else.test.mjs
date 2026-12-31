@@ -9,7 +9,9 @@ import { load, openVisit, tapAll } from "./helpers/world.mjs";
 
 const { prepareFigure } = await load("sites/main/js/route/figures.js");
 const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
+const { startOf } = await load("shared/agents/caption.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
+const { sayWhoAnswered } = await load("sites/main/js/what-else.js");
 const FACTS = read("shared/catalogue/facts.json");
 
 /** What the page says to somebody who has the answer for kneeling in front of them, and what it offers besides. */
@@ -102,6 +104,40 @@ test("whoever doubts the figures because most did not answer hears what is known
     }
   } finally {
     globalThis.fetch = fetch;
+  }
+});
+
+// The page says it under each answer, and there it has these words in three languages.
+const ONE_IN_FOUR = {
+  en: "About one in four told the NHS how it went.",
+  es: "Cerca de una de cada cuatro personas contó al NHS cómo le fue.",
+  zh: "每四个人中，约有一人把恢复情况告诉了NHS。",
+};
+
+test("whoever asks how reliable this is hears first how many answered, in the words of the page", async () => {
+  const about = JSON.parse(FACTS)["counted-share"].value;
+  assert.ok(about > 22 && about < 28, `${about} of 100 are no longer about one in four`);
+  assert.ok(read("sites/main/js/page/answer.js").includes(ONE_IN_FOUR.en));
+  for (const code of ["es", "zh"])
+    assert.ok(read(`sites/main/js/page/languages/${code}.js`).includes(`"${ONE_IN_FOUR.en}": "${ONE_IN_FOUR[code]}"`));
+
+  const { said } = await toldTo("How reliable is this? I'm a GP, and I'd want to know the response rate.");
+  assert.ok(said.startsWith(ONE_IN_FOUR.en.slice(0, -1)), said);
+  assert.equal(said.split("one in four").length, 2, said);
+  const FOUR = { fr: "quatre", de: "vier", it: "quattro", pt: "quatro", pl: "cztery", ro: "patru", tr: "dört" };
+  for (const code of ["en", "es", "zh", ...Object.keys(FOUR)]) {
+    await learn(code);
+    const { whoAnswered } = sentencesIn(code);
+    assert.ok(
+      ONE_IN_FOUR[code]
+        ? whoAnswered.startsWith(ONE_IN_FOUR[code].slice(0, -1))
+        : new RegExp(`^[^;]*\\b${FOUR[code]}[^;]*NHS[^;]*; `).test(whoAnswered),
+      `${code}: ${whoAnswered}`,
+    );
+    // A report of ours has three sentences on the page, and the last one is where to read on.
+    const all = sayWhoAnswered({ language: code }, { id: "knee-kneel" });
+    assert.ok(all.includes(sentencesIn(code).ifTheyDidWorse(25, 30)), all);
+    assert.equal(startOf(all, 3), all);
   }
 });
 

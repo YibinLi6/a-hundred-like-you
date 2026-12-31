@@ -143,9 +143,10 @@ export default {
   redone: "Aqui só se contam as primeiras operações, por isso esta página não pode dizer como corre quando uma prótese é trocada outra vez.",
   paid: "Aqui só se contam operações que o NHS pagou, onde quer que tenham sido feitas.",
   waiting: "Todas as pessoas contadas aqui foram operadas, por isso esta página não pode dizer o que acontece se se esperar.",
-  whoAnswered: "Aqui só se conta quem respondeu das duas vezes, e ninguém sabe como estão as outras pessoas.",
+  whoAnswered: "Cerca de uma em cada quatro pessoas contou ao NHS como correu; aqui só se contam essas pessoas, e ninguém sabe como estão as outras.", // not read yet
   ifTheyDidWorse: (worse, everyone) => `Se lhes tivesse corrido pior na mesma medida que a quem precisou de ajuda com o formulário, seriam ${worse} em 100 entre todas as pessoas, e não ${everyone}.`,
   howSure: "Nesta página, a parte com o título \"How sure is this?\" explica melhor o que isto quer dizer.",
+  itsRange: "O intervalo à volta deste número, e como o calculámos, está nesta página, na parte com o título \"How sure is this?\".", // not read yet
   nobodyCounted: "Ninguém contou isso aqui. O seu cirurgião pode dizer-lhe qual é o risco para alguém com a sua saúde.",
   sorry: "Lamento muito.",
   lasts: "Ninguém foi questionado sobre quanto tempo dura uma prótese. O seu cirurgião pode dizer-lhe o que se sabe.",

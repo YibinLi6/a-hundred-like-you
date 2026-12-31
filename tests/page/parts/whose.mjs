@@ -124,6 +124,22 @@ export function whosePart(world) {
     );
   });
 
+  test("the guide speaks of people like dad, too, when it counts for his age", async (t) => {
+    const words = "My dad is 83 and can't sleep because of his knee";
+    const kept = visitWith([{ quote: words, question: "knee-night" }], {
+      taps: { disability: "yes" },
+      asked: ["knee-night"],
+      off: true,
+    });
+    const page = await openPage(t, world.sites, { kept, place: { scene: "answer", question: "knee-night" } });
+    await answered(page);
+    await page.locator("#guide-box").fill("Is he too old for it at 83? What was it for people over 80?");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => /\d+ .*80 or over/.test(document.querySelector("#guide .caption")?.textContent));
+    assert.match(await caption(page), /100 people like your dad aged 80 or over/);
+    assert.doesNotMatch(await caption(page), /people like you\b/);
+  });
+
   test("however long the word is for them, it stays on the line beside the number", async (t) => {
     for (const person of ["Mum", "My grandmother", "My mother-in-law"]) {
       const kept = visitWith([{ quote: `${person} can't kneel`, question: "knee-kneel" }]);
@@ -328,7 +344,7 @@ export function whosePart(world) {
     await caption(page); // while the guide is still at the first message, Enter sends nothing
     // The guide's AI reads the whole talk for the one, and the AI of our recovery desk only the other one, after a yes.
     for (const words of [again, then]) {
-      await page.locator("#guide textarea").fill(words);
+      await page.locator("#guide-box").fill(words);
       await page.keyboard.press("Enter");
       if (words === then) await answerRequest(page);
       await caption(page);

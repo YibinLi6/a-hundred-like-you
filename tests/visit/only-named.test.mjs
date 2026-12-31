@@ -1,0 +1,108 @@
+// The AI says that nobody was asked about somebody's wish, and names the closest question with its reference. As long as
+// nobody has counted that one, this is no figure, and the answer may stand.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { load, openVisit, tapAll } from "./helpers/world.mjs";
+
+const { learnAsks } = await load("shared/agents/asks.js");
+const { learnTopics } = await load("shared/agents/topics.js");
+const { fetchChecks } = await load("shared/agents/checks.js");
+const { guard } = await load("shared/guard/guard.js");
+const { insteadOf } = await load("sites/main/js/instead.js");
+const { toolNeeded } = await load("sites/main/js/route.js");
+const { sentencesIn } = await load("sites/main/js/sentences.js");
+await fetchChecks();
+await learnAsks();
+await learnTopics();
+
+const RIDER = "I've ridden horses all my life. How many people get back in the saddle after a new hip?",
+  AFTER = "Is that the same as riding though? Getting on a horse is a lot harder than that";
+/** The rider has said yes to the closest question, and none of the questions about them is answered. */
+async function riding() {
+  const { visit } = await openVisit({ words: [RIDER] });
+  visit.propose({
+    joint: "hip",
+    unasked: [
+      {
+        quote: "ridden horses all my life. How many people get back in the saddle after a new hip?",
+        closest: ["hip-walk", "hip-stand"],
+      },
+    ],
+  });
+  visit.agree();
+  visit.go("about", "hip-walk");
+  visit.say(AFTER);
+  return visit;
+}
+/** What the page makes of a reply: the tool that has to count first, what it says in its place, or null where it stands. */
+const madeOf = (visit, said) => {
+  const numbers = { numbers: visit.numbers(), visitorText: visit.text };
+  const isStruck = (kind) => !kind && guard(said, numbers).some(({ type }) => type === "struck");
+  const needed = toolNeeded(visit, { used: new Set(), named: [], said });
+  return needed ? (needed.input.question ?? needed.tool) : insteadOf(visit, said, isStruck);
+};
+
+const ONLY_NAMED = [
+  "I cannot say if it is the same. Nobody was asked about riding horses, only about walking [hip-walk]. Would",
+  "Nobody was asked about riding horses. The closest question is about walking [count:hip-walk].",
+  "People were not asked about riding, but they were asked about walking [hip-walk].",
+  "Riding is harder, and no one was asked about it. People were asked how long they walk [everyone:hip-walk].",
+  "Nobody was asked about horses, only about walking [hip-walk] and standing up from a chair [hip-stand].",
+  'Nobody was asked about that. The closest question is "how long can you walk" [hip-walk].',
+  "Nobody was asked about riding, only about walking [hip-walk], so I can't tell you.",
+  "Nobody was asked about riding, but they were asked about walking as well [hip-walk].",
+  "A nadie se le preguntó por montar a caballo, solo por caminar [hip-walk].",
+  "Personne n'a été interrogé sur l'équitation, seulement sur la marche [hip-walk].",
+  "Nach dem Reiten wurde niemand gefragt, nur nach dem Gehen [hip-walk].",
+  "Nessuno è stato interrogato sull'equitazione, la domanda più vicina riguarda il camminare [hip-walk].",
+  "Ninguém foi questionado sobre andar a cavalo. A pergunta mais próxima é sobre caminhar [hip-walk].",
+  "Nikogo nie pytano o jazdę konną, tylko o chodzenie [hip-walk].",
+  "Nimeni nu a fost întrebat despre călărie, doar despre mers [hip-walk].",
+  "At binmek kimseye sorulmadı, sadece yürüyüş [hip-walk].",
+  "没有人被问过骑马，只问过走路[hip-walk]。",
+];
+const A_FIGURE = [
+  "[count:hip-walk] of 100 people like you could walk for more than a quarter of an hour.",
+  "[hip-walk] of 100 could.",
+  "Nobody was asked about riding, but [count:hip-walk] of 100 could walk.",
+  "Nobody was asked about riding. For walking it was [hip-walk].",
+  "Nobody was asked about riding, and for walking the number asked was [count:hip-walk].",
+  "Of 100 people who were asked about walking, this many said yes: [count:hip-walk].",
+  "Nobody was asked about riding. Of those asked, most could walk [hip-walk].",
+  "Most people could walk again [count:hip-walk].",
+  "Many people walk well again [hip-walk].",
+  "Of the people asked, 90 of 100 walk well [hip-walk].",
+  "A nadie se le preguntó por eso, pero la mayoría podía caminar [hip-walk].",
+  "Nobody was asked about riding, but walking gets much better [hip-walk].",
+  "Nobody was asked about riding; about walking the results are excellent [hip-walk].",
+  "People asked about walking are mostly happy [hip-walk].",
+  "A nadie se le preguntó por montar, pero caminar va mucho mejor [hip-walk].",
+  "Personne n'a été interrogé là-dessus, mais la marche va bien mieux [hip-walk].",
+  "Danach wurde niemand gefragt, aber das Gehen wird viel besser [hip-walk].",
+  "Nessuno è stato interrogato su questo, ma camminare va molto meglio [hip-walk].",
+  "Ninguém foi questionado sobre isso, mas caminhar fica muito melhor [hip-walk].",
+  "Nikogo o to nie pytano, ale chodzi się dużo lepiej [hip-walk].",
+  "Nimeni nu a fost întrebat despre asta, dar mersul merge mult mai bine [hip-walk].",
+  "Bu kimseye sorulmadı, ama yürüyüş çok daha iyi [hip-walk].",
+  "没有人被问过这个，但走路好多了[hip-walk]。",
+];
+test("a fair answer that only names the closest question stands, before anything is counted", async () => {
+  for (const said of ONLY_NAMED) assert.equal(madeOf(await riding(), said), null, said);
+  const read = guard(ONLY_NAMED[0], { visitorText: `${RIDER}\n${AFTER}` }).map(({ text = "" }) => text);
+  assert.match(read.join(""), /Nobody was asked about riding horses, only about walking\./);
+});
+
+test("a figure that nobody has counted yet does not get through, and neither does a claim in its place", async () => {
+  for (const said of A_FIGURE) assert.equal(madeOf(await riding(), said), "hip-walk", said);
+  const { tapFirst } = sentencesIn("en");
+  for (const said of ["Nobody was asked about riding. 9 out of 10 people who were asked walk [hip-walk]."])
+    assert.ok([tapFirst, "hip-walk"].includes(madeOf(await riding(), said)), said);
+});
+
+test("once it is counted, a reference is its figure wherever it stands", async () => {
+  const visit = await riding();
+  tapAll(visit);
+  await visit.answer("hip-walk");
+  assert.match(String(madeOf(visit, ONLY_NAMED[0])), /^Nobody was asked about .*\[count:hip-walk\] of 100/);
+});

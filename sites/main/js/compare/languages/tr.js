@@ -19,8 +19,9 @@ export default {
   of: (who, n, could) => `${capital(who)} ${n} kişi ${could}.`,
   was: (who, n) => `Sonuç, ${who} ${n} kişiydi.`, // not read yet
   both: (who, n, could, others, m) => `${capital(who)} ${n} kişi ${could}, ${others} ise ${m} kişi.`,
+  bothOfAll: (who, n, could, others, m) => `Herkese bakıldığında, ${who} ${n} kişi ${could}, ${others} ise ${m} kişi.`, // not read yet
   everyone: (all) => `Herkese bakıldığında ise sonuç, 100 kişiden ${all} kişiydi.`, // not read yet
-  ages: (could, a, b, c, d) => `Dört yaş grubunun hepsi şöyle: 60 yaşın altındaki 100 kişiden ${a} kişi ${could}. Sonuç, 60 ile 69 yaş arasında ${b}, 70 ile 79 yaş arasında ${c}, 80 yaş ve üzerinde ise ${d} kişiydi.`, // not read yet
+  ages: (could, a, b, c, d) => `Dört yaş grubu, herkese bakıldığında, şöyle: 60 yaşın altındaki 100 kişiden ${a} kişi ${could}. Sonuç, 60 ile 69 yaş arasında ${b}, 70 ile 79 yaş arasında ${c}, 80 yaş ve üzerinde ise ${d} kişiydi.`, // not read yet
   hardly: "Neredeyse hiç fark yok.",
   chance: "Bu fark yalnızca rastlantıdan da kaynaklanabilir.",
 

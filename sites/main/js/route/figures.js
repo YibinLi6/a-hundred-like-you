@@ -6,6 +6,7 @@ import { fold } from "../../agents/quotes.js";
 import { readReference } from "../../guard/references.js";
 import { countWhatIsAsked, figureAsked, sayWhatIsAsked } from "../figure-asked.js";
 import { asksAtAPlace } from "../hospital-desk.js";
+import { asksOfOurRange } from "../our-range.js";
 import { overallOf, sentencesIn, worriesOf } from "../sentences.js";
 import { learnWhatElse, OTHER_JOINT, sayWhoAnswered, whatElse, withWhatElse } from "../what-else.js";
 import { plainlyWanted } from "./desks.js";
@@ -124,7 +125,9 @@ export function sayFigure(visit, words) {
   if (notTold === OTHER_JOINT) return isOnAnotherJoint(visit, words) ? say[notTold] : null;
   const isForTheRecords =
     isForThem || (["partial", "abroad"].includes(notTold) && wanted.every((tool) => tool === "evidence")); // "Is a partial knee better?"
+  if (notTold === "paid" && finder.asks("sells", words)) return say.whoseIsIt; // "Are you selling operations for some private hospital?"
   if (notTold && isForTheRecords && !isForAnother) return say[notTold];
+  if (asksOfOurRange(visit, words)) return say.itsRange;
   const isCounted = ids.length > 0 && !NOT_COUNTED.includes(topic) && !(topic === LASTING && years); // "Will they have to do it again in a few years?"
   const said =
     isCounted || never?.instead || (!doubt && !toolsWanted(visit, words).length) ? sayWhatIsAsked(visit, words) : null;

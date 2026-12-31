@@ -57,6 +57,14 @@ export function described(tools, notes) {
 }
 const isPartner = (tool) => Boolean(tool.function.parameters?.properties?.request?.maxLength);
 
+const IF_THERE = /^- (\w+), if you have it,/;
+/** An agent's instructions without the lines on tools that this page doesn't have: "- some_tool, if you have it, ..." */
+export const withoutMissing = (instructions, tools) =>
+  instructions
+    .split("\n")
+    .filter((line) => !IF_THERE.test(line) || toolNamed(IF_THERE.exec(line)[1], tools))
+    .join("\n");
+
 /** An AI can name any tool it has ever read of. Only what it was offered for this step counts. */
 export const onlyOffered = (reply, tools) => ({
   ...reply,
