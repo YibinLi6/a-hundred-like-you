@@ -224,7 +224,9 @@ export default {
   afraid: "boję/boi/boimy się | bardzo/tak się boję/boi | przeraż*/przestrasz*/panik*/strach*/lęk*",
 
   owner: `jest/są/należy/to … nhs | kto to zrobił/stworzył/prowadzi | kto zrobił/stworzył/prowadzi to/tym/ta/te/tę/tej | kto stoi za | kto wam/ci/panu/pani/państwu płaci | sprzedajecie/sprzedaje/sprzedać/sprzedają coś/mi | czy to/strona … oszustwo/oficjalna/oficjalne/reklama/wiarygodne
-    jesteście/jest ze/z szpitala/szpital* | co z tego macie`,
+    jesteście/jest ze/z szpitala/szpital* | co z tego macie | kto … zarabia | jaka firma … stronę/strone/strona | czyja to/jest/ta | czyje to | chcecie/chce/chcą … sprzedać`,
+
+  sells: "wam/państwu płaci/płacą | płaci/płacą wam/państwu/ci | kto … ci/panu/pani płaci | sprzedajecie/sprzedać/sprzedaje/sprzedają/sprzedajesz | stoi/stoją za | za … stoi/stoją | reklama/reklamę/reklamujecie | prowizja/prowizję/prowizje | pracujecie/pracujesz dla | zarabiacie/zarabiasz",
   ai: `sztuczna inteligencja/ai … stoi/firmy | kto płaci/zapłacił za to/wszystko/ciebie/was | kto za to płaci/zapłacił | kto to finansuje/opłaca | kto finansuje/opłaca to/wszystko | kto … płaci/finansuje/opłaca … ai/sztuczną/inteligencję/stronę/model | ile to kosztuje | kosztuje … ai/strona/model | kosztuje korzystanie/użycie
     czy to/strona/ai … darmowe/bezpłatne/płatne/darmowa/bezpłatna/płatna | jaka/jaką/jakiej/która ai/sztuczna/sztuczną/sztucznej | jaka to ai/sztuczna | jaki to model | jaki/jakiego/który model/modelu ai/językowy/językowego/odpowiada/działa/używacie/używasz | to/jesteś/używacie/używasz … chatgpt*/gpt/gemini/claude/openai
     kto … stworzył/zrobił … ai/sztuczną | open source | otwarty/otwarte/otwartym model/źródło/modelem/oprogramowanie | model/kod … otwarty | gdzie to działa | gdzie … działa/uruchomiona/uruchomiony … ai/model/strona/sztuczna | ile was/cię/państwa … kosztuje | kosztuje was/państwa | kosztowała moja/ta/nasza wizyta/rozmowa/sesja

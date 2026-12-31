@@ -243,7 +243,9 @@ export default {
   afraid: "ai/a/avons/avoir/très … peur | me fait/font peur | terrifi*/effray*/angoiss*/paniqu*/redout*",
 
   owner: `@it … nhs | fait/appartient … nhs | qui … fait/créé/gère/derrière ça/cela/cette/ce | qui … le/la/ce/cette site/page | qui vous/te paie/paye/finance | vendez/vendre/vend quelque/me/moi | me/nous vendre | @it officiel/fiable/sérieux
-    une arnaque | de la pub/publicité | @it de/d/dans/avec … hôpital/clinique | qu y gagnez`,
+    une arnaque | de la pub/publicité | @it de/d/dans/avec … hôpital/clinique | qu y gagnez | qui … gagne/gagnent/touche … argent/avec/dessus | quelle entreprise/société … ce/cette/site/page`,
+
+  sells: "vous/te paie/paye/paient/payent/finance/financent/sponsorise | êtes/es payé/payés/payée/financé*/sponsorisé*/rémunéré* | vendez/vendre/vends/vend | derrière ce/cette/ça/cela/tout/tout-ça/vous/@it | derrière le/la site/page | commission/commissions | pub/publicité | travaillez/travailles pour | gagnez/touchez/gagnes",
   ai: `intelligence/ia … derrière/entreprise/société | qui … paie/paye/payé/finance ça/cela/tout | qui … paie/paye/payé/finance … ia/page/site/modèle | combien coûte ça/cela | coûte … ia/page/site/modèle | @it gratuit/payant | @it tout/vraiment/entièrement/totalement/complètement gratuit | ia/page/site/service … gratuit/gratuite/payant/payante
     quelle ia | quelle intelligence artificielle | quel modèle d ia/intelligence | quel modèle de langage | quel modèle utilisez/utilises/utilise/êtes/répond | quel est le/ce/votre modèle | quoi comme ia/modèle | sorte/type d ia/intelligence | qui … fait/créé/conçu … ia
     @it … chatgpt/gpt/gemini/claude/openai | utilisez/utilise … chatgpt/gpt/gemini/claude/openai | open source | modèle/code … ouvert/libre | où … tourne/fonctionne/hébergé/hébergée/exécutée … ia/ça/cela/site/page/modèle | ça/cela vous coûte | combien … vous coûte

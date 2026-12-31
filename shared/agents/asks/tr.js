@@ -178,7 +178,7 @@ export default {
   partial: `yarım/parsiyel/unikompartmantal* protez*/diz* | parsiyel | dizin yarısı/bir-kısmı | kısmi/kısmî protez*`,
   both: "iki/çift/her-iki diz*/kalça*/bacak*/taraf*/eklem* | ikisi birden/de | ikinci/öbür/diğer/öteki diz*/kalça*/bacak*/taraf* … da/de/önce/sonra/zaten/ameliyat*/protez*/yap* | zaten/önceden … protez* var*/taktır* | hem diz* hem kalça*",
   redone: "revizyon* | protez* değiş*/yenile*/gevşe*/aşın* | eski/gevşek/gevşeyen protez* | önceden/daha-önce/zaten … protez* … olan*/vardı/takıl*",
-  paid: "özel hastane*/doktor*/klinik*/sigorta*/muayene*/sağlık | özelde/özele/özelden | paralı/parayla/cebimden/cebinden | sgk/bağkur/ssk | devlet hastane*",
+  paid: "özel hastane*/doktor*/klinik*/sigorta*/muayene*/sağlık | özel bir hastane*/doktor*/klinik*/şirket* | özelde/özele/özelden | paralı/parayla/cebimden/cebinden | sgk/bağkur/ssk | devlet hastane*",
   waiting: "beklersem/bekleyince/beklesem/beklersek/beklerse/ertelersem/ertelesem/ertelerse/ertelersek | bekle*/ertele* … yıl/sene/ay/daha/zarar*/kötü*/iyi/risk*/olur/sakınca* | biraz/bir-yıl/bir-sene/daha/bir-süre bekle*/ertele*",
   applies: "geçerli* | için/bende/bizde/bana de/da … aynı/geçerli/farklı | aynı rakam*/sayı*/sonuç*/oran*/şans*/şey | bu/bunlar/oran* … dahil/kapsıyor/içeriyor | dahil/dahilim/arasında mı/mıyım/miyim/mi | fark eder/ediyor mi/mu | değişir/değişiyor mi/mu | ne faydası | sonuçlar … nasıl/farklı/aynı",
   abroad: "türkiye*/almanya*/avrupa*/amerika*/hollanda*/avusturya*/kıbrıs*/fransa*/iskoçya*/galler*/irlanda*/azerbaycan*/ingiltere* | türkler*/ingiliz* | başka/bizim/bu/kendi/diğer ülke*/memleket* | bizde | yurt dışı* | yurtdışı*",
@@ -190,7 +190,11 @@ export default {
   afraid: "korkuyorum/korkuyor/korkuyoruz/korkum/korkutuyor/korkutucu/korktum | çok kork* | dehşet*/panik*/ürküyorum/endişeleniyorum",
 
   owner: `nhs … mi/mı/mu/nin/ye | bunu/sayfayı/siteyi/bu kim/kimler yaptı/hazırladı/yönetiyor/işletiyor/yapıyor | kim/kimler … bunu/sayfayı/siteyi | size/sana kim … ödüyor | satıyor*/satmaya/satmak/satacak*
-    dolandırıcılık/resmi/reklam/güvenilir mi/mı/mu/site* | hastaneden/hastanenin misiniz/mi/sitesi`,
+    dolandırıcılık/resmi/reklam/güvenilir mi/mı/mu/site* | hastaneden/hastanenin misiniz/mi/sitesi | kim/kimler … para/kazanç kazanıyor/kazanır | hangi şirket* … sayfa*/site* | sayfa*/site* … hangi şirket* | site/sayfa kimin | sayfanın/sitenin arkasında`,
+
+  behindPage: "sayfanın/sitenin arkasında | sayfa*/site* … hangi şirket*",
+
+  sells: "size/sana/sizi … ödüyor/ödüyorlar/veriyor/veriyorlar/finanse | satıyor*/satmak/satmaya/satacak* | sayfanın/sitenin/bunun/işin arkasında | arkanızda | reklam/reklamı/reklamını | komisyon* | için … çalışıyorsunuz/çalışıyorsun | kazanıyorsunuz/kazanıyorsun",
   theAi: "yapay zeka* | ai",
   ai: `zeka/zekâ … arkasında/şirket* | kim ödüyor/finanse/karşılıyor bunu/ediyor/bu | bunu/bunun … kim ödüyor/öder/karşılıyor/finanse | @theAi … kim ödüyor/öder/karşılıyor/finanse/yaptı/geliştirdi | sayfa*/site* … kim ödüyor/öder/karşılıyor/finanse | bu/burası/hepsi/sayfa/site ücretsiz/bedava/ücretli/paralı mı/mi | @theAi … ücretsiz/bedava/ücretli/paralı mı/mi
     kaç para/lira bu | hangi model/modeli/modelle bu/mi/kullan*/yanıt*/cevap*/çalış* | bu hangi model | hangi @theAi | ne tür @theAi | modeli/modelin ne/nedir/hangisi | chatgpt/gpt/gemini/claude/openai mi/mı/mu/musun/misin/mısın/musunuz/misiniz/mısınız/kullan* | açık kaynak*/model*/kod* | model* … açık mı

@@ -270,7 +270,12 @@ export default {
   afraid: "habe/hat/hab/haben/macht/machen/vor … angst/panik/bammel/schiss | angst vor | fürchte/fürchtet/graut/ängstlich/verängstigt",
 
   owner: `ist/gehört das/dies/diese/es/hier … nhs | sind/bist sie/du … nhs | wer … diese/die/dieser/das seite/website | wer hat das gemacht | wer steckt dahinter | wer bezahlt/zahlt/finanziert sie/euch/dich | verkaufen/verkauft sie/mir/ihr/man | mir/uns … verkaufen
-    ist das/es/die/diese … seriös/betrug/abzocke/offiziell/werbung | sind sie vom/von/aus | was haben sie davon`,
+    ist das/es/die/diese … seriös/betrug/abzocke/offiziell/werbung | sind sie vom/von/aus | was haben sie davon | wer verdient … daran/damit/dabei/geld | welche firma … seite/website | welches unternehmen … seite/website | wem gehört diese/die/das/dies | hinter dieser/der/eurer/ihrer seite/website/webseite/homepage`,
+
+  behindPage: "hinter dieser/der/eurer/ihrer seite/website/webseite/homepage",
+
+  sells: `bezahlt/zahlt/finanziert/sponsert euch/dich | wer bezahlt/zahlt/finanziert/sponsert … sie/euch/dich/seite/website | bezahlt/finanziert/sponsert sie eine/ein | werdet/werden/wirst ihr/sie/du … bezahlt/finanziert/gesponsert | verkauft/verkaufen/verkaufst/andrehen | werbung/reklame/provision/provisionen | steckt/stecken/steht/stehen … hinter/dahinter
+    arbeitet/arbeiten/arbeitest ihr/sie/du für | verdient/verdienen/verdienst ihr/sie/du`,
   ai: `welche künstliche | künstliche intelligenz … dahinter/firma | wer bezahlt/zahlt/finanziert das/dies/es/alles hier/alles/eigentlich/überhaupt | wer … bezahlt/zahlt/finanziert … seite/website/ki/modell/chatbot | kostet das/die/diese hier/seite/ki/etwas/was | ist das/es/hier/alles … kostenlos/gratis/umsonst/kostenpflichtig | seite/website/ki … kostenlos/gratis/umsonst/kostenpflichtig | welche ki
     welches ki/sprachmodell | welches modell ist es/hier/dahinter | welches modell nutzt/nutzen/benutzt/benutzen/verwendet/verwenden/läuft/antwortet | was für ein/eine ki/sprachmodell | wer … gemacht/entwickelt/betreibt … ki | wer … ki … gemacht/entwickelt/betreibt
     ist/bist/sind/nutzt/nutzen das/es/hier/du/sie/ihr … chatgpt/gpt/gemini/claude/openai | open source | quelloffen* | offenes/offene modell/ki | modell … offen | wo … läuft/laufen/gehostet/betrieben … ki/modell/seite/website/das | wo wird/ist … gehostet/betrieben | kostet sie/euch/dich das/die/diese/es/ki | kostet … ki/modell

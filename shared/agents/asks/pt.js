@@ -221,7 +221,9 @@ export default {
   afraid: "tenho/tem/temos/com/muito/mete/dá … medo/pavor/pânico/terror | medo de/da/do | assustad*/apavorad*/aterrorizad* | me assusta | assusta me",
 
   owner: `é/são/faz/pertence … nhs | é … serviço de saúde | quem … fez/criou/gere/trás/faz isto/isso/disto/disso/esta/desta/este | quem … a/o/esta/este página/site | quem vos/lhe/lhes/te paga/financia | vender me/algo/alguma | me vender | vendem alguma/algo | é/isto/isso … oficial/burla/fraude/golpe/publicidade/confiável
-    uma burla/fraude | são do/de hospital/um | que ganham com`,
+    uma burla/fraude | são do/de hospital/um | que ganham com | quem … ganha/lucra … dinheiro/isto/isso/com | que/qual empresa … página/site/isto`,
+
+  sells: "vos/te/lhes paga/pagam/financia/financiam/patrocina | paga/pagam/financia a vocês/você | vocês são pagos/financiados/patrocinados | vendem/vender/vendes/vende/vendendo | por trás | atrás desta/deste/disto/disso | publicidade/anúncio/propaganda | comissão/comissões | trabalham/trabalhas para | ganham/ganhas com/alguma/algo",
   ai: `inteligência/ia … por/de trás/detrás | inteligência/ia … detrás/atrás/empresa | quem … paga/pagou/financia … isto/isso/tudo/ia/inteligência/página/site/modelo | quanto custa isto/isso/usar | custa … ia/página/site/modelo | isto/isso/tudo/ia/página/site/serviço é … grátis/gratuito/gratuita | é isto/isso/tudo … grátis/gratuito | é esta/este página/site/ia/serviço … grátis/gratuita/gratuito
     qual ia | que ia é/usam/usa/usas/utilizam | que/qual inteligência artificial | que tipo de ia/inteligência | que/qual modelo de ia/linguagem/inteligência | que/qual modelo usam/usa/usas/utilizam/utiliza/és/responde | qual é o/este/vosso modelo | é/és/são/usam/usa … chatgpt/gpt/gemini/claude/openai | quem … fez/criou … ia
     open source | código aberto/livre | modelo … aberto/livre | onde … corre/funciona/roda/executa/alojada/alojado/hospedada/hospedado … ia/isto/isso/modelo/página/site | quanto vos/lhes/te custa | custa a vocês

@@ -206,7 +206,9 @@ export default {
   afraid: "mi e/este/i … frică/teamă/groază | îmi e/este frică/teamă/groază | frică/teamă de | speriat*/îngrozit*/panicat*/panică | mă sperie/tem/îngrozește",
 
   owner: `este/e/ești/sunteți/aparține … nhs | cine … făcut/creat/administrează/conduce/spatele asta | cine … pagin*/site* | cine vă/te plătește/finanțează | vindeți/vinde/vândă/vindă/vindeți ceva/mi | vreți/vrei să/să mi … vindeți/vinzi | e/este/asta … oficial/oficială/înșelătorie/țeapă/reclamă
-    sunteți/ești de la spital | ce câștigați`,
+    sunteți/ești de la spital | ce câștigați | cine … câștigă … bani/asta/din | ce firmă/companie … pagin*/site* | a cui e/este … pagin*/site*`,
+
+  sells: "vă/te plătește/plătesc/finanțează/sponsorizează | sunteți/ești plătiți/plătit/plătită/finanțați/sponsorizați | vindeți/vinde/vândă/vindă/vinzi/vând | în/din spatele | reclamă/reclama/publicitate | comision/comisioane | lucrați/lucrezi pentru | câștigați/câștigi",
   // "ai" alone is "you have", too.
   theAi: "ai ul/ului | ia ul/ului | acest/acestui/un/unui/pentru/vostru ai | inteligența/inteligență/inteligenței artificială/artificiale",
   ai: `inteligență/inteligența/ai … spate/firmă/firma/companie | cine … plătește/finanțează asta/toate/totul | cine plătește pentru asta/tot/toate | cine … plătește/finanțează … pagin*/site*/model* | cine … plătește/finanțează … @theAi | cât costă asta/pagina/site* | costă … @theAi | asta/totul/pagina/site* e/este … gratuit/gratuită/gratis | @theAi … gratuit/gratis

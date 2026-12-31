@@ -124,6 +124,7 @@ export function sayFigure(visit, words) {
   if (notTold === OTHER_JOINT) return isOnAnotherJoint(visit, words) ? say[notTold] : null;
   const isForTheRecords =
     isForThem || (["partial", "abroad"].includes(notTold) && wanted.every((tool) => tool === "evidence")); // "Is a partial knee better?"
+  if (notTold === "paid" && finder.asks("sells", words)) return say.whoseIsIt; // "Are you selling operations for some private hospital?"
   if (notTold && isForTheRecords && !isForAnother) return say[notTold];
   const isCounted = ids.length > 0 && !NOT_COUNTED.includes(topic) && !(topic === LASTING && years); // "Will they have to do it again in a few years?"
   const said =

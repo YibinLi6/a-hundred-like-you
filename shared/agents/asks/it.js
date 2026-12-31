@@ -231,7 +231,9 @@ export default {
   afraid: "ho/ha/abbiamo/fa/fanno/avere/tanta/molta … paura/terrore/panico | paura di/dell/della | spaventat*/terrorizzat*/atterrit* | mi spaventa/terrorizza",
 
   owner: `è/siete/sei/fa … nhs | chi … fatto/creato/gestisce/dietro/fa a/questo/questa | chi … il/la/questo/questa sito/pagina | chi vi/ti paga/finanzia | vendete/vende/vendere/vendermi qualcosa/cosa/mi | mi vuole/volete vendere | è/questo … ufficiale/affidabile/truffa/pubblicità
-    una truffa | siete/è dell/di/un ospedale | cosa ci guadagnate`,
+    una truffa | siete/è dell/di/un ospedale | cosa ci guadagnate | chi … guadagna/guadagnano | chi ci guadagna | quale/che azienda/società … sito/pagina | volete/vogliono/vuole/vorreste vendermi/venderci`,
+
+  sells: "vi/ti paga/pagano/finanzia/finanziano/sponsorizza | siete/sei pagati/pagato/pagata/finanziati/finanziato/sponsorizzati | vendete/vendere/vendermi/venderci/vendi/vendono/vende | è/sta/stanno/sia dietro | dietro questo/questa/a/di/tutto | pubblicità | commissione/commissioni/provvigione/provvigioni | lavorate/lavori per | guadagnate/guadagni",
   ai: `intelligenza/ia … dietro/azienda/società | chi … paga/pagato/finanzia … ia/intelligenza/pagina/sito/modello | chi paga/finanzia per/tutto questo/tutto | quanto costa usare/usarlo/usarla | costa … ia/pagina/sito/modello | questo/tutto/ia/pagina/sito/servizio è … gratis/gratuito/gratuita | è questo/tutto gratis/gratuito | è questa pagina/ia … gratis/gratuita
     che/quale/quali ia | che/quale intelligenza artificiale | che tipo di ia/intelligenza | che/quale modello di ia/linguaggio/intelligenza | che/quale modello usate/usa/usi/utilizzate/utilizza/risponde/sei | qual è il/questo/vostro modello | è/sei/usate/usa … chatgpt/gpt/gemini/claude/openai | chi … fatto/creato … ia
     open source | codice/modello … aperto/libero | dove … gira/funziona/ospitata/ospitato/eseguita … ia/questo/sito/pagina/modello | quanto vi/ti costa | costa a voi | costata/costato … visita/conversazione/sessione/chat/questo | mia/questa visita/conversazione/sessione/chat … costata/costa | costa una/ogni domanda/risposta | token`,
