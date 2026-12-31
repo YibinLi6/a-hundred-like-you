@@ -80,7 +80,8 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
     (finder.english && contentWords(piece).length >= ENOUGH) ||
     Boolean(partners?.placeIn?.(piece));
   const isForThePage = (piece) => BEFORE_THE_DESKS.some((kind) => finder.asks(kind, piece));
-  const isAboutUs = (piece) => finder.asksAboutThePage(piece) !== null || finder.asks("privacy", piece);
+  const isAboutUs = (piece) =>
+    (finder.asksAboutThePage(piece) ?? finder.asksHowItWorks(piece)) !== null || finder.asks("privacy", piece);
   const [lasts, howLong] = LASTS[finder.language ?? "en"] ?? [];
   const isOnHowLong = (piece) => Boolean(lasts?.test(fold(piece).text));
   const { told: isTold, notTold } = whatElse(finder, text);
@@ -98,7 +99,7 @@ export function halvesOf({ finder, joint, partners, goals: there }, text, asksAD
       own = contentWords(piece).length;
     if (CAN_YOU_HELP.test(folded) && !asksADesk(piece)) return false; // but "Does physio help?"
     const about = finder.asksAboutThePage(piece);
-    if ((about && (about !== "source" || own > 1)) || asks("privacy")) return true; // "also what does it cost to run you" has no mark, and "Is that true?" is about their friend
+    if ((about && (about !== "source" || own > 1)) || asks("privacy") || finder.asksHowItWorks(piece)) return true; // "also what does it cost to run you" has no mark, and "Is that true?" is about their friend
     if (!finder.isPutAsAQuestion(piece) || finder.asksWhetherToOperate(piece)) return false;
     if (
       isForThePage(piece) ||

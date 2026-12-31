@@ -10,7 +10,7 @@ import { asksAtAPlace } from "../hospital-desk.js";
 import { inHalves } from "../told-and-asked.js";
 import { OTHER_JOINT, whatElse } from "../what-else.js";
 import {
-  asksAboutThePage,
+  asksAboutUs,
   asksForAFigure,
   asksForLeave,
   asksOnAWorry,
@@ -71,8 +71,7 @@ const asksOrTells = (visit, words, topics) =>
 // The page has its own sentence for these.
 const isForNoDesk = (visit, words) =>
   isForThePage(visit, words) ||
-  asksAboutThePage(visit, words) ||
-  visit.finder.asks("privacy", words) ||
+  asksAboutUs(visit, words) ||
   visit.finder.asksADoctor(words) ||
   visit.finder.asksAboutDying(words);
 

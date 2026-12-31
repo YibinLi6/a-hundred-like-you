@@ -3,20 +3,8 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asking } from "./helpers/at-the-figure.mjs";
+import { asking, WISHES } from "./helpers/at-the-figure.mjs";
 
-const WISH = {
-  en: "I want to kneel in my garden again. It's my knee.",
-  es: "Quiero volver a arrodillarme en mi jardín. Es la rodilla.",
-  fr: "Je veux pouvoir m'agenouiller dans mon jardin. C'est le genou.",
-  de: "Ich möchte wieder in meinem Garten knien. Es ist das Knie.",
-  it: "Voglio inginocchiarmi di nuovo in giardino. È il ginocchio.",
-  pt: "Quero voltar a ajoelhar-me no jardim. É o joelho.",
-  pl: "Chcę znowu klękać w ogrodzie. Chodzi o kolano.",
-  ro: "Vreau să îngenunchez din nou în grădină. E vorba de genunchi.",
-  tr: "Bahçemde yeniden diz çökmek istiyorum. Dizim için.",
-  zh: "我想再跪下来种花。是膝盖的问题。",
-};
 const ASKED = {
   whereFrom: {
     en: [
@@ -87,7 +75,7 @@ for (const [sentence, asked] of Object.entries(ASKED))
   test(`${sentence}: our own sentence answers, in ${Object.keys(asked).length} languages`, async () => {
     for (const [code, questions] of Object.entries(asked))
       for (const words of questions) {
-        const { said, say, language } = await asking(words, { wish: WISH[code] });
+        const { said, say, language } = await asking(words, { wish: WISHES[code] });
         assert.deepEqual([language, said], [code, say[sentence]], words);
       }
   });

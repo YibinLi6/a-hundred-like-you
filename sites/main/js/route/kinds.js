@@ -27,6 +27,10 @@ export function asksAboutThePage({ finder, goals, words: { length } }, words) {
   return finder.asksAboutThePage(/\p{L}/u.test(rest) ? rest : words);
 }
 
+/** The same, and also who reads along and how the page works. No desk knows more about that, and it is no wish. */
+export const asksAboutUs = (visit, words) =>
+  Boolean(asksAboutThePage(visit, words) ?? visit.finder.asksHowItWorks(words)) || visit.finder.asks("privacy", words);
+
 // What the page itself can say something to, by its words in shared/agents/asks. No desk knows more about the first
 // ones. Those about a figure are for a desk when it has a card on their subject and the page has no figure on it:
 // "Is it normal that my scar itches?" The others are for any desk that has a card: "Is a sock aid a waste of money?"

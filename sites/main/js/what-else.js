@@ -25,13 +25,17 @@ const LEG = new RegExp(
 );
 const OF_FIGURES =
   /number|figure|percent|stat[isz]|result|answer|\bdat[aeio]s?\b|numer|cifr|chiffre|donnee|repon|zahl|\bdaten|angabe|antwort|rispost|\bdados|respost|respond|contest|liczb|\bdan[ey]|odpowied|raspun|rakam|\bsayi|\bveri|cevap|yanit|%|[数數][字据據]|[统統][计計]|回答|回[复復]/;
-const isAboutTheLeg = (sentence) => {
+// And "Can I trust my surgeon?" doubts a person.
+const DOCTOR =
+  /\b(?:surgeons?|doctors?|consultants?|nurses?|physios?|cirujan\w*|medic\w*|enferm\w*|chirurg\w*|docteur\w*|infirm\w*|arzt\w*|doktor\w*|cirurgi\w*|lekarz\w*|cerrah\w*)\b|[医醫][生师師]|大夫|[护護]士/;
+const isAboutALegOrADoctor = (sentence) => {
   const { text } = fold(sentence);
-  return LEG.test(text) && !OF_FIGURES.test(text);
+  return (LEG.test(text) || DOCTOR.test(text)) && !OF_FIGURES.test(text);
 };
 /** Whether somebody asks what our figures are worth when most people did not answer. */
 const doubtsTheFigures = (finder, words) =>
-  finder.asks("howManyAnswered", words) || finder.sentencesWith("doubt", words).some((one) => !isAboutTheLeg(one));
+  finder.asks("howManyAnswered", words) ||
+  finder.sentencesWith("doubt", words).some((one) => !isAboutALegOrADoctor(one));
 
 // The guard's readers of shares and times. They come with the first message, as all of the guard does, so that the page
 // opens fast. Until then nothing is found.

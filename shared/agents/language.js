@@ -44,7 +44,7 @@ const WORDS = [
     "pt",
     "Portuguese",
     "o a os as que de e eu quero posso minha meu uma um com sem me para voltar nao como do da muito mais depois tenho pessoas esta dor joelho anca perna mae pai avo se no na nos nas ao ele ela mas ou vou ser ja sou estou tem foi isto isso queria gostava desde quando outra vez noite pela pelo das anos operacao ate conduzir deitar obrigada obrigado quem quais quantos quantas onde porque quer dizer significa protese operar em penso estes estas numeros sao acredito marido mulher ir fazer subir andar dormir compras jardim nadar viajar meus minhas muletas correr bicicleta levantar sangue",
-    /[ãõ]|(?<!\p{L})andar de (?:metr|auto|comb|carr|[oô]nib|trem|bici)/iu,
+    /[ãõ]|(?<!\p{L})há(?!\p{L})|(?<!\p{L})andar de (?:metr|auto|comb|carr|[oô]nib|trem|bici)/iu,
   ],
   [
     "fr",

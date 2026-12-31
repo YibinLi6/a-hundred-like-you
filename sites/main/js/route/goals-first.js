@@ -7,7 +7,7 @@ import { figureAsked } from "../figure-asked.js";
 import { OTHER_JOINT, whatElse } from "../what-else.js";
 import { byTopic, PARTNERS, TOOL_FOR } from "./desks.js";
 import {
-  asksAboutThePage,
+  asksAboutUs,
   asksForLeave,
   asksOnAWorry,
   isCourtesy,
@@ -60,13 +60,7 @@ export function startsWithGoals(visit) {
   if (visit.goals.length) return false;
   if (tellsAGoal(visit, words) || fearsForAGoal(visit, words)) return true;
   if (finder.asksFor(words).some((what) => what in TOOL_FOR)) return false;
-  if (
-    finder.asks("wrong", words) ||
-    finder.asks("privacy", words) ||
-    finder.asksAboutDying(words) ||
-    asksAboutThePage(visit, words)
-  )
-    return false;
+  if (finder.asks("wrong", words) || finder.asksAboutDying(words) || asksAboutUs(visit, words)) return false;
   if (asksOnAWorry(visit, words) && byTopic(visit, words).length) return false;
   if (findsGoals(visit)) return true;
   if (finder.tellsOfADeath(words)) return false;

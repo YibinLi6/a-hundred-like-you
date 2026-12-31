@@ -127,6 +127,11 @@ export default {
   whoSees: "Gdy AI jest włączona, czyta wpisany tekst i cele z listy. Odpowiedzi o sobie nigdy nie opuszczają tej strony, a zanim coś trafi na inną stronę, najpierw zapytam.",
   aboutDesks: "Każdy punkt informacji to nasza mała strona, która mówi w imieniu osób operowanych w jednym szpitalu. Gdy otwiera się cel, wszystkie liczą razem.",
   whoRuns: (all) => `Żaden szpital nie prowadzi jeszcze swojego punktu. Wszystkie${all ? ` ${all}` : ""} zrobiliśmy sami z publicznej listy, więc wiemy, co jest w każdej tabeli. Gdy szpitale będą prowadzić własne, nikt nie odczyta ani jednej z tych tabel, my też nie.`,
+  neverCounts: "AI potrafi zmyślać, dlatego tutaj dobiera słowa i nigdy nie liczy: odpowiedzi ludzi liczy sama strona. Strona szuka też liczb, które AI zmyśla, i je skreśla.", // not read yet
+  withoutAi: "AI można wyłączyć i dalej dotykać przycisków: strona liczy tak samo.", // not read yet
+  hidesTables: "Strona każdego szpitala ukrywa swoją tabelę pod losowymi liczbami, a odczytać można tylko sumę całego regionu.", // not read yet
+  otherSites: (all) => `Dla każdego ${all ? `z ${all} szpitali` : "szpitala"} jest mała strona, do tego jedna o badaniach i jedna o rekonwalescencji, wszystkie zrobione przez nas. Za zgodą mogę też zapytać trzy strony innych zespołów: CiteGuard o badania, Endpoint Primer o pojęcia z badań, a Sow Clock o siew.`, // not read yet
+  noCookies: "Nie ma tu kont ani plików cookie i nie liczymy odwiedzin.", // not read yet
   slow: "Kieruję się tu słowami kluczowymi, bo AI działa teraz wolno.",
   noAi: "Bez AI szukam słów, które rozpoznaję.",
   needsAi: "Bez AI nie odpowiem na to pytanie.",

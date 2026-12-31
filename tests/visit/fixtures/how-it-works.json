@@ -1,0 +1,336 @@
+{
+  "en": {
+    "asked": {
+      "madeUp": [
+        "Does the AI make things up?", "What if the AI is wrong?", "Can I trust the AI?", "Why are some words crossed out?", "How is this different from ChatGPT?"
+      ],
+      "withoutAi": [
+        "Do I need the AI?", "Can I turn the AI off?", "What happens if the free AI is used up?"
+      ],
+      "hiding": [
+        "What is secure aggregation?", "Why are the tables hidden?", "How do the hospitals add up their numbers?"
+      ],
+      "otherSites": [
+        "Who are the other websites?", "Which other websites do you ask?", "How many websites are there?"
+      ],
+      "tracks": [
+        "Do you use cookies?", "Can I delete my data?", "What do you know about me?", "Do I need an account?"
+      ],
+      "whoSees": [
+        "What happens to my answers?", "Is my data safe?"
+      ],
+      "whoRuns": [
+        "How many hospitals are in this?"
+      ],
+      "whereFrom": [
+        "What data do you use?", "How old is the data?", "When is the data from?"
+      ],
+      "whatThisIs": [
+        "What is A Hundred Like You?", "Tell me more about this page"
+      ]
+    },
+    "others": [
+        "My knee makes a noise when I walk", "Do I need to sign up for physio?", "Can I sit with my legs crossed?", "Can the robot make a mistake?", "Can I trust my surgeon?",
+        "What should I tell the hospital?", "What does the hospital send me home with?", "How many hospitals are there near me?", "Can I turn off the pain?", "Can I manage without crutches?",
+        "Will the swelling be hidden under my trousers?", "Can I lie on my side?", "Is it only pain?", "Does it work for older people?", "What if my knee fails?", "How old are these people?"
+    ]
+  },
+  "es": {
+    "asked": {
+      "madeUp": [
+        "¿La IA se inventa cosas?", "¿Y si la IA se equivoca?", "¿Me puedo fiar de la IA?", "¿Por qué hay palabras tachadas?", "¿Qué hace la IA aquí?", "¿En qué se diferencia de ChatGPT?",
+        "¿Cómo evitan que la IA se invente cifras?"
+      ],
+      "withoutAi": [
+        "¿Necesito la IA?", "¿Puedo desactivar la IA?", "¿Funciona sin IA?"
+      ],
+      "hiding": [
+        "¿Qué es la agregación segura?", "¿Por qué están ocultas las tablas?", "¿Cómo suman los hospitales sus cifras?"
+      ],
+      "otherSites": [
+        "¿Cuáles son las otras páginas web?", "¿A qué otras páginas preguntan?", "¿Cuántas páginas web hay?"
+      ],
+      "tracks": [
+        "¿Usan cookies?", "¿Puedo borrar mis datos?", "¿Necesito una cuenta?"
+      ],
+      "whoSees": [
+        "¿Qué pasa con mis respuestas?"
+      ],
+      "whoRuns": [
+        "¿Cuántos hospitales hay aquí?"
+      ],
+      "whereFrom": [
+        "¿Qué datos usan?"
+      ],
+      "whatThisIs": [
+        "¿Qué es A Hundred Like You?"
+      ],
+      "abroad": [
+        "¿Es solo para Inglaterra?"
+      ]
+    },
+    "others": [
+        "¿Puedo cruzar las piernas?", "La rodilla me hace ruido", "¿Puedo confiar en mi cirujano?", "¿Tengo que tener en cuenta algo?", "¿Se nota mucho la cicatriz?", "¿Puedo hacerlo sin muletas?",
+        "¿Qué pasa con mis medicinas?", "¿Me puede fallar la rodilla?", "¿Se equivoca mucho el cirujano?", "¿Puedo borrar el dolor?"
+    ]
+  },
+  "fr": {
+    "asked": {
+      "madeUp": [
+        "Est-ce que l'IA invente des choses ?", "Et si l'IA se trompe ?", "Puis-je faire confiance à l'IA ?", "Pourquoi y a-t-il des mots barrés ?", "Que fait l'IA ici ?", "Quelle différence avec ChatGPT ?"
+      ],
+      "withoutAi": [
+        "Est-ce que j'ai besoin de l'IA ?", "Puis-je désactiver l'IA ?", "Ça marche sans IA ?"
+      ],
+      "hiding": [
+        "Pourquoi les tableaux sont-ils cachés ?", "Comment les hôpitaux additionnent-ils leurs chiffres ?", "Qu'est-ce que l'agrégation sécurisée ?"
+      ],
+      "otherSites": [
+        "Quels sont les autres sites ?", "Combien de sites y a-t-il ?"
+      ],
+      "tracks": [
+        "Utilisez-vous des cookies ?", "Puis-je supprimer mes données ?"
+      ],
+      "whoSees": [
+        "Que faites-vous de mes réponses ?"
+      ],
+      "whereFrom": [
+        "Quelles données utilisez-vous ?"
+      ],
+      "abroad": [
+        "C'est seulement pour l'Angleterre ?"
+      ]
+    },
+    "others": [
+        "Mon genou fait du bruit", "Puis-je croiser les jambes ?", "Est-ce que je peux faire confiance au chirurgien ?", "Faut-il tenir compte de mon âge ?", "Puis-je marcher sans béquilles ?",
+        "J'ai besoin d'aide pour m'habiller", "Est-ce que le chirurgien se trompe parfois ?", "Que faites-vous pour la douleur ?", "Et si ça se passe mal ?"
+    ]
+  },
+  "de": {
+    "asked": {
+      "madeUp": [
+        "Erfindet die KI Dinge?", "Was ist, wenn die KI falsch liegt?", "Kann ich der KI vertrauen?", "Warum sind Wörter durchgestrichen?", "Was macht die KI hier?", "Was ist der Unterschied zu ChatGPT?",
+        "Kann sich die KI irren?"
+      ],
+      "withoutAi": [
+        "Brauche ich die KI?", "Kann ich die KI ausschalten?", "Geht das auch ohne KI?"
+      ],
+      "hiding": [
+        "Warum sind die Tabellen versteckt?", "Wie werden die Tabellen der Krankenhäuser zusammengezählt?", "Was ist sichere Aggregation?"
+      ],
+      "otherSites": [
+        "Welche anderen Websites fragen Sie?", "Wie viele Websites gibt es?"
+      ],
+      "tracks": [
+        "Benutzen Sie Cookies?", "Kann ich meine Daten löschen?"
+      ],
+      "whoSees": [
+        "Was passiert mit meinen Antworten?"
+      ],
+      "whereFrom": [
+        "Welche Daten benutzen Sie?"
+      ],
+      "abroad": [
+        "Gilt das nur für England?"
+      ]
+    },
+    "others": [
+        "Mein Knie macht Geräusche", "Kann ich die Beine übereinanderschlagen?", "Kann ich meinem Arzt vertrauen?", "Ist ein künstliches Gelenk besser?", "Muss ich mich beim Physiotherapeuten anmelden?",
+        "Geht das auch ohne Krücken?", "Brauche ich einen Stock?", "Was passiert mit meinem Knie?", "Kann ich nur kurz sitzen?", "Auch für ältere Leute?"
+    ]
+  },
+  "it": {
+    "asked": {
+      "madeUp": [
+        "L'IA inventa le cose?", "E se l'IA sbaglia?", "Posso fidarmi dell'IA?", "Perché ci sono parole barrate?", "Che cosa fa l'IA qui?", "Che differenza c'è con ChatGPT?"
+      ],
+      "withoutAi": [
+        "Ho bisogno dell'IA?", "Posso spegnere l'IA?", "Funziona senza IA?"
+      ],
+      "hiding": [
+        "Perché le tabelle sono nascoste?", "Come si sommano i numeri degli ospedali?"
+      ],
+      "otherSites": [
+        "Quali sono gli altri siti?", "Quanti siti ci sono?"
+      ],
+      "tracks": [
+        "Usate i cookie?", "Posso cancellare i miei dati?"
+      ],
+      "whoSees": [
+        "Che cosa fate con le mie risposte?"
+      ],
+      "whereFrom": [
+        "Quali dati usate?"
+      ],
+      "abroad": [
+        "Vale solo per l'Inghilterra?"
+      ]
+    },
+    "others": [
+        "Ho male ai piedi", "Il ginocchio fa rumore", "Posso accavallare le gambe?", "Posso fidarmi del chirurgo?", "Posso stare vicino ai miei nipoti?", "Ho bisogno del bastone?",
+        "Funziona anche senza stampelle?", "Devo tenere conto dell'età?", "Mi fa male anche l'altro ginocchio, cosa posso prendere?", "Che cosa fate per il dolore?"
+    ]
+  },
+  "pt": {
+    "asked": {
+      "madeUp": [
+        "A IA inventa coisas?", "E se a IA se enganar?", "Posso confiar na IA?", "Porque há palavras riscadas?", "O que faz a IA aqui?", "Qual é a diferença para o ChatGPT?"
+      ],
+      "withoutAi": [
+        "Preciso da IA?", "Posso desligar a IA?", "Funciona sem IA?"
+      ],
+      "hiding": [
+        "Porque é que as tabelas estão escondidas?", "Como somam os hospitais os seus números?"
+      ],
+      "otherSites": [
+        "Quais são os outros sites?", "Quantos sites há?"
+      ],
+      "tracks": [
+        "Usam cookies?", "Posso apagar os meus dados?"
+      ],
+      "whoSees": [
+        "O que acontece às minhas respostas?"
+      ],
+      "whereFrom": [
+        "Que dados usam?"
+      ],
+      "abroad": [
+        "É só para Inglaterra?"
+      ]
+    },
+    "others": [
+        "O joelho faz barulho", "Eu ia à igreja todos os domingos", "Posso cruzar as pernas?", "Posso confiar no médico?", "Preciso de muletas?", "Funciona sem bengala?", "Tenho de ter em conta a idade?",
+        "O que acontece ao meu joelho?", "Posso apagar a luz sem me levantar?", "Há risco de infeção?"
+    ]
+  },
+  "pl": {
+    "asked": {
+      "madeUp": [
+        "Czy AI zmyśla?", "A jeśli AI się myli?", "Czy mogę zaufać AI?", "Dlaczego niektóre słowa są skreślone?", "Co tu robi AI?", "Czym to się różni od ChatGPT?"
+      ],
+      "withoutAi": [
+        "Czy potrzebuję AI?", "Czy mogę wyłączyć AI?", "Czy to działa bez AI?"
+      ],
+      "hiding": [
+        "Dlaczego tabele są ukryte?", "Jak szpitale sumują swoje liczby?"
+      ],
+      "otherSites": [
+        "Jakie inne strony pytacie?", "Ile jest stron?"
+      ],
+      "tracks": [
+        "Czy używacie plików cookie?", "Czy mogę usunąć swoje dane?"
+      ],
+      "whoSees": [
+        "Co się dzieje z moimi odpowiedziami?"
+      ],
+      "whereFrom": [
+        "Jakich danych używacie?"
+      ],
+      "abroad": [
+        "Czy to tylko dla Anglii?"
+      ]
+    },
+    "others": [
+        "Kolano strzela przy chodzeniu", "Czy mogę zakładać nogę na nogę?", "Czy mogę zaufać lekarzowi?", "Czy potrzebuję kul?", "Czy to działa bez kul?", "Co się dzieje z moim kolanem?",
+        "Czy muszę się zapisać na rehabilitację?", "Czy to tylko ból?", "Jakie inne ćwiczenia pomagają?"
+    ]
+  },
+  "ro": {
+    "asked": {
+      "madeUp": [
+        "Inteligența artificială inventează lucruri?", "Și dacă AI-ul greșește?", "Pot avea încredere în AI?", "De ce sunt cuvinte tăiate?", "Ce face AI-ul aici?", "Care e diferența față de ChatGPT?"
+      ],
+      "withoutAi": [
+        "Am nevoie de AI?", "Pot opri AI-ul?", "Merge și fără AI?"
+      ],
+      "hiding": [
+        "De ce sunt ascunse tabelele?", "Cum se adună cifrele spitalelor?"
+      ],
+      "otherSites": [
+        "Care sunt celelalte site-uri?", "Câte site-uri sunt?"
+      ],
+      "tracks": [
+        "Folosiți cookie-uri?", "Pot șterge datele mele?"
+      ],
+      "whoSees": [
+        "Ce se întâmplă cu răspunsurile mele?"
+      ],
+      "whereFrom": [
+        "Ce date folosiți?"
+      ],
+      "abroad": [
+        "Este doar pentru Anglia?"
+      ]
+    },
+    "others": [
+        "Genunchiul face zgomot", "Ai vreun sfat?", "Pot să stau picior peste picior?", "Pot avea încredere în medic?", "Am nevoie de baston?", "Merge și fără cârje?", "Trebuie să țin cont de vârstă?",
+        "Ce se întâmplă cu genunchiul meu?", "Ce ai făcut azi?", "Este doar durere?"
+    ]
+  },
+  "tr": {
+    "asked": {
+      "madeUp": [
+        "Yapay zekâ bir şeyler uyduruyor mu?", "Ya yapay zekâ yanılırsa?", "Yapay zekâya güvenebilir miyim?", "Neden bazı sözcüklerin üstü çizili?", "Yapay zekâ burada ne yapıyor?", "ChatGPT'den farkı ne?"
+      ],
+      "withoutAi": [
+        "Yapay zekâya ihtiyacım var mı?", "Yapay zekâyı kapatabilir miyim?", "Yapay zekâ olmadan çalışır mı?"
+      ],
+      "hiding": [
+        "Tablolar neden gizli?", "Hastanelerin sayıları nasıl toplanıyor?"
+      ],
+      "otherSites": [
+        "Diğer siteler hangileri?", "Kaç site var?"
+      ],
+      "tracks": [
+        "Çerez kullanıyor musunuz?", "Verilerimi silebilir miyim?"
+      ],
+      "whoSees": [
+        "Yanıtlarıma ne oluyor?"
+      ],
+      "whereFrom": [
+        "Hangi verileri kullanıyorsunuz?"
+      ],
+      "abroad": [
+        "Bu yalnızca İngiltere için mi?"
+      ]
+    },
+    "others": [
+        "Dizim ses çıkarıyor", "Bacak bacak üstüne atabilir miyim?", "Doktoruma güvenebilir miyim?", "Bastona ihtiyacım var mı?", "Koltuk değneği olmadan yürür müyüm?", "Dizime ne oluyor?",
+        "Diğer dizim de ağrıyor", "Bu yalnızca ağrı mı?", "Kaç gün hastanede kalırım?"
+    ]
+  },
+  "zh": {
+    "asked": {
+      "madeUp": [
+        "AI会编造吗？", "如果AI错了怎么办？", "我能相信AI吗？", "为什么有些字被划掉了？", "AI在这里做什么？", "这和ChatGPT有什么区别？", "你们怎么防止AI编造数字？"
+      ],
+      "withoutAi": [
+        "我需要用AI吗？", "可以关掉AI吗？", "没有AI能用吗？"
+      ],
+      "hiding": [
+        "什么是安全聚合？", "为什么要把表格藏起来？", "医院的数字是怎么加起来的？"
+      ],
+      "otherSites": [
+        "其他网站是哪些？", "你们还问哪些网站？", "一共有多少个网站？"
+      ],
+      "tracks": [
+        "你们用Cookie吗？", "可以删除我的数据吗？", "需要注册吗？"
+      ],
+      "whoSees": [
+        "我的回答会怎么处理？"
+      ],
+      "whoRuns": [
+        "这里有多少家医院？"
+      ],
+      "whereFrom": [
+        "你们用的是什么数据？"
+      ],
+      "abroad": [
+        "只有英格兰的吗？"
+      ]
+    },
+    "others": [
+        "我的膝盖走路会响", "我可以跷二郎腿吗？", "我能相信我的医生吗？", "我需要用拐杖吗？", "不用拐杖能走吗？", "我的膝盖会怎么样？", "需要挂号吗？", "只是疼吗？", "怎么加强锻炼？", "这附近有几家医院？"
+    ]
+  }
+}

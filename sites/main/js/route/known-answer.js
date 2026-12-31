@@ -88,6 +88,23 @@ function sayTooOld({ visit, words, named, say }) {
 const isAboutACard = ({ visit, finder, words, named }) =>
   finder.isJust("works", words) && visit.cards.some(({ ref }) => named.includes(ref));
 
+// How many hospitals there are, or null as long as the page has not read it.
+const hospitals = (visit) => visit.partners?.hospitals().length || null;
+const sayWhoRuns = ({ visit, say }) => say.whoRuns(hospitals(visit));
+
+// "Does the AI make things up?" "Why are the tables hidden?" "Do you use cookies?" See Words.asksHowItWorks.
+const ON_HOW_IT_WORKS = {
+  madeUp: ({ say }) => say.neverCounts,
+  withoutAi: ({ say }) => say.withoutAi,
+  hiding: (message) => joined([message.say.hidesTables, sayWhoRuns(message)]),
+  otherSites: ({ visit, say }) => say.otherSites(hospitals(visit)),
+  tracks: ({ say }) => joined([say.noCookies, say.whoSees]),
+};
+const HOW_IT_WORKS = {
+  when: ({ finder, words }) => finder.asksHowItWorks(words),
+  says: (message, what) => ON_HOW_IT_WORKS[what](message),
+};
+
 // What no desk knows more about, and then what is for the page as long as no desk has a card on it: see kinds.js.
 const BEFORE_THE_DESKS = {
   "hello, or what comes next": {
@@ -107,15 +124,13 @@ const BEFORE_THE_DESKS = {
     when: ({ finder, words }) => finder.isJust("wrong", words),
     says: ({ visit, say }) => sayRisks(visit, say),
   },
+  "how the page works": HOW_IT_WORKS,
   "which hospital is best": {
     when: ({ visit, words, asks }) => asks("ranking") || (asks("worse") && visit.partners?.countPlaces?.(words) > 1),
     says: ({ say }) => say.noRanking,
   },
   "what a desk is": { when: ({ asks }) => asks("desks"), says: ({ say }) => say.aboutDesks },
-  "who runs the desks": {
-    when: ({ asks }) => asks("whoRuns") && !asks("behindPage"),
-    says: ({ visit, say }) => say.whoRuns(visit.partners?.hospitals().length || null),
-  },
+  "who runs the desks": { when: ({ asks }) => asks("whoRuns") && !asks("behindPage"), says: sayWhoRuns },
   "a desk has a card on it, so not what follows": { when: ({ visit, words }) => hasACard(visit, words) },
   "whether they are too old": {
     when: ({ visit, words, asks }) => asks("tooOld") && !asksAtAPlace(visit, words),
@@ -197,6 +212,11 @@ const ANSWERS = {
     },
     says: (_, plan) => plan,
   },
+  // "Can I trust the AI?" is no doubt about a figure.
+  "how the page works, and nothing else": {
+    ...HOW_IT_WORKS,
+    when: (message) => !message.isFirst && message.finder.asksOneThing(message.words) && HOW_IT_WORKS.when(message),
+  },
   // Whoever has lost hope gets an answer here. The rest is for the tool that counts it.
   "the figure for other people": {
     when: ({ visit, named }) => comparisonAsked(visit, named),
@@ -217,7 +237,7 @@ const ANSWERS = {
   "who the hundred people are": {
     when: ({ visit, words, named, asks }) =>
       asks("alike") &&
-      !["compare", "desks", "whoRuns"].some(asks) &&
+      !["compare", "desks", "whoRuns", "privacy"].some(asks) &&
       !asksAtAPlace(visit, words) &&
       figureMeant(visit, "", named),
     says: ({ visit, say }, question) => say.alike(question, visit.hasAges(question.id)),

@@ -122,6 +122,11 @@ export default {
   whoSees: "Quand l'IA est activée, elle lit ce que vous écrivez et les objectifs de votre liste. Vos réponses sur vous-même ne quittent jamais cette page, et je vous demande avant d'envoyer quoi que ce soit à un autre site.",
   aboutDesks: "Chaque guichet est un petit site à nous qui parle pour les personnes opérées dans un hôpital. Quand vous regardez un objectif, ils comptent tous ensemble.",
   whoRuns: (all) => `Aucun hôpital ne tient encore le sien. Nous avons fait ${all ? `les ${all} guichets` : "tous ces guichets"} à partir d'une liste publique, donc nous savons ce que contient chaque tableau. Quand les hôpitaux tiendront le leur, personne ne pourra lire un seul de ces tableaux, et nous non plus.`,
+  neverCounts: "Une IA peut inventer des choses, alors ici elle trouve les mots et ne compte jamais : c'est la page elle-même qui compte les réponses que les gens ont données. La page cherche aussi les chiffres qu'une IA invente, et les barre.", // not read yet
+  withoutAi: "Vous pouvez désactiver l'IA et continuer en touchant les boutons : la page compte tout aussi bien.", // not read yet
+  hidesTables: "Le site de chaque hôpital cache son tableau sous des nombres aléatoires, et on ne peut lire que la somme de toute une région.", // not read yet
+  otherSites: (all) => `Il y a un petit site pour chacun des ${all ? `${all} ` : ""}hôpitaux, un sur les études et un sur la convalescence, tous faits par nous. Si vous dites oui, je peux aussi interroger trois sites d'autres équipes : CiteGuard sur les études, Endpoint Primer sur les mots de la recherche et Sow Clock sur les semis.`, // not read yet
+  noCookies: "Ici, il n'y a ni comptes ni cookies, et nous ne comptons pas votre visite.", // not read yet
   slow: "J'ai fait une recherche par mots clés, parce que l'IA est lente en ce moment.",
   noAi: "Sans IA, j'ai cherché les mots que je connais.",
   needsAi: "Sans IA, je ne peux pas répondre à cela.",

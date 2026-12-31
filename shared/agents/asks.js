@@ -35,6 +35,12 @@
 //   coward, afraid          somebody needs a kind word first
 //   ai                      which AI answers, where it runs, who pays for it and what it costs
 //   owner, source, guide, page, privacy   the page itself
+//   madeUp                  whether an AI makes things up, gets them wrong or can be trusted, and what it is here for
+//   withoutAi               whether they need the AI, and whether it can be turned off
+//   hiding                  how the tables of the hospitals are hidden and added up
+//   otherSites              which other websites this one asks
+//   tracks                  cookies, accounts, and whether we keep anything that can be deleted
+//   theAi                   the words for an AI, a part of these
 //   howManyAnswered         which share of the people answered at all: "What percentage replied?"
 //   itsRange                the interval around our figure, or how that was worked out: "What is the confidence interval?"
 //   otherRange              a range that is none of ours: how far a knee bends, or prices

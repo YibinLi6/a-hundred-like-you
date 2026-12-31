@@ -41,6 +41,8 @@ const THE_PAGE =
 // What people ask about the page itself: which AI answers and who pays for it, whose the page is, where its
 // figures come from, who is answering, and what it is for. asks.js has the words for all they may ask.
 const ABOUT_THE_PAGE = ["ai", "owner", "source", "guide", "page"];
+// And what they ask about how it works. The main page has a sentence of its own for each.
+const HOW_IT_WORKS = ["madeUp", "withoutAi", "hiding", "otherSites", "tracks"];
 // The recovery desk has a card on this. "Does somebody come to my home and help?" is not about who is
 // talking here, and "Can I have it if I live alone?" is not for a doctor.
 const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living alone" || topic === "help at home");
@@ -311,6 +313,7 @@ export class Words extends GoalMatcher {
       this.asksWhetherToOperate(request) ||
       this.asksOnlyTheChoice(request) ||
       this.asksAboutThePage(request) ||
+      this.asksHowItWorks(request) ||
       this.asksADoctor(request) ||
       ["privacy", "alike"].some((kind) => isAsked(kind, request, codes));
     const open = requestsIn(text).filter((request) => !isOurs(request));
@@ -342,6 +345,7 @@ export class Words extends GoalMatcher {
       this.onlyAsks(one) &&
       !this.asksWhetherToOperate(one) &&
       !this.asksAboutThePage(one) &&
+      !this.asksHowItWorks(one) &&
       !["sheet", "privacy", "meaning", "compare"].some((kind) => isAsked(kind, one, this.codes));
     const { asked, unasked } = this.readRequest(told.join(" "));
     return questions.every(isOpen) && !asked.length && !unasked.length && !isAsked("ill", text, this.codes);
@@ -390,6 +394,11 @@ export class Words extends GoalMatcher {
     const isOne = (kind, request) =>
       isAsked(kind, request, this.codes) && !(kind === "ai" && this.#asksWhatATreatmentCosts(request));
     return ABOUT_THE_PAGE.find((kind) => requests.some((request) => isOne(kind, request))) ?? null;
+  }
+
+  /** Whether they ask how the page works: "madeUp", "withoutAi", "hiding", "otherSites", "tracks", or null. */
+  asksHowItWorks(text) {
+    return HOW_IT_WORKS.find((kind) => this.asks(kind, text)) ?? null;
   }
 
   #asksWhatATreatmentCosts(request) {

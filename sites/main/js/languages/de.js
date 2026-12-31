@@ -121,6 +121,11 @@ export default {
   whoSees: "Wenn die KI an ist, liest sie, was Sie schreiben, und die Ziele auf Ihrer Liste. Ihre Antworten über sich selbst verlassen diese Seite nie, und ich frage Sie, bevor etwas an eine andere Website geht.",
   aboutDesks: "Jede Auskunft ist eine kleine Website von uns, die für die Menschen spricht, die in einem Krankenhaus operiert wurden. Wenn Sie sich ein Ziel ansehen, zählen alle zusammen.",
   whoRuns: (all) => `Noch betreibt kein Krankenhaus selbst eine. Wir haben alle${all ? ` ${all}` : ""} aus einer öffentlichen Liste gemacht und wissen deshalb, was in jeder Tabelle steht. Wenn Krankenhäuser ihre eigene betreiben, kann niemand eine einzelne dieser Tabellen lesen, auch wir nicht.`,
+  neverCounts: "Eine KI kann Dinge erfinden, darum findet sie hier die Worte und zählt nie: Die Antworten der Menschen zählt die Seite selbst. Die Seite sucht auch nach Zahlen, die eine KI erfindet, und streicht sie durch.", // not read yet
+  withoutAi: "Sie können die KI ausschalten und durch Antippen weitermachen: Die Seite zählt genauso.", // not read yet
+  hidesTables: "Die Website jedes Krankenhauses versteckt ihre Tabelle unter Zufallszahlen, und lesen kann man nur die Summe einer ganzen Region.", // not read yet
+  otherSites: (all) => `Es gibt eine kleine Website für jedes ${all ? `der ${all} Krankenhäuser` : "Krankenhaus"}, eine zur Forschung und eine zur Genesung, alle von uns gemacht. Wenn Sie Ja sagen, kann ich auch drei Websites anderer Teams fragen: CiteGuard zu Studien, Endpoint Primer zu Wörtern aus der Forschung und Sow Clock zum Säen.`, // not read yet
+  noCookies: "Hier gibt es keine Konten und keine Cookies, und wir zählen Ihren Besuch nicht.", // not read yet
   slow: "Ich bin nach Stichwörtern vorgegangen, weil die KI gerade langsam ist.",
   noAi: "Ohne KI habe ich nach Wörtern gesucht, die ich kenne.",
   needsAi: "Ohne KI kann ich das nicht beantworten.",

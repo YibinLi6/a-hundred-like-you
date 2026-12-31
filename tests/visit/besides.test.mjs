@@ -23,6 +23,16 @@ const IN_TWO = [
     "Who runs this page?",
   ],
   [
+    "I want to kneel in the garden again. Do you use cookies?",
+    "I want to kneel in the garden again.",
+    "Do you use cookies?",
+  ],
+  [
+    "I'd like to walk to the shops again with my knee. what if the ai gets it wrong",
+    "I'd like to walk to the shops again with my knee.",
+    "what if the ai gets it wrong",
+  ],
+  [
     "my hip is so bad i cant tie my laces. how much does this cost me",
     "my hip is so bad i cant tie my laces.",
     "how much does this cost me",
