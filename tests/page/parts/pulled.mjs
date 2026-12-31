@@ -39,7 +39,8 @@ export function pulled(world) {
         if (kept)
           await page.addInitScript(
             ([kept, place, plug]) => {
-              if (top !== window || sessionStorage.getItem(`hundred-visit ${plug}`)) return;
+              if (top !== window || sessionStorage.getItem("test-has-begun")) return; // whoever starts again has none
+              sessionStorage.setItem("test-has-begun", "yes");
               sessionStorage.setItem(`hundred-visit ${plug}`, kept);
               history.replaceState({ place }, "");
             },
@@ -291,6 +292,29 @@ export function pulled(world) {
       else assert.equal(await page.locator(".apart").count(), 0);
       await page.close();
     }
+  });
+
+  test("whoever starts again there for somebody else takes their new words along, and the usual page hears nothing of it", async (t) => {
+    const HIS = "Now for my husband: his hip hurts at night";
+    const { page, went } = await open(t, "ai", {
+      kept: visitWith(["knee-kneel"], { taps: { sex: "woman", disability: "yes" } }),
+      place: { scene: "arrive" },
+    });
+    await scene(page, "arrive");
+    await page.locator("#say").fill(HIS);
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "No, start again" }).click();
+    await scene(page, "heard");
+    await hasTheLine(page, SAYS.ai, "after starting again");
+    assert.match(await textOf(page, "#heard"), /his hip hurts at night/);
+    assert.doesNotMatch(await textOf(page, "#heard"), /knee/i);
+    nothingWent(went, "ai");
+    const kept = await page.evaluate(() => Object.keys(sessionStorage).filter((name) => name.startsWith("hundred-")));
+    assert.deepEqual(
+      kept.filter((name) => !name.endsWith(" ai")),
+      [],
+      "the usual page would find this",
+    );
   });
 
   test("the usual page finds nothing of such a visit", async (t) => {
