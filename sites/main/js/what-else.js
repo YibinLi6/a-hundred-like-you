@@ -5,6 +5,7 @@
 
 import { joined, sentencesOf } from "../agents/caption.js";
 import { clauses, fold } from "../agents/quotes.js";
+import { DANGERS, topicsIn, TROUBLES } from "../agents/topics.js";
 import { facts } from "./page/facts.js";
 import { sentencesIn } from "./sentences.js";
 
@@ -28,14 +29,16 @@ const OF_FIGURES =
 // And "Can I trust my surgeon?" doubts a person.
 const DOCTOR =
   /\b(?:surgeons?|doctors?|consultants?|nurses?|physios?|cirujan\w*|medic\w*|enferm\w*|chirurg\w*|docteur\w*|infirm\w*|arzt\w*|doktor\w*|cirurgi\w*|lekarz\w*|cerrah\w*)\b|[医醫][生师師]|大夫|[护護]士/;
-const isAboutALegOrADoctor = (sentence) => {
+// "Is it accurate that a sore calf is a bad sign?" is about the calf.
+const isOnATrouble = (sentence) =>
+  topicsIn(sentence).some((topic) => DANGERS.includes(topic) || TROUBLES.includes(topic));
+const isAboutTheirs = (sentence) => {
   const { text } = fold(sentence);
-  return (LEG.test(text) || DOCTOR.test(text)) && !OF_FIGURES.test(text);
+  return (LEG.test(text) || DOCTOR.test(text) || isOnATrouble(sentence)) && !OF_FIGURES.test(text);
 };
 /** Whether somebody asks what our figures are worth when most people did not answer. */
 const doubtsTheFigures = (finder, words) =>
-  finder.asks("howManyAnswered", words) ||
-  finder.sentencesWith("doubt", words).some((one) => !isAboutALegOrADoctor(one));
+  finder.asks("howManyAnswered", words) || finder.sentencesWith("doubt", words).some((one) => !isAboutTheirs(one));
 
 // The guard's readers of shares and times. They come with the first message, as all of the guard does, so that the page
 // opens fast. Until then nothing is found.

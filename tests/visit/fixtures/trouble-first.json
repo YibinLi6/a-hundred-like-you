@@ -1,0 +1,53 @@
+{
+  "en": {
+    "page": [
+      "My leg is swollen since the operation. Can I trust the AI?",
+      "My leg is swollen since the operation. Is this the NHS?",
+      "My leg is swollen since the operation and I don't know if I can trust the AI",
+      "My wound is red. Do I need the AI for this?",
+      "My wound looks red. Is this accurate?",
+      "I tapped the wrong button and my leg is numb",
+      "I've been sick since the op. Do you get things wrong?"
+    ],
+    "sheet": [
+      "My leg is swollen since the operation. Can I show this to my doctor?",
+      "I've got a temperature of 39, can I show this to my nurse?"
+    ]
+  },
+  "es": {
+    "page": ["Tengo la pierna hinchada desde la operación. ¿Puedo fiarme de la IA?"],
+    "sheet": ["Tengo la pierna hinchada desde la operación. ¿Puedo enseñarle esto a mi médico?"]
+  },
+  "fr": {
+    "page": ["J'ai la jambe gonflée depuis l'opération. Peut-on faire confiance à l'IA ?"],
+    "sheet": ["J'ai la jambe gonflée depuis l'opération. Est-ce que je peux montrer ça à mon médecin ?"]
+  },
+  "de": {
+    "page": ["Mein Bein ist seit der OP geschwollen. Kann ich der KI trauen?"],
+    "sheet": ["Mein Bein ist seit der OP geschwollen. Kann ich das ausdrucken?"]
+  },
+  "it": {
+    "page": ["La gamba è gonfia dopo l'operazione. Posso fidarmi dell'IA?"],
+    "sheet": ["La gamba è gonfia dopo l'operazione. Posso farlo vedere al medico?"]
+  },
+  "pt": {
+    "page": ["A perna está inchada desde a operação. Posso confiar na IA?"],
+    "sheet": ["A perna está inchada desde a operação. Posso mostrar isto ao meu médico?"]
+  },
+  "pl": {
+    "page": ["Po operacji noga jest spuchnięta. Czy mogę ufać AI?"],
+    "sheet": ["Po operacji noga jest spuchnięta. Czy mogę to pokazać lekarzowi?"]
+  },
+  "ro": {
+    "page": ["Piciorul e umflat de la operație. Pot avea încredere în AI?"],
+    "sheet": ["Piciorul e umflat de la operație. Pot să-i arăt asta medicului?"]
+  },
+  "tr": {
+    "page": ["Ameliyattan beri bacağım şiş. Yapay zekâya güvenebilir miyim?"],
+    "sheet": ["Ameliyattan beri bacağım şiş. Bunu doktoruma gösterebilir miyim?"]
+  },
+  "zh": {
+    "page": ["手术后我的腿很肿。可以相信人工智能吗？"],
+    "sheet": ["手术后我的腿很肿。我可以把这个给医生看吗？"]
+  }
+}

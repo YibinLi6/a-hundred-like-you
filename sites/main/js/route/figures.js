@@ -8,6 +8,7 @@ import { countWhatIsAsked, figureAsked, sayWhatIsAsked } from "../figure-asked.j
 import { asksAtAPlace } from "../hospital-desk.js";
 import { asksOfOurRange } from "../our-range.js";
 import { overallOf, sentencesIn, worriesOf } from "../sentences.js";
+import { isInTroubleToday } from "../told-and-asked.js";
 import { learnWhatElse, OTHER_JOINT, sayWhoAnswered, whatElse, withWhatElse } from "../what-else.js";
 import { plainlyWanted } from "./desks.js";
 import { isAWish, isOnAnotherJoint, startsWithGoals } from "./goals-first.js";
@@ -133,7 +134,7 @@ export function sayFigure(visit, words) {
     isCounted || never?.instead || (!doubt && !toolsWanted(visit, words).length) ? sayWhatIsAsked(visit, words) : null;
   if (said) return said;
   const onStage = figureMeant(visit, "", []);
-  if (doubt) return sayWhoAnswered(finder, onStage);
+  if (doubt && !isInTroubleToday(finder, words)) return sayWhoAnswered(finder, onStage); // "My wound looks red. Is this accurate?"
   if (finder.wordsFor("whySix", words) && isForThem) return say.onlyThen;
   return theirs && onStage && !never ? say.figureOf(onStage, visit.shown(onStage.id).asked) : null;
 }

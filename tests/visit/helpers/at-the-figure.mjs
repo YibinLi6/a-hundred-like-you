@@ -44,5 +44,5 @@ export async function asking(words, { hasFigure = true, wish = WISHES.en } = {})
   await neighbours.read(words);
   await prepareFigure(visit);
   const said = neighbours.isOn ? null : knownAnswer(visit, { named: [], askedAt: new Set(), whichAi: "" });
-  return { isTheirs: neighbours.isOn, said, say: sentencesIn(finder.language), language: finder.language };
+  return { visit, isTheirs: neighbours.isOn, said, say: sentencesIn(finder.language), language: finder.language };
 }

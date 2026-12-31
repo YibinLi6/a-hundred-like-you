@@ -10,6 +10,7 @@ const RIDING = "I've ridden horses all my life. How many people get back in the 
 async function after(words, quote = words, closest = ["hip-stand"]) {
   const { visit } = await openVisit({ words: [RIDING] });
   visit.propose({ joint: "hip", unasked: [{ quote: RIDING.slice(5), closest: ["hip-walk"] }] });
+  await visit.finder.learn(words);
   visit.say(words);
   visit.propose({ joint: "hip", unasked: [{ quote, closest }] });
   return visit.goals.map((goal) => goal.quote);
@@ -59,6 +60,18 @@ test("another wish is still one, also when it is put next to the first", async (
     "Vreau și să schiez din nou",
     "Tekrar kayak yapmak da istiyorum",
     "我还想再滑雪",
+    "I want to dance better than this",
+    "I want to go dancing as well as this",
+    "I'd love to fence as well as that",
+    "Quiero nadar más que eso",
+    "Je veux danser mieux que ça",
+    "Ich will besser tanzen als das",
+    "Voglio ballare meglio di questo",
+    "Quero dançar mais do que isso",
+    "Chcę tańczyć lepiej niż to",
+    "Vreau să dansez mai mult decât asta",
+    "Bundan sonra yüzmek istiyorum",
+    "我想跳舞跳得比这个好",
   ])
     assert.equal((await after(words)).length, 2, words);
 });

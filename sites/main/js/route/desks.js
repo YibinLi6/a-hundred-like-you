@@ -5,9 +5,9 @@ import { sentencesOf } from "../../agents/caption.js";
 import { isPersonal } from "../../agents/personal.js";
 import { fold } from "../../agents/quotes.js";
 import { isOpenQuestion } from "../../agents/questions.js";
-import { desksOn, topicsIn, TROUBLES } from "../../agents/topics.js";
+import { desksOn, isDone, topicsIn, TROUBLES } from "../../agents/topics.js";
 import { asksAtAPlace } from "../hospital-desk.js";
-import { inHalves } from "../told-and-asked.js";
+import { inHalves, isInTroubleToday } from "../told-and-asked.js";
 import { OTHER_JOINT, whatElse } from "../what-else.js";
 import {
   asksAboutUs,
@@ -39,9 +39,10 @@ export function plainlyWanted(visit, words) {
   return asksAtAPlace(visit, words) ? ["my_hospital_desk", ...tools] : tools;
 }
 
-// Whoever tells one of these asks for help, without a question. But a knee swells before the operation, too. And
-// "I live alone" only tells about them when it stands next to what they want to do again.
-const ASKS_FOR_HELP = [...TROUBLES.filter((topic) => topic !== "swelling"), "told not to", "more help"];
+// Whoever tells one of these asks for help, without a question. But a knee swells before the operation, too, so that counts
+// only after it. And "I live alone" only tells about them when it stands next to what they want to do again.
+const SWELLING = "swelling",
+  ASKS_FOR_HELP = [...TROUBLES.filter((topic) => topic !== SWELLING), "told not to", "more help"];
 const ASKS_ALONE = ["living alone", "a fall"];
 
 // "I limp" is what should change. "I still limp after eight weeks" asks what to do, and no study says that.
@@ -57,7 +58,8 @@ const isStillThere = (words, topic) => {
 function asksByTelling(visit, words, topics) {
   const { goals, unasked } = visit.finder.match(words, visit.joint || "knee"),
     isAlone = !goals.length && !unasked.length;
-  const asksForHelp = (topic) => ASKS_FOR_HELP.includes(topic) || isStillThere(words, topic);
+  const asksForHelp = (topic) =>
+    ASKS_FOR_HELP.includes(topic) || (topic === SWELLING && isDone(words)) || isStillThere(words, topic);
   return topics.some(
     (topic) => (asksForHelp(topic) && (isAlone || visit.goals.length > 0)) || (isAlone && ASKS_ALONE.includes(topic)),
   );
@@ -115,6 +117,9 @@ export function byTopic(visit, words) {
 export function toolsFrom(visit, words, about, isForOne) {
   if (visit.finder.onlyLeadsUp(words) || whatElse(visit.finder, words).notTold === OTHER_JOINT || !isForOne) return [];
   const tools = plainlyWanted(visit, about);
+  // "I've got a temperature of 39, can I show this to my nurse?" What a desk knows about that comes before the sheet.
+  if (tools.join() === TOOL_FOR.sheet && isInTroubleToday(visit.finder, about))
+    return [...byTopic(visit, about), ...tools];
   return tools.length ? tools : byTopic(visit, about);
 }
 

@@ -7,26 +7,40 @@ import { sentencesOf } from "../../agents/caption.js";
 import { contentWords, fold } from "../../agents/quotes.js";
 import { halvesOf } from "../besides.js";
 import { inHalves, isInTroubleToday, questionsIn } from "../told-and-asked.js";
-import { mayBeAskedApart, toolsFrom } from "./desks.js";
-import { A_THING, namesAWish, tellsAWish, THINGS, WHERE_IT_ASKS } from "./kinds.js";
+import { mayBeAskedApart, TOOL_FOR, toolsFrom } from "./desks.js";
+import { A_THING, asksAboutUs, namesAWish, tellsAWish, THINGS, WHERE_IT_ASKS } from "./kinds.js";
 
 // --- Its two halves -------------------------------------------------------------------------------
 
 export const latestWords = (visit) => visit.words.at(-1) ?? "";
 
-const read = new WeakMap(); // visit > { key, halves } of its last message. A turn asks for them ten times, and a phone needs a while for them
+const asksForTheSheet = ({ finder }, words) => finder.asksFor(words).includes("sheet");
+// "My wound is red. Do I need the AI for this?" As long as no wish is there, the trouble comes before a question about the
+// page, and before the sheet. This is all but that question, or nothing.
+function troubleIn(visit, words) {
+  const { finder, joint } = visit;
+  if (!isInTroubleToday(finder, words)) return "";
+  const isOnUs = (one) =>
+      asksForTheSheet(visit, one) || asksAboutUs(visit, one) || finder.sentencesWith("doubt", one).length > 0,
+    told = sentencesOf(words).filter((one) => !isOnUs(one)),
+    said = told.join(" "),
+    { goals, unasked } = finder.match(said, joint || "knee");
+  const isNoWish = !unasked.length && goals.every(({ question }) => finder.byId.get(question).kind === "worry");
+  return told.length < sentencesOf(words).length && isNoWish && isInTroubleToday(finder, said) ? said : "";
+}
+
+const read = new WeakMap(); // visit > { key, halves: { wish, question, trouble } } of its last message. A turn asks for them ten times, and a phone needs a while for them
 function halves(visit) {
   const words = latestWords(visit),
     key = [visit.joint, visit.finder.language, knownAsks().length, words].join(" ");
-  if (read.get(visit)?.key !== key)
+  if (read.get(visit)?.key !== key) {
+    const isForADesk = (piece) => toolsFrom(visit, piece, piece, mayBeAskedApart(visit, piece, words)).length > 0,
+      trouble = troubleIn(visit, words);
     read.set(visit, {
       key,
-      halves: halvesOf(
-        visit,
-        words,
-        (piece) => toolsFrom(visit, piece, piece, mayBeAskedApart(visit, piece, words)).length > 0,
-      ),
+      halves: trouble ? { wish: words, question: "", trouble } : halvesOf(visit, words, isForADesk),
     });
+  }
   return read.get(visit).halves;
 }
 
@@ -34,8 +48,8 @@ function halves(visit) {
 export const wishIn = (visit) => halves(visit).wish;
 /** The question that came next to a goal in the last message, or nothing. */
 export const questionBesides = (visit) => halves(visit).question;
-/** What the last message asks: that question, or else all of it. */
-export const questionIn = (visit) => questionBesides(visit) || latestWords(visit);
+/** What the last message asks: that question, or else all of it, or the trouble that comes before a question about the page. */
+export const questionIn = (visit) => questionBesides(visit) || halves(visit).trouble || latestWords(visit);
 
 // "What does that mean?" right after the guide named a card is about that card.
 export const cardMeant = (visit, named) =>
@@ -102,5 +116,8 @@ export function toolsWanted(
   words = questionIn(visit),
   message = words === questionIn(visit) ? latestWords(visit) : words,
 ) {
-  return toolsFrom(visit, words, wordsForADesk(visit, words, message), mayBeForADesk(visit, words, message));
+  const tools = toolsFrom(visit, words, wordsForADesk(visit, words, message), mayBeForADesk(visit, words, message));
+  // "My leg is swollen since the operation. Can I show this to my doctor?" The letter is about the leg, and the sheet comes next.
+  const isLeft = words === halves(visit).trouble && asksForTheSheet(visit, latestWords(visit));
+  return isLeft ? [...new Set([...tools, TOOL_FOR.sheet])] : tools;
 }

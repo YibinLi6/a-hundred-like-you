@@ -277,7 +277,7 @@ const ANSWERS = {
   "how many die": { when: ({ finder, words }) => finder.asksAboutDying(words), says: ({ say }) => say.nobodyCounted },
   // "So nobody knows about riding?" "Is that the same as riding, though?"
   "whether anybody knows of what nobody was asked about": {
-    when: ({ visit, words }) => (asksWhoKnows(words) || isARemark(words)) && neverAsked(visit, words),
+    when: ({ visit, finder, words }) => (asksWhoKnows(words) || isARemark(words, finder)) && neverAsked(visit, words),
     says: ({ visit, say }, topic) => sayNeverAsked(visit, topic, say),
   },
   "how something went that nobody was asked about": {

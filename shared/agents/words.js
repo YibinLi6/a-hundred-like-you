@@ -33,7 +33,7 @@ import { GoalMatcher, WITHOUT } from "./match-goals.js";
 import { HAN } from "./phrases.js";
 import { asksOpenly, isQuestion, requestsIn, sentencesIn, SHORT, toldIn } from "./questions.js";
 import { clauses, fold } from "./quotes.js";
-import { byRank, CANT_WAIT, desksOn, hasNoCard, learnTopics, topicsIn, topicsNow } from "./topics.js";
+import { byRank, cantWait, desksOn, hasNoCard, learnTopics, topicsIn, topicsNow } from "./topics.js";
 
 // The page and its AI, in ten languages.
 const THE_PAGE =
@@ -67,6 +67,17 @@ const HOW_IT_WORKS = [
   "otherSites",
   "tracks",
 ];
+// Topics of the desks that such a question names, too: "Where do I click?" "What does the recovery desk know?"
+const ON_THE_PAGE_TOO = new Set([
+  "goals",
+  "packing",
+  "clicking",
+  "groin",
+  "aids",
+  "back to work",
+  "recovery",
+  "warning signs",
+]);
 // The recovery desk has a card on this. "Does somebody come to my home and help?" is not about who is
 // talking here, and "Can I have it if I live alone?" is not for a doctor.
 const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living alone" || topic === "help at home");
@@ -169,7 +180,7 @@ export class Words extends GoalMatcher {
     const isOnWhatTheyTold = (one) => pointsBack(one, this.codes) && !hasNoCard(one) && !this.#isOnTheChoice(one);
     return asking.every((i) => isOnWhatTheyTold(sentences[i]))
       ? { asked: told, told: [], question: text }
-      : { asked: [], told: told.filter((topic) => topic === CANT_WAIT), question }; // "My chest hurts. Can I bring my dog?"
+      : { asked: [], told: cantWait(told, text), question }; // "My chest hurts. Can I bring my dog?"
   }
 
   // "My knee is swollen. Should I have the operation?" is about the choice, and so is "I can't get my socks on. Will a new
@@ -420,9 +431,14 @@ export class Words extends GoalMatcher {
     return ABOUT_THE_PAGE.find((kind) => requests.some((request) => isOne(kind, request))) ?? null;
   }
 
-  /** Whether they ask how the page works: the first of HOW_IT_WORKS that they ask about, or null. */
+  /**
+   * Whether they ask how the page works: the first of HOW_IT_WORKS that they ask about, or null. Many words for that are
+   * also said of a leg or a hospital: "Can I start again with my tablets?" "My wound is red. Do I need the AI for this?"
+   */
   asksHowItWorks(text) {
-    return HOW_IT_WORKS.find((kind) => this.asks(kind, text)) ?? null;
+    const kind = HOW_IT_WORKS.find((one) => this.asks(one, text)) ?? null;
+    const isOnTheirs = (one) => topicsIn(one).some((topic) => !(ON_THE_PAGE_TOO.has(topic) && this.asks(kind, one)));
+    return kind && !sentencesIn(text).some(isOnTheirs) ? kind : null;
   }
 
   #asksWhatATreatmentCosts(request) {

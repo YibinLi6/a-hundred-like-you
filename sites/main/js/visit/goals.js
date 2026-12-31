@@ -6,6 +6,7 @@
 //   nearest  the one of its closest questions that the visitor chose
 //   other    its question about the other joint, while nobody was asked that about this one
 
+import { sentencesOf } from "../../agents/caption.js";
 import { fold } from "../../agents/quotes.js";
 import { fromItsStart, toItsEnd } from "../proposal.js";
 
@@ -30,13 +31,13 @@ const REMARK = new RegExp(
     "\\bdo que isso$|\\be a mesma coisa\\b|\\bisso e (?:diferente|outra coisa)\\b",
     "\\bniz to$|\\bto (?:nie )?(?:jest )?(?:to samo|cos innego|inne)\\b",
     "\\bdecat (?:asta|atat)$|\\be (?:acelasi lucru|la fel|altceva|diferit)\\b",
-    "\\bbundan (?:cok )?(?:daha )?|\\b(?:bu )?ayni sey\\b|\\bbu (?:cok )?farkli\\b",
+    "\\bbundan (?:cok )?daha\\b|\\b(?:bu )?ayni sey\\b|\\bbu (?:cok )?farkli\\b",
     "比(?:这|那|這)(?:个|個)?|(?:这|那|這)(?:个|個)?(?:和|跟|与|與).{1,12}(?:一样|一樣|相同|不同)|不一样|不一樣|是一回事",
   ].join("|"),
 );
 
-/** Whether a text only compares something with what the page has said. */
-export const isARemark = (text) => REMARK.test(fold(text).text);
+/** Whether a text only compares something with what the page has said. But "I want to dance better than this" is a wish. */
+export const isARemark = (text, finder) => REMARK.test(fold(text).text) && finder.wordsFor("wish", text) === "";
 
 // Up to the next comma or full stop: we cut "Montar a cavalo é muito" before "mais difícil do que isso".
 function upToTheNextMark(quote, text) {
@@ -143,6 +144,11 @@ export class Goals {
     return toItsEnd(quote, text, isAnother);
   }
 
+  #isARemark(quote, text) {
+    const sentence = sentencesOf(text).find((one) => quote && one.includes(quote)) ?? text;
+    return isARemark(upToTheNextMark(quote, text), this.#finder) && this.#finder.wordsFor("wish", sentence) === "";
+  }
+
   /** Puts one finding on the list. `text` is all that the visitor typed. Returns { goal }, or { why } it is not on it. */
   take({ quote: found, question = null, closest = [], by }, text) {
     const quote = this.#whole(fromItsStart(found, text), question, text);
@@ -150,7 +156,7 @@ export class Goals {
     const same = question
       ? this.#all.find((goal) => goal.question === question)
       : (this.#all.find((goal) => !goal.question && fold(goal.quote || "").text === read) ??
-        (isARemark(upToTheNextMark(quote, text)) ? this.open.findLast((goal) => !goal.question) : undefined));
+        (this.#isARemark(quote, text) ? this.open.findLast((goal) => !goal.question) : undefined));
     if (same?.state === "dropped") return { why: "The visitor dropped this one." };
     if (same) {
       same.quote ??= quote; // it was tapped first, now the visitor's own words are there too
