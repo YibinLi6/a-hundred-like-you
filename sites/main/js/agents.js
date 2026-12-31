@@ -47,6 +47,9 @@ const TOOL_NOTES = {
     "The desk for the visitor's own hospital, another site. It knows how things went for people operated on there. The visitor picks the hospital on the page. Ask how one goal went.",
 };
 
+/** What one of our own sentences calls a part of the page: "How sure is this?" stands in quotation marks there, and nobody has said it. */
+const partNamedIn = (sentence) => /["“]([^"”]+)["”]/.exec(sentence)?.[1] ?? [];
+
 // The first call of an hour can take ten seconds, until the model is there. Nobody has to wait so long
 // for goals that our own words are sure of. An AI of the visitor's own may think first, or run on a slow
 // computer. In milliseconds.
@@ -121,7 +124,9 @@ export class VisitAgents extends Agents {
           ...visit.cards.map((card) => [card.ref, card]),
         ]),
         visitorText: visit.text,
-        names: [...visit.catalogue.questions, ...visit.cards].map(({ name, title }) => name ?? title),
+        names: [...visit.catalogue.questions, ...visit.cards]
+          .map(({ name, title }) => name ?? title)
+          .concat(partNamedIn(sentencesIn(visit.finder.language).howSure)),
         told: sentencesOnPage(visit).join("\n"),
       }),
       context: {

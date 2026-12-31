@@ -65,6 +65,19 @@ test("names the page uses keep their marks", () => {
   assert.equal(settleQuotes('Tap "Keep".', { names }), 'Tap "Keep".');
 });
 
+test("a name of the page stays whole, also where the visitor has written something close to it", () => {
+  const names = ["How sure is this?", "这个数字有多可靠"];
+  for (const [visitorText, said] of [
+    [
+      "How sure is that number? What is the confidence interval?",
+      'There is more under "How sure is this?" on this page.',
+    ],
+    ["how sure is this", 'There is more under "How sure is this?" on this page.'],
+    ["这个数字可靠吗？", "见本页的“这个数字有多可靠”。"],
+  ])
+    assert.equal(settleQuotes(said, { visitorText, names }), said);
+});
+
 test("apostrophes are no quotation marks", () => {
   for (const text of [
     "It's the surgeons' call, isn't it?",
