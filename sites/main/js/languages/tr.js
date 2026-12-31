@@ -136,6 +136,10 @@ export default {
   anyLanguage: "Kendi dilinizde yazın, ben de o dilde yanıtlarım. İspanyolca ve Çincede sayfanın tamamı da değişir.", // not read yet
   oneMoreGoal: "Yeniden yapmak istediğiniz başka ne varsa bana yazın, listenize ekleyeyim.", // not read yet
   thePicture: "Resimde yüz kişi var ve renkli olanlar, sayının gösterdiği kişilerdir. Daha zor yapabilenler daha soluk bir ışıkta, ötekiler gölgede durur.", // not read yet
+  howAgentsTalk: "Bana ameliyattan sonra neyin iyi geldiğini sorun ve izleyin: daha çok bilen başka bir sitenin ajanına yazarım ve her sözcüğü gitmeden önce görürsünüz. Yanıt, kaynağıyla birlikte geri gelir.", // not read yet
+  whyAHundred: "Yüz kişiyi gözünüzde canlandırmak bir yüzdeden daha kolaydır, bu yüzden sayfa kaçının yapabildiğini gösterir.", // not read yet
+  leaveOneOut: "Tarayıcınızın geri düğmesiyle listenizi görene kadar geri gidin ve hedefin yanındaki \"Not this\" düğmesine dokunun.", // not read yet
+  anyDevice: "Bu sayfa telefonun, tabletin ya da bilgisayarın tarayıcısında çalışır; kurulacak bir şey yoktur.", // not read yet
   otherSites: (all) => `${all ? `${all} hastanenin her biri` : "Her hastane"} için küçük bir site var, ayrıca biri araştırmalar, biri de iyileşme hakkında; hepsini biz yaptık. Evet derseniz başka ekiplerin üç sitesine de sorabilirim: çalışmaları CiteGuard'a, araştırma terimlerini Endpoint Primer'a, ekimi Sow Clock'a.`, // not read yet
   noCookies: "Burada hesap da çerez de yok, ziyaretinizi de saymıyoruz.", // not read yet
   slow: "Anahtar sözcüklere göre baktım, çünkü yapay zekâ şu anda yavaş.",

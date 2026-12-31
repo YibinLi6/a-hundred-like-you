@@ -1,6 +1,7 @@
 // "Does the AI make things up?" "Which agents are working here?" "Do you use cookies?" Whoever wants to know how this page
 // works asks such things. Our own sentences answer, in ten languages: small models said "I do not know what agents are
-// working here". And to "How do I change my answers?" they said "Your surgeon may know".
+// working here". And to "How do I change my answers?" they said "Your surgeon may know", and to
+// "Show me an agent talking to another website" that they cannot show that.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -19,6 +20,7 @@ const SAYS = {
   withoutAi: (say) => say.withoutAi,
   hiding: (say) => joined([say.hidesTables, say.whoRuns(HOSPITALS)]),
   agents: (say) => joined([say.whatAgentsAre, say.otherSites(HOSPITALS)]),
+  talking: (say) => say.howAgentsTalk,
   askUs: (say) => say.othersCanAsk,
   openCode: (say) => say.codeIsOpen,
   fixing: (say) => say.changeAnswers,
@@ -28,6 +30,12 @@ const SAYS = {
   tongue: (say) => say.anyLanguage,
   addOne: (say) => say.oneMoreGoal,
   picture: (say) => say.thePicture,
+  purpose: (say) => say.whatThisIs,
+  special: (say) => joined([say.neverCounts, say.hidesTables]),
+  hundred: (say) => say.whyAHundred,
+  dropOne: (say) => say.leaveOneOut,
+  tapWhere: (say, hasGoals) => (hasGoals ? say.whatNext : say.whatThisIs),
+  device: (say) => say.anyDevice,
   otherSites: (say) => say.otherSites(HOSPITALS),
   tracks: (say) => joined([say.noCookies, say.whoSees]),
   whoRuns: (say) => say.whoRuns(HOSPITALS),
@@ -39,7 +47,7 @@ for (const [code, { asked, others }] of Object.entries(TEXTS)) {
       for (const words of questions)
         for (const hasFigure of [true, false]) {
           const { said, say, language } = await asking(words, { hasFigure, wish: WISHES[code] });
-          assert.equal(said, SAYS[kind]?.(say) ?? say[kind], `${language}: ${words}`);
+          assert.equal(said, SAYS[kind]?.(say, hasFigure) ?? say[kind], `${language}: ${words}`);
         }
   });
 

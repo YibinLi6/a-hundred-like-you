@@ -141,6 +141,10 @@ export default {
   anyLanguage: "Można pisać w swoim języku, a ja w nim odpowiem. Po hiszpańsku i po chińsku zmienia się też cała strona.", // not read yet
   oneMoreGoal: "Wystarczy napisać, co jeszcze ma znów być możliwe, a dodam to do listy.", // not read yet
   thePicture: "Obrazek pokazuje sto osób, a te w kolorze to te, które liczy wynik. Osoby, którym szło to trudniej, stoją w bledszym świetle, a pozostałe w cieniu.", // not read yet
+  howAgentsTalk: "Wystarczy zapytać mnie, co pomaga po operacji, i popatrzeć: piszę do agenta innej strony, która wie więcej, a każde słowo widać tu, zanim wyjdzie. Odpowiedź wraca razem ze źródłem.", // not read yet
+  whyAHundred: "Sto osób łatwiej sobie wyobrazić niż procenty, dlatego strona pokazuje, ile z nich mogło to robić.", // not read yet
+  leaveOneOut: "Trzeba cofać się przyciskiem Wstecz w przeglądarce, aż pojawi się lista, i dotknąć \"Not this\" obok celu.", // not read yet
+  anyDevice: "Ta strona działa w przeglądarce telefonu, tabletu lub komputera i nie trzeba niczego instalować.", // not read yet
   otherSites: (all) => `Dla każdego ${all ? `z ${all} szpitali` : "szpitala"} jest mała strona, do tego jedna o badaniach i jedna o rekonwalescencji, wszystkie zrobione przez nas. Za zgodą mogę też zapytać trzy strony innych zespołów: CiteGuard o badania, Endpoint Primer o pojęcia z badań, a Sow Clock o siew.`, // not read yet
   noCookies: "Nie ma tu kont ani plików cookie i nie liczymy odwiedzin.", // not read yet
   slow: "Kieruję się tu słowami kluczowymi, bo AI działa teraz wolno.",

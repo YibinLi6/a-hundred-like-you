@@ -133,6 +133,10 @@ export default {
   anyLanguage: "请直接用您自己的语言写，我就用它回答。用西班牙文和中文时，整个页面也会跟着变。", // not read yet
   oneMoreGoal: "请告诉我您还想重新做什么，我就把它加进您的清单。", // not read yet
   thePicture: "图上有一百个人，全彩色的就是数字统计的那些人。做起来更吃力的人颜色淡一些，其余的人在暗处。", // not read yet
+  howAgentsTalk: "问我手术后什么有帮助，就能看到：我会写信给另一个更懂行的网站的智能体，每个字发出去之前您都看得见。它的回答会带着出处回来。", // not read yet
+  whyAHundred: "一百个人比百分比更容易想象，所以本页显示其中有多少人做得到。", // not read yet
+  leaveOneOut: "请用浏览器的返回按钮退回到您的清单，再点目标旁边的“不是这个”。", // not read yet
+  anyDevice: "本页在手机、平板或电脑的浏览器里就能用，不需要安装任何东西。", // not read yet
   otherSites: (all) => `我们为${all ? `${all}家医院各` : "每家医院"}做了一个小网站，另外还有一个讲医学研究，一个讲康复。如果您同意，我还可以去问其他团队的三个网站：CiteGuard查研究，Endpoint Primer解释研究术语，Sow Clock查播种。`, // not read yet
   noCookies: "这里没有账号，也没有Cookie，我们也不统计您的访问。", // not read yet
   slow: "AI现在比较慢，所以我先按关键词来找。",

@@ -136,6 +136,10 @@ export default {
   anyLanguage: "Écrivez dans votre langue, et je vous réponds dans cette langue. En espagnol et en chinois, la page entière change aussi.", // not read yet
   oneMoreGoal: "Dites-moi ce que vous voulez refaire d'autre, et je l'ajoute à votre liste.", // not read yet
   thePicture: "Le dessin montre cent personnes, et celles qui sont en couleurs sont celles que compte le chiffre. Celles qui y arrivaient avec plus de difficulté sont plus pâles, et les autres restent dans l'ombre.", // not read yet
+  howAgentsTalk: "Demandez-moi ce qui aide après l'opération, et regardez : j'écris à l'agent d'un autre site qui en sait plus, et vous voyez chaque mot avant qu'il ne parte. Sa réponse revient avec sa source.", // not read yet
+  whyAHundred: "Cent personnes sont plus faciles à imaginer qu'un pourcentage ; la page montre donc combien d'entre elles y arrivaient.", // not read yet
+  leaveOneOut: "Revenez avec le bouton Retour de votre navigateur jusqu'à votre liste, et touchez \"Not this\" à côté de l'objectif.", // not read yet
+  anyDevice: "Cette page fonctionne dans le navigateur d'un téléphone, d'une tablette ou d'un ordinateur, et il n'y a rien à installer.", // not read yet
   otherSites: (all) => `Il y a un petit site pour chacun des ${all ? `${all} ` : ""}hôpitaux, un sur les études et un sur la convalescence, tous faits par nous. Si vous dites oui, je peux aussi interroger trois sites d'autres équipes : CiteGuard sur les études, Endpoint Primer sur les mots de la recherche et Sow Clock sur les semis.`, // not read yet
   noCookies: "Ici, il n'y a ni comptes ni cookies, et nous ne comptons pas votre visite.", // not read yet
   slow: "J'ai fait une recherche par mots clés, parce que l'IA est lente en ce moment.",

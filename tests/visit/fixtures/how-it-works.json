@@ -5,16 +5,17 @@
         "Why are some words crossed out?", "Why is that number struck out?"
       ],
       "madeUp": [
-        "Does the AI make things up?", "What if the AI is wrong?", "Can I trust the AI?", "How is this different from ChatGPT?"
+        "Does the AI make things up?", "What if the AI is wrong?", "Can I trust the AI?", "How is this different from ChatGPT?", "Do you get things wrong?", "Are you ever wrong?", "Do you make mistakes?"
       ],
       "withoutAi": [
-        "Do I need the AI?", "Can I turn the AI off?", "What happens if the free AI is used up?"
+        "Do I need the AI?", "Can I turn the AI off?", "What happens if the free AI is used up?", "How do I hide the chat?", "Can I turn you off?"
       ],
       "hiding": [
         "What is secure aggregation?", "Why are the tables hidden?", "How do the hospitals add up their numbers?", "What does the hospital send you?", "What do the hospitals send?"
       ],
       "agents": [
-        "What is an agent?", "Which agents are working here?", "What does agentic mean?", "What do the agents do?", "What is the Open Agentic Web?", "How many agents are there?"
+        "What is an agent?", "Which agents are working here?", "What does agentic mean?", "What do the agents do?", "What is the Open Agentic Web?", "How many agents are there?", "What can your agents do?",
+        "Tell me about your agents"
       ],
       "askUs": [
         "How can another website ask you?", "Can my agent ask you?", "Do you have an API?", "Can I use this on my website?"
@@ -60,6 +61,28 @@
       ],
       "picture": [
         "What does the picture show?", "What are the green ones?", "Who are the people in the picture?", "What do the colours mean?"
+      ],
+      "purpose": [
+        "What problem does this solve?", "Why did you build this?", "Who is this for?", "Show me how it works", "Give me a demo", "Is this for patients or doctors?", "Can doctors use this?",
+        "What's the point of this page?", "What is this for?", "How does this work?", "What is this page?"
+      ],
+      "special": [
+        "What makes this special?", "What is new about this?", "What's special about this page?"
+      ],
+      "talking": [
+        "Show me an agent talking to another website", "How do agents talk to each other?", "How do your agents work together?", "Can I see the agents at work?", "Why did you ask the recovery desk?"
+      ],
+      "hundred": [
+        "Why a hundred?", "Why 100?"
+      ],
+      "dropOne": [
+        "How do I remove a goal?", "Can I take one off the list?", "How do I delete a goal?"
+      ],
+      "tapWhere": [
+        "Where do I click?", "What should I tap?", "Which button?"
+      ],
+      "device": [
+        "Can I use this on my phone?", "Do I need an app?", "Does it work on an iPad?", "Do I have to download anything?"
       ]
     },
     "others": [
@@ -78,7 +101,14 @@
         "I want to go back to work as a gardener", "My knee looks bigger than the other and I can't kneel", "I want to change the bed by myself again", "I want to clear snow from the drive again",
         "I'd like to read stories aloud to my granddaughter on the floor", "I want to read out loud to the children at school, standing", "I'd like to start over with my walking group",
         "I want to learn French and walk through Paris", "My golf days are over I suppose, can you kneel or swim with a new knee instead?",
-        "The letter from the hospital might as well be in Greek, what does it mean?"
+        "The letter from the hospital might as well be in Greek, what does it mean?", "What's the point of the operation?", "What is the point of physio?", "Why was my scar made so long?",
+        "Who is the operation for?", "Can doctors tell which knee is worse?", "What is new about partial knees?", "What makes it better?", "What makes the difference?", "What makes the pain worse?",
+        "What is different about a hip?", "Can they remove one knee and leave the other?", "When can they remove the stitches?", "Should I cancel the operation?", "How do I get rid of the limp?",
+        "How do I get rid of my crutches?", "Can I use my phone in hospital?", "Can I use an exercise bike?", "Is there an app that helps with the exercises?", "Can I work on a computer after two weeks?",
+        "Will my surgeon get it wrong?", "What if the surgeon makes a mistake?", "Can I see the surgeon before the operation?", "Can I find the exercises somewhere?",
+        "Why are there a hundred things to think of?", "Why can only 12 of 100 kneel?", "Which button do I press for the nurse?", "Where should I press when the wound bleeds?", "Do nurses use walking frames?",
+        "Show me how to use crutches", "Show me the exercises", "Who is it best for?", "What problems can it cause?", "What problem does the operation solve?", "Why did they make the cut so long?",
+        "Can my carer use the shower chair?", "Should I leave my goals out of it?", "Who is there for me after the operation?", "What is this pill for?"
     ]
   },
   "es": {
@@ -87,16 +117,17 @@
         "¿Por qué hay palabras tachadas?"
       ],
       "madeUp": [
-        "¿La IA se inventa cosas?", "¿Y si la IA se equivoca?", "¿Me puedo fiar de la IA?", "¿Qué hace la IA aquí?", "¿En qué se diferencia de ChatGPT?", "¿Cómo evitan que la IA se invente cifras?"
+        "¿La IA se inventa cosas?", "¿Y si la IA se equivoca?", "¿Me puedo fiar de la IA?", "¿Qué hace la IA aquí?", "¿En qué se diferencia de ChatGPT?", "¿Cómo evitan que la IA se invente cifras?",
+        "¿Se equivoca usted a veces?"
       ],
       "withoutAi": [
-        "¿Necesito la IA?", "¿Puedo desactivar la IA?", "¿Funciona sin IA?"
+        "¿Necesito la IA?", "¿Puedo desactivar la IA?", "¿Funciona sin IA?", "¿Cómo cierro el chat?"
       ],
       "hiding": [
         "¿Qué es la agregación segura?", "¿Por qué están ocultas las tablas?", "¿Cómo suman los hospitales sus cifras?"
       ],
       "agents": [
-        "¿Qué es un agente?", "¿Qué agentes trabajan aquí?", "¿Cuántos agentes hay?"
+        "¿Qué es un agente?", "¿Qué agentes trabajan aquí?", "¿Cuántos agentes hay?", "¿Qué pueden hacer sus agentes?"
       ],
       "askUs": [
         "¿Cómo puede otra página web preguntarles?", "¿Puede mi agente preguntarles?"
@@ -145,6 +176,28 @@
       ],
       "picture": [
         "¿Qué muestra el dibujo?", "¿Quiénes son las figuras de colores?"
+      ],
+      "purpose": [
+        "¿Qué problema resuelve esta página?", "¿Para quién es esto?", "¿Pueden usarla los médicos?", "Enséñeme cómo funciona", "¿Para qué sirve esto?", "¿Para qué sirve esta página?", "¿Cómo funciona esto?",
+        "¿Cómo funciona esta página?", "¿Cómo funciona?"
+      ],
+      "special": [
+        "¿Qué tiene de especial esta página?"
+      ],
+      "talking": [
+        "¿Cómo hablan los agentes entre sí?", "Enséñeme un agente que habla con otra página"
+      ],
+      "hundred": [
+        "¿Por qué cien?"
+      ],
+      "dropOne": [
+        "¿Cómo quito un objetivo?"
+      ],
+      "tapWhere": [
+        "¿Dónde toco?", "¿Qué botón?"
+      ],
+      "device": [
+        "¿Puedo usarla en el móvil?", "¿Necesito una app?"
       ]
     },
     "others": [
@@ -154,7 +207,10 @@
         "¿Se puede volver atrás después de la operación?", "¿Me equivoqué al operarme?", "¿Qué muestra la radiografía?", "¿Puedo escuchar música en el quirófano?", "Quiero volver a pintar cuadros",
         "¿Puedo hablar con mi cirujano?", "¿Puedo cambiar de hospital?", "Di un paso mal", "¿Necesito una silla más grande?", "Quiero volver a empezar a caminar", "Quiero volver a pintar cuadros de pie",
         "Quiero volver al trabajo de jardinero", "Quiero leer a mis nietos en el suelo", "Quiero leer cuentos en voz alta a mis nietos en el suelo", "Quiero aprender inglés y caminar por Londres",
-        "Quiero empezar de nuevo con el senderismo", "Quiero aprender a caminar desde cero con mi perro"
+        "Quiero empezar de nuevo con el senderismo", "Quiero aprender a caminar desde cero con mi perro", "¿Qué problemas puede haber?", "¿Para quién es la operación?", "¿Para qué sirve la rehabilitación?",
+        "¿Qué tiene de diferente una prótesis parcial?", "¿Puedo usar el móvil en el hospital?", "¿Cuándo me quitan los puntos?", "¿Por qué me han hecho una cicatriz tan larga?",
+        "¿Puedo ver al cirujano antes?", "¿Dónde me hacen la operación?", "¿Hay una aplicación para los ejercicios?", "¿Se equivocan los cirujanos?", "Enséñeme a usar las muletas",
+        "¿Para qué sirve esta pastilla?", "¿Cómo funciona esta prótesis?", "¿Para qué es esta venda?"
     ]
   },
   "fr": {
@@ -163,16 +219,16 @@
         "Pourquoi y a-t-il des mots barrés ?"
       ],
       "madeUp": [
-        "Est-ce que l'IA invente des choses ?", "Et si l'IA se trompe ?", "Puis-je faire confiance à l'IA ?", "Que fait l'IA ici ?", "Quelle différence avec ChatGPT ?"
+        "Est-ce que l'IA invente des choses ?", "Et si l'IA se trompe ?", "Puis-je faire confiance à l'IA ?", "Que fait l'IA ici ?", "Quelle différence avec ChatGPT ?", "Vous trompez-vous parfois ?"
       ],
       "withoutAi": [
-        "Est-ce que j'ai besoin de l'IA ?", "Puis-je désactiver l'IA ?", "Ça marche sans IA ?"
+        "Est-ce que j'ai besoin de l'IA ?", "Puis-je désactiver l'IA ?", "Ça marche sans IA ?", "Comment fermer le chat ?"
       ],
       "hiding": [
         "Pourquoi les tableaux sont-ils cachés ?", "Comment les hôpitaux additionnent-ils leurs chiffres ?", "Qu'est-ce que l'agrégation sécurisée ?"
       ],
       "agents": [
-        "Qu'est-ce qu'un agent ?", "Quels agents travaillent ici ?", "Combien d'agents y a-t-il ?"
+        "Qu'est-ce qu'un agent ?", "Quels agents travaillent ici ?", "Combien d'agents y a-t-il ?", "Que peuvent faire vos agents ?"
       ],
       "askUs": [
         "Comment un autre site peut-il vous interroger ?", "Est-ce que mon agent peut vous interroger ?"
@@ -215,6 +271,27 @@
       ],
       "picture": [
         "Que montre le dessin ?", "Qui sont les personnages ?"
+      ],
+      "purpose": [
+        "Quel problème cela résout-il ?", "À qui s'adresse cette page ?", "Montrez-moi comment ça marche", "À quoi ça sert ?", "À quoi sert ce site ?", "Comment ça marche ?", "Comment fonctionne cette page ?"
+      ],
+      "special": [
+        "Qu'est-ce qui rend cette page spéciale ?"
+      ],
+      "talking": [
+        "Comment les agents parlent-ils entre eux ?", "Montrez-moi un agent qui parle à un autre site"
+      ],
+      "hundred": [
+        "Pourquoi cent ?"
+      ],
+      "dropOne": [
+        "Comment enlever un objectif ?"
+      ],
+      "tapWhere": [
+        "Où dois-je cliquer ?", "Quel bouton ?"
+      ],
+      "device": [
+        "Est-ce que ça marche sur mon téléphone ?", "Faut-il une application ?"
       ]
     },
     "others": [
@@ -223,7 +300,10 @@
         "Que fait le kiné ?", "Puis-je poser une question sur cette page ?", "La plaie reste ouverte ?", "Est-ce que mon chirurgien peut demander une radio ?", "Quand puis-je recommencer à courir ?",
         "Peut-on revenir en arrière après l'opération ?", "Que montre la radio ?", "Puis-je écouter de la musique pendant l'opération ?", "Je veux recommencer à peindre", "Puis-je parler à mon chirurgien ?",
         "Puis-je changer d'hôpital ?", "Faut-il changer le pansement ?", "Je veux recommencer à marcher", "Je voudrais recommencer le jardinage", "Je veux lire à mes petits-enfants par terre",
-        "Je veux lire à voix haute à mes petits-enfants, assise par terre", "Je veux apprendre l'anglais et marcher dans Londres", "Je veux tout recommencer avec mon club de marche"
+        "Je veux lire à voix haute à mes petits-enfants, assise par terre", "Je veux apprendre l'anglais et marcher dans Londres", "Je veux tout recommencer avec mon club de marche",
+        "Quels problèmes peut-il y avoir ?", "À quoi sert la rééducation ?", "Pour qui est l'opération ?", "Puis-je utiliser mon téléphone à l'hôpital ?", "Quand va-t-on enlever les fils ?",
+        "Pourquoi a-t-on fait une si grande cicatrice ?", "Puis-je voir le chirurgien avant ?", "Montrez-moi les exercices", "Le chirurgien peut-il se tromper ?", "Où va-t-on m'opérer ?",
+        "À quoi sert ce médicament ?", "Comment fonctionne cette prothèse ?"
     ]
   },
   "de": {
@@ -232,16 +312,17 @@
         "Warum sind Wörter durchgestrichen?"
       ],
       "madeUp": [
-        "Erfindet die KI Dinge?", "Was ist, wenn die KI falsch liegt?", "Kann ich der KI vertrauen?", "Was macht die KI hier?", "Was ist der Unterschied zu ChatGPT?", "Kann sich die KI irren?"
+        "Erfindet die KI Dinge?", "Was ist, wenn die KI falsch liegt?", "Kann ich der KI vertrauen?", "Was macht die KI hier?", "Was ist der Unterschied zu ChatGPT?", "Kann sich die KI irren?",
+        "Machen Sie Fehler?"
       ],
       "withoutAi": [
-        "Brauche ich die KI?", "Kann ich die KI ausschalten?", "Geht das auch ohne KI?"
+        "Brauche ich die KI?", "Kann ich die KI ausschalten?", "Geht das auch ohne KI?", "Kann ich den Chat ausblenden?"
       ],
       "hiding": [
         "Warum sind die Tabellen versteckt?", "Wie werden die Tabellen der Krankenhäuser zusammengezählt?", "Was ist sichere Aggregation?"
       ],
       "agents": [
-        "Was ist ein Agent?", "Welche Agenten arbeiten hier?", "Wie viele Agenten gibt es?"
+        "Was ist ein Agent?", "Welche Agenten arbeiten hier?", "Wie viele Agenten gibt es?", "Was können Ihre Agenten?"
       ],
       "askUs": [
         "Wie kann eine andere Website euch fragen?", "Kann mein Agent Sie fragen?"
@@ -284,6 +365,27 @@
       ],
       "picture": [
         "Was zeigt das Bild?", "Was bedeuten die Farben?"
+      ],
+      "purpose": [
+        "Welches Problem löst das?", "Für wen ist diese Seite?", "Zeigen Sie mir, wie das geht", "Wie funktioniert das?", "Wie funktioniert diese Seite?", "Wozu dient das?", "Wozu ist diese Seite?"
+      ],
+      "special": [
+        "Was ist das Besondere an dieser Seite?"
+      ],
+      "talking": [
+        "Wie reden die Agenten miteinander?", "Zeigen Sie mir einen Agenten bei der Arbeit", "Kann ich die Agenten bei der Arbeit sehen?"
+      ],
+      "hundred": [
+        "Warum hundert?"
+      ],
+      "dropOne": [
+        "Wie kann ich ein Ziel entfernen?"
+      ],
+      "tapWhere": [
+        "Wo muss ich klicken?", "Welcher Knopf?"
+      ],
+      "device": [
+        "Kann ich das auf dem Handy benutzen?", "Brauche ich eine App?"
       ]
     },
     "others": [
@@ -293,7 +395,10 @@
         "Operieren sie von vorne oder von der Seite?", "Was zeigt das Röntgenbild?", "Kann ich während der Operation Musik hören?", "Ich möchte wieder Bilder malen", "Kann ich mit meinem Chirurgen sprechen?",
         "Kann ich das Krankenhaus wechseln?", "Muss ich den Verband wechseln?", "Brauche ich einen höheren Stuhl?", "Ich will noch einmal von vorne anfangen zu wandern",
         "Ich möchte wieder Bilder malen und dabei knien", "Ich möchte meinen Enkeln auf dem Boden vorlesen", "Ich will zurück in den Garten", "Ich möchte den Kindern in der Schule vorlesen und dabei stehen",
-        "Ich will Spanisch lernen und durch Madrid laufen", "Ich möchte wieder neu anfangen mit dem Wandern"
+        "Ich will Spanisch lernen und durch Madrid laufen", "Ich möchte wieder neu anfangen mit dem Wandern", "Welche Probleme kann es geben?", "Wozu dient die Physiotherapie?", "Für wen ist die Operation?",
+        "Kann ich im Krankenhaus mein Handy benutzen?", "Wann werden die Fäden gezogen?", "Warum wurde bei mir kein Röntgen gemacht?", "Kann ich den Chirurgen vorher sehen?", "Zeigen Sie mir die Übungen",
+        "Machen Chirurgen Fehler?", "Was ist an einer Teilprothese anders?", "Kann ich am Computer arbeiten?", "Wo muss ich hin?", "Wozu ist diese Übung?", "Wie funktioniert diese Operation?",
+        "Wozu dient das Kissen?"
     ]
   },
   "it": {
@@ -302,16 +407,16 @@
         "Perché ci sono parole barrate?"
       ],
       "madeUp": [
-        "L'IA inventa le cose?", "E se l'IA sbaglia?", "Posso fidarmi dell'IA?", "Che cosa fa l'IA qui?", "Che differenza c'è con ChatGPT?"
+        "L'IA inventa le cose?", "E se l'IA sbaglia?", "Posso fidarmi dell'IA?", "Che cosa fa l'IA qui?", "Che differenza c'è con ChatGPT?", "Fate errori?"
       ],
       "withoutAi": [
-        "Ho bisogno dell'IA?", "Posso spegnere l'IA?", "Funziona senza IA?"
+        "Ho bisogno dell'IA?", "Posso spegnere l'IA?", "Funziona senza IA?", "Posso chiudere la chat?"
       ],
       "hiding": [
         "Perché le tabelle sono nascoste?", "Come si sommano i numeri degli ospedali?"
       ],
       "agents": [
-        "Che cos'è un agente?", "Quali agenti lavorano qui?", "Quanti agenti ci sono?"
+        "Che cos'è un agente?", "Quali agenti lavorano qui?", "Quanti agenti ci sono?", "Cosa possono fare i vostri agenti?"
       ],
       "askUs": [
         "Come può un altro sito chiedervi qualcosa?", "Il mio agente può chiedervi qualcosa?"
@@ -354,6 +459,27 @@
       ],
       "picture": [
         "Cosa mostra il disegno?", "Chi sono gli omini?"
+      ],
+      "purpose": [
+        "Che problema risolve?", "Per chi è questa pagina?", "Mi mostri come funziona", "Come funziona?", "Come funziona questa pagina?", "A cosa serve?", "A cosa serve questa pagina?"
+      ],
+      "special": [
+        "Cosa rende speciale questa pagina?"
+      ],
+      "talking": [
+        "Come parlano tra loro gli agenti?", "Mi mostri un agente che parla con un altro sito"
+      ],
+      "hundred": [
+        "Perché cento?"
+      ],
+      "dropOne": [
+        "Come tolgo un obiettivo?"
+      ],
+      "tapWhere": [
+        "Dove devo toccare?", "Quale pulsante?"
+      ],
+      "device": [
+        "Posso usarla sul telefono?", "Serve un'app?"
       ]
     },
     "others": [
@@ -362,7 +488,9 @@
         "Cosa fa il fisioterapista?", "Posso chiedere qualcosa su questa pagina?", "La ferita resta aperta?", "Posso usare l'altro ginocchio?", "Quando posso ricominciare a correre?",
         "Si può tornare indietro dopo l'operazione?", "Cosa mostra la radiografia?", "Posso ascoltare musica durante l'intervento?", "Voglio ricominciare a dipingere", "Posso parlare con il mio chirurgo?",
         "Posso cambiare ospedale?", "Devo cambiare la medicazione?", "Voglio ricominciare a camminare", "Vorrei ricominciare a fare giardinaggio", "Voglio leggere ai miei nipoti per terra",
-        "Voglio leggere ad alta voce ai nipoti seduta per terra", "Voglio imparare l'inglese e camminare per Londra", "Vorrei ricominciare da zero con le passeggiate"
+        "Voglio leggere ad alta voce ai nipoti seduta per terra", "Voglio imparare l'inglese e camminare per Londra", "Vorrei ricominciare da zero con le passeggiate", "Che problemi ci possono essere?",
+        "A cosa serve la fisioterapia?", "Per chi è l'operazione?", "Posso usare il telefono in ospedale?", "Quando mi tolgono i punti?", "Perché mi hanno fatto una cicatrice così lunga?",
+        "Posso vedere il chirurgo prima?", "Mi mostri gli esercizi", "I chirurghi sbagliano a volte?", "C'è qualcosa di nuovo in questo tipo di ginocchio?", "Come funziona questa protesi?"
     ]
   },
   "pt": {
@@ -371,16 +499,16 @@
         "Porque há palavras riscadas?"
       ],
       "madeUp": [
-        "A IA inventa coisas?", "E se a IA se enganar?", "Posso confiar na IA?", "O que faz a IA aqui?", "Qual é a diferença para o ChatGPT?"
+        "A IA inventa coisas?", "E se a IA se enganar?", "Posso confiar na IA?", "O que faz a IA aqui?", "Qual é a diferença para o ChatGPT?", "Comete erros?"
       ],
       "withoutAi": [
-        "Preciso da IA?", "Posso desligar a IA?", "Funciona sem IA?"
+        "Preciso da IA?", "Posso desligar a IA?", "Funciona sem IA?", "Posso fechar o chat?"
       ],
       "hiding": [
         "Porque é que as tabelas estão escondidas?", "Como somam os hospitais os seus números?"
       ],
       "agents": [
-        "O que é um agente?", "Que agentes trabalham aqui?", "Quantos agentes há?"
+        "O que é um agente?", "Que agentes trabalham aqui?", "Quantos agentes há?", "O que podem fazer os vossos agentes?"
       ],
       "askUs": [
         "Como pode outro site perguntar-vos?", "O meu agente pode perguntar-vos?"
@@ -423,6 +551,27 @@
       ],
       "picture": [
         "O que mostra o desenho?", "Quem são os bonecos?"
+      ],
+      "purpose": [
+        "Que problema resolve?", "Para quem é esta página?", "Mostre-me como funciona", "Como funciona isto?", "Como funciona esta página?", "Para que serve isto?", "Para que serve esta página?"
+      ],
+      "special": [
+        "O que torna esta página especial?"
+      ],
+      "talking": [
+        "Como falam os agentes entre si?", "Mostre-me um agente a falar com outro site"
+      ],
+      "hundred": [
+        "Porquê cem?"
+      ],
+      "dropOne": [
+        "Como tiro um objetivo?"
+      ],
+      "tapWhere": [
+        "Onde devo tocar?", "Que botão?"
+      ],
+      "device": [
+        "Posso usar isto no telemóvel?", "Preciso de uma app?"
       ]
     },
     "others": [
@@ -430,7 +579,10 @@
         "O que acontece ao meu joelho?", "Posso apagar a luz sem me levantar?", "Há risco de infeção?", "Quanto tempo de licença médica vou ter?", "O que faz o fisioterapeuta?",
         "Posso perguntar alguma coisa nesta página?", "A ferida fica aberta?", "Que licença posso pedir no trabalho?", "Quando posso recomeçar a correr?", "Pode-se voltar atrás depois da operação?",
         "O que mostra a radiografia?", "Posso ouvir música durante a operação?", "Quero voltar a pintar quadros", "Posso falar com o meu cirurgião?", "Posso mudar de hospital?", "Devo mudar o penso?",
-        "Quero recomeçar a caminhar", "Quero ler aos meus netos no chão", "Quero ler em voz alta aos meus netos no chão", "Quero aprender inglês e caminhar por Londres", "Quero começar do zero a caminhar"
+        "Quero recomeçar a caminhar", "Quero ler aos meus netos no chão", "Quero ler em voz alta aos meus netos no chão", "Quero aprender inglês e caminhar por Londres", "Quero começar do zero a caminhar",
+        "Que problemas pode haver?", "Para que serve a fisioterapia?", "Para quem é a operação?", "Posso usar o telemóvel no hospital?", "Quando me tiram os pontos?",
+        "Porque me fizeram uma cicatriz tão grande?", "Posso ver o cirurgião antes?", "Mostre-me os exercícios", "Os cirurgiões cometem erros?", "Onde me operam?", "Para que serve este comprimido?",
+        "Como funciona esta prótese?"
     ]
   },
   "pl": {
@@ -439,16 +591,16 @@
         "Dlaczego niektóre słowa są skreślone?"
       ],
       "madeUp": [
-        "Czy AI zmyśla?", "A jeśli AI się myli?", "Czy mogę zaufać AI?", "Co tu robi AI?", "Czym to się różni od ChatGPT?"
+        "Czy AI zmyśla?", "A jeśli AI się myli?", "Czy mogę zaufać AI?", "Co tu robi AI?", "Czym to się różni od ChatGPT?", "Popełniasz błędy?"
       ],
       "withoutAi": [
-        "Czy potrzebuję AI?", "Czy mogę wyłączyć AI?", "Czy to działa bez AI?"
+        "Czy potrzebuję AI?", "Czy mogę wyłączyć AI?", "Czy to działa bez AI?", "Jak zamknąć czat?"
       ],
       "hiding": [
         "Dlaczego tabele są ukryte?", "Jak szpitale sumują swoje liczby?"
       ],
       "agents": [
-        "Co to jest agent?", "Jacy agenci tu pracują?", "Ilu jest agentów?"
+        "Co to jest agent?", "Jacy agenci tu pracują?", "Ilu jest agentów?", "Co potrafią wasi agenci?"
       ],
       "askUs": [
         "Jak inna strona może was zapytać?", "Czy mój agent może was zapytać?"
@@ -491,6 +643,27 @@
       ],
       "picture": [
         "Co pokazuje obrazek?", "Kim są te postacie?"
+      ],
+      "purpose": [
+        "Jaki problem to rozwiązuje?", "Dla kogo jest ta strona?", "Pokaż mi, jak to działa", "Jak to działa?", "Do czego służy ta strona?", "Do czego to służy?"
+      ],
+      "special": [
+        "Co jest wyjątkowego w tej stronie?"
+      ],
+      "talking": [
+        "Jak agenci rozmawiają ze sobą?", "Pokaż mi agenta, który rozmawia z inną stroną"
+      ],
+      "hundred": [
+        "Dlaczego sto?"
+      ],
+      "dropOne": [
+        "Jak usunąć cel?"
+      ],
+      "tapWhere": [
+        "Gdzie mam kliknąć?", "Który przycisk?"
+      ],
+      "device": [
+        "Czy ta strona działa na telefonie?", "Czy potrzebuję aplikacji?"
       ]
     },
     "others": [
@@ -498,7 +671,10 @@
         "Czy muszę się zapisać na rehabilitację?", "Czy to tylko ból?", "Jakie inne ćwiczenia pomagają?", "Czy stracę prawo jazdy?", "Co robi fizjoterapeuta?", "Czy mogę o coś zapytać na tej stronie?",
         "Czy rana jest otwarta?", "Czy moja córka może zapytać lekarza?", "Kiedy mogę znów zacząć biegać?", "Co pokazuje prześwietlenie?", "Czy mogę słuchać muzyki podczas operacji?",
         "Chcę znowu malować obrazy", "Czy mogę porozmawiać z chirurgiem?", "Czy mogę zmienić szpital?", "Czy muszę zmieniać opatrunek?", "Kiedy mogę wrócić do pracy?", "Chcę znowu zacząć chodzić na spacery",
-        "Chcę czytać wnukom na podłodze", "Chcę wrócić do ogrodu", "Chcę czytać wnukom na głos na podłodze", "Chcę nauczyć się hiszpańskiego i spacerować po Madrycie", "Chcę zacząć od nowa spacerować z psem"
+        "Chcę czytać wnukom na podłodze", "Chcę wrócić do ogrodu", "Chcę czytać wnukom na głos na podłodze", "Chcę nauczyć się hiszpańskiego i spacerować po Madrycie", "Chcę zacząć od nowa spacerować z psem",
+        "Jakie problemy mogą być?", "Do czego służy rehabilitacja?", "Dla kogo jest operacja?", "Czy mogę używać telefonu w szpitalu?", "Kiedy zdejmą szwy?", "Dlaczego nie zrobiono mi prześwietlenia?",
+        "Czy mogę zobaczyć chirurga przed operacją?", "Proszę pokazać mi ćwiczenia", "Czy chirurdzy popełniają błędy?", "Czy mogę pracować przy komputerze?", "Do czego służy ten lek?",
+        "Do czego służy ta poduszka?"
     ]
   },
   "ro": {
@@ -507,16 +683,16 @@
         "De ce sunt cuvinte tăiate?"
       ],
       "madeUp": [
-        "Inteligența artificială inventează lucruri?", "Și dacă AI-ul greșește?", "Pot avea încredere în AI?", "Ce face AI-ul aici?", "Care e diferența față de ChatGPT?"
+        "Inteligența artificială inventează lucruri?", "Și dacă AI-ul greșește?", "Pot avea încredere în AI?", "Ce face AI-ul aici?", "Care e diferența față de ChatGPT?", "Faceți greșeli?"
       ],
       "withoutAi": [
-        "Am nevoie de AI?", "Pot opri AI-ul?", "Merge și fără AI?"
+        "Am nevoie de AI?", "Pot opri AI-ul?", "Merge și fără AI?", "Cum închid chatul?"
       ],
       "hiding": [
         "De ce sunt ascunse tabelele?", "Cum se adună cifrele spitalelor?"
       ],
       "agents": [
-        "Ce este un agent?", "Ce agenți lucrează aici?", "Câți agenți sunt?"
+        "Ce este un agent?", "Ce agenți lucrează aici?", "Câți agenți sunt?", "Ce pot face agenții voștri?"
       ],
       "askUs": [
         "Cum poate alt site să vă întrebe?", "Poate agentul meu să vă întrebe?"
@@ -559,6 +735,27 @@
       ],
       "picture": [
         "Ce arată desenul?", "Ce înseamnă culorile?"
+      ],
+      "purpose": [
+        "Ce problemă rezolvă?", "Pentru cine este această pagină?", "Arătați-mi cum funcționează", "Cum funcționează?", "Cum funcționează această pagină?", "La ce folosește?", "La ce servește această pagină?"
+      ],
+      "special": [
+        "Ce are special această pagină?"
+      ],
+      "talking": [
+        "Cum vorbesc agenții între ei?", "Arată-mi un agent care vorbește cu alt site"
+      ],
+      "hundred": [
+        "De ce o sută?"
+      ],
+      "dropOne": [
+        "Cum șterg un obiectiv?"
+      ],
+      "tapWhere": [
+        "Unde trebuie să apăs?", "Ce buton?"
+      ],
+      "device": [
+        "Pot folosi asta pe telefon?", "Am nevoie de o aplicație?"
       ]
     },
     "others": [
@@ -566,7 +763,9 @@
         "Ce se întâmplă cu genunchiul meu?", "Ce ai făcut azi?", "Este doar durere?", "Îmi pierd permisul?", "Ce face kinetoterapeutul?", "Pot întreba ceva pe această pagină?", "Rana rămâne deschisă?",
         "Poate fiica mea să întrebe medicul?", "Când pot începe din nou să alerg?", "Ce arată radiografia?", "Pot asculta muzică în timpul operației?", "Vreau să pictez din nou", "Pot vorbi cu chirurgul meu?",
         "Pot schimba spitalul?", "Trebuie să schimb pansamentul?", "Când mă întorc la muncă?", "Vreau să încep din nou să merg pe jos", "Vreau să citesc nepoților pe podea", "Vreau să mă întorc în grădină",
-        "Vreau să citesc cu voce tare nepoților pe podea", "Vreau să învăț spaniola și să merg prin Madrid", "Vreau să o iau de la capăt cu mersul pe jos"
+        "Vreau să citesc cu voce tare nepoților pe podea", "Vreau să învăț spaniola și să merg prin Madrid", "Vreau să o iau de la capăt cu mersul pe jos", "Ce probleme pot apărea?",
+        "La ce folosește fizioterapia?", "Pentru cine este operația?", "Pot folosi telefonul în spital?", "Când mi se scot firele?", "De ce mi-au făcut o cicatrice așa lungă?", "Pot să văd chirurgul înainte?",
+        "Arătați-mi exercițiile", "Chirurgii fac greșeli?", "Pot lucra la calculator?", "Cum funcționează această proteză?"
     ]
   },
   "tr": {
@@ -575,16 +774,16 @@
         "Neden bazı sözcüklerin üstü çizili?"
       ],
       "madeUp": [
-        "Yapay zekâ bir şeyler uyduruyor mu?", "Ya yapay zekâ yanılırsa?", "Yapay zekâya güvenebilir miyim?", "Yapay zekâ burada ne yapıyor?", "ChatGPT'den farkı ne?"
+        "Yapay zekâ bir şeyler uyduruyor mu?", "Ya yapay zekâ yanılırsa?", "Yapay zekâya güvenebilir miyim?", "Yapay zekâ burada ne yapıyor?", "ChatGPT'den farkı ne?", "Hata yapar mısınız?"
       ],
       "withoutAi": [
-        "Yapay zekâya ihtiyacım var mı?", "Yapay zekâyı kapatabilir miyim?", "Yapay zekâ olmadan çalışır mı?"
+        "Yapay zekâya ihtiyacım var mı?", "Yapay zekâyı kapatabilir miyim?", "Yapay zekâ olmadan çalışır mı?", "Sohbeti nasıl kapatırım?"
       ],
       "hiding": [
         "Tablolar neden gizli?", "Hastanelerin sayıları nasıl toplanıyor?"
       ],
       "agents": [
-        "Ajan nedir?", "Burada hangi ajanlar çalışıyor?", "Kaç ajan var?"
+        "Ajan nedir?", "Burada hangi ajanlar çalışıyor?", "Kaç ajan var?", "Ajanlarınız neler yapabilir?"
       ],
       "askUs": [
         "Başka bir site size nasıl sorabilir?", "Benim ajanım size sorabilir mi?"
@@ -627,6 +826,27 @@
       ],
       "picture": [
         "Resim ne gösteriyor?", "Renkler ne anlama geliyor?"
+      ],
+      "purpose": [
+        "Bu hangi sorunu çözüyor?", "Bu sayfa kimin için?", "Nasıl çalıştığını göster", "Bu sayfa nasıl çalışıyor?", "Ne işe yarar?", "Bu site ne işe yarıyor?", "Bu nasıl çalışıyor?"
+      ],
+      "special": [
+        "Bu sayfayı özel yapan ne?"
+      ],
+      "talking": [
+        "Ajanlar birbiriyle nasıl konuşuyor?", "Bana başka bir siteyle konuşan bir ajan göster"
+      ],
+      "hundred": [
+        "Neden yüz?"
+      ],
+      "dropOne": [
+        "Bir hedefi nasıl çıkarırım?"
+      ],
+      "tapWhere": [
+        "Nereye dokunmalıyım?", "Hangi düğme?"
+      ],
+      "device": [
+        "Bunu telefonumda kullanabilir miyim?", "Uygulama gerekli mi?"
       ]
     },
     "others": [
@@ -634,7 +854,10 @@
         "Diğer dizim de ağrıyor", "Bu yalnızca ağrı mı?", "Kaç gün hastanede kalırım?", "Ehliyetimi kaybeder miyim?", "Fizyoterapist ne yapar?", "Bu sayfada bir şey sorabilir miyim?", "Yara açık mı kalır?",
         "Diğer dizimi kullanabilir miyim?", "Ne zaman yeniden koşmaya başlayabilirim?", "Röntgen ne gösteriyor?", "Ameliyatta müzik dinleyebilir miyim?", "Yeniden resim yapmak istiyorum",
         "Cerrahımla konuşabilir miyim?", "Hastaneyi değiştirebilir miyim?", "Ayağımı yanlış bastım", "Pansumanı değiştirmem gerekir mi?", "Yeniden yürümeye başlamak istiyorum",
-        "Torunlarıma yerde kitap okumak istiyorum", "Bahçeye geri dönmek istiyorum", "Torunlarıma yerde sesli kitap okumak istiyorum", "İspanyolca öğrenip Madrid'de yürümek istiyorum"
+        "Torunlarıma yerde kitap okumak istiyorum", "Bahçeye geri dönmek istiyorum", "Torunlarıma yerde sesli kitap okumak istiyorum", "İspanyolca öğrenip Madrid'de yürümek istiyorum",
+        "Ne gibi sorunlar olabilir?", "Fizik tedavi ne işe yarar?", "Bu ameliyat kimler için uygun?", "Hastanede telefonumu kullanabilir miyim?", "Dikişler ne zaman alınır?", "Ameliyat neden yapıldı?",
+        "Cerrahı önceden görebilir miyim?", "Bana egzersizleri göster", "Cerrahlar hata yapar mı?", "Ayağımla nereye basmalıyım?", "Bilgisayarda çalışabilir miyim?", "Koltuk değneği nasıl kullanılır?",
+        "Bu ilaç ne işe yarar?"
     ]
   },
   "zh": {
@@ -643,16 +866,16 @@
         "为什么有些字被划掉了？"
       ],
       "madeUp": [
-        "AI会编造吗？", "如果AI错了怎么办？", "我能相信AI吗？", "AI在这里做什么？", "这和ChatGPT有什么区别？", "你们怎么防止AI编造数字？"
+        "AI会编造吗？", "如果AI错了怎么办？", "我能相信AI吗？", "AI在这里做什么？", "这和ChatGPT有什么区别？", "你们怎么防止AI编造数字？", "你会出错吗？"
       ],
       "withoutAi": [
-        "我需要用AI吗？", "可以关掉AI吗？", "没有AI能用吗？"
+        "我需要用AI吗？", "可以关掉AI吗？", "没有AI能用吗？", "怎么关掉聊天框？"
       ],
       "hiding": [
         "什么是安全聚合？", "为什么要把表格藏起来？", "医院的数字是怎么加起来的？"
       ],
       "agents": [
-        "什么是智能体？", "这里有哪些智能体在工作？", "有几个智能体？", "智能体是什么意思？"
+        "什么是智能体？", "这里有哪些智能体在工作？", "有几个智能体？", "智能体是什么意思？", "你们的智能体能做什么？"
       ],
       "askUs": [
         "别的网站怎么来问你们？", "我的智能体可以问你们吗？", "你们有API吗？"
@@ -698,11 +921,33 @@
       ],
       "picture": [
         "图上画的是什么？", "绿色的小人是谁？"
+      ],
+      "purpose": [
+        "这个网站解决什么问题？", "这是给谁用的？", "给我演示一下", "这是做什么的？", "这个怎么用？", "这个网站是干什么的？"
+      ],
+      "special": [
+        "这个网站有什么特别的？"
+      ],
+      "talking": [
+        "智能体之间怎么对话？", "给我看看智能体怎么跟别的网站说话"
+      ],
+      "hundred": [
+        "为什么是一百？"
+      ],
+      "dropOne": [
+        "怎么删掉一个目标？"
+      ],
+      "tapWhere": [
+        "我该点哪里？", "哪个按钮？"
+      ],
+      "device": [
+        "手机上能用吗？", "需要下载app吗？"
       ]
     },
     "others": [
         "我的膝盖走路会响", "我可以跷二郎腿吗？", "我能相信我的医生吗？", "我需要用拐杖吗？", "不用拐杖能走吗？", "我的膝盖会怎么样？", "需要挂号吗？", "只是疼吗？", "怎么加强锻炼？", "这附近有几家医院？", "我会丢掉驾照吗？", "理疗师做什么？", "我可以在这个网页上问问题吗？", "伤口是开放的吗？", "其他膝盖也要换吗？", "什么时候能重新开始跑步？",
-        "片子上能看出什么？", "手术时可以听音乐吗？", "我还想画画", "我可以跟医生谈谈吗？", "可以换医院吗？", "需要换药吗？", "需要加一个拐杖吗？", "什么时候能回去上班？", "我想重新开始散步", "我想坐在地上给孙子读书", "我想回去种花", "我想再画画", "我想大声给孙子念故事", "我想学西班牙语，然后去马德里走走", "我想从头开始练走路"
+        "片子上能看出什么？", "手术时可以听音乐吗？", "我还想画画", "我可以跟医生谈谈吗？", "可以换医院吗？", "需要换药吗？", "需要加一个拐杖吗？", "什么时候能回去上班？", "我想重新开始散步", "我想坐在地上给孙子读书", "我想回去种花", "我想再画画", "我想大声给孙子念故事", "我想学西班牙语，然后去马德里走走", "我想从头开始练走路",
+        "手术能解决什么问题？", "康复有什么用？", "这个手术适合谁？", "住院时能用手机吗？", "什么时候拆线？", "为什么给我开这么长的刀口？", "手术前能见到医生吗？", "给我看看怎么锻炼", "医生会出错吗？", "可以用电脑工作吗？", "哪里疼就按哪里吗？", "这个药有什么用？", "拐杖怎么用？"
     ]
   }
 }

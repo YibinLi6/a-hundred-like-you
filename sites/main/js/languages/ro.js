@@ -135,6 +135,10 @@ export default {
   anyLanguage: "Scrieți în limba dumneavoastră, iar eu răspund în ea. În spaniolă și în chineză se schimbă și toată pagina.", // not read yet
   oneMoreGoal: "Spuneți-mi ce altceva vreți să faceți din nou, și adaug pe lista dumneavoastră.", // not read yet
   thePicture: "Desenul arată o sută de oameni, iar cei în culori sunt cei pe care îi numără cifra. Cei care reușeau cu mai multă greutate sunt într-o lumină mai palidă, iar ceilalți în umbră.", // not read yet
+  howAgentsTalk: "Întrebați-mă ce ajută după operație și priviți: îi scriu agentului altui site, care știe mai multe, iar dumneavoastră vedeți fiecare cuvânt înainte să plece. Răspunsul vine înapoi cu sursa lui.", // not read yet
+  whyAHundred: "O sută de oameni sunt mai ușor de imaginat decât niște cifre, așa că pagina arată câți dintre ei puteau.", // not read yet
+  leaveOneOut: "Mergeți înapoi cu butonul Înapoi al browserului până vedeți lista și atingeți \"Not this\" lângă obiectiv.", // not read yet
+  anyDevice: "Această pagină merge în browserul telefonului, al tabletei sau al calculatorului și nu trebuie instalat nimic.", // not read yet
   otherSites: (all) => `Există câte un mic site pentru fiecare ${all ? `dintre cele ${all} de spitale` : "spital"}, unul despre studii și unul despre recuperare, toate făcute de noi. Dacă spuneți da, pot întreba și trei site-uri ale altor echipe: CiteGuard despre studii, Endpoint Primer despre cuvintele din cercetare și Sow Clock despre semănat.`, // not read yet
   noCookies: "Aici nu există conturi și nici cookie-uri, iar vizita dumneavoastră nu este numărată.", // not read yet
   slow: "M-am ghidat după cuvinte-cheie, pentru că inteligența artificială este lentă acum.", // not read yet

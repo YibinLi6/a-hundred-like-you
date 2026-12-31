@@ -40,10 +40,13 @@
 //   withoutAi               whether they need the AI, and whether it can be turned off
 //   hiding                  how the tables of the hospitals are hidden and added up
 //   agents                  what an agent is, and which ones work here
+//   talking                 how they talk with the agents of other websites, and to see them do it
 //   askUs                   how another website can ask this one
 //   openCode                whether they may see the code
 //   fixing, startAgain, aloud, bigger, tongue, addOne, picture   how to use the page: to change an answer, to start
 //                           again, to have it read out, larger letters, other languages, one more goal, what is drawn
+//   dropOne, tapWhere, device   the same: to take a goal off the list, where to tap, on which phone or computer
+//   purpose, special, hundred   what the page is for and for whom, what is special about it, and why it is a hundred
 //   otherSites              which other websites this one asks
 //   tracks                  cookies, accounts, and whether we keep anything that can be deleted
 //   theAi                   the words for an AI, a part of these

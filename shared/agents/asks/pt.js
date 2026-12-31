@@ -28,7 +28,8 @@ export default {
 
   sheet: `pergunta/perguntas para/ao/à | perguntas a fazer | que … perguntar/pergunto | escrev*/prepar*/imprim* … folha/perguntas/lista | que … dizer/digo/contar/dizer … médico/médica/cirurgião/cirurgiã/doutor/doutora
     imprimir*/imprimo/imprime/impresso/impressa | em papel | uma cópia | posso/podemos/poderia/como/quero/gostaria … mostrar/levar/guardar/descarregar/baixar/partilhar/compartilhar/enviar/mandar/copiar isto/isso/esta-página/a-página/esta-folha
-    posso/podemos/poderia/como/quero … mostrá/levá/guardá/descarregá/partilhá/compartilhá/enviá/mandá/copiá lo/la`,
+    posso/podemos/poderia/como/quero … mostrá/levá/guardá/descarregá/partilhá/compartilhá/enviá/mandá/copiá lo/la
+    ver/abrir/encontrar/ler … minha/a folha | onde está/estão … minha/minhas/a folha/perguntas | ver/abrir/encontrar/ler as-minhas perguntas`,
   hospital: "meu/nosso/seu hospital",
   there: "ali/acolá | e/mulheres/homens/pessoas/doentes/pacientes/idosos/foi/correu aí",
   notThere: `até/para/por/mesmo/logo/ainda/já/sei/vá lá/ali/aí | a partir daí/dali | de lá para | lá para/pelo/pela/pelos/pelas/grande/muito/em/dentro/fora/atrás/está/estão | não … lá grande/muito
@@ -246,11 +247,14 @@ export default {
   crossedOut: "palavra/palavras/texto/frase/frases/número/números … riscada/riscadas/riscado/riscados/cortada/cortadas/cortado/cortados",
   madeUp: `@theAi … inventa/inventam/inventar/inventou/inventado/inventados/inventadas/invente | inventa/inventam/inventar … @theAi | @theAi … engana/enganar/errar/erra/errada/erro/erros/mente/mentir/falha/falhar/alucina/alucinar/alucinações/enganada | erra/falha/alucina a/uma/esta/essa ia
     confiar/confio/fiar/acreditar/confiança … @theAi | @theAi … fiável/confiável/confiar | fiável/confiável … @theAi | que faz … @theAi | para que serve/é/usam/usa/precisam/precisa … @theAi | papel … @theAi | porque/porquê/como usam/usa/utilizam/utiliza … @theAi | por que usam/usa/utilizam/utiliza … @theAi | quem controla/verifica/vigia/supervisiona … @theAi
-    diferença/diferente/melhor … chatgpt/gpt/gemini/claude/google | porque/porquê não … chatgpt/gemini/claude/google | por que não … chatgpt/gemini/claude/google`,
-  withoutAi: "sem ia/chatbot/chatgpt | sem … @theAi | desligar/desativar/desligo/desativo/tirar … @theAi | preciso/precisa … @theAi | tenho de/que usar/utilizar … @theAi | @theAi … obrigatória/necessária/opcional/desligar/desativar | não quero … @theAi",
+    diferença/diferente/melhor … chatgpt/gpt/gemini/claude/google | porque/porquê não … chatgpt/gemini/claude/google | por que não … chatgpt/gemini/claude/google
+    engana se às-vezes/alguma-vez/muito | enganas te | comete/cometes erros`,
+  withoutAi: `sem ia/chatbot/chatgpt | sem … @theAi | desligar/desativar/desligo/desativo/tirar … @theAi | preciso/precisa … @theAi | tenho de/que usar/utilizar … @theAi | @theAi … obrigatória/necessária/opcional/desligar/desativar | não quero … @theAi
+    esconder/fechar/ocultar … chat/guia/assistente`,
   hiding: `agregação | encriptação/encriptado/encriptados/encriptada/encriptadas/criptografia/criptografados/criptografadas/cifragem | números aleatórios | números ao acaso | tabela/tabelas … escondida/escondidas/esconde/escondem/oculta/ocultas/secreta/secretas/ruído | esconde/escondem/esconder/ocultam … tabela/tabelas/dados/números
     que vos/lhe/lhes/te envia/enviam … hospital/hospitais | hospital/hospitais vos/lhe/lhes envia/enviam | como se/são/é/somam/soma/foram … somam/soma/somados/somadas/somar … hospital/hospitais/tabela/tabelas/números/dados | como somam … hospital/hospitais/tabela/tabelas/números/dados | hospitais … somam | ver/ler os/as seus números/tabelas/dados | ver/ler os/as números/tabelas/dados deles`,
-  agents: "que é/são … agente/agentes | quais/quantos/que agentes | que faz/fazem … agente/agentes | agêntico/agêntica/agênticos/agênticas | que significa … agente/agentes | quem são os/estes/esses agentes",
+  agents: `que é/são … agente/agentes | quais/quantos/que agentes | que faz/fazem … agente/agentes | agêntico/agêntica/agênticos/agênticas | que significa … agente/agentes | quem são os/estes/esses agentes
+    que podem/sabem fazer … agentes | fale/fala me … agentes`,
   askUs: `como/pode/podem/posso/poderia … meu/outro/outros/nosso/um site/sites/agente/agentes/assistente … perguntar/consultar/usar/ligar/integrar/vos/lhe | meu/outro/nosso/um agente/site/assistente … pode/podem/poderia … perguntar/consultar/usar/ligar
     como/pode/podem/posso … minha/outra página/aplicação … perguntar/consultar/usar/ligar/integrar | perguntar/usar/integrar/ligar … no/do/ao/a-partir-do meu/nosso site | de outro site | api | mcp`,
   openCode: "código fonte/aberto/livre | open source | ver/ler/copiar/encontrar/descarregar/baixar … o/vosso/seu/este código | github | repositório | licença … código/software/projeto/apache",
@@ -267,14 +271,27 @@ export default {
   addOne: "acrescentar*/adicionar*/juntar … outro/outra/mais/algo/objetivo/objetivos/coisa/desejo | outro/segundo/mais-de-um/mais-um/vários/dois objetivo/objetivos/desejo/desejos",
   picture: `que/quem/porque/porquê … o/este/a/esta/os/as/estes desenho/desenhos/imagem/imagens/ilustração/bonecos/figuras/figurinhas | desenho/desenhos/imagem/imagens … mostra/mostram/significa/significam/representa
     os/as verdes/laranjas/amarelos/coloridos/coloridas/a-cores/pálidos | cores … significam/querem | que … cores`,
+  purpose: `que/qual problema … resolve/resolvem/resolver … página/site/isto | que/qual problema resolve/resolvem | porque/porquê/por-que … fizeram/criaram/feito/feita/criado/criada/construíram … isto/esta-página/a-página/este-site | para quem é … página/site/isto
+    para que serve isto/esta-página/este-site/a-página/o-site | mostre/mostra me como funciona | uma demonstração/demo
+    podem/pode … médicos/médico/cirurgiões/enfermeiros usar/utilizar | para doentes ou médicos`,
+  purposeLast: "para quem é | para quem é isto | a quem se destina/dirige",
+  special: "que … especial/único/única/diferente/novo/inovador … esta-página/este-site/página/site | que torna … página/site",
+  talking: `agente/agentes … falam/fala/falar/comunicam/comunicar/colaboram/trabalham/conversam … entre/si/outro/outros/outra/juntos/site/sites | como … falam/comunicam/colaboram/trabalham/conversam … agentes
+    como … agentes … falam/comunicam/colaboram/trabalham/conversam | mostr*/ver … agente/agentes | porque/porquê/por-que … perguntou/perguntaste/escreveu/enviou … balcão/outro-site`,
+  hundred: "porque/porquê/por-que cem/100 | porque/porquê/por-que são/sempre/exatamente cem/100",
+  dropOne: "tirar/tiro/remover/removo/apagar/apago/eliminar/elimino … objetivo/objetivos/desejo/desejos | tirar/remover/apagar/eliminar … da/da-minha lista",
+  tapWhere: "onde/que devo/posso/tenho-de/tenho-que … tocar/carregar/clicar/apertar | onde/que toco/carrego/clico/aperto | que/qual botão",
+  device: `usar/abrir/ver/ler/funciona isto/esta-página/a-página/este-site/o-site … telemóvel/celular/telefone/tablet/computador/navegador | funciona/abrir/abri-la/usá-la … no/num telemóvel/celular/telefone/tablet/computador/navegador
+    funciona/abre … no meu telemóvel/celular/telefone/tablet/computador`,
+  deviceLast: "preciso/há/existe/descarregar/instalar/baixar … app/aplicação/aplicativo | instalar/descarregar/baixar alguma-coisa/algo",
   otherSites: `quais/quem/que são … outros/esses/estes/outras sites/agentes/páginas | quais/que outros/outras sites/agentes/páginas | quantos/quantas sites/agentes/páginas | outros sites/agentes … perguntam/pergunta/consultam/consulta/falam/fala
     perguntam/pergunta/consultam/consulta/falam/fala … outros sites/agentes | os/estes/esses @n sites | web agêntica | a quem mais pergunta/perguntam`,
   tracks: "cookie/cookies | rastreiam/rastreia/rastrear/rastreio | rgpd/lgpd | proteção de dados | apagar/eliminar/apago/elimino … meus/os/minhas/as/a dados/respostas/histórico/conversa/informações/mensagens | criar/ter/preciso-de/abrir uma conta/senha",
   being: "pessoa/humano/humana/robô/robot/máquina/médico/médica/doutor/doutora/enfermeiro/enfermeira/ia/inteligência/computador",
   guide: `responde/responder/escreve … médico/médica/pessoa/doutor/enfermeira de verdade | responde/responder/escreve … médico/médica verdadeiro/verdadeira | responder/responde/respondendo … programa/máquina/robô/computador/pessoa | quem está/é/me a/responde responder/aqui/respondendo | quem está respondendo | quem responde/escreve aqui/às | médico/pessoa ou um/uma programa/máquina/computador | és @being | és _ @being | és _ _ @being | você/vocês é/são @being | você/vocês é/são _ @being | você/vocês é/são _ _ @being | senhor/senhora é médico/médica/enfermeiro/enfermeira | senhor/senhora é um/uma @being | isto/isso é um/uma @being | é uma pessoa real/verdadeira/ou/a-sério/de-verdade | é um/uma robô/robot/máquina/computador/humano ou | quem és/é você/tu | falar/falo/falando/escrever com … pessoa/robô/máquina/médico/médica/alguém/humano | com quem estou/falo | há/está alguém aí/desse/do | há aí alguém | está aí | confiar em-si/em-ti/em-você/em-vocês/no-que/nesta-página`,
   guideAlone: "posso confiar | é @being | é um/uma/mesmo/realmente @being | é um/uma _ @being | é mesmo/realmente um/uma @being | há alguém | quem és/é | e você/tu",
-  page: "a hundred like you | que é esta/este página/coisa/site | como funciona isto/isso/esta/este | como é que isto funciona | para que serve isto/isso/esta/este | que posso/pode/podemos/se … fazer aqui | que pode/podes fazer por mim",
-  pageAlone: "o que é isto/isso | que é isto/isso | como funciona | para que serve | que podes/pode fazer | o que podes/pode fazer | e/mas o que é isto/isso | o que posso perguntar | que posso perguntar | o que posso perguntar aqui/te/lhe | o que lhe/te posso perguntar",
+  page: "a hundred like you | que é esta/este página/coisa/site | como funciona esta/a página | como funciona este/o site | como é que isto funciona | para que serve esta/a página | para que serve este/o site | que posso/pode/podemos/se … fazer aqui | que pode/podes fazer por mim",
+  pageAlone: "como funciona isto/isso | para que serve isto/isso | o que é isto/isso | que é isto/isso | como funciona | para que serve | que podes/pode fazer | o que podes/pode fazer | e/mas o que é isto/isso | o que posso perguntar | que posso perguntar | o que posso perguntar aqui/te/lhe | o que lhe/te posso perguntar",
   privacy: "que fazem/faz/acontece/farão … minhas/meus/o respostas/dados/que | conversa/chat/página/respostas/dados … privada/privadas/privados | quem pode/vê/lê/verá ver/ler/isto/isso/o/as/os | quem vê/lê | privacidade | é/são privado/privados/confidencial/anónimo/anônimo | guardam/partilham/compartilham/vendem … dados/isto/respostas | para onde vai/vão | o/meu/a/minha/seu médico/médica/doutor/doutora/cirurgião/cirurgiã/hospital/família/chefe … vê/verá/ver/lê/lerá/ler/descobre … isto/isso/o/que/tudo | isto/isso/é/fica … guardado/gravado/registado/registrado/armazenado | dizem/diz/contam/enviam … médico/hospital/família | onde … guardam/guarda/guardado/guardados/gravam | guardam/gravam | mais alguém … lê/ler/vê/ver | meu/minha nome/morada/endereço/email | registar/registrar me | inscrever me | palavra passe | senha",
   elsewhere: `catarata/cataratas/ombro/ombros/cotovelo/cotovelos/tornozelo/tornozelos/pulso/hérnia/vesícula/apêndice/amígdalas/próstata/marcapasso/pacemaker/coluna/joanete/joanetes
     operação/cirurgia ao/à/do/da/às/aos/no/na coração/costas/pescoço/pé/mão/olho/olhos/cérebro`,

@@ -26,7 +26,8 @@ export default {
   wish: "vreau/vrea/doresc/dorește/sper/speră/visez/visează/iarăși/iar | aș/ar vrea/dori/plăcea | din nou | dor de/să",
 
   sheet: `întrebări/întrebare pentru | întrebări de pus | ce … întreb/întrebe/întrebăm/întreba | scrie*/pregăt*/tipăr* … foaia/foaie/întrebări*/lista | ce … spun/spune/spună/zic/zică … medic*/doctor*/chirurg*
-    tipări*/tipăresc/printa*/printez/imprima* | pe hârtie | o copie | pot/putem/cum/vreau … arăta/arăt/duce/duc/salva/salvez/descărca/descarc/trimite/trimit/copia asta/aceasta/pagina/această-pagină/acest-lucru`,
+    tipări*/tipăresc/printa*/printez/imprima* | pe hârtie | o copie | pot/putem/cum/vreau … arăta/arăt/duce/duc/salva/salvez/descărca/descarc/trimite/trimit/copia asta/aceasta/pagina/această-pagină/acest-lucru
+    vedea/văd/deschide/deschid/găsi/găsesc … foaia | unde este/e/sunt … foaia/întrebările-mele | vedea/văd/găsi/găsesc întrebările mele`,
   hospital: "spitalul/spitalului meu/nostru/ei/lui",
   there: "acolo",
   notThere: `pe/până/chiar/tot/încă/mai/fix/exact/cam acolo | de acolo înainte/încolo/în/până | ici și/pe acolo | acolo unde/sus/jos/înăuntru
@@ -231,12 +232,15 @@ export default {
   crossedOut: "cuvânt/cuvinte/cuvintele/text/textul/propoziții/propozițiile/cifre/cifrele/numere/numerele … tăiat/tăiate/barate/barat",
   madeUp: `@theAi … inventează/inventa/inventeze/inventat/inventate/inventând | inventează/inventa/inventeze … @theAi | @theAi … greșește/greși/greșească/greșeală/greșeli/eroare/erori/minte/minți/mintă/halucinează/halucinații/halucineze | greșește/halucinează … @theAi | încredere/cred/creadă/bazez … @theAi | încredere în/într ai/ia/un-ai/o-ia | @theAi … încredere/fiabil/fiabilă
     ce face … @theAi | la ce folosește/servește/folosiți … @theAi | rolul … @theAi | de ce/cum folosiți/folosește/utilizați/utilizează … @theAi | cum folosiți/folosește/utilizați/utilizează … @theAi | cine verifică/controlează/supraveghează … @theAi
-    diferența/diferit/diferă/diferență/mai-bun … chatgpt/gpt/gemini/claude/google | de ce nu … chatgpt/gemini/claude/google`,
+    diferența/diferit/diferă/diferență/mai-bun … chatgpt/gpt/gemini/claude/google | de ce nu … chatgpt/gemini/claude/google
+    greșești/greșiți uneori/vreodată/des | faci/faceți greșeli`,
   withoutAi: `fără @theAi | fără ai/ia/inteligență/chatbot | fără să/a … @theAi | opri/opresc/dezactiva/dezactivez/închide/opriți … @theAi | nevoie … @theAi | nevoie de ai/ia | trebuie să folosesc/utilizez … @theAi
-    @theAi … obligatoriu/obligatorie/necesar/necesară/opțional/oprit/opri | nu vreau … @theAi`,
+    @theAi … obligatoriu/obligatorie/necesar/necesară/opțional/oprit/opri | nu vreau … @theAi
+    ascunde/ascund/închide/închid … chat/chatul/ghidul/asistentul`,
   hiding: `agregare/agregarea | criptare/criptarea/criptat/criptate/criptografie/criptografia | numere aleatorii/aleatoare | numere la întâmplare | tabel/tabelul/tabele/tabelele … ascuns/ascunse/ascund/ascunde/secret/secrete/zgomot | ascuns/ascunse … tabel/tabelul/tabele/tabelele | ascunde/ascund/ascundeți … tabel/tabelul/tabele/tabelele/date/datele/cifre/cifrele
     ce vă/ți/v trimite/trimit … spitalul/spital/spitalele | ce vă trimite/trimit | cum … adună/adunate/însumează/însumate/aduna … spital/spitalul/spitalele/spitale/spitalelor/tabele/tabelele/cifre/cifrele/date/datele | cum … spitalele/tabelele/cifrele/datele … adună/adunate/însumate/însumează | vedea/citi/vedeți cifrele/tabelele/datele/numerele lor`,
-  agents: "ce este/e/sunt/înseamnă … agent/agenți/agenții/agentic | care/câți/ce agenți | ce face/fac … agent/agentul/agenții | agentic/agentică | cine sunt agenții",
+  agents: `ce este/e/sunt/înseamnă … agent/agenți/agenții/agentic | care/câți/ce agenți | ce face/fac … agent/agentul/agenții | agentic/agentică | cine sunt agenții
+    ce pot/știu … agenții/agenți | povest* … agenți`,
   askUs: `cum/poate/pot … alt-site/alte-site-uri/site-ul/agent/agentul/asistent/asistentul/aplicație/aplicația … întreba/întrebe/întreb/folosi/folosească/conecta/integra | agentul/asistentul/alt-site … poate … întreba/întrebe/folosi
     întreba/întreb/folosi/integra … de-pe/pe/în site-ul/alt-site | api | mcp`,
   openCode: "cod/codul sursă/deschis | open source | văd/vedea/citi/citesc/copia/descărca … codul | github | licență/licența … cod*/software/proiect*/apache",
@@ -252,14 +256,27 @@ export default {
   tongue: "vorb*/înțeleg*/scri*/răspund* … @tongues/alte-limbi/altă-limbă/limba-mea | în @tongues | ce/alte/altă/schimb/schimba/câte limbi/limbă/limba | tradu*/traducere",
   addOne: "adaug/adăuga/adăugăm … alt/altă/încă/obiectiv/obiective/ceva/dorință | alt/al-doilea/încă-un/mai-multe/două obiectiv/obiective/dorință/dorințe",
   picture: "ce/cine/de-ce … desen/desenul/desene/desenele/imaginea/imaginile/figurile/omuleții | desenul/desenele/imaginea/imaginile … arată/înseamnă/reprezintă | cei/cele verzi/portocalii/galbeni/colorați/colorate/în-culori/palizi | culorile … înseamnă | ce … culorile",
+  purpose: `ce problemă/probleme … rezolvă/rezolvați … asta/pagina/site/site-ul | ce problemă rezolvă/rezolvați | de ce … făcut/creat/construit … asta/pagina/site/această-pagină/acest-site | pentru cine este/e … asta/pagina/site/această-pagină/acest-site
+    la ce servește/folosește/e-bună … pagina/site/asta | arătați/arată mi cum funcționează/merge | o demonstrație/demo
+    pot … medicii/doctorii/chirurgii … folosi/utiliza | pentru pacienți sau medici`,
+  purposeLast: "pentru cine este/e | pentru cine este/e asta | cui se adresează",
+  special: "ce … special/unic/unică/diferit/diferită/nou/deosebit … pagina/pagină/site/această-pagină | ce face … pagina/site/pagină … specială/unică/diferită/special/unic/diferit",
+  talking: `agenții/agenți/agentul/agent … vorbesc/vorbește/vorbi/comunică/colaborează/lucrează … între/ei/alt/alte/alți/împreună/site | cum … vorbesc/comunică/colaborează/lucrează … agenții/agenți | cum … agenții/agenți … vorbesc/comunică/colaborează/lucrează
+    arată*/vedea/văd … agent/agenți/agenții/agentul | de ce … întrebat/scris/trimis … punctul/alt-site`,
+  hundred: "de ce o/tocmai/exact sută/100 | de ce o sută | de ce 100 | de ce tocmai/exact/mereu o sută",
+  dropOne: "șterge/șterg/scoate/scot/elimina/elimin … obiectiv/obiectivul/obiective/dorință | scoate/scot/șterge/șterg … de/din pe/listă/lista",
+  tapWhere: "unde/ce trebuie/pot să apăs/ating | unde/ce apăs/ating | pe ce apăs/ating | unde dau/trebuie-să-dau clic | ce/care buton/butonul",
+  device: `folosi/folosesc/deschide/deschid/merge/funcționează asta/pagina/site/această-pagină/acest-site … telefon/telefonul/mobil/tabletă/tableta/calculator/calculatorul/browser
+    folosi/folosesc/deschide/deschid/merge/funcționează … pe telefon/telefonul/mobil/tabletă/tableta/calculator/calculatorul`,
+  deviceLast: "nevoie/există … aplicație | descarc/descărca/instalez/instala … aplicație/aplicația/ceva",
   otherSites: `care/cine/ce sunt … celelalte/alte/aceste site-uri/site-urile/agenți/pagini | ce/care alte site-uri/agenți/pagini | câte site-uri/agenți/pagini | alte site-uri/agenți/pagini … întrebați/întreabă/întrebi | întrebați/întreabă/întrebi … alte site-uri/agenți/pagini
     cele @n site-uri/de-site-uri | cele @n de site-uri | pe cine altcineva/mai întrebați/întreabă/întrebi`,
   tracks: "cookie/cookies | cookie uri/urile | mă urmăriți/urmărește/urmăriti | gdpr | protecția datelor | șterge/șterg/ștergeți … datele/răspunsurile/istoricul/conversația/mesajele/informațiile | fac/creez/face/am/nevoie-de un cont | parolă",
   being: "persoană/om/umană/robot/mașină/medic/doctor/doctoriță/asistentă/inteligență/calculator",
   guide: `răspunde/scrie … medic/doctor/om adevărat/real | răspunde/scrie … program/calculator/robot/mașină | cine răspunde/scrie | medic/om sau un/o program/calculator/mașină | ești/sunteți @being | ești/sunteți _ @being | ești/sunteți _ _ @being | ești/sunteți _ _ _ @being | ești/sunteți ai/ia | ești/sunteți un/o/chiar ai/ia | asta/acesta/aici este/e @being | asta/acesta/aici este/e un/o @being | este/e asta/acesta/aici @being | este/e asta/acesta/aici un/o @being | este/e o persoană reală/adevărată/sau | este/e un om real/adevărat/sau | este/e un ai | cine ești/sunteți | cu cine vorbesc/scriu/discut | vorbesc/vorbi cu … om/robot/persoană/medic/doctor/cineva | e/este cineva acolo/aici/în/care-răspunde/care-citește | pot/să … am/avea încredere în dumneavoastră/tine/voi/ce/această/pagină/pagina`,
   guideAlone: "pot avea încredere | pot să am încredere | este/e @being | este/e un/o/chiar/vreun/vreo @being | este/e chiar un/o @being | este/e un/o @being acolo/aici | este/e cineva | și tu/dumneavoastră",
-  page: "a hundred like you | ce este/e aceasta/această/acest/pagina pagină/pagina/site/asta | cum funcționează asta/aceasta/pagina/această | la ce folosește/servește | ce pot/putem/se … face aici | ce poți/puteți face pentru mine",
-  pageAlone: "ce este/e asta/aceasta/aici | ce/și este/e/ce asta | ce poți/puteți face | ce poți/puteți să faci/faceți | ce pot să întreb/întreba | ce te/vă pot întreba | ce pot întreba aici | ce pot să te/vă întreb",
+  page: "a hundred like you | ce este/e aceasta/această/acest/pagina pagină/pagina/site/asta | cum funcționează pagina/site | cum funcționează această/acest pagină/site | la ce folosește/servește pagina/site | la ce folosește/servește această/acest pagină/site | ce pot/putem/se … face aici | ce poți/puteți face pentru mine",
+  pageAlone: "cum funcționează | cum funcționează asta/aceasta | la ce folosește/servește | la ce folosește/servește asta/aceasta | ce este/e asta/aceasta/aici | ce/și este/e/ce asta | ce poți/puteți face | ce poți/puteți să faci/faceți | ce pot să întreb/întreba | ce te/vă pot întreba | ce pot întreba aici | ce pot să te/vă întreb",
   privacy: "ce faceți/face cu răspunsurile/datele/ce | întâmplă cu răspunsurile/datele/ce | cine poate/vede/citește/are vedea/citi/ce/asta/acces/răspunsurile | cine vede/citește | confidențial*/anonim* | e/este/sunt/sint/rămâne/ramane/rămân/ramin … privat/private | conversația/discuția/pagina … privată/privata | păstrați/salvați/vindeți/împărtășiți … date/datele/răspunsurile | unde ajung/ajunge/merg | medicul/doctorul/chirurgul/spitalul/familia/șeful … vede/vadă/vedea/citește/citi/citească/afla/află … asta/ce/că/tot/mea/meu | îi/le/i spuneți/transmiteți … medicului/doctorului/spitalului/familiei | se păstrează/salvează/înregistrează | păstrat/salvat/înregistrat undeva/aici/asta | unde … păstrați/salvați/păstrat*/salvat* | păstrați/salvați | altcineva … citește/citi/citească/vede/vadă/vedea | numele/adresa/emailul meu/mea | parolă/parola | fac cont",
   elsewhere: `cataract*/umăr/umărul/umărului/umeri/cot/cotul/cotului/gleznă/glezna/gleznei/încheietura/încheieturii/hernie/hernia/hernii/apendicită/apendicit*/amigdal*/prostat*/pacemaker/coloana/coloanei/monturi
     operați*/intervenți* de/la/pe inimă/spate/ochi/picior/mână/gât/creier`,

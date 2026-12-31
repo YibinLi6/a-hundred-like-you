@@ -22,7 +22,8 @@ export default {
 
   sheet: `randevu* … soru* | soru* … yaz*/hazırla* | ne sormalı*/sorma*/sormam/sorsam/sorabilir*/sorayım | neler sormalı*/sorabilir*/sorayım | doktora ne/neler | doktor*/cerrah* … ne/neler/neyi söyle*/anlat*/demeliyim
     yazdır*/yazıcı*/çıktısını | kâğıda/kağıda | bunu/bunları/sayfayı/bu-sayfayı … gösterebil*/kaydedebil*/kaydederim/indirebil*/paylaşabil*/gönderebil*/gönderirim/kopyalayabil*/götürebil*
-    bunu/bunları/sayfayı/bu-sayfayı … göstermek/kaydetmek/indirmek/paylaşmak/göndermek/götürmek isti*`,
+    bunu/bunları/sayfayı/bu-sayfayı … göstermek/kaydetmek/indirmek/paylaşmak/göndermek/götürmek isti*
+    sorularımı/kâğıdımı … görebil*/görür*/aç*/bul* | sorularım/kâğıdım nerede`,
   hospital: "hastanem*/hastanemiz* | benim/bizim hastane*",
   there: "orada/orda/oradaki*/ordaki*/oranın",
   notThere: "orada burada | orda burda | burada orada | hâlâ/hala/tam/hep orada/orda | orada/orda kal*/dur*/mi/mı/yok/var",
@@ -215,11 +216,14 @@ export default {
   crossedOut: "sözcük/sözcükler/kelime/kelimeler/cümle/cümleler/metin/sayı/sayılar/sözcüklerin/kelimelerin … çizili/çizilmiş/karalanmış/çizilmiş",
   madeUp: `@theAi … uyduruyor/uydurur/uydurabilir/uyduruyorsa/uydurursa/uydurdu/uydurma/uydurmasını/uyduruyor-mu/uydurur-mu | @theAi … yanılıyor/yanılır/yanılırsa/yanılabilir/yanılıyorsa/hata/yanlış/yalan/halüsinasyon/hatalı | @theAi … güvenebilir*/güvenilir/güvenmeli*/güveneyim/güveniyor*/inanmalı*/inanayım | neden … @theAi … güven*
     @theAi … ne/niçin/neden/nasıl/niye yapıyor/yapar/için/kullanıyorsunuz/kullanılıyor/yarıyor | ne/niçin/neden/nasıl/niye … @theAi … kullanıyorsunuz/kullanıyor/kullanılıyor | @theAi … kim denetliyor/denetler/kontrol
-    chatgpt*/gemini*/claude*/google* … farkı/farklı/farkınız/fark/iyi | neden chatgpt/google/gemini/claude | chatgpt/google/gemini/claude … neden`,
-  withoutAi: "@theAi olmadan/olmaksızın/kullanmadan | @theAi … kapatabilir*/kapatmak/kapat/kapatılabilir*/kapatayım/gerekli/zorunlu/şart/istemiyorum | @theAi … kullanmak zorunda* | @theAi … gerek/ihtiyacım/ihtiyaç/lazım var/mı/mi",
+    chatgpt*/gemini*/claude*/google* … farkı/farklı/farkınız/fark/iyi | neden chatgpt/google/gemini/claude | chatgpt/google/gemini/claude … neden
+    yanılıyor/yanılır musun/musunuz/mısın/mısınız | hata yapıyor/yapar musun/musunuz/mısın/mısınız`,
+  withoutAi: `@theAi olmadan/olmaksızın/kullanmadan | @theAi … kapatabilir*/kapatmak/kapat/kapatılabilir*/kapatayım/gerekli/zorunlu/şart/istemiyorum | @theAi … kullanmak zorunda* | @theAi … gerek/ihtiyacım/ihtiyaç/lazım var/mı/mi
+    sohbeti/rehberi/asistanı … gizle*/kapat*`,
   hiding: `şifreleme/şifreli/şifrelenmiş/şifreleniyor/kriptografi | rastgele sayı/sayılar/sayıların/sayılarla | tablo/tablolar/tablolarını/tablosunu/tablosu/tabloları/tablonun … gizli/gizleniyor/gizliyor/gizliyorlar/saklı/gizlenmiş/gürültü | neden/nasıl … tabloyu/tablosunu/tablolarını/verilerini/sayılarını gizliyor/gizliyorlar/saklıyor/saklıyorlar
     hastane/hastaneler size/sana ne gönderiyor/gönderir/yolluyor/gönderiyorlar | hastaneler/hastanelerin/hastane … sayılarını/sayıları/verilerini/verileri/tablolarını/tabloları … topluyor/toplanıyor/topluyorlar/toplanır/toplarsınız | onların sayılarını/tablolarını/verilerini … gör*/oku* | güvenli toplama/toplam`,
-  agents: "ajan* … ne/nedir/neler/kim/kaç/demek | hangi/kaç/ne ajan* | ajansal/ajanlı",
+  agents: `ajan* … ne/nedir/neler/kim/kaç/demek | hangi/kaç/ne ajan* | ajansal/ajanlı
+    ajan* … neler/ne yapabilir*/yapar/yapıyor | ajan* … anlat*`,
   askUs: "başka/benim/kendi/bizim/diğer/bir site*/ajan*/uygulama*/asistan* … size/sizi/buraya/sizinle … sor*/bağlan*/kullan* | sitem*/ajanım*/uygulamam* … size/bunu/sizi/buna … sor*/bağla*/kullan*/ekle* | api | mcp",
   openCode: "kaynak kod* | açık kaynak* | kodu/kodunuzu/koda … gör*/oku*/indir*/kopyala*/bak* | github | lisans* … kod*/yazılım*/proje* | kod*/yazılım*/proje* … lisans*",
   fixing: "yanlış* … dokundum/tıkladım/seçtim/işaretledim/yazdım/girdim | yanlış düğme*/yanıt*/cevap*/seçim* | yanıt*/cevap*/bilgilerim*/yaşım*/cinsiyet*/seçim* … değiştir*/düzelt*/düzenle* | önceki sayfa*/ekran*/soru* | bir adım geri",
@@ -232,14 +236,24 @@ export default {
   tongue: "@tongues … konuş*/bil*/yaz*/yanıt*/cevap*/anla*/var/çevir*/olarak | hangi/başka/kendi/kaç dil* | dili … değiştir*/seç* | çeviri*/tercüme*",
   addOne: "başka/bir-tane-daha/ikinci/yeni/daha-fazla/birden-fazla hedef*/istek*/şey … ekle*/yaz* | hedef*/istek* … ekle* | başka/ikinci/birden-fazla/bir hedef* | ekleyebilir miyim",
   picture: "resim*/resmin/resmi/çizim*/görsel* … ne/neyi/kim*/neden/anlam*/göster* | ne … resim*/resimde/çizim* | yeşil*/turuncu*/sarı*/renkli*/soluk* … kim*/ne/olanlar/kişiler | renkler* … anlam*/ne | hangi renk*",
+  purpose: `sayfa*/site*/bu hangi/ne sorun*/problem* … çöz* | hangi sorunu/problemi çözüyor/çözüyorsunuz | bunu/bu-sayfayı/bu-siteyi/sayfayı neden/niye/niçin yaptınız/oluşturdunuz/geliştirdiniz
+    neden/niye/niçin bunu/bu-sayfayı/bu-siteyi yaptınız/oluşturdunuz/geliştirdiniz | sayfa/site/bu/sayfası kimin/kimler için | nasıl çalıştığını göster* | bir demo/gösteri/tanıtım
+    doktorlar/cerrahlar/hekimler … bunu/sayfayı/bu-sayfayı … kullanabilir*/kullanır`,
+  special: "sayfayı/siteyi/sayfanın/sitenin/sayfada … özel/farklı/eşsiz | özel/farklı/eşsiz … sayfayı/siteyi/sayfanın/sitenin",
+  talking: "ajan* … konuş*/iletişim*/haberleş*/birbir* | ajan* … başka/diğer site*/ajan* | ajan* … göster* | neden/niye … danışma*/siteye … sordun*/yazdın*/gönderdin*",
+  hundred: "neden/niye/niçin yüz/100 | neden/niye/niçin tam/hep yüz/100",
+  dropOne: "hedef*/istek*/isteğ* … çıkar*/sil*/kaldır* | listeden/listemden çıkar*/sil*/kaldır*",
+  tapWhere: "nereye/neye … dokun*/tıkla* | hangi düğme*",
+  device: "bu/bunu/sayfa*/site* … telefon*/tablet*/bilgisayar*/tarayıcı* … kullan*/aç*/çalış*/açıl* | telefon*/tablet*/bilgisayar* çalışır/çalışıyor/açılır/açılıyor",
+  deviceLast: "uygulama … var mı | uygulama … gerekli/gerekiyor/gerek/lazım mı/mi/var | uygulama/şey indirmem/yüklemem/kurmam … gerekli/gerekiyor/gerekir/lazım mi/mı",
   otherSites: "diğer/başka/bu siteler/ajanlar/sayfalar … kim/ne/neler/hangi/hangileri/kimler/kimin | hangi diğer/başka site/siteler/ajanlar | kaç site/ajan/web-sitesi | diğer/başka sitelere/ajanlara/sayfalara … sor* | başka kime/kimlere … sor* | bu @n site",
   tracks: "çerez*/cookie/cookies | beni izliyor/takip … musunuz/ediyor/mu | kvkk/gdpr | verilerimi/yanıtlarımı/cevaplarımı/bilgilerimi/geçmişimi/mesajlarımı/konuşmayı … sil* | hesap aç*/gerek*/lazım/oluştur* | üye ol*",
   being: "insan/kişi/robot/doktor/hemşire/makine/zeka/bilgisayar/yapay/gerçek",
   guide: `gerçek/gerçekten … doktor/hemşire/kişi … cevap*/yanıt* | bilgisayar/program/programı/robot/makine … cevap*/yanıt* | doktor/insan … cevap*/yanıt* … bilgisayar/program*/makine/robot | kim cevap*/yanıt* | @being mısın/misin/musun/müsün/mısınız/misiniz/musunuz/müsünüz | @being _ mısın/misin/musun/müsün/mısınız/misiniz/musunuz/müsünüz | bu/burası/karşımdaki @being mı/mi/mu | bu/burası/karşımdaki _ @being mı/mi/mu | insan mı/mi yoksa/robot/makine/bilgisayar/yapay | robot/makine/bilgisayar mı/mi/mu yoksa/insan insan/bir/mı/mi | kimsin/kimsiniz | sen/siz kim* | kiminle konuş*/yaz*/görüş* | insanla/biriyle/doktorla konuş*/görüş* | orada/burada kimse/biri var | sana/size güven*/inan*
     insan/makine/robot/bilgisayar mi … cevap*/yanıt*/yaz* | cevap/yanıt veren* … insan/makine/robot/bilgisayar`,
   guideAlone: "@being mı/mi/mu | bir @being mı/mi/mu | gerçek bir @being mı/mi/mu | ya sen/siz",
-  page: "a hundred like you | nasıl çalışıyor/çalışır/kullanılır | ne işe yarar/yarıyor | burada ne/neler yapabilirim/yapılır/yapabiliriz | bu sayfa/site ne/nedir/niye | benim için ne/neler yapabilir*",
-  pageAlone: "bu/burası ne/nedir | bu/burası sayfa/site ne/nedir | ne yapabilirsin/yapabilirsiniz/yapabilir | neler yapabilirsin/yapabilirsiniz | peki bu ne/nedir | ne sorabilirim | neler sorabilirim | sana/size ne/neler sorabilirim | burada ne/neler sorabilirim",
+  page: "a hundred like you | bu sayfa/site nasıl çalışıyor/çalışır/kullanılır | bu sayfa/site ne işe yarar/yarıyor | burada ne/neler yapabilirim/yapılır/yapabiliriz | bu sayfa/site ne/nedir/niye | benim için ne/neler yapabilir*",
+  pageAlone: "nasıl çalışıyor/çalışır/kullanılır | bu/burası nasıl çalışıyor/çalışır/kullanılır | ne işe yarar/yarıyor | bu/burası ne işe yarar/yarıyor | bu/burası ne/nedir | bu/burası sayfa/site ne/nedir | ne yapabilirsin/yapabilirsiniz/yapabilir | neler yapabilirsin/yapabilirsiniz | peki bu ne/nedir | ne sorabilirim | neler sorabilirim | sana/size ne/neler sorabilirim | burada ne/neler sorabilirim",
   privacy: `yanıtlarıma/cevaplarıma/verilerime/yazdıklarıma ne oluyor/olacak/olur | yanıtlarımla/cevaplarımla/verilerimle/yazdıklarımla ne yapıyorsunuz/yapıyor/yapılıyor/yapacaksınız | kim/kimler gör*/oku*/bil* | kim … görüyor/görebilir/okuyor/okuyabilir/görür | gizli*/mahrem*/anonim* | saklıyor*/kaydediyor*/paylaşıyor*/satıyor* … | nereye gidiyor/gider | doktorum*/cerrahım*/hastane*/ailem*/patronum* … görüyor*/görebil*/görür*/görecek*/gördü*/görmüş*/oku*/öğren* … mü/mu/mi/mı
     yazdıklarımı/yazdığımı … doktorum*/cerrahım*/hastane*/ailem*/kim* | bunu/bunları … doktorum*/cerrahım*/hastanem*/ailem* | bunu/bunları … kim/kimler/kimse … gör*/oku*/bil* | doktoruma/doktora/hastaneye/aileme söyl*/bildir*/gönder* | kaydedil*/saklan* mı/mi/mu/mü | bir yere/yerde kaydedil*/saklan* | nerede … sakla*/kayded*/tut*
     başka biri/biri/kimse … gör*/oku* | adımı/ismimi/adresimi | üye ol* | şifre/parola`,
