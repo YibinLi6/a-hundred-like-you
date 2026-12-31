@@ -140,7 +140,7 @@ the four said in the night from 29 to 30 December 2026.
 | Directory | How much it lists | What it says of ours |
 | --- | --- | --- |
 | [Rayo](https://akshit9162.github.io/rayo/) | 759 networks | Main site, evidence, recovery: every check that it made is passed. It hadn't tried our agents with questions yet, which counts for 30 of 100 points. In its ranking of all networks, ours stood at places 467 to 470. |
-| [Agent Atlas](https://agent-atlas-phi.vercel.app/) | 437 sites | Main site: "Conformant", 100/100. Evidence, recovery: "Conformant, with warnings", 98/100, because one agent of theirs did not say which tools it has. It has none, and now it says so. |
+| [Agent Atlas](https://agent-atlas-phi.vercel.app/) | 437 sites | Main site: "Conformant", 100/100. Evidence, recovery: "Conformant, with warnings", 98/100, because one agent of theirs did not say which tools it has. It has none, and says so since 31 December: now all three have 100/100. |
 | [Gatehouse](https://zuhairhalawa.github.io/gatehouse/) | 441 sites | Evidence, recovery: "Loadable and meets every checked rule." Main site: "Loadable, with minor gaps against the spec.", for the reason under "One agent" below. |
 | [BeaconGrid](https://keyrook-labs.github.io/beacongrid/) | 439 sites | Main site, after a press on "Probe live": "Conformant", 90/100. The missing 10 points are for a signed statement, which the rules of the challenge don't ask for. |
 
@@ -242,7 +242,7 @@ its cards right away, and those behind the cards of the recovery desk when that 
 | Retrofit | The main site had no site map, and no text for AI agents. | It has both. |
 | ScopeGate, Shutdown Clerk | No file said that a partner site gets nothing private from ours. | The main site's file says it. |
 | Rayo, in its index | The files that say what we share each named seven others. It looks into six, so it wrote: "Its shared actions could not all be read." | They name six at most, and a test counts them. |
-| BeaconGrid, "Test-call bridge" | To see whether a site is there, it sends an empty question. Our main site gave an error back. | The answer is an example of what to ask. |
+| BeaconGrid, "Test-call bridge" | To see whether a site is there, it sends an empty question. Our main site gave an error back. | The answer is an example of what to ask. On 31 December it arrived. |
 | Agent Atlas | The agent that listens for a call for help did not say that it has no tools. | It says so. |
 
 ## The tools, one by one
