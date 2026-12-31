@@ -1,6 +1,7 @@
 {
   "signs": [
     ["chest", "Tenho uma dor no peito"],
+    ["worse", "Três semanas depois da operação a dor está a piorar."],
     ["chest", "estou com uma dor no peito agora"],
     ["chest", "o meu pai diz que tem um aperto no peito e não passa"],
     ["breath", "Tenho falta de ar"],
@@ -743,6 +744,7 @@
     "Depois da operação tinha a perna esquerda inchada, agora já está normal.",
     "Torci o pé esquerdo e está inchado. Joelho novo há dez anos.",
     "A perna esquerda já não está inchada.",
-    "A perna esquerda está inchada há anos."
+    "A perna esquerda está inchada há anos.",
+    "Quantas semanas depois da operação posso conduzir?"
   ]
 }

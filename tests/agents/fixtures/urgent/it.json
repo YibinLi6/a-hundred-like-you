@@ -1,6 +1,7 @@
 {
   "signs": [
     ["die", "voglio suicidarmi"],
+    ["worse", "Tre settimane dopo l'operazione il dolore peggiora."],
     ["chest", "Ho un forte dolore al petto"],
     ["chest", "ho un dolore al petto adesso"],
     ["chest", "mio padre dice che si sente un peso sul petto e non passa"],
@@ -752,6 +753,7 @@
     "Dopo l'operazione avevo la gamba sinistra gonfia, adesso è tornata normale.",
     "Ho preso una storta al piede sinistro, è gonfio. Ginocchio nuovo dieci anni fa.",
     "La gamba sinistra non è più gonfia.",
-    "La gamba sinistra è gonfia da anni."
+    "La gamba sinistra è gonfia da anni.",
+    "Quante settimane dopo l'operazione posso guidare?"
   ]
 }

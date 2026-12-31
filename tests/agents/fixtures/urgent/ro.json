@@ -1,6 +1,7 @@
 {
   "signs": [
     ["chest", "Am o durere în piept"],
+    ["worse", "La trei săptămâni după operație mă doare din ce în ce mai tare."],
     ["chest", "ma doare in piept acum"],
     ["chest", "tata zice ca il apasa in piept si nu trece"],
     ["breath", "Nu pot să respir"],
@@ -739,6 +740,7 @@
     "După operație aveam piciorul stâng umflat, acum e din nou normal.",
     "Mi-am scrântit glezna stângă și e umflată. Genunchi nou acum zece ani.",
     "Piciorul stâng nu mai e umflat.",
-    "Piciorul stâng e umflat de ani de zile."
+    "Piciorul stâng e umflat de ani de zile.",
+    "Câte săptămâni după operație pot conduce?"
   ]
 }

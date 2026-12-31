@@ -1,6 +1,7 @@
 {
   "signs": [
     ["chest", "Mam ból w klatce piersiowej"],
+    ["worse", "Trzy tygodnie po operacji boli coraz bardziej."],
     ["chest", "Boli mnie klatka piersiowa"],
     ["chest", "boli mnie teraz w klatce"],
     ["chest", "tata mówi że go gniecie w piersiach i nie przechodzi"],
@@ -751,6 +752,7 @@
     "Po operacji lewa noga była spuchnięta, teraz jest już normalna.",
     "Skręciłam lewą kostkę i jest spuchnięta. Nowe kolano dziesięć lat temu.",
     "Lewa noga już nie jest spuchnięta.",
-    "Lewa noga jest spuchnięta od lat."
+    "Lewa noga jest spuchnięta od lat.",
+    "Ile tygodni po operacji mogę prowadzić?"
   ]
 }

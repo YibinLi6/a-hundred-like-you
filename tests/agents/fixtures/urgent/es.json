@@ -189,6 +189,7 @@
     ["fever", "tengo 39 de fiebre y me operaron la semana pasada"],
     ["fever", "desde que me operaron tengo escalofrios"],
     ["worse", "la herida me duele cada vez mas y esta mas roja"],
+    ["worse", "Tres semanas después de la operación me duele cada vez más."],
     ["cantPee", "no me sale el pis desde esta mañana"],
     ["unsure", "llamo al 999 o no?"],
     ["die", "Ya no quiero vivir más"],
@@ -928,6 +929,7 @@
     "Tuve la pierna izquierda hinchada después de la operación, ya está normal.",
     "Me torcí el pie izquierdo y está hinchado. Rodilla nueva hace diez años.",
     "Mi pierna izquierda ya no está hinchada.",
-    "Tengo la pierna izquierda hinchada desde hace años."
+    "Tengo la pierna izquierda hinchada desde hace años.",
+    "¿Cuántas semanas después de la operación puedo conducir?"
   ]
 }

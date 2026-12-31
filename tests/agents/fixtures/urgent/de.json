@@ -1,6 +1,7 @@
 {
   "signs": [
     ["chest", "Ich habe Schmerzen in der Brust"],
+    ["worse", "Zwei Wochen nach meiner Knieoperation werden die Schmerzen immer stärker."],
     ["chest", "Seit gestern Brustschmerzen"],
     ["chest", "Meine Brust tut weh"],
     ["chest", "ich hab gerade starke schmerzen in der brust"],
@@ -768,6 +769,7 @@
     "Darf ich wieder Wäsche aufhängen?",
     "Ich möchte mich wieder bücken und Wäsche aufhängen können",
     "Kann ich danach auf die Leiter und Gardinen aufhängen?",
-    "Die Seite hängt sich auf"
+    "Die Seite hängt sich auf",
+    "Wie viele Wochen nach der OP kann ich wieder fahren?"
   ]
 }

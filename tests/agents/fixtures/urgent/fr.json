@@ -1,6 +1,7 @@
 {
   "signs": [
     ["die", "je pense souvent au suicide"],
+    ["worse", "Trois semaines après l'opération, la douleur empire."],
     ["chest", "J’ai une douleur dans la poitrine"],
     ["chest", "J'ai mal à la poitrine"],
     ["chest", "j'ai mal dans la poitrine la maintenant"],
@@ -757,6 +758,7 @@
     "Ma jambe gauche était gonflée après l'opération, maintenant elle est redevenue normale.",
     "Je me suis tordu le pied gauche, il est gonflé. Nouveau genou il y a dix ans.",
     "Ma jambe gauche n'est plus gonflée.",
-    "Ma jambe gauche est gonflée depuis des années."
+    "Ma jambe gauche est gonflée depuis des années.",
+    "Combien de semaines après l'opération peut-on conduire ?"
   ]
 }

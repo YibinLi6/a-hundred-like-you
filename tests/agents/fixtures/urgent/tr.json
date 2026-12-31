@@ -1,6 +1,7 @@
 {
   "signs": [
     ["chest", "Göğüs ağrısı var"],
+    ["worse", "Ameliyattan üç hafta sonra ağrım gittikçe artıyor."],
     ["chest", "Göğsüm ağrıyor"],
     ["chest", "göğsüm ağrıyor şu an"],
     ["chest", "babam göğsüme bir ağırlık çöktü diyor geçmiyor"],
@@ -744,6 +745,7 @@
     "Sol bacağım artık şiş değil.",
     "Sol bacağım yıllardır şiş.",
     "Ameliyatlı bacağım şişti, sonra normale döndü",
-    "Sol bacağım şişti, sonra eski haline döndü"
+    "Sol bacağım şişti, sonra eski haline döndü",
+    "Ameliyattan kaç hafta sonra araba kullanabilirim?"
   ]
 }
