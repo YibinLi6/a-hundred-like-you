@@ -16,6 +16,25 @@ const list = (value) => (Array.isArray(value) ? value : value === undefined || v
 // A picture that somebody tapped for one joint says nothing about the other when nobody was asked about it there.
 const hasWords = ({ quote, question }) => Boolean(quote || question);
 
+/**
+ * What only compares something with what the page has just said is a remark, and no wish of its own: "Is that the same as
+ * riding, though?" "Getting on a horse is a lot harder than that." In ten languages, without the marks above their letters.
+ */
+const REMARK = new RegExp(
+  [
+    "\\b(?:than|as) (?:that|this|those|these)$|^(?:(?:but|so|and|well) )?(?:is|isnt|are|arent)?(?: ?that| ?this| ?it|thats|its)(?: is| was|nt)?(?: not| never)?(?: really| quite| even)? (?:the same|different|something else|another thing|comparable|like(?! to))\\b",
+    "\\bque (?:eso|esto)$|\\beso (?:no )?es (?:lo mismo|diferente|distinto|otra cosa|igual)\\b|\\bes (?:eso )?lo mismo que\\b",
+    "\\bque (?:ca|cela)$|\\b[cn] ?est (?:pas )?(?:la meme chose|pareil|different|autre chose)\\b|\\bla meme chose que\\b",
+    "\\bals (?:das|dies)$|\\b(?:ist )?das (?:ist )?(?:nicht |doch )?(?:dasselbe|das gleiche|das selbe|anders|etwas anderes|was anderes)\\b",
+    "\\bdi (?:quello|questo|cio)$|\\be (?:quello )?la stessa cosa\\b|\\b(?:quello )?e (?:diverso|un altra cosa)\\b",
+    "\\bdo que isso$|\\be a mesma coisa\\b|\\bisso e (?:diferente|outra coisa)\\b",
+    "\\bniz to$|\\bto (?:nie )?(?:jest )?(?:to samo|cos innego|inne)\\b",
+    "\\bdecat (?:asta|atat)$|\\be (?:acelasi lucru|la fel|altceva|diferit)\\b",
+    "\\bbundan (?:cok )?(?:daha )?|\\b(?:bu )?ayni sey\\b|\\bbu (?:cok )?farkli\\b",
+    "比(?:这|那|這)(?:个|個)?|(?:这|那|這)(?:个|個)?(?:和|跟|与|與).{1,12}(?:一样|一樣|相同|不同)|不一样|不一樣|是一回事",
+  ].join("|"),
+);
+
 /** Whether a goal is only the closest question to something that nobody was asked about. In the visitor's own words, or tapped as a picture, it is one of theirs. */
 export const standsIn = ({ from, quote }) => Boolean(from) && !quote;
 
@@ -118,9 +137,11 @@ export class Goals {
   /** Puts one finding on the list. `text` is all that the visitor typed. Returns { goal }, or { why } it is not on it. */
   take({ quote: found, question = null, closest = [], by }, text) {
     const quote = this.#whole(fromItsStart(found, text), question, text);
+    const { text: read } = fold(quote ?? "");
     const same = question
       ? this.#all.find((goal) => goal.question === question)
-      : this.#all.find((goal) => !goal.question && fold(goal.quote || "").text === fold(quote).text);
+      : (this.#all.find((goal) => !goal.question && fold(goal.quote || "").text === read) ??
+        (REMARK.test(read) ? this.open.findLast((goal) => !goal.question) : undefined));
     if (same?.state === "dropped") return { why: "The visitor dropped this one." };
     if (same) {
       same.quote ??= quote; // it was tapped first, now the visitor's own words are there too
