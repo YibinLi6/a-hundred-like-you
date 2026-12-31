@@ -63,6 +63,11 @@ const ONLY_NAMED = [
   "没有人被问过骑马，只问过走路[hip-walk]。",
 ];
 const A_FIGURE = [
+  "Nobody was asked about riding. Everyone asked about walking says yes [hip-walk].",
+  "People were asked about walking and none had trouble [hip-walk].",
+  "You should ask about walking: it returns for sure [hip-walk].",
+  "They were asked about walking, which is a safe bet for you [hip-walk].",
+  "A nadie se le preguntó por eso, pero casi todos caminan [hip-walk].",
   "[count:hip-walk] of 100 people like you could walk for more than a quarter of an hour.",
   "[hip-walk] of 100 could.",
   "Nobody was asked about riding, but [count:hip-walk] of 100 could walk.",
