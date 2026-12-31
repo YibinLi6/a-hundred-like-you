@@ -140,9 +140,9 @@ class Said {
 }
 
 /** The fact that a sentence asks about, or several, by the values that it names: { by, value } or { by, match }. */
-function factsIn(said, facts, source, all) {
+function factsIn(said, facts, source, all, told) {
   const [first] = facts,
-    theirAge = source.age ?? (said.has("thatAge") ? ageIn(all) : null); // "My dad is 82. What about men his age?"
+    theirAge = source.age ?? (said.has("thatAge") ? (ageIn(all) ?? told) : null); // "My dad is 82. What about men his age?"
   const named = facts.map((fact) => [fact, fact === AGE ? theirAge : source.groupOf(fact)]);
   const both = facts.find((fact) => fact === AGE && said.has("they", AGE) && !theirAge);
   if (both) return { by: AGE, value: null }; // "older women": how old they are matters here
@@ -172,7 +172,7 @@ function withTheOthers(found, said, all, names) {
   return told.length ? { ...found, match: { [found.by]: found.value, ...Object.fromEntries(told) } } : found;
 }
 
-function readIn(language, words) {
+function readIn(language, words, told) {
   const all = sentencesIn(words).map((text) => new Said(text, language)),
     names = Object.keys(language.facts);
   if (
@@ -193,7 +193,7 @@ function readIn(language, words) {
     }
     if (said.has("tooOldFor") && !said.has("tooOldForIt")) continue; // "too young to get free help"
     if (!facts.length || (said.has("why") && facts.every((fact) => fact === AGE && !said.has("they", AGE)))) continue;
-    const found = withTheOthers(factsIn(said, facts, source, all), said, all, names),
+    const found = withTheOthers(factsIn(said, facts, source, all, told), said, all, names),
       has = (line) => said.has(line) || source.has(line);
     const before = { disability: "stick", conditions: "illness", [AGE]: "tooOld" }[found.by];
     return {
@@ -245,11 +245,12 @@ function withoutGoals(language, words) {
  *
  * :param code: the language they write in, or null while nobody knows. In another one the same words can mean something
  *   else: "male" is Italian for "badly"
+ * :param told: the group of the age that earlier messages told (told-age.js), or null
  */
-export function comparisonIn(words, code = null) {
+export function comparisonIn(words, code = null, told = null) {
   for (const one of code === null ? learnt.codes : [code]) {
     const language = learnt.get(one),
-      asked = language && readIn(language, words);
+      asked = language && readIn(language, words, told);
     if (asked) return { ...asked, about: asked.by === UNASKED ? "" : withoutGoals(language, words) };
   }
   return null;
