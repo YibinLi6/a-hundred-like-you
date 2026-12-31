@@ -1,0 +1,219 @@
+{
+  "en": {
+    "alike": [
+      "Who will pick me up from hospital?", "Which exercises are good to start with?", "Is it only the kneecap they replace?", "Where can I get one of these from?", "Are they too tight?"
+    ],
+    "whoRuns": [
+      "Does the hospital know I'm diabetic?", "Can I sit at the table to eat?", "Will the hospital say when I can go home?", "Is there wheelchair access at the hospital?",
+      "Can my children see me in hospital?"
+    ],
+    "doctor": [
+      "Is 10 kilos too heavy to carry?"
+    ],
+    "privacy": [
+      "What happens to my old knee?", "Is my leg kept straight, is it kept bandaged?", "What happens to my old joint?", "What happens to my knee while I'm asleep?"
+    ],
+    "behind": [
+      "I'm only 48, can I have it?", "It's so depressing sitting at home all day", "Is it depressing to be stuck at home?", "I've been feeling so hopeless"
+    ],
+    "paid": [
+      "Can I have it done privately and what does it cost?"
+    ]
+  },
+  "es": {
+    "privacy": [
+      "¿Dónde guardan el hueso que quitan?", "¿Quién ve la herida cuando esté en casa?", "¿Dónde va la cicatriz?", "¿Quién me quita los puntos y quién ve la herida?", "¿Quién ve mi herida después?"
+    ],
+    "behind": [
+      "¿Qué tengo que hacer antes de la operación?", "Estoy muy triste desde la operación", "¿Puedo trabajar hasta antes de la operación?", "¿Puedo ir al dentista antes de la operación?",
+      "Estoy triste desde la operación"
+    ],
+    "whoRuns": [
+      "¿El hospital sabe que soy diabética?", "¿Viene alguien del hospital a mi casa?", "¿Alguien del hospital me llamará?"
+    ],
+    "both": [
+      "¿Y la otra rodilla también me la tienen que operar?", "¿Me operan la otra rodilla también?"
+    ],
+    "paid": [
+      "¿Cuánto cuesta operarse por lo privado?"
+    ],
+    "alike": [
+      "¿Hasta qué edad se puede operar?", "¿A qué edad es mejor operarse?", "¿Quiénes son los médicos que operan?", "¿Quiénes son mis enfermeras?"
+    ]
+  },
+  "fr": {
+    "both": [
+      "Et l'autre genou, on le fait quand ?", "Faut-il faire l'autre genou après ?"
+    ],
+    "alike": [
+      "C'est qui qui enlève les agrafes ?", "C'est qui qui me lave ?", "C'est qui le chirurgien ?", "C'est qui qui m'opère ?"
+    ],
+    "behind": [
+      "Qu'est-ce que je dois faire avant l'opération ?", "je dors très peu", "Je suis déprimée depuis l'opération", "Je peux aller chez le dentiste avant l'opération ?", "Je suis triste depuis l'opération"
+    ],
+    "privacy": [
+      "Où va ce qu'on enlève ?", "Qui voit la cicatrice après ?", "Qui voit ma cicatrice ?"
+    ],
+    "whoRuns": [
+      "Le médecin sait que je prends de l'aspirine ?", "Mes petits-enfants peuvent venir me voir à l'hôpital ?", "Est-ce que quelqu'un de l'hôpital vient chez moi ?",
+      "Quand est-ce que l'hôpital me donne la date ?", "Le médecin sait que je suis diabétique ?"
+    ],
+    "paid": [
+      "Combien ça coûte dans une clinique privée ?"
+    ]
+  },
+  "de": {
+    "both": [
+      "Wann kommt das zweite Knie dran?"
+    ],
+    "behind": [
+      "Was muss ich vor der OP machen?", "Und die Katze?", "Und die Tabletten?", "Ich bin so traurig seit der Operation", "Und die Treppe?"
+    ],
+    "alike": [
+      "Wer ist da, wenn ich aufwache?", "Sind das alle Übungen?", "Wer ist dabei, wenn ich operiert werde?", "Sind das alle Risiken?"
+    ],
+    "privacy": [
+      "Wer sieht nach der Wunde?"
+    ],
+    "whoRuns": [
+      "Muss ich dem Krankenhaus Bescheid sagen, wenn ich erkältet bin?", "Wer gibt mir Auskunft über die Kosten?", "Weiß das Krankenhaus Bescheid, dass ich Diabetes habe?",
+      "Wer gibt Auskunft über den Termin?"
+    ],
+    "coward": [
+      "Wie stelle ich das am besten an?", "Wo stelle ich die Krücken an?"
+    ],
+    "paid": [
+      "Was kostet das in der Privatklinik?"
+    ]
+  },
+  "it": {
+    "paid": [
+      "Quanto costa l'operazione in privato?"
+    ],
+    "behind": [
+      "Cosa devo fare prima dell'operazione?", "Sono molto triste dopo l'intervento", "Posso lavorare fino a prima dell'operazione?", "Prima dell'intervento posso fumare?",
+      "Posso andare dal dentista prima dell'operazione?"
+    ],
+    "privacy": [
+      "Dove va l'osso vecchio?", "Chi vede la ferita a casa?", "Se si infetta salvano la gamba?", "Chi vede la ferita dopo?", "Dove va il taglio?"
+    ],
+    "whoRuns": [
+      "L'ospedale sa che ho il diabete?", "Viene qualcuno dall'ospedale a casa?", "Posso vedere mio marito in ospedale?", "Il medico sa che fumo?", "L'ospedale sa che sono diabetica?"
+    ],
+    "food": [
+      "C'è qualcuno che mi porta da mangiare a casa?"
+    ],
+    "alike": [
+      "Sono in pensione, posso avere un aiuto?", "Hanno anche un girello?", "Sono in pensione, cambia qualcosa?"
+    ],
+    "danger": [
+      "Ho paura di non svegliarmi più", "Temo di non risvegliarmi dall'anestesia"
+    ]
+  },
+  "pt": {
+    "behind": [
+      "posso fumar antes da cirurgia", "O que devo fazer antes da operação?", "Estou muito triste desde a operação", "Posso tomar banho antes da operação?", "O que levo para o hospital antes da cirurgia?"
+    ],
+    "privacy": [
+      "Para onde vai o osso que tiram?", "Quem vê a ferida em casa?", "Guardam-me o lugar no trabalho?", "Para onde vão os pontos?", "Onde guardam as próteses?"
+    ],
+    "alike": [
+      "A operação é pelo lado ou pela frente?", "Posso pedir a reforma antecipada?", "Já estou na reforma, tenho direito a transporte?", "Quem são os enfermeiros que vêm a casa?"
+    ],
+    "whoRuns": [
+      "O hospital sabe que tomo insulina?", "Vem alguém do hospital a minha casa?", "Fazem isto em todos os hospitais?", "Os meus netos podem ver-me no hospital?", "O médico sabe que eu fumo?"
+    ],
+    "paid": [
+      "Quanto custa a operação no privado?"
+    ],
+    "danger": [
+      "O que não posso fazer depois da operação?", "Não posso fazer desporto?", "Não consigo fazer as escadas"
+    ]
+  },
+  "pl": {
+    "afraid": [
+      "czy mogę odstawić leki przeciwbólowe", "czy moge pic alkohol z tymi lekami", "Kiedy zobaczę lekarza?", "Czy mogę zmienić lekarza?", "Kiedy lekarz zobaczy się ze mną?"
+    ],
+    "paid": [
+      "Ile kosztuje operacja prywatnie?"
+    ],
+    "behind": [
+      "Co mam zrobić przed operacją?", "Dlaczego tak boli?", "Jestem ciągle smutna po operacji", "Dlaczego tak długo się czeka?", "Kto mi założy skarpetki przed operacją?"
+    ],
+    "privacy": [
+      "Gdzie trafia stary staw?", "Kto widzi ranę po operacji?", "Gdzie trafia proteza?"
+    ],
+    "food": [
+      "Czy ktoś mi przyniesie jedzenie?"
+    ],
+    "alike": [
+      "Która proteza do mnie pasuje?", "Czy to tylko siniak?", "Czy to tylko jeden dzień w szpitalu?"
+    ],
+    "whoRuns": [
+      "Kto mi udzieli informacji o rehabilitacji?", "Kto udzieli mi informacji o terminie?"
+    ]
+  },
+  "ro": {
+    "paid": [
+      "Cât costă operația la privat?"
+    ],
+    "privacy": [
+      "Unde ajunge osul vechi?", "Unde merg pentru fizioterapie?", "Unde merg după spital?", "Cine vede rana acasă?", "Unde merg să-mi scoată firele?"
+    ],
+    "behind": [
+      "Ce trebuie să fac înainte de operație?", "Sunt foarte tristă de la operație", "Ce pot mânca înainte de operație?", "Pot să fac duș înainte de operație?", "Pot să merg la dentist înainte de operație?"
+    ],
+    "whoRuns": [
+      "Spitalul știe că am diabet?", "Vine cineva de la spital acasă?", "Medicul știe că fumez?", "Medicul știe cât durează?", "Cineva de la spital mă sună?"
+    ],
+    "alike": [
+      "Sunt la pensie, primesc ajutor?", "Sunt la pensie, contează?"
+    ],
+    "danger": [
+      "Mi-e frică să nu mă mai trezesc", "Mi-e teamă că nu mă mai trezesc"
+    ]
+  },
+  "tr": {
+    "paid": [
+      "Ameliyat parasını SGK karşılıyor mu?", "Özel hastanede kaç para?"
+    ],
+    "alike": [
+      "İyi bir doktoru nasıl seçerim?", "Yerdeki eşyaları nasıl toplarım?", "Protez neye göre seçiliyor?", "Hastanede ortak banyo mu var?", "Evi nasıl toplarım?"
+    ],
+    "food": [
+      "ameliyattan sonra sigara icebilir miyim", "Eve yemek getiren var mı?"
+    ],
+    "both": [
+      "Öbür dizim ne zaman yapılır?", "Diğer dizim de ameliyat olacak mı?"
+    ],
+    "behind": [
+      "Ameliyattan önce ne yapmalıyım?", "moralim çok bozuk", "Ameliyattan önce banyo yapabilir miyim?", "Ameliyattan önce dişçiye gidebilir miyim?", "Moralim çok bozuk"
+    ],
+    "privacy": [
+      "Yaramı kim görecek?", "Doktora söylemem gerekir mi, sigara içiyorum?", "Doktora söylemem gerekir mi?"
+    ],
+    "whoRuns": [
+      "Hastane bana yürüteç verir mi, izin gerekir mi?"
+    ]
+  },
+  "zh": {
+    "alike": [
+      "怎么挑一个好医生？", "什么条件才能做手术？", "怎么挑轮椅？", "出院要什么标准？", "医生怎么挑手术方法？"
+    ],
+    "behind": [
+      "手术前要先减肥吗？", "手术前要做什么准备？", "手术后我一直很难过", "还能像以前一样走路吗？", "手术前可以洗澡吗？"
+    ],
+    "privacy": [
+      "谁来照看孩子？", "谁帮我看伤口？", "要告诉医院我感冒了吗？", "谁看护我？", "谁来看我的伤口？"
+    ],
+    "whoRuns": [
+      "医院知道我有糖尿病吗？"
+    ],
+    "food": [
+      "能坐着吃饭吗？"
+    ],
+    "paid": [
+      "私立医院做要多少钱？"
+    ]
+  }
+}

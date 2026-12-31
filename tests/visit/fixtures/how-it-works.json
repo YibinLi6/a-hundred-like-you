@@ -34,7 +34,8 @@
         "Is this safe to use?"
       ],
       "whoSees": [
-        "What happens to my answers?", "Is my data safe?"
+        "What happens to my answers?", "Is my data safe?",
+        "is it ok to type private things in here?", "can I put private medical stuff in this box?", "Can other people see what I write?", "Is it safe to tell you about my health?", "Is somebody reading this?"
       ],
       "whoRuns": [
         "How many hospitals are in this?"
@@ -43,13 +44,15 @@
         "What data do you use?", "How old is the data?", "When is the data from?"
       ],
       "whatThisIs": [
-        "What is A Hundred Like You?", "Tell me more about this page"
+        "What is A Hundred Like You?", "Tell me more about this page",
+        "Who is A Hundred Like You?"
       ],
       "fixing": [
         "How do I change my answers?", "I tapped the wrong button", "How do I go back?", "I made a mistake, how do I go back?", "Can I change what I said?", "How can I change my age?"
       ],
       "startAgain": [
-        "How do I start again?", "Can I start over?", "Can I look at hips instead?", "How do I clear everything?"
+        "How do I start again?", "Can I start over?", "Can I look at hips instead?", "How do I clear everything?",
+        "How do I start over?", "How do I begin from scratch?", "How do I clear what I said?"
       ],
       "aloud": [
         "Can you read it out loud?", "Can you read this to me?", "Can I listen to this page?"
@@ -87,6 +90,13 @@
       ],
       "device": [
         "Can I use this on my phone?", "Do I need an app?", "Does it work on an iPad?", "Do I have to download anything?"
+      ],
+      "whoseIsIt": [
+        "Who's behind this website?", "Who's behind this site?", "who are you guys", "Is there an advert in here somewhere?", "Is this official?", "Who are the people behind this?",
+        "Is anybody making money from this?"
+      ],
+      "whichAi": [
+        "Do I have to pay anything?", "how is this funded", "Does it cost me anything to use it?"
       ]
     },
     "others": [
@@ -117,7 +127,9 @@
         "Is it safe to fly home?", "Is it safe to share a bed?", "Is my home safe enough?", "Is it safe to leave him here on his own?", "Is it safe to sleep on this side?", "Is this hospital safe?",
         "Is it safe to have it here?", "Is it safe to enter the pool with the wound?", "What does the evidence desk say?", "What does the evidence desk know about kneeling?",
         "What does the evidence desk say about ice?", "Ask the evidence desk what helps with sleep", "What is the evidence for exercise?", "What can I ask the evidence desk about sleep?",
-        "Who runs the hospital desks?", "What does the recovery desk say about driving?", "Can the recovery desk tell me about baths?"
+        "Who runs the hospital desks?", "What does the recovery desk say about driving?", "Can the recovery desk tell me about baths?",
+        "Can they undo it if it goes wrong?", "What if they picked the wrong knee?", "Why is it made of metal?", "Is the joint different for small women?", "Does anyone at the hospital speak Turkish?",
+        "Are small women more at risk?", "Why was it made of plastic?"
     ]
   },
   "es": {
@@ -151,7 +163,8 @@
         "¿Usan cookies?", "¿Puedo borrar mis datos?", "¿Necesito una cuenta?", "¿Es segura esta página?", "¿Esta web es segura?", "¿Es seguro escribir aquí?", "¿Es seguro usar esta página?"
       ],
       "whoSees": [
-        "¿Qué pasa con mis respuestas?"
+        "¿Qué pasa con mis respuestas?",
+        "¿Puedo escribir cosas privadas aquí?", "¿Pueden otros ver lo que escribo?"
       ],
       "whoRuns": [
         "¿Cuántos hospitales hay aquí?"
@@ -169,7 +182,8 @@
         "¿Cómo cambio mis respuestas?", "He pulsado el botón equivocado", "¿Cómo vuelvo atrás?"
       ],
       "startAgain": [
-        "¿Cómo empiezo de nuevo?", "¿Puedo volver a empezar?"
+        "¿Cómo empiezo de nuevo?", "¿Puedo volver a empezar?",
+        "¿Cómo empiezo de cero?"
       ],
       "aloud": [
         "¿Puede leerlo en voz alta?", "¿Puedo escuchar esta página?"
@@ -207,6 +221,12 @@
       ],
       "device": [
         "¿Puedo usarla en el móvil?", "¿Necesito una app?"
+      ],
+      "whoseIsIt": [
+        "¿Quiénes son ustedes?", "¿Quiénes sois?", "¿Hay publicidad aquí?"
+      ],
+      "whichAi": [
+        "¿Cómo se financia esto?"
       ]
     },
     "others": [
@@ -219,7 +239,8 @@
         "Quiero empezar de nuevo con el senderismo", "Quiero aprender a caminar desde cero con mi perro", "¿Qué problemas puede haber?", "¿Para quién es la operación?", "¿Para qué sirve la rehabilitación?",
         "¿Qué tiene de diferente una prótesis parcial?", "¿Puedo usar el móvil en el hospital?", "¿Cuándo me quitan los puntos?", "¿Por qué me han hecho una cicatriz tan larga?",
         "¿Puedo ver al cirujano antes?", "¿Dónde me hacen la operación?", "¿Hay una aplicación para los ejercicios?", "¿Se equivocan los cirujanos?", "Enséñeme a usar las muletas",
-        "¿Para qué sirve esta pastilla?", "¿Cómo funciona esta prótesis?", "¿Para qué es esta venda?", "¿Es segura la operación?", "¿Es seguro arrodillarse?", "¿Es seguro ducharse aquí?"
+        "¿Para qué sirve esta pastilla?", "¿Cómo funciona esta prótesis?", "¿Para qué es esta venda?", "¿Es segura la operación?", "¿Es seguro arrodillarse?", "¿Es seguro ducharse aquí?",
+        "¿En el hospital hablan rumano?", "¿Se puede deshacer la operación?", "¿Quién mira las imágenes de la resonancia?", "¿Puedo recuperar la pierna y empezar de cero?", "¿Hablan catalán en el hospital?"
     ]
   },
   "fr": {
@@ -252,7 +273,8 @@
         "Utilisez-vous des cookies ?", "Puis-je supprimer mes données ?", "Ce site est-il sûr ?", "Est-ce que cette page est sûre ?", "Est-ce sûr d'écrire ici ?", "Votre site est-il sécurisé ?"
       ],
       "whoSees": [
-        "Que faites-vous de mes réponses ?"
+        "Que faites-vous de mes réponses ?",
+        "Je peux écrire des choses privées ici ?", "Est-ce que d'autres peuvent voir ce que j'écris ?"
       ],
       "whereFrom": [
         "Quelles données utilisez-vous ?"
@@ -264,7 +286,8 @@
         "Comment changer mes réponses ?", "J'ai touché le mauvais bouton", "Comment revenir en arrière ?"
       ],
       "startAgain": [
-        "Comment recommencer ?", "Puis-je tout recommencer ?"
+        "Comment recommencer ?", "Puis-je tout recommencer ?",
+        "Comment recommencer à zéro ?"
       ],
       "aloud": [
         "Pouvez-vous le lire à voix haute ?", "Puis-je écouter la page ?"
@@ -301,6 +324,12 @@
       ],
       "device": [
         "Est-ce que ça marche sur mon téléphone ?", "Faut-il une application ?"
+      ],
+      "whoseIsIt": [
+        "Il y a de la publicité ici ?"
+      ],
+      "whichAi": [
+        "Est-ce que je dois payer quelque chose ?", "Comment est-ce financé ?"
       ]
     },
     "others": [
@@ -312,7 +341,8 @@
         "Je veux lire à voix haute à mes petits-enfants, assise par terre", "Je veux apprendre l'anglais et marcher dans Londres", "Je veux tout recommencer avec mon club de marche",
         "Quels problèmes peut-il y avoir ?", "À quoi sert la rééducation ?", "Pour qui est l'opération ?", "Puis-je utiliser mon téléphone à l'hôpital ?", "Quand va-t-on enlever les fils ?",
         "Pourquoi a-t-on fait une si grande cicatrice ?", "Puis-je voir le chirurgien avant ?", "Montrez-moi les exercices", "Le chirurgien peut-il se tromper ?", "Où va-t-on m'opérer ?",
-        "À quoi sert ce médicament ?", "Comment fonctionne cette prothèse ?", "Est-ce sûr de dormir sur ce côté ?", "Est-ce que cette opération est sûre ?"
+        "À quoi sert ce médicament ?", "Comment fonctionne cette prothèse ?", "Est-ce sûr de dormir sur ce côté ?", "Est-ce que cette opération est sûre ?",
+        "Est-ce qu'il y a quelqu'un qui parle arabe à l'hôpital ?", "J'ai appuyé sur la mauvaise jambe, c'est grave ?", "Qui regarde les images de la radio ?"
     ]
   },
   "de": {
@@ -346,7 +376,8 @@
         "Benutzen Sie Cookies?", "Kann ich meine Daten löschen?", "Ist diese Seite sicher?", "Ist die Website sicher?", "Ist es sicher, hier etwas zu schreiben?", "Wie sicher ist diese Website?"
       ],
       "whoSees": [
-        "Was passiert mit meinen Antworten?"
+        "Was passiert mit meinen Antworten?",
+        "Kann ich hier private Dinge schreiben?", "Können andere sehen, was ich schreibe?"
       ],
       "whereFrom": [
         "Welche Daten benutzen Sie?"
@@ -358,7 +389,8 @@
         "Wie kann ich meine Antworten ändern?", "Ich habe falsch getippt", "Wie komme ich zurück?"
       ],
       "startAgain": [
-        "Wie kann ich neu anfangen?", "Kann ich noch einmal von vorne anfangen?"
+        "Wie kann ich neu anfangen?", "Kann ich noch einmal von vorne anfangen?",
+        "Wie fange ich von vorne an?"
       ],
       "aloud": [
         "Können Sie das vorlesen?", "Kann ich die Seite anhören?"
@@ -395,6 +427,12 @@
       ],
       "device": [
         "Kann ich das auf dem Handy benutzen?", "Brauche ich eine App?"
+      ],
+      "whoseIsIt": [
+        "Wer seid ihr?", "Ist hier Werbung drin?"
+      ],
+      "whichAi": [
+        "Wie wird das finanziert?"
       ]
     },
     "others": [
@@ -407,7 +445,10 @@
         "Ich will Spanisch lernen und durch Madrid laufen", "Ich möchte wieder neu anfangen mit dem Wandern", "Welche Probleme kann es geben?", "Wozu dient die Physiotherapie?", "Für wen ist die Operation?",
         "Kann ich im Krankenhaus mein Handy benutzen?", "Wann werden die Fäden gezogen?", "Warum wurde bei mir kein Röntgen gemacht?", "Kann ich den Chirurgen vorher sehen?", "Zeigen Sie mir die Übungen",
         "Machen Chirurgen Fehler?", "Was ist an einer Teilprothese anders?", "Kann ich am Computer arbeiten?", "Wo muss ich hin?", "Wozu ist diese Übung?", "Wie funktioniert diese Operation?",
-        "Wozu dient das Kissen?", "Ist es sicher, auf der Seite zu schlafen?", "Ist die operierte Seite sicher?", "Kann ich sicher auf dieser Seite schlafen?", "Ist die Operation sicher?"
+        "Wozu dient das Kissen?", "Ist es sicher, auf der Seite zu schlafen?", "Ist die operierte Seite sicher?", "Kann ich sicher auf dieser Seite schlafen?", "Ist die Operation sicher?",
+        "Kann man die Operation rückgängig machen?", "Muss ich mit dem Laufen wieder von vorne anfangen?", "Können die mich von der Liste nehmen, wenn ich absage?",
+        "Die operierte Seite ist viel größer als die andere", "Gibt es jemand, der für meine Mutter übersetzt?", "Wer macht die Bilder vom Knie?", "Geht das mit dem Arzt auch am Telefon?",
+        "Sprechen Sie im Krankenhaus Türkisch?"
     ]
   },
   "it": {
@@ -440,7 +481,8 @@
         "Usate i cookie?", "Posso cancellare i miei dati?", "Questo sito è sicuro?", "È sicura questa pagina?", "È sicuro scrivere qui?"
       ],
       "whoSees": [
-        "Che cosa fate con le mie risposte?"
+        "Che cosa fate con le mie risposte?",
+        "Posso scrivere cose private qui?", "Gli altri possono vedere quello che scrivo?"
       ],
       "whereFrom": [
         "Quali dati usate?"
@@ -452,7 +494,8 @@
         "Come cambio le mie risposte?", "Ho toccato il tasto sbagliato", "Come torno indietro?"
       ],
       "startAgain": [
-        "Come ricomincio?", "Posso ricominciare da capo?"
+        "Come ricomincio?", "Posso ricominciare da capo?",
+        "Come ricomincio da zero?"
       ],
       "aloud": [
         "Può leggerlo ad alta voce?", "Posso ascoltare la pagina?"
@@ -489,6 +532,12 @@
       ],
       "device": [
         "Posso usarla sul telefono?", "Serve un'app?"
+      ],
+      "whoseIsIt": [
+        "Chi siete?"
+      ],
+      "whichAi": [
+        "Come viene finanziato?"
       ]
     },
     "others": [
@@ -500,7 +549,8 @@
         "Voglio leggere ad alta voce ai nipoti seduta per terra", "Voglio imparare l'inglese e camminare per Londra", "Vorrei ricominciare da zero con le passeggiate", "Che problemi ci possono essere?",
         "A cosa serve la fisioterapia?", "Per chi è l'operazione?", "Posso usare il telefono in ospedale?", "Quando mi tolgono i punti?", "Perché mi hanno fatto una cicatrice così lunga?",
         "Posso vedere il chirurgo prima?", "Mi mostri gli esercizi", "I chirurghi sbagliano a volte?", "C'è qualcosa di nuovo in questo tipo di ginocchio?", "Come funziona questa protesi?",
-        "È sicuro dormire su questo lato?", "È sicura l'operazione?"
+        "È sicuro dormire su questo lato?", "È sicura l'operazione?",
+        "Qualcuno parla rumeno in ospedale?", "Chi guarda le immagini della risonanza?", "Parlano inglese in ospedale?"
     ]
   },
   "pt": {
@@ -533,7 +583,8 @@
         "Usam cookies?", "Posso apagar os meus dados?", "Esta página é segura?", "É seguro escrever aqui?"
       ],
       "whoSees": [
-        "O que acontece às minhas respostas?"
+        "O que acontece às minhas respostas?",
+        "Posso escrever coisas privadas aqui?", "Outras pessoas podem ver o que escrevo?"
       ],
       "whereFrom": [
         "Que dados usam?"
@@ -545,7 +596,8 @@
         "Como mudo as minhas respostas?", "Toquei no botão errado", "Como volto atrás?"
       ],
       "startAgain": [
-        "Como começo de novo?", "Posso recomeçar do zero?"
+        "Como começo de novo?", "Posso recomeçar do zero?",
+        "Como começo do zero?"
       ],
       "aloud": [
         "Pode ler em voz alta?", "Posso ouvir a página?"
@@ -582,6 +634,12 @@
       ],
       "device": [
         "Posso usar isto no telemóvel?", "Preciso de uma app?"
+      ],
+      "whoseIsIt": [
+        "Quem são vocês?", "Há publicidade aqui?"
+      ],
+      "whichAi": [
+        "Como é que isto é financiado?"
       ]
     },
     "others": [
@@ -592,7 +650,9 @@
         "Quero recomeçar a caminhar", "Quero ler aos meus netos no chão", "Quero ler em voz alta aos meus netos no chão", "Quero aprender inglês e caminhar por Londres", "Quero começar do zero a caminhar",
         "Que problemas pode haver?", "Para que serve a fisioterapia?", "Para quem é a operação?", "Posso usar o telemóvel no hospital?", "Quando me tiram os pontos?",
         "Porque me fizeram uma cicatriz tão grande?", "Posso ver o cirurgião antes?", "Mostre-me os exercícios", "Os cirurgiões cometem erros?", "Onde me operam?", "Para que serve este comprimido?",
-        "Como funciona esta prótese?", "É seguro dormir de lado?", "É seguro conduzir?"
+        "Como funciona esta prótese?", "É seguro dormir de lado?", "É seguro conduzir?",
+        "Dá para desfazer a operação?", "Tenho de começar a andar do zero?", "Alguém fala inglês no hospital?", "Quem é que vê as imagens da ressonância?", "Falam inglês no hospital?",
+        "Podem desfazer a operação?"
     ]
   },
   "pl": {
@@ -625,7 +685,8 @@
         "Czy używacie plików cookie?", "Czy mogę usunąć swoje dane?", "Czy ta strona jest bezpieczna?", "Czy bezpiecznie jest tu pisać?", "Czy korzystanie z tej strony jest bezpieczne?"
       ],
       "whoSees": [
-        "Co się dzieje z moimi odpowiedziami?"
+        "Co się dzieje z moimi odpowiedziami?",
+        "Czy mogę tu pisać prywatne rzeczy?", "Czy inni widzą, co piszę?"
       ],
       "whereFrom": [
         "Jakich danych używacie?"
@@ -674,6 +735,12 @@
       ],
       "device": [
         "Czy ta strona działa na telefonie?", "Czy potrzebuję aplikacji?"
+      ],
+      "whoseIsIt": [
+        "Kim jesteście?", "Czy jest tu reklama?"
+      ],
+      "whichAi": [
+        "Czy muszę coś płacić?"
       ]
     },
     "others": [
@@ -684,7 +751,9 @@
         "Chcę czytać wnukom na podłodze", "Chcę wrócić do ogrodu", "Chcę czytać wnukom na głos na podłodze", "Chcę nauczyć się hiszpańskiego i spacerować po Madrycie", "Chcę zacząć od nowa spacerować z psem",
         "Jakie problemy mogą być?", "Do czego służy rehabilitacja?", "Dla kogo jest operacja?", "Czy mogę używać telefonu w szpitalu?", "Kiedy zdejmą szwy?", "Dlaczego nie zrobiono mi prześwietlenia?",
         "Czy mogę zobaczyć chirurga przed operacją?", "Proszę pokazać mi ćwiczenia", "Czy chirurdzy popełniają błędy?", "Czy mogę pracować przy komputerze?", "Do czego służy ten lek?",
-        "Do czego służy ta poduszka?", "Czy bezpiecznie jest spać na tej stronie?", "Czy operacja jest bezpieczna?", "Czy mogę bezpiecznie spać na tej stronie?"
+        "Do czego służy ta poduszka?", "Czy bezpiecznie jest spać na tej stronie?", "Czy operacja jest bezpieczna?", "Czy mogę bezpiecznie spać na tej stronie?",
+        "Czy muszę zacząć chodzić od zera?", "Czy mogą mnie skreślić z listy oczekujących?", "Czy w szpitalu ktoś mówi po ukraińsku?", "Operowana strona jest większa, czy to normalne?",
+        "Czy mówią po angielsku w szpitalu?"
     ]
   },
   "ro": {
@@ -717,7 +786,8 @@
         "Folosiți cookie-uri?", "Pot șterge datele mele?", "Acest site este sigur?", "Este sigură această pagină?", "Este sigur să scriu aici?"
       ],
       "whoSees": [
-        "Ce se întâmplă cu răspunsurile mele?"
+        "Ce se întâmplă cu răspunsurile mele?",
+        "Pot să scriu lucruri private aici?", "Pot vedea alții ce scriu?"
       ],
       "whereFrom": [
         "Ce date folosiți?"
@@ -729,7 +799,8 @@
         "Cum schimb răspunsurile?", "Am apăsat butonul greșit", "Cum mă întorc?"
       ],
       "startAgain": [
-        "Cum încep din nou?", "Pot să o iau de la capăt?"
+        "Cum încep din nou?", "Pot să o iau de la capăt?",
+        "Cum o iau de la capăt?"
       ],
       "aloud": [
         "Puteți citi cu voce tare?", "Pot asculta pagina?"
@@ -766,6 +837,12 @@
       ],
       "device": [
         "Pot folosi asta pe telefon?", "Am nevoie de o aplicație?"
+      ],
+      "whoseIsIt": [
+        "Există reclame aici?"
+      ],
+      "whichAi": [
+        "Cum e finanțat?"
       ]
     },
     "others": [
@@ -775,7 +852,9 @@
         "Pot schimba spitalul?", "Trebuie să schimb pansamentul?", "Când mă întorc la muncă?", "Vreau să încep din nou să merg pe jos", "Vreau să citesc nepoților pe podea", "Vreau să mă întorc în grădină",
         "Vreau să citesc cu voce tare nepoților pe podea", "Vreau să învăț spaniola și să merg prin Madrid", "Vreau să o iau de la capăt cu mersul pe jos", "Ce probleme pot apărea?",
         "La ce folosește fizioterapia?", "Pentru cine este operația?", "Pot folosi telefonul în spital?", "Când mi se scot firele?", "De ce mi-au făcut o cicatrice așa lungă?", "Pot să văd chirurgul înainte?",
-        "Arătați-mi exercițiile", "Chirurgii fac greșeli?", "Pot lucra la calculator?", "Cum funcționează această proteză?", "E sigur să dorm pe partea aceasta?", "Este sigură operația?"
+        "Arătați-mi exercițiile", "Chirurgii fac greșeli?", "Pot lucra la calculator?", "Cum funcționează această proteză?", "E sigur să dorm pe partea aceasta?", "Este sigură operația?",
+        "Pot să schimb alegerea spitalului?", "Vorbește cineva maghiară la spital?", "Mă urmărește un medic după operație?", "Cine se uită la imaginile de la RMN?", "Vorbește cineva română la spital?",
+        "Medicul mă urmărește după operație?"
     ]
   },
   "tr": {
@@ -808,7 +887,8 @@
         "Çerez kullanıyor musunuz?", "Verilerimi silebilir miyim?", "Bu site güvenli mi?", "Bu sayfa güvenli mi?", "Buraya yazmak güvenli mi?", "Bu siteyi kullanmak güvenli mi?"
       ],
       "whoSees": [
-        "Yanıtlarıma ne oluyor?"
+        "Yanıtlarıma ne oluyor?",
+        "Buraya özel şeyler yazabilir miyim?", "Yazdıklarımı başkaları görebilir mi?"
       ],
       "whereFrom": [
         "Hangi verileri kullanıyorsunuz?"
@@ -820,7 +900,8 @@
         "Yanıtlarımı nasıl değiştiririm?", "Yanlış düğmeye dokundum", "Nasıl geri dönerim?"
       ],
       "startAgain": [
-        "Nasıl yeniden başlarım?", "Baştan başlayabilir miyim?"
+        "Nasıl yeniden başlarım?", "Baştan başlayabilir miyim?",
+        "Nasıl baştan başlarım?"
       ],
       "aloud": [
         "Bunu sesli okuyabilir misin?", "Sayfayı dinleyebilir miyim?"
@@ -857,6 +938,12 @@
       ],
       "device": [
         "Bunu telefonumda kullanabilir miyim?", "Uygulama gerekli mi?"
+      ],
+      "whoseIsIt": [
+        "Burada reklam var mı?"
+      ],
+      "whichAi": [
+        "Bir şey ödemem gerekiyor mu?", "Bu nasıl finanse ediliyor?"
       ]
     },
     "others": [
@@ -867,7 +954,9 @@
         "Torunlarıma yerde kitap okumak istiyorum", "Bahçeye geri dönmek istiyorum", "Torunlarıma yerde sesli kitap okumak istiyorum", "İspanyolca öğrenip Madrid'de yürümek istiyorum",
         "Ne gibi sorunlar olabilir?", "Fizik tedavi ne işe yarar?", "Bu ameliyat kimler için uygun?", "Hastanede telefonumu kullanabilir miyim?", "Dikişler ne zaman alınır?", "Ameliyat neden yapıldı?",
         "Cerrahı önceden görebilir miyim?", "Bana egzersizleri göster", "Cerrahlar hata yapar mı?", "Ayağımla nereye basmalıyım?", "Bilgisayarda çalışabilir miyim?", "Koltuk değneği nasıl kullanılır?",
-        "Bu ilaç ne işe yarar?", "Bu ameliyat güvenli mi?", "Bu tarafa yatmak güvenli mi?"
+        "Bu ilaç ne işe yarar?", "Bu ameliyat güvenli mi?", "Bu tarafa yatmak güvenli mi?",
+        "Yürümeyi en baştan mı öğreneceğim?", "Doktor beni takip ediyor mu ameliyattan sonra?", "Hastanede Kürtçe bilen var mı?", "Bunu yapınca dinlenmem gerekir mi?", "Yeşil reçete ne demek?",
+        "Günde kaç dilim ekmek yiyebilirim?", "Doktor beni takip ediyor mu?", "Bunu müzik dinlerken yapabilir miyim?"
     ]
   },
   "zh": {
@@ -900,7 +989,8 @@
         "你们用Cookie吗？", "可以删除我的数据吗？", "需要注册吗？", "这个网站安全吗？", "这个网页安全吗？", "在这里写这些安全吗？"
       ],
       "whoSees": [
-        "我的回答会怎么处理？"
+        "我的回答会怎么处理？",
+        "可以在这里写私人的事吗？", "可以在这里写病情吗？"
       ],
       "whoRuns": [
         "这里有多少家医院？"
@@ -915,7 +1005,8 @@
         "怎么修改我的回答？", "我点错了", "怎么返回上一步？"
       ],
       "startAgain": [
-        "怎么重新开始？", "可以从头再来吗？"
+        "怎么重新开始？", "可以从头再来吗？",
+        "怎么从头开始？"
       ],
       "aloud": [
         "能读给我听吗？", "可以把这一页念出来吗？"
@@ -952,12 +1043,19 @@
       ],
       "device": [
         "手机上能用吗？", "需要下载app吗？"
+      ],
+      "whoseIsIt": [
+        "谁在背后做这个网站？", "你们是谁？"
+      ],
+      "whichAi": [
+        "我需要付钱吗？"
       ]
     },
     "others": [
         "我的膝盖走路会响", "我可以跷二郎腿吗？", "我能相信我的医生吗？", "我需要用拐杖吗？", "不用拐杖能走吗？", "我的膝盖会怎么样？", "需要挂号吗？", "只是疼吗？", "怎么加强锻炼？", "这附近有几家医院？", "我会丢掉驾照吗？", "理疗师做什么？", "我可以在这个网页上问问题吗？", "伤口是开放的吗？", "其他膝盖也要换吗？", "什么时候能重新开始跑步？",
         "片子上能看出什么？", "手术时可以听音乐吗？", "我还想画画", "我可以跟医生谈谈吗？", "可以换医院吗？", "需要换药吗？", "需要加一个拐杖吗？", "什么时候能回去上班？", "我想重新开始散步", "我想坐在地上给孙子读书", "我想回去种花", "我想再画画", "我想大声给孙子念故事", "我想学西班牙语，然后去马德里走走", "我想从头开始练走路",
-        "手术能解决什么问题？", "康复有什么用？", "这个手术适合谁？", "住院时能用手机吗？", "什么时候拆线？", "为什么给我开这么长的刀口？", "手术前能见到医生吗？", "给我看看怎么锻炼", "医生会出错吗？", "可以用电脑工作吗？", "哪里疼就按哪里吗？", "这个药有什么用？", "拐杖怎么用？", "这个手术安全吗？", "这样睡安全吗？", "在这里做手术安全吗？"
+        "手术能解决什么问题？", "康复有什么用？", "这个手术适合谁？", "住院时能用手机吗？", "什么时候拆线？", "为什么给我开这么长的刀口？", "手术前能见到医生吗？", "给我看看怎么锻炼", "医生会出错吗？", "可以用电脑工作吗？", "哪里疼就按哪里吗？", "这个药有什么用？", "拐杖怎么用？", "这个手术安全吗？", "这样睡安全吗？", "在这里做手术安全吗？",
+        "可以换成陶瓷的膝关节吗？", "手术后医生会跟踪吗？", "医院里有人会说广东话吗？", "这里跟另一边不一样，正常吗？", "可以换成金属的髋关节吗？", "护士会讲普通话吗？", "换成膝盖支具可以吗？"
     ]
   }
 }
