@@ -146,6 +146,7 @@ export default {
   whoAnswered: "Cam una din patru persoane a spus NHS-ului cum i-a mers; doar aceste persoane sunt numărate aici, și nimeni nu știe cum le merge celorlalte.", // not read yet
   ifTheyDidWorse: (worse, everyone) => `Dacă le-ar fi mers mai rău în aceeași măsură ca celor care au avut nevoie de ajutor la formular, ar fi ${worse} din 100 pentru toți, și nu ${everyone}.`,
   howSure: "Partea \"How sure is this?\" de pe pagină spune mai multe.",
+  itsRange: "Intervalul din jurul acestei cifre, și cum l-am calculat, este în partea \"How sure is this?\" de pe pagină.", // not read yet
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",
   sorry: "Îmi pare foarte rău.",
   lasts: "Nimeni nu a fost întrebat cât ține o proteză. Chirurgul vă poate spune ce se știe despre asta.",

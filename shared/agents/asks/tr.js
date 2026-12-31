@@ -174,6 +174,7 @@ export default {
   whySix: "altı/6 ay … erken/kısa/yeterli/az/yeter | sadece/yalnız/yalnızca altı/6 | neden/niye/niçin … altı/6 ay* | neden/niye daha sonra/geç",
   doubt: `dörtte biri/bir … cevap*/yanıt*/doldur* | dört/4 kişiden biri | sadece/yalnız/yalnızca dörtte/dört/birkaç/bir-kısmı … cevap*/yanıt*/doldur* | cevap/yanıt vermeyen*/vermemiş/vermedi/vermiyor*/vermezse | cevaplamayan*/yanıtlamayan*/doldurmayan*/cevapsız | geri kalan* … cevap*/yanıt*/ne/nasıl | yanlı/tarafsız/çarpıtılmış/temsil*
     güven*/inan* … rakam*/sayı*/veri*/istatistik*/sonuç*/bunlara/buna | rakam*/sayı*/veri*/istatistik*/sonuçlar*/bunlara/buna … güven*/inan* | ne kadar güvenilir/doğru/kesin/sağlam | güvenilir mi | hata payı | örneklem* | kaç kişi* … doldur*/cevapla*/yanıtla*`,
+  itsRange: "bunun/bu/sizin/rakamın/sayının … güven aralığı* | güven aralığı* … kadar/kaç | nasıl hesapla*/hesapladınız/hesaplandı/hesaplanıyor/hesaplıyorsunuz",
   ownWords: "abart*/yalan* | kendi/kendileri … değerlendir*/doldur*/söyle*/beyan*/anlat* | beyan* | dürüst* … cevap*/yanıt* | hiç dene*/denemem*/denememiş* | denemeden | doktor*/biri*/hemşire* … kontrol*/ölç*/denetl*/muayene* | öznel/nesnel/sübjektif/objektif",
   partial: `yarım/parsiyel/unikompartmantal* protez*/diz* | parsiyel | dizin yarısı/bir-kısmı | kısmi/kısmî protez*`,
   both: "iki/çift/her-iki diz*/kalça*/bacak*/taraf*/eklem* | ikisi birden/de | ikinci/öbür/diğer/öteki diz*/kalça*/bacak*/taraf* … da/de/önce/sonra/zaten/ameliyat*/protez*/yap* | zaten/önceden … protez* var*/taktır* | hem diz* hem kalça*",

@@ -35,6 +35,7 @@
 //   coward, afraid          somebody needs a kind word first
 //   ai                      which AI answers, where it runs, who pays for it and what it costs
 //   owner, source, guide, page, privacy   the page itself
+//   itsRange                the interval around our figure, or how that was worked out: "What is the confidence interval?"
 //   sells                   next to private care: who pays us, whether we sell it, or who stands behind this page
 //   behindPage              who is behind this page, where the words for "behind" would mean our desks
 //   being                   what may be answering here: a person, a doctor, a robot. "Is" has to stand close before it. In

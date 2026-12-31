@@ -146,6 +146,7 @@ export default {
   whoAnswered: "Circa una persona su quattro ha raccontato al NHS com'è andata; qui si contano solo queste persone, e nessuno sa come stanno le altre.", // not read yet
   ifTheyDidWorse: (worse, everyone) => `Se a loro fosse andata peggio nella stessa misura di chi ha avuto bisogno di aiuto con il modulo, fra tutte le persone sarebbero ${worse} su 100, e non ${everyone}.`,
   howSure: "La parte \"How sure is this?\" di questa pagina spiega di più.",
+  itsRange: "L'intervallo intorno a questa cifra, e come lo abbiamo calcolato, è nella parte \"How sure is this?\" di questa pagina.", // not read yet
   nobodyCounted: "Questo qui non l'ha contato nessuno. Il suo chirurgo può dirle qual è il rischio per chi ha la sua salute.",
   sorry: "Mi dispiace molto.",
   lasts: "A nessuno è stato chiesto quanto dura una protesi. Il suo chirurgo può dirle che cosa se ne sa.",

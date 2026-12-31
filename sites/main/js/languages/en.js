@@ -118,6 +118,7 @@ export default {
   whoAnswered: "About one in four told the NHS how it went; only they are counted here, and nobody knows how the others did.",
   ifTheyDidWorse: (worse, everyone) => `If they did as much worse as people who needed help with the form, it would be ${worse} of 100 for everyone, and not ${everyone}.`,
   howSure: "There is more under \"How sure is this?\" on this page.",
+  itsRange: "The range around this figure, and how we worked it out, is under \"How sure is this?\" on this page.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",
   sorry: "I'm very sorry to hear that.",
   lasts: "Nobody was asked how long a new joint lasts. Your surgeon can tell you what is known.",

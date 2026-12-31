@@ -144,6 +144,7 @@ export default {
   whoAnswered: "每四个人中，约有一人把恢复情况告诉了NHS；这里只统计这些人，其他人恢复得怎么样，没有人知道。", // not read yet
   ifTheyDidWorse: (worse, everyone) => `如果他们差的程度和填表时需要帮忙的人一样，那么所有人里，每100人中有${worse}人，而不是${everyone}人。`,
   howSure: "更多说明见本页的“这个数字有多可靠”。",
+  itsRange: "这个数字的范围，以及我们怎么算出来的，见本页的“这个数字有多可靠”。", // not read yet
   nobodyCounted: "这里没有人统计过这个。您的外科医生可以告诉您，以您的健康状况，风险有多大。",
   sorry: "请您节哀。",
   lasts: "当时没有问过人们新关节能用多久。您的外科医生可以告诉您目前所知的情况。",

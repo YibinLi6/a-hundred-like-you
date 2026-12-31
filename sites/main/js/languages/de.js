@@ -146,6 +146,7 @@ export default {
   whoAnswered: "Etwa eine von vier Personen hat dem NHS gesagt, wie es ihr ergangen ist; nur diese Menschen sind hier gezählt, und wie es den anderen geht, weiß niemand.", // not read yet
   ifTheyDidWorse: (worse, everyone) => `Wenn es ihnen um so viel schlechter ginge wie Menschen, die Hilfe beim Formular brauchten, wären es unter allen ${worse} von 100 und nicht ${everyone}.`,
   howSure: "Wie sicher das ist, steht genauer auf dieser Seite im Abschnitt \"How sure is this?\".",
+  itsRange: "In welchem Bereich diese Zahl liegen kann und wie wir ihn berechnet haben, steht auf dieser Seite im Abschnitt \"How sure is this?\".", // not read yet
   nobodyCounted: "Das hat hier niemand gezählt. Ihr Chirurg kann Ihnen sagen, wie hoch das Risiko für jemanden mit Ihrer Gesundheit ist.",
   sorry: "Das tut mir sehr leid.",
   lasts: "Wie lange ein neues Gelenk hält, wurde niemand gefragt. Ihr Chirurg kann Ihnen sagen, was man darüber weiß.",
