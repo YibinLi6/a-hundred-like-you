@@ -8,6 +8,7 @@ import { calm, el, fill, isShown, onResize } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
 import { OWN_WAYS } from "./to-figure.js";
+import { HER } from "./whose.js";
 import { forWhom, fromMe } from "./wording.js";
 
 /** Whether the figure of people like the visitor is another one than everyone's. If their range, as they read it, has everyone's in it, nobody can tell. */
@@ -285,7 +286,7 @@ export function compare(page, { draw, toPart }) {
     },
     /** The quiet link to the four ages, or null when they can't be counted. */
     atAnyAge: (one) => {
-      fill(atAnyAge, page.whose ? t`At their age?` : t`At your age?`);
+      fill(atAnyAge, page.whose === HER ? t`At her age?` : page.whose ? t`At their age?` : t`At your age?`);
       return visit.hasAges(one.id) && atAnyAge;
     },
     /**

@@ -371,3 +371,56 @@ test("however strange a message is, the page doesn't stand still", () => {
       assert.ok(Math.min(...took) < 250, `${does} takes ${Math.round(Math.min(...took))} ms for ${text.slice(0, 40)}`);
     }
 });
+
+test("going to bed, or getting up for the toilet, is no pain at night", () => {
+  for (const [text, goals] of [
+    ["All he wants is to get up to his own bed at night", ["stairs"]],
+    ["I want to get up to my own bed at night", ["stairs"]],
+    ["I want to go up to bed at night", ["stairs"]],
+    ["I want to get into bed at night", []],
+    ["I want to climb into my own bed at night", []],
+    ["I'd like to get to bed at night without my daughter", []],
+    ["I want to get in bed at night by myself", []],
+    ["I want to get up at night to go to the toilet", []],
+    ["I want to be able to get up in the night for a wee", []],
+    ["I want to get up in the night to the loo", []],
+    ["I want to go into my bed at night", []],
+    ["I want to get back into bed at night", []],
+    ["I want to go up to bed", ["stairs"]],
+  ])
+    assert.deepEqual(
+      heard(text).filter((goal) => !goal.startsWith("(")),
+      goals,
+      text,
+    );
+  for (const text of [
+    "My knee hurts when I get into bed at night",
+    "I get into bed at night and the pain starts",
+    "I go up to bed at night and can't sleep",
+    "It wakes me when I get up in the night to the toilet",
+    "My knee is worse when I get into bed at night",
+    "I can't get comfortable when I get into bed at night",
+    "I want to sleep through the night",
+    "I'm so tired by evening I just want to go to bed and not think about my knee",
+    "I want to get into bed and sleep all night",
+    "The pain in bed at night",
+    "I'm up half the night with it",
+    "I can't turn over in bed at night",
+  ])
+    assert.ok(heard(text).includes("night"), text);
+});
+
+test("how far they want to walk is heard with a typing mistake in 'without stopping'", () => {
+  for (const text of [
+    "walk to the shops wihtout stoping",
+    "walk to the shops without stoping",
+    "walk to the shops wihtout stopping",
+    "walk to the shops without stopping",
+    "I want to walk to the shop without stoping",
+    "walk to the shops without stopping for a rest",
+    "walk to the shops without a stop",
+  ])
+    assert.deepEqual(heard(text).sort(), ["shop", "walk"], text);
+  for (const text of ["walk to the shops", "walk to the shops on my own", "I want to walk to the shops again"])
+    assert.deepEqual(heard(text), ["shop"], text);
+});

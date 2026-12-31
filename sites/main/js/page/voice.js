@@ -23,6 +23,7 @@ import { isReply, replyRef } from "./brought.js";
 import { GuideAgents } from "./guide-agents.js";
 import { askForHospital } from "./hospital.js";
 import { URGENT } from "./language.js";
+import { memory } from "./memory.js";
 import { offers } from "./offers.js";
 import { askGarden } from "./sowing-asked.js";
 import { byGuide } from "./still-stands.js";
@@ -175,7 +176,8 @@ export function openVoice(page, { base, saved = null }) {
       draw: () => import("./story.js").then(({ drawStory }) => drawStory(page, { card })).catch(() => null),
     },
     desks: {
-      count: () => desksIn(page.asked()),
+      // After a reload no region has been heard from, but whoever has seen a figure had asked them all.
+      count: () => desksIn(page.asked().length || !memory.shown ? page.asked() : visit.count.regions),
       // All of them are in, and no figure of this visit lacks a region.
       areAdded: () =>
         page.asked().filter(({ ok }) => ok).length === visit.count.regions.length &&

@@ -129,6 +129,19 @@ export function offers(world) {
       asks.filter((ask) => sheet.includes(ask)).length >= 2,
       `on the sheet: ${sheet}\nin the cards: ${asks.join(" | ")}`,
     );
+
+    await page.goBack();
+    await scene(page, "answer");
+    await page.goBack();
+    await scene(page, "found");
+    await page.reload();
+    await scene(page, "found");
+    await page.locator("#asked").waitFor();
+    assert.equal(
+      await textOf(page, "#asked"),
+      "259 websites",
+      "after a reload it is the number that stood there before",
+    );
   });
 
   test("while they are asked the words stay in sight, and nothing jumps", async (t) => {

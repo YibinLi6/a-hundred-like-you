@@ -227,6 +227,7 @@ const sentences = {
   "Do you consider yourself to have a disability?": "¿Considera que tiene una discapacidad?",
   "Your own view counts. The others were asked the same.": "Cuenta lo que usted piensa. A las demás personas se les preguntó lo mismo.",
   "Their own view counts. The others were asked the same.": "Cuenta lo que piensa esa persona. A las demás se les preguntó lo mismo.",
+  "Her own view counts. The others were asked the same.": "Cuenta lo que piensa ella. A las demás se les preguntó lo mismo.", // not read yet
   "Yes": "Sí",
   "No": "No",
   "Do you feel anxious or low today?": "¿Siente hoy ansiedad o desánimo?",
@@ -629,6 +630,7 @@ const sentences = {
   "Not quite right? Tap to change it.": "¿No es del todo así? Toque para cambiarlo.",
   "At your age?": "¿Y a su edad?",
   "At their age?": "¿Y a esa edad?",
+  "At her age?": "¿Y a la edad de ella?", // not read yet
   "{1}, change this": "{1}, cambiar esto",
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".
