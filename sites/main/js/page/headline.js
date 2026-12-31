@@ -83,7 +83,7 @@ export function headline(id, level = "h1") {
     );
     fill(
       others,
-      more.map((sentence) => el("span", {}, sentence)),
+      more.map((sentence, i) => [i > 0 && String(SPACE), el("span", {}, sentence)]),
     );
     if (aside && more.length) others.lastChild.append(String(SPACE), el("span", { class: "aside" }, aside));
     fill(still, loss);

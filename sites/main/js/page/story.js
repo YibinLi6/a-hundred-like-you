@@ -107,7 +107,7 @@ function brought({ entry, all }, { some, none }) {
       : cards === 0
         ? none
         : whose === "hospital"
-          ? t`It sent its figure.`
+          ? t`It said which of its figures fits.`
           : all
             ? some(cards, all)
             : t`It sent cards.`;

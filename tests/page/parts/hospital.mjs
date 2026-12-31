@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { sayChance } from "../../../shared/count/say-chance.js";
-import { faultsOf } from "../helpers/looks.mjs";
+import { faultsOf, goTo } from "../helpers/looks.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 import { answerWith, boxes, openPage, textOf } from "../helpers/window.mjs";
 import { answered } from "./walk.mjs";
@@ -21,6 +21,9 @@ const shown = ({ code }) => ({
   kept: visitWith([KNEEL], { hospital: code, figures: [`${code}:${KNEEL}`] }),
   place: { scene: "answer", view: "found", refs: [`${code}:${KNEEL}`], question: KNEEL },
 });
+
+/** What tells apart a figure for everyone at a hospital and the visitor's own. */
+const EVERYONE = "This is everyone there, not only people like you.";
 
 /** The part of the answer about the visitor's hospital, once it has something to say. */
 async function part(page) {
@@ -66,14 +69,11 @@ export function hospitalPart(world) {
       const said = await (await part(page)).says();
       assert.ok(
         said.startsWith(
-          `Cambridge University Hospitals NHS Foundation Trust ${of100} of 100 there ${range} ${label}. ${counted} ${sentence} `,
+          `Cambridge University Hospitals NHS Foundation Trust ${of100} of 100 there ${range} ${label}. ${counted} ${EVERYONE} ${sentence} `,
         ),
         said,
       );
-      assert.match(
-        said,
-        /Before the operation it was \d+ of 100\. About \d+ people answered there, not only people like you\. /,
-      );
+      assert.match(said, /About \d+ people answered there\. Before the operation it was \d+ of 100\. /);
       assert.ok(said.includes(OURS), said);
       // Both stand in one line, and one is as large as the other.
       const [figure, usual] = await boxes(page, "#hospital .beside b");
@@ -90,10 +90,14 @@ export function hospitalPart(world) {
       assert.match(
         await textOf(stage, "#found h2"),
         new RegExp(
-          `^${large} could kneel down and get up again with little or no difficulty, about six months after a new knee\\. Before the operation it was \\d+ of 100\\. About \\d+ people answered there, not only people like you\\.$`,
+          `^${large} could kneel down and get up again with little or no difficulty, about six months after a new knee\\. ${EVERYONE}$`,
         ),
       );
       assert.equal(await textOf(stage, "#found .range"), `${range} ${label}.`);
+      assert.match(
+        await textOf(stage, "#found .from"),
+        /^About \d+ people answered there\. Before the operation it was \d+ of 100\.$/,
+      );
       assert.ok((await textOf(stage, "#found .own-figure")).includes(sentence));
       // The figure, the range and the people are in sight together, and nothing is as large as the figure.
       const [[number], [beside], [among], [stand], [bar]] = await Promise.all(
@@ -108,6 +112,43 @@ export function hospitalPart(world) {
       assert.ok(number.height > 3 * among.height, `${width}: ${JSON.stringify([number, among])}`);
       await stage.close();
     }
+  });
+
+  test("nobody takes a hospital's figure for the one of people like them, which stands right below it", async (t) => {
+    const { of100 } = await published(CAMBRIDGE),
+      found = shown(CAMBRIDGE).place;
+    /** From the answer to what the hospital's desk says, as in a real visit. */
+    async function visit(options, more = {}) {
+      const kept = visitWith([KNEEL], { hospital: CAMBRIDGE.code, figures: [`${CAMBRIDGE.code}:${KNEEL}`], ...more });
+      const page = await openPage(t, world.sites, { ...at(), kept, ...options });
+      await answered(page);
+      await goTo(page, found);
+      await page.locator("#found .everyone").waitFor();
+      return page;
+    }
+    const others = (page) => textOf(page, "#found .others");
+    for (const [width, height] of [
+      [1440, 900],
+      [1366, 650],
+      [390, 844],
+    ]) {
+      const page = await visit({ width, height });
+      assert.equal(await textOf(page, "#found .t-number"), String(of100));
+      assert.equal(await others(page), `${EVERYONE} People like you, all over England: ${facts.example.value} of 100.`);
+      assert.deepEqual(await faultsOf(page), [], `at ${width} by ${height}`);
+      await page.close();
+    }
+    const mum = await visit({}, { words: ["Mum can't kneel any more. Would a new knee help her?"] });
+    assert.match(
+      await others(mum),
+      /^This is everyone there, not only people like your mum\. People like your mum, all over England: \d+ of 100\.$/,
+    );
+    // Somebody who has told nothing of themselves has nobody like them yet.
+    const kept = visitWith([KNEEL], { hospital: CAMBRIDGE.code, figures: [`${CAMBRIDGE.code}:${KNEEL}`] });
+    kept.visit.taps = [];
+    const nobody = await openPage(t, world.sites, { kept, place: found });
+    await nobody.locator("#found .everyone").waitFor();
+    assert.equal(await others(nobody), EVERYONE);
   });
 
   test("where a hospital isn't compared, or nobody can say what is usual, the page says so", async (t) => {

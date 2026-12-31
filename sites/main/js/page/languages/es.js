@@ -893,7 +893,8 @@ const sentences = {
   "Before the operation it was {1} of 100.": { one: "Antes de la operación era {1} de cada 100.", other: "Antes de la operación eran {1} de cada 100." },
   "About {1} people answered there.": "Allí respondieron unas {1} personas.",
   "Give or take {1}. This hospital blurs its figures a little, so that nobody can be picked out.": "Con un margen de {1} arriba o abajo. Este hospital difumina un poco sus cifras para que no se pueda reconocer a nadie.",
-  "About {1} people answered there, not only people like you.": "Allí respondieron unas {1} personas, no solo personas como usted.",
+  "This is everyone there, not only people like you.": "Son todas las personas de allí, no solo personas como usted.", // not read yet
+  "People like you, all over England: {1}.": "Personas como usted, en toda Inglaterra: {1}.", // not read yet
   "of 100 there": "de cada 100 allí",
   "Under 1": "Menos de 1",
   "Over 99": "Más de 99",
@@ -1400,7 +1401,7 @@ const sentences = {
   "Answered “{1}” Only the answer went out.": "Respondió a «{1}». Solo salió la respuesta.",
   "Said no. Nothing was sent.": "Dijo que no. No se envió nada.",
   "It answered in its own words.": "Respondió con sus propias palabras.",
-  "It sent its figure.": "Envió su cifra.",
+  "It said which of its figures fits.": "Dijo cuál de sus cifras corresponde.", // not read yet
   "It sent cards.": "Envió fichas.",
   "It asked back: “{1}”": "Preguntó a su vez: «{1}»",
   "Heard {1}.": "Entendió {1}.",

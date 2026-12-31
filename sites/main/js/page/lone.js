@@ -3,10 +3,10 @@
 
 import { CLERKS, taker } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
-import { t } from "../../ui/translate.js";
+import { t, together } from "../../ui/translate.js";
 import { SCENES } from "./figures.js";
 import { headline } from "./headline.js";
-import { ownWords } from "./usual.js";
+import { likeThem, ownWords } from "./usual.js";
 import { shortName } from "../../agents/hospital-names.js";
 
 /** Puts a hospital's name in a box of its own, so that on a phone it stays in one piece beside the number (scenes.css). */
@@ -45,17 +45,20 @@ export function loneFigure(page, back) {
   function large(own) {
     const result = own.figure ? headline("lone-title", "h2") : null,
       words = result?.element ?? el("h2", { class: "t-say" }),
+      from = result && el("p", { class: "from" }),
       besides = el("div", { class: "besides" });
-    ownWords(page, own).then(({ said, everyone, usual, chance, facts }) => {
-      const more = [everyone, said.blurred].filter((one) => String(one ?? ""));
+    ownWords(page, own).then(({ said, everyone, answered, usual, chance, facts }) => {
       if (result) {
+        const theirs = likeThem(page, own),
+          more = [el("span", { class: "everyone" }, everyone), ...(theirs ? [theirs] : [])];
         result.write({ share: own.figure.of100, of: said.among, what: said.what, more });
+        fill(from, together(answered, said.blurred));
         inOnePiece(shortName(own.name), words.querySelector(".sentence > .t-say"));
       } else fill(words, said.sentence);
       if (usual) usual.className = "range";
       fill(besides, usual, el("p", { class: usual ? "chance" : null }, chance), el("p", { class: "facts" }, facts));
     });
-    return el("article", { class: "card rule own-figure" }, words, besides);
+    return el("article", { class: "card rule own-figure" }, words, from, besides);
   }
 
   return {

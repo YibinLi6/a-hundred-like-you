@@ -126,8 +126,10 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
   well.
 
 Below that the visitor finds how easily it went, what else went well and what went wrong, and their own
-hospital's figure with what would be usual there. *Read this aloud* reads the answer, with a voice that is on
-the visitor's own computer. A voice on the internet would get to know what they tapped.
+hospital's figure with what would be usual there. That one is about everybody who answered there. So the page
+says "This is everyone there, not only people like you", and where a hospital's figure has the stage to itself,
+the one for people like the visitor stands right below it. *Read this aloud* reads the answer, with a voice that
+is on the visitor's own computer. A voice on the internet would get to know what they tapped.
 
 *What might help?* is a question for our evidence desk. Its letter stands there with the exact words, and one
 tap sends it. What the desk sends back takes the letter's place. **Nothing from another website is on the page

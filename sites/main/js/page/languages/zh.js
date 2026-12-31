@@ -845,7 +845,8 @@ const sentences = {
   "Before the operation it was {1} of 100.": "手术前，每100人中有{1}人。",
   "About {1} people answered there.": "那里约有{1}人回答了。",
   "Give or take {1}. This hospital blurs its figures a little, so that nobody can be picked out.": "上下可能相差{1}人。这家医院把数字稍微模糊了一点，这样谁也不会被认出来。",
-  "About {1} people answered there, not only people like you.": "那里大约有{1}人回答，不只是像您这样的人。",
+  "This is everyone there, not only people like you.": "这是那里的所有人，不只是像您这样的人。", // not read yet
+  "People like you, all over England: {1}.": "整个英格兰像您这样的人：{1}。", // not read yet
   "of 100 there": "那里每100人中的人数",
   "Under 1": "不到1",
   "Over 99": "超过99",
@@ -1352,7 +1353,7 @@ const sentences = {
   "Answered “{1}” Only the answer went out.": "回答了“{1}”，发出的只有这个回答。",
   "Said no. Nothing was sent.": "没有同意。什么都没有发出。",
   "It answered in its own words.": "它用自己的话回答了。",
-  "It sent its figure.": "它发来了它的数字。",
+  "It said which of its figures fits.": "它指出了该用它的哪个数字。", // not read yet
   "It sent cards.": "它发来了卡片。",
   "It asked back: “{1}”": "它回复时问：“{1}”",
   "Heard {1}.": "听出了{1}。",

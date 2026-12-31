@@ -167,10 +167,11 @@ export function theirWords({ site, url, what, byCode, reply: { text } }) {
 /** A hospital's figure on paper, for when it comes together with other words. What is usual there goes with it. */
 export function figureLeaf(page, own) {
   const leaf = el("article", { class: "leaf" });
-  ownWords(page, own).then(({ sentence, everyone, usual, chance, facts }) =>
+  ownWords(page, own).then(({ sentence, everyone, answered, usual, chance, facts }) =>
     fill(
       leaf,
       el("div", { class: "leaf-head" }, el("h3", {}, sentence)),
+      everyone && el("p", {}, everyone),
       chance &&
         el(
           "div",
@@ -178,7 +179,7 @@ export function figureLeaf(page, own) {
           usual && el("div", { class: "beside", "aria-hidden": "true" }, usual),
           el("p", {}, chance),
         ),
-      el("p", {}, together(everyone, facts)),
+      el("p", {}, together(answered, facts)),
     ),
   );
   return leaf;

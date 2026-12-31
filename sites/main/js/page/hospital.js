@@ -183,16 +183,16 @@ export function hospital(page) {
       ok: false,
       reason: "missing",
     };
-    const { sentence, everyone, here, usual, chance, facts } = await ownWords(page, told);
+    const { sentence, everyone, answered, here, usual, chance, facts } = await ownWords(page, told);
     if (asked !== question || visit.hospital?.code !== chosen.code) return;
     says.removeAttribute("aria-busy");
     // The large figures are in the sentences, too. A screen reader has them there.
     fill(
       says,
       here && el("div", { class: "beside", "aria-hidden": "true" }, here, usual),
-      el("p", { class: here ? null : "t-sub" }, sentence),
+      el("p", { class: here ? null : "t-sub" }, together(sentence, everyone)),
       chance && el("p", {}, chance),
-      el("p", {}, together(everyone, facts)),
+      el("p", {}, together(answered, facts)),
       el(
         "p",
         { class: "ways" },
@@ -201,7 +201,8 @@ export function hospital(page) {
       ),
     );
     // They have just chosen it, and nothing else tells them that the answer is here now.
-    if (document.activeElement === name) tell(together(sentence, chance), () => visit.hospital?.code === chosen.code);
+    if (document.activeElement === name)
+      tell(together(sentence, everyone, chance), () => visit.hospital?.code === chosen.code);
   }
 
   /** Before the visitor comes to this part no desk is asked, and nobody looks for a hospital in their words. */
