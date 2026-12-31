@@ -82,7 +82,12 @@ const LATER =
   /\b(?:when|next|soon|tomorrow|cuando|proximo|bientot|quand|bald|nachst\w*|als|presto|quando|wkrotce|gdy|kiedy|curand|cand)\b/;
 const AGE_AFTER =
   /^ ?(?:(?:years? olds?|yrs? old|y ?o|jahre alt|jahrig\w*)\b|yasinda$|yasinda (?:bir|dul|emekli|kadin\w*|erkek\w*)\b|[岁歲](?![时時]|的[时時]候|那年|以[后後前]|之[前后後]|[前后後]|一[样樣]|就|才|再))/;
-const YEARS = /^(?:years?|yrs?|anos|ans|jahre?|anni|lata?|(?:de )?ani)\b(?! (?:of|de|di|en|ago|as|a)\b)/;
+/** The same without "old". But not "I'm 50 years with my husband" or "Tengo 45 años trabajando". */
+const YEARS = new RegExp(
+  "^(?:(?:years?|yrs?|jahre?)(?= (?:young|jung|now|jetzt|and|und|but|aber)\\b|$)|(?:anos|ans|anni|lata?|(?:de )?ani)\\b(?! (?:" +
+    "de|di|dexperience|danciennete|en|in|na|a|con|com|avec|cu|z|sin|sem|sans|senza|fara|bez|que|che|aqui|juntos|juntas|ensemble|insieme|impreuna|razem|" +
+    "casad\\w+|marie\\w*|sposat\\w*|casatorit\\w*|\\w+(?:ando|iendo|yendo|endo|indo)|pracy|stazu|malzenstwa|doswiadczenia|vechime|lucrati|munciti)\\b))",
+);
 const ENDS = /^(?:$|(?:and|but|now|y|et|und|e|i|si|ve)\b)/;
 const IS = /\b(?:aged?|is|hes|shes|tiene|ist|ha|a|tem|ma|are)$/;
 const SAYS_YEARS = new RegExp(`(?<!\\p{L})(?:${HOW_OLD.beforeYears.join("|")})$`, "u");
@@ -95,6 +100,30 @@ const I_AM_SOMEBODY = /^(?:(?:hi|hello) )?(?:i ?a?m|my name is|me llamo|soy|ich 
 const ALONE = /^(?:anos|ans|jahre|anni|lata?|(?:de )?ani)?$/; // "74, widow."
 const ADDRESS = /^(?:\w+ ){1,2}(?:street|road|avenue|lane|close|drive|court|house)\b/;
 
+const nameSomebody = (text) => peopleIn(text).some(({ whose }) => whose !== "other");
+/** "我80岁的妈妈" is my mother of eighty. Without the sign between them, nobody can tell. */
+const WHOSE_YEARS = /^[岁歲](?:高[龄齡])?(的?)(?:老人的)?\p{Script=Han}{0,2}$/u;
+/**
+ * "Mum says: I'm 81 and I want to kneel." Behind such a colon, and as long as a quotation is open, "I" can be Mum. The text
+ * is all that stands before the number.
+ */
+function canBeAnothers(text) {
+  const names = (lead) => nameSomebody(fold(lead).text);
+  const quotes = [...text.matchAll(/["“”„«»「」『』]/gu)],
+    opened = quotes.at(-1);
+  const isOpen = opened && (opened[0] === '"' ? quotes.length % 2 === 1 : /[“„«「『]/u.test(opened[0]));
+  return (
+    [...text.matchAll(/([^.!?…。！？\n]*)[:：](?!\d)/gu)].some(([, lead]) => names(lead)) ||
+    (isOpen &&
+      names(
+        text
+          .slice(0, opened.index)
+          .split(/[.!?…。！？\n]/u)
+          .at(-1),
+      ))
+  );
+}
+
 /** Whom a clause ends with: "My neighbour Edna" (79). */
 function endsWithSomebody(clause) {
   const without = clause.replace(/(?:\s+\p{Lu}[\p{L}'’-]*){1,2}$/u, "");
@@ -106,15 +135,19 @@ function endsWithSomebody(clause) {
 }
 
 /** Whose age a number is: "mine", somebody from peopleIn(), or null when it is no age, or nobody can tell. */
-function whoseAge({ before, after, sentence, clause, earlier }) {
+function whoseAge({ before, after, sentence, clause, earlier, soFar }) {
   const isAge = AGE_AFTER.test(after) || YEARS.test(after),
     isEnd = ENDS.test(after),
     opening = I_AM.exec(before) ?? I_HAVE.exec(before);
   if (LATER.test(after)) return null;
-  if (/^yasindayim(?! gibi)\b/.test(after) && !before) return "mine";
+  const next = peopleIn(after)[0],
+    [ofNext, sign] = WHOSE_YEARS.exec(next ? after.slice(0, next.end - next.word.length) : "") ?? [];
+  if (ofNext) return sign ? next : null;
+  if (/^yasindayim(?! gibi)\b/.test(after) && /^(?:ben)?$/.test(before)) return canBeAnothers(soFar) ? null : "mine";
   if (opening && (isAge || (isEnd && !I_HAVE.test(before)))) {
-    const lead = fold(sentence.slice(0, clause.start)).text;
-    return NOT_NOW.test(`${lead} ${before.slice(0, opening.index)}`) ? null : "mine";
+    const lead = before.slice(0, opening.index); // "My mum says I'm 81": hers or mine?
+    if (nameSomebody(lead) || canBeAnothers(soFar)) return null;
+    return NOT_NOW.test(`${fold(sentence.slice(0, clause.start)).text} ${lead}`) ? null : "mine";
   }
   if (/\bi ?a?m an? $/.test(`${before} `) && AGE_AFTER.test(after)) return "mine"; // "I'm a 71 year old widow"
 
@@ -147,17 +180,22 @@ const groupOf = (age) => AGES.findLast(({ from }) => age >= from).id;
 function read(message) {
   const people = [],
     ages = [];
+  let at = 0;
   for (const sentence of message.split(/[.!?…]+(?=\s|$)|[。！？\n]+/u)) {
+    at = message.indexOf(sentence, at);
     for (const clause of clauses(sentence))
       for (const { start, end, value } of allNumbers(clause.text)) {
         if (!(value >= FIRST && value <= LAST)) continue;
         const before = fold(clause.text.slice(0, start)).text,
-          whose = whoseAge({ before, after: fold(clause.text.slice(end)).text, sentence, clause, earlier: people });
+          after = fold(clause.text.slice(end)).text,
+          soFar = message.slice(0, at + clause.start + start),
+          whose = whoseAge({ before, after, sentence, clause, earlier: people, soFar });
         const id = groupOf(value);
         // "Nearly 60" is not sixty yet.
         if (whose && !(IS_NEARLY.test(before) && groupOf(value - 2) !== id)) ages.push({ id, whose });
       }
     people.push(...peopleIn(fold(sentence).text));
+    at += sentence.length;
   }
   return { people, ages };
 }

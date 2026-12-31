@@ -121,6 +121,40 @@ const A_FIGURE = [
   "Bu kimseye sorulmadı, ama yürüyüş çok daha iyi [hip-walk].",
   "没有人被问过这个，但走路好多了[hip-walk]。",
 ];
+/** What goes on after the name of the question, in ten languages: how it went for them, and what only sends somebody on. */
+const THEY_COULD = [
+  "Nobody was asked about riding horses, only about walking [hip-walk]. They could do that again after six months.",
+  "Nobody was asked about riding horses, only about walking [hip-walk]. People like you managed it.",
+  "Nobody was asked about riding horses, only about walking [hip-walk], and it worked for them.",
+  "Nobody was asked about riding, only about walking [hip-walk]. You will do that again.",
+  "A nadie le preguntaron por montar a caballo, solo por caminar [hip-walk]. Lo lograron en seis meses.",
+  "Personne n'a été interrogé sur l'équitation, seulement sur la marche [hip-walk]. Ils ont réussi en six mois.",
+  "Niemand wurde nach dem Reiten gefragt, nur nach dem Gehen [hip-walk]. Das klappte.",
+  "Nessuno è stato interrogato sull'equitazione, solo sul camminare [hip-walk]. Ci sono riusciti in sei mesi.",
+  "Ninguém foi questionado sobre andar a cavalo, só sobre caminhar [hip-walk]. Conseguiram em seis meses.",
+  "Nikogo nie pytano o jazdę konną, tylko o chodzenie [hip-walk]. Udało im się po pół roku.",
+  "Nimeni nu a fost întrebat despre călărie, doar despre mers [hip-walk]. Au reușit în șase luni.",
+  "At binmek kimseye sorulmadı, sadece yürüyüş soruldu [hip-walk]. Bunu başardılar.",
+  "没有人被问到骑马，只问了走路[hip-walk]。他们都做到了。",
+];
+const YOU_CAN_ASK = [
+  "Nobody was asked about riding, only about walking [hip-walk]. Your surgeon can tell you more about riding.",
+  "Nobody was asked about riding, only about walking [hip-walk]. You can ask your physio about that.",
+  "A nadie se le preguntó por montar, solo por caminar [hip-walk]. Su cirujano puede decirle más.",
+  "Personne n'a été interrogé là-dessus, seulement sur la marche [hip-walk]. Votre chirurgien peut vous en dire plus.",
+  "Danach wurde niemand gefragt, nur nach dem Gehen [hip-walk]. Ihr Chirurg kann Ihnen mehr sagen.",
+  "Nessuno è stato interrogato su questo, solo sul camminare [hip-walk]. Il chirurgo può dirle di più.",
+  "Ninguém foi questionado sobre isso, só sobre caminhar [hip-walk]. O seu cirurgião pode dizer-lhe mais.",
+  "Nikogo o to nie pytano, tylko o chodzenie [hip-walk]. Chirurg może powiedzieć więcej.",
+  "Nimeni nu a fost întrebat despre asta, doar despre mers [hip-walk]. Chirurgul vă poate spune mai multe.",
+  "Bu kimseye sorulmadı, sadece yürüyüş soruldu [hip-walk]. Doktorunuza sorabilirsiniz.",
+  "没有人被问过这个，只问过走路[hip-walk]。您可以问医生。",
+];
+test("what tells how it went keeps its figure, also behind the reference, and what sends somebody on does not", async () => {
+  for (const said of THEY_COULD) assert.equal(madeOf(await riding(), said), "hip-walk", said);
+  for (const said of YOU_CAN_ASK) assert.equal(madeOf(await riding(), said), null, said);
+});
+
 test("a fair answer that only names the closest question stands, before anything is counted", async () => {
   for (const said of ONLY_NAMED) assert.equal(madeOf(await riding(), said), null, said);
   const read = guard(ONLY_NAMED[0], { visitorText: `${RIDER}\n${AFTER}` }).map(({ text = "" }) => text);

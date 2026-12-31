@@ -58,6 +58,19 @@ const ASKED = [
   ["What about people my age?", ["I swim, 60 lengths, twice a week"], null],
   ["E per gli uomini della mia età?", ["Mio marito ha 81 anni. Voglio camminare"], null],
   ["What about people my age?", ["I'm 58, my husband's 71"], "under 60"],
+  ["What about people my age?", ["My surgeon says I'm 81 and too old. I want to kneel"], "80 or over"],
+  ["What about people my age?", ["As I said, I'm 74"], "70 to 79"],
+  ["What about people my age?", ["About me: I'm 74, a widow"], "70 to 79"],
+  ["What about people my age?", ['My dad calls it "the op". I am 74.'], "70 to 79"],
+  ["What about people my age?", ["I'm 74 years and I still work"], "70 to 79"],
+  ["¿Y la gente de mi edad?", ["Tengo 74 años quiero arrodillarme"], "70 to 79"],
+  ["Et les gens de mon âge ?", ["J'ai 81 ans je veux jardiner"], "80 or over"],
+  ["Und Leute in meinem Alter?", ["Ich bin 67 Jahre und möchte wieder knien"], "60 to 69"],
+  ["A ludzie w moim wieku?", ["Mam 74 lata chcę klękać"], "70 to 79"],
+  ["我这个年纪的人呢？", ["我74岁了，和80岁的老伴一起住"], "70 to 79"],
+  ["Peki benim yaşımdakiler?", ["Annem 81 yaşında, ben 55 yaşındayım"], "under 60"],
+  ["她这个年纪的人呢？", ["我80岁的妈妈想再跪下来种花"], "80 or over"],
+  ["她这个年纪的人呢？", ["82岁高龄的母亲想跪下"], "80 or over"],
 ];
 
 test("an age that they told counts for people their age, and no other number does", () => {
@@ -88,6 +101,14 @@ const NOT_THEIRS = {
     "I had my hip done when I was 62 years old",
     "I'll be 80 next month",
     "I live at 74, High Street",
+    "Mum says: I'm 81 and I want to kneel in my garden again.",
+    "My mum says I'm 81 and I want to walk",
+    "Mum wrote this:\nI'm 81 and I want to kneel.",
+    'My mum wrote "I want to kneel. I\'m 81."',
+    "My mum’s words: “I want to kneel. I’m 81 and live alone.”",
+    "I'm 50 years with my husband",
+    "I'm 45 years married",
+    "I'm 42 years a nurse",
   ],
   es: [
     "¿Y la gente de mi edad?",
@@ -97,6 +118,9 @@ const NOT_THEIRS = {
     "No quiero esperar hasta los 80",
     "Me operaron cuando tenía 62 años",
     "Me siento como si tuviera 90 años",
+    "Tengo 45 años trabajando en el campo",
+    "Tengo 50 años casada",
+    "Mi madre dice: tengo 81 años y quiero arrodillarme",
   ],
   fr: [
     "Et les gens de mon âge ?",
@@ -105,6 +129,9 @@ const NOT_THEIRS = {
     "Mon mari a 81 ans.",
     "Je ne veux pas attendre d'avoir 80 ans",
     "On m'a opérée quand j'avais 62 ans",
+    "J'ai 45 ans de mariage",
+    "J'ai 42 ans d'expérience",
+    "Ma mère écrit : « J'ai 81 ans et je veux jardiner »",
   ],
   de: [
     "Und Leute in meinem Alter?",
@@ -114,6 +141,9 @@ const NOT_THEIRS = {
     "Ich will nicht warten, bis ich 80 bin",
     "Wenn ich 80 bin, ist es zu spät",
     "Als ich 62 war, bekam ich das erste Knie",
+    "Ich bin 45 Jahre verheiratet",
+    "Ich bin 42 Jahre bei der Bahn",
+    "Meine Mutter schreibt: Ich bin 81 und will wieder knien",
   ],
   it: [
     "E per gli uomini della mia età?",
@@ -121,6 +151,8 @@ const NOT_THEIRS = {
     "Mia figlia, 48 anni, vive con me",
     "Non voglio aspettare finché non ho 80 anni",
     "Quando avevo 62 anni mi hanno operato",
+    "Ho 42 anni di servizio",
+    "Mia madre scrive: ho 81 anni e voglio inginocchiarmi",
   ],
   pt: [
     "E as pessoas da minha idade?",
@@ -128,6 +160,8 @@ const NOT_THEIRS = {
     "A minha filha, 48 anos, vive comigo",
     "Não quero esperar até ter 80 anos",
     "Quando tinha 62 anos fui operada",
+    "Tenho 45 anos trabalhando no campo",
+    "A minha mãe diz: tenho 81 anos e quero ajoelhar-me",
   ],
   pl: [
     "A ludzie w moim wieku?",
@@ -136,6 +170,8 @@ const NOT_THEIRS = {
     "Mama ma 82 lata.",
     "Nie chcę czekać, aż będę mieć 80 lat",
     "Kiedy miałam 62 lata, miałam operację",
+    "Mam 42 lata stażu",
+    "Mama pisze: mam 81 lat i chcę klękać",
   ],
   ro: [
     "Dar oamenii de vârsta mea?",
@@ -143,6 +179,8 @@ const NOT_THEIRS = {
     "Fiica mea, 48 de ani, stă cu mine",
     "Nu vreau să aștept până am 80 de ani",
     "Când aveam 62 de ani m-au operat",
+    "Am 45 de ani de căsnicie",
+    "Mama scrie: am 81 de ani și vreau să îngenunchez",
   ],
   tr: [
     "Peki benim yaşımdakiler?",
@@ -150,6 +188,7 @@ const NOT_THEIRS = {
     "Annem 82 yaşında.",
     "80 yaşına kadar beklemek istemiyorum",
     "62 yaşındayken ameliyat oldum",
+    "Annem yazıyor: “81 yaşındayım, diz çökmek istiyorum”",
   ],
   zh: [
     "我这个年纪的人呢？",
@@ -161,6 +200,10 @@ const NOT_THEIRS = {
     "等我80岁就太晚了",
     "我62岁时做了第一个膝盖",
     "我觉得自己像90岁",
+    "我80岁的妈妈想再跪下来种花",
+    "我82岁老父亲想走远一点",
+    "我是80岁老人的女儿",
+    "妈妈说：我81岁，想跪下",
   ],
 };
 

@@ -33,7 +33,7 @@ const HOW_IT_WENT =
  */
 const JUDGED = new RegExp(
   `\\b(?:${[
-    "better|worse|(?<!\\bas )well|smooth\\w*|positive\\w*|good|great|excellent|happy|happier|pleased|satisfied|fine|bad|badly|poorly|easily|results?|mostly|usually|often|generally|typically|improv\\w*|recover\\w*|success\\w*",
+    "better|worse|high|low|likely|(?<!\\bas )well|smooth\\w*|positive\\w*|good|great|excellent|happy|happier|pleased|satisfied|fine|bad|badly|poorly|easily|results?|mostly|usually|often|generally|typically|improv\\w*|recover\\w*|success\\w*",
     "everyone|everybody|all|none|hardly|nearly|almost|few|fewer|many|half|third|quarter|says?|yes|trouble|problems?|safe\\w*|returns?|returned|(?:comes?|came) back",
     "mejor\\w*|peor\\w*|bien|buen\\w*|excelent\\w*|content\\w*|satisf\\w*|resultad\\w*|mayoria|normalmente|exito\\w*|recuper\\w*|casi|todos|todas|pocos|pocas|muchos|muchas|mitad", // Spanish, Portuguese and more
     "mieux|pires?|bonne?s?|resultats?|plupart|souvent|reuss\\w*|amelior\\w*|presque|tous|toutes|beaucoup|moitie",
@@ -46,6 +46,63 @@ const JUDGED = new RegExp(
   ].join(
     "|",
   )})\\b|[好差]|[满滿]意|[结結]果|大?多[数數]|通常|往往|改善|恢[复復]|[顺順]利|成功|几乎|幾乎|全都|全部|一半|少[数數]|不少|很多|[没沒][问問][题題]`,
+);
+
+/**
+ * And how it went for them, which mostly comes behind: "They could do that again", "and it worked for them". But "Your
+ * surgeon can tell you more" and "so I can't say" don't. In each language what somebody can, the verbs of telling that
+ * may follow, and what they did.
+ */
+const WENT = new RegExp(
+  [
+    [
+      "can|could|able to|will|ll",
+      "tell|say|ask|see|show|find|help|answer|explain|compare|look|read|choose|tap|talk|speak|advise|judge|know|check|decide|give|need|want|have to|discuss|only",
+      "manag\\w+|succeed\\w*|(?:they|people|patients|those|who|three|four|five) (?:all |also |still )?(?:do|did)|(?:it|that|this|which) (?:\\w+ )?(?:works?|worked|came|comes|went|goes)|no (?:bother|issue)",
+    ],
+    [
+      "pued\\w+|podr\\w+|podian?|pudier\\w+|pudo",
+      "dec\\w+|dig\\w+|pregunt\\w+|ver\\w*|mostr\\w+|cont\\w+|compar\\w+|ayud\\w+|explic\\w+|respond\\w+|sab\\w+|consult\\w+|habl\\w+|toc\\w+|eleg\\w+|le\\w+",
+      "logr\\w+|consigui\\w+|consiguen|volvier\\w+|hicieron|funcion\\w+|salio",
+    ],
+    [
+      "peu(?:t|x|vent)|pouv\\w+|pourr\\w+|(?:a|ont) pu",
+      "dir\\w*|repond\\w+|demand\\w+|voir|montr\\w+|sav\\w+|aid\\w+|expliqu\\w+|compar\\w+|parl\\w+|lire|choisi\\w*",
+      "reussi\\w*|reussissent|arriv\\w+|(?:ca|cela) (?:a )?(?:bien )?march\\w+|fonctionn\\w+|l ?ont (?:tous )?(?:re)?fait",
+    ],
+    [
+      "konn\\w+|kann",
+      "sag\\w*|frag\\w*|seh\\w*|zeig\\w*|antwort\\w*|helf\\w*|erklar\\w*|vergleich\\w*|beantwort\\w*|wiss\\w*|les\\w*|besprech\\w*|red\\w*|wahl\\w*",
+      "schaff\\w+|geschafft|gel[ai]ng\\w*|gelungen|klappt\\w*|geklappt|ging(?:en)?|funktionier\\w+",
+    ],
+    [
+      "poss\\w+|puo|pot(?:ra\\w*|ev\\w+|ut\\w+)|potrebb\\w+",
+      "dir\\w*|chied\\w+|ved\\w+|mostr\\w+|sap\\w+|aiut\\w+|spieg\\w+|confront\\w+|rispond\\w+|parl\\w+|legg\\w+|scegli\\w+",
+      "riusc\\w+|riesc\\w+|funzion\\w+|tornat\\w+|l ?hanno (?:ri)?fatt\\w+",
+    ],
+    [
+      "pod\\w+|pud\\w+",
+      "diz\\w+|pergunt\\w+|ver\\w*|mostr\\w+|sab\\w+|ajud\\w+|explic\\w+|compar\\w+|respond\\w+|fal\\w+|ler|escolh\\w+",
+      "consegu\\w+|voltaram|fizeram|resultou|correu",
+    ],
+    [
+      "mog\\w*|moz\\w+",
+      "powiedz\\w+|pyta\\w+|zapyta\\w+|spyta\\w+|zobacz\\w+|pokaz\\w+|wiedz\\w+|pomoc|wyjasni\\w+|porown\\w+|odpowiedz\\w+|porozma\\w+|przeczyta\\w+|wybra\\w+",
+      "uda\\w+|potrafi\\w*|dali rade|daja rade|zrobili|wrocili",
+    ],
+    [
+      "pot|poti|poate|pute\\w+|putut|putea\\w*",
+      "spun\\w*|intreb\\w+|ved\\w+|arat\\w*|sti\\w*|ajut\\w*|explic\\w*|compar\\w*|raspund\\w*|vorb\\w+|citi\\w*|aleg\\w*",
+      "reusi\\w*|reusesc|a mers|au facut|izbut\\w+|functione\\w+",
+    ],
+    [
+      "(?!(?:soyle|sor|gor|anlat|goster|karsilastir|bil|yardim|acikla|oku|sec|konus|danis|cevapla|yanitla)\\w*)\\w+[ae]bil\\w*",
+      "soyle\\w+",
+      "basar\\w+|yapt\\w+|ise yara\\w*",
+    ],
+  ]
+    .map(([can, tell, did]) => `\\b(?:${can})\\b(?!(?: \\w+){0,6} (?:${tell})\\b)|\\b(?:${did})\\b`)
+    .join("|") + "|做到|做得到|[办辦]到|能做|可以做|能走|走得|能再|管用|有效|不成[问問][题題]",
 );
 
 const QUOTED = /["“„«][^"“”„«»]*["”“»]/gu; // the name of the question
@@ -80,7 +137,7 @@ export function withoutNames(visit, said, { alsoCounted = false } = {}) {
       ON_ASKING.test(before) &&
       NAMED_AS_ASKED.test(part) &&
       ![HOW_IT_WENT, JUDGED, OF_THOSE].some((says) => says.test(before)) &&
-      ![read(sentence.slice(at + one.length)), goesOn(i)].some((words) => JUDGED.test(words))
+      ![read(sentence.slice(at + one.length)), goesOn(i)].some((words) => JUDGED.test(words) || WENT.test(words))
     );
   };
   const without = sentences.map((sentence, i) =>
