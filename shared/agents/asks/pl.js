@@ -229,7 +229,7 @@ export default {
   coward: "jestem/jest/że/być … tchórz*/głupi*/śmieszn*/egoist*/egoistycz*/histeryz*/mięczak* | tchórz*/tchórzem | przesadzam/histeryzuję",
   afraid: "boję/boi/boimy się | bardzo/tak się boję/boi | przeraż*/przestrasz*/panik*/strach*/lęk*",
 
-  owner: `jest/są/należy/to … nhs | kto to zrobił/stworzył/prowadzi | kto prowadzi te/to okienka/okienko | kto … zrobił/stworzył/prowadzi tę/te/ta/tą/tej stronę/strone/strona/stroną/strony/aplikację | kto stoi za | kto wam/ci/panu/pani/państwu płaci | sprzedajecie/sprzedaje/sprzedać/sprzedają coś/mi | czy to/strona … oszustwo/oficjalna/oficjalne/reklama/wiarygodne
+  owner: `jest/są/należy/to … nhs | kto to zrobił/stworzył/prowadzi | kto prowadzi te/to okienka/okienko | kto … zrobił/stworzył/prowadzi tę/te/ta/tą/tej stronę/strone/strona/stroną/strony/aplikację | kto … zrobił/stworzył/prowadzi tę/te/ten/to/tego serwis/usługę/narzędzie/asystenta/projekt/czat/chatbota/program | kto stoi za | kto wam/ci/panu/pani/państwu płaci | sprzedajecie/sprzedaje/sprzedać/sprzedają coś/mi | czy to/strona … oszustwo/oficjalna/oficjalne/reklama/wiarygodne
     jesteście/jest ze/z szpitala/szpital* | co z tego macie | kto … zarabia | jaka firma … stronę/strone/strona | czyja to/jest/ta | czyje to | chcecie/chce/chcą … sprzedać`,
   ownerLast: "kto zrobił/stworzył/prowadzi to",
 

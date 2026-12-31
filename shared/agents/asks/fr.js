@@ -249,7 +249,7 @@ export default {
   coward: "je/j/il/elle/suis/est/me/c/d … lâche/ridicule/bête/idiot/idiote/stupide/égoïste/peureux/peureuse/froussard/trouillard | poule mouillée | j exagère",
   afraid: "ai/a/avons/avoir/très … peur | me fait/font peur | terrifi*/effray*/angoiss*/paniqu*/redout*",
 
-  owner: `@it … nhs | fait/appartient … nhs | qui … fait/créé/gère/derrière ça/cela | qui … derrière cette/ce | qui … le/la/ce/cette site/page | qui vous/te paie/paye/finance | vendez/vendre/vend quelque/me/moi | me/nous vendre | @it officiel/fiable/sérieux
+  owner: `@it … nhs | fait/appartient … nhs | qui … fait/créé/gère/derrière ça/cela | qui … fait/créé/gère ce/cet/cette/votre service/outil/assistant/projet/application/appli/chat/chatbot/programme/guichet/guide | qui … derrière cette/ce | qui … le/la/ce/cette site/page | qui vous/te paie/paye/finance | vendez/vendre/vend quelque/me/moi | me/nous vendre | @it officiel/fiable/sérieux
     une arnaque | de la pub/publicité | @it de/d/dans/avec … hôpital/clinique | qu y gagnez | qui … gagne/gagnent/touche … argent/avec/dessus | quelle entreprise/société … ce/cette/site/page`,
 
   sells: "vous/te paie/paye/paient/payent/finance/financent/sponsorise | êtes/es payé/payés/payée/financé*/sponsorisé*/rémunéré* | vendez/vendre/vends/vend | derrière ce/cette/ça/cela/tout/tout-ça/vous/@it | derrière le/la site/page | commission/commissions | pub/publicité | travaillez/travailles pour | gagnez/touchez/gagnes",

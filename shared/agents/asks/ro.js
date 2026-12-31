@@ -212,7 +212,7 @@ export default {
   coward: "sunt/e/este/fiu … laș*/fricoas*/fricos/proast*/prost/ridicol*/egoist*/caraghioas* | sunt/sint/e/este/fiu/un/o/ca/mai laș/lașă | lașitate/lașii | exagerez",
   afraid: "mi e/este/i … frică/teamă/groază | îmi e/este frică/teamă/groază | frică/teamă de | speriat*/îngrozit*/panicat*/panică | mă sperie/tem/îngrozește",
 
-  owner: `este/e/ești/sunteți/aparține … nhs | cine … făcut/creat/administrează/conduce/spatele asta | cine … pagin*/site* | cine vă/te plătește/finanțează | vindeți/vinde/vândă/vindă/vindeți ceva/mi | vreți/vrei să/să mi … vindeți/vinzi | e/este/asta … oficial/oficială/înșelătorie/țeapă/reclamă
+  owner: `este/e/ești/sunteți/aparține … nhs | cine … făcut/creat/administrează/conduce/spatele asta | cine … făcut/creat/administrează/conduce acest/această serviciu/instrument/asistent/proiect/aplicație/chat/chatbot/program/ghișeu | cine … pagin*/site* | cine vă/te plătește/finanțează | vindeți/vinde/vândă/vindă/vindeți ceva/mi | vreți/vrei să/să mi … vindeți/vinzi | e/este/asta … oficial/oficială/înșelătorie/țeapă/reclamă
     sunteți/ești de la spital | ce câștigați | cine … câștigă … bani/asta/din | ce firmă/companie … pagin*/site* | a cui e/este … pagin*/site*`,
 
   sells: "vă/te plătește/plătesc/finanțează/sponsorizează | sunteți/ești plătiți/plătit/plătită/finanțați/sponsorizați | vindeți/vinde/vândă/vindă/vinzi/vând | în/din spatele | reclamă/reclama/publicitate | comision/comisioane | lucrați/lucrezi pentru | câștigați/câștigi",
