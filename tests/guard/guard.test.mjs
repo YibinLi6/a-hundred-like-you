@@ -74,13 +74,13 @@ test("a careless form is read, and only a known reference counts", () => {
   assert.deepEqual(parts("Ask [your surgeon] about E99."), ["Ask your surgeon about E99."]);
 });
 
-test("a question of the page that nobody has counted yet is left out without a word, and a missing card is not", () => {
-  const isQuestion = (ref) => /^(?:count|everyone):hip-/.test(ref);
+test("the site takes away the references that only name a question, and a missing card is still told", () => {
+  const withoutNames = (text) => text.replace(" [hip-walk]", "");
   const unknown = (options) =>
     guard("Nobody was asked about riding, only about walking [hip-walk], and the NHS has a page [H99].", options)
       .filter(({ type }) => type === "unknown")
       .map(({ ref }) => ref);
-  assert.deepEqual([unknown({ isQuestion }), unknown({})], [["H99"], ["count:hip-walk", "H99"]]);
+  assert.deepEqual([unknown({ withoutNames }), unknown({})], [["H99"], ["count:hip-walk", "H99"]]);
 });
 
 test("a reference is never a number just because its name exists on every object", () => {

@@ -1,7 +1,7 @@
-// "Nobody was asked about riding horses, only about walking [hip-walk]." While nobody has counted that question, such a
-// reference is no figure: it names what people were asked, and the guard leaves it out.
+// "Nobody was asked about riding horses, only about walking [hip-walk]." Such a reference is no figure: it names what people
+// were asked. Nobody has to count for it, and nobody reads "only about walking 64".
 
-import { sentencesOf } from "../agents/caption.js";
+import { joined, sentencesOf } from "../agents/caption.js";
 import { fold } from "../agents/quotes.js";
 import { referencesIn } from "../guard/references.js";
 
@@ -58,12 +58,12 @@ const lastPart = (text) =>
     .split(/[,;:，；：、]/u)
     .at(-1);
 
-/** A reply without the references that only name a question which nobody has counted yet. */
-export function withoutNames(visit, said) {
-  const isUncounted = ({ question }) => visit.questions.has(question) && !visit.shown(question);
+/** A reply without the references that only name a question. Those that somebody has counted can be a figure, and stay unless `alsoCounted`. */
+export function withoutNames(visit, said, { alsoCounted = false } = {}) {
+  if (said.search(BEHIND_A_WORD) < 0) return said;
+  const isOnlyAName = ({ question }) => visit.questions.has(question) && (alsoCounted || !visit.shown(question));
   const sentences = sentencesOf(said);
-  const isOfNobody = sentences.map(read).some((words) => ON_ASKING.test(words) && NOBODY.test(words));
-  if (!isOfNobody) return said;
+  if (!sentences.map(read).some((words) => ON_ASKING.test(words) && NOBODY.test(words))) return said;
   // How it went for them can also come after it: "only about walking [hip-walk]. That went very well."
   const goesOn = (i) =>
     read(
@@ -72,19 +72,19 @@ export function withoutNames(visit, said) {
         .filter((sentence) => !/[?？]["”»]?\s*$/u.test(sentence))
         .join(" "),
     );
-  return sentences
-    .map((sentence, i) =>
-      sentence.replace(BEHIND_A_WORD, (one, at) => {
-        const before = read(sentence.slice(0, at)),
-          part = read(lastPart(sentence.slice(0, at).replace(QUOTED, " it ")));
-        return referencesIn(one).every(isUncounted) &&
-          ON_ASKING.test(before) &&
-          NAMED_AS_ASKED.test(part) &&
-          ![HOW_IT_WENT, JUDGED, OF_THOSE].some((says) => says.test(before)) &&
-          ![read(sentence.slice(at + one.length)), goesOn(i)].some((words) => JUDGED.test(words))
-          ? ""
-          : one;
-      }),
-    )
-    .join(" ");
+  const isAName = (sentence, i, one, at) => {
+    const before = read(sentence.slice(0, at)),
+      part = read(lastPart(sentence.slice(0, at).replace(QUOTED, " it ")));
+    return (
+      referencesIn(one).every(isOnlyAName) &&
+      ON_ASKING.test(before) &&
+      NAMED_AS_ASKED.test(part) &&
+      ![HOW_IT_WENT, JUDGED, OF_THOSE].some((says) => says.test(before)) &&
+      ![read(sentence.slice(at + one.length)), goesOn(i)].some((words) => JUDGED.test(words))
+    );
+  };
+  const without = sentences.map((sentence, i) =>
+    sentence.replace(BEHIND_A_WORD, (one, at) => (isAName(sentence, i, one, at) ? "" : one)),
+  );
+  return without.some((sentence, i) => sentence !== sentences[i]) ? joined(without) : said;
 }

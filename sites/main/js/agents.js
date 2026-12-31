@@ -6,13 +6,14 @@ import { gapAfter, joined } from "../agents/caption.js";
 import { callsForHelp } from "../agents/help.js";
 import { languageNamed } from "../agents/language.js";
 import { goesFirst } from "../agents/language-files.js";
-import { readReference, referencesIn } from "../guard/references.js";
+import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { AskedBack, settled } from "./asked-back.js";
 import { HospitalAsked, requestForHospital } from "./hospital-desk.js";
 import { getReady, learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
+import { withoutNames } from "./only-named.js";
 import { forTheSheet, pageState, sentencesOnPage } from "./page-state.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
@@ -128,7 +129,7 @@ export class VisitAgents extends Agents {
           .map(({ name, title }) => name ?? title)
           .concat(partNamedIn(sentencesIn(visit.finder.language).howSure)),
         told: sentencesOnPage(visit).join("\n"),
-        isQuestion: (ref) => visit.questions.has(readReference(ref)?.question),
+        withoutNames: (text) => withoutNames(visit, text, { alsoCounted: true }),
       }),
       context: {
         guide: (message) => ({ message, state: [pageState(visit), this.#answerIn()].filter(Boolean).join("\n") }),

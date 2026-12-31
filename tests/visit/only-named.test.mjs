@@ -10,6 +10,7 @@ const { learnTopics } = await load("shared/agents/topics.js");
 const { fetchChecks } = await load("shared/agents/checks.js");
 const { guard } = await load("shared/guard/guard.js");
 const { insteadOf } = await load("sites/main/js/instead.js");
+const { withoutNames } = await load("sites/main/js/only-named.js");
 const { toolNeeded } = await load("sites/main/js/route.js");
 const { sentencesIn } = await load("sites/main/js/sentences.js");
 await fetchChecks();
@@ -142,4 +143,22 @@ test("once it is counted, a reference is its figure wherever it stands", async (
   tapAll(visit);
   await visit.answer("hip-walk");
   assert.match(String(madeOf(visit, ONLY_NAMED[0])), /^Nobody was asked about .*\[count:hip-walk\] of 100/);
+});
+
+test("nobody reads a number behind the name of a question, also when it is counted", async () => {
+  const visit = await riding(),
+    said = "Nobody was asked which share of them answered. The closest question is about walking [everyone:hip-walk].";
+  tapAll(visit);
+  await visit.answer("hip-walk");
+  const read = (withoutNames) =>
+    guard(said, { numbers: visit.numbers(), visitorText: visit.text, withoutNames })
+      .map(({ text, value }) => text ?? value)
+      .join("");
+  assert.match(read(), /about walking \d+\.$/, "this is what it is for");
+  assert.match(
+    read((text) => withoutNames(visit, text, { alsoCounted: true })),
+    /The closest question is about walking\.$/,
+  );
+  const figure = "Nobody was asked about riding. For walking it was [everyone:hip-walk] of 100.";
+  assert.equal(withoutNames(visit, figure, { alsoCounted: true }), figure);
 });

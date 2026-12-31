@@ -382,15 +382,14 @@ function strikes(whole, names, own, sourcesAt, beside) {
  * data.told         what the page told the model to say. Its sentences stand as they are, like
  *                   those of a card with its reference, and its numbers may stand in others
  *                   that name no card
- * data.isQuestion   tells of a reference without a figure whether it names a question of the page's own, that nobody has
- *                   counted yet. It is left out, too, but it is no source that the page doesn't have
+ * data.withoutNames the text without the references that stand for no figure: they only name a question
  *
  * Returns [{type:"unknown",ref}, {type:"text",text}, {type:"number",ref,value}, {type:"card",ref},
  *          {type:"struck",text,why}]. Those that are unknown come first, whatever place they had.
  */
 export function guard(
   text,
-  { numbers = {}, cards = [], visitorText = "", names = [], told = "", isQuestion = () => false } = {},
+  { numbers = {}, cards = [], visitorText = "", names = [], told = "", withoutNames = (written) => written } = {},
 ) {
   const refs = numbers instanceof Map ? [...numbers.keys()] : Object.keys(numbers ?? {});
   const own = { ...visitorsOwn(visitorText), hasHospital: refs.some((ref) => /^[A-Z\d]{3}:/.test(ref)) }; // "RRF:knee-kneel"
@@ -431,7 +430,7 @@ export function guard(
     addText(after);
   };
 
-  const { text: settled, left } = asRead(settleQuotes(plainText(text), { visitorText, names }), isKnown);
+  const { text: settled, left } = asRead(settleQuotes(withoutNames(plainText(text)), { visitorText, names }), isKnown);
   const sourcesAt = sourcesIn(settled, { cards, told: String(told ?? "") });
   const onCards = cardsIn(settled, cards).flatMap(textsOn).join("\n");
   const whole = [
@@ -469,5 +468,5 @@ export function guard(
     }
     goOn(Infinity);
   }
-  return [...left.filter((ref) => !isQuestion(ref)).map((ref) => ({ type: "unknown", ref })), ...parts];
+  return [...left.map((ref) => ({ type: "unknown", ref })), ...parts];
 }
