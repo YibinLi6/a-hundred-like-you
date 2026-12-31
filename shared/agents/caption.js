@@ -117,12 +117,14 @@ export const joined = (sentences) => sentences.reduce((text, next) => `${text}${
 
 /**
  * The first sentences of a report of our own. The title of a card can be a question and its
- * answer, and counts as one: "Still struggling? NICE says you should be offered more help [E24]."
+ * answer, and counts as one: "Still struggling? NICE says you should be offered more help [E24]." So does a question
+ * that is only named: 'There is more under "How sure is this?" on this page.'
  */
 export function startOf(report, most = SENTENCES) {
   const sentences = sentencesOf(report);
   const isHalfATitle = (sentence, next = "") =>
-    /[?？]$/.test(sentence) && referencesIn(next).some(({ kind }) => kind === "card");
+    (/[?？]$/.test(sentence) && referencesIn(next).some(({ kind }) => kind === "card")) ||
+    (/[?？]["”»“]$/.test(sentence) && /^\p{Ll}/u.test(next));
   const ends = sentences.flatMap((sentence, i) => (isHalfATitle(sentence, sentences[i + 1]) ? [] : i + 1));
   return joined(sentences.slice(0, ends[most - 1]));
 }

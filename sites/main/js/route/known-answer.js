@@ -11,6 +11,7 @@ import { overallOf, sentencesIn, worriesOf } from "../sentences.js";
 import { whatElse, withWhatElse } from "../what-else.js";
 import { byTopic, plainlyWanted } from "./desks.js";
 import { comparisonAsked, figureMeant, sayFigure } from "./figures.js";
+import { forAnother } from "./for-another.js";
 import { findsGoals, isAWish, startsWithGoals } from "./goals-first.js";
 import { asksAboutThePage, hasACard, namesMore, neverAsked, wishesMore, withoutIsItTrue } from "./kinds.js";
 import { cardMeant, latestWords, questionBesides, questionIn } from "./last-message.js";
@@ -103,7 +104,7 @@ const BEFORE_THE_DESKS = {
   },
   "what a desk is": { when: ({ asks }) => asks("desks"), says: ({ say }) => say.aboutDesks },
   "who runs the desks": {
-    when: ({ asks }) => asks("whoRuns"),
+    when: ({ asks }) => asks("whoRuns") && !asks("behindPage"),
     says: ({ visit, say }) => say.whoRuns(visit.partners?.hospitals().length || null),
   },
   "a desk has a card on it, so not what follows": { when: ({ visit, words }) => hasACard(visit, words) },
@@ -195,7 +196,12 @@ const ANSWERS = {
   "a figure": {
     when: ({ visit, words, isFirst }) =>
       !(isFirst && (questionBesides(visit) || isAWish(visit))) && sayFigure(visit, words),
-    says: (_, figure) => figure,
+    // "Can my mum kneel after it?" gets no figure for people like the one who asks.
+    says: ({ visit }, figure) => (figure.includes("[count:") && forAnother(visit)) || figure,
+  },
+  "goals of somebody else, in the middle of a visit": {
+    when: ({ visit, isFirst }) => isFirst && forAnother(visit),
+    says: (_, other) => other,
   },
   "their goals come first": { when: ({ isFirst }) => isFirst },
   // "Are they from my hospital, too?" is no question for its desk.

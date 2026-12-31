@@ -159,10 +159,14 @@ if (isTooOld && document.getElementById("trouble")) giveUp();
 else if (isTooOld) document.addEventListener("DOMContentLoaded", () => giveUp());
 
 // Whoever loads the page again, or comes back to it, finds what they had not sent yet in the box. Nobody writes it twice.
+// Whoever has started again with new words has sent them already (page/again.js), so their tap waits here like any other.
 addEventListener("pagehide", () => memory.putAside(document.getElementById("say").value));
-const putBack = () => {
+const putBack = async () => {
   if (isExample) return; // it waits for them on the usual page
-  document.getElementById("say").value ||= memory.takeBack();
+  if (plug) await apart.catch(() => {}); // there they have another name
+  const box = document.getElementById("say");
+  box.value ||= memory.takeBack();
+  if (memory.isToSend && box.value) box.form.querySelector("[type=submit]").click();
 };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", putBack);
 else putBack();

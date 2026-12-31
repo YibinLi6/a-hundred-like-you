@@ -42,6 +42,8 @@ export class Visit extends Emitter {
   #studies = new Studies();
   #sheet;
   #jointByTap = false;
+  /** Words of which they have said that they are still about the same person and the same joint: page/again.js. */
+  saidOfTheSame = "";
   #before = null; // how it was before the last message: { joint, jointByTap, goals, question, isStill }
   #partners = null;
 
@@ -264,6 +266,11 @@ export class Visit extends Emitter {
   }
 
   // --- Taps ------------------------------------------------------------------------
+
+  /** Whether they have kept a goal, or tapped something about themselves. All of that is about one person and one joint. */
+  get isUnderWay() {
+    return this.#goals.hasKept || this.#taps.size > 0;
+  }
 
   /** The taps still open, in asking order: for one question, or for every kept goal. */
   toAsk(questionId = null) {

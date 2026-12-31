@@ -804,6 +804,14 @@ export function looks(world) {
       await page.evaluate(() => scrollTo(0, 0));
       assert.equal(await page.evaluate(() => document.activeElement.textContent), "Start again");
     }
+    for (const [width, height] of WINDOWS) {
+      await page.setViewportSize({ width, height });
+      await page.locator("#say").fill("I want to climb the stairs"); // whether that is still about her knee, the page asks there, too
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.activeElement.id === "again-says");
+      for (const name of ["Yes, go on", "No, start again"])
+        assert.ok(await inSight(name), `${name} at ${width} by ${height}`);
+    }
   });
 
   test("on a phone people step forward where they can be seen, also after a reload", async (t) => {

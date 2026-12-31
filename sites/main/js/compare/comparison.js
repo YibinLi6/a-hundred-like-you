@@ -14,6 +14,7 @@ import { since } from "../since.js";
 import { comparisonIn, learn as learnAsks } from "./asks.js";
 import { AGE, apart, GROUPS, Groups, WHY } from "./groups.js";
 import { learn, sentencesOn } from "./sentences.js";
+import { toldAge } from "./told-age.js";
 
 const UNASKED = "unasked";
 
@@ -73,12 +74,13 @@ export class Comparison {
 
   /** What somebody wants to have compared, as asks.js tells it, or null. */
   asked(words) {
-    const { finder } = this.#visit,
-      { language } = finder;
-    if (this.#read.words !== words || this.#read.language !== language) {
-      const asked = comparisonIn(words, language),
+    const { finder, words: messages } = this.#visit,
+      { language } = finder,
+      told = toldAge(words, messages);
+    if (this.#read.words !== words || this.#read.language !== language || this.#read.told !== told) {
+      const asked = comparisonIn(words, language, told),
         isElsewhere = asked?.nextTo && !asked.few && finder.topicsIn(asked.nextTo).length > 0; // "It's swollen. Why?"
-      this.#read = { words, language, asked: isElsewhere ? null : asked };
+      this.#read = { words, language, told, asked: isElsewhere ? null : asked };
     }
     return this.#read.asked;
   }
@@ -245,7 +247,7 @@ export class Comparison {
     const theirs = this.asked(words),
       asked = theirs?.by
         ? { ...theirs, namesIt: visit.finder.readRequest(theirs.about, question.joint).asked.includes(id) }
-        : { by: OTHER_PEOPLE[by] ?? WHY };
+        : { by: OTHER_PEOPLE[by] ?? WHY, ...(OTHER_PEOPLE[by] === AGE && { value: toldAge(words, visit.words) }) };
     if (!visit.shown(id) && asked.by === WHY) {
       const first = await show(id);
       if (!first.shown) return first;

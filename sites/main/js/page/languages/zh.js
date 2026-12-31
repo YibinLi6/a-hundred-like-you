@@ -63,6 +63,16 @@ const sentences = {
   "This clears everything you said and tapped, and your sheet.": "这会清除您说过和点过的所有内容，也包括您的问题单。",
   "Clear it": "清除",
   "Keep it": "保留",
+  // not read yet, down to "Yes, go on"
+  "Is this still about you and a new knee?": "这还是关于您自己换膝关节的事吗？",
+  "Is this still about you and a new hip?": "这还是关于您自己换髋关节的事吗？",
+  "Is this still about your {1} and a new knee?": "这还是关于您{1}换膝关节的事吗？",
+  "Is this still about your {1} and a new hip?": "这还是关于您{1}换髋关节的事吗？",
+  "Is this still about the same person and a new knee?": "这还是关于同一个人换膝关节的事吗？",
+  "Is this still about the same person and a new hip?": "这还是关于同一个人换髋关节的事吗？",
+  "Starting again clears your answers and your sheet.": "重新开始会清除您的回答和问题单。",
+  "No, start again": "不是，重新开始",
+  "Yes, go on": "对，继续",
 
   // --- How it works, below the first screen -------------------------------------------------------
 
@@ -190,6 +200,7 @@ const sentences = {
   "Question {1} of {2}.": "第{1}题，共{2}题。",
   "Answer for your {1}.": "请替您{1}回答。",
   "It's for me": "我是为自己问的",
+  "Already had the operation? Please answer as it was just before it.": "已经做过手术了？请按手术前的情况回答。", // not read yet
   "Is this about you, or somebody else?": "这是关于您自己，还是关于别人？",
   "It's for somebody else": "我是为别人问的",
   "It's for my {1}": "我是为我{1}问的",
@@ -214,6 +225,7 @@ const sentences = {
   "Do you consider yourself to have a disability?": "您认为自己有残疾吗？",
   "Your own view counts. The others were asked the same.": "以您自己的看法为准。其他人当时回答的也是这个问题。",
   "Their own view counts. The others were asked the same.": "以对方自己的看法为准。其他人当时回答的也是这个问题。",
+  "Her own view counts. The others were asked the same.": "以她自己的看法为准。其他人当时回答的也是这个问题。", // not read yet
   "Yes": "是",
   "No": "否",
   "Do you feel anxious or low today?": "您今天感到焦虑或情绪低落吗？",
@@ -588,6 +600,7 @@ const sentences = {
   "Not quite right? Tap to change it.": "不太对？点一下就能改。",
   "At your age?": "您这个年龄呢？",
   "At their age?": "对方这个年龄呢？",
+  "At her age?": "她这个年龄呢？", // not read yet
   "{1}, change this": "{1}，更改这一项",
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".

@@ -23,6 +23,7 @@ import { isReply, replyRef } from "./brought.js";
 import { GuideAgents } from "./guide-agents.js";
 import { askForHospital } from "./hospital.js";
 import { URGENT } from "./language.js";
+import { memory } from "./memory.js";
 import { offers } from "./offers.js";
 import { askGarden } from "./sowing-asked.js";
 import { byGuide } from "./still-stands.js";
@@ -83,6 +84,7 @@ export function openVoice(page, { base, saved = null }) {
   });
 
   agents.onStage = () => page.places.now.refs ?? [];
+  agents.whose = () => page.whose;
   if (saved) agents.restore(saved);
   const started = agents.start();
   const ready = Promise.race([started.catch(() => {}), new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
@@ -175,7 +177,8 @@ export function openVoice(page, { base, saved = null }) {
       draw: () => import("./story.js").then(({ drawStory }) => drawStory(page, { card })).catch(() => null),
     },
     desks: {
-      count: () => desksIn(page.asked()),
+      // After a reload no region has been heard from, but whoever has seen a figure had asked them all.
+      count: () => desksIn(page.asked().length || !memory.shown ? page.asked() : visit.count.regions),
       // All of them are in, and no figure of this visit lacks a region.
       areAdded: () =>
         page.asked().filter(({ ok }) => ok).length === visit.count.regions.length &&
@@ -239,8 +242,8 @@ export function openVoice(page, { base, saved = null }) {
         guide.hush(); // it stands there large, and whole
       else if (isOldNews(turn)) guide.hush();
       else if (sent.length === 0) {
-        const way = figure.after(turn);
-        if (way) guide.show(parts, { ways: [way] });
+        const way = figure.after(turn) ?? toAnother(turn);
+        if (way) guide.show(parts, { ways: [way, turn.error && waysOn(turn)] });
       }
       if (note) late = { parts, say: () => translated(parts, note) };
       return;
@@ -351,6 +354,17 @@ export function openVoice(page, { base, saved = null }) {
           ? t`See the card`
           : t`See the ${refs.length} cards`,
     );
+
+  /** To "For somebody else, start again and write only about them": the first screen, which asks before it clears anything. */
+  function toAnother({ text }) {
+    if (!text?.includes(sentencesIn(visit.finder.language).forAnother)) return null;
+    const words = visit.words.at(-1);
+    const go = () => {
+      page.places.go({ scene: "arrive" });
+      page.arrive.send(words);
+    };
+    return el("button", { class: "btn small", type: "button", onClick: go }, t`Start again`);
+  }
 
   let sent = []; // what this message has brought on stage, as references
   let later = []; // what came when the visitor had gone on to something else

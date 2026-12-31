@@ -23,8 +23,9 @@ export default {
   of: (who, n, could) => (who.includes(ALIKE) ? `${n} din 100 de ${who} ${could}.` : `Din 100 de ${who}, ${n} ${could}.`), // not read yet
   was: (who, n) => `Din 100 de ${who}, au fost ${n}.`, // not read yet
   both: (who, n, could, others, m) => `Din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`,
+  bothOfAll: (who, n, could, others, m) => `La toți oamenii la un loc, din 100 de ${who}, ${n} ${could}, iar din 100 de ${others}, ${m}.`, // not read yet
   everyone: (all) => `La toți oamenii la un loc, cifra a fost ${all} din 100.`,
-  ages: (could, a, b, c, d) => `Iată toate cele patru grupe de vârstă: din 100 de oameni sub 60 de ani, ${a} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`, // not read yet
+  ages: (could, a, b, c, d) => `Iată cele patru grupe de vârstă, la toți oamenii la un loc: din 100 de oameni sub 60 de ani, ${a} ${could}. Între 60 și 69 de ani cifra a fost ${b}, între 70 și 79 de ani a fost ${c}, iar de la 80 de ani în sus a fost ${d}.`, // not read yet
   hardly: "Aproape că nu este nicio diferență.",
   chance: "Diferența aceasta poate veni și numai din întâmplare.",
 

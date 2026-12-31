@@ -113,7 +113,8 @@ for (const code of LANGUAGES) {
   test(`${code}: what the page says without a figure is complete too`, () => {
     for (const [name, text] of Object.entries(say)) {
       if (typeof text !== "string") continue;
-      assert.deepEqual(wrongIn(text), [], name);
+      // "About one in four" is the page's own number, and what-else.test.mjs holds it against facts.json. In an AI's words it would be struck.
+      assert.deepEqual(wrongIn(text, name === "whoAnswered" ? text : ""), [], name);
       if (text.length < 12) continue;
       assert.match(text, /[.?。？]$/, name);
       if (code !== "en") assert.notEqual(languageOf(text)?.code, "en", `${name} is in English`);

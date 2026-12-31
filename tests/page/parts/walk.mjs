@@ -4,7 +4,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { tabTo } from "../helpers/ears.mjs";
 import { answerRequest, askHere, letter } from "../helpers/offers.mjs";
-import { caption, openPage, ready, scene, textOf, titleOf, write, untilNextClick } from "../helpers/window.mjs";
+import {
+  answerWith,
+  caption,
+  openPage,
+  ready,
+  scene,
+  textOf,
+  titleOf,
+  untilNextClick,
+  wayOn,
+  write,
+} from "../helpers/window.mjs";
 import { facts, questions, visitWith } from "../helpers/visits.mjs";
 
 const KNEELING = { scene: "answer", question: "knee-kneel" };
@@ -441,6 +452,35 @@ export function walk(world) {
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify(sessionStorage)), /polka|knee-kneel/);
     await page.goBack().catch(() => {});
     assert.doesNotMatch(await page.locator("body").innerText(), /polka/);
+  });
+
+  test("whoever has had the operation already is asked how it was just before it", async (t) => {
+    const BEFORE = "Already had the operation? Please answer as it was just before it.";
+    for (const [words, isDone] of [
+      ["Day 20 after my new knee. I want to kneel in church again", true],
+      ["I get my new knee in March. I want to kneel in church again", false],
+    ]) {
+      const page = await openPage(t, world.sites, { kept: visitWith([], { off: true }) });
+      await page.locator("#say").fill(words);
+      await page.keyboard.press("Enter");
+      await scene(page, "heard");
+      await wayOn(page).click();
+      await scene(page, "about");
+      const said = new Map();
+      while (await page.locator("#about").isVisible()) {
+        const title = await titleOf(page);
+        said.set(title, await textOf(page, "#about .more"));
+        await answerWith(page);
+        await page.waitForFunction(
+          (title) => document.querySelector("#about").hidden || document.querySelector("#about h1").innerText !== title,
+          title,
+        );
+      }
+      assert.ok(said.size > 2);
+      for (const [title, more] of said)
+        assert.equal(more.includes(BEFORE), isDone && title !== "Are you a woman or a man?", `${words}: ${title}`);
+      await page.close();
+    }
   });
 
   test("skipping every question still leads to an answer", async (t) => {

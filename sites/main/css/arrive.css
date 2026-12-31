@@ -108,6 +108,7 @@
 .arrive > .first { order: -1; }
 #again { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 2rem; min-height: 4.5rem; padding: .25rem var(--side); }
 #again .words { font: 400 1.25rem/1.3 var(--text); text-underline-offset: .25em; }
+#again .do { margin-block: .5rem; }
 #again, #again button { scroll-margin-bottom: -1rem; } /* without the room that is kept for the guide's bar */
 
 /* Tapped while the page is still loading (js/early.js): it counts, and looks like that. */
@@ -178,7 +179,6 @@
   #again { position: static; justify-content: flex-start; gap: 0 1.75rem; min-height: 0; margin-bottom: .75rem; padding-block: 0; }
   #again > p { padding-top: .75rem; }
   #again > p:not([id]) { display: none; }
-  #again .do { margin-block: .5rem; }
 }
 /* The window that the bars of a browser leave of a phone: the button that sends the words stays in it. */
 @media (max-width: 40rem) and (max-height: 45rem) {

@@ -79,7 +79,12 @@ function sameWord(one, other) {
 export const hasWord = (words, word) => words.some((other) => sameWord(word, other));
 
 // "Up and down the stairs" is one thought, and so are "to the shop and back", "subir y bajar" and "no subo ni un escalón".
+// So are "four or five" and "2 or 3": two numbers around an "or" are one.
+const NUMBER =
+  "(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|un[ao]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|une|deux|trois|quatre|cinq|sept|huit|neuf|dix|eine?[mnr]?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|uma?|dois|duas|três|quatro|sete|oito|dez|jed(?:en|ną|na)|dwa|dwie|trzy|cztery|pięć|sześć|două|doi|trei|patru|cinci|șase|bir|iki|üç|dört|beş|altı)";
+const OR_NUMBERS = `(?<=(?<![\\p{L}\\p{N}])${NUMBER})\\s(?:or|OR|ou|oder|o|lub|albo|czy|sau|veya|ya da)\\s(?=${NUMBER}(?![\\p{L}\\p{N}]))`;
 const PAIR =
+  `${OR_NUMBERS}|` +
   "(?<=\\b(?:[Uu]p|UP|[Ii]n|IN|[Oo]n|ON|[Oo]ut|OUT|now|back|hands|HANDS|more|again|[Ss]ubir|[Bb]ajar))\\s(?:and|AND|y)\\s(?:down|DOWN|out|OUT|off|OFF|about|again|then|forth|knees|KNEES|more|bajar|subir)\\b|\\s(?:and|AND)\\s(?:back|BACK)\\b(?!\\s(?:pain|ache|hurts?|is|are))|\\sni\\s(?:una?|al?|en|cien|dos|tres|\\d+)\\b";
 // 蹲不下去也跪不下去 is two of them. But in 楼也上不了 the first sign belongs to the rest.
 const ALSO_NOT = "(?<=不\\p{Script=Han}{1,3})[也又](?=不|\\p{Script=Han}不)";

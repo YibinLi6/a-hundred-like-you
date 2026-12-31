@@ -6,7 +6,7 @@
 import { sentencesOf } from "../agents/caption.js";
 import { isPersonal } from "../agents/personal.js";
 import { fold } from "../agents/quotes.js";
-import { asSaid, isElsewhere, topicsIn, TROUBLES } from "../agents/topics.js";
+import { asSaid, DANGERS, isElsewhere, topicsIn, TROUBLES } from "../agents/topics.js";
 import { wordsForADesk } from "./route/last-message.js";
 import { sentencesIn } from "./sentences.js";
 import { hasHalf } from "./sheet-questions.js";
@@ -124,13 +124,14 @@ export function requestForDesk(visit, desk, request = "", said = wordsForADesk(v
 const WITH_LABEL = /^[^:：]{2,60}[:：]\s*/; // "New knee: "
 
 /**
- * Whether a letter to a desk tells how somebody is, and asks nothing: "My scar smells." Whoever writes that
- * may need a doctor sooner than a desk, and our signs (agents/urgent.js) don't know every way to say it.
+ * Whether a letter to a desk tells how somebody is, and asks nothing: "My scar smells." Or it names a trouble, or what can't
+ * wait: "Should my calf be sore as well?" Whoever writes that may need a doctor sooner than a desk, and our signs
+ * (agents/urgent.js) don't know every way to say it.
  */
 export function tellsHowTheyAre({ finder, text }, letter) {
   const isTheirs = fold(text).text.includes(fold(letter.replace(WITH_LABEL, "")).text);
   return (
     (isTheirs && !finder.asksSomething(letter) && !finder.asksFor(letter).length) ||
-    topicsIn(letter).some((topic) => TROUBLES.includes(topic))
+    topicsIn(letter).some((topic) => DANGERS.includes(topic) || TROUBLES.includes(topic))
   );
 }

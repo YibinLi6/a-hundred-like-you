@@ -22,6 +22,7 @@ import {
   prepared,
   saying,
   toolNamed,
+  withoutMissing,
 } from "./step-tools.js";
 import { alreadyTold } from "./told.js";
 import { inBrief, inTheirOrder, isStopped, whyDown } from "./turn.js";
@@ -174,7 +175,8 @@ export class ModelCalls {
 
   // Asks the model. A specialist's may be too slow for something that the site can do as well.
   async #written({ call, agent, ask, turn, isGuide }, { tools, last }) {
-    const messages = tidy(this.#withContext(call.messages, agent), alreadyTold),
+    const [orders, ...talk] = tidy(this.#withContext(call.messages, agent), alreadyTold),
+      messages = [{ ...orders, content: withoutMissing(orders.content, call.tools) }, ...talk],
       sooner = this.#options.whenSlow[agent]?.();
     const once = async () => {
       const said = await ask(messages, tools, {
@@ -184,15 +186,15 @@ export class ModelCalls {
       });
       return said && !last ? onlyOffered(said, tools) : said;
     };
-    let reply = await once();
+    const reply = await once();
     if (!reply) {
       turn.told.push({ text: sooner.say, isLast: true });
       return calling([callOf(toolNamed(sooner.tool, tools), sooner.input)]);
     }
-    if (!reply.content.trim() && !reply.toolCalls.length) reply = (await once()) ?? reply; // small ones now and then say nothing
-    // Some want the same tool again although they have its result. Without tools they answer.
-    const isStuck = isGuide && last && reply.toolCalls.length > 0 && !reply.content.trim();
-    return isStuck ? ask(inPlainText(messages), [], { brief: CAPTION }) : reply;
+    // Small ones now and then say nothing, call a tool that isn't there, or want the same one again although they have its
+    // result. Without tools the guide answers. A specialist is there for its tool.
+    if (reply.content.trim() || (reply.toolCalls.length && !(isGuide && last))) return reply;
+    return isGuide ? ask(inPlainText(messages), [], { brief: CAPTION }) : ((await once()) ?? reply);
   }
 
   // The tool call the site insists on when an agent skipped it, or null.

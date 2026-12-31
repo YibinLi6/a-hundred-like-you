@@ -128,3 +128,23 @@ test("code still answers what it knows, and somebody who asks nothing is asked f
   assert.match(heard[1], /^That is for you and your surgeon to decide/);
   assert.match(heard[2], /^I found no goal in that\./);
 });
+
+test("whoever goes on about somebody else after their own answer hears that this takes a visit of its own", async () => {
+  const { agents, visit } = await openPage();
+  const say = async (words) => {
+    visit.say(words);
+    return agents.withoutAi(words, "relay-unreachable");
+  };
+  await say("I want to kneel in my garden again after a new knee.");
+  for (const { id } of visit.goals) visit.keep(id);
+  assert.equal(
+    await say("Now for my husband: his knee hurts at night"),
+    "I can only look at one person at a time. For somebody else, start again and write only about them.",
+  );
+  assert.equal(visit.goals.length, 1);
+  assert.deepEqual(
+    await say("When can my mum drive again?"),
+    forTheRecoveryDesk("New knee: When can my mum drive again?"),
+    "that is no wish for this visit, and the desk has a card on it",
+  );
+});

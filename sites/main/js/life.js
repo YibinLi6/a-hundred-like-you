@@ -5,6 +5,7 @@
 // life/ has one file per language, with the phrases for each of KINDS. Its other lines:
 //
 //   worked        a job that is over: then `works` doesn't count
+//   wantsJob      wanting that job back, which counts in a question, too
 //   done, notDone, toCome
 //                 the operation has been, it only sounds so (a neighbour's, or "if I had it done"), and another one is still to come
 //   noStairs, noDriver, noJob
@@ -19,11 +20,11 @@
 
 import { firstGuess, languagesOf } from "../agents/language.js";
 import { breathe, goesFirst, inSlices, LanguageFiles, pause } from "../agents/language-files.js";
-import { makeNext } from "../agents/phrases.js";
-import { clauses, findExact, findNearest } from "../agents/quotes.js";
+import { long, makeNext, quick } from "../agents/phrases.js";
+import { clauses, findExact, findNearest, fold } from "../agents/quotes.js";
 import { urgentSign } from "../agents/urgent.js";
 import { Reading } from "../agents/urgent/reading.js";
-import { toldIn } from "../agents/questions.js";
+import { sentencesIn as allSentencesIn, toldIn } from "../agents/questions.js";
 import { ABOUT_THEIR_LIFE } from "./action-list.js";
 import { learn, sentencesIn } from "./sentences.js";
 
@@ -46,6 +47,33 @@ export const KINDS = ["alone", "caring", "upstairs", "tablets", "helped", "drive
 const NEVER_A_GOAL = new Set(["alone", "caring", "helped", "waits", "planned"]);
 
 const NOT_ONCE_DONE = ["waits", "planned"];
+
+// A small model ticks "has to drive" at any word about getting about: "I've given up on the bus into town". So words that
+// name a bus, a train, a taxi or a lift from somebody don't count for it, unless they also say that the person drives.
+// Both are read in folded text, in all ten languages.
+const either = (patterns) => long(new RegExp(patterns.join("|"), "u"));
+const RIDES = either([
+  "\\b(?:bus|buses|coach|train|trains|tram|trams|tube|underground|metro|taxi|taxis|cab|minibus|pullman)\\b",
+  "\\b(?:a lift|lifts|(?:give|gives|giving) me lifts?)\\b",
+  "autobus|\\b(?:tren|trenes|tranvia|me (?:lleva|llevan|acerca)|[ld]?autocar|memmene\\w*|me (?:conduit|depose))\\b",
+  "\\b(?:busse?n?|zug|bahn|strassenbahn|ubahn|mitfahr\\w*|mitgenommen|fahrt mich|treno|passaggio|mi (?:accompagna|porta))\\b",
+  "\\b(?:autocarro|onibus|comboio|trem|bonde|boleia|carona|me leva)\\b",
+  "\\b(?:pociag\\w*|tramwaj\\w*|metrem|taksowk\\w*|podwoz\\w*|podwiez\\w*|autobuz\\w*|tramvai\\w*|ma duce)\\b",
+  "\\b(?:otobus\\w*|tramvay\\w*|taksi\\w*|dolmus\\w*|birakiyor|goturuyor)\\b",
+  "公交|公车|公車|巴士|火车|火車|电车|電車|地铁|地鐵|捷运|捷運|出租车|出租車|计程车|計程車|的士|接送|载我|載我|搭便车|搭便車",
+]);
+const DRIVES = either([
+  "\\bi (?:\\w+ ){0,2}drive\\b|\\b(?:now drive|drive (?:now|myself))\\b|\\b(?:im|i am) (?:an? )?(?:\\w+ )?driver\\b",
+  "\\b(?:conduzco|soy (?:\\w+ )?(?:conductora?|chofer|taxista)|je (?:\\w+ ){0,2}(?:conduis|conduire)|au volant|je suis (?:\\w+ )?chauffeur)\\b",
+  "\\b(?:ich (?:\\w+ ){0,3}(?:selbst|selber|auto)|autofahren|(?:bus|taxi|lkw )fahrer(?:in)?|guido|(?:devo|posso) guidare|(?:sono|faccio) (?:\\w+ )?autista)\\b",
+  "\\b(?:conduzo|dirijo|(?:tenho de|preciso) (?:conduzir|dirigir)|sou (?:\\w+ )?motorista|prowadze|jezdze (?:autem|samochodem)|jestem (?:\\w+ )?kierowca)\\b",
+  "\\b(?:conduc|sunt (?:\\w+ )?sofer|araba (?:kullaniyorum|suruyorum)|soforum)\\b",
+  "我(?:自己|现在|現在)?(?:开车|開車)|我是\\p{Script=Han}{0,3}(?:司机|司機)",
+]);
+const onlyRides = (text) => {
+  const folded = fold(text).text;
+  return quick(RIDES).test(folded) && !quick(DRIVES).test(folded);
+};
 
 /** A quote has room for so many characters. */
 const LONGEST = 80;
@@ -146,6 +174,16 @@ function quoteFrom(words, sentence, kind, codes) {
   return inShort(text);
 }
 
+// Whoever asks whether they will do their job again has one, though a question tells nothing else.
+function jobWanted(words, text, codes) {
+  if (ruledOut(words, text, "works")) return null;
+  const wanted = allSentencesIn(text)
+    .filter((sentence) => !isOver("works", sentence, codes))
+    .flatMap((sentence) => clauses(sentence))
+    .find((clause) => says("wantsJob", clause.text, codes));
+  return wanted ? inShort(wanted.text) : null;
+}
+
 /** The languages whose phrases count for what somebody wrote. While theirs is not clear, all that are here do. */
 export const wordsHere = ({ language }) => PHRASES.among(language === null ? PHRASES.codes : [language]);
 
@@ -197,6 +235,8 @@ export function lifeIn(words, text, also = []) {
   const found = new Map(
     told.flatMap(({ sentence, kinds }) => [...kinds].map((kind) => [kind, quoteFrom(words, sentence, kind, codes)])),
   );
+  const job = found.has("works") ? null : jobWanted(words, text, codes);
+  if (job) found.set("works", job);
   for (const { quote, about } of also) {
     const kind = ABOUT_THEIR_LIFE[about],
       theirs = findExact(quote ?? "", text) ?? findNearest(quote ?? "", text);
@@ -208,6 +248,7 @@ export function lifeIn(words, text, also = []) {
       !here ||
       here.kinds.size ||
       isGoal(words, kind, theirs.text) ||
+      (kind === "drives" && onlyRides(here.sentence)) ||
       isOver(kind, here.sentence, codes) ||
       isSaidToBeNo(kind, here.sentence)
     )

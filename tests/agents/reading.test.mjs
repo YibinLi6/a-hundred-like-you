@@ -435,3 +435,38 @@ test("ids are read out of whatever a model put into a field", () => {
   assert.equal(words.forJoint("knee-walk", "hip"), "hip-walk");
   assert.equal(words.forJoint("knee-kneel", "hip"), null);
 });
+
+test("'four or five' is one number, in any language, and 'sleep or walk' is two things", () => {
+  const cut = (text) => clauses(text).map((clause) => clause.text);
+  for (const text of [
+    "My hip wakes me up four or five times a night",
+    "I can only walk for 2 or 3 minutes",
+    "I wake one or two times",
+    "It has been six OR seven months",
+    "I manage ten or twelve steps",
+    "Me despierto dos o tres veces",
+    "Je me réveille trois ou quatre fois",
+    "Ich wache zwei oder drei mal auf",
+    "Mi sveglio due o tre volte",
+    "Acordo duas ou três vezes",
+    "Budzę się dwa lub trzy razy",
+    "Mă trezesc de două sau trei ori",
+    "Gecede iki veya üç kez uyanıyorum",
+    "Gecede iki ya da üç kez uyanıyorum",
+  ])
+    assert.deepEqual(cut(text), [text], text);
+  for (const [text, pieces] of [
+    ["I can't sleep or walk", ["I can't sleep", "walk"]],
+    ["I want to kneel or squat", ["I want to kneel", "squat"]],
+    ["I use one stick or a frame", ["I use one stick", "a frame"]],
+    ["I can manage two or the stairs beat me", ["I can manage two", "the stairs beat me"]],
+    ["I can't do the stairs or two miles", ["I can't do the stairs", "two miles"]],
+    ["It hurts after four or fifty yards is too much", ["It hurts after four", "fifty yards is too much"]],
+    ["My knee hurts at night or in the morning", ["My knee hurts at night", "in the morning"]],
+    ["I am 75 or so they tell me", ["I am 75", "so they tell me"]],
+    ["Someone or other", ["Someone", "other"]],
+    ["Ich kann nicht knien oder stehen", ["Ich kann nicht knien", "stehen"]],
+    ["Je ne peux pas dormir ou marcher", ["Je ne peux pas dormir", "marcher"]],
+  ])
+    assert.deepEqual(cut(text), pieces, text);
+});

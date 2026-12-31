@@ -1,6 +1,6 @@
 // The page's own short phrases. Results are never phrased here: they come from shared/count/sentences.js.
 
-import { everyText, list, Sentence, t } from "../../ui/translate.js";
+import { everyText, list, Sentence, spokenNow, t } from "../../ui/translate.js";
 import { HER, THEM } from "./whose.js";
 
 /** "Kneel down and get up again" in the middle of a sentence. */
@@ -156,6 +156,27 @@ const aboutTheirs = (text, whose) =>
   text
     .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`)
     .replace(/(?<=\blike )you\b|\byou\b(?! said\b)/g, `your ${whose}`);
+
+/** The words for "people like you" in what the guide says, in the languages of the page. */
+const LIKE_YOU = {
+  en: /\b(?:people|women|men|patients)(?: otherwise| who started out| started out)? like you\b(?! (?:said|and|who (?:care|help|look|ask|support))\b)/gi,
+  es: /\b(?:personas|gente|mujeres|hombres|pacientes)(?: [^.,;:?!()]{0,60}\b(?:estaban|estaba|están|está))? como usted\b(?! (?:dijo|dice|y|que (?:cuidan|ayudan))\b)/gi,
+  zh: /[和跟与像]您(?=(?:情况|条件)?(?:相近|相似|类似|差不多|一样|这样)的(?:人|患者|病人|女性|男性))/g,
+};
+/**
+ * What the guide says, for somebody who asks for their mum: "people like your mum", as everywhere on the page. Every other
+ * "you" in it speaks to the visitor, and what somebody wrote is quoted as it is.
+ */
+export function peopleLikeTheirs(said, whose) {
+  const language = spokenNow(),
+    likeYou = whose && LIKE_YOU[language.code];
+  if (!likeYou) return said;
+  const theirs = (words) =>
+    language.forWhom
+      ? inHers(exchanged(words, language.forWhom, String(t(whose))), language)
+      : inTheir(aboutTheirs(words, whose));
+  return outsideQuotes(said, (text) => text.replace(likeYou, theirs));
+}
 
 /** The same sentences on the sheet, where the visitor speaks: "people like me", "people like my mum". */
 export const asMe = (said, whose = null) =>

@@ -203,6 +203,7 @@ export default {
     kto/ci/ludzie/reszta/inni/pozostali … nie odpowiedział*/odpowiada*/wypełnił*/odesłał* | bez odpowiedzi | brak/brakuje … odpowiedzi/osób/ankiet/danych | zafałszowan*/przekłaman*/tendencyjn*/reprezentatywn*/naciągan*/podkoloryzowan*/propagand*/manipul* | malkontenci/marudy
     można/mogę/możemy/mam/warto/jak … ufać/wierzyć/zaufać/polegać … liczbom/danym/temu/tym/wynikom/statystyk* | ufać/wierzyć/zaufać/wierzę … liczbom/danym/wynikom/statystyk*/ankiet* | jak … wiarygodn*/dokładn*/pewne/rzeteln* … liczby/dane/wyniki/są/to | liczby/dane/wyniki/statystyki/ankiety … wiarygodn*/rzeteln*/dokładn*/kłamią
     margines błędu | na ile to/te/są … pewne/wiarygodn*/dokładn* | po co … takie liczby`,
+  itsRange: "jaki/jakie jest/są/ma/był przedział/przedziały | ten/wasz/tej/tego przedział/liczby-przedział | jak to/go/ją/je/te/tę … obliczono/obliczyliście/obliczone/obliczony/policzono/policzyliście/wyliczono/wyliczyliście/liczycie | jak obliczono/obliczyliście/policzyliście/wyliczyliście/wyliczono",
   ownWords: "przesadz*/wyolbrzymi* | sami/samo ocenia*/wypełnia*/oceniali/wypełniali/odpowiadali | subiektywn*/obiektywn* | kłami*/kłama*/skłama*/zmyśla* | szczerze odpowiada*/odpowiedział* | nie/nigdy próbowa*/spróbowa* | ktoś/lekarz … sprawdza*/sprawdzi* | sprawdza/sprawdzał/sprawdził to/ktoś/lekarz",
   partial: "częściow*/połowiczn*/jednoprzedziałow*/jednokłykciow* | pół kolana/protezy | połowa/połowę/połowy kolana/protezy | całkowita czy częściowa",
   both: `oba/obu/obydwa/obydwu kolana/kolan/kolanach/biodra/bioder/biodrach/stawy/stawów/nogi/naraz | obie nogi/protezy/strony | dwa/dwoje/dwóch kolana/kolan/biodra/bioder/stawy | drugie/drugiego/drugim kolano/kolana/kolanie/biodro/biodra/biodrze … już/też/później/także/zrobione/wymienione/operowane/po/potem/wcześniej
@@ -224,7 +225,9 @@ export default {
   afraid: "boję/boi/boimy się | bardzo/tak się boję/boi | przeraż*/przestrasz*/panik*/strach*/lęk*",
 
   owner: `jest/są/należy/to … nhs | kto to zrobił/stworzył/prowadzi | kto zrobił/stworzył/prowadzi to/tym/ta/te/tę/tej | kto stoi za | kto wam/ci/panu/pani/państwu płaci | sprzedajecie/sprzedaje/sprzedać/sprzedają coś/mi | czy to/strona … oszustwo/oficjalna/oficjalne/reklama/wiarygodne
-    jesteście/jest ze/z szpitala/szpital* | co z tego macie`,
+    jesteście/jest ze/z szpitala/szpital* | co z tego macie | kto … zarabia | jaka firma … stronę/strone/strona | czyja to/jest/ta | czyje to | chcecie/chce/chcą … sprzedać`,
+
+  sells: "wam/państwu płaci/płacą | płaci/płacą wam/państwu/ci | kto … ci/panu/pani płaci | sprzedajecie/sprzedać/sprzedaje/sprzedają/sprzedajesz | stoi/stoją za | za … stoi/stoją | reklama/reklamę/reklamujecie | prowizja/prowizję/prowizje | pracujecie/pracujesz dla | zarabiacie/zarabiasz",
   ai: `sztuczna inteligencja/ai … stoi/firmy | kto płaci/zapłacił za to/wszystko/ciebie/was | kto za to płaci/zapłacił | kto to finansuje/opłaca | kto finansuje/opłaca to/wszystko | kto … płaci/finansuje/opłaca … ai/sztuczną/inteligencję/stronę/model | ile to kosztuje | kosztuje … ai/strona/model | kosztuje korzystanie/użycie
     czy to/strona/ai … darmowe/bezpłatne/płatne/darmowa/bezpłatna/płatna | jaka/jaką/jakiej/która ai/sztuczna/sztuczną/sztucznej | jaka to ai/sztuczna | jaki to model | jaki/jakiego/który model/modelu ai/językowy/językowego/odpowiada/działa/używacie/używasz | to/jesteś/używacie/używasz … chatgpt*/gpt/gemini/claude/openai
     kto … stworzył/zrobił … ai/sztuczną | open source | otwarty/otwarte/otwartym model/źródło/modelem/oprogramowanie | model/kod … otwarty | gdzie to działa | gdzie … działa/uruchomiona/uruchomiony … ai/model/strona/sztuczna | ile was/cię/państwa … kosztuje | kosztuje was/państwa | kosztowała moja/ta/nasza wizyta/rozmowa/sesja

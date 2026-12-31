@@ -5,6 +5,7 @@ import { joined } from "../agents/caption.js";
 import { Errands } from "./errands.js";
 import { kneelingFrom, monthName } from "./months.js";
 import { neighboursAt, slotOf } from "./neighbour-list.js";
+import { asksOfOurRange } from "./our-range.js";
 import { sentencesIn } from "./sentences.js";
 import { isBeforeFrost, NAME as SOW_CLOCK, sownIn } from "./sow-clock.js";
 import { saysYes } from "./yes.js";
@@ -87,7 +88,7 @@ export class Neighbours {
     this.#errand =
       offered && saysYes(words)
         ? { ...offered, isAgreed: true }
-        : words
+        : words && !asksOfOurRange(visit, words)
           ? this.#errands.in(words, this.#list, { onlyByCode })
           : null;
     if (this.#errand?.planned && !this.#errand.month) this.#errand = await this.#onceTheyKneel(this.#errand);

@@ -21,8 +21,9 @@ export default {
   of: (who, n, could) => `${n} na 100 ${closed(who)} ${could}.`,
   was: (who, n) => `Wśród 100 ${closed(who)} było to ${n}.`,
   both: (who, n, could, others, m) => `${n} na 100 ${closed(who)} ${could}, a wśród 100 ${closed(others)} było to ${m}.`,
+  bothOfAll: (who, n, could, others, m) => `Wśród wszystkich osób ${n} na 100 ${closed(who)} ${could}, a wśród 100 ${closed(others)} było to ${m}.`, // not read yet
   everyone: (all) => `Wśród wszystkich było to ${all} na 100.`,
-  ages: (could, a, b, c, d) => `Oto wszystkie cztery grupy wiekowe: ${a} na 100 osób poniżej 60 lat ${could}. W wieku od 60 do 69 lat było to ${b}, od 70 do 79 lat ${c}, a od 80 lat ${d}.`, // not read yet
+  ages: (could, a, b, c, d) => `Oto cztery grupy wiekowe wśród wszystkich osób: ${a} na 100 osób poniżej 60 lat ${could}. W wieku od 60 do 69 lat było to ${b}, od 70 do 79 lat ${c}, a od 80 lat ${d}.`, // not read yet
   hardly: "To prawie żadna różnica.",
   chance: "Taka różnica może być zwykłym przypadkiem.",
 

@@ -5,6 +5,7 @@ import { NEW_JOINT, saySame } from "../../count/sentences.js";
 import { el, fill, label } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
+import { hasBeenDone } from "../life.js";
 import { since } from "../since.js";
 import { noteBelow } from "./notes.js";
 import { HER } from "./whose.js";
@@ -167,6 +168,15 @@ export function about(page) {
     itsMe.hidden = page.whose === HER; // whoever wants to see their own begins with their own words
   }
 
+  /**
+   * The others were asked before their operation. Whoever writes "Day 20 after my new knee" would be counted with people who
+   * had that much pain before it. The words can be about somebody else's operation, so it is put as a question.
+   */
+  const asBefore = (name) =>
+    name !== "sex" &&
+    hasBeenDone(visit.finder, visit.text) &&
+    t`Already had the operation? Please answer as it was just before it.`;
+
   function draw(place) {
     drawWhom();
     const asks = page.rounds[place.round];
@@ -189,7 +199,7 @@ export function about(page) {
           { class: "conditions" },
           conditions.map((item) => el("li", {}, t(item))),
         ),
-      [rest, noteBelow(name, note, page.whose)].filter(Boolean).map((text) => el("p", {}, text)),
+      [asBefore(name), rest, noteBelow(name, note, page.whose)].filter(Boolean).map((text) => el("p", {}, text)),
     );
     ballot.classList.add("fresh");
     fill(

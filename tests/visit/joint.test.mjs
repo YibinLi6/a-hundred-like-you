@@ -153,6 +153,36 @@ test("and what is told of the other joint is no goal for this one", async () => 
   assert.deepEqual(asked(visit), ["knee-stairs"]);
 });
 
+test("an AI can't make it one either, as long as the clause that it quotes is about the other joint", async () => {
+  const OTHER =
+    "Nobody was asked whether another joint hurts, too. The figures are about the joint that was operated on.";
+  const propose = async (words, quote, question) => {
+    const { visit } = await withGoals("I want to kneel in my garden again after my new knee");
+    visit.say(words);
+    const { propose_goals } = Object.fromEntries(visitActions(visit).map(({ name, execute }) => [name, execute]));
+    const { report } = propose_goals({ joint: "knee", goals: [{ quote, question }] });
+    return { goals: asked(visit), report };
+  };
+  for (const [words, quote] of [
+    ["My hip hurts at night, too", "My hip hurts at night"],
+    ["My hip hurts at night, too", "hurts at night"],
+    ["También me duele la cadera por la noche", "me duele la cadera por la noche"],
+  ]) {
+    const { goals, report } = await propose(words, quote, "knee-night");
+    assert.deepEqual(goals, ["knee-kneel"], words);
+    if (!words.startsWith("También")) assert.equal(report, OTHER);
+  }
+  for (const words of [
+    "My hip is fine, but I want to climb the stairs",
+    "I had my hip done in 2019, now I want to climb the stairs",
+  ])
+    assert.deepEqual(
+      (await propose(words, "climb the stairs", "knee-stairs")).goals,
+      ["knee-kneel", "knee-stairs"],
+      words,
+    );
+});
+
 test("whoever has chosen what only people with the other joint were asked hears that", async () => {
   const says = (visit) => knownAnswer(visit, { named: [], askedAt: new Set() }),
     { whatNext } = sentencesIn("en");

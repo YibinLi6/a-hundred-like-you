@@ -185,6 +185,7 @@ export default {
   doubt: `unul/una/1 din patru/4 … răspund*/răspuns | răspuns/răspund/răspunde … unul/una/1 din patru/4 | doar/numai … răspuns/răspund/răspunde | un sfert … răspuns/răspund | doar/numai un sfert | nu a/au răspuns/completat | nu răspund/răspunde/completează | fără răspuns | lipsesc răspunsuri/oameni/date/cei
     părtinit*/distorsionat*/reprezentativ*/manipulat*/aranjat* | nemulțumiți/cârcotași | am/avem/avea/ai încredere | pot/să/putem … baza/bazez/bazăm | cred/credem/crede cifrele/cifrelor/datele/datelor/aceste/astea | încredere în | fiabil*/credibil*/veridic* | de încredere
     cifrele/cifre/datele/date/statistica/statisticile/procentele … valoreaz*/spun*/folosesc/contează ceva/nimic/mare/mult | cât/cit de sigure/exacte/precise/corecte/adevărate | marjă/marja de eroare | eșantion*`,
+  itsRange: "care este/e/sunt intervalul/intervalele/marja | acest/intervalul interval/dumneavoastră/acesta | cum … calculat/calculată/calculate/calculați",
   ownWords: "exagereaz*/exagerat/exagerări | se plâng*/pling* | mint/mințit/minți/minciun* | nu/n a/au/am încercat | nici măcar/nu … încercat | li/le a/s-a interzis | nimeni/cineva/doctorul/medicul verific*/controleaz*/măsoar* | verificat/măsurat/controlat de | subiectiv* | uită/uita cum/ce/că | spune/spun corect/sincer/exact/adevărul",
   partial: "proteză/proteza/genunchi/genunchiul parțial/parțială | parțial/parțială sau total/totală | total/totală sau parțial/parțială | jumătate de genunchi/proteză | unicompartiment* | numai/doar o parte/jumătate din/de genunchi/genunchiul",
   both: `ambii/ambele genunchi/șolduri/picioare/proteze | amândoi/amândouă/amindoi/amindoua genunchii/șoldurile/picioarele | doi genunchi | două/doua șolduri/proteze | celălalt/cealaltă genunchi/șold/picior … deja/și/după/operat*/făcut | al doilea genunchi/șold | am/are/au deja o/un proteză/genunchi/șold
@@ -206,7 +207,9 @@ export default {
   afraid: "mi e/este/i … frică/teamă/groază | îmi e/este frică/teamă/groază | frică/teamă de | speriat*/îngrozit*/panicat*/panică | mă sperie/tem/îngrozește",
 
   owner: `este/e/ești/sunteți/aparține … nhs | cine … făcut/creat/administrează/conduce/spatele asta | cine … pagin*/site* | cine vă/te plătește/finanțează | vindeți/vinde/vândă/vindă/vindeți ceva/mi | vreți/vrei să/să mi … vindeți/vinzi | e/este/asta … oficial/oficială/înșelătorie/țeapă/reclamă
-    sunteți/ești de la spital | ce câștigați`,
+    sunteți/ești de la spital | ce câștigați | cine … câștigă … bani/asta/din | ce firmă/companie … pagin*/site* | a cui e/este … pagin*/site*`,
+
+  sells: "vă/te plătește/plătesc/finanțează/sponsorizează | sunteți/ești plătiți/plătit/plătită/finanțați/sponsorizați | vindeți/vinde/vândă/vindă/vinzi/vând | în/din spatele | reclamă/reclama/publicitate | comision/comisioane | lucrați/lucrezi pentru | câștigați/câștigi",
   // "ai" alone is "you have", too.
   theAi: "ai ul/ului | ia ul/ului | acest/acestui/un/unui/pentru/vostru ai | inteligența/inteligență/inteligenței artificială/artificiale",
   ai: `inteligență/inteligența/ai … spate/firmă/firma/companie | cine … plătește/finanțează asta/toate/totul | cine plătește pentru asta/tot/toate | cine … plătește/finanțează … pagin*/site*/model* | cine … plătește/finanțează … @theAi | cât costă asta/pagina/site* | costă … @theAi | asta/totul/pagina/site* e/este … gratuit/gratuită/gratis | @theAi … gratuit/gratis

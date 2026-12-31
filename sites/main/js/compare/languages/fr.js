@@ -21,8 +21,9 @@ export default {
   of: (who, n, could) => (who.includes(ALIKE) ? `${n} personnes sur 100, parmi les ${who}, ${could}.` : `Sur 100 ${who}, ${n} ${could}.`), // not read yet
   was: (who, n) => `Sur 100 ${who}, c'était ${n}.`,
   both: (who, n, could, others, m) => `Sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`,
+  bothOfAll: (who, n, could, others, m) => `Pour l'ensemble des personnes, sur 100 ${who}, ${n} ${could}, et sur 100 ${others}, ${m}.`, // not read yet
   everyone: (all) => `Pour l'ensemble des personnes, c'était ${all} sur 100.`,
-  ages: (could, a, b, c, d) => `Voici les quatre tranches d'âge : sur 100 personnes de moins de 60 ans, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`, // not read yet
+  ages: (could, a, b, c, d) => `Voici les quatre tranches d'âge pour l'ensemble des personnes : sur 100 personnes de moins de 60 ans, ${a} ${could}. Entre 60 et 69 ans, c'était ${b}, entre 70 et 79 ans, ${c}, et à partir de 80 ans, ${d}.`, // not read yet
   hardly: "Il n'y a presque pas de différence.",
   chance: "Le hasard seul pourrait expliquer cette différence.",
 

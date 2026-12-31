@@ -134,3 +134,78 @@ test("in Spanish and Chinese, too", async () => {
     assert.equal(report.replace(/\s/g, ""), `${say.onePerson}${say.forAnother}`.replace(/\s/g, ""), code);
   }
 });
+
+const HER_OWN = "I want to kneel in my garden again after my new knee.";
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
+const { prepareFigure } = await load("sites/main/js/route/figures.js");
+
+/** A visit in which somebody has kept what they wrote, has answered the questions, and has their figure. Then they say `next`. */
+async function goesOn(words, next) {
+  const { visit, tools } = await visitWith(words);
+  visit.matchWords();
+  for (const { id } of visit.goals) visit.keep(id);
+  tapAll(visit);
+  const [{ question }] = visit.goals;
+  await tools.show_answer({ question });
+  await learnLife(visit.finder, next);
+  visit.say(next);
+  await visit.compared();
+  const named = [`count:${question}`];
+  await prepareFigure(visit, named);
+  const goals = () => visit.goals.filter(({ state }) => state !== "dropped").map(({ quote }) => quote);
+  return { visit, tools, goals, known: knownAnswer(visit, { named, askedAt: new Set(), whichAi: "" }) };
+}
+
+test("in the middle of a visit nobody else's goals are added to it, whoever finds them", async () => {
+  for (const [next, quote, question] of [
+    ["Now for my husband: his hip hurts at night and he can't tie his shoes.", "his hip hurts at night", "knee-night"],
+    ["Now for my husband: his knee hurts at night", "his knee hurts at night", "knee-night"],
+    ["My sister wants to climb the stairs again, she has a bad knee", "climb the stairs again", "knee-stairs"],
+    ["What about my wife, she can't walk to the shops", "she can't walk to the shops", "knee-shop"],
+  ]) {
+    const { tools, goals } = await goesOn(HER_OWN, next),
+      before = goals();
+    const { report } = tools.propose_goals({ joint: "knee", goals: [{ quote, question }] });
+    assert.equal(report, START_AGAIN, next);
+    assert.deepEqual(goals(), before, next);
+  }
+  const { known } = await goesOn(
+    HER_OWN,
+    "Now for my husband: his hip hurts at night. He wants to dance at our daughter's wedding.",
+  );
+  assert.equal(known, START_AGAIN, "no AI has to look for goals first");
+});
+
+test("nobody else is told what became of people like the visitor", async () => {
+  for (const next of ["Can my mum kneel after it?", "Will my mum be able to kneel?"])
+    assert.equal((await goesOn(HER_OWN, next)).known, START_AGAIN, next);
+  const { known } = await goesOn(HER_OWN, "My husband needs a new hip too. Will he be able to climb the stairs?");
+  assert.match(known, /^\[everyone:hip-stairs\] of 100 people could/, "what became of everyone is for him, too");
+});
+
+test("the one whom the visit is about can be named again, and a question for a desk can be about anybody", async () => {
+  for (const [words, next] of [
+    ["My mum wants to kneel in church again after her new knee.", "Mum also wants to climb the stairs"],
+    [HER_OWN, "I also want to climb the stairs, and my husband worries about me"],
+    [HER_OWN, "My husband had his knee done last year. I want to climb the stairs, too."],
+  ]) {
+    const { tools, goals } = await goesOn(words, next);
+    tools.propose_goals({ joint: "knee", goals: [{ quote: "climb the stairs", question: "knee-stairs" }] });
+    assert.equal(goals().length, 2, next);
+  }
+  for (const next of ["How long will my dad be in hospital?", "When can my mum drive again?"])
+    assert.equal((await goesOn(HER_OWN, next)).known, null, next);
+});
+
+test("whoever has only tapped may have done it for their mum, so she is no news", async () => {
+  const { visit } = await openVisit();
+  visit.setJoint("knee");
+  visit.add("knee-kneel");
+  tapAll(visit);
+  const { propose_goals } = Object.fromEntries(visitActions(visit).map(({ name, execute }) => [name, execute]));
+  const next = "My mum wants to climb the stairs again";
+  await learnLife(visit.finder, next);
+  visit.say(next);
+  propose_goals({ joint: "knee", goals: [{ quote: "climb the stairs again", question: "knee-stairs" }] });
+  assert.equal(visit.goals.length, 2);
+});

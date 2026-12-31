@@ -4,6 +4,7 @@ import { joined, sentencesOf, speaksOfData } from "../agents/caption.js";
 import { isAdvice, notHarmless } from "../agents/no-advice.js";
 import { contentWords, hasWord } from "../agents/quotes.js";
 import { referencesIn } from "../guard/references.js";
+import { withoutNames } from "./only-named.js";
 import { latestWords } from "./route/last-message.js";
 import { sentencesIn } from "./sentences.js";
 
@@ -47,12 +48,14 @@ export function takenForTheirs(visit, said) {
  */
 export function insteadOf(visit, said, isStruck) {
   const { finder, text: visitorText } = visit;
-  const { notOurs, whatThisIs, noRanking } = sentencesIn(finder.language);
+  const { notOurs, whatThisIs, noRanking, tapFirst } = sentencesIn(finder.language),
+    unnamed = withoutNames(visit, said);
   if (speaksOfData(said)) return whatThisIs;
   if (isStruck("calm")) return notHarmless(finder.language);
   if (isStruck("praise")) return noRanking;
+  if (unnamed !== said && isStruck()) return tapFirst; // it says how something went that nobody has counted yet
   return (
-    takenForTheirs(visit, said) ??
+    takenForTheirs(visit, unnamed) ??
     (isAdvice(said, { asked: finder.isAboutTheChoice(latestWords(visit)), language: finder.language, visitorText })
       ? notOurs
       : null)

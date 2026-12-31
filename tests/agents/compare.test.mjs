@@ -123,15 +123,19 @@ for (const [name, options] of [
       ["Only 12? Why so few?", /more could, but with more difficulty\./, /\.$/],
       [
         "Is it because I'm a woman?",
-        /^(?:Among people otherwise like you, \d+ of 100 women could kneel .*, and \d+ of 100 men|Of 100 women, \d+ could kneel .*, and of 100 men, \d+)\./,
+        /^(?:Among people otherwise like you, \d+ of 100 women could kneel .*, and \d+ of 100 men|Among everyone counted here, \d+ of 100 women could kneel .*, and \d+ of 100 men)\./,
         /(?:Nobody can say what caused the difference|That is hardly a difference)\.$/,
       ],
       [
         "Would it be better if I lost the stick?",
-        /^Nobody here was asked whether they use a stick, but they were asked whether they have a disability\. (?:Among people otherwise like you, \d+ of|Of) 100 people without a disability/,
+        /^Nobody here was asked whether they use a stick, but they were asked whether they have a disability\. Among (?:people otherwise like you|everyone counted here), \d+ of 100 people without a disability/,
         /not what would change for you\.$/,
       ],
-      ["I'm 82, does that matter?", /^Of 100 people (?:like you )?aged 80 or over, \d+ could kneel/, /\.$/],
+      [
+        "I'm 82, does that matter?",
+        /^Of (?:100 people like you aged 80 or over, \d+|all people aged 80 or over, \d+ of 100) could kneel/,
+        /\.$/,
+      ],
       [
         "So it's hopeless for me?",
         /^\d+ of 100 people like you could kneel .* more could, but with more difficulty\./,
@@ -219,9 +223,43 @@ test("whoever asks whether others do better hears about the figure on the page, 
   );
   assert.match(
     read(await said(ask)),
-    /^\d+ von 100 Frauen konnten sich .* hinknien .* unter 100 Männern waren es \d+\.(?: Das ist kaum ein Unterschied\.)?$/,
+    /^Bei allen zusammen: \d+ von 100 Frauen konnten sich .* hinknien .* unter 100 Männern waren es \d+\.(?: Das ist kaum ein Unterschied\.)?$/,
   );
   assert.deepEqual([visit.question, visit.comparison.open.by], ["knee-kneel", "sex"]);
+});
+
+test("in a language without a file, the visitor hears that the figures are everyone's", async () => {
+  const { said } = await withFigure();
+  for (const [ask, by, english, theirs] of [
+    [
+      "А якою вона була в моєму віці, скажіть будь ласка?",
+      "age",
+      /^Among everyone counted here, \S+ of 100 people aged 60 to 69 could kneel /,
+      (marks) =>
+        `Серед усіх людей ${marks[0]} зі 100 людей віком від 60 до 69 років могли стати на коліна і знову підвестися без зусиль або з малими зусиллями, а від 70 до 79 років ${marks[1]} зі 100.`,
+    ],
+    [
+      "А як це було у чоловіків, скажіть будь ласка?",
+      "women and men",
+      /^Among everyone counted here, \S+ of 100 women could kneel /,
+      (marks) =>
+        `Серед усіх людей ${marks[0]} зі 100 жінок могли стати на коліна і знову підвестися без зусиль або з малими зусиллями, і ${marks[1]} зі 100 чоловіків.`,
+    ],
+  ]) {
+    model.when(ask, ({ last, tools }) =>
+      last.role !== "tool" && tools.includes("website_compare")
+        ? { tool: "website_compare", input: { by, question: "knee-kneel" } }
+        : { text: "Це все." },
+    );
+    let asked = "";
+    model.when("Translate this into Ukrainian", ({ last }) => {
+      asked = last.content.split("\n\n").at(-1);
+      return { text: theirs(asked.match(/\[[^\]]+\]/g)) };
+    });
+    const text = read(await said(ask));
+    assert.match(asked, english);
+    assert.match(text, /^Серед усіх людей /);
+  }
 });
 
 test("while the page shows everyone because it hasn't asked yet, no figure is told as one of people like the visitor", async () => {

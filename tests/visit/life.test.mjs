@@ -331,3 +331,86 @@ test("a quote is short enough for a button", async () => {
 test("a model that leaves the list out still finds goals", () => {
   assert.deepEqual(PROPOSE_GOALS.inputSchema.required, ["goals", "unasked", "also"]);
 });
+
+// A goal finder's model ticks "has to drive" at any word about getting about.
+test("who rides with others is no driver because an AI ticks it, in ten languages", async () => {
+  const ticked = async (text, quote = text) => (await told(text, [{ about: "has to drive", quote }])).drives;
+  for (const [text, quote] of [
+    ["I've given up on the bus into town because I can't get up the step.", "bus into town"],
+    ["I can't manage the bus any more."],
+    ["I miss taking the coach to see my sister."],
+    ["I need to catch the train to town."],
+    ["Getting on the tram is beyond me."],
+    ["The tube is too much for this knee."],
+    ["I take a taxi to the shops now."],
+    ["I rely on a lift from my son.", "a lift from my son"],
+    ["My neighbour gives me a lift to town.", "gives me a lift to town"],
+    ["I'm always getting lifts off friends."],
+    ["My daughter drives me to the bus station.", "the bus station"],
+    ["Ya no puedo subir al autobús."],
+    ["Je ne peux plus prendre l'autobus."],
+    ["Ich komme nicht mehr in den Bus."],
+    ["Non riesco più a salire sul treno."],
+    ["Já não consigo apanhar o autocarro."],
+    ["Nie mogę wsiąść do autobusu."],
+    ["Nu mai pot urca în autobuz."],
+    ["Artık otobüse binemiyorum."],
+    ["我现在上不了公交车。"],
+  ])
+    assert.equal(await ticked(text, quote), undefined, text);
+  for (const [text, quote] of [
+    ["I drive the bus."],
+    ["I gave up the bus and drive now.", "gave up the bus"],
+    ["I used to get the bus but now I drive.", "get the bus"],
+    ["The bus is no good, so I drive myself to town.", "bus is no good"],
+    ["I drive a taxi."],
+    ["I drive to the train every morning.", "to the train"],
+    ["Dejé el autobús y ahora conduzco.", "Dejé el autobús"],
+    ["Ich nehme nicht mehr den Bus, ich fahre selbst.", "nicht mehr den Bus"],
+    ["The car is how I get to work.", "car is how I get to work"],
+    ["Getting about without wheels is hard.", "without wheels"],
+  ])
+    assert.ok(await ticked(text, quote), text);
+});
+
+test("whoever wants to do their job again has one, also when they ask it", async () => {
+  for (const text of [
+    "Will I be able to do my job again if I have it replaced?",
+    "I'm 58 and drive a delivery van. Will I be able to do my job again?",
+    "Can I get back to work?",
+    "When will I be able to work again?",
+    "I want to do my work again",
+    "I'd love to work again",
+    "Could she do her job again?",
+    "Will he get back to his job?",
+    "Will I ever get back to my work?",
+    "How soon can I return to work?",
+    "I want my job back",
+    "¿Podré volver a hacer mi trabajo?",
+    "Pourrai-je reprendre mon travail ?",
+    "Kann ich wieder arbeiten?",
+    "Potrò tornare al lavoro?",
+    "Vou poder voltar a trabalhar?",
+    "Czy wrócę do pracy?",
+    "Mă întorc la serviciu?",
+    "Tekrar çalışabilir miyim?",
+    "我还能重新工作吗？",
+  ])
+    assert.ok((await told(text)).works, text);
+  for (const text of [
+    "Will my knee work again?",
+    "Will it work?",
+    "Will the new hip work for me?",
+    "I hope the tablets work again.",
+    "I want to do my housework again",
+    "¿Cuándo puedo volver a trabajar en el huerto?",
+    "Will I be able to work in my garden again?",
+    "Can people get back to work?",
+    "Can my daughter get back to work?",
+    "I'm retired. Will I be able to work again?",
+    "Will the surgeon do a good job?",
+    "Is it a big job?",
+    "I want to do my exercises again",
+  ])
+    assert.equal((await told(text)).works, undefined, text);
+});
