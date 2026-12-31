@@ -342,7 +342,8 @@ export default {
   otherSites: `welche/wer/was sind … anderen/diese websites/webseiten/internetseiten/agenten | welche anderen/andere websites/webseiten/internetseiten/agenten | wie viele websites/webseiten/internetseiten/agenten
     andere/anderen websites/webseiten/internetseiten/agenten … fragt/fragen/fragst/befragt | fragt/fragen/fragst/befragt … andere/anderen websites/webseiten/internetseiten/agenten | die/diese @n websites/webseiten | wen fragen/fragst/fragt sie/du/ihr … noch/sonst`,
   tracks: `cookie/cookies | trackt/tracken/tracking/getrackt | dsgvo | datenschutz | löschen/lösche/gelöscht … daten/antworten/angaben/verlauf/gespräch/eingaben | daten/antworten/angaben/verlauf/gespräch/eingaben … löschen/gelöscht
-    brauche/muss/benötige … konto/registrieren/einloggen/passwort`,
+    brauche/muss/benötige … konto/registrieren/einloggen/passwort
+    diese/eure/ihre seite sicher | diese/die/eure/ihre website/webseite/internetseite … sicher | sicher … diese/dieser/die/der/eure/ihre website/webseite/internetseite | sicher … hier … schreiben/tippen/einzugeben/eingebe/schreibe`,
   being: "mensch/menschen/person/roboter/maschine/computer/arzt/ärztin/krankenschwester/pfleger/ki/bot/echt/echter",
   guide: `antwortet/schreibt/spricht … computerprogramm/programm/automat | wer antwortet/schreibt mir/hier/da/gerade | antwortet/schreibt mir/hier/da … echter/echte/richtiger/wirklicher | mensch/arzt/ärztin oder _ computerprogramm/computer/programm/maschine | @it @being | @it _ @being | @it _ _ @being | sind/bist sie/du _ _ _ @being | ist hier/da jemand echtes/hier/da/der-antwortet | mit wem … rede/spreche/schreibe/chatte | wer sind sie | wer bist du | was bist du | ihnen/dir/euch vertrauen/trauen/glauben | mit einem menschen/arzt … sprechen/reden
     antwortet/schreibt/spricht/redet mir/da/hier/dort … mensch/maschine/computer/roboter/person | rede/spreche/schreibe ich … mensch/menschen/maschine/computer/roboter`,

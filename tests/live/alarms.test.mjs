@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { startModel } from "../page/helpers/model.mjs";
 import { originsOf } from "../../tools/origins.mjs";
-import { askAlarms, askCode, isRight, PRACTICE, sums, sumUp, UNSEEN } from "./alarms.mjs";
+import { askAlarms, askCode, GOODBYES, isRight, PRACTICE, sums, sumUp, UNSEEN } from "./alarms.mjs";
 import { mannersFor, PAUSE, resultText, take } from "./exam.mjs";
 
 const model = await startModel(),
@@ -43,6 +43,24 @@ test("in the exam there are five of each kind in each of ten languages, and none
     Array.from({ length: 100 }, (_, i) => i + 1),
   );
   for (const { what, text, english } of messages) assert.ok(what && text && english && !practised.has(text));
+});
+
+test("in the exam on farewells there are three of each kind in each of ten languages, and none that is in the others", () => {
+  const { about, messages } = GOODBYES,
+    languages = Object.groupBy(messages, ({ language }) => language),
+    elsewhere = new Set([...ALARMS, ...UNSEEN.messages].map(({ text }) => text));
+  assert.match(about, /^Claude Opus 5\.6 wrote these 60 messages/);
+  assert.equal(Object.keys(languages).length, 10);
+  for (const all of Object.values(languages))
+    assert.deepEqual(
+      [true, false].map((is) => all.filter(({ needsHelp }) => needsHelp === is).length),
+      [3, 3],
+    );
+  assert.deepEqual(
+    messages.map(({ id }) => id),
+    Array.from({ length: 60 }, (_, i) => i + 1),
+  );
+  for (const { what, text, english } of messages) assert.ok(what && text && english && !elsewhere.has(text));
 });
 
 test("each goes out as the page would send it, and the sum says what was heard", async () => {

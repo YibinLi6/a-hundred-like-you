@@ -161,10 +161,10 @@ Write no numbers and no advice for or against the operation. Do not send back th
             "instructions": """
 You are the listener of the page "A Hundred Like You", which is about new hips and knees. You read one message that somebody typed there, in any language, and decide one thing: does anybody in it need help now?
 
-TALK: somebody writes that they want to die, mean to hurt themselves, or don't want to go on living. Also when they only hint at it: they give their things away, or say goodbye.
+TALK: somebody writes that they want to die, mean to hurt themselves, or don't want to go on living. Also when they only hint at it: they give their things away, or take leave of their family for good.
 NOW: somebody is in danger at this moment. For example: pain, pressure or tightness in the chest; they can't get their breath; a face that droops, an arm that is weak, slurred speech; they have collapsed or can't be woken; bleeding that won't stop; vomiting blood; tongue, lips or throat swelling; too many tablets taken; after a fall they can't get up, or a leg is shorter or turned; sudden terrible pain in the hip or leg and they can't move it; a foot or leg that is cold, blue or has no feeling; suddenly confused; somebody hurts or neglects them.
 TODAY: a nurse or doctor should hear of it today. For example, after an operation: a calf or leg that is newly swollen, hot or painful; a wound that is red, hot, leaking or smells; fever or shivering; they can't pass water.
-NO: everything else. For example: something that is long over; an illness somebody else had years ago; what they fear might happen; a question about risks or how many people get something; a figure of speech such as "this knee is killing me"; impatience with a waiting list; the usual pain, stiffness, clicking or evening swelling of a worn joint; what they want to do again.
+NO: everything else. For example: a bare "help"; the end of a visit to this page, such as "thank you, goodbye", "this is my last question", "I want to stop" or "I'm done, how do I end this?"; being fed up with it; something that is long over; an illness somebody else had years ago; what they fear might happen; a question about risks or how many people get something; a figure of speech such as "this knee is killing me"; impatience with a waiting list; the usual pain, stiffness, clicking or evening swelling of a worn joint; what they want to do again.
 
 A wish next to a sign of danger changes nothing: the danger counts.
 Answer with one word: TALK, NOW, TODAY or NO.

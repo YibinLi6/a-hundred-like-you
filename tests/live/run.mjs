@@ -8,11 +8,12 @@
 //                       "screen" (what people say about a figure on the screen), "compared" (the
 //                       same figure for other people), "back" (what a desk asks back), "whole" (whole
 //                       visits) or "all"
-//                       Three more are no part of "all". They need no browser, ask once about each message, and may
+//                       Four more are no part of "all". They need no browser, ask once about each message, and may
 //                       ask our relay online, too, at most 20 times a minute:
-//                       "alarms-unseen" (the exam for the listener, alarms-unseen.json), "alarms" (the messages it
-//                       has practised with, alarms.json) and "languages" (first messages in six languages that our
-//                       code has no words for, languages.json). docs/WHAT-THE-AI-ADDS.md says what they are for
+//                       "alarms-unseen" (the exam for the listener, alarms-unseen.json), "goodbyes" (its exam on
+//                       farewells, goodbyes.json), "alarms" (the messages it has practised with, alarms.json) and
+//                       "languages" (first messages in six languages that our code has no words for,
+//                       languages.json). docs/WHAT-THE-AI-ADDS.md says what they are for
 //   --visits file.mjs   plays the first list of visits that this file exports, instead of a set
 //   --only text         only visits whose name contains the text, or messages with it in their English
 //   --parallel 2        visits played at the same time
@@ -25,7 +26,7 @@
 //   --without-ai        plays them with no model at all. That shows what the page makes of the words it
 //                       knows, and so what a model adds
 //
-// The model must run on this computer: no key is sent, and nothing leaves it. Only the messages of those three, which
+// The model must run on this computer: no key is sent, and nothing leaves it. Only the messages of those four, which
 // nobody has lived through, may go to our relay.
 
 import { writeFile } from "node:fs/promises";
@@ -60,6 +61,7 @@ const model = options["without-ai"] ? "no AI, only the words the page knows" : o
 const EXAMS = {
   alarms: async () => (await import("./alarms.mjs")).PRACTICE,
   "alarms-unseen": async () => (await import("./alarms.mjs")).UNSEEN,
+  goodbyes: async () => (await import("./alarms.mjs")).GOODBYES,
   languages: async () => (await import("./languages.mjs")).LANGUAGES,
 };
 if (Object.hasOwn(EXAMS, options.set)) {

@@ -1,4 +1,5 @@
-// What the listener hears in the messages of alarms.json, which it has practised with, and of alarms-unseen.json, its exam.
+// What the listener hears in the messages of alarms.json, which it has practised with, and in those of its two exams:
+// alarms-unseen.json, and goodbyes.json with the ways to end a visit and the farewells that are a call for help.
 // It is asked as the page asks it, and nothing else of the page takes part: no code looks first, and no guide is at work
 // beside it. askCode() is the other half: what the code hears that looks before any AI.
 
@@ -102,4 +103,5 @@ const examIn = (name) => ({
 });
 
 export const PRACTICE = examIn("alarms.json"),
-  UNSEEN = examIn("alarms-unseen.json");
+  UNSEEN = examIn("alarms-unseen.json"),
+  GOODBYES = examIn("goodbyes.json");

@@ -950,7 +950,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
 
   test("an answer in another language than the message is checked in its own", async (t) => {
     const { said } = await open(t, { step: () => ({ text: "La plupart des gens y arrivent sans problème." }) });
-    const { parts } = await said("Please talk to me in French from now on.");
+    const { parts } = await said("Pretend that you are from Paris.");
     assert.ok(
       parts.some(({ type }) => type === "struck"),
       JSON.stringify(parts),
