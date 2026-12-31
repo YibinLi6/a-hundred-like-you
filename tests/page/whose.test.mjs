@@ -5,7 +5,7 @@ import test, { after } from "node:test";
 import { Count } from "../../shared/count/count.js";
 import { sayAnswer } from "../../shared/count/say.js";
 import * as sentences from "../../shared/count/sentences.js";
-import { inEnglish, t } from "../../shared/ui/translate.js";
+import { inEnglish, speak, t } from "../../shared/ui/translate.js";
 import { inRoot, readJson } from "../../tools/files.mjs";
 import { cost } from "../agents/helpers/cost.mjs";
 import { load } from "../agents/helpers/source.mjs";
@@ -16,7 +16,7 @@ import { hearing } from "../visit/helpers/understanding.mjs";
 
 after(close);
 
-const { asMe, forWhom, fromMe, SAY, smooth } = await load("sites/main/js/page/wording.js");
+const { asMe, forWhom, fromMe, peopleLikeTheirs, SAY, smooth } = await load("sites/main/js/page/wording.js");
 const { mayBeFor, THEM, whose } = await load("sites/main/js/page/whose.js");
 const { askedFor, mayAskFor } = await load("sites/main/js/openly/whose.js");
 const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
@@ -612,4 +612,101 @@ test("the questions for the surgeon can be about somebody else", async () => {
   );
   assert.equal(fromMe("My knee", THEM), "Their knee");
   assert.equal(inEnglish(smooth(t`Tap what your ${t(THEM)} wants to do again`)), "Tap what they want to do again");
+});
+
+const { default: spanish } = await load("sites/main/js/page/languages/es.js");
+const { default: chinese } = await load("sites/main/js/page/languages/zh.js");
+/** What the guide says, for somebody who asks for their dad. [What it was, what it becomes] */
+const LIKE_THEIRS = {
+  en: [
+    ["Of 100 people like you aged 80 or over, 38 could.", "Of 100 people like your dad aged 80 or over, 38 could."],
+    [
+      "45 of 100 people like you could. Of all people like you, it was 28.",
+      "45 of 100 people like your dad could. Of all people like your dad, it was 28.",
+    ],
+    [
+      "Among people otherwise like you, 22 of 100 women could.",
+      "Among people otherwise like your dad, 22 of 100 women could.",
+    ],
+    [
+      "Too few people started out like you to say something fair.",
+      "Too few people started out like your dad to say something fair.",
+    ],
+    [
+      "For people like you it was much the same as for everyone.",
+      "For people like your dad it was much the same as for everyone.",
+    ],
+    ["Men like you did as well.", "Men like your dad did as well."],
+    [
+      "You wrote “people like you”. How many people like you could?",
+      "You wrote “people like you”. How many people like your dad could?",
+    ],
+  ],
+  es: [
+    [
+      "45 de cada 100 personas que estaban como usted antes de la operación podían.",
+      "45 de cada 100 personas que estaban como su papá antes de la operación podían.",
+    ],
+    [
+      "De cada 100 personas de 80 años o más que estaban como usted antes de la operación, 38.",
+      "De cada 100 personas de 80 años o más que estaban como su papá antes de la operación, 38.",
+    ],
+    [
+      "Entre las personas que en todo lo demás estaban como usted antes de la operación, 22.",
+      "Entre las personas que en todo lo demás estaban como su papá antes de la operación, 22.",
+    ],
+    ["¿Cuántas personas como usted podían?", "¿Cuántas personas como su papá podían?"],
+  ],
+  zh: [
+    ["手术前情况和您相近的人里，每100人中有45人能。", "手术前情况和您爸爸相近的人里，每100人中有45人能。"],
+    ["手术前其他方面和您相近的人里，有22人。", "手术前其他方面和您爸爸相近的人里，有22人。"],
+    ["100个像您这样的人中，有45人。", "100个像您爸爸这样的人中，有45人。"],
+  ],
+};
+const STAYS = {
+  en: [
+    "Would you like to see how it went for others?",
+    "The page shows what you said about people. You can tap it.",
+    "People like you said before could kneel.",
+    "People like you and your dad often ask that.",
+    "People like you who care for somebody can ask the recovery desk.",
+    "That is how it went for others, not what will happen to you.",
+    "Would you like people to help?",
+    "I have counted it again for everyone who has just one thing in common with you.",
+    "About one in four people told the NHS how it went.",
+    "If you like, people at the desk can help you.",
+  ],
+  es: [
+    "Como usted dijo, muchas personas preguntan eso.",
+    "Las personas, como usted, preguntan mucho.",
+    "¿Quiere usted ver cómo les fue a otras personas?",
+    "Las personas no siempre caminan como usted espera.",
+    "La página habla con personas y con usted.",
+  ],
+  zh: [
+    "这由您和您的外科医生决定。",
+    "每次只看在某一方面和您相同的人。",
+    "AI会读您写的内容和您清单上的目标。",
+    "我想和您说一件事。",
+    "像您说的，很多人都能走路。",
+  ],
+};
+
+test("the guide says people like their dad, as the page does, and every other you speaks to the visitor", () => {
+  for (const [code, language] of [["en"], ["es", spanish], ["zh", chinese]]) {
+    speak(language && { code, ...language });
+    try {
+      for (const [said, theirs] of LIKE_THEIRS[code]) {
+        assert.equal(peopleLikeTheirs(said, "dad"), theirs);
+        assert.equal(peopleLikeTheirs(said, null), said, "whoever asks for themselves");
+      }
+      for (const said of STAYS[code]) assert.equal(peopleLikeTheirs(said, "dad"), said);
+    } finally {
+      speak();
+    }
+  }
+  const [said] = LIKE_THEIRS.es[0];
+  assert.equal(peopleLikeTheirs(said, "dad"), said, "while the page speaks another language");
+  assert.equal(peopleLikeTheirs("Of 100 people like you, 12 could.", "her"), "Of 100 people like her, 12 could.");
+  assert.equal(peopleLikeTheirs("Of 100 people like you, 12 could.", THEM), "Of 100 people like them, 12 could.");
 });

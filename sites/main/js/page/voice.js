@@ -83,6 +83,7 @@ export function openVoice(page, { base, saved = null }) {
   });
 
   agents.onStage = () => page.places.now.refs ?? [];
+  agents.whose = () => page.whose;
   if (saved) agents.restore(saved);
   const started = agents.start();
   const ready = Promise.race([started.catch(() => {}), new Promise((resolve) => setTimeout(resolve, PATIENCE))]);
