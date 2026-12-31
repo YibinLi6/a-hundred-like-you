@@ -220,7 +220,7 @@ const words = {
   fever: "febre | temperatura … 38/39/40 | 38/39/40 1/2/3/4/5/6/7/8/9 | 38/39/40 graus | queimando/ardendo de/em/e | delir* … queimando/quente/ardendo | febrão/arder em/de | calafrio*/arrepio*/tremores/tremuras | 38/39 e meio/tal | com 39",
   worse: "pior*/agrav* | cada vez mais … dor*/inchad*/vermelh*/quente/forte | dor*/inchaço … aumenta*",
   badHip: "anca/quadril … horrível/terrível/insuportável/atroz/fortíssima | horrível/terrível/insuportável/atroz/fortíssima … anca/quadril",
-  cantPee: "não urinei/urinou/urino/urina | @cant … urinar/mijar/xixi/chichi/fazer/bexiga | não … urino/urina/mijo/mija/faço/faz/fez/fiz … xixi/chichi/ontem/horas/desde | não … sai … gota/urina/xixi/chichi/pinga/nada | entupid*/travad*/trancad*/pres* … urina/xixi/chichi | bexiga … estour*/rebent*/cheia/dura/explod* | nem uma gota/pinga | urina/xixi/chichi … trancad*/trancou/pres*/não sai",
+  cantPee: "não urinei/urinou/urino/urina | @cant … urinar/mijar/xixi/chichi/pipi/necessidades/bexiga | não … urino/urina/mijo/mija/faço/faz/fez/fiz … xixi/chichi/ontem/horas/desde | não … sai … gota/urina/xixi/chichi/pinga/nada | entupid*/travad*/trancad*/pres* … urina/xixi/chichi | bexiga … estour*/rebent*/cheia/dura/explod* | nem uma gota/pinga | urina/xixi/chichi … trancad*/trancou/pres*/não sai",
   cantGo: "@cant … ir … banheiro/casa | entupid*/trancad*/travad*",
   nothingComes: "não … sai/vem | sai/vem nada só | só … gotas/gotinhas/pingos",
   fullBladder: "bexiga/urina/urinar/xixi/chichi/mijar | barriga/ventre … inch*/dur*/cheia/dói/doi/estufad*",
