@@ -5,9 +5,25 @@
  * a comma, a full stop or a closing mark.
  */
 export const piecesOf = (text) =>
-  text.split(/(?<=\s)|(?<=[\p{Script=Han}，、；：）”])(?=[\p{Script=Han}（“])|(?<=[。！？][”’）]*)(?![”’）])/u);
+  text.split(
+    /(?<=\s)|(?<=[\p{Script=Han}，、；：）”])(?=[\p{Script=Han}（“])|(?<=[。！？][”’）]*)(?![”’）。，、；：])/u,
+  );
 
-export const endsSentence = (piece) => /[.!?]["”’)]*\s$|[。！？][”’）]*$/.test(piece);
+const endsSentence = (piece) => /[.!?]["“”’»)]*\s$|[。！？][”’）]*$/.test(piece);
+
+/** Whether somebody's own words in quotes go on behind a text. German closes them with the mark that English opens them with. */
+function isInQuotes(text) {
+  let mark = "";
+  for (const char of text)
+    if (/[„«]/.test(char)) mark = char;
+    else if (char === "“") mark = mark === "„" ? "" : char;
+    else if (/[”»]/.test(char)) mark = "";
+  return mark !== "";
+}
+
+/** Whether the first `count` pieces of a text end with a sentence of ours: “I love riding. Can I go on?” is theirs. */
+export const endsAt = (pieces, count) =>
+  count > 0 && endsSentence(pieces[count - 1]) && !isInQuotes(pieces.slice(0, count).join(""));
 
 /** Behind a comma or somebody's own words in quotes a sentence can rest: "The desk did not answer …". */
 const endsClause = (piece) => /[,;:][“”’»)]*\s$|[“”»)]\s$|[，；：”）]$/.test(piece);
@@ -23,7 +39,7 @@ const endsClause = (piece) => /[,;:][“”’»)]*\s$|[“”»)]\s$|[，；：
  * :param mayGrow: whether there is room for so many pieces if the bar takes a little more of the window
  */
 export function cutAt(pieces, most, mayGrow = () => false) {
-  const ends = pieces.flatMap((piece, i) => (endsSentence(piece) ? [i + 1] : []));
+  const ends = pieces.flatMap((_, i) => (endsAt(pieces, i + 1) ? [i + 1] : []));
   const whole = ends.findLast((end) => end <= most) ?? 0,
     next = ends.find((end) => end > most) ?? pieces.length;
   const length = (count) => pieces.slice(0, count).join("").length,

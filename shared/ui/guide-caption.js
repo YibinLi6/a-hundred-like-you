@@ -2,7 +2,7 @@
 // answers, who is at work, the buttons that help on, and the page's own way on. guide.js has the rest of the bar.
 
 import { callsForHelp } from "../agents/help.js";
-import { cutAt, endsSentence } from "./cut.js";
+import { cutAt, endsAt } from "./cut.js";
 import { el, fill } from "./dom.js";
 import { tell } from "./ears.js";
 import { inTheirLanguage, inWords, nodesOf, spokenOf, whyOf } from "./parts.js";
@@ -53,7 +53,7 @@ function cut({ element, spoken, line, wrote, shown, extra, say, openAll }) {
     if (without > end) end = without;
     else wrote.hidden = false;
   }
-  if (end === pieces.length || endsSentence(words[end - 1])) return put(end);
+  if (end === pieces.length || endsAt(words, end)) return put(end);
   const kept = pieces.slice(0, end);
   const last = kept.at(-1),
     bare = (text) => text.replace(/[\s.,;:(，、；：（]+$/, "");

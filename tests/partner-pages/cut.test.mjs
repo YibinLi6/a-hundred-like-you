@@ -47,6 +47,19 @@ test("a sentence without room is there whole if the bar can grow, or it ends beh
   assert.equal(kept("我们的医学研究网页没有回答，所以我不知道它会说什么。", 16), "我们的医学研究网页没有回答，");
 });
 
+test("no caption ends in the middle of somebody's own words, even where a sentence of theirs does", () => {
+  const riding =
+    "Nobody was asked about “I love riding. Can I go on after a new hip?”. The closest question is about walking.";
+  assert.equal(kept(riding, 9, 15), "Nobody was asked about “I love riding. Can I go on after a new hip?”. ");
+  assert.equal(kept(riding, 9), "Nobody was asked about “I love riding. Can I ");
+  const reiten = "Danach wurde niemand gefragt: „Ich reite gern. Geht das wieder?“ Am nächsten kommt das Gehen.";
+  assert.equal(kept(reiten, 8, 10), "Danach wurde niemand gefragt: „Ich reite gern. Geht das wieder?“ ");
+  assert.equal(
+    kept("没有人被问过“我喜欢骑马。还能骑吗？”。最接近的是走路。", 14, 19),
+    "没有人被问过“我喜欢骑马。还能骑吗？”。",
+  );
+});
+
 test("where none of that has room, the first sentence is cut anywhere", () => {
   assert.equal(kept("The figure on this page is for everybody operated on here.", 5), "The figure on this page ");
   assert.equal(
