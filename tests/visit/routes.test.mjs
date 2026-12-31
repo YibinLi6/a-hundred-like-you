@@ -174,6 +174,18 @@ test("a calf that hurts before the operation is told next to a wish, and asks no
   }
 });
 
+test("a swollen calf after the operation is for the desk, though they name a wish next to it", async () => {
+  const words =
+    "Had my left knee done on Saturday. Today the calf is very swollen and warm and it hurts when I press. Is this usual? I wanted to start stairs.";
+  const { visit } = await openVisit({ words: ["I want to kneel in my garden again with my new knee"] });
+  visit.matchWords();
+  for (const { id } of visit.goals) visit.keep(id);
+  tapAll(visit);
+  await visit.answer("knee-kneel");
+  visit.go("answer", "knee-kneel");
+  assert.equal(route(visit, words).needed?.tool, "recovery");
+});
+
 test("how many still have sudden sharp pains stays a question about figures", async () => {
   const words = "How many still have sudden sharp pains after a new hip?";
   for (const visit of [(await openVisit()).visit, await hearing()]) {

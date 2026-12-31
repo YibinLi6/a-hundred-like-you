@@ -3,7 +3,7 @@
 
 import { sentencesOf } from "./caption.js";
 import { plain } from "./phrases.js";
-import { byRank, DANGERS, hasNoCard, isAside, isElsewhere, SETTINGS, topicsIn } from "./topics.js";
+import { DANGERS, hasNoCard, isAside, isElsewhere, SETTINGS, topicsIn } from "./topics.js";
 
 const MOST = 4;
 
@@ -51,12 +51,9 @@ const isForJoint =
 
 // "My calf hurts. When can I drive?" Whom to call for that comes first, whatever else they ask.
 function withDangersFirst({ asked, told, question }) {
-  const isDanger = (topic) => DANGERS.includes(topic);
-  return {
-    asked: byRank([...told.filter(isDanger), ...asked]),
-    told: told.filter((topic) => !isDanger(topic)),
-    question,
-  };
+  const dangers = DANGERS.filter((topic) => asked.includes(topic) || told.includes(topic)),
+    others = (topics) => topics.filter((topic) => !DANGERS.includes(topic));
+  return { asked: [...dangers, ...others(asked)], told: others(told), question };
 }
 
 // The topics of a request, or null when no card can be on it.
@@ -169,7 +166,7 @@ export function cardFor(card, joint) {
 // "until your doctor says that it is safe" is one, too, but "after 48 hours" is a better one. When one may shower
 // counts less for somebody who asks for a bath.
 function weigh(card, { words, request }) {
-  const { asked, told } = words.subjectsIn(request),
+  const { asked, told } = withDangersFirst(words.subjectsIn(request)),
     named = [...asked, ...told],
     asksWhen = words.asks("may", request) || /^(?:can|could|may)\b/i.test(request);
   const worthOf = (text, there) => {
@@ -283,7 +280,7 @@ function answerOn(card, { words, request, isBrief, isAlone }) {
 export function answersFrom(cards, words, request, { isBrief = false, isAlone = false } = {}) {
   const [first, ...others] = cards;
   if (!first) return [];
-  const asked = first.when === "urgent" ? [] : words.topicsIn(request),
+  const asked = first.when === "urgent" ? [] : withDangersFirst(words.subjectsIn(request)).asked,
     missing = asked.filter((topic) => !topicsOf(first).includes(topic));
   // "What do I need ready at home? I live alone" gets the card on that first, and then the one on what they ask.
   if (asked.length && !asked.includes(topicsOf(first)[0])) missing.push(asked[0]);
