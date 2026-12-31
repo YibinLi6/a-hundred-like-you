@@ -174,6 +174,28 @@ test("a calf that hurts before the operation is told next to a wish, and asks no
   }
 });
 
+test("whether a sign of danger is normal is for the desk that knows whom to call, also next to pain", async () => {
+  for (const words of [
+    "Today the calf is very swollen and warm and it hurts when I press. Is this usual?",
+    "My calf hurts at night. Is that normal?",
+    "My calf cramps at night. Is that usual?",
+    "I am so breathless since the operation, is that normal?",
+    "My new hip suddenly hurts a lot. Is that normal?",
+    "小腿疼正常吗？",
+  ])
+    for (const visit of [(await openVisit()).visit, await hearing()]) {
+      visit.say(words);
+      await visit.finder.learn(words);
+      visit.matchWords();
+      assert.deepEqual(toolsWanted(visit), ["recovery"], words);
+    }
+  for (const words of ["My knee hurts at night. Is that normal?", "It hurts on the stairs. Is that usual?"]) {
+    const visit = await hearing();
+    visit.say(words);
+    assert.deepEqual(toolsWanted(visit), [], `${words} The page has a figure on that`);
+  }
+});
+
 test("how many still have sudden sharp pains stays a question about figures", async () => {
   const words = "How many still have sudden sharp pains after a new hip?";
   for (const visit of [(await openVisit()).visit, await hearing()]) {

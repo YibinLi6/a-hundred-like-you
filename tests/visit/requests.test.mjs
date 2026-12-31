@@ -43,7 +43,7 @@ test("a desk gets the visitor's own words, with the joint in front", async () =>
   );
 });
 
-test("a letter that tells how somebody is comes with what can't wait, and one that asks something doesn't", async () => {
+test("a letter that tells how somebody is, or names a sign of danger, comes with what can't wait, and no other does", async () => {
   const tells = async (words, desk = "recovery", first = KNEE) => {
     const { visit } = await openVisit({ words: first ? [first, words] : [words] });
     visit.matchWords();
@@ -54,6 +54,8 @@ test("a letter that tells how somebody is comes with what can't wait, and one th
     "There's a funny smell from under the plaster",
     "I went all wobbly in the kitchen just now",
     "My leg is swollen",
+    "Should my calf be sore as well?",
+    "Is it normal to be out of breath after a new knee?",
   ])
     assert.equal(await tells(words), true, words);
   assert.equal(

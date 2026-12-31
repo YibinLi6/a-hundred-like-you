@@ -5,7 +5,7 @@ import { sentencesOf } from "../../agents/caption.js";
 import { PAINS } from "../../agents/everyday-words.js";
 import { suffixOf } from "../../agents/match-goals.js";
 import { contentWords, fold } from "../../agents/quotes.js";
-import { desksOn, TROUBLES } from "../../agents/topics.js";
+import { DANGERS, desksOn, TROUBLES } from "../../agents/topics.js";
 import { isAForecast } from "../figure-asked.js";
 import { hasBeenDone } from "../life.js";
 import { inHalves, isATrouble } from "../told-and-asked.js";
@@ -52,7 +52,8 @@ export function isForThePage(visit, words) {
     asks = (kind) => finder.asks(kind, words);
   if (finder.asksWhetherToOperate(words) || finder.asksOnlyTheChoice(words) || FOR_THE_PAGE.some(asks)) return true;
   if (!hasACard(visit, words)) return finder.isAboutTheChoice(words) || [...ON_A_FIGURE, ...WITHOUT_A_CARD].some(asks);
-  const isTrouble = [...TROUBLES, "groin", "lasting pain"].includes(finder.topicsIn(words)[0]); // "My knee clicks when I walk. Is that normal?"
+  // "My knee clicks when I walk. Is that normal?" "The calf is swollen and it hurts. Is this usual?"
+  const isTrouble = [...DANGERS, ...TROUBLES, "groin", "lasting pain"].includes(finder.topicsIn(words)[0]);
   return !isTrouble && finder.match(words, joint || "knee").goals.length > 0 && ON_A_FIGURE.some(asks);
 }
 

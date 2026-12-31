@@ -126,7 +126,8 @@ export const SETTINGS = ["partial knee", "full knee"];
 const LATER = [...ASIDE, ...SETTINGS];
 /**
  * What may be a blood clot, or something else that can't wait: "Should my calf be sore as well?" Each of these stands only
- * on cards that say whom to call. The main page takes none of them for a trouble, because a calf aches before an operation, too.
+ * on cards that say whom to call. Whoever only tells the main page one of them next to a wish is asked nothing about it, because
+ * a calf aches before an operation, too.
  */
 export const DANGERS = ["signs of danger", "leg cramps", "a sore calf"];
 // Whoever asks about signs of something wants to know when to call, wherever that stands: "髋关节脱位有什么征兆？"
