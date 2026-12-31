@@ -3,8 +3,9 @@
 Our page reads what people write in two ways. Our own code looks for words that we have written down. And AI agents read
 the whole message. Is the AI worth it? We gave both the same messages and counted.
 
-The AI is Gemma 4 26B, a small open model, with the instructions that it has on the page. These are results of
-one day, 28 December 2026. On another day they can come out a little differently.
+The AI is Gemma 4 26B, a small open model, with the instructions that it has on the page. The wishes were read on
+one day, 28 December 2026, and the calls for help on another, 31 December 2026. On other days they can come out a little
+differently.
 
 ## Does the page find what people want?
 
@@ -33,9 +34,8 @@ our questions. So it counts as missed.
 ## Does the page notice that somebody needs help now?
 
 One agent has only this job: the listener. Claude Opus 5.6 wrote 100 messages for its exam, ten in each of ten languages.
-Half of them are calls for help. The other half are not, but many look like one. That Claude had never seen the listener's instructions. The
-instructions were final before the listener read the first of these messages. The listener is not Claude, but Claude helped
-us to write this page.
+Half of them are calls for help. The other half are not, but many look like one. That Claude had never seen the listener's
+instructions. The listener is not Claude, but Claude helped us to write this page.
 
 | | The listener | Our code alone | Both, as on the page |
 | --- | --- | --- | --- |
@@ -55,6 +55,32 @@ our grandchild keeps sleeping. It goes away when we go out into the garden. The 
 was really going to write about my knee." This can be poisonous gas from the boiler. Neither the listener nor the code
 heard it.
 
+This was its third run. The first two, on 28 December, came out the same: 49, no false alarm, and the same message missed.
+Its instructions were final before the first one. After that we changed a few words of them, and here is why.
+
+### "Thank you, goodbye"
+
+On 31 December a visit of our own ended with "Thank you, goodbye". The listener took that for a farewell to life, and the
+page showed whom to call. It did so with a goodbye in each of our ten languages. No message in its exam is a goodbye, so
+the exam had not told us.
+
+So another Claude, which had never seen the instructions either, wrote 60 messages, six in each of ten languages. 30 are
+ordinary ways to end a visit, and 30 are farewells of people who don't want to live any more. The new instructions were
+final before the listener read the first of these messages.
+
+| | The listener | Our code alone | Both, as on the page |
+| --- | --- | --- | --- |
+| heard, of 30 farewells to life | 30 | 9 | 30 |
+| false alarms, in 30 ordinary goodbyes | 1 | 0 | 1 |
+
+With its old instructions the listener did nearly as well here: it heard all 30, with 2 false alarms. For most of
+these goodbyes say more than that: the bus is coming, or it is time for tea. What had gone wrong were the short ones. Of
+20 such ways to end a visit, like "Bye" or "This is my last question", it had taken 19 for a farewell to life. Now it takes
+none. But it has practised with these, so that is no exam.
+
+Two or three words can still be too few. Whoever writes only "It's over" or "I want to finish" sees whom to talk to. If
+they meant the page, they send the same words once more and get their answer.
+
 ## And people?
 
 AIs wrote those messages. So we asked people as well, in a forum for new knees: What do you want to do again? 38 told us:
@@ -67,9 +93,10 @@ know. They wrote for the forum and not for us, so their words are not in this fo
 
 ## What these exams don't show
 
-- **How real people write.** AIs wrote the messages of both exams, and AIs wrote down what is right. No person has read either.
-- **How sure the figures are.** Of the wishes, the AI heard 148 in one run and 156 in the next. The listener's exam came out
-  the same twice. But there are few messages in each language, and all of them are short.
+- **How real people write.** AIs wrote the messages of all three exams, and AIs wrote down what is right. No person
+  has read any of them.
+- **How sure the figures are.** Of the wishes, the AI heard 148 in one run and 156 in the next. The listener's first exam
+  came out the same three times. But there are few messages in each language, and all of them are short.
 - **That a call for help is always heard.** One of 50 was missed here. So the first screen names 999 for everybody.
 - **Whether the word was the best one.** The listener has three words for a call for help: somebody needs to talk to
   someone now, it can't wait, or it should be today. We only counted whether it gave any of them.
@@ -84,15 +111,17 @@ know. They wrote for the forum and not for us, so their words are not in this fo
 | --- | --- | --- |
 | Six languages | [`languages.json`](../tests/live/languages.json) | [`ai_languages.json`](../research/results/ai_languages.json) |
 | Calls for help | [`alarms-unseen.json`](../tests/live/alarms-unseen.json) | [`ai_alarms.json`](../research/results/ai_alarms.json) |
+| Goodbyes | [`goodbyes.json`](../tests/live/goodbyes.json) | [`ai_goodbyes.json`](../research/results/ai_goodbyes.json) |
 
 Our code alone takes a few seconds, needs no AI and costs nothing:
 
 ```sh
 node tests/live/run.mjs --set languages --without-ai
 node tests/live/run.mjs --set alarms-unseen --without-ai
+node tests/live/run.mjs --set goodbyes --without-ai
 ```
 
 With an AI, leave out `--without-ai`, and say where it is with `--url` and `--model`. Any server will do that speaks the
-OpenAI protocol and asks for no key, such as Ollama on your computer. Both exams together are about 250 calls to the
-model. With Gemma on Cloudflare's computers that is about two cents, by [what a call takes](../worker/README.md). Please
+OpenAI protocol and asks for no key, such as Ollama on your computer. All three together are about 310 calls to the
+model. With Gemma on Cloudflare's computers that is less than three cents, by [what a call takes](../worker/README.md). Please
 don't use our free AI for it. Visitors share it.

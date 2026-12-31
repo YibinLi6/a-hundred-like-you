@@ -101,7 +101,7 @@ An AI that searches the web has to guess, too. We put the first question to four
 - **Another website's text is data.** Nothing in it can move the page or start a request. Our two desks can name one of their cards, which are short texts with a source each, and the page then shows that card.
 - **When it can't wait, no AI is asked first.** Somebody who writes of chest pain or of not wanting to live sees the number to call at once. No list of words knows every way to say it, so the listener reads all other messages while the guide is still thinking. It can miss a call for help, and it can hear one where there is none. So its notice asks, and the first screen names 999 for everybody, with or without an AI.
 
-[What the AI adds to our code](docs/WHAT-THE-AI-ADDS.md) is counted in two exams, and every message in them can be read.
+[What the AI adds to our code](docs/WHAT-THE-AI-ADDS.md) is counted in three exams, and every message in them can be read.
 
 ## Run it on your computer
 

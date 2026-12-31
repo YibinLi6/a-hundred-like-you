@@ -430,8 +430,8 @@ what is left out come from `shared/catalogue/catalogue.json`. Change that file, 
 follows. The tests are not touched by that. They use the catalogue they were made with, which is kept in `data/`.
 
 `data/ai-alone/` and `data/ai-asks-us/` hold what the AIs were asked, and every answer, word for word. `run_all.py` only counts
-them again. To ask another AI, see [ai-alone.md](ai-alone.md#ask-another-ai). `ai_languages.json` and `ai_alarms.json` don't
-come from the records either. They say what our own AI agents heard: see [what the AI adds](../docs/WHAT-THE-AI-ADDS.md).
+them again. To ask another AI, see [ai-alone.md](ai-alone.md#ask-another-ai). `ai_languages.json`, `ai_alarms.json`
+and `ai_goodbyes.json` don't come from the records either. They say what our own AI agents heard: see [what the AI adds](../docs/WHAT-THE-AI-ADDS.md).
 
 Also in `data/` are five small files from NHS England. Participation, unchanged, for
 [2022/23](https://files.digital.nhs.uk/7C/32DD9D/PartLink%20Hip%20and%20Knee%20Replacements%202223.csv),
