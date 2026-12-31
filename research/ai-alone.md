@@ -446,6 +446,16 @@ they say:
 The same 11 numbers are close as before. In 19 places the two didn't agree with each other, and there our reading stands. The
 answers of the two large AIs to this question will be read again in the same way, before we say anything about them.
 
+**31 December, 03:30, the last answers are in, and they have been read twice.** Inkling 2 Small has had the 96 questions once
+more as it comes, and both large AIs have had the visitor's question 20 times. We had meant to ask them yesterday evening. The
+computer was switched off then, so they were asked this night, from 03:09 to 03:25. One of the 96 answers is empty: Inkling was
+still thinking after 4,000 tokens.
+
+Three have read the 40 answers to the visitor's question: we, Claude Sonnet 5.6 and Claude Haiku 5.5. All three got them shuffled
+and without names, with the rules of the note of 29 December, 22:30, and nobody knew what the others had put down. In one place
+both saw something else than we had, and there we say what they say: "a few dozen to around half" is 50 now, where we had put 24
+to 50. In five places the two didn't agree with each other, and there our reading stands.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result
