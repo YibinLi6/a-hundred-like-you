@@ -3,7 +3,8 @@
 const ITEM = "hundred-visit",
   SHOWN = "hundred-shown",
   LANGUAGE = "hundred-language",
-  WRITTEN = "hundred-written";
+  WRITTEN = "hundred-written",
+  TO_SEND = "hundred-to-send";
 let last = null; // what this page kept last
 let isOver = false; // after "Clear it" this page lives until the new one is there, and a desk may still answer
 
@@ -33,12 +34,14 @@ export const memory = {
       return false;
     }
   },
-  forget() {
+  /** Clears the visit. A new one can begin with `words`: they are sent as soon as the page is there again. */
+  forget(words = "") {
     isOver = true;
     try {
-      sessionStorage.removeItem(ITEM);
-      sessionStorage.removeItem(SHOWN);
-      sessionStorage.removeItem(WRITTEN);
+      for (const item of [ITEM, SHOWN, WRITTEN, TO_SEND]) sessionStorage.removeItem(item);
+      if (!words) return;
+      sessionStorage.setItem(WRITTEN, words);
+      sessionStorage.setItem(TO_SEND, "yes");
     } catch {
       /* there was nothing to forget */
     }
@@ -79,6 +82,16 @@ export const memory = {
       return words ?? "";
     } catch {
       return "";
+    }
+  },
+  /** Whether those words are to be sent at once. It says so one time. */
+  get isToSend() {
+    try {
+      const found = sessionStorage.getItem(TO_SEND) !== null;
+      sessionStorage.removeItem(TO_SEND);
+      return found;
+    } catch {
+      return false;
     }
   },
   /** The code of the language that the page turned into, or null. Whoever starts again still reads the same one. */

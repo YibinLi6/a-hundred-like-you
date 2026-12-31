@@ -68,6 +68,6 @@ This time no AI was needed. What came back:
 
 Open [our page](https://a-hundred.like-you.workers.dev), and tap the first sentence under **You could say**. When the guide
 offers it, press **Ask both** (on a phone, tap *Tips for living alone* first). Then open **Who did what**. It won't be the same to the letter, because an AI answers a little differently each
-time.
+time. The safety check reads only what somebody types, so it is on the list when you write a sentence of your own.
 
 [Other teams' websites](other-teams.md) have asked ours, too, and one of their agents answers on our page.

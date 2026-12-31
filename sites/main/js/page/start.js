@@ -74,6 +74,8 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
     story: null,
     /** Asks another team's website whether studies have been withdrawn: citeguard.js. */
     citeGuard: null,
+    /** Asks whether new words on the first screen are about the same person and the same joint: again.js. */
+    isStillTheSame: null,
     /** Asks another one for its list of what can be sown when: sow-clock.js. */
     sowClock: null,
     /** What the visitor just said, while an AI reads it. */
@@ -203,8 +205,9 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
         );
     },
 
-    startAgain() {
-      memory.forget();
+    /** Clears the visit. `words` are the first of a new one. */
+    startAgain(words = "") {
+      memory.forget(words);
       this.voice.agents.reset();
       openAfresh();
     },
@@ -344,13 +347,14 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
   else document.addEventListener("input", begin, { once: true });
   const [toGuide, toHow] = ["guide-link", "how-link"].map((id) => document.getElementById(id));
   const comeback = comingBack(page);
+  page.isStillTheSame = comeback.isStillTheSame;
   const first = {
     section: arrive.section,
     title: "",
     show() {
       stage.arrive();
       stage.stand(arrive.stand);
-      comeback(visit.goals.length > 0);
+      comeback.show(visit.goals.length > 0);
     },
   };
   const next = nextScenes(page, ahead);

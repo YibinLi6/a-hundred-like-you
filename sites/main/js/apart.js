@@ -2,7 +2,7 @@
 // so all the time. js/pulled.js has one thing cut off, and js/example.js shows somebody else's answer.
 
 /** What the page keeps of a visit in this tab (page/memory.js), and that somebody wants no AI (agents/card-desk.js). */
-const OF_THE_VISIT = /^hundred-(?:visit|shown|written|no-ai)$/;
+const OF_THE_VISIT = /^hundred-(?:visit|shown|written|to-send|no-ai)$/;
 
 /** All of that has another name here. So the usual page finds nothing of this visit, however somebody gets there. */
 export function keepApart(name) {

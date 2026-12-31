@@ -265,6 +265,11 @@ export class Visit extends Emitter {
 
   // --- Taps ------------------------------------------------------------------------
 
+  /** Whether they have kept a goal, or tapped something about themselves. All of that is about one person and one joint. */
+  get isUnderWay() {
+    return this.#goals.hasKept || this.#taps.size > 0;
+  }
+
   /** The taps still open, in asking order: for one question, or for every kept goal. */
   toAsk(questionId = null) {
     const ids = questionId ? [questionId] : this.#goals.kept;

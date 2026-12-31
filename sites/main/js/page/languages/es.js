@@ -61,6 +61,16 @@ const sentences = {
   "This clears everything you said and tapped, and your sheet.": "Esto borra todo lo que ha dicho y tocado, y también su hoja.",
   "Clear it": "Borrar todo",
   "Keep it": "Conservarlo",
+  // not read yet, down to "Yes, go on"
+  "Is this still about your new knee?": "¿Sigue hablando de usted y de una prótesis de rodilla?",
+  "Is this still about your new hip?": "¿Sigue hablando de usted y de una prótesis de cadera?",
+  "Is this still about your {1}'s new knee?": "¿Sigue hablando de su {1} y de una prótesis de rodilla?",
+  "Is this still about your {1}'s new hip?": "¿Sigue hablando de su {1} y de una prótesis de cadera?",
+  "Is this still about the same person, and a new knee?": "¿Sigue hablando de la misma persona y de una prótesis de rodilla?",
+  "Is this still about the same person, and a new hip?": "¿Sigue hablando de la misma persona y de una prótesis de cadera?",
+  "Starting again clears your answers and your sheet.": "Empezar de nuevo borra sus respuestas y su hoja.",
+  "No, start again": "No, empezar de nuevo",
+  "Yes, go on": "Sí, seguir",
 
   // --- How it works, below the first screen -------------------------------------------------------
 
@@ -188,6 +198,7 @@ const sentences = {
   "Question {1} of {2}.": "Pregunta {1} de {2}.",
   "Answer for your {1}.": "Responda por su {1}.",
   "It's for me": "Es para mí",
+  "Already had the operation? Please answer as it was just before it.": "¿Ya se operó? Responda cómo estaba justo antes de la operación.", // not read yet
   "Is this about you, or somebody else?": "¿Se trata de usted o de otra persona?",
   "It's for somebody else": "Es para otra persona",
   "It's for my {1}": "Es para mi {1}",

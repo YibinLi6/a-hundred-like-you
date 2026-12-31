@@ -71,14 +71,18 @@ export function arrive() {
     open(page) {
       let example = "";
       keepAbove(document.getElementById("guide"), () => send); // whom to call stands there once the notice is closed
-      form.addEventListener("submit", (event) => {
+      const isEmpty = () => !box.value.trim();
+      form.addEventListener("submit", async (event) => {
         event.preventDefault();
+        if (!isEmpty() && page.visit.isUnderWay) {
+          if (!(await page.isStillTheSame(box))) return;
+          send.focus({ preventScroll: true }); // the button that said yes is gone, and this is the one that sends
+        }
+        if (isEmpty()) return nothingToSend();
         const words = box.value;
-        if (words.trim())
-          page.say(words, { byButton: words === example }).then(({ stopped, urgent }) => {
-            if (!stopped && !urgent?.alone && box.value === words) write("");
-          }); // what was typed since then stays
-        else nothingToSend();
+        page.say(words, { byButton: words === example }).then(({ stopped, urgent }) => {
+          if (!stopped && !urgent?.alone && box.value === words) write("");
+        }); // what was typed since then stays
       });
       for (const button of section.querySelectorAll("[data-example]")) {
         button.addEventListener("click", () => {
