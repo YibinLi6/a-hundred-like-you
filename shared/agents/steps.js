@@ -82,10 +82,8 @@ export function inPlainText(messages) {
     .slice(at + 1)
     .filter((message) => message.role === "tool")
     .map((message) => message.content);
-  return [
-    ...messages.slice(0, at),
-    { ...messages[at], content: [messages[at].content, "What you looked up:", ...results].join("\n\n") },
-  ];
+  const lookedUp = results.length ? ["What you looked up:", ...results] : [];
+  return [...messages.slice(0, at), { ...messages[at], content: [messages[at].content, ...lookedUp].join("\n\n") }];
 }
 
 /**
