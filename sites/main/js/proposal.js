@@ -15,6 +15,29 @@ export const NEVER_WRITTEN = "The visitor did not write that. Copy their own wor
 // something nobody was asked about: "My husband passed two years ago". In English we can tell.
 const HOPE =
   /\b(?:want|wanna|wish|hop(?:e|ing)|dream|miss|long(?:ing)? to|(?:would|id) (?:like|love)|loves?|enjoys?|hobby|passion|my (?:whole )?life|able to|again|cant|cannot|couldnt|unable|struggl\w*|back to|g[ai]ven? up|stops me|stopped me|no longer|any ?more)\b/;
+// "I never learned to drive" is no wish either. But "I never learned to swim, and I'd love to now" is one.
+const NEVER_DID = /\bnever (?:learned|learnt|passed|owned|had an?)\b/;
+/** Whether they say that they never did something, without a word of hope. In English. */
+export const neverDid = (finder, quote, text) => {
+  const said = sentencesOf(text).find((sentence) => sentence.includes(quote)) ?? quote;
+  return finder.english && NEVER_DID.test(fold(quote).text) && !HOPE.test(fold(said).text);
+};
+/** "I want that back": what they want stands before it. In ten languages. */
+const ONLY_POINTS = new RegExp(
+  `^(?:${[
+    "(?:(?:and|but|so) )?(?:i|we|he|she) (?:(?:really|just|only|do|does) )*(?:wants?|miss(?:es)?|d (?:like|love)|would (?:like|love)) (?:all )?(?:that|this|it|them|those)(?: (?:back|again|too|now|so much|very much))*",
+    "(?:id|wed) (?:like|love) (?:all )?(?:that|this|it|them|those)(?: (?:back|again|too|now))*",
+    "(?:y )?(?:quiero|quisiera|extrano|echo de menos) (?:eso|esto)(?: (?:de vuelta|otra vez|de nuevo))?|(?:lo|la) (?:quiero|extrano|echo de menos)(?: (?:de vuelta|otra vez|de nuevo))?",
+    "(?:et )?je (?:veux|voudrais) (?:retrouver )?(?:ca|cela)|(?:et )?(?:ca|cela) me manque",
+    "(?:und )?(?:das|es) (?:will|mochte) ich (?:wieder|zuruck)(?:haben)?|(?:und )?das (?:fehlt mir|vermisse ich)|ich (?:will|mochte|vermisse) das(?: (?:wieder|zuruck)(?:haben)?)?",
+    "(?:e )?(?:lo|la|li|le) (?:rivoglio|voglio(?: indietro| di nuovo)?)|(?:e )?mi manca(?: (?:questo|quello))?",
+    "(?:e )?quero isso(?: de volta| outra vez| de novo)?|(?:e )?(?:sinto falta|tenho saudades) disso",
+    "(?:i )?chce to(?: (?:odzyskac|z powrotem|znowu))?|(?:i )?brakuje mi tego",
+    "(?:si )?vreau (?:asta|aia)(?: (?:inapoi|din nou))?|(?:si )?mi e dor de (?:asta|aia)",
+    "(?:ve )?bunu (?:geri |yeniden )?istiyorum|(?:ve )?bunu ozledim",
+    "我(?:也|就)?想(?:要回|找回|再)(?:这|那|這)(?:个|個|样|樣|些)?",
+  ].join("|")})$`,
+);
 // "My knee is like a balloon after ten minutes in Biedronka" tells of no hope, and is no story either.
 const JOINT = /\b(?:knees?|hips?|legs?)\b/;
 function isTheirStory(finder, quote, text, { orTrouble = false } = {}) {
@@ -71,7 +94,9 @@ export function readFinding(finder, { quote, field, asked, joint, text }) {
     return findings.length ? { findings } : { findings, why: settled.why };
   }
   const typed = settled.quote;
-  if (onlyAsks(typed)) return { findings };
+  if (onlyAsks(typed) || neverDid(finder, typed, text)) return { findings };
+  if (ONLY_POINTS.test(fold(typed).text))
+    return { findings, why: "That only points to it. Quote the words that say what it is." };
   if (clauses(typed).every((clause) => saysNoWish(clause.text, finder.language))) return { findings };
   const never = finder.neverAsked(typed, joint, { weak: !ids.some((id) => finder.fit(id, typed)) });
   const direct = ids.filter((id) => finder.fit(id, typed) && !never?.includes(id));

@@ -1,7 +1,7 @@
 // Puts what was found in the visitor's words on the list of goals: what an agent proposes, or what the key words find.
 
 import { clauseAt, findExact, fold } from "../../agents/quotes.js";
-import { readFinding } from "../proposal.js";
+import { neverDid, readFinding } from "../proposal.js";
 import { sentencesIn } from "../sentences.js";
 import { standsIn } from "./goals.js";
 
@@ -29,11 +29,20 @@ const overlap = (one, other) => {
   return a !== "" && b !== "" && (a.includes(b) || b.includes(a));
 };
 
+/** Whether two quotes share some words of a text: "get down on the floor and up again", "up again with my little grandson". */
+function meet(one, other, text) {
+  const [a, b] = [one, other].map((quote) => findExact(quote || "", text));
+  return Boolean(a && b) && a.start < b.end && b.start < a.end;
+}
+
 // Once a goal is kept, no story about the other joint brings one: "My husband had his hip done and he is dancing again."
 function goalsIn(words, { finder, goals: { hasKept }, joint }) {
   const { goals, unasked } = finder.match(hasKept ? finder.withoutTheOther(words, joint) : words, joint);
   const isAbout = POINTS_TO_THEM.test(fold(words).text) || /它/.test(words);
-  return { goals: goals.filter(({ quote }) => isAbout || !ONLY_HAS_STAIRS.test(fold(quote).text)), unasked };
+  return {
+    goals: goals.filter(({ quote }) => isAbout || !ONLY_HAS_STAIRS.test(fold(quote).text)),
+    unasked: unasked.filter(({ quote }) => !neverDid(finder, quote, words)),
+  };
 }
 
 /** Why a goal is refused once another joint has been settled. */
@@ -185,7 +194,10 @@ class Proposal {
     const said =
       !finding.question &&
       !finder.neverAsked(finding.quote, joint) &&
-      [...this.accepted.values()].some((goal) => goal.question && overlap(goal.quote, finding.quote));
+      [...this.accepted.values()].some(
+        ({ question, quote }) =>
+          question && (overlap(quote, finding.quote) || meet(quote, finding.quote, this.#words || text)),
+      );
     if (said) return null;
     const { goal, why } = goals.take({ ...finding, by: finding.by || "agent" }, text);
     if (goal) this.accepted.set(goal.id, goal);

@@ -220,3 +220,36 @@ test("what somebody doesn't need, or can do already, is no goal of theirs, also 
       }
   assert.deepEqual(wrong, []);
 });
+
+/** What an AI proposes besides the first goal, and whether that is a wish of its own. */
+const BESIDES = [
+  ["I'd love to get down on the floor and up again with my little grandson", "up again with my little grandson", false],
+  ["I can't kneel down, I want that back", "I want that back", false],
+  ["I can't kneel down. I miss it so much", "I miss it so much", false],
+  ["I can't kneel. I never learned to drive, my son takes me.", "I never learned to drive", false],
+  ["I can't kneel. I never learned to swim, and I'd love to now.", "I never learned to swim", true],
+  ["I want to kneel and do the haka with my grandson", "do the haka with my grandson", true],
+  ["I can't kneel down. I want that saddle back", "I want that saddle back", true],
+  ["No puedo arrodillarme. Quiero eso de vuelta", "Quiero eso de vuelta", false],
+  ["Je ne peux plus m'agenouiller. Ça me manque", "Ça me manque", false],
+  ["Ich kann nicht mehr knien. Das will ich wieder", "Das will ich wieder", false],
+  ["Non riesco a inginocchiarmi. Mi manca", "Mi manca", false],
+  ["Já não consigo ajoelhar-me. Quero isso de volta", "Quero isso de volta", false],
+  ["Nie mogę klękać. Brakuje mi tego", "Brakuje mi tego", false],
+  ["Nu mai pot să îngenunchez. Vreau asta înapoi", "Vreau asta înapoi", false],
+  ["Diz çökemiyorum. Bunu geri istiyorum", "Bunu geri istiyorum", false],
+  ["我跪不下去了，我想找回这个", "我想找回这个", false],
+];
+test("what only points to a wish, or goes on with it, is no second one, and neither is what they never did", async () => {
+  const { openVisit } = await import("./helpers/world.mjs");
+  for (const [words, quote, isOne] of BESIDES) {
+    const { visit } = await openVisit({ words: [words] });
+    await visit.finder.learn(words);
+    visit.matchWords();
+    assert.equal(visit.goals[0]?.question, "knee-kneel", words);
+    const before = visit.goals.length,
+      first = [{ quote: visit.goals[0].quote, question: "knee-kneel" }];
+    visit.propose({ joint: "knee", goals: first, unasked: [{ quote, closest: ["knee-walk"] }] });
+    assert.equal(visit.goals.length > 1, isOne, `${words} (${before}): ${visit.goals.map((goal) => goal.quote)}`);
+  }
+});

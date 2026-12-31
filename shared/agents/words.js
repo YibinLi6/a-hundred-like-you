@@ -78,6 +78,15 @@ const ON_THE_PAGE_TOO = new Set([
   "recovery",
   "warning signs",
 ]);
+// "What language do the nurses speak?" "What does the computer do in the operation?" Where a hospital or its people are
+// named, only these ask about the page: "How do the hospitals add up their numbers?" "Can doctors use this?"
+const NAMES_HOSPITALS_TOO = new Set(["hiding", "whoRuns", "purpose"]);
+const HOSPITALS =
+  /\b(?:surgeons?|doctors?|consultants?|nurses?|physios?|hospitals?|theatre|ward|surgery|op|operat\w*|operac\w*|operaz\w*|cirujan\w*|cirurgi\w*|chirurg\w*|medic[oaiu]\w*|enferm\w*|medecins?|docteurs?|infirmi\w*|hopita\w*|arzt\w*|schwestern|pfleger\w*|krankenhaus\w*|klinik\w*|dottor\w*|ospedal\w*|lekarz\w*|pieleg\w*|szpital\w*|asistent\w*|spital\w*|doktor\w*|hemsire\w*|hastane\w*|ameliyat\w*|cerrah\w*)\b|[医醫][生师師院]|大夫|[护護]士|手[术術]/;
+const namesAHospital = (text) => {
+  const { text: folded } = fold(text);
+  return HOSPITALS.test(folded) && !THE_PAGE.test(folded); // "Can the AI get my operation wrong?"
+};
 // The recovery desk has a card on this. "Does somebody come to my home and help?" is not about who is
 // talking here, and "Can I have it if I live alone?" is not for a doctor.
 const isOnTheirOwn = (text) => topicsIn(text).some((topic) => topic === "living alone" || topic === "help at home");
@@ -437,7 +446,9 @@ export class Words extends GoalMatcher {
    */
   asksHowItWorks(text) {
     const kind = HOW_IT_WORKS.find((one) => this.asks(one, text)) ?? null;
-    const isOnTheirs = (one) => topicsIn(one).some((topic) => !(ON_THE_PAGE_TOO.has(topic) && this.asks(kind, one)));
+    const isOnTheirs = (one) =>
+      topicsIn(one).some((topic) => !(ON_THE_PAGE_TOO.has(topic) && this.asks(kind, one))) ||
+      (!NAMES_HOSPITALS_TOO.has(kind) && this.asks(kind, one) && namesAHospital(one));
     return kind && !sentencesIn(text).some(isOnTheirs) ? kind : null;
   }
 
