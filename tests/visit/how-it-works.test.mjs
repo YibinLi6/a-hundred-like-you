@@ -39,6 +39,7 @@ const SAYS = {
   otherSites: (say) => say.otherSites(HOSPITALS),
   tracks: (say) => joined([say.noCookies, say.whoSees]),
   whoRuns: (say) => say.whoRuns(HOSPITALS),
+  whichAi: () => "", // which AI answers and who pays for it is known where one is called
 };
 
 for (const [code, { asked, others }] of Object.entries(TEXTS)) {

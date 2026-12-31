@@ -152,13 +152,13 @@ const words = {
     vreau/vrea/prefer/prefera/vrut să mor/moară | vreau/vrea doar/numai să mor/moară | vrea/prefera/prefer/vreau să fiu moartă/mort | nu mai vreau/vrea trăi | nu vreau/vrea să mai trăiesc/trăiască | nu vreau/vrea să trăiesc/trăiască | sinucid*/sinucis* | vreau/vrea/gândesc/gândește/vine … omor/omoare | nu mai … rost/sens … trăi/trăiesc/viața/~ | ce bun/rost … trăiesc/trăi/~
     mai bine … mort/moartă/muream | capăt … vieții/zilelor | sătul/sătulă/săturat/obosit/obosită de viață | sătul/sătulă/săturat/obosit/obosită să mai trăiesc | mă/mă/se/m-aș/m-aș arunc/aruncă/arunca … balcon/fereastră/geam/pod/bloc/acoperiș/etaj | sar/sară … balcon/fereastră/geam/pod/bloc/acoperiș/etaj | arunc/aruncă/arunca/sar … sub/fața/înaintea … tren/trenul/trenului/mașină/metrou/metroului/camion
     termin/termina cu tot/toate/viața | nu mai vreau să fiu/stau aici | scrisoare de adio | se omoară/spânzură/împușcă/sinucide | mă omor/spânzur/împușc/sinucid | se/mă arunc/aruncă … geam/fereastră/pod/tren/balcon/bloc | să mă omor/arunc/spânzur/sinucid | să se omoare/arunce/sinucidă/spânzure | iau/ia … viața/zilele | își/îmi ia/iau viața/zilele | pun/pune/pună capăt … zilelor/vieții/la/tot
-    nu mai vreau/vrea să trăiesc/trăiască/fiu/fie/exist | termin cu viața/toate/tot/totul | nu mai apuc … dimineața/mâine | scrisoare … adio/rămas`,
+    nu mai vreau/vrea să trăiesc/trăiască/fiu/fie/exist | termin cu viața/toate/tot/totul | nu mai apuc … dimineața/mâine | scrisoare … adio/rămas | nu mi e frică/teamă să/că nu mă mai trezesc`,
   noWaking: "să nu mă mai trezesc | adorm și să nu … trezesc | nu mă mai trezesc niciodată/deloc",
   noPoint: "nu … văd/vede/găsesc … rostul/rost/sensul/sens | nimic nu mai are … rost/sens | nimic nu are … rost/sens | nu mai are rost/sens nimic | nu mai are rost/sens să … trăiesc/continui/ridic/trezesc | nu … rostul să … trăiesc/continui/ridic/trezesc/merg | la ce bun să … trăiesc/ridic/trezesc",
   ofWhat: "rostul/sensul *lor/*ului/*iei/altei/altui/unei/unui/la/în/acestor/acestei | rostul/rost/sensul/sens să … fac/iau/aștept/operez/țin | devreme/coadă | merg la/în/pe",
   wantsNoWaking: "nu mai vreau … să mă trezesc | nu vreau … să mă mai trezesc",
   anaesthetic: "anestezi*/operați*/intervenți*",
-  wakeWith: "trezesc noaptea/de/la/cu/din/în",
+  wakeWith: "trezesc noaptea/de/la/cu/din/în | frică/teamă/groază/tem să/că nu mă mai trezesc",
   harm: `
     să mă tai | automutil* | tăiat/tăiată/rănit/rănită … intenționat/special/dinadins | intenționat/dinadins … tăiat/tăiată/rănit | tai/tăiat venele | mă tai pe mâini/brațe/picioare | lama/lamă/lame … mână/mâini/braț*/încheiet*`,
   hurtsSelf: "vreau/vrea/gândesc/gândește/vine … fac/facă … rău | mi/îmi/își/și fac/face rău | mă/se rănesc/rănește singur* | îmi/își tai/taie venele/mâinile | să mă tai | să-mi fac rău | să-și facă rău",
