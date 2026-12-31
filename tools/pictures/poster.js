@@ -25,6 +25,22 @@ export async function poster(draw) {
   document.documentElement.dataset.ready = "yes";
 }
 
+/**
+ * A flat box, and lines of text. A drawing in a README is 1600 wide and shown at about 830, so 31 pixels are as
+ * large there as the README's own text. `name` is for headings and names.
+ */
+export const tools = (pen, { size: usual = 31, leading: apart = 37, ink = "#1D1B2E" } = {}) => ({
+  box(x, y, wide, tall, colour) {
+    pen.fillStyle = colour;
+    pen.fillRect(x, y, wide, tall);
+  },
+  say(lines, x, y, { size = usual, name = false, colour = ink, leading = apart } = {}) {
+    pen.font = name ? `660 ${size}px Jost` : `400 ${size}px Atkinson`;
+    pen.fillStyle = colour;
+    lines.forEach((line, i) => pen.fillText(line, x, y + i * leading));
+  },
+});
+
 /** Always the same irregularity, between 0 and 1, so that people don't stand in ranks. */
 export const scatter = (n) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
 

@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- What the visitor's browser adds up. One table alone is noise, those of a region are numbers. All of them are real. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>What is added up</title>
+<link rel="stylesheet" href="poster.css">
+<style>:root { --ground: #F9C22E; --ink: #1D1B2E; }</style>
+<body>
+<canvas></canvas>
+<script type="module">
+import { drawPerson, SCENES } from "/shared/crowd/draw.js";
+import { mixed, poster, tools } from "./poster.js";
+import { tables } from "./tables.js";
+
+const REGIONS = ["north-east", "north-west", "yorkshire", "east-midlands", "west-midlands", "east", "london", "south-east", "south-west"];
+const INK = "#1D1B2E", WHITE = "#FFFFFF", PAPER = "#F4EBD8";
+const COLOURS = { ...SCENES.arrive, ground: PAPER, accent: "#D7301F", wear: ["#1F5FA8", "#D7301F", INK, "#F9C22E"] };
+// The first five squares of a table are the example's group: women with a disability who could not kneel at all before.
+// The last two of the five could kneel afterwards with little difficulty, or with none.
+const GROUP = [0, 1, 2, 3, 4], COULD = [3, 4];
+const SIDE = 56, GAP = 26, COLUMNS = 4, DESKS = 470, REAL = 716, SUM = 778;
+
+poster(async (pen, { width, number }) => {
+  const { box, say } = tools(pen), wide = (width - 2 * SIDE - 8 * GAP) / 9, step = wide / COLUMNS, size = step / .62;
+  const plus = (x, y) => { box(x - 9, y - 2.5, 18, 5, INK); box(x - 2.5, y - 9, 5, 18, INK); };
+  box(0, 0, width, DESKS + 62, PAPER);
+  let count = 0, could = 0, women = 0;
+  for (const [r, region] of REGIONS.entries()) {
+    const { count: desks, paint, sum } = await tables(`desks-${region}`), left = SIDE + r * (wide + GAP);
+    // As many desks as there are, each with the table that it publishes.
+    for (let i = desks - 1; i >= 0; i--) {
+      const x = left + (i % COLUMNS + .5) * step, y = DESKS - Math.floor(i / COLUMNS) * size * .46, w = size * .56, h = size * .38;
+      drawPerson(pen, { who: mixed((count + i) % 100), pose: "stand", x, y, size, colours: COLOURS, edge: true });
+      paint(pen, i, { x: x - w / 2, y: y - h, width: w, height: h, ground: INK, edge: 1.5 });
+    }
+    // The tables of a region are one file, which the visitor's browser fetches.
+    for (const i of [2, 1, 0]) paint(pen, i, { x: left + 4 + i * 8, y: DESKS + 22 + i * 8, width: wide - 24, height: 72, ground: WHITE, edge: 4 });
+    // What is left of the region when its tables are added up.
+    const [here, all] = [COULD, GROUP].map((squares) => squares.reduce((all, square) => all + sum(square), 0));
+    say([String(here)], left, REAL, { size: 46, name: true });
+    say([`of ${all.toLocaleString("en")}`], left, REAL + 36, { size: 29 });
+    if (r > 0) { plus(left - GAP / 2, DESKS + 66); plus(left - GAP / 2 - 6, REAL - 14); }
+    count += desks, could += here, women += all;
+  }
+  if (could !== number("example-can") || women !== number("example-people")) throw new Error("The picture would show other numbers than the page.");
+  say([`${count} hospital websites in nine regions`], SIDE, 86, { size: 60, name: true });
+  say(["Each publishes a table that looks like noise.", "No hospital takes part yet. We run them all."], SIDE, 138, { size: 32 });
+  say(["Your browser adds up the tables of a region. The noise cancels out, and real numbers are left:"], SIDE, DESKS + 172, { size: 32 });
+  box(SIDE, SUM, width - 2 * SIDE, 6, INK);
+  say([`= ${number("example")} of 100 people like you`], SIDE, SUM + 84, { size: 68, name: true });
+  say([`${could.toLocaleString("en")} of ${women.toLocaleString("en")} women like you could`, "kneel with little or no difficulty.", "No AI can make this number up."], 990, SUM + 42, { size: 32 });
+});
+</script>

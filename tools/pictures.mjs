@@ -36,7 +36,8 @@ export const PICTURES = [
   { name: "icon", width: 180, height: 180, most: 20, to: "shared/ui/icon-180.png" },
   // In the README.
   { name: "answer", width: 1440, height: 900, density: 2, most: 1200, live: true, to: "docs/pictures/answer.png" },
-  { name: "who-asks-whom", width: 1600, height: 1804, most: 1000, to: "docs/pictures/who-asks-whom.png" },
+  { name: "who-asks-whom", width: 1600, height: 1042, most: 700, to: "docs/pictures/who-asks-whom.png" },
+  { name: "adding-up", width: 1600, height: 918, most: 700, to: "docs/pictures/adding-up.png" },
   { name: "without-us", width: 1600, height: 1700, most: 1000, to: "docs/pictures/without-us.png" },
   // In the README of the guard that others can take, and for our entry.
   { name: "guard", width: 960, height: 640, density: 1.5625, most: 1000, to: "docs/pictures/guard.png" },

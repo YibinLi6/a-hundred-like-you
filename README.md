@@ -39,7 +39,7 @@ Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el
 
 ## Who asks whom
 
-![Four parts. At the top, 256 hospital websites in nine regions, each with a table that looks like noise. Below them, "12 of 100 people like you": your browser fetches nine files and adds them up, so no AI can make this number up. In the middle our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, the recovery desk, the visitor's hospital and Endpoint Primer, by another team. At the foot another website asks ours how many people like her can kneel, and the agent people_like answers: 12 of 100.](docs/pictures/who-asks-whom.png)
+![On the left our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, the recovery desk, the visitor's hospital and Endpoint Primer, by another team. At the foot another website asks ours how many people like her can kneel, and the agent people_like answers: 12 of 100.](docs/pictures/who-asks-whom.png)
 
 There are 259 agentic websites: ours, the evidence desk, the recovery desk and the 256 hospital desks. They stand at 12 web addresses, because the desks of a region share one. All of them run on the official browser runtime of the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web), unmodified.
 
@@ -73,6 +73,8 @@ NHS England protects patients the way many public files do: it blanks them out. 
 The hospital knows all of that, and may not show it. Alone it couldn't say much either. A typical patient finds 28 people like them at their own hospital, and about 4,600 in England.
 
 So each of the 256 hospitals with such answers in the file has a desk here: a small agentic website with a page, a manifest and an agent of its own. A desk publishes its table hidden under random numbers that cancel out only when a whole region is added up. Your browser fetches nine files, one for each region, and adds them up. It asks no agent for that, and no server in the middle sees a table. **Too few alone, enough together.**
+
+![256 hospital websites in nine regions, each with a table that looks like noise. Your browser adds up the tables of a region, the noise cancels out, and real numbers are left, such as 104 of 743 in the first. The nine regions add up to 1,258 of 10,068 women like you, or 12 of 100, who could kneel with little or no difficulty.](docs/pictures/adding-up.png)
 
 In short: ECDH on P-256 between every two desks of a region, HKDF-SHA-256 and AES-CTR for the random numbers, sums modulo 65,536, signed desks, and [an `epoch.json`](docs/ARCHITECTURE.md#hidden-tables) from which the page can check the hash of every table, card and list that it fetches. [The protocol](kit/PROTOCOL.md) has every byte of it. What a desk's agent says about its hospital comes from another file, which the desk publishes openly: one figure for all its patients together, where at least 30 answered.
 

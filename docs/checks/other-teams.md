@@ -209,8 +209,8 @@ in its words. An answer that doesn't come is written down, too.
 The time runs from the tap until the answer stands on our page. So Endpoint Primer's has the time of our free AI in it,
 and Sow Clock's that of our own two websites, which are asked with the same tap.
 
-Up to 29 December 2026 it had asked each of them 3 times, and each had answered 3 times. In the middle, CiteGuard took
-3.7 seconds, Endpoint Primer 4.9 and Sow Clock 1.2. None of them took longer than 6.
+Up to 31 December 2026 it had asked each of them 7 times, and each had answered 7 times. In the middle, CiteGuard took
+3.7 seconds, Endpoint Primer 4.9 and Sow Clock 1.2. None of them took longer than 8.
 
 You can read each try without signing in to GitHub. Open
 [the list of runs](https://github.com/YibinLi6/a-hundred-like-you/actions/workflows/live.yml), pick one, and look for
