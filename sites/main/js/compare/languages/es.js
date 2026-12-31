@@ -30,8 +30,9 @@ export default {
   of: (who, n, could) => `De cada 100 ${who}, ${n} ${could}.`,
   was: (who, n) => `De cada 100 ${who}, la cifra fue ${n}.`,
   both: (who, n, could, others, m) => `De cada 100 ${who}, ${n} ${could}, y de cada 100 ${others}, ${m}.`,
+  bothOfAll: (who, n, could, others, m) => `Entre todas las personas, de cada 100 ${who}, ${n} ${could}, y de cada 100 ${others}, ${m}.`, // not read yet
   everyone: (all) => `Entre todas las personas, la cifra fue ${all} de cada 100.`,
-  ages: (could, a, b, c, d) => `De cada 100 personas menores de 60 años, ${a} ${could}. Entre los 60 y los 69 años, la cifra fue ${b}; entre los 70 y los 79, ${c}, y a partir de los 80, ${d}.`, // not read yet
+  ages: (could, a, b, c, d) => `Entre todas las personas, de cada 100 menores de 60 años, ${a} ${could}. Entre los 60 y los 69 años, la cifra fue ${b}; entre los 70 y los 79, ${c}, y a partir de los 80, ${d}.`, // not read yet
   hardly: "Apenas hay diferencia.",
   chance: "Esa diferencia podría deberse solo al azar.",
 

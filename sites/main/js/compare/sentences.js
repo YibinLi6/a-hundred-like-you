@@ -109,9 +109,9 @@ export function sentencesOn(question, code, { hasAges = true } = {}) {
       const atAges = (kind) => Object.keys(GROUPS[AGE]).map((value) => ref({ fact, value }, kind));
       const told = () => {
         if (fact === AGE && !isNamed && hasAll) return [own.ages(main.could(question), ...atAges()), own[away]];
-        if (!other) return [of(one), own.everyone(all), own[away]];
-        if (fact === AGE || fact === NOW) return [of(one), own.was(who(other), ref(other)), own[away]];
-        return [own.both(who(one), ref(one), could(one), who(other), ref(other)), own[away]];
+        if (!other) return [(own.ofAll ?? own.of)(who(one), ref(one), could(one)), own.everyone(all), own[away]];
+        if (fact === NOW) return [of(one), own.was(who(other), ref(other)), own[away]];
+        return [own.bothOfAll(who(one), ref(one), could(one), who(other), ref(other)), own[away]];
       };
       const toldAlike = () => {
         if (fact === AGE && !isNamed)

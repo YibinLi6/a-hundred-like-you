@@ -22,8 +22,9 @@ export default {
   of: (who, n, could) => `${n} von 100 ${closed(who)} ${could}.`,
   was: (who, n) => `Unter 100 ${closed(who)} waren es ${n}.`,
   both: (who, n, could, others, m) => `${n} von 100 ${closed(who)} ${could}, und unter 100 ${closed(others)} waren es ${m}.`,
+  bothOfAll: (who, n, could, others, m) => `Bei allen zusammen: ${n} von 100 ${closed(who)} ${could}, und unter 100 ${closed(others)} waren es ${m}.`, // not read yet
   everyone: (all) => `Bei allen zusammen waren es ${all} von 100.`, // not read yet
-  ages: (could, a, b, c, d) => `Hier sind alle vier Altersgruppen: ${a} von 100 Menschen unter 60 ${could}. Zwischen 60 und 69 waren es ${b}, zwischen 70 und 79 waren es ${c}, und ab 80 waren es ${d}.`, // not read yet
+  ages: (could, a, b, c, d) => `Hier sind alle vier Altersgruppen, für alle zusammen: ${a} von 100 Menschen unter 60 ${could}. Zwischen 60 und 69 waren es ${b}, zwischen 70 und 79 waren es ${c}, und ab 80 waren es ${d}.`, // not read yet
   hardly: "Das ist kaum ein Unterschied.",
   chance: "Dieser Unterschied könnte auch reiner Zufall sein.",
 

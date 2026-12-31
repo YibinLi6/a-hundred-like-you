@@ -29,10 +29,13 @@ export default {
   afterwards: ({ id, joint }) => AFTERWARDS[id.slice(joint.length + 1)],
 
   of: (who, n, could) => `Of 100 ${who}, ${n} ${could}.`,
+  // The same, and whose they are: an AI translates it for somebody who sees the figures of people like them next to it.
+  ofAll: (who, n, could) => `Of all ${who}, ${n} of 100 ${could}.`,
   was: (who, n) => `Of 100 ${who}, it was ${n}.`,
   both: (who, n, could, others, m) => `Of 100 ${who}, ${n} ${could}, and of 100 ${others}, ${m}.`,
+  bothOfAll: (who, n, could, others, m) => `Among everyone counted here, ${n} of 100 ${who} ${could}, and ${m} of 100 ${others}.`,
   everyone: (all) => `Of everyone, it was ${all}.`,
-  ages: (could, a, b, c, d) => `Of 100 people under 60, ${a} ${could}. Between 60 and 69 it was ${b}, between 70 and 79 it was ${c}, and from 80 on it was ${d}.`,
+  ages: (could, a, b, c, d) => `Of everyone under 60, ${a} of 100 ${could}. Between 60 and 69 it was ${b}, between 70 and 79 it was ${c}, and from 80 on it was ${d}.`,
   hardly: "That is hardly a difference.",
   chance: "Chance alone could make that difference.",
 
