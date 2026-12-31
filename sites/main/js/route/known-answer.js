@@ -8,12 +8,21 @@ import { topicsIn } from "../../agents/topics.js";
 import { fridgeAnswer } from "../fridge-asks.js";
 import { asksAtAPlace, placeNamed, questionForHospital, sayOfAHospital } from "../hospital-desk.js";
 import { overallOf, sentencesIn, worriesOf } from "../sentences.js";
+import { isARemark } from "../visit/goals.js";
 import { whatElse, withWhatElse } from "../what-else.js";
 import { byTopic, plainlyWanted } from "./desks.js";
 import { comparisonAsked, figureMeant, sayFigure } from "./figures.js";
 import { forAnother } from "./for-another.js";
 import { findsGoals, isAWish, startsWithGoals } from "./goals-first.js";
-import { asksAboutThePage, hasACard, namesMore, neverAsked, wishesMore, withoutIsItTrue } from "./kinds.js";
+import {
+  asksAboutThePage,
+  asksWhoKnows,
+  hasACard,
+  namesMore,
+  neverAsked,
+  wishesMore,
+  withoutIsItTrue,
+} from "./kinds.js";
 import { cardMeant, latestWords, questionBesides, questionIn } from "./last-message.js";
 
 // Our sentence for each thing people ask about the page. Asked "Is this the NHS?", a small model
@@ -228,6 +237,11 @@ const ANSWERS = {
     says: ({ finder, words, say }) => joined([say.sorry, finder.namesTheOperation(words) ? say.nobodyCounted : ""]),
   },
   "how many die": { when: ({ finder, words }) => finder.asksAboutDying(words), says: ({ say }) => say.nobodyCounted },
+  // "So nobody knows about riding?" "Is that the same as riding, though?"
+  "whether anybody knows of what nobody was asked about": {
+    when: ({ visit, words }) => (asksWhoKnows(words) || isARemark(words)) && neverAsked(visit, words),
+    says: ({ visit, say }, topic) => sayNeverAsked(visit, topic, say),
+  },
   "how something went that nobody was asked about": {
     when: ({ visit, words, asks, wanted: [tool] }) =>
       asks("went") && (!tool || tool === "my_hospital_desk") && neverAsked(visit, words),

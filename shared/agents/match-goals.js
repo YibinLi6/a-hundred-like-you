@@ -184,12 +184,13 @@ export class GoalMatcher {
     );
   }
 
-  // The word in a clause that names what nobody was asked about: "dancing".
+  // The word in a clause that names what nobody was asked about: "dancing". Chinese has no spaces around it.
   #topicOf(clause, joint) {
     const { text, at } = fold(clause);
     const { index, 0: found } = this.#neverAskedEntry(clause, joint, true).find.exec(text);
-    const start = text.lastIndexOf(" ", index) + 1;
-    const end = `${text} `.indexOf(" ", index + found.length - 1);
+    const isChinese = /\p{Script=Han}/u.test(found);
+    const start = isChinese ? index : text.lastIndexOf(" ", index) + 1;
+    const end = isChinese ? index + found.length : `${text} `.indexOf(" ", index + found.length - 1);
     return clause.slice(at[start], (at[end] ?? clause.length) || clause.length).replace(/[\s\p{P}]+$/u, "");
   }
 

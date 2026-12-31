@@ -35,6 +35,15 @@ const REMARK = new RegExp(
   ].join("|"),
 );
 
+/** Whether a text only compares something with what the page has said. */
+export const isARemark = (text) => REMARK.test(fold(text).text);
+
+// Up to the next comma or full stop: we cut "Montar a cavalo é muito" before "mais difícil do que isso".
+function upToTheNextMark(quote, text) {
+  const at = quote ? text.indexOf(quote) : -1;
+  return at < 0 ? (quote ?? "") : quote + /^[^,;.:!?，。；：！？]*/u.exec(text.slice(at + quote.length))[0];
+}
+
 /** Whether a goal is only the closest question to something that nobody was asked about. In the visitor's own words, or tapped as a picture, it is one of theirs. */
 export const standsIn = ({ from, quote }) => Boolean(from) && !quote;
 
@@ -141,7 +150,7 @@ export class Goals {
     const same = question
       ? this.#all.find((goal) => goal.question === question)
       : (this.#all.find((goal) => !goal.question && fold(goal.quote || "").text === read) ??
-        (REMARK.test(read) ? this.open.findLast((goal) => !goal.question) : undefined));
+        (isARemark(upToTheNextMark(quote, text)) ? this.open.findLast((goal) => !goal.question) : undefined));
     if (same?.state === "dropped") return { why: "The visitor dropped this one." };
     if (same) {
       same.quote ??= quote; // it was tapped first, now the visitor's own words are there too

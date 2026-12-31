@@ -95,6 +95,23 @@ export function neverAsked({ finder, joint }, words) {
   return asked.length || !unasked.length ? null : { name: unasked[0].topic, closest: unasked[0].closest[0] };
 }
 
+// "So nobody knows?" "Was anybody asked about it?" In ten languages, without the marks above their letters.
+const WHO_KNOWS = new RegExp(
+  [
+    "\\b(?:nobody|no ?one|anybody|anyone) (?:\\w+ ){0,3}(?:knows?|knew|asked|counted)\\b|\\b(?:was|were|has|have) (?:nobody|no ?one|anybody|anyone)\\b|\\byou (?:really )?(?:dont|do not|cant|cannot) (?:know|say|tell)\\b|\\b(?:not|anything|nothing) known\\b",
+    "\\b(?:nadie|alguien) (?:\\w+ ){0,3}(?:sabe|sepa|pregunt\\w*)\\b|\\bno se sabe\\b",
+    "\\b(?:personne|quelqu ?un) (?:\\w+ ){0,3}(?:sait|demande\\w*)\\b|\\bon (?:ne |n en )?sait (?:donc )?(?:pas|rien)\\b",
+    "\\b(?:niemand\\w*|keiner|jemand\\w*) (?:\\w+ ){0,4}(?:weiss|gefragt)\\b|\\bweiss (?:\\w+ ){0,3}(?:niemand|keiner|jemand|man)\\b|\\b(?:wurde|hat) (?:\\w+ )?(?:niemand|keiner|jemand)\\b",
+    "\\b(?:nessuno|qualcuno) (?:\\w+ ){0,3}(?:sa|chiest\\w*)\\b|\\bnon si sa\\b",
+    "\\b(?:ninguem|alguem) (?:\\w+ ){0,3}(?:sabe|pergunt\\w*)\\b|\\bnao se sabe\\b",
+    "\\b(?:nikt|ktos|nikogo) (?:\\w+ ){0,3}(?:wie|pytal|pytano|zapytal|zapytano)\\b|\\bnie wiadomo\\b",
+    "\\b(?:nimeni|cineva) (?:\\w+ ){0,3}(?:stie|intreb\\w*)\\b|\\bnu se stie\\b",
+    "\\bkimse\\w* (?:\\w+ ){0,3}(?:bil\\w*|sorul\\w*|sorma\\w*)\\b",
+    "(?:没人|沒人|没有人|沒有人|有人|谁|誰).{0,8}(?:知道|问过|問過|被问|被問|清楚)",
+  ].join("|"),
+);
+export const asksWhoKnows = (text) => WHO_KNOWS.test(fold(text).text);
+
 // --- What they want to do again -------------------------------------------------------------------
 
 /** The scenes in which the page asks what they want to do again. */

@@ -28,7 +28,7 @@ async function rider(words, text) {
 
 test("the rider reads the AI's own fair answer, without the reference", async () => {
   const turn = await rider(
-    "Is that the same as riding though? Getting on a horse is a lot harder than that",
+    "What would you tell a friend of mine who wants to do the same?",
     "I cannot say if it is the same. Nobody was asked about riding horses, only about walking [hip-walk]. Would",
   );
   const read = turn.parts.map(({ text = "" }) => text).join("");
@@ -47,7 +47,10 @@ test("the rider reads the AI's own fair answer, without the reference", async ()
 test("three questions named one after the other are no missing sources either", async () => {
   const closest =
     "The closest questions on this page are about walking [hip-walk], standing [hip-stand], or using transport [hip-transport].";
-  const turn = await rider("So nobody knows about riding?", `Nobody was asked about riding horses. ${closest}`);
+  const turn = await rider(
+    "What did they ask that comes close to my horses?",
+    `Nobody was asked about riding horses. ${closest}`,
+  );
   assert.equal(
     turn.parts.map(({ type, text = "" }) => `${type}: ${text}`).join(""),
     `text: Nobody was asked about riding horses. ${closest.replace(/ \[[^\]]+\]/g, "")}`,
@@ -56,7 +59,7 @@ test("three questions named one after the other are no missing sources either", 
 
 test("an answer with a figure that nobody has counted still asks for the taps first", async () => {
   const turn = await rider(
-    "Is that the same as riding, though? A saddle is higher than that",
+    "What would you tell a friend of mine who wants to do the same?",
     "[count:hip-walk] of 100 people like you could.",
   );
   assert.match(turn.text, /^Please answer the questions about you on the page first, by tapping\./);

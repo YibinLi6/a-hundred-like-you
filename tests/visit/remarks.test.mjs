@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { openVisit } from "./helpers/world.mjs";
+import { load, openVisit } from "./helpers/world.mjs";
 
 const RIDING = "I've ridden horses all my life. How many people get back in the saddle after a new hip?";
 /** The goals after an AI has taken `quote` from `words` for one more wish that nobody was asked about. */
@@ -68,4 +68,36 @@ test("the first thing that somebody says is on the page, whatever it is compared
   const { visit } = await openVisit({ words: [words] });
   visit.propose({ joint: "hip", unasked: [{ quote: words, closest: ["hip-walk"] }] });
   assert.equal(visit.goals.length, 1);
+});
+
+const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
+const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
+/** What the page answers by itself once the wish that nobody was asked about is on it. */
+async function toldOf(wish, words) {
+  const { visit } = await openVisit({ words: [wish] });
+  await visit.finder.learn(wish);
+  visit.propose({ joint: "hip", unasked: [{ quote: wish, closest: ["hip-walk"] }] });
+  for (const { id } of visit.goals) visit.keep(id);
+  visit.go("about");
+  visit.say(words);
+  await Promise.all([visit.finder.learn(words), learn(visit.finder.language)]);
+  return {
+    said: knownAnswer(visit, { named: [], askedAt: new Set(), whichAi: "" }),
+    say: sentencesIn(visit.finder.language),
+  };
+}
+
+test('"So nobody knows?" gets a plain yes, and no request to tap something first', async () => {
+  for (const [wish, words, name] of [
+    [RIDING, "So nobody knows about riding?", "riding"],
+    [RIDING, "Is that the same as riding though? Getting on a horse is a lot harder than that", "riding"],
+    [RIDING, "Why was nobody asked about riding?", "riding"],
+    ["Me encanta montar a caballo. Es la cadera.", "¿Entonces nadie sabe nada de montar a caballo?", "caballo"],
+    ["J'adore monter à cheval. C'est la hanche.", "C'est la même chose que monter à cheval ?", "cheval"],
+    ["Uwielbiam jeździć konno. Chodzi o biodro.", "Czyli nikt nie wie, jak jest z jazdą konną?", "konną"],
+    ["我喜欢骑马。是髋关节的问题。", "所以没有人知道骑马的情况？", "骑马"],
+  ]) {
+    const { said, say } = await toldOf(wish, words);
+    assert.ok(said?.startsWith(say.whatWasHeard([], [name])), `${words}: ${said}`);
+  }
 });
