@@ -1,0 +1,369 @@
+{
+  "en": {
+    "it gets hard to breathe, or you are breathing very fast": {
+      "also": ["H11", "H14"],
+      "asked": [
+        "Is it normal to be short of breath?",
+        "Should I be out of breath as well?",
+        "I'm a bit breathless, is that ok?",
+        "Is it normal to breathe fast?",
+        "My breathing is a bit funny, is that normal?"
+      ]
+    },
+    "your leg hurts or swells and you feel short of breath": {
+      "also": ["H11", "H14"],
+      "asked": [
+        "Is it normal that my leg is sore and I'm breathless?",
+        "Should my leg hurt and my breath be short?",
+        "leg swollen and a bit out of breath, normal?"
+      ]
+    },
+    "your hip or leg hurts or swells and you feel short of breath": {
+      "also": ["H11", "H14"],
+      "asked": [
+        "Is it normal that my hip hurts and I'm short of breath?",
+        "Should my leg be puffy and my breathing bad?"
+      ]
+    },
+    "your chest or upper back hurts": {
+      "also": ["H11", "H14"],
+      "asked": [
+        "Is it normal that my chest hurts?",
+        "Should my upper back hurt as well?",
+        "Is it normal to have pain between my shoulder blades?",
+        "The pain moved from my knee to my chest",
+        "The ache has spread from my hip up into my chest"
+      ]
+    },
+    "your heart is beating very fast, or you have passed out": {
+      "also": [],
+      "asked": [
+        "Should my heart beat so fast?",
+        "Is it normal to have palpitations?",
+        "I fainted this morning, is that normal?"
+      ]
+    },
+    "your leg looks bent or twisted after a fall or an injury": {
+      "also": [],
+      "asked": [
+        "My leg looks bent since I fell, is that normal?",
+        "Should my leg look twisted after a fall?"
+      ]
+    },
+    "you have a very high or very low temperature, or can't stop shivering": {
+      "also": [],
+      "asked": [
+        "Is a temperature of 39 normal?",
+        "Is it normal to have a low temperature?",
+        "Is it normal to shake all over?",
+        "I can't stop shivering, is that normal?"
+      ]
+    },
+    "you are confused or not making sense, or your speech is slurred": {
+      "also": [],
+      "asked": [
+        "Is it normal that he is confused?",
+        "Is it normal to be muddled after the operation?",
+        "Should mum be this confused as well?",
+        "Is it normal that her speech is slurred?"
+      ]
+    },
+    "your skin turns blue, pale or blotchy (on black or brown skin, look at the palms or soles)": {
+      "also": [],
+      "asked": [
+        "Is it normal that my lips are blue?",
+        "Is blotchy skin normal?",
+        "Should I look this pale?",
+        "My toes have gone blue",
+        "my foot has gone blue",
+        "Is it normal that my foot is white?"
+      ]
+    },
+    "you have a rash that does not fade when you press it": {
+      "also": [],
+      "asked": [
+        "Is a rash normal?",
+        "Should I have spots on my leg as well?",
+        "I have a rash that doesn't fade, is that ok?"
+      ]
+    },
+    "you feel unwell and think that something is seriously wrong": {
+      "also": [],
+      "asked": [
+        "Is it normal to feel this ill?",
+        "I don't feel right, is that normal?",
+        "Should I feel this poorly?",
+        "Something feels wrong, is that normal?"
+      ]
+    },
+    "you have fallen and can't get up": {
+      "also": [],
+      "asked": [
+        "I fell and can't get up",
+        "I'm on the floor and can't get up, is that normal?"
+      ]
+    },
+    "you have fallen and may have hurt your head, neck, back or hip": {
+      "also": [],
+      "asked": [
+        "I fell and bumped my head, should I worry?",
+        "I fell over and my back hurts, is that normal?"
+      ]
+    },
+    "your leg throbs or cramps": {
+      "also": ["H11"],
+      "asked": [
+        "Is it normal that my leg throbs?",
+        "Should my leg cramp as well?",
+        "Are leg cramps normal?"
+      ]
+    },
+    "your hip or leg throbs or cramps": {
+      "also": ["H11"],
+      "asked": [
+        "Is it normal that my hip throbs?",
+        "Should my leg cramp at night?"
+      ]
+    },
+    "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": {
+      "also": ["H14", "H11"],
+      "asked": [
+        "Should my calf be warm as well?",
+        "My leg is red, is that normal?",
+        "Is it normal that my leg is darker?",
+        "Is it normal that one leg is bigger?",
+        "Is it normal that my leg is hot?"
+      ]
+    },
+    "you have a high temperature, or feel hot, cold or shivery, but are not very ill": {
+      "also": ["H10", "H27"],
+      "asked": [
+        "Is a slight temperature normal?",
+        "Is it normal to feel hot and cold?",
+        "Is a fever normal?",
+        "Should I feel shivery as well?"
+      ]
+    },
+    "the wound leaks or has pus coming out": {
+      "also": ["H10", "H27"],
+      "asked": [
+        "Is it normal that my wound leaks?",
+        "Should the wound be weeping as well?",
+        "Is a bit of pus normal?",
+        "My scar is oozing, is that ok?"
+      ]
+    },
+    "redness, soreness, swelling or pain in the knee gets worse or does not get better": {
+      "also": ["H10", "H14", "H22", "H27"],
+      "asked": [
+        "Is it normal that the redness is spreading?",
+        "Should the pain be getting worse?",
+        "Is it normal that my knee is more swollen than last week?",
+        "Is it normal that my knee is red?"
+      ]
+    },
+    "redness, soreness, swelling or pain in the hip or leg gets worse or does not get better": {
+      "also": ["H10", "H14", "H22", "H27"],
+      "asked": [
+        "My hip hurts more every day, is that normal?",
+        "Should the pain in my hip be getting worse?",
+        "Is it normal that my hip is redder?"
+      ]
+    },
+    "your hip is swollen and hot, or the skin around it changes colour": {
+      "also": ["H27"],
+      "asked": [
+        "Is it normal that my hip is swollen and hot?",
+        "Should the skin around my hip change colour?"
+      ]
+    },
+    "you are coughing up blood": {
+      "also": [],
+      "asked": [
+        "Is it normal to cough up blood?",
+        "Should there be blood in my spit?"
+      ]
+    },
+    "the knee locks, gives way or clicks painfully": {
+      "also": ["H17", "H27"],
+      "asked": [
+        "Is it normal that my knee locks?",
+        "Should my knee give way?",
+        "My knee clicks and it hurts, is that normal?",
+        "Is it normal that my knee gets stuck?"
+      ]
+    },
+    "you can't move the knee, or can't put any weight on it": {
+      "also": [],
+      "asked": [
+        "Is it normal that I can't move my knee?",
+        "I can't bend my knee at all, is that normal?",
+        "Is it normal that I can't put weight on my leg?"
+      ]
+    },
+    "the knee is very painful, badly swollen or has changed shape": {
+      "also": ["H14"],
+      "asked": [
+        "Is it normal that my knee is a funny shape?",
+        "Has my knee changed shape?",
+        "My knee is very painful and swollen, is that normal?"
+      ]
+    },
+    "you have had a fall and are hurt or feel unwell": {
+      "also": [],
+      "asked": [
+        "I had a fall and feel sore, is that normal?",
+        "I slipped and my hip hurts, should I worry?"
+      ]
+    },
+    "you have knocked your head without falling, and you take blood thinners": {
+      "also": ["H11"],
+      "asked": [
+        "I bumped my head, does that matter?",
+        "I banged my head on the cupboard, is that a problem?",
+        "I knocked my head and take blood thinners, is that ok?"
+      ]
+    },
+    "your new hip suddenly hurts very badly, with or without a fall": {
+      "also": ["H27"],
+      "asked": [
+        "My new hip suddenly hurts, is that normal?",
+        "Is it normal to get a sudden pain in my hip?",
+        "Should my hip hurt this badly all of a sudden?"
+      ]
+    },
+    "your leg suddenly looks shorter, or turned in or out": {
+      "also": [],
+      "asked": [
+        "Is it normal that my leg looks shorter?",
+        "Should my foot point outwards?",
+        "My leg is turned in, is that normal?"
+      ]
+    },
+    "you can't move the hip, can't walk any more, or can't put weight on the leg, even without a fall": {
+      "also": ["H27"],
+      "asked": [
+        "Is it normal that I can't move my hip?",
+        "Is it normal that I can't walk any more?",
+        "I can't put weight on my new hip, is that normal?"
+      ]
+    },
+    "you have very bad hip pain after a fall or an injury": {
+      "also": [],
+      "asked": [
+        "My hip really hurts since I fell, is that normal?",
+        "I had a fall and my hip is agony, should I worry?"
+      ]
+    },
+    "your hip or leg tingles or has lost feeling after a fall or an injury": {
+      "also": [],
+      "asked": [
+        "My leg tingles since I fell, is that normal?",
+        "My leg is numb after a fall, is that ok?",
+        "my foot has gone numb",
+        "I can't feel my toes",
+        "I can't feel my left foot, is that normal?",
+        "no feeling in my foot"
+      ]
+    },
+    "you are not sure whether to call 999": {
+      "also": [],
+      "asked": [
+        "I don't know if I need 999",
+        "How do I know when to call 999?"
+      ]
+    }
+  },
+  "es": {
+    "it gets hard to breathe, or you are breathing very fast": {
+      "also": ["H11", "H14"],
+      "asked": [
+        "¿Es normal que me falte el aire?",
+        "¿Es normal que me cueste respirar?",
+        "Me ahogo un poco al andar, ¿es normal?",
+        "¿Es normal quedarme sin aliento?",
+        "¿Es normal respirar tan rápido?"
+      ]
+    },
+    "your chest or upper back hurts": {
+      "also": ["H11", "H14"],
+      "asked": [
+        "¿Es normal que me duela el pecho?",
+        "¿Tiene que doler también el pecho?",
+        "Noto presión en el pecho, ¿es normal?",
+        "El dolor me ha pasado de la rodilla al pecho"
+      ]
+    },
+    "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": {
+      "also": ["H14", "H11"],
+      "asked": [
+        "¿Tiene que doler también la pantorrilla?",
+        "¿Es normal que tenga la pantorrilla más hinchada?"
+      ]
+    },
+    "the wound leaks or has pus coming out": {
+      "also": ["H10", "H27"],
+      "asked": [
+        "¿Es normal que supure la herida?",
+        "¿Es normal que la herida suelte líquido?",
+        "Me sale un poco de pus de la cicatriz, ¿es normal?",
+        "La venda está mojada, ¿es normal?"
+      ]
+    },
+    "you have a high temperature, or feel hot, cold or shivery, but are not very ill": {
+      "also": ["H10", "H27"],
+      "asked": [
+        "¿Es normal tener un poco de fiebre?",
+        "Tengo décimas, ¿es normal?",
+        "¿Es normal tener escalofríos?",
+        "¿Es normal tener la temperatura alta?"
+      ]
+    }
+  },
+  "zh": {
+    "it gets hard to breathe, or you are breathing very fast": {
+      "also": ["H11", "H14"],
+      "asked": [
+        "有点喘正常吗？",
+        "手术后气短正常吗？",
+        "喘不过气来是正常的吗？",
+        "呼吸有点困难，正常吗？",
+        "呼吸很快正常吗？"
+      ]
+    },
+    "your chest or upper back hurts": {
+      "also": ["H11", "H14"],
+      "asked": [
+        "胸口疼正常吗？",
+        "胸口也会疼吗？",
+        "有点胸闷，正常吗？",
+        "疼从膝盖转到胸口了"
+      ]
+    },
+    "one leg, often the calf, swells more than before, feels hot, or turns red, blue or darker (harder to see on black or brown skin)": {
+      "also": ["H14", "H11"],
+      "asked": [
+        "小腿也应该疼吗？",
+        "一条小腿比较肿，正常吗？"
+      ]
+    },
+    "the wound leaks or has pus coming out": {
+      "also": ["H10", "H27"],
+      "asked": [
+        "伤口渗水正常吗？",
+        "伤口流脓正常吗？",
+        "刀口有点渗液，正常吗？",
+        "纱布湿了，正常吗？"
+      ]
+    },
+    "you have a high temperature, or feel hot, cold or shivery, but are not very ill": {
+      "also": ["H10", "H27"],
+      "asked": [
+        "有点发烧正常吗？",
+        "低烧正常吗？",
+        "体温有点高，正常吗？",
+        "发冷正常吗？"
+      ]
+    }
+  }
+}

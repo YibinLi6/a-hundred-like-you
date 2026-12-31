@@ -7,7 +7,7 @@
     "goals": [],
     "situations": ["after"],
     "when": "urgent",
-    "topics": ["warning signs", "a fall", "giving way"],
+    "topics": ["warning signs", "a fall", "giving way", "signs of danger"],
     "signs": [
       {
         "call": "Call 999 or go to A&E",
@@ -84,7 +84,7 @@
     "goals": [],
     "situations": ["after"],
     "when": "urgent",
-    "topics": ["warning signs", "a fall"],
+    "topics": ["warning signs", "a fall", "signs of danger"],
     "signs": [
       {
         "call": "Call 999 or go to A&E",
@@ -354,7 +354,7 @@
     "goals": ["knee-bleeding", "hip-bleeding", "knee-readmitted", "hip-readmitted"],
     "situations": ["after"],
     "when": "weeks 1 to 2",
-    "topics": ["clots", "bleeding"],
+    "topics": ["clots", "bleeding", "leg cramps"],
     "appliesTo": "People in England in the first weeks after a new knee or hip.",
     "limits": "If you take blood thinners, call 111 if you have knocked your head without falling, and go to A&E after a hard knock. Ask a pharmacist before you add ibuprofen or aspirin of your own, or if you forget a dose. If you take blood thinners already, ask early if they have to stop before the operation.",
     "source": "NHS, After surgery",
@@ -430,7 +430,7 @@
     "goals": ["knee-pain", "hip-pain"],
     "situations": ["after"],
     "when": "weeks 1 to 2",
-    "topics": ["swelling", "bruising", "ice"],
+    "topics": ["swelling", "bruising", "ice", "a sore calf"],
     "appliesTo": "People in England in the first weeks after a new knee or hip.",
     "limits": "Ice wrapped in a towel can help, for up to 15 minutes at a time, but never on bare skin. If you have poor blood flow, thin skin or numb skin, ask first. Keep the dressing dry.",
     "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement",

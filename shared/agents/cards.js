@@ -3,7 +3,7 @@
 
 import { sentencesOf } from "./caption.js";
 import { plain } from "./phrases.js";
-import { hasNoCard, isAside, isElsewhere, SETTINGS, topicsIn } from "./topics.js";
+import { byRank, DANGERS, hasNoCard, isAside, isElsewhere, SETTINGS, topicsIn } from "./topics.js";
 
 const MOST = 4;
 
@@ -49,11 +49,21 @@ const isForJoint =
   ({ joints }) =>
     !joint || !joints?.length || joints.includes(joint);
 
+// "My calf hurts. When can I drive?" Whom to call for that comes first, whatever else they ask.
+function withDangersFirst({ asked, told, question }) {
+  const isDanger = (topic) => DANGERS.includes(topic);
+  return {
+    asked: byRank([...told.filter(isDanger), ...asked]),
+    told: told.filter((topic) => !isDanger(topic)),
+    question,
+  };
+}
+
 // The topics of a request, or null when no card can be on it.
 function subjectsOf(about, words) {
   if (words.byId.has(about)) return { asked: [], told: [], question: about }; // a goal, and nothing that somebody wrote
   if (isElsewhere(about) && !words.jointIn(about)) return null;
-  const named = words.subjectsIn(about);
+  const named = withDangersFirst(words.subjectsIn(about));
   if (!named.asked.length && hasNoCard(named.question)) return null;
   if (words.asksAboutDying(named.question) && named.asked.every((topic) => IN_THEATRE.includes(topic))) return null;
   // "How risky is a new knee?" The words for that are in asks/.
