@@ -107,6 +107,13 @@ export function example(world) {
     );
   });
 
+  test("the link to the four ages speaks of her, as the rest of her page does", async (t) => {
+    const page = await openPage(t, world.sites, { path: "?example" });
+    await seen(page);
+    await page.locator("#answer .info .hint").getByRole("button", { name: "At her age?", exact: true }).click();
+    await page.locator("#compare h2", { hasText: "What was it at her age?" }).waitFor();
+  });
+
   test("it says nowhere that the visitor is the one: not on the page, nor on the paper", async (t) => {
     const page = await openPage(t, world.sites, { path: "?example" });
     await seen(page);

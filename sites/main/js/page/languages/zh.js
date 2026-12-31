@@ -214,6 +214,7 @@ const sentences = {
   "Do you consider yourself to have a disability?": "您认为自己有残疾吗？",
   "Your own view counts. The others were asked the same.": "以您自己的看法为准。其他人当时回答的也是这个问题。",
   "Their own view counts. The others were asked the same.": "以对方自己的看法为准。其他人当时回答的也是这个问题。",
+  "Her own view counts. The others were asked the same.": "以她自己的看法为准。其他人当时回答的也是这个问题。", // not read yet
   "Yes": "是",
   "No": "否",
   "Do you feel anxious or low today?": "您今天感到焦虑或情绪低落吗？",
@@ -588,6 +589,7 @@ const sentences = {
   "Not quite right? Tap to change it.": "不太对？点一下就能改。",
   "At your age?": "您这个年龄呢？",
   "At their age?": "对方这个年龄呢？",
+  "At her age?": "她这个年龄呢？", // not read yet
   "{1}, change this": "{1}，更改这一项",
 
   // These follow each other: "mujeres", "con una discapacidad", "que antes de la operación no podían ...".
