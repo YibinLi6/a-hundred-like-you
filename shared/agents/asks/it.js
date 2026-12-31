@@ -208,7 +208,13 @@ export default {
     senza rispondere/risposta | mancano risposte/persone/dati/gli/le | distort*/rappresentativ*/truccat*/manipolat* | scontenti/lamentoni/insoddisfatt* | mi/ci/si/me/ce fido/fidiamo/fida/fidare | posso/possiamo/può/devo/come fidarmi/fidarci/fidarsi | credere a-questi/a-queste/ai/alle/a-quei/a-quelle/in-questi
     credo a questi/queste/numeri | fidarmi/fidarsi/fidarci | affidabil*/attendibil*/credibil* | numeri/cifre/dati/statistiche/percentuali … vale/valgono/serve/servono/dice/dicono/contano niente/nulla/qualcosa/poco/davvero | che valore ha/hanno | quanto sono sicuri/sicure/esatti/esatte/precisi/precise/veri/vere/affidabili
     margine di errore | il campione`,
-  itsRange: "qual/quali è/sono l/il/gli/i/vostro intervallo/intervalli/margine | intervallo/margine di/per/intorno questa/questo/questi cifra/numero/risultato | questo/vostro intervallo/margine | come … calcolato/calcolata/calcolati/calcolate/calcola",
+  // which share of the people answered, and not of whom something is true
+  howManyAnsweredLast: "che/quale/quanta/quanti/quante … risposto/partecipato/compilato/restituito/rispedito … questionario/sondaggio/modulo | che/quale/quanta/quanti/quante … risposto/partecipato/compilato/restituito/rispedito",
+  itsRange: `qual/quali è/sono l/il/gli/i/vostro intervallo/intervalli di confidenza | margine di/d errore | intervallo/margine … di/per/intorno questa/questo/questi cifra/numero/risultato/percentuale | questo/vostro intervallo/margine
+    come … calcolato/calcolata/calcolati/calcolate/ottenuto questa/queste/questo/questi/la/le/il/i/l/quel/quella cifra/cifre/numero/numeri/percentuale/percentuali/intervallo/margine/stima/@n | come calcolate/calcolano/calcola questa/queste/questo/questi/la/le/il/i/l/quel/quella cifra/cifre/numero/numeri/percentuale/percentuali/intervallo/margine/stima/@n`,
+  itsRangeLast: "come avete calcolato questo/ciò | come lo/la/li calcolate/calcolano",
+  itsRangeAlone: "come è/viene/fu/sono/vengono calcolato/calcolata/calcolati/calcolate | come è stato/stata calcolato/calcolata/calcolati/calcolate | come sono stati/state calcolato/calcolata/calcolati/calcolate | come si calcola | come l/li/le avete/hanno calcolato/calcolata/calcolati/calcolate | come avete calcolato",
+  otherRange: "intervallo/intervalli/margine/ampiezza … movimento/movimenti/flessione/prezzo/prezzi/piega/visite | movimento/flessione … ampiezza/intervallo",
   ownWords: `esagera/esagerano/esagerato/esagerando/esagerazion* | si lamenta/lamentano di/per/sempre | mentono/mentire/bugie/mentito | non ci/l/hanno/ha hanno/ha/mai/neanche/nemmeno/provato provato/provano | neanche/nemmeno/mai provato/provano/provarci | hanno/ha vietato/proibito
     nessuno/qualcuno/medico/dottore controlla/verifica/misura/ha-controllato/ha-verificato | controllato/verificato/misurato da/dal | soggettiv*`,
   partial: "protesi/ginocchio parziale/parziali | parziale/parziali del/di/al ginocchio | parziale o totale/totali/intera | totale o parziale | mezza protesi | mezzo ginocchio | monocompartimental*/unicompartimental* | solo/soltanto una/mezza parte/metà del ginocchio",
@@ -231,8 +237,9 @@ export default {
   coward: "sono/sia/è/essere/faccio … vigliacc*/codard*/stupid*/ridicol*/sciocc*/egoist*/fifon*/esagerat* | vigliacc*/codard* | sto esagerando",
   afraid: "ho/ha/abbiamo/fa/fanno/avere/tanta/molta … paura/terrore/panico | paura di/dell/della | spaventat*/terrorizzat*/atterrit* | mi spaventa/terrorizza",
 
-  owner: `è/siete/sei/fa … nhs | chi … fatto/creato/gestisce/dietro/fa a/questo/questa | chi … il/la/questo/questa sito/pagina | chi vi/ti paga/finanzia | vendete/vende/vendere/vendermi qualcosa/cosa/mi | mi vuole/volete vendere | è/questo … ufficiale/affidabile/truffa/pubblicità
+  owner: `è/siete/sei/fa … nhs | chi … dietro a/questo/questa | chi … il/la/questo/questa sito/pagina | chi vi/ti paga/finanzia | vendete/vende/vendere/vendermi qualcosa/cosa/mi | mi vuole/volete vendere | è/questo … ufficiale/affidabile/truffa/pubblicità
     una truffa | siete/è dell/di/un ospedale | cosa ci guadagnate | chi … guadagna/guadagnano | chi ci guadagna | quale/che azienda/società … sito/pagina | volete/vogliono/vuole/vorreste vendermi/venderci`,
+  ownerLast: "chi … fatto/creato/gestisce/fa questo/ciò",
 
   sells: "vi/ti paga/pagano/finanzia/finanziano/sponsorizza | siete/sei pagati/pagato/pagata/finanziati/finanziato/sponsorizzati | vendete/vendere/vendermi/venderci/vendi/vendono/vende | è/sta/stanno/sia dietro | dietro questo/questa/a/di/tutto | pubblicità | commissione/commissioni/provvigione/provvigioni | lavorate/lavori per | guadagnate/guadagni",
   ai: `intelligenza/ia … dietro/azienda/società | chi … paga/pagato/finanzia … ia/intelligenza/pagina/sito/modello | chi paga/finanzia per/tutto questo/tutto | quanto costa usare/usarlo/usarla | costa … ia/pagina/sito/modello | questo/tutto/ia/pagina/sito/servizio è … gratis/gratuito/gratuita | è questo/tutto gratis/gratuito | è questa pagina/ia … gratis/gratuita
