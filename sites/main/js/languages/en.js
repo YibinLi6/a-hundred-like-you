@@ -115,7 +115,7 @@ export default {
   redone: "Only first operations are counted here, so this can't say how it goes when a new joint is replaced again.",
   paid: "Only operations that the NHS paid for are counted here, wherever they were done.",
   waiting: "Everybody counted here had the operation, so this can't say what waiting would do.",
-  whoAnswered: "Only people who answered both times are counted here, and nobody knows how the others did.",
+  whoAnswered: "About one in four told the NHS how it went; only they are counted here, and nobody knows how the others did.",
   ifTheyDidWorse: (worse, everyone) => `If they did as much worse as people who needed help with the form, it would be ${worse} of 100 for everyone, and not ${everyone}.`,
   howSure: "There is more under \"How sure is this?\" on this page.",
   nobodyCounted: "Nobody counted that here. Your surgeon can tell you the risk for someone with your health.",

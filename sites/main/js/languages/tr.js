@@ -144,7 +144,7 @@ export default {
   redone: "Burada yalnızca ilk ameliyatlar sayılıyor, bu yüzden bu sayfa bir protez yeniden değiştirildiğinde nasıl olduğunu söyleyemez.",
   paid: "Burada yalnızca NHS'nin ödediği ameliyatlar sayılıyor, nerede yapılmış olurlarsa olsunlar.",
   waiting: "Burada sayılan herkes ameliyat oldu, bu yüzden bu sayfa beklemenin ne getireceğini söyleyemez.",
-  whoAnswered: "Burada yalnızca iki kez de yanıt verenler sayılıyor, ötekilerin nasıl olduğunu kimse bilmiyor.",
+  whoAnswered: "Yaklaşık her dört kişiden biri nasıl geçtiğini NHS'ye anlattı; burada yalnızca onlar sayılıyor, ötekilerin nasıl olduğunu kimse bilmiyor.", // not read yet
   ifTheyDidWorse: (worse, everyone) => `Onlarda durum, formda yardım gerekenlerdeki kadar daha kötü olsaydı, herkes arasında 100 kişiden ${everyone} değil, ${worse} kişi olurdu.`,
   howSure: "Bu sayfadaki \"How sure is this?\" bölümü daha fazlasını anlatır.",
   nobodyCounted: "Bunu burada kimse saymadı. Sizin sağlık durumunuzdaki biri için riski cerrahınız söyleyebilir.",

@@ -143,7 +143,7 @@ export default {
   redone: "Aici sunt numărate doar primele operații, așa că pagina aceasta nu poate spune cum este când o proteză se schimbă din nou.",
   paid: "Aici sunt numărate doar operații plătite de NHS, oriunde au fost făcute.",
   waiting: "Toți cei numărați aici au fost operați, așa că pagina aceasta nu poate spune ce s-ar întâmpla dacă se așteaptă.",
-  whoAnswered: "Aici sunt numărați doar cei care au răspuns de ambele ori, și nimeni nu știe cum le merge celorlalți.",
+  whoAnswered: "Cam una din patru persoane a spus NHS-ului cum i-a mers; doar aceste persoane sunt numărate aici, și nimeni nu știe cum le merge celorlalte.", // not read yet
   ifTheyDidWorse: (worse, everyone) => `Dacă le-ar fi mers mai rău în aceeași măsură ca celor care au avut nevoie de ajutor la formular, ar fi ${worse} din 100 pentru toți, și nu ${everyone}.`,
   howSure: "Partea \"How sure is this?\" de pe pagină spune mai multe.",
   nobodyCounted: "Nimeni nu a numărat asta aici. Chirurgul vă poate spune care este riscul pentru cineva cu sănătatea dumneavoastră.",

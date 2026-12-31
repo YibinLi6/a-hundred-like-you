@@ -143,7 +143,7 @@ export default {
   redone: "Aquí solo se cuentan las primeras operaciones, así que esta página no puede decir cómo va cuando una prótesis se cambia otra vez.",
   paid: "Aquí solo se cuentan operaciones que pagó el NHS, se hicieran donde se hicieran.",
   waiting: "Aquí todas las personas se operaron, así que esta página no puede decir qué pasaría si se espera.",
-  whoAnswered: "Aquí solo se cuenta a quienes respondieron las dos veces, y nadie sabe cómo les fue a las demás personas.",
+  whoAnswered: "Cerca de una de cada cuatro personas contó al NHS cómo le fue; aquí solo se cuenta a esas personas, y nadie sabe cómo les fue a las demás.", // not read yet
   ifTheyDidWorse: (worse, everyone) => `Si les hubiera ido peor en la misma medida que a quienes necesitaron ayuda con el formulario, serían ${worse} de cada 100 entre todas las personas, y no ${everyone}.`,
   howSure: "El apartado \"¿Es fiable esta cifra?\" de esta página explica más.",
   nobodyCounted: "Nadie contó eso aquí. Su cirujano puede decirle cuál es el riesgo para alguien con su salud.",

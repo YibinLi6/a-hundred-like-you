@@ -149,7 +149,7 @@ export default {
   redone: "Liczone są tu tylko pierwsze operacje, więc ta strona nie powie, jak jest, gdy protezę wymienia się ponownie.",
   paid: "Liczone są tu tylko operacje opłacone przez NHS, bez względu na to, gdzie je zrobiono.",
   waiting: "Wszyscy policzeni tutaj przeszli operację, więc ta strona nie powie, co dałoby czekanie.",
-  whoAnswered: "Liczone są tu tylko osoby, które odpowiedziały dwa razy, i nikt nie wie, co u pozostałych.",
+  whoAnswered: "Mniej więcej jedna osoba na cztery powiedziała NHS, jak jej poszło; tylko te osoby są tu liczone, i nikt nie wie, co u pozostałych.", // not read yet
   ifTheyDidWorse: (worse, everyone) => `Gdyby u nich było gorzej o tyle, co u osób, którym ktoś pomagał z formularzem, byłoby to ${worse} na 100 wśród wszystkich, a nie ${everyone}.`,
   howSure: "Więcej jest na tej stronie w części \"How sure is this?\".",
   nobodyCounted: "Tego nikt tu nie policzył. Chirurg może powiedzieć, jakie jest ryzyko przy takim stanie zdrowia.",
