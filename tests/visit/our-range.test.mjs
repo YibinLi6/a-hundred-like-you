@@ -60,6 +60,54 @@ const OURS = [
   "Bunun güven aralığı ne kadar ve nasıl hesaplandı?",
   "这个数字的置信区间是多少？怎么算出来的？",
 ];
+/** How a figure was worked out, and next to it what else is worked out, or has a range. */
+const WORKED_OUT = {
+  en: [
+    ["How is the 14 calculated?", "How was that number worked out?", "And the range on it?"],
+    [
+      "How is my sick pay calculated?",
+      "How do they calculate the waiting list?",
+      "What's the range on that knee, how far does it bend?",
+      "How is the price range worked out?",
+    ],
+  ],
+  es: [
+    ["¿Cómo se calcula este número?", "¿Cómo se calculó?"],
+    ["¿Cómo se calcula la lista de espera?", "¿Cuál es el rango de movimiento normal?"],
+  ],
+  fr: [
+    ["Comment avez-vous calculé ce chiffre ?", "Comment est-ce calculé ?"],
+    ["Comment est calculé mon arrêt de travail ?", "Quelle est la fourchette de prix ?"],
+  ],
+  de: [
+    ["Wie habt ihr diese Zahl berechnet?", "Wie wurde das berechnet?"],
+    ["Wie wird das Krankengeld berechnet?", "Tut dieser Bereich weh?"],
+  ],
+  it: [
+    ["Come è stato calcolato questo numero?", "Come si calcola?"],
+    ["Come viene calcolata la lista d'attesa?", "Come si calcola la malattia?"],
+  ],
+  pt: [
+    ["Como foi calculado este número?", "Como é que isto foi calculado?"],
+    ["Como se calcula a lista de espera?", "Como é calculada a baixa?"],
+  ],
+  pl: [
+    ["Jak obliczono tę liczbę?", "Jak to obliczyliście?"],
+    ["Jak obliczany jest czas oczekiwania?", "Jak się liczy zwolnienie?"],
+  ],
+  ro: [
+    ["Cum a fost calculată cifra asta?", "Cum ați calculat asta?"],
+    ["Cum e calculată lista de așteptare?", "Cum se calculează concediul medical?"],
+  ],
+  tr: [
+    ["Bu sayı nasıl hesaplandı?", "Nasıl hesapladınız?"],
+    ["Bekleme süresi nasıl hesaplanıyor?", "Hastalık parası nasıl hesaplanıyor?"],
+  ],
+  zh: [
+    ["这个数字怎么算的？", "怎么算出来的？"],
+    ["住院费怎么算的？", "等手术的时间是怎么算的？", "膝盖活动范围是多少？"],
+  ],
+};
 const A_WORD = [
   "What does confidence interval mean?",
   "What is a confidence interval?",
@@ -112,3 +160,15 @@ test("another range, or something else that is worked out, is not about the figu
     assert.notEqual(said, say.itsRange, words);
   }
 });
+
+for (const [code, [ours, others]] of Object.entries(WORKED_OUT))
+  test(`${code}: how our figure was worked out is one question, and how anything else is another`, async () => {
+    for (const words of ours) {
+      const { said, say } = await asking(words);
+      assert.equal(said, say.itsRange, words);
+    }
+    for (const words of others) {
+      const { said, say } = await asking(words);
+      assert.notEqual(said, say.itsRange, words);
+    }
+  });

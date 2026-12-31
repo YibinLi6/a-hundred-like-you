@@ -2,7 +2,7 @@
 export default {
   treatment: "@training/ameliyat*/tedavi*/terapi*/protez*/seans*",
   costs: "ücretsiz/bedava/ücretli/paralı/ödüyor*/öde*/para/lira/ücret*",
-  quiet: "yeni diz*/kalça* … işe/yarar/yardım* | ameliyat … işe/yarar/yardım*/düzel*",
+  quiet: "diye cevap/yanıt verdi | diye cevapladı/yanıtladı | yeni diz*/kalça* … işe/yarar/yardım* | ameliyat … işe/yarar/yardım*/düzel*",
   training: "egzersiz*/fizik/fizyoterapi*/rehabilitasyon*/antrenman*/ders/dersi/dersler/jimnastik/denge/ağırlık*",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   verdict: "bu/bunlar gerçek/gerçekten mi/doğru-mu | normal/olağan/sık/tehlikeli/ciddi/kötü/sorun/problem/endişe*/merak/doğru/geçer/geçecek/geçiyor/kalıcı/sürer/sürecek/döner/neden/sebep/risk/mümkün/serbest/mi/mı/mu/mü/bu",
@@ -174,7 +174,11 @@ export default {
   whySix: "altı/6 ay … erken/kısa/yeterli/az/yeter | sadece/yalnız/yalnızca altı/6 | neden/niye/niçin … altı/6 ay* | neden/niye daha sonra/geç",
   doubt: `dörtte biri/bir … cevap*/yanıt*/doldur* | dört/4 kişiden biri | sadece/yalnız/yalnızca dörtte/dört/birkaç/bir-kısmı … cevap*/yanıt*/doldur* | cevap/yanıt vermeyen*/vermemiş/vermedi/vermiyor*/vermezse | cevaplamayan*/yanıtlamayan*/doldurmayan*/cevapsız | geri kalan* … cevap*/yanıt*/ne/nasıl | yanlı/tarafsız/çarpıtılmış/temsil*
     güven*/inan* … rakam*/sayı*/veri*/istatistik*/sonuç*/bunlara/buna | rakam*/sayı*/veri*/istatistik*/sonuçlar*/bunlara/buna … güven*/inan* | ne kadar güvenilir/doğru/kesin/sağlam | güvenilir mi | hata payı | örneklem* | kaç kişi* … doldur*/cevapla*/yanıtla*`,
-  itsRange: "bunun/bu/sizin/rakamın/sayının … güven aralığı* | güven aralığı* … kadar/kaç | nasıl hesapla*/hesapladınız/hesaplandı/hesaplanıyor/hesaplıyorsunuz",
+  // which share of the people answered, and not of whom something is true
+  howManyAnsweredLast: "yüzde/yüzdesi/oranı/oranda/kaçı/kaç/kısmı … cevapladı/yanıtladı/doldurdu/katıldı/cevaplamış/yanıtlamış | yüzde/yüzdesi/oranı/oranda/kaçı/kaç/kısmı … cevap/yanıt verdi/vermiş | yüzde/yüzdesi/oranı/oranda/kaçı/kaç/kısmı … geri gönderdi",
+  itsRange: "bunun/bu/sizin/rakamın/sayının … güven aralığı* | güven aralığı* … kadar/kaç | bu/bunu/bunlar/bunları nasıl hesapla*/hesaplad*/hesapland* | bu/şu sayı/sayıyı/sayılar/sayıları/rakam/rakamı/rakamlar/rakamları/oran/oranı/yüzde/yüzdeyi/aralık/aralığı/@n nasıl hesapla*/hesapland*",
+  itsRangeAlone: "nasıl hesaplanır/hesaplanmış/hesapladınız/hesaplandı/hesaplanıyor/hesaplıyorsunuz",
+  otherRange: "hareket*/bükülme*/bükme*/fiyat* … aralı* | aralı*/aralığı* … hareket*/bük*/fiyat*",
   ownWords: "abart*/yalan* | kendi/kendileri … değerlendir*/doldur*/söyle*/beyan*/anlat* | beyan* | dürüst* … cevap*/yanıt* | hiç dene*/denemem*/denememiş* | denemeden | doktor*/biri*/hemşire* … kontrol*/ölç*/denetl*/muayene* | öznel/nesnel/sübjektif/objektif",
   partial: `yarım/parsiyel/unikompartmantal* protez*/diz* | parsiyel | dizin yarısı/bir-kısmı | kısmi/kısmî protez*`,
   both: "iki/çift/her-iki diz*/kalça*/bacak*/taraf*/eklem* | ikisi birden/de | ikinci/öbür/diğer/öteki diz*/kalça*/bacak*/taraf* … da/de/önce/sonra/zaten/ameliyat*/protez*/yap* | zaten/önceden … protez* var*/taktır* | hem diz* hem kalça*",

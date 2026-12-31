@@ -182,9 +182,10 @@ for (const code of LANGUAGES) {
     await learn(code);
     const say = (await load(`sites/main/js/languages/${code}.js`)).default;
     const ready = sentencesIn(code);
-    const own = Object.values(say)
-      .filter((sentence) => typeof sentence === "string")
-      .map((text) => ({ text }));
+    // "About one in four" is the page's own number: what-else.test.mjs holds it against facts.json.
+    const own = Object.entries(say)
+      .filter(([, sentence]) => typeof sentence === "string")
+      .map(([name, text]) => ({ text, ...(name === "whoAnswered" && { told: text }) }));
     for (const question of catalogue.questions) {
       const told = sentencesIn("en").figureOf(question, "everyone"); // "on one or two nights in four weeks"
       for (const text of [
