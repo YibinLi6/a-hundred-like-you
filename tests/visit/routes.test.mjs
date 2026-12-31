@@ -174,6 +174,15 @@ test("a calf that hurts before the operation is told next to a wish, and asks no
   }
 });
 
+test("how many still have sudden sharp pains stays a question about figures", async () => {
+  const words = "How many still have sudden sharp pains after a new hip?";
+  for (const visit of [(await openVisit()).visit, await hearing()]) {
+    visit.say(words);
+    visit.matchWords();
+    assert.deepEqual(toolsWanted(visit), ["evidence"]);
+  }
+});
+
 // Somebody has said one wish, and the page shows what it heard.
 async function hearing() {
   const { visit } = await openVisit({ words: ["I want to kneel in my garden again"] });
