@@ -227,7 +227,7 @@ export default {
   coward: "sou/é/estou/seja/ser … cobarde/covarde/medricas/tola/tolo/ridícul*/parva/parvo/egoísta/exagerad* | cobarde/covarde | estou a exagerar",
   afraid: "tenho/tem/temos/com/muito/mete/dá … medo/pavor/pânico/terror | medo de/da/do | assustad*/apavorad*/aterrorizad* | me assusta | assusta me",
 
-  owner: `é/são/faz/pertence … nhs | é … serviço de saúde | quem … fez/criou/gere/trás/faz isto/isso/disto/disso | quem … desta/deste página/site | quem … a/o/esta/este página/site | quem vos/lhe/lhes/te paga/financia | vender me/algo/alguma | me vender | vendem alguma/algo | é/isto/isso … oficial/burla/fraude/golpe/publicidade/confiável
+  owner: `é/são/faz/pertence … nhs | é … serviço de saúde | quem … fez/criou/gere/trás/faz isto/isso/disto/disso | quem … fez/criou/gere/faz este/esta serviço/ferramenta/assistente/projeto/aplicação/aplicativo/app/chat/chatbot/programa/balcão | quem … desta/deste página/site | quem … a/o/esta/este página/site | quem vos/lhe/lhes/te paga/financia | vender me/algo/alguma | me vender | vendem alguma/algo | é/isto/isso … oficial/burla/fraude/golpe/publicidade/confiável
     uma burla/fraude | são do/de hospital/um | que ganham com | quem … ganha/lucra … dinheiro/isto/isso/com | que/qual empresa … página/site/isto`,
 
   sells: "vos/te/lhes paga/pagam/financia/financiam/patrocina | paga/pagam/financia a vocês/você | vocês são pagos/financiados/patrocinados | vendem/vender/vendes/vende/vendendo | por trás | atrás desta/deste/disto/disso | publicidade/anúncio/propaganda | comissão/comissões | trabalham/trabalhas para | ganham/ganhas com/alguma/algo",

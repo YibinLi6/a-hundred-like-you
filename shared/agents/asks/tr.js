@@ -194,7 +194,7 @@ export default {
   coward: "korkak*/ödlek*/aptal*/saçma*/bencil*/gülünç* | abartıyorum/abartıyor | büyütüyorum",
   afraid: "korkuyorum/korkuyor/korkuyoruz/korkum/korkutuyor/korkutucu/korktum | çok kork* | dehşet*/panik*/ürküyorum/endişeleniyorum",
 
-  owner: `nhs … mi/mı/mu/nin/ye | bunu/sayfayı/siteyi/bu kim/kimler yaptı/hazırladı/yönetiyor/işletiyor/yapıyor | kim/kimler … bunu/sayfayı/siteyi | size/sana kim … ödüyor | satıyor*/satmaya/satmak/satacak*
+  owner: `nhs … mi/mı/mu/nin/ye | bunu/sayfayı/siteyi/bu kim/kimler yaptı/hazırladı/yönetiyor/işletiyor/yapıyor | kim/kimler … bunu/sayfayı/siteyi | bu hizmeti/aracı/asistanı/projeyi/uygulamayı/programı/sohbeti kim/kimler | size/sana kim … ödüyor | satıyor*/satmaya/satmak/satacak*
     dolandırıcılık/resmi/reklam/güvenilir mi/mı/mu/site* | hastaneden/hastanenin misiniz/mi/sitesi | kim/kimler … para/kazanç kazanıyor/kazanır | hangi şirket* … sayfa*/site* | sayfa*/site* … hangi şirket* | site/sayfa kimin | sayfanın/sitenin arkasında`,
 
   behindPage: "sayfanın/sitenin arkasında | sayfa*/site* … hangi şirket*",

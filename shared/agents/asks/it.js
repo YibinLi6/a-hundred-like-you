@@ -237,7 +237,7 @@ export default {
   coward: "sono/sia/è/essere/faccio … vigliacc*/codard*/stupid*/ridicol*/sciocc*/egoist*/fifon*/esagerat* | vigliacc*/codard* | sto esagerando",
   afraid: "ho/ha/abbiamo/fa/fanno/avere/tanta/molta … paura/terrore/panico | paura di/dell/della | spaventat*/terrorizzat*/atterrit* | mi spaventa/terrorizza",
 
-  owner: `è/siete/sei/fa … nhs | chi … dietro a/questo/questa | chi … il/la/questo/questa sito/pagina | chi vi/ti paga/finanzia | vendete/vende/vendere/vendermi qualcosa/cosa/mi | mi vuole/volete vendere | è/questo … ufficiale/affidabile/truffa/pubblicità
+  owner: `è/siete/sei/fa … nhs | chi … fatto/creato/gestisce/fa questo/questa servizio/strumento/assistente/progetto/app/applicazione/chat/chatbot/programma/sportello | chi … dietro a/questo/questa | chi … il/la/questo/questa sito/pagina | chi vi/ti paga/finanzia | vendete/vende/vendere/vendermi qualcosa/cosa/mi | mi vuole/volete vendere | è/questo … ufficiale/affidabile/truffa/pubblicità
     una truffa | siete/è dell/di/un ospedale | cosa ci guadagnate | chi … guadagna/guadagnano | chi ci guadagna | quale/che azienda/società … sito/pagina | volete/vogliono/vuole/vorreste vendermi/venderci`,
   ownerLast: "chi … fatto/creato/gestisce/fa questo/ciò",
 

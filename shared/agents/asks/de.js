@@ -276,7 +276,7 @@ export default {
   coward: "bin/bist/ist/sei/wäre/ich … feig/feige/feigling/dumm/albern/lächerlich/egoistisch/blöd/angsthase/weichei/überempfindlich/kindisch | feigling | stelle/stell … an",
   afraid: "habe/hat/hab/haben/macht/machen/vor … angst/panik/bammel/schiss | angst vor | fürchte/fürchtet/graut/ängstlich/verängstigt",
 
-  owner: `ist/gehört das/dies/diese/es/hier … nhs | sind/bist sie/du … nhs | wer … diese/die/dieser/das seite/website | wer hat das gemacht | wer steckt dahinter | wer bezahlt/zahlt/finanziert sie/euch/dich | verkaufen/verkauft sie/mir/ihr/man | mir/uns … verkaufen
+  owner: `ist/gehört das/dies/diese/es/hier … nhs | sind/bist sie/du … nhs | wer … diese/die/dieser/das seite/website | wer … diesen/dieses/diese/dieser/den dienst/angebot/werkzeug/assistenten/chatbot/projekt/app/schalter/ratgeber | wer betreibt/macht das/dies hier | wer hat das gemacht | wer steckt dahinter | wer bezahlt/zahlt/finanziert sie/euch/dich | verkaufen/verkauft sie/mir/ihr/man | mir/uns … verkaufen
     ist das/es/die/diese … seriös/betrug/abzocke/offiziell/werbung | sind sie vom/von/aus | was haben sie davon | wer verdient … daran/damit/dabei/geld | welche firma … seite/website | welches unternehmen … seite/website | wem gehört diese/die/das/dies | hinter dieser/der/eurer/ihrer seite/website/webseite/homepage`,
 
   behindPage: "hinter dieser/der/eurer/ihrer seite/website/webseite/homepage",
