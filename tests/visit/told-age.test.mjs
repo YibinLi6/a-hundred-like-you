@@ -47,6 +47,12 @@ const ASKED = [
   ["And by age?", ["I'm 74"], null],
   ["What about people my age?", ["I want to kneel"], null],
   ["What about people my age?", ["I'm 74", "I'm nearly 85"], null],
+  ["What about people my age?", ["I'm nearly 85"], "80 or over"],
+  ["What about people my age?", ["I'm nearly 60 and want to run"], null],
+  ["What about people my age?", ["I'm 74 years old and live alone. My husband is 81."], "70 to 79"],
+  ["What about men his age?", ["I'm 74 years old and live alone. My husband is 81."], "80 or over"],
+  ["What about people my age?", ["Because I'm 74, they won't hurry"], "70 to 79"],
+  ["What about people my age?", ["82 year old widow, can't kneel"], "80 or over"],
   ["What about people my age?", ["My pain score is 74"], null],
   ["Et les autres ?", ["J'ai 81 ans"], null],
   ["What about people my age?", ["I swim, 60 lengths, twice a week"], null],
@@ -56,6 +62,128 @@ const ASKED = [
 
 test("an age that they told counts for people their age, and no other number does", () => {
   for (const [question, before, age] of ASKED) assert.equal(toldAge(question, before), age, `${before} ${question}`);
+});
+
+/** A question for people their own age in each language, and what tells of another age than theirs now. */
+const NOT_THEIRS = {
+  en: [
+    "What about people my age?",
+    "My husband, 81, helps me with my socks. I want to kneel again.",
+    "Mum, 82, had both done.",
+    "My mum (84) had hers done.",
+    "My daughter, 48, does my shopping",
+    "My neighbour Edna, 79, can kneel after hers.",
+    "My mother-in-law, 91, had it",
+    "My wife, aged 78, had it",
+    "I have a son who's 45 years old",
+    "My mam 82 had it done",
+    "My surgeon is 45.",
+    "I don't want to wait until I'm 80",
+    "I was told to wait until I'm 60",
+    "What if I'm 80 by then?",
+    "By the time I'm 80 I can't",
+    "I feel like I'm 90",
+    "I want to walk like I was 40",
+    "I had my first knee at 62",
+    "I had my hip done when I was 62 years old",
+    "I'll be 80 next month",
+    "I live at 74, High Street",
+  ],
+  es: [
+    "¿Y la gente de mi edad?",
+    "Mi marido, 81 años, me ayuda.",
+    "Mi marido tiene 81 años.",
+    "Mi hija, 48, vive conmigo",
+    "No quiero esperar hasta los 80",
+    "Me operaron cuando tenía 62 años",
+    "Me siento como si tuviera 90 años",
+  ],
+  fr: [
+    "Et les gens de mon âge ?",
+    "Mon mari, 81 ans, m'aide.",
+    "Ma fille, 48 ans, vit avec moi",
+    "Mon mari a 81 ans.",
+    "Je ne veux pas attendre d'avoir 80 ans",
+    "On m'a opérée quand j'avais 62 ans",
+  ],
+  de: [
+    "Und Leute in meinem Alter?",
+    "Mein Mann, 81, hilft mir.",
+    "Meine Tochter, 48, wohnt bei mir",
+    "Mein Mann ist 81.",
+    "Ich will nicht warten, bis ich 80 bin",
+    "Wenn ich 80 bin, ist es zu spät",
+    "Als ich 62 war, bekam ich das erste Knie",
+  ],
+  it: [
+    "E per gli uomini della mia età?",
+    "Mio marito, 81 anni, mi aiuta.",
+    "Mia figlia, 48 anni, vive con me",
+    "Non voglio aspettare finché non ho 80 anni",
+    "Quando avevo 62 anni mi hanno operato",
+  ],
+  pt: [
+    "E as pessoas da minha idade?",
+    "O meu marido, 81 anos, ajuda-me.",
+    "A minha filha, 48 anos, vive comigo",
+    "Não quero esperar até ter 80 anos",
+    "Quando tinha 62 anos fui operada",
+  ],
+  pl: [
+    "A ludzie w moim wieku?",
+    "Mój mąż, 81 lat, mi pomaga.",
+    "Moja córka, 48 lat, mieszka ze mną",
+    "Mama ma 82 lata.",
+    "Nie chcę czekać, aż będę mieć 80 lat",
+    "Kiedy miałam 62 lata, miałam operację",
+  ],
+  ro: [
+    "Dar oamenii de vârsta mea?",
+    "Soțul meu, 81 de ani, mă ajută.",
+    "Fiica mea, 48 de ani, stă cu mine",
+    "Nu vreau să aștept până am 80 de ani",
+    "Când aveam 62 de ani m-au operat",
+  ],
+  tr: [
+    "Peki benim yaşımdakiler?",
+    "Kocam, 81, bana yardım ediyor.",
+    "Annem 82 yaşında.",
+    "80 yaşına kadar beklemek istemiyorum",
+    "62 yaşındayken ameliyat oldum",
+  ],
+  zh: [
+    "我这个年纪的人呢？",
+    "老伴81岁，帮我穿袜子",
+    "儿子45岁，和我住",
+    "我妈82岁，膝盖疼",
+    "82岁的妈妈想跪下",
+    "我不想等到80岁",
+    "等我80岁就太晚了",
+    "我62岁时做了第一个膝盖",
+    "我觉得自己像90岁",
+  ],
+};
+
+test("somebody else's age, one to come and one long gone are no age of theirs, in ten languages", () => {
+  for (const [question, ...before] of Object.values(NOT_THEIRS))
+    for (const said of before) assert.equal(toldAge(question, [said]), null, said);
+});
+
+test("an age behind somebody is that person's, and nobody else's", () => {
+  for (const [question, said, age] of [
+    ["What about men his age?", "My husband, 81, helps me. I'm 74.", "80 or over"],
+    ["What about people her age?", "Mum, 82, wants to kneel.", "80 or over"],
+    ["What about people her age?", "My mum wants to kneel. I'm 52, she's 81", "80 or over"],
+    ["What about men his age?", "Dad's 77. Mum's 86, both bad knees", "70 to 79"],
+    ["What about men his age?", "My wife is 74. My brother wants to know.", null],
+    ["What about people her age?", "My wife is 74. My mother-in-law is 91.", null],
+    ["What about people her age?", "My mum wants to kneel. My sister, 58, asks for her.", null],
+    ["What about people her age?", "I'm 52. My mum wants to kneel.", null],
+    ["Und Leute in seinem Alter?", "Mein Mann, 81, will wieder knien.", "80 or over"],
+    ["¿Y la gente de su edad?", "Mi marido, 81 años, quiere arrodillarse", "80 or over"],
+    ["他这个年纪的人呢？", "老公81岁，想跪下", "80 or over"],
+  ])
+    assert.equal(toldAge(question, [said]), age, `${said} ${question}`);
 });
 
 /** Somebody with a figure on the page, who asks this next. */
