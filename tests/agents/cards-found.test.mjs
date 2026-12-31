@@ -160,6 +160,74 @@ test("a pain that gets worse from day to day, or in the chest, is a sign, whatev
     assert.ok(topicsIn(text).includes("signs of danger"), text);
 });
 
+test("what is for 999 comes before a sore calf, whichever of them somebody says first", () => {
+  for (const text of [
+    "the calf is tight and hot and I get out of breath",
+    "My calf is sore and I'm a bit breathless, is that normal?",
+    "My calf hurts. Is it normal to be short of breath?",
+    "I get out of breath. Should my calf be sore as well?",
+    "My leg cramps and my chest hurts",
+    "my shin aches and I can't feel my toes",
+    "Me duele la pantorrilla y me falta el aire",
+    "Meine Wade tut weh und ich bin außer Atem",
+    "小腿疼，还有点喘",
+  ])
+    for (const [joint, ref] of [
+      ["knee", "H01"],
+      ["hip", "H02"],
+    ])
+      assert.equal(firstCard(text, joint), ref, text);
+});
+
+test("a leg that is hot or red is a sign, and a new knee that feels warm is not", () => {
+  for (const text of [
+    "My leg is hot and red",
+    "Tengo la pierna caliente y roja",
+    "la pantorrilla está roja",
+    "J'ai la jambe chaude et rouge",
+    "mon mollet est rouge",
+    "Mein Bein ist heiß und rot",
+    "Die Wade ist warm und gerötet",
+    "Ho la gamba calda e rossa",
+    "il polpaccio è arrossato",
+    "Tenho a perna quente e vermelha",
+    "a barriga da perna está vermelha",
+    "Noga jest gorąca i czerwona",
+    "mam czerwoną łydkę",
+    "Piciorul e fierbinte și roșu",
+    "gamba e roșie și caldă",
+    "Bacağım sıcak ve kırmızı",
+    "baldırım kızardı",
+    "腿又红又热",
+    "小腿发红",
+  ])
+    for (const [joint, ref] of [
+      ["knee", "H01"],
+      ["hip", "H02"],
+    ])
+      assert.equal(firstCard(text, joint), ref, text);
+  for (const text of [
+    "My new knee feels warm",
+    "Mi rodilla nueva está caliente",
+    "Mon nouveau genou est chaud",
+    "Mein neues Knie ist warm",
+    "Il ginocchio nuovo è caldo",
+    "O meu joelho novo está quente",
+    "Moje nowe kolano jest ciepłe",
+    "Genunchiul nou e cald",
+    "Yeni dizim sıcak",
+    "我的新膝盖热热的",
+    "The scar on my leg is red",
+    "La cicatriz de la pierna está roja",
+    "¿Puedo meter la pierna en agua caliente?",
+    "Darf ich mit dem Bein warm duschen?",
+    "腿可以热敷吗？",
+  ])
+    assert.ok(!topicsIn(text).includes("signs of danger"), text);
+  for (const text of ["My new knee feels warm", "Mi rodilla nueva está caliente", "我的新膝盖热热的"])
+    assert.equal(firstCard(text, "knee"), "H27", text);
+});
+
 test("a sore calf comes first next to a question about something else, and its card is not lost", () => {
   for (const text of ["My calf hurts. When can I drive?", "My calf hurts. When can I have a shower?"]) {
     const words = new Words(catalogue);

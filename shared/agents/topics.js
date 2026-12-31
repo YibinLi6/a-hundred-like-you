@@ -128,11 +128,12 @@ const LATER = [...ASIDE, ...SETTINGS];
  * What may be a blood clot, or something else that can't wait: "Should my calf be sore as well?" Each of these stands only
  * on cards that say whom to call. The main page takes none of them for a trouble, because a calf aches before an operation, too.
  */
-export const DANGERS = ["a sore calf", "leg cramps", "signs of danger"];
+export const DANGERS = ["signs of danger", "leg cramps", "a sore calf"];
 // Whoever asks about signs of something wants to know when to call, wherever that stands: "髋关节脱位有什么征兆？"
 const FIRST = ["warning signs", ...DANGERS],
   TOLD = "told not to";
-const rankOf = (topic) => (FIRST.includes(topic) ? -2 : LATER.indexOf(topic)); // -1 for all in between
+// "My calf is sore and I'm breathless" is a matter for 999, and a sore calf alone is one for 111. -1 is for all in between.
+const rankOf = (topic) => (topic === DANGERS[0] ? -3 : FIRST.includes(topic) ? -2 : LATER.indexOf(topic));
 
 /**
  * The desks that have a card on the first of these topics, the better one first: "Do weights help with the

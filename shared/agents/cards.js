@@ -3,7 +3,7 @@
 
 import { sentencesOf } from "./caption.js";
 import { plain } from "./phrases.js";
-import { DANGERS, hasNoCard, isAside, isElsewhere, SETTINGS, topicsIn } from "./topics.js";
+import { byRank, DANGERS, hasNoCard, isAside, isElsewhere, SETTINGS, topicsIn } from "./topics.js";
 
 const MOST = 4;
 
@@ -52,7 +52,11 @@ const isForJoint =
 // "My calf hurts. When can I drive?" Whom to call for that comes first, whatever else they ask.
 function withDangersFirst({ asked, told, question }) {
   const isDanger = (topic) => DANGERS.includes(topic);
-  return { asked: [...told.filter(isDanger), ...asked], told: told.filter((topic) => !isDanger(topic)), question };
+  return {
+    asked: byRank([...told.filter(isDanger), ...asked]),
+    told: told.filter((topic) => !isDanger(topic)),
+    question,
+  };
 }
 
 // The topics of a request, or null when no card can be on it.
