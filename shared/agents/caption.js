@@ -96,13 +96,19 @@ function shorten(sentence) {
   return `${start.replace(/[;,:][^;,:]*$/, "").trimEnd()}.`;
 }
 
+// A small model copies half a sentence from what it was told: "please call 999 now, or 111 if you are not sure." Turkish
+// has a capital of its own for the i.
+const withCapital = (sentence) =>
+  sentence.replace(/^\p{Ll}/u, (letter) => (letter === "i" && /[ığş]/.test(sentence) ? "İ" : letter.toUpperCase()));
+
 /**
  * :param text: what the guide wrote
  * :param asked: what the visitor wrote
  * :param most: how many sentences it may have
  */
 export function captionOf(text, asked = "", most = SENTENCES) {
-  const [first = "", ...others] = answerIn(text, asked);
+  const [start = "", ...others] = answerIn(text, asked),
+    first = withCapital(start);
   if (first.length > LONGEST) return shorten(first);
   return others
     .slice(0, most - 1)

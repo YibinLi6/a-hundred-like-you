@@ -320,3 +320,14 @@ test("the first mention of a site leads to its page", () => {
     "a name may hold any sign",
   );
 });
+
+test("a caption begins with a capital, also where the AI has copied half a sentence", () => {
+  for (const [said, caption] of [
+    ["please call 999 now, or 111 if you are not sure.", "Please call 999 now, or 111 if you are not sure."],
+    ["ilk iki hafta ağrı olur.", "İlk iki hafta ağrı olur."],
+    ["élan compte.", "Élan compte."],
+    ["12 of 100 could.", "12 of 100 could."],
+    ["请立即拨打999。", "请立即拨打999。"],
+  ])
+    assert.equal(captionOf(said), caption);
+});
