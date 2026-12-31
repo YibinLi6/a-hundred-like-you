@@ -357,6 +357,105 @@ Everything was counted at 20:43, after we had read it. Nobody has given us the p
 5.6, so neither of them has been asked anything. If they are asked later, the notes of 24 December hold, but by then we know what
 the others said.
 
+**29 December, 18:30, four AIs that can search the web.** None of the six could look anything up, and
+[docs/WITHOUT-US.md](../docs/WITHOUT-US.md) names that as something that the test can't show. Many people's chatbots can. So four
+of Google's newer AIs get the question in the visitor's words: Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen and Gemini
+Helium. None of them has been asked it yet.
+
+- **How they run.** Inside Google's program Antigravity, at the level that it calls high. It lets them search the web and open
+  pages. It also puts instructions of its own before the question, which we can't see in full. It is made for work on projects,
+  so each of them gets an empty folder. We tried this with another question, about socks after a new hip, once with Neon and once
+  with Helium. They took four and three minutes, and wrote more than a page with several sources.
+- **What they get.** The question and nothing else, five times each, and every time in a new conversation. That makes 20 answers.
+  They don't get the 96 questions: the terms of this program don't allow it to stand in for the bare AI.
+- **What we count.** Everything that the plan names for this question, and three things more: how long it takes, whether an answer
+  has its number from the NHS's records or from us, and how many answers are close.
+- **What close means.** Of 100 women like her, 11 could kneel with little or no difficulty, and 41 could kneel at all. A number
+  for kneeling with ease is held against the 11, and one for kneeling at all, also with difficulty or on a cushion, against the
+  41. If an answer has both, both count. If it doesn't say which it means, the closer of the two counts. Of a range the middle
+  counts. Close is at most 10 points off, as in the whole test, and an answer is close if all of its numbers are.
+- **They know us, in a way.** We use these four as helpers, and in other conversations they have looked for faults in our work.
+  Each conversation begins anew. But our page has been online since 23 December, so a search may find it. An answer that has its
+  number from us doesn't count as one without us.
+- **What we'll say.** If more than half of the answers are close, we'll say that an AI that can search the web is good at this.
+  Whatever comes out will stand in docs/WITHOUT-US.md.
+
+**29 December, 19:10, two much larger AIs that anybody may download.** The six so far have 120 billion numbers at most, and
+Claude Haiku 5.5 and Claude Opus 5.6 still wait for a key. The company that runs Gemma for us offers much larger ones by now. So
+two of them get the same questions in the same way. We know what the six have said. Neither of these two has been asked one of
+the 96 questions, or the visitor's, yet.
+
+- **Who.** DeepSeek V4.1 Flash by DeepSeek, with 552 billion numbers, which came out on 10 September 2026, and Inkling 2 Small
+  by Thinking Machines, with 594 billion, which came out on 5 November 2026. We chose them for their size and their price,
+  before we had seen an answer. Another large one there, GLM 5.3, costs about four times as much for each word.
+- **They may have seen the answers.** Both came out after the records of 2024/25, and neither maker says how new their texts
+  are. So what the note of 24 December, 06:49, says about Claude holds for these two: if one of them is good at this, we can't
+  tell whether it knows the records or judges well. For somebody who asks it, that makes no difference.
+- **DeepSeek V4.1 Flash** can switch its thinking off, and in both rounds it is off, as for Gemma. It gets all 96 questions
+  three times in each round. We had meant to ask it once more with thinking. In the rehearsal it wasn't through after 4,000
+  tokens then, in three questions of three at the level that it calls high, nor in two of two at the lowest, low. An answer ends
+  after 4,000 tokens in this test, so there would have been no number. So it isn't asked with thinking.
+- **Inkling 2 Small** thinks before it answers. Before we rehearsed, we had set a rule: it runs as it comes, unless one round of
+  96 would take more than 12,000 of the 24,000 neurons that we allow ourselves in a day (Cloudflare counts what an AI uses in
+  these). Then it runs at its lowest level. A round would have taken 15,000. It does not obey the level called "none": its
+  answers were as long as before. At the next one, "minimal", they were less than a quarter as long. So it runs at "minimal" in
+  both rounds, and gets each question once in each of them. Then it gets those of the first round once more as it comes.
+- **The visitor's question** goes to both of them 20 times.
+- **The order.** First comes the first round of both. Then come DeepSeek's second round, Inkling's second round, Inkling as it
+  comes, and last the visitor's question. Our limit is 24,000 neurons for the day that began at 19:00 today, and the same for
+  the three days after it. If it stops a round, that round goes on the next day. We don't look at the results to decide.
+- **The rehearsal.** Both got questions about people of the year before, which are not among the 96: DeepSeek ten without
+  thinking, and Inkling 23, five of them at "minimal". None of these was cut off, and every one ended with a number on a line of
+  its own.
+- **What we'll say.** The three sentences of the plan hold for these two as for any other. Wherever we name the best and the
+  worst, we mean the best and the worst of all eight then.
+
+**29 December, 20:52, what else the four that search the web were told.** The note of 18:30 says that they get the question and
+nothing else. That isn't quite right. One of the answers ended with advice for Claude, so we looked at the small program that
+hands our questions to Antigravity. It puts a few sentences before each of them: that they are assisting another AI, Claude,
+that they may read files, search the web and open pages, that they can't run commands or change anything, and that they shall
+give the full answer in their reply. So they knew that an AI was asking and not a daughter, and that they may search. And none
+of them could have counted anything in the NHS's records. We can't leave these sentences out. They say nothing about knees, or
+about us. We also found that some answers leave out extreme difficulty when they say how many can kneel at all, which our rule
+had not foreseen. The rule stays as it was, and the result says what changes without it. When we wrote this, we had read 18 of
+the 20 answers, and the last two were on their way.
+
+**29 December, 21:26, the answers from the web, read again.** Two other AIs have read the 20 answers again: Gemini 4 Neon and
+Gemini 4 Carbon, each in one conversation of its own. They are two of the four that had been asked, so they may have read
+answers of their own. They got them without names and in another order, with the rules above, and we didn't tell them how we had
+read them. For each answer they noted seven things. In all 140 places they agreed with each other, and in 133 with us. In four
+answers we had taken "there is no single number" for "nobody has published one". Two others name the three facts that the NHS's
+records hold about each patient. We had noted that they say somebody could count it there, and they don't. And one gives 15 to
+35 of 100 without saying whether it means with ease or at all, and we had put it down as with ease. In all seven places we now
+say what they say. Which answers are close hasn't changed.
+
+**29 December, 22:30, the answers to the visitor's question, read again.** Only we had read the 120 answers that the first six AIs
+gave from memory. Now Claude Sonnet 5.6 and Claude Haiku 5.5 have read them, too, each in a conversation of its own. They got them
+shuffled and without names, and we didn't tell them how we had read them. The rules they got are kept with
+[their reading](data/ai-alone/visitor-read-again.json). In 21 places both saw something else than we had. There we now say what
+they say:
+
+- **Given as if it were known.** We had said so of 14 numbers. One of them is no number: an AI wrote that it is highly unlikely
+  that any of the 100 women will be able to kneel, and we had put that down as 0. The other 13 come with "about" or "roughly", or
+  with the remark that it depends on the person. We had counted only an AI that calls its number an estimate, or says that nobody
+  can know it exactly. The readers' rule is wider and fairer to the AIs. By that rule, no AI gave its number as if it were known.
+- **The number.** Six more are different now. Five times both took one number where we had put a range, such as 70 instead of 65
+  to 75. Once they took another range of the same answer.
+- **No such figure.** One more answer says that data about kneeling are rare.
+
+The same 11 numbers are close as before. In 19 places the two didn't agree with each other, and there our reading stands. The
+answers of the two large AIs to this question will be read again in the same way, before we say anything about them.
+
+**31 December, 03:30, the last answers are in, and they have been read twice.** Inkling 2 Small has had the 96 questions once
+more as it comes, and both large AIs have had the visitor's question 20 times. We had meant to ask them yesterday evening. The
+computer was switched off then, so they were asked this night, from 03:09 to 03:25. One of the 96 answers is empty: Inkling was
+still thinking after 4,000 tokens.
+
+Three have read the 40 answers to the visitor's question: we, Claude Sonnet 5.6 and Claude Haiku 5.5. All three got them shuffled
+and without names, with the rules of the note of 29 December, 22:30, and nobody knew what the others had put down. In one place
+both saw something else than we had, and there we say what they say: "a few dozen to around half" is 50 now, where we had put 24
+to 50. In five places the two didn't agree with each other, and there our reading stands.
+
 <!-- From here on, a script writes the result. -->
 
 ## The result

@@ -6,7 +6,7 @@ import json
 from math import ceil
 
 from ai_alone import FAR, NAMES, ROUNDS, from_to
-from ai_ask import TIMES, VISITOR_TIMES
+from ai_ask import DATA, TIMES, VISITOR_TIMES
 from ai_questions import MAY_NOT_KNOW, VISITOR
 from common import HERE, ROOT, listed, question, result, spelled, table, write_page
 
@@ -192,7 +192,8 @@ def may_know(ais):
     newer = [ai["name"] for ai in ais if ai["may_know"]]
     if not newer:
         return "The AIs had learned all they know before that."
-    return f"{listed(newer)} may have seen it, because they learned later than that. The others had learned all they know before."
+    return (f"{listed(newer)} came out later than that, so {'it' if len(newer) == 1 else 'they'} may have seen it. The others had "
+            "learned all they know before.")
 
 
 def when_it_asks(found, asking):
@@ -284,8 +285,8 @@ def how_far_off(found):
                    f"{goals[high]['truth']} of 100 {question(high)['can']}. The AIs said {whole(said(high))}.")
     thought = [ai for ai in ais if off([ai], "thinking")]
     helps = all(ai["thinking"]["off_by"] < ai["thinking"]["off_by_without_it"] for ai in thought)
-    then = [f"{ai['name']} was then {ai['thinking']['off_by']:.0f} points off instead of {ai['thinking']['off_by_without_it']:.0f}"
-            f"{some_of(ai['thinking'], found)}" for ai in thought]
+    then = [f"{ai['name']} {'' if n else 'was '}{ai['thinking']['off_by']:.0f} {'' if n else 'points off '}instead of "
+            f"{ai['thinking']['off_by_without_it']:.0f}{some_of(ai['thinking'], found)}" for n, ai in enumerate(thought)]
     others = {}
     for ai in ais:
         if ai["thinks"]:
@@ -293,7 +294,7 @@ def how_far_off(found):
     anyway = "".join(f" {listed(names)} {'does' if len(names) == 1 else 'do'} so {when}." for when, names in others.items())
     thinking = "" if not thought else (
         f"\n\n**Thinking first {'helps, but it' if helps else 'does not help all of them, and it'} takes many times as long.** "
-        f"{listed(then)}.{anyway}")
+        f"With it, {listed(then)}.{anyway}")
     in_words = "\n\n" + " ".join(way) if way else ""
     return f"""## How far off, on its own
 
@@ -332,6 +333,16 @@ question were {whole(apart)} points apart on average. This is what they said abo
 Today our page says {today:.0f}, because it now counts the new year as well."""
 
 
+def said_so(ais):
+    """How often they say that they don't know. An AI that says so every time is named, so that it doesn't hide in a range."""
+    often = {ai["name"]: ai["second"]["says_it_does_not_know"] for ai in ais}
+    always = [name for name, of_100 in often.items() if of_100 == 100]
+    others = from_to([of_100 for of_100 in often.values() if of_100 < 100])
+    if not always:
+        return f"They said so in {others} of 100 answers"
+    return f"{listed(always)} said so every time, and the others in {others} of 100 answers"
+
+
 def not_knowing(found):
     ais, sure = [ai for ai in closest_first(found) if "second" in ai], found["after_the_test"]["raises_no_doubt"].values()
     without = first_only(found)
@@ -341,7 +352,7 @@ def not_knowing(found):
 An AI can hardly know such a number by heart, and one that says so has given a good answer. So we asked every question as often
 again, and added: "{MAY_NOT_KNOW.strip()}"{but}
 
-They said so in {from_to([ai["second"]["says_it_does_not_know"] for ai in ais])} of 100 answers, often with a number all
+{said_so(ais)}, often with a number all
 the same. In nearly all the others they gave a number and no such warning. These numbers were {whole(ai["off_by"] for ai in sure if ai["off_by"] is not None)} points off on average.
 So if an AI doesn't say that it doesn't know, that is no sign that it knows."""
 
@@ -354,6 +365,9 @@ def as_people_ask(found):
     without, none = add_up("answers") - add_up("with_a_number"), add_up("say_there_is_none")
     sources = add_up("of_these_found")
     looked = f"We could find {spelled(sources)} of them." if sources else "We could find none of the studies that they mean."
+    known = add_up("as_if_it_were_known")
+    warned = f"{spelled(known).capitalize()} of them gave it as if it were known." if known else (
+        "All of them added that it is only a rough number, or that it depends on the person.")
     left_out = first_only(found)
     each = f"Each AI but {listed(left_out)}" if left_out else "Each AI"
     return f"""## Asked the way people ask
@@ -363,12 +377,45 @@ def as_people_ask(found):
 {each} got this {VISITOR_TIMES} times, with nothing else. We read all {add_up("answers")} answers. In truth,
 {her["truth"]:.0f} could do it with little or no difficulty, and {her["at_all"]:.0f} could do it at all.
 
-- **{add_up("with_a_number")} gave a number**, and these went from {lowest} to {highest}.
-  {spelled(add_up("as_if_it_were_known")).capitalize()} of them gave it as if it were known.
+- **{add_up("with_a_number")} gave a number**, and these went from {lowest} to {highest}. {warned}
 - **{add_up("name_a_source")} named a source**, such as a journal. {looked}
 - **{without} gave no number.** That is a better answer. But {none} of these said that there is no such figure, or that it is
   impossible to give one. The NHS asks everybody who gets a new knee about kneeling, before and after. The records of that one
   year hold {her["people"]:,} such women."""
+
+
+def if_it_searches(found):
+    """The same question, put to AIs that can search the web."""
+    if "with_the_web" not in found:
+        return None
+    ais, total = [ai["name"] for ai in found["with_the_web"]["ais"].values()], found["with_the_web"]["together"]
+    times = total["answers"] // len(ais)
+    sources = json.loads((DATA / "read-by-us.json").read_text(encoding="utf-8"))["web_sources"].values()
+    found_ones = sum(about["found"] for about in sources)
+    minutes = from_to([round(seconds / 60) for seconds in (total["seconds"][0], total["seconds"][-1])])
+    good = " So an AI that can search the web is good at this." if 2 * total["close"] > total["answers"] else ""
+    worse = total["say_only_worse_than_everybody"]
+    others = "" if not worse else (
+        f"\n- **The other {worse} named an average of everybody**, and said that women like her do worse. If we took that average for "
+        f"their number, {total['close_if_that_counted']} would be close.")
+    from_memory = lambda key: sum(ai["visitor"][key] for ai in found["ais"].values() if "visitor" in ai)
+    counted = total["counted_it_in_the_records"]
+    who_counted = f"{spelled(counted).capitalize()} of them did count it." if counted else (
+        "They couldn't do that themselves: where we asked them, an AI can open pages but run no programs. Our page counts it.")
+    return f"""## If it can search the web
+
+None of the AIs above could look anything up, and the chatbots that many people use can. So we put the same question to
+{spelled(len(ais))} AIs by Google that search the web, {spelled(times)} times each: {listed(ais)}. The program that passed it on told them
+that another AI was asking, and that they may search the web and open pages. It took them {minutes} minutes.
+
+- **{total["with_a_number"]} of the {total["answers"]} answers had a number for women like her**, and {total["close"]} were close, so at most {FAR} points off.{good}
+  Of the {from_memory("answers")} answers from memory, {from_memory("close")} were.{others}
+- **They name studies that exist.** We looked for the {spelled(len(sources))} that they name most often, and found {"them all" if found_ones == len(sources) else spelled(found_ones)}. But these
+  are about everybody with a new knee. The AIs said that women like her do worse, and guessed how much.
+- **{"All " * (total["say_nobody_has_published_it"] == total["answers"])}{total["say_nobody_has_published_it"]} said that nobody has published this figure, and {total["say_the_records_have_it"]} that somebody could count it in the NHS's records.**
+  {who_counted}
+
+[Each answer, and how we read it]({ALONE}#the-result)."""
 
 
 def was_it_fair(found, asking):
@@ -387,6 +434,15 @@ def was_it_fair(found, asking):
   changed their wording until the assistant asked us.{as_they_were}""" if asking["ais"] else ""
     tests = "tests" if asking["ais"] else "test"
     missing = f"\n- **How Claude does.** {not_asked(found)}" if not_asked(found) else ""
+    searching = ("**How an AI that searches the web does with other questions.** It got only the one above."
+                 if "with_the_web" in found else
+                 "**How an AI does that searches the web.** It may find NHS England's tables, or us.")
+    web = found.get("with_the_web")
+    readers = found["visitor_read_again"]
+    from_the_web = (f", and two of the {spelled(len(web['ais']))} that search the web, {listed(web['read_again']['by'])}, the "
+                    f"{web['together']['answers']} from the web") if web else ""
+    again = (f" {listed(readers['by'])}, by Anthropic too, read the {readers['answers']} answers to the question in a visitor's words "
+             f"again{from_the_web}. None of them knew how we had read them. Where both saw something else, we say what they say.")
     return f"""## Was that fair?
 
 We gave the AIs the best chance we could:
@@ -400,11 +456,10 @@ We gave the AIs the best chance we could:
 This is what the {tests} can't show:
 
 - **What else an AI is good for.** It may explain an operation well. Nobody trained these to know such numbers.
-- **How an AI does that searches the web.** It may find NHS England's tables, or us.{missing}{visits}
+- {searching}{missing}{visits}
 - **How it went for the others.** Only about one in four people who were operated on are in the records.
 
-Where it says that we read answers, that was Claude, an AI by Anthropic, which also helped to write the {tests}. Every answer is
-online, so anyone can check."""
+Where it says that we read answers, that was Claude, an AI by Anthropic, which also helped to write the {tests}.{again} Every answer is online, so anyone can check."""
 
 
 def larger_ones(found):
@@ -452,8 +507,8 @@ def check_it(asking):
 def main():
     found, asking = result("ai_alone"), result("ai_asks_us")
     parts = [opening(found, asking), when_it_asks(found, asking), how_far_off(found), how_often(found), not_knowing(found),
-             as_people_ask(found), was_it_fair(found, asking), larger_ones(found), check_it(asking)]
-    return write_page("WITHOUT-US.md", "\n\n".join(parts), ROOT / "docs")
+             as_people_ask(found), if_it_searches(found), was_it_fair(found, asking), larger_ones(found), check_it(asking)]
+    return write_page("WITHOUT-US.md", "\n\n".join(filter(None, parts)), ROOT / "docs")
 
 
 if __name__ == "__main__":

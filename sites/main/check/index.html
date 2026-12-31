@@ -484,7 +484,7 @@
         <li class="best"><a href="#held"><b data-read="off"></b> points off for a typical goal, in a year we hadn't looked at yet. We had written down the rule and the test first. Chance alone makes <span data-read="chance"></span></a></li>
         <li><a href="#missing"><b data-read="seen"></b> of 100 people who had the operation are in the records</a></li>
         <li><a href="#left-out"><b data-read="faults"></b> faults in the records, found and left out</a></li>
-        <li class="alone"><a href="#chatbot"><b><span data-read="ai-least"></span> to <span data-read="ai-most"></span></b> points off, on average, for six AIs that answer from memory</a></li>
+        <li class="alone"><a href="#chatbot"><b><span data-read="ai-least"></span> to <span data-read="ai-most"></span></b> points off, on average, for <span data-read="ai-count"></span> AIs that answer from memory</a></li>
       </ul>
     </section>
 
@@ -523,8 +523,8 @@
         <summary><h2 id="chatbot-title">Why not just ask a chatbot?</h2></summary>
         <div class="part">
           <div class="tell">
-            <p class="t-text">You can, so we tested how good its answer is. We asked six open AI models <b data-read="ai-questions"></b> questions such as: of 100 women with a disability who can't kneel, how many can kneel after a new knee? They answered from memory, because none of them could search the web.</p>
-            <p class="t-text">The right answers are what people reported after an operation between April 2024 and March 2025. They were published after these AIs had learned all they know, and for this test the page had to do without them, too. One point off is one person in a hundred. On average, the figure for people like them was <b data-read="ai-page"></b> points off, and one figure for everyone <b data-read="ai-everyone"></b>. The AIs were <b data-read="ai-least"></b> to <b data-read="ai-most"></b> off.</p>
+            <p class="t-text">You can, so we tested how good its answer is. We asked <span data-read="ai-count"></span> open AI models <b data-read="ai-questions"></b> questions such as: of 100 women with a disability who can't kneel, how many can kneel after a new knee? They answered from memory, because none of them could search the web.</p>
+            <p class="t-text">The right answers are what people reported after an operation between April 2024 and March 2025. For this test the page had to do without them. Six of the AIs had learned all they know before these answers were published. The two largest came out later, and may have read them. One point off is one person in a hundred. On average, the figure for people like them was <b data-read="ai-page"></b> points off, and one figure for everyone <b data-read="ai-everyone"></b>. The AIs were <b data-read="ai-closest"></b> to <b data-read="ai-furthest"></b> off.</p>
             <p class="t-text">Then two of them could ask this page, and came much closer. What Granite 4.0 H Micro hands to a tool arrived packed twice, and our test unpacked it once.</p>
           </div>
           <table class="agree">
@@ -535,6 +535,7 @@
             <h3 class="t-say">Ask as a visitor would</h3>
             <p class="t-text">"My mother can't kneel any more and has a disability. How many of 100 women like her can kneel after a new knee?" They answered <b data-read="ai-answers"></b> times. <b data-read="ai-numbers"></b> answers had a number, from <b data-read="ai-lowest"></b> to <b data-read="ai-highest"></b>. What such women reported was <b data-read="ai-truth"></b>.</p>
             <p class="t-text"><b data-read="ai-sources"></b> answers named a source for a number. We could find none of these sources.</p>
+            <p class="t-text">Then <span data-read="web-ais"></span> AIs by Google that search the web got this question, too. It took them <span data-read="web-minutes"></span> minutes. <b data-read="web-numbers"></b> of <b data-read="web-answers"></b> answers had a number for women like her, and <b data-read="web-close"></b> of these came within ten points of what such women reported. The other <b data-read="web-without"></b> named an average of everybody, and said that she would do worse. <b data-read="web-nowhere"></b> of all <b data-read="web-answers"></b> said that nobody has published this figure.</p>
             <p class="from"><a href="results/ai_alone.json">The file behind this<span class="ears">: AIs that answer from memory</span></a>, and <a href="results/ai_asks_us.json">the one about AIs that ask us</a></p>
           </div>
         </div>

@@ -115,6 +115,21 @@ export function drawModels(part, { in_plain_words: words, table }) {
 
 const exampleOf = (facts) => ({ people: facts["example-people"].value, can: facts["example-can"].value });
 
+/** What AIs said that can search the web, from research/ai-alone.md. */
+function ofTheWeb({ ais, together }) {
+  const { answers, with_a_number: numbers, close, say_nobody_has_published_it: nowhere, seconds } = together;
+  const [least, , most] = seconds.map((all) => Math.round(all / 60));
+  return {
+    "web-ais": IN_WORDS[Object.keys(ais).length],
+    "web-answers": answers,
+    "web-numbers": numbers,
+    "web-close": close,
+    "web-without": answers - numbers,
+    "web-nowhere": nowhere,
+    "web-minutes": `${least} to ${most}`,
+  };
+}
+
 /** The numbers in the sentences of index.html, by the name each has there. */
 function numbersOf({ questions, facts, unseen, asking, against, quality, who, age, chatbots }) {
   const worries = questions.filter(({ kind }) => kind === "worry");
@@ -228,6 +243,9 @@ function numbersOf({ questions, facts, unseen, asking, against, quality, who, ag
     "ai-questions": chatbots.questions.length,
     "ai-page": chatbots.compared_with.like_them.off_by.toFixed(1),
     "ai-everyone": chatbots.compared_with.everyone.off_by.toFixed(1),
+    "ai-count": IN_WORDS[Object.keys(chatbots.ais).length],
+    "ai-closest": facts["ai-alone-memory-least"].value.toFixed(1),
+    "ai-furthest": facts["ai-alone-memory-most"].value.toFixed(1),
     "ai-least": facts["ai-alone-memory-least"].text,
     "ai-most": facts["ai-alone-memory-most"].text,
     ...Object.fromEntries(
@@ -236,6 +254,7 @@ function numbersOf({ questions, facts, unseen, asking, against, quality, who, ag
         Math.round(facts[`ai-alone-kneel-${name}`].value),
       ]),
     ),
+    ...ofTheWeb(chatbots.with_the_web),
     "years-from": facts["years-from"].text,
     "years-to": facts["years-to"].text,
   };
