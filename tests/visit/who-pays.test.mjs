@@ -129,8 +129,8 @@ const WHO_MADE = {
   ],
   es: [["¿Quién ha hecho esta página?"], ["¿Quién ha hecho esta prótesis?"]],
   fr: [["Qui a fait ce site ?"], ["Qui a fait cette prothèse ?"]],
-  de: [["Wer hat diese Seite gemacht?"], ["Wer hat dieses Knie gemacht?"]],
-  it: [["Chi ha fatto questo sito?"], ["Chi ha fatto questa protesi?"]],
+  de: [["Wer hat diese Seite gemacht?"], ["Wer hat dieses Knie gemacht?", "Wer hat das Implantat gemacht?"]],
+  it: [["Chi ha fatto questo sito?"], ["Chi ha fatto questa protesi?", "Chi ha fatto questo ginocchio?"]],
   pt: [["Quem fez esta página?"], ["Quem fez esta prótese?"]],
   pl: [["Kto zrobił tę stronę?"], ["Kto zrobił tę protezę?"]],
   ro: [["Cine a făcut pagina asta?"], ["Cine a făcut proteza asta?"]],
@@ -142,7 +142,7 @@ for (const [code, [page, joint]] of Object.entries(WHO_MADE))
     for (const asked of page) assert.equal(await toldTo(asked, code), sentencesIn(code).whoseIsIt, asked);
     for (const asked of joint) {
       const told = await toldTo(asked, code),
-        { whoseIsIt, whereFrom } = sentencesIn(code);
-      for (const ofThePage of [whoseIsIt, whereFrom]) assert.notEqual(told, ofThePage, asked);
+        { whoseIsIt, whereFrom, whoSees } = sentencesIn(code);
+      for (const ofThePage of [whoseIsIt, whereFrom, whoSees]) assert.notEqual(told, ofThePage, asked);
     }
   });
