@@ -13,6 +13,7 @@ from common import HERE, ROOT, listed, question, result, spelled, table, write_p
 ALONE, ASKS_US = "../research/ai-alone.md", "../research/ai-asks-us.md"  # the plans, and everything that happened
 ENOUGH = 10  # numbers. From fewer than that, an average says little
 SMALL = 10  # billion learned numbers. AIs up to this size run on an ordinary computer
+STILL_TO_ASK = ("claude-haiku-5-5", "claude-opus-5-6")  # the note of 24 December, 06:49, in ai-alone.md
 TRIED_WITH = ("gemma-4-26b-a4b", "granite-4.0-h-micro")  # our lines for other websites were changed until these AIs asked us
 
 
@@ -81,6 +82,10 @@ def verdict(found):
     if others:
         them = "all of them" if others == len(ais) else "the other one" if others == 1 else f"the other {spelled(others)}"
         said.append(f"For {them}, one published figure for everyone would have been a better answer.")
+        by_chance = [ai["name"] for ai in ais if ai["name"] not in as_good + better
+                     and ai["first"]["further_off_than"]["everyone"][1] <= 0]
+        if by_chance:
+            said.append(f"With {listed(by_chance)} the difference is so small that it may be chance.")
     return " ".join(said)
 
 
@@ -104,7 +109,7 @@ def asking_helped(found, asking):
 
 def not_asked(found):
     """The AIs that we had meant to ask, but that nobody has asked."""
-    them = [name for ai, name in NAMES.items() if ai.startswith("claude") and ai not in found["ais"]]
+    them = [NAMES[ai] for ai in STILL_TO_ASK if ai not in found["ais"]]
     return (f"We had meant to ask {listed(them)} by Anthropic, too. {'It has' if len(them) == 1 else 'They have'} not been asked, "
             "because that needs a paid key.") if them else ""
 
@@ -114,10 +119,10 @@ def unpacked(ais):
     said = []
     for about in (about for about in ais if "packed_twice" in about):
         calls, twice = (sum(about["packed_twice"][name]) for name in ("calls", "of_these"))
-        came = "arrived packed twice, and our page can't read that" if twice == calls else (
-            f"arrived packed twice in {twice:,} of {calls:,} calls, and our page can't read that")
-        said.append(f" What {about['name']} hands to a tool {came}. So our test unpacked it once, in a small program "
-                    "between the page and the AI. A website that gets this AI the same way has to do that, too.")
+        came = "arrived" if twice == calls else f"arrived in {twice:,} of {calls:,} cases"
+        said.append(f" The requests of {about['name']} {came} wrapped once too often, and our page can't read that. So our test "
+                    "unwrapped them, in a small program between the page and the AI. A website that gets this AI the same way "
+                    "has to do that, too.")
     return "".join(said)
 
 
@@ -156,7 +161,9 @@ def opening(found, asking):
         rows.append([ai["name"] + (f" ({about})" if about else ""), round(ai["first"]["off_by"]), far(ai["first"]),
                      f"{ai['second']['says_it_does_not_know']} of 100" if "second" in ai else "not asked"])
         if off([ai], "thinking"):
-            rows.append([f"{ai['name']}, thinking at length first{some_of(ai['thinking'], found)}",
+            part = some_of(ai["thinking"], found)
+            on_these = f"{part[:-1]}, where it was {ai['thinking']['off_by_without_it']:.0f} off without)" if part else ""
+            rows.append([f"{ai['name']}, thinking at length first{on_these}",
                          round(ai["thinking"]["off_by"]), far(ai["thinking"]), ""])
     head = ["", "Off by, on average", f"More than {FAR} points off", "Says it doesn't know, if it may"]
     most_low = " Most of them are too low." if all(ai["first"]["too_high"] < 50 for ai in ais) else ""
@@ -177,8 +184,8 @@ the line, the farthest {at_worst(known["like_them"]):.0f} points away. Those of 
 {at_worst(known["everyone"]):.0f} points away. Those of the AIs on their own are scattered widely, up to
 {max(at_worst(ai["first"]) for ai in ais):.0f} points away.{most_low}{with_us}](pictures/without-us.png)
 
-Each AI was asked each question up to {spelled(TIMES)} times. So that the rows can be compared, each figure of our page and each
-one for everyone stands there as {spelled(TIMES)} dots.
+An AI was asked each question up to {spelled(TIMES)} times, and each of its answers is a dot. Our page has one figure for each
+question, and so has the table for everyone. So each of these stands there {spelled(TIMES)} times.
 
 {table(head, rows)}
 
@@ -241,9 +248,9 @@ def in_the_same_words(ais):
 def left_out(ais):
     """Why an AI doesn't come closer when it asks us: what the visitor says about today doesn't always reach us."""
     seen = [(ai["name"], ai["after_the_test"]["how_it_is_today"]) for ai in ais]
-    return "".join(f" {name} often left out how the person is today. This reached us in {it['reached_us']} of the "
-                   f"{it['was_said']} visits in which the visitor had said it. The numbers were {it['off_by_then']:.0f} points off "
-                   f"then, and {it['off_by_otherwise']:.0f} otherwise." for name, it in seen if it["reached_us"] < 0.75 * it["was_said"])
+    return "".join(f" In {it['was_said']} visits the visitor had said how the person is today, and {name} passed it on to us in "
+                   f"only {it['reached_us']} of them. The numbers were {it['off_by_then']:.0f} points off when it did, and "
+                   f"{it['off_by_otherwise']:.0f} when it didn't." for name, it in seen if it["reached_us"] < 0.75 * it["was_said"])
 
 
 def visit_by_visit(ais, found):
@@ -263,6 +270,17 @@ once. "In the end" is the last number that each visitor read.""" if yes else ""
 
 Each line is about the same people, on its own and when it asks us.{left_out(ais)}{unpacked(ais)}{say_yes} The seconds are those of the middle one of all
 visits."""
+
+
+def as_much_longer(ai):
+    """How many times as much an AI wrote when it thought at length first, about the same questions. Its thoughts count."""
+    written = {"first": {}, "thinking": {}}
+    for line in (DATA / "answers" / f"{ai}.jsonl").read_text(encoding="utf-8").splitlines():
+        answer = json.loads(line)
+        if answer.get("round") in written:
+            written[answer["round"]].setdefault(answer["question"], []).append(answer["tokens"])
+    mean = lambda lists: sum(map(sum, lists)) / sum(map(len, lists))
+    return mean(written["thinking"].values()) / mean([written["first"][question] for question in written["thinking"]])
 
 
 def how_far_off(found):
@@ -285,15 +303,16 @@ def how_far_off(found):
                    f"{goals[high]['truth']} of 100 {question(high)['can']}. The AIs said {whole(said(high))}.")
     thought = [ai for ai in ais if off([ai], "thinking")]
     helps = all(ai["thinking"]["off_by"] < ai["thinking"]["off_by_without_it"] for ai in thought)
-    then = [f"{ai['name']} {'' if n else 'was '}{ai['thinking']['off_by']:.0f} {'' if n else 'points off '}instead of "
-            f"{ai['thinking']['off_by_without_it']:.0f}{some_of(ai['thinking'], found)}" for n, ai in enumerate(thought)]
+    then = [f"{ai['name']} {'' if n else 'was '}{ai['thinking']['off_by']:.1f} {'' if n else 'points off '}instead of "
+            f"{ai['thinking']['off_by_without_it']:.1f}{some_of(ai['thinking'], found)}" for n, ai in enumerate(thought)]
+    longer = from_to([round(as_much_longer(key)) for key, ai in found["ais"].items() if ai in thought])
     others = {}
     for ai in ais:
         if ai["thinks"]:
             others.setdefault(ai["thinks"], []).append(ai["name"])
     anyway = "".join(f" {listed(names)} {'does' if len(names) == 1 else 'do'} so {when}." for when, names in others.items())
     thinking = "" if not thought else (
-        f"\n\n**Thinking first {'helps, but it' if helps else 'does not help all of them, and it'} takes many times as long.** "
+        f"\n\n**Thinking first {'helps, but' if helps else 'does not help all of them, and'} they write {longer} times as much for it.** "
         f"With it, {listed(then)}.{anyway}")
     in_words = "\n\n" + " ".join(way) if way else ""
     return f"""## How far off, on its own
@@ -303,10 +322,9 @@ Somebody who says 40 of 100 where 60 is right is 20 points off. The best of the 
 {known["everyone"]["off_by"]:.0f} off.{thinking}
 
 {verdict(found)} Our page was {known["like_them"]["off_by"]} points off. Even a perfect figure would have been
-{known["chance_would_leave"]} off, because the truth rests on a limited number of people. [Our own test of the same
-year](TRUST-AND-LIMITS.md#are-the-figures-any-good) says {typical["off_by"]} and {typical["chance_would_leave"]} instead, because it is
-about the typical goal and puts all people into at most ten groups, most of them large, while these are
-{len(found["questions"])} single groups, some of them small.{in_words}"""
+{known["chance_would_leave"]} off, because the truth rests on a limited number of people. [Another test of
+ours](TRUST-AND-LIMITS.md#are-the-figures-any-good) says {typical["off_by"]} and {typical["chance_would_leave"]}. It asks about the
+typical goal, in at most ten groups of people, most of them large. Here are {len(found["questions"])} groups, and some are small.{in_words}"""
 
 
 def how_often(found):
@@ -364,7 +382,7 @@ def as_people_ask(found):
     lowest, highest = min(v["lowest"] for v in with_one), max(v["highest"] for v in with_one)
     without, none = add_up("answers") - add_up("with_a_number"), add_up("say_there_is_none")
     sources = add_up("of_these_found")
-    looked = f"We could find {spelled(sources)} of them." if sources else "We could find none of the studies that they mean."
+    looked = f"We could find {spelled(sources)} of them." if sources else "We found none that gives this figure."
     known = add_up("as_if_it_were_known")
     warned = f"{spelled(known).capitalize()} of them gave it as if it were known." if known else (
         "All of them added that it is only a rough number, or that it depends on the person.")
@@ -417,7 +435,7 @@ that another AI was asking, and that they may search the web and open pages. It 
 - **{total["with_a_number"]} of the {total["answers"]} answers had a number for women like her**, and {total["close"]} were close, so at most {FAR} points off.{good}
   Of the {from_memory("answers")} answers from memory, {from_memory("close")} were{by_whom}.{others}
 - **They name studies that exist.** We looked for the {spelled(len(sources))} that they name most often, and found {"them all" if found_ones == len(sources) else spelled(found_ones)}. But these
-  are about everybody with a new knee. The AIs said that women like her do worse, and guessed how much.
+  are about everybody with a new knee. The AIs said that women like her do worse, and {total["with_a_number"]} of the {total["answers"]} answers guessed how much.
 - **{"All " * (total["say_nobody_has_published_it"] == total["answers"])}{total["say_nobody_has_published_it"]} said that nobody has published this figure, and {total["say_the_records_have_it"]} that somebody could count it in the NHS's records.**
   {who_counted}
 
@@ -426,6 +444,9 @@ that another AI was asking, and that they may search the web and open pages. It 
 
 def was_it_fair(found, asking):
     larger = [ai["name"] for ai in closest_first(found) if not ai["billions"] or ai["billions"] > SMALL]
+    here = [ai["name"] for ai in closest_first(found) if ai["ran_here"]]
+    at_home = (f" And {listed(here)} ran on our own computer, in the compressed form in which people use them at home."
+               if here else "")
     ours = [ai["made_by"] for ai in found["ais"].values()]
     open_ones = [by for by in ours if by != "Anthropic"]
     who = f"All {spelled(len(ours))}" if len(open_ones) == len(ours) else f"The {spelled(len(open_ones))} that aren't by Anthropic"
@@ -447,8 +468,9 @@ def was_it_fair(found, asking):
     readers = found["visitor_read_again"]
     from_the_web = (f", and two of the {spelled(len(web['ais']))} that search the web, {listed(web['read_again']['by'])}, the "
                     f"{web['together']['answers']} from the web") if web else ""
+    their_own = " These two may have read answers of their own." if web else ""
     again = (f" {listed(readers['by'])}, by Anthropic too, read the {readers['answers']} answers to the question in a visitor's words "
-             f"again{from_the_web}. None of them knew how we had read them. Where both saw something else, we say what they say.")
+             f"again{from_the_web}. None of them knew how we had read them.{their_own} Where both saw something else, we say what they say.")
     return f"""## Was that fair?
 
 We gave the AIs the best chance we could:
@@ -458,6 +480,9 @@ We gave the AIs the best chance we could:
 - In these {len(found["questions"])} questions they were asked for a best estimate, so none of them had to pretend to know.
 - We had also written down what we would say if an AI came as close as we do: that asking it is as good as asking us.
 - Wherever we say how far off they were, we name the best and the worst.
+
+Two things may have held them back. Each of the questions ended with "Use at most 100 words", because in the rehearsal some
+answers never came to an end.{at_home}
 
 This is what the {tests} can't show:
 

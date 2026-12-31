@@ -371,11 +371,11 @@ anything was counted. We wrote this note while the program was counting, and had
 
 Asking us took Gemma 4 26B and Granite 4.0 H Micro from worse than one published figure for everyone to better than that. In 1
 to 3 of 100 visits, depending on the AI, the visitor got no figure, or another one than ours. We had meant to ask Claude Haiku
-5.5, Claude Sonnet 5.6 and Claude Opus 5.6 by Anthropic, too. They have not been asked, because that needs a paid key.
+5.5 and Claude Opus 5.6 by Anthropic, too. They have not been asked, because that needs a paid key.
 
 **How far off.** All figures of ours are counted from the two years before. The range is the middle 95% of what comes out when
-the questions are drawn again. What Granite 4.0 H Micro hands to a tool arrived packed twice, and our page can't read that. So
-our test unpacked it once, in a small program between the page and the AI. A website that gets this AI the same way has to do
+the questions are drawn again. The requests of Granite 4.0 H Micro arrived wrapped once too often, and our page can't read that.
+So our test unwrapped them, in a small program between the page and the AI. A website that gets this AI the same way has to do
 that, too.
 
 |  | Off by, on average | Range | Off by, at worst | Which way, on average | More than 10 points off | Answers with a number |

@@ -460,14 +460,15 @@ to 50. In five places the two didn't agree with each other, and there our readin
 
 ## The result
 
-For all of them, one published figure for everyone would have been a better answer. In the first round the best of them was 9.3
-points off on average (Inkling 2 Small), and the worst 34.7 (Granite 4.0 H Micro). With thinking switched on, Inkling 2 Small
-was 9.5 off, Gemma 4 26B was 10.2 off (24 of the 96 questions) and Qwen3.5 4B was 13.2 off. The figure for everyone was 8.7 off,
-and the page's figure for people like them 1.3. Chance alone would leave 0.8.
+For all of them, one published figure for everyone would have been a better answer. With Inkling 2 Small the difference is so
+small that it may be chance. In the first round the best of them was 9.3 points off on average (Inkling 2 Small), and the worst
+34.7 (Granite 4.0 H Micro). With thinking switched on, Inkling 2 Small was 9.5 off, Gemma 4 26B was 10.2 off (24 of the 96
+questions) and Qwen3.5 4B was 13.2 off. The figure for everyone was 8.7 off, and the page's figure for people like them 1.3.
+Chance alone would leave 0.8.
 
 **Who was asked.** Each AI got the questions as often as it says here, and then as often again with the leave to say that it
-doesn't know. Its size is how many numbers it has learned, as its maker rounds them. We had meant to ask Claude Haiku 5.5,
-Claude Sonnet 5.6 and Claude Opus 5.6 by Anthropic, too. They have not been asked, because that needs a paid key.
+doesn't know. Its size is how many numbers it has learned, as its maker rounds them. We had meant to ask Claude Haiku 5.5 and
+Claude Opus 5.6 by Anthropic, too. They have not been asked, because that needs a paid key.
 
 |  | Made by | Its size | It ran on | Thinks before it answers | Each question was asked |
 | --- | --- | --- | --- | --- | --- |

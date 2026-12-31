@@ -4,8 +4,8 @@ You can, so we tested how good its answer is. We asked eight AIs 96 questions su
 kneel, how many can kneel after a new knee? On average, their numbers were 9 to 35 points out of 100 off. With thinking switched
 on, three of them were 10 to 13 off. The figures of our page were 1 off.
 
-**Then we let two of them ask us.** On average, the numbers that the visitors read were 2 to 4 points off. What Granite 4.0 H
-Micro hands to a tool arrived packed twice, and our page can't read that. So our test unpacked it once, in a small program
+**Then we let two of them ask us.** On average, the numbers that the visitors read were 2 to 4 points off. The requests of
+Granite 4.0 H Micro arrived wrapped once too often, and our page can't read that. So our test unwrapped them, in a small program
 between the page and the AI. A website that gets this AI the same way has to do that, too.
 
 ![A chart with rows of dots. The line in the middle is the truth, and every dot is one answer. The dots of our page lie close to
@@ -13,8 +13,8 @@ the line, the farthest 5 points away. Those of one figure for everyone are up to
 are scattered widely, up to 94 points away. Most of them are too low. When an AI asks us, 88 to 100 of 100 dots are at most 10
 points away.](pictures/without-us.png)
 
-Each AI was asked each question up to five times. So that the rows can be compared, each figure of our page and each one for
-everyone stands there as five dots.
+An AI was asked each question up to five times, and each of its answers is a dot. Our page has one figure for each question, and
+so has the table for everyone. So each of these stands there five times.
 
 |  | Off by, on average | More than 10 points off | Says it doesn't know, if it may |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ everyone stands there as five dots.
 | Inkling 2 Small, thinking at length first | 10 | 45 of 100 |  |
 | **Gemma 4 26B, when it asks us** | 2 | 0 of 100 |  |
 | Gemma 4 26B (Google) | 12 | 39 of 100 | 27 of 100 |
-| Gemma 4 26B, thinking at length first (24 of the 96 questions) | 10 | 27 of 100 |  |
+| Gemma 4 26B, thinking at length first (24 of the 96 questions, where it was 11 off without) | 10 | 27 of 100 |  |
 | gpt-oss 120B (OpenAI) | 16 | 68 of 100 | 0 of 100 |
 | DeepSeek V4.1 Flash (DeepSeek) | 19 | 71 of 100 | 100 of 100 |
 | Qwen3.5 4B (Alibaba) | 25 | 70 of 100 | 55 of 100 |
@@ -62,10 +62,10 @@ these were 14 points off.
 | Gemma 4 26B | 12 | 2 | 1 of 192 | 18 |
 | Granite 4.0 H Micro | 35 | 4 | 6 of 192 | 17 |
 
-Each line is about the same people, on its own and when it asks us. Granite 4.0 H Micro often left out how the person is today.
-This reached us in 62 of the 182 visits in which the visitor had said it. The numbers were 2 points off then, and 6 otherwise.
-What Granite 4.0 H Micro hands to a tool arrived packed twice, and our page can't read that. So our test unpacked it once, in a
-small program between the page and the AI. A website that gets this AI the same way has to do that, too. The seconds are those
+Each line is about the same people, on its own and when it asks us. In 182 visits the visitor had said how the person is today,
+and Granite 4.0 H Micro passed it on to us in only 62 of them. The numbers were 2 points off when it did, and 6 when it didn't.
+The requests of Granite 4.0 H Micro arrived wrapped once too often, and our page can't read that. So our test unwrapped them, in
+a small program between the page and the AI. A website that gets this AI the same way has to do that, too. The seconds are those
 of the middle one of all visits. [The plan, and everything that happened](../research/ai-asks-us.md).
 
 ## How far off, on its own
@@ -73,14 +73,14 @@ of the middle one of all visits. [The plan, and everything that happened](../res
 Somebody who says 40 of 100 where 60 is right is 20 points off. The best of the AIs was 9 points off on average (Inkling 2
 Small), and the worst 35 (Granite 4.0 H Micro). One figure for everyone, for which you need no AI, was 9 off.
 
-**Thinking first does not help all of them, and it takes many times as long.** With it, Inkling 2 Small was 10 points off
-instead of 9, Gemma 4 26B 10 instead of 11 (24 of the 96 questions) and Qwen3.5 4B 13 instead of 25. Inkling 2 Small does so
-even at its lowest level. gpt-oss 120B does so always.
+**Thinking first does not help all of them, and they write 5 to 22 times as much for it.** With it, Inkling 2 Small was 9.5
+points off instead of 9.3, Gemma 4 26B 10.2 instead of 10.7 (24 of the 96 questions) and Qwen3.5 4B 13.2 instead of 24.6.
+Inkling 2 Small does so even at its lowest level. gpt-oss 120B does so always.
 
-For all of them, one published figure for everyone would have been a better answer. Our page was 1.3 points off. Even a perfect
-figure would have been 0.8 off, because the truth rests on a limited number of people. [Our own test of the same
-year](TRUST-AND-LIMITS.md#are-the-figures-any-good) says 0.9 and 0.6 instead, because it is about the typical goal and puts all
-people into at most ten groups, most of them large, while these are 96 single groups, some of them small.
+For all of them, one published figure for everyone would have been a better answer. With Inkling 2 Small the difference is so
+small that it may be chance. Our page was 1.3 points off. Even a perfect figure would have been 0.8 off, because the truth rests
+on a limited number of people. [Another test of ours](TRUST-AND-LIMITS.md#are-the-figures-any-good) says 0.9 and 0.6. It asks
+about the typical goal, in at most ten groups of people, most of them large. Here are 96 groups, and some are small.
 
 Seven of them were too gloomy: on average their numbers were 6 to 31 points too low. After a new knee, 86 of 100 people in our
 questions could do the household shopping on their own with little or no difficulty. On average, the AIs said 44 to 75.
@@ -127,7 +127,7 @@ and 41 could do it at all.
 
 - **100 gave a number**, and these went from 5 to 95. All of them added that it is only a rough number, or that it depends on
   the person.
-- **37 named a source**, such as a journal. We could find none of the studies that they mean.
+- **37 named a source**, such as a journal. We found none that gives this figure.
 - **60 gave no number.** That is a better answer. But 33 of these said that there is no such figure, or that it is impossible to
   give one. The NHS asks everybody who gets a new knee about kneeling, before and after. The records of that one year hold 3,611
   such women.
@@ -144,7 +144,7 @@ minutes.
 - **The other 8 named an average of everybody**, and said that women like her do worse. If we took that average for their
   number, 12 would be close.
 - **They name studies that exist.** We looked for the four that they name most often, and found them all. But these are about
-  everybody with a new knee. The AIs said that women like her do worse, and guessed how much.
+  everybody with a new knee. The AIs said that women like her do worse, and 12 of the 20 answers guessed how much.
 - **16 said that nobody has published this figure, and 11 that somebody could count it in the NHS's records.** They couldn't do
   that themselves: where we asked them, an AI can open pages but run no programs. Our page counts it.
 
@@ -162,12 +162,16 @@ We gave the AIs the best chance we could:
 - We had also written down what we would say if an AI came as close as we do: that asking it is as good as asking us.
 - Wherever we say how far off they were, we name the best and the worst.
 
+Two things may have held them back. Each of the questions ended with "Use at most 100 words", because in the rehearsal some
+answers never came to an end. And Qwen3.5 4B, Ministral 3 3B and Llama 3.2 3B ran on our own computer, in the compressed form in
+which people use them at home.
+
 This is what the tests can't show:
 
 - **What else an AI is good for.** It may explain an operation well. Nobody trained these to know such numbers.
 - **How an AI that searches the web does with other questions.** It got only the one above.
-- **How Claude does.** We had meant to ask Claude Haiku 5.5, Claude Sonnet 5.6 and Claude Opus 5.6 by Anthropic, too. They have
-  not been asked, because that needs a paid key.
+- **How Claude does.** We had meant to ask Claude Haiku 5.5 and Claude Opus 5.6 by Anthropic, too. They have not been asked,
+  because that needs a paid key.
 - **How it goes with real visitors.** Those of the walking group are made up. Their sentences are neat and leave nothing out.
 - **How it goes with any other assistant.** We had tried our three steps with Granite 4.0 H Micro and Gemma 4 26B before, on
   other people, and changed their wording until the assistant asked us.
@@ -175,8 +179,9 @@ This is what the tests can't show:
 
 Where it says that we read answers, that was Claude, an AI by Anthropic, which also helped to write the tests. Claude Sonnet 5.6
 and Claude Haiku 5.5, by Anthropic too, read the 160 answers to the question in a visitor's words again, and two of the four
-that search the web, Gemini 4 Neon and Gemini 4 Carbon, the 20 from the web. None of them knew how we had read them. Where both
-saw something else, we say what they say. Every answer is online, so anyone can check.
+that search the web, Gemini 4 Neon and Gemini 4 Carbon, the 20 from the web. None of them knew how we had read them. These two
+may have read answers of their own. Where both saw something else, we say what they say. Every answer is online, so anyone can
+check.
 
 ## Would a larger AI do better?
 
