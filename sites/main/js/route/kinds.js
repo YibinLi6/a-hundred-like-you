@@ -17,6 +17,15 @@ const COURTESY =
   /^(?:ok|okay|great|good|lovely|brilliant|perfect|cheers|hello|hi|hey|bye|goodbye|thanks?|thank you|many thanks|gracias|muchas gracias|hola|merci|bonjour|danke|vielen dank|hallo|grazie|ciao|obrigad[oa]|ola|dziekuje|dzieki|czesc|multumesc|buna|tesekkur\w*|merhaba)\b|^(?:谢谢|謝謝|你好)/;
 export const isCourtesy = (words) => !/[?？]/.test(words) && words.length <= 40 && COURTESY.test(fold(words).text);
 
+// "Right, I'm off. Thanks for everything, goodbye!" A wish or a trouble that stands in front of the goodbye goes first.
+const GOODBYE =
+  /(?:\b(?:good ?bye|bye|see you(?: later| soon)?|so long|cheerio|take care|have a (?:nice|good|lovely) (?:day|evening|weekend)|adios|hasta (?:luego|pronto)|chao|au revoir|adieu|a bientot|bonne (?:journee|soiree)|auf wiedersehen|tschus{1,2}|schonen (?:tag|abend)(?: noch)?|ciao|arrivederci|arrivederla|addio|buona (?:giornata|serata)|adeus|tchau|ate (?:logo|breve)|do widzenia|zegnaj\w*|milego dnia|la revedere|o zi buna|hosca ?kal\w*|gorusuruz|iyi gunler)|再[见見]|拜拜)$/;
+export function isGoodbye({ finder }, words) {
+  const { text } = fold(words),
+    rest = text.replace(GOODBYE, "");
+  return words.length <= 120 && rest !== text && !finder.wordsFor("wish", rest) && !finder.topicsIn(rest).length;
+}
+
 // What they ask about the page itself. "The nurse said never cross your legs again. Is that right?" asks about the
 // nurse, as long as nothing stands on the page yet: our source would read like a yes.
 const IS_IT_TRUE = /\bis (?:it|this|that) (?:really |actually )?(?:true|right|correct)\b/i;

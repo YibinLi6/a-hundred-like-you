@@ -12,6 +12,7 @@ import {
   asksOnAWorry,
   isCourtesy,
   isForThePage,
+  isGoodbye,
   NEVER_AGAIN,
   tellingTopic,
   tellsAGoal,
@@ -48,7 +49,8 @@ export function isOnAnotherJoint({ finder, joint, goals: there }, words) {
 export function startsWithGoals(visit) {
   const { finder } = visit;
   const words = wishIn(visit);
-  if (isCourtesy(words) || finder.isOnly("hello", words) || finder.isOnlyTheJoint(words)) return false;
+  if (isCourtesy(words) || isGoodbye(visit, words)) return false;
+  if (finder.isOnly("hello", words) || finder.isOnlyTheJoint(words)) return false;
   // "I want to dance again. Can I lie on my side after two weeks?" The question waits until the wish is on the page.
   if (
     (!questionBesides(visit) && asksForLeave(visit, words)) ||

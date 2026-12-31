@@ -89,6 +89,15 @@ test("a question belongs to what they asked, or none is asked", () => {
   }
 });
 
+test("whose first days at home are over is not asked who will be there then", () => {
+  assert.equal(askedAbout("New knee: when can I climb the stairs normally?"), "home");
+  for (const request of [
+    "New left knee, operated three weeks ago. When will I climb my stairs normally again?",
+    "New knee: how many stairs should I be doing by now?",
+  ])
+    assert.equal(askedAbout(request, "home"), null, request);
+});
+
 test("nobody who says they are retired, or 70 or more, is asked about a job", () => {
   const over = "How long does it take to get over a new knee?";
   assert.equal(askedAbout(over), "job");

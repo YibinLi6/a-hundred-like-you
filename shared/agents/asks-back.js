@@ -63,6 +63,8 @@ const BESIDE = {
 // Whoever says one of these is not asked about a job.
 const PAST_WORK =
   /\bretired\b|\b(?:i am|i['’]?m|she is|she['’]?s|he is|he['’]?s|aged?) [789]\d\b|\b[789]\d[ -]years?[ -]old\b/i;
+// "How many stairs should I be doing by now?" Their first days at home are over.
+const PAST_THE_FIRST_DAYS = /\bby now\b|\b(?:weeks?|months?) ago\b/i;
 const answersOf = ({ yes, no }) => [yes, no].filter(Boolean);
 
 /** The card for a request that answers one of our questions, by its reference, or null. */
@@ -83,7 +85,9 @@ export function questionFor(request, cards, wish) {
     QUESTIONS[id].told.some((topic) => topics.includes(topic)) ||
     answersOf(QUESTIONS[id]).some(({ card }) => isThere(card));
   const fits = (id) =>
-    topics.some((topic) => BESIDE[topic]?.includes(id)) && !(id === "job" && PAST_WORK.test(request));
+    topics.some((topic) => BESIDE[topic]?.includes(id)) &&
+    !(id === "job" && PAST_WORK.test(request)) &&
+    !(id === "home" && PAST_THE_FIRST_DAYS.test(request));
   const open = IDS.filter((id) => fits(id) && !isKnown(id));
   const [wanted] = new RegExp(`\\b(?:${IDS.join("|")})\\b`).exec(String(wish ?? "").toLowerCase()) ?? [];
   if (wish && !(wanted && isKnown(wanted))) return open.find((id) => id === wanted) ?? null;
