@@ -51,6 +51,7 @@ const ONLY_NAMED = [
   "Nobody was asked about horses, only about walking [hip-walk] and standing up from a chair [hip-stand].",
   'Nobody was asked about that. The closest question is "how long can you walk" [hip-walk].',
   "Nobody was asked about riding, only about walking [hip-walk], so I can't tell you.",
+  "Nobody was asked about riding, but they were asked about walking as well [hip-walk].",
   "A nadie se le preguntó por montar a caballo, solo por caminar [hip-walk].",
   "Personne n'a été interrogé sur l'équitation, seulement sur la marche [hip-walk].",
   "Nach dem Reiten wurde niemand gefragt, nur nach dem Gehen [hip-walk].",
@@ -73,6 +74,18 @@ const A_FIGURE = [
   "Many people walk well again [hip-walk].",
   "Of the people asked, 90 of 100 walk well [hip-walk].",
   "A nadie se le preguntó por eso, pero la mayoría podía caminar [hip-walk].",
+  "Nobody was asked about riding, but walking gets much better [hip-walk].",
+  "Nobody was asked about riding; about walking the results are excellent [hip-walk].",
+  "People asked about walking are mostly happy [hip-walk].",
+  "A nadie se le preguntó por montar, pero caminar va mucho mejor [hip-walk].",
+  "Personne n'a été interrogé là-dessus, mais la marche va bien mieux [hip-walk].",
+  "Danach wurde niemand gefragt, aber das Gehen wird viel besser [hip-walk].",
+  "Nessuno è stato interrogato su questo, ma camminare va molto meglio [hip-walk].",
+  "Ninguém foi questionado sobre isso, mas caminhar fica muito melhor [hip-walk].",
+  "Nikogo o to nie pytano, ale chodzi się dużo lepiej [hip-walk].",
+  "Nimeni nu a fost întrebat despre asta, dar mersul merge mult mai bine [hip-walk].",
+  "Bu kimseye sorulmadı, ama yürüyüş çok daha iyi [hip-walk].",
+  "没有人被问过这个，但走路好多了[hip-walk]。",
 ];
 test("a fair answer that only names the closest question stands, before anything is counted", async () => {
   for (const said of ONLY_NAMED) assert.equal(madeOf(await riding(), said), null, said);
