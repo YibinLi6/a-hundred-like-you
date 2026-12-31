@@ -382,11 +382,16 @@ function strikes(whole, names, own, sourcesAt, beside) {
  * data.told         what the page told the model to say. Its sentences stand as they are, like
  *                   those of a card with its reference, and its numbers may stand in others
  *                   that name no card
+ * data.isQuestion   tells of a reference without a figure whether it names a question of the page's own, that nobody has
+ *                   counted yet. It is left out, too, but it is no source that the page doesn't have
  *
  * Returns [{type:"unknown",ref}, {type:"text",text}, {type:"number",ref,value}, {type:"card",ref},
  *          {type:"struck",text,why}]. Those that are unknown come first, whatever place they had.
  */
-export function guard(text, { numbers = {}, cards = [], visitorText = "", names = [], told = "" } = {}) {
+export function guard(
+  text,
+  { numbers = {}, cards = [], visitorText = "", names = [], told = "", isQuestion = () => false } = {},
+) {
   const refs = numbers instanceof Map ? [...numbers.keys()] : Object.keys(numbers ?? {});
   const own = { ...visitorsOwn(visitorText), hasHospital: refs.some((ref) => /^[A-Z\d]{3}:/.test(ref)) }; // "RRF:knee-kneel"
   const figureFor = ({ kind, ref }) => (kind === "card" ? null : (valueFor(numbers, ref) ?? null));
@@ -464,5 +469,5 @@ export function guard(text, { numbers = {}, cards = [], visitorText = "", names 
     }
     goOn(Infinity);
   }
-  return [...left.map((ref) => ({ type: "unknown", ref })), ...parts];
+  return [...left.filter((ref) => !isQuestion(ref)).map((ref) => ({ type: "unknown", ref })), ...parts];
 }

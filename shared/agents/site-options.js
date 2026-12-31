@@ -12,7 +12,7 @@ export const hostOf = (url) => {
 /**
  * base            the folder that holds the site's agent-manifest.json
  * actions         the page actions of this site
- * guardData()     { numbers, cards, visitorText, names, told } for the guard
+ * guardData()     { numbers, cards, visitorText, names, told, isQuestion } for the guard
  * context         { agent: (message) => message | { state, message } } adds what an agent should
  *                 know about the page. A state goes to its instructions, because small models
  *                 retell whatever stands in the message

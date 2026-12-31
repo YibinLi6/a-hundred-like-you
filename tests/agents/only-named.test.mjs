@@ -37,6 +37,21 @@ test("the rider reads the AI's own fair answer, without the reference", async ()
     "I cannot say if it is the same. Nobody was asked about riding horses, only about walking.",
     JSON.stringify(turn.parts),
   );
+  // A line below it would say that the guide named a source this page doesn't have.
+  assert.deepEqual(
+    turn.parts.filter(({ type }) => type === "unknown"),
+    [],
+  );
+});
+
+test("three questions named one after the other are no missing sources either", async () => {
+  const closest =
+    "The closest questions on this page are about walking [hip-walk], standing [hip-stand], or using transport [hip-transport].";
+  const turn = await rider("So nobody knows about riding?", `Nobody was asked about riding horses. ${closest}`);
+  assert.equal(
+    turn.parts.map(({ type, text = "" }) => `${type}: ${text}`).join(""),
+    `text: Nobody was asked about riding horses. ${closest.replace(/ \[[^\]]+\]/g, "")}`,
+  );
 });
 
 test("an answer with a figure that nobody has counted still asks for the taps first", async () => {
