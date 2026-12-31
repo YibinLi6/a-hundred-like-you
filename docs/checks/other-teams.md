@@ -32,9 +32,9 @@ These are the addresses we gave them. A tool that checks one network gets the lo
 
 ### Rayo, which lists ours by itself
 
-[Rayo](https://akshit9162.github.io/rayo/) is a search engine for agentic websites. Its program reads the
-organisers' list every day and looks at each site. Ours came onto that list on 28 December 2026, and Rayo had
-them the day after. On 31 December we went there with a question about the woman in our example. The search needs
+[Rayo](https://akshit9162.github.io/rayo/) is a search engine for agentic websites. By its own account, its program
+reads the organisers' list every day and looks at each site. Ours came onto that list on 28 December 2026, and Rayo
+had them the day after. On 31 December we went there with a question about the woman in our example. The search needs
 no key.
 
 1. Type "how many women with a disability who can't kneel now can kneel after a knee replacement" and press
@@ -49,26 +49,29 @@ no key.
 
 We did this seven times, and each time her figures came back: 12 of 100 could kneel with little or no difficulty, 30
 with more, and 58 could not, counted from 10,068 people. In the visit on the picture the answer was complete eleven
-seconds after the yes. (For the picture we opened the page once more with the words that the AI had said then.) Below its
-table stood:
+seconds after the yes. In two others that we timed it took seven seconds and half a minute. (For the picture we opened
+the page once more with the words that the AI had said then.) Below its table stood:
 
 > These figures are based on a study of 10,068 people. The study notes that if counted again in another year, the number
 > of those who can kneel with little difficulty would likely be between 10 and 15. For comparison, among everyone who had
 > a new knee (regardless of previous ability), 30 out of 100 could kneel. In a separate study of 122 people, more than
 > twice as many could kneel when they actually tried compared to what they initially thought they could.
 
-At the end stood the address of our page. Every figure is one that we had sent, but some of our words got lost on the
+At the end stood a link to our page. Every figure is one that we had sent, but some of our words got lost on the
 way. Our count became "a study". The 30 of 100, too, are those who could kneel "with little or no difficulty". Nothing
 said who had asked the patients, or that some people never try to kneel.
 
 **It depends on the words.** Rayo's AI decides whether to hand a question on. That morning we tried six ways to ask about
-this woman, in fifteen visits. With two of them it asked our agent each time, in nine visits. With three others it never
-did, in five visits. One of these was "I can't kneel and I have a disability. How many women like me can kneel after a knee
-replacement?" Our agent stood at the top each time, and Rayo's AI said that it couldn't hand the job on. For the sixth
-another website stood at the top. In the five visits before all these, "how many people can kneel after a knee
+this woman, in fifteen visits. With two of them it asked our agent each time, in nine visits. One is the question above.
+The other, "how many women with a disability can kneel after a knee replacement", doesn't say that she can't kneel now. So
+it brought the figures for all women with a disability: 17 of 100 with little or no difficulty, 36 with more, and 47 not.
+
+With three others our agent stood at the top, too, but no card came, in five visits. One of these was "I can't kneel and I
+have a disability. How many women like me can kneel after a knee replacement?" Rayo's AI answered that it couldn't hand
+the job on. For the sixth another website stood at the top. In earlier visits, "how many people can kneel after a knee
 replacement" had brought the figures for everyone: 30 of 100 with little or no difficulty, 41 with more, and 29 not.
 
-Rayo makes its index anew every day, so another day's order may be different.
+Rayo says that it makes its index anew every day, so another day's order may be different.
 
 ### Shop Around
 
@@ -139,6 +142,11 @@ no AI at all.
 
 It said "PASSED" in less than a second and showed our reply in full: 12 of 100 could kneel with little or
 no difficulty, 30 more could with more difficulty, and 58 could not.
+
+On 31 December 2026 it asked one of the 256 hospital websites in the same way, the one for Wigan. The address was
+`https://desks-north-west.like-you.workers.dev/rrf/`, the action `how_did_it_go`, and it said "PASSED" again. Such a
+website sends others no figure, because a hospital's figure should not stand without what is usual and what chance can
+do. They get a sentence on what its page shows, and a link to it.
 
 ## Four directories list ours
 

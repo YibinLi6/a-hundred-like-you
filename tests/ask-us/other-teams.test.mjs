@@ -43,12 +43,14 @@ test("the figures that other sites passed on are the ones we count", { skip: NEE
   };
 
   const rayo = flat(under("### Rayo, which lists ours by itself")),
-    [, forEveryone, theirs] = rayo.match(/before all these, "([^"]+)" had brought (.+?)\.\s+Rayo makes/);
+    [, forEveryone, theirs] = rayo.match(/In earlier visits, "([^"]+)" had brought (.+?)\.\s+Rayo says/),
+    [, forMore, ofMore] = rayo.match(/The other, "([^"]+)", .+? all women with a disability: (.+?)\.\s+With three/);
   await hasAllOf(
     rayo.match(/Type "([^"]+)"/)[1],
     rayo.slice(rayo.indexOf("each time her figures"), rayo.indexOf("Every figure is")),
   );
   await hasAllOf(forEveryone, theirs);
+  await hasAllOf(forMore, ofMore);
 
   const shop = flat(under("### Shop Around"));
   const [, asked] = shop.match(/"Ask A Hundred Like You: ([^"]+)"/);
@@ -70,7 +72,7 @@ test("the figures that other sites passed on are the ones we count", { skip: NEE
   const mesh = flat(under("### MeshWeave Studio"));
   await hasAllOf(
     JSON.parse(mesh.match(/`(\{"request".*?\})`/)[1]).request,
-    mesh.slice(mesh.indexOf("showed our reply in full")),
+    mesh.match(/showed our reply in full: (.+?)\.\s/)[1],
   );
 });
 

@@ -87,7 +87,8 @@ then reached our server. The page should stop it first, with `findsKey` from `sr
 `DAILY_NEURONS` in `wrangler.jsonc` is the most that our free AI may use in a day, for all visitors
 together. Neurons are Cloudflare's measure for what a model call costs. An account has 10,000 a day
 for free. On the Workers Paid plan it can use more, and 1,000 of those cost $0.011. We have that
-plan and 50,000 a day, enough for about 320 whole visits. The day begins at 00:00 UTC. A call like
+plan and 50,000 a day, enough for about 320 whole visits, or some 250 with [second calls](#a-second-call).
+So a visit costs about a fifth of a US cent. The day begins at 00:00 UTC. A call like
 ours takes 11 neurons: eight of them had about 1,070 tokens in and 35 out (December 2026). The
 listener, which reads each message that somebody types, takes 4: sixteen calls had about 440 tokens
 in and 2 out.
