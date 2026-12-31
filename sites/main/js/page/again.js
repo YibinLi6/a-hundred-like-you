@@ -53,13 +53,13 @@ function isItStill({ visit, whose }) {
   const isHip = visit.joint === "hip";
   if (whose === THEM)
     return isHip
-      ? t`Is this still about the same person, and a new hip?`
-      : t`Is this still about the same person, and a new knee?`;
+      ? t`Is this still about the same person and a new hip?`
+      : t`Is this still about the same person and a new knee?`;
   if (whose)
     return isHip
-      ? t`Is this still about your ${t(whose)}'s new hip?`
-      : t`Is this still about your ${t(whose)}'s new knee?`;
-  return isHip ? t`Is this still about your new hip?` : t`Is this still about your new knee?`;
+      ? t`Is this still about your ${t(whose)} and a new hip?`
+      : t`Is this still about your ${t(whose)} and a new knee?`;
+  return isHip ? t`Is this still about you and a new hip?` : t`Is this still about you and a new knee?`;
 }
 
 /** The strip on the first screen for somebody who comes back in the same tab. Returns { show(visited), isStillTheSame(box) }. */

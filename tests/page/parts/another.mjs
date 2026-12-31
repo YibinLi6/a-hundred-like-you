@@ -25,7 +25,7 @@ export function another(world) {
     const page = await openPage(t, world.sites, came());
     await send(page, HUSBAND);
     await page.locator("#again-says").waitFor();
-    assert.equal(await textOf(page, "#again-says"), `Is this still about your new knee? ${CLEARS}`);
+    assert.equal(await textOf(page, "#again-says"), `Is this still about you and a new knee? ${CLEARS}`);
     assert.equal(await page.evaluate(() => document.activeElement.id), "again-says");
     assert.deepEqual((await visitIn(page)).words, [], "it was sent before she had answered");
     await page.getByRole("button", { name: "No, start again" }).click();
@@ -74,7 +74,7 @@ export function another(world) {
     await page.locator("#guide .caption", { hasText: "I can only look at one person at a time." }).waitFor();
     assert.equal((await visitIn(page)).goals.length, 1);
     await page.locator("#guide").getByRole("button", { name: "Start again" }).click();
-    await page.locator("#again-says", { hasText: "Is this still about your new knee?" }).waitFor();
+    await page.locator("#again-says", { hasText: "Is this still about you and a new knee?" }).waitFor();
     assert.equal(await page.locator("#say").inputValue(), HIS);
     // Whoever says that it is about the same one after all is believed.
     await page.getByRole("button", { name: "Yes, go on" }).click();
@@ -94,9 +94,9 @@ export function another(world) {
 
   test("the question says who and which joint it was, and Enter pressed twice clears nothing", async (t) => {
     const cases = [
-      [came(["hip-socks"], { forThem: "mum" }), "Is this still about your mum's new hip?"],
-      [came(["hip-socks"]), "Is this still about your new hip?"],
-      [came(["knee-kneel"], { forThem: "them" }), "Is this still about the same person, and a new knee?"],
+      [came(["hip-socks"], { forThem: "mum" }), "Is this still about your mum and a new hip?"],
+      [came(["hip-socks"]), "Is this still about you and a new hip?"],
+      [came(["knee-kneel"], { forThem: "them" }), "Is this still about the same person and a new knee?"],
     ];
     for (const [options, question] of cases) {
       const page = await openPage(t, world.sites, options);
