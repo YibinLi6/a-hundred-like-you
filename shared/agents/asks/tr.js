@@ -176,14 +176,14 @@ export default {
     güven*/inan* … rakam*/sayı*/veri*/istatistik*/sonuç*/bunlara/buna | rakam*/sayı*/veri*/istatistik*/sonuçlar*/bunlara/buna … güven*/inan* | ne kadar güvenilir/doğru/kesin/sağlam | güvenilir mi | hata payı | örneklem* | kaç kişi* … doldur*/cevapla*/yanıtla*`,
   // which share of the people answered, and not of whom something is true
   howManyAnsweredLast: "yüzde/yüzdesi/oranı/oranda/kaçı/kaç/kısmı … cevapladı/yanıtladı/doldurdu/katıldı/cevaplamış/yanıtlamış | yüzde/yüzdesi/oranı/oranda/kaçı/kaç/kısmı … cevap/yanıt verdi/vermiş | yüzde/yüzdesi/oranı/oranda/kaçı/kaç/kısmı … geri gönderdi",
-  itsRange: "bunun/bu/sizin/rakamın/sayının … güven aralığı* | güven aralığı* … kadar/kaç | bu/bunu/bunlar/bunları nasıl hesapla*/hesaplad*/hesapland* | bu/şu sayı/sayıyı/sayılar/sayıları/rakam/rakamı/rakamlar/rakamları/oran/oranı/yüzde/yüzdeyi/aralık/aralığı/@n nasıl hesapla*/hesapland*",
+  itsRange: "bu/şu/sizin/buradaki aralık/aralığı/aralığın … anlama/anlamı/demek/ifade | bu/şu/buradaki aralık/aralığı/aralığın ne/nedir | bunun/bu/sizin/rakamın/sayının … güven aralığı* | güven aralığı* … kadar/kaç | bu/bunu/bunlar/bunları nasıl hesapla*/hesaplad*/hesapland* | bu/şu sayı/sayıyı/sayılar/sayıları/rakam/rakamı/rakamlar/rakamları/oran/oranı/yüzde/yüzdeyi/aralık/aralığı/@n nasıl hesapla*/hesapland*",
   itsRangeAlone: "nasıl hesaplanır/hesaplanmış/hesapladınız/hesaplandı/hesaplanıyor/hesaplıyorsunuz",
   otherRange: "hareket*/bükülme*/bükme*/fiyat* … aralı* | aralı*/aralığı* … hareket*/bük*/fiyat*",
   ownWords: "abart*/yalan* | kendi/kendileri … değerlendir*/doldur*/söyle*/beyan*/anlat* | beyan* | dürüst* … cevap*/yanıt* | hiç dene*/denemem*/denememiş* | denemeden | doktor*/biri*/hemşire* … kontrol*/ölç*/denetl*/muayene* | öznel/nesnel/sübjektif/objektif",
   partial: `yarım/parsiyel/unikompartmantal* protez*/diz* | parsiyel | dizin yarısı/bir-kısmı | kısmi/kısmî protez*`,
   both: "iki/çift/her-iki diz*/kalça*/bacak*/taraf*/eklem* | ikisi birden/de | ikinci/öbür/diğer/öteki diz*/kalça*/bacak*/taraf* … da/de/önce/sonra/zaten/ameliyat*/protez*/yap* | zaten/önceden … protez* var*/taktır* | hem diz* hem kalça*",
   redone: "revizyon* | protez* değiş*/yenile*/gevşe*/aşın* | eski/gevşek/gevşeyen protez* | önceden/daha-önce/zaten … protez* … olan*/vardı/takıl*",
-  paid: "özel hastane*/doktor*/klinik*/sigorta*/muayene*/sağlık | özel bir hastane*/doktor*/klinik*/şirket* | özelde/özele/özelden | paralı/parayla/cebimden/cebinden | sgk/bağkur/ssk | devlet hastane*",
+  paid: "özel hastane*/doktor*/klinik*/sigorta*/muayene*/sağlık | özel bir hastane*/doktor*/klinik* | özelde/özele/özelden | paralı/parayla/cebimden/cebinden | sgk/bağkur/ssk | devlet hastane*",
   waiting: "beklersem/bekleyince/beklesem/beklersek/beklerse/ertelersem/ertelesem/ertelerse/ertelersek | bekle*/ertele* … yıl/sene/ay/daha/zarar*/kötü*/iyi/risk*/olur/sakınca* | biraz/bir-yıl/bir-sene/daha/bir-süre bekle*/ertele*",
   applies: "geçerli* | için/bende/bizde/bana de/da … aynı/geçerli/farklı | aynı rakam*/sayı*/sonuç*/oran*/şans*/şey | bu/bunlar/oran* … dahil/kapsıyor/içeriyor | dahil/dahilim/arasında mı/mıyım/miyim/mi | fark eder/ediyor mi/mu | değişir/değişiyor mi/mu | ne faydası | sonuçlar … nasıl/farklı/aynı",
   abroad: "türkiye*/almanya*/avrupa*/amerika*/hollanda*/avusturya*/kıbrıs*/fransa*/iskoçya*/galler*/irlanda*/azerbaycan*/ingiltere* | türkler*/ingiliz* | başka/bizim/bu/kendi/diğer ülke*/memleket* | bizde | yurt dışı* | yurtdışı*",
@@ -194,7 +194,7 @@ export default {
   coward: "korkak*/ödlek*/aptal*/saçma*/bencil*/gülünç* | abartıyorum/abartıyor | büyütüyorum",
   afraid: "korkuyorum/korkuyor/korkuyoruz/korkum/korkutuyor/korkutucu/korktum | çok kork* | dehşet*/panik*/ürküyorum/endişeleniyorum",
 
-  owner: `nhs … mi/mı/mu/nin/ye | bunu/sayfayı/siteyi/bu kim/kimler yaptı/hazırladı/yönetiyor/işletiyor/yapıyor | kim/kimler … bunu/sayfayı/siteyi | bu hizmeti/aracı/asistanı/projeyi/uygulamayı/programı/sohbeti kim/kimler | size/sana kim … ödüyor | satıyor*/satmaya/satmak/satacak*
+  owner: `özel bir/şirket* şirket*/mi/misiniz | bir şirket mi/misiniz | nhs … mi/mı/mu/nin/ye | bunu/sayfayı/siteyi/bu kim/kimler yaptı/hazırladı/yönetiyor/işletiyor/yapıyor | kim/kimler … bunu/sayfayı/siteyi | bu hizmeti/aracı/asistanı/projeyi/uygulamayı/programı/sohbeti kim/kimler | size/sana kim … ödüyor | satıyor*/satmaya/satmak/satacak*
     dolandırıcılık/resmi/reklam/güvenilir mi/mı/mu/site* | hastaneden/hastanenin misiniz/mi/sitesi | kim/kimler … para/kazanç kazanıyor/kazanır | hangi şirket* … sayfa*/site* | sayfa*/site* … hangi şirket* | site/sayfa kimin | sayfanın/sitenin arkasında`,
 
   behindPage: "sayfanın/sitenin arkasında | sayfa*/site* … hangi şirket*",
@@ -206,7 +206,7 @@ export default {
     @theAi … nerede … çalış*/barın* | sayfa/site/model/bu nerede çalış*/barın* | nerede çalışıyor bu/@theAi | size kaça/ne mal/kadara/kadar | size maliyeti | size … mal oluyor | ziyaret*/sohbet*/konuşma* … mal oldu/oluyor | ziyaret*/sohbet*/konuşma* … kaç/ne para/lira/kadar tuttu | token*/jeton*`,
   aiAlone: "ücretli/ücretsiz/bedava/paralı mı/mi | ücretli/ücretsiz/bedava/paralı mı/mi bu | bu ücretli/ücretsiz/bedava/paralı mı/mi | kaç para | bu kaç para | para ödeyecek miyim | ödeme yapmam gerekiyor mu | para ödemem gerekiyor mu | kim ödüyor | hangi model",
   sourceLast: "olamaz",
-  source: `nereden geliyor*/gelir/alındı*/aldı*/biliyor*/çıktı* | kaynağ* ne/nedir/nereden | kaynak* ne/nedir/neler | bu doğru | bu gerçekten doğru | bu/böyle/doğru olamaz | emin mi* | kim … hesapladı/saydı/hesaplıyor/sayıyor | gerçek insan*/hasta*/kişi* | ne zaman … sorul*/sordunuz/topland* | hangi yıl*
+  source: `gerçek veri*/rakam*/sayı* mi/mı/mu/mü | doğru/gerçek olduğunu nereden/nasıl bil*/anla* | nereden geliyor*/gelir/alındı*/aldı*/biliyor*/çıktı* | kaynağ* ne/nedir/nereden | kaynak* ne/nedir/neler | bu doğru | bu gerçekten doğru | bu/böyle/doğru olamaz | emin mi* | kim … hesapladı/saydı/hesaplıyor/sayıyor | gerçek insan*/hasta*/kişi* | ne zaman … sorul*/sordunuz/topland* | hangi yıl*
     | rakam*/sayılar/sayıları/veriler/verileri/istatistik* … doğru/gerçek/güvenilir/uydurma/yalan | rakam*/sayılara/verilere/istatistik* … inanmıyor*/inanamıyor*/güvenmiyor* | ne zaman ameliyat olmuş*/oldular/edilmiş*/edildiler | hangi yıl/yılda/yıllarda … ameliyat olmuş*/oldular/edilmiş*/edildiler
     | türkiyeden/ülkemden/ülkemizden/yurtdışından/almanyadan/türkiye-den/almanya-dan/yurt-dışından … insan*/hasta*/kişi*/biri/kimse/olan*`,
   sourceAlone: "doğru mu/mudur | gerçekten doğru mu | kaynak/kaynağı/kaynaklar/kaynağınız | kaynağı/kaynağınız ne/nedir | kim diyor/söylüyor | bunu kim diyor/söylüyor/söyledi | kanıt/kanıtı | kanıtı/kanıtınız ne/nedir",

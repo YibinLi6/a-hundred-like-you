@@ -40,7 +40,7 @@ export default {
       why @number | why is/was/are it/that/mine/s @number | why it/that/mine is/was @number | why … @number and/but/not/instead/rather/when/if … @number | why … @number of/out/in … hundred/100
       how come … low/lower/few/only/just/less/worse/mine/different/@number/better/higher/more | how … come it/that/mine is/s … low/lower/few/only/less/worse/different
       what makes/explains/causes/caused/made/make … difference/different/lower/low/worse/mine/gap/number/figure/drop | what is/s behind it/that/this/the/my/@number | whats behind it/that/this/the/my/@number
-      where does/did/do … difference/differences/gap/number/figure come/comes from | reason/reasons for/behind/why the/this/that/my/it/such/so/mine/its … low/lower/difference/figure/number/gap/result/small/few/less | the reason for it/that/this
+      where does/did/do … difference/differences/gap come/comes from | reason/reasons for/behind/why the/this/that/my/it/such/so/mine/its … low/lower/difference/figure/number/gap/result/small/few/less | the reason for it/that/this
       what is/s it about me/us/her/him | whats it about me/us/her/him | what … about me … makes/make/made/different/lower/worse | what … counts/count/goes/works/speaks/going against me/us/her/him/them | what … wrong with me/us/her/him | what have/did i … done/do wrong
       what/whats … brings/bring/brought/bringing/pulls/pull/pulled/pulling/drags/drag/dragging/keeps/makes/make/made/puts … down/lower/low/worse | what lowers/lowered`,
   aboutIt:
