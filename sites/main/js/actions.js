@@ -10,9 +10,11 @@ import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
 import { COMPARE, LOOK, PROPOSE_GOALS, SHOW_ANSWER, WRITE_SHEET } from "./action-list.js";
 import { isOnlyLife } from "./life.js";
+import { forAnother } from "./route/for-another.js";
 import { latestWords, questionIn, toolsWanted, wishIn } from "./route/last-message.js";
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
+import { NOT_THIS_JOINT } from "./visit/findings.js";
 
 // What was heard, in two or three sentences a visitor can be told. The page shows it in large letters already. So whoever
 // asks whether to have the operation gets the answer to that first, and whoever asks for two others that the page can't.
@@ -94,6 +96,8 @@ export function visitActions(visit, { notice = () => {}, listener = () => null, 
   const proposeGoals = {
     ...PROPOSE_GOALS,
     execute: ({ also, ...proposal }) => {
+      const other = forAnother(visit);
+      if (other) return { ok: false, more: true, report: other };
       notice(also);
       const isTheirs = ({ quote }) => !isOnlyLife(visit.finder, String(quote ?? ""));
       const before = new Set(visit.goals.map((goal) => goal.id));
@@ -118,6 +122,10 @@ export function visitActions(visit, { notice = () => {}, listener = () => null, 
           isSeen: true,
           ...(more ? { more } : {}),
         };
+      }
+      if (problems.length && problems.every(({ why }) => why === NOT_THIS_JOINT)) {
+        emptyTries = 0;
+        return { ok: false, refused: problems, more: true, report: say().otherJoint };
       }
       emptyTries += 1;
       if (problems.length && emptyTries < 2)

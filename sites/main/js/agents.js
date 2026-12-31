@@ -19,6 +19,7 @@ import { requestForDesk } from "./requests.js";
 import { toolNeeded, toolsFor } from "./route.js";
 import { deskAskedFor } from "./route/desks.js";
 import { comparisonAsked, figureSaid, prepareFigure } from "./route/figures.js";
+import { forAnother } from "./route/for-another.js";
 import { findsGoals, isAWish, isForADesk } from "./route/goals-first.js";
 import { WHERE_IT_ASKS } from "./route/kinds.js";
 import { latestWords, questionBesides, questionIn, toolsWanted, wishIn } from "./route/last-message.js";
@@ -525,6 +526,8 @@ export class VisitAgents extends Agents {
         ? this.#known()
         : (await visit.comparison.answer({ words: questionIn(visit), stopping: this.stopping }, other.question.id))
             .report;
+    const another = !isForADesk(visit) && findsGoals(visit) && forAnother(visit); // before they become goals of this visit
+    if (another) return this.#known() ?? another;
     const figure = figureSaid(visit); // the goal it is about is on the page already
     if (figure) return figure;
     const besides = questionBesides(visit),

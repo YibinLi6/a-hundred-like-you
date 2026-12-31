@@ -1,6 +1,6 @@
 // Puts what was found in the visitor's words on the list of goals: what an agent proposes, or what the key words find.
 
-import { fold } from "../../agents/quotes.js";
+import { clauseAt, findExact, fold } from "../../agents/quotes.js";
 import { readFinding } from "../proposal.js";
 import { sentencesIn } from "../sentences.js";
 import { standsIn } from "./goals.js";
@@ -35,6 +35,9 @@ function goalsIn(words, { finder, goals: { hasKept }, joint }) {
   const isAbout = POINTS_TO_THEM.test(fold(words).text) || /它/.test(words);
   return { goals: goals.filter(({ quote }) => isAbout || !ONLY_HAS_STAIRS.test(fold(quote).text)), unasked };
 }
+
+/** Why a goal is refused once another joint has been settled. */
+export const NOT_THIS_JOINT = "That is about their other joint. This visit isn't.";
 
 /** The joint of the first question that an agent proposes, or null. */
 function jointOf(goals, finder) {
@@ -79,7 +82,7 @@ export class Findings {
    */
   propose({ joint, goals, unasked, words }) {
     const visit = this.#readFor(this.#goals.joint || joint || jointOf(goals, this.#finder) || "knee"),
-      proposal = new Proposal(visit);
+      proposal = new Proposal(visit, words);
     for (const item of list(goals)) proposal.read(item, true);
     for (const item of list(unasked)) proposal.read(item, false);
     proposal.joinTheSame();
@@ -144,9 +147,18 @@ class Proposal {
   refused = [];
   #uncertain = new Set(); // goals that may only be another way to say one of the others
   #visit;
+  #words;
 
-  constructor(visit) {
+  constructor(visit, words = "") {
     this.#visit = visit;
+    this.#words = words;
+  }
+
+  /** Once a goal is kept, "My hip hurts at night, too" is no goal for the knee. "My hip is fine, but I can't kneel" still has one. */
+  #isOfTheOther(quote) {
+    const { finder, goals, joint } = this.#visit,
+      start = goals.hasKept ? findExact(quote, this.#words)?.start : undefined;
+    return start !== undefined && ![joint, null].includes(finder.jointIn(clauseAt(this.#words, start)?.text ?? quote));
   }
 
   /** :param asked: whether the agent says that people were asked about it */
@@ -156,6 +168,10 @@ class Proposal {
     const field = asked ? item?.question : item?.closest;
     const { findings, why } = readFinding(finder, { quote, field: list(field).join("; "), asked, joint, text });
     for (const finding of findings) {
+      if (this.#isOfTheOther(finding.quote)) {
+        this.refused.push({ quote: finding.quote, why: NOT_THIS_JOINT });
+        continue;
+      }
       const goal = this.#take(finding);
       if (goal && !goal.question && (asked || finder.knowsLanguage) && !finder.neverAsked(goal.quote, joint))
         this.#uncertain.add(goal);
