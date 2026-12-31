@@ -372,3 +372,44 @@ test("who rides with others is no driver because an AI ticks it, in ten language
   ])
     assert.ok(await ticked(text, quote), text);
 });
+
+test("whoever wants to do their job again has one, also when they ask it", async () => {
+  for (const text of [
+    "Will I be able to do my job again if I have it replaced?",
+    "I'm 58 and drive a delivery van. Will I be able to do my job again?",
+    "Can I get back to work?",
+    "When will I be able to work again?",
+    "I want to do my work again",
+    "I'd love to work again",
+    "Could she do her job again?",
+    "Will he get back to his job?",
+    "Will I ever get back to my work?",
+    "How soon can I return to work?",
+    "I want my job back",
+    "¿Podré volver a hacer mi trabajo?",
+    "Pourrai-je reprendre mon travail ?",
+    "Kann ich wieder arbeiten?",
+    "Potrò tornare al lavoro?",
+    "Vou poder voltar a trabalhar?",
+    "Czy wrócę do pracy?",
+    "Mă întorc la serviciu?",
+    "Tekrar çalışabilir miyim?",
+    "我还能重新工作吗？",
+  ])
+    assert.ok((await told(text)).works, text);
+  for (const text of [
+    "Will my knee work again?",
+    "Will it work?",
+    "Will the new hip work for me?",
+    "I hope the tablets work again.",
+    "I want to do my housework again",
+    "Will I be able to work in my garden again?",
+    "Can people get back to work?",
+    "Can my daughter get back to work?",
+    "I'm retired. Will I be able to work again?",
+    "Will the surgeon do a good job?",
+    "Is it a big job?",
+    "I want to do my exercises again",
+  ])
+    assert.equal((await told(text)).works, undefined, text);
+});

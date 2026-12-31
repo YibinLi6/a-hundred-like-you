@@ -20,6 +20,7 @@ export default {
   works: `işim/işime/işimi/işyerim/patronum/patron/müdürüm/mesaim/vardiyam | bütün/tüm gün ayakta*/ayaktayım | hâlâ/hala/halen çalışıyor* | olarak çalışıyor* | fabrikada/markette/okulda/hastanede/dükkânda/ofiste/restoranda/lokantada/mağazada/inşaatta/belediyede çalışıyor* | işe dön*/başla*
     raporluyum | dükkânım/dükkanım | hemşireyim/öğretmenim/garsonum/aşçıyım/şoförüm/kuaförüm/çiftçiyim/ustayım/temizlikçiyim/postacıyım/kasiyerim/satıcıyım/terziyim/marangozum`,
   noJob: "emekli*/işsizim",
+  wantsJob: "işe dön* | tekrar/yine çalış*",
   worked: "@noJob | eskiden/çalışıyordum/idim",
   done: `ameliyat*/operasyon* oldum/oldu/olmuştum/olmuş/olduk/olalı/geçirdim/geçirdi/sonrası/sonrasında/bitti | ameliyat* … oldum/geçirdim/olalı | ameliyatım/ameliyatı/ameliyatımın/ameliyatının/ameliyattan … gün/günü/hafta/haftası/ay/ayı/yıl/sonra/beri/önce/oldu/geçti | gün/hafta/ay/yıl önce … ameliyat*/protez*/değiş* | protez*/dizim*/kalçam* … takıldı/değişti/değiştirildi/taktılar/değiştirdiler/takılalı | ameliyatlı/ameliyatlıyım`,
   notDone: `komşum/komşumuz/arkadaşım/arkadaşlarım/kuzenim/teyzem/halam/amcam/dayım/iş/insanlar/biri/birisi/başkaları | olursam/olsam/olmadan/olmadım/olmadı/olana/eğer/keşke/neredeyse/iptal/ertelendi | katarakt/kalp/fıtık/bel/omuz | ameliyattan/ameliyat sonra/sonrası … istiyorum/isterim/isterdim/miyim`,

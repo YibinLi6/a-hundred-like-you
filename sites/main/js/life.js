@@ -5,6 +5,7 @@
 // life/ has one file per language, with the phrases for each of KINDS. Its other lines:
 //
 //   worked        a job that is over: then `works` doesn't count
+//   wantsJob      wanting that job back, which counts in a question, too
 //   done, notDone, toCome
 //                 the operation has been, it only sounds so (a neighbour's, or "if I had it done"), and another one is still to come
 //   noStairs, noDriver, noJob
@@ -23,7 +24,7 @@ import { long, makeNext, quick } from "../agents/phrases.js";
 import { clauses, findExact, findNearest, fold } from "../agents/quotes.js";
 import { urgentSign } from "../agents/urgent.js";
 import { Reading } from "../agents/urgent/reading.js";
-import { toldIn } from "../agents/questions.js";
+import { sentencesIn as allSentencesIn, toldIn } from "../agents/questions.js";
 import { ABOUT_THEIR_LIFE } from "./action-list.js";
 import { learn, sentencesIn } from "./sentences.js";
 
@@ -173,6 +174,16 @@ function quoteFrom(words, sentence, kind, codes) {
   return inShort(text);
 }
 
+// Whoever asks whether they will do their job again has one, though a question tells nothing else.
+function jobWanted(words, text, codes) {
+  if (ruledOut(words, text, "works")) return null;
+  const wanted = allSentencesIn(text)
+    .filter((sentence) => !isOver("works", sentence, codes))
+    .flatMap((sentence) => clauses(sentence))
+    .find((clause) => says("wantsJob", clause.text, codes));
+  return wanted ? inShort(wanted.text) : null;
+}
+
 /** The languages whose phrases count for what somebody wrote. While theirs is not clear, all that are here do. */
 export const wordsHere = ({ language }) => PHRASES.among(language === null ? PHRASES.codes : [language]);
 
@@ -224,6 +235,8 @@ export function lifeIn(words, text, also = []) {
   const found = new Map(
     told.flatMap(({ sentence, kinds }) => [...kinds].map((kind) => [kind, quoteFrom(words, sentence, kind, codes)])),
   );
+  const job = found.has("works") ? null : jobWanted(words, text, codes);
+  if (job) found.set("works", job);
   for (const { quote, about } of also) {
     const kind = ABOUT_THEIR_LIFE[about],
       theirs = findExact(quote ?? "", text) ?? findNearest(quote ?? "", text);
