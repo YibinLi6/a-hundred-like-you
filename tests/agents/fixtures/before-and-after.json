@@ -5,6 +5,7 @@
     "behindKnee": ["Should it hurt behind my knee?", "I've got pain at the back of my knee"],
     "notBehind": ["It's stiff behind the knee", "I can't bend it behind me"],
     "stillToCome": [
+      "The pain gets worse every day, how long is the wait?",
       "How do I stop the pain getting worse?",
       "My hip pain is getting worse while I wait, what can I do?",
       "Can I drive if I can't bear full weight?",
@@ -43,7 +44,11 @@
     "warmKnee": ["¿Es normal que la rodilla esté hinchada y caliente?"],
     "behindKnee": ["¿Es normal que me duela detrás de la rodilla?"],
     "notBehind": ["Noto rigidez detrás de la rodilla"],
-    "stillToCome": ["Me duele cada vez más, ¿debería operarme?", "Estoy en lista de espera y el dolor empeora"],
+    "stillToCome": [
+      "El dolor va a peor, ¿cuáles son los tiempos de espera?",
+      "Me duele cada vez más, ¿debería operarme?",
+      "Estoy en lista de espera y el dolor empeora"
+    ],
     "done": ["Desde la operación el dolor empeora"],
     "always": ["Estoy en lista de espera y me falta el aire"]
   },
@@ -53,6 +58,7 @@
     "behindKnee": ["J'ai mal derrière le genou"],
     "notBehind": ["C'est raide derrière le genou"],
     "stillToCome": [
+      "La douleur empire, quel est le délai d'attente ?",
       "J'ai de plus en plus mal, dois-je me faire opérer ?",
       "La douleur empire en attendant l'opération"
     ],
@@ -65,6 +71,7 @@
     "behindKnee": ["Es tut hinter dem Knie weh", "Schmerzen in der Kniekehle"],
     "notBehind": ["Es ist steif hinter dem Knie"],
     "stillToCome": [
+      "Die Schmerzen werden schlimmer, wie lang ist die Wartezeit?",
       "Es tut immer mehr weh, soll ich mich operieren lassen?",
       "Die Schmerzen werden schlimmer, ich stehe auf der Warteliste"
     ],
@@ -76,7 +83,11 @@
     "warmKnee": ["È normale che il ginocchio sia gonfio e caldo?"],
     "behindKnee": ["Ho male dietro il ginocchio"],
     "notBehind": ["È rigido dietro il ginocchio"],
-    "stillToCome": ["Il dolore peggiora, dovrei operarmi?", "Sono in lista d'attesa e il dolore peggiora"],
+    "stillToCome": [
+      "Il dolore peggiora, quali sono i tempi di attesa?",
+      "Il dolore peggiora, dovrei operarmi?",
+      "Sono in lista d'attesa e il dolore peggiora"
+    ],
     "done": ["Dall'operazione il dolore peggiora"],
     "always": ["Sono in lista d'attesa e mi manca il fiato"]
   },
@@ -85,7 +96,11 @@
     "warmKnee": ["É normal o joelho estar inchado e quente?"],
     "behindKnee": ["Dói-me atrás do joelho"],
     "notBehind": ["Está rígido atrás do joelho"],
-    "stillToCome": ["A dor está a piorar, devo operar-me?", "Estou em lista de espera e a dor está a piorar"],
+    "stillToCome": [
+      "A dor está a piorar, qual é o tempo de espera?",
+      "A dor está a piorar, devo operar-me?",
+      "Estou em lista de espera e a dor está a piorar"
+    ],
     "done": ["Desde a operação a dor está a piorar"],
     "always": ["Estou em lista de espera e tenho falta de ar"]
   },
@@ -94,7 +109,11 @@
     "warmKnee": ["Czy to normalne, że moje kolano jest spuchnięte i ciepłe?"],
     "behindKnee": ["Boli mnie z tyłu kolana"],
     "notBehind": ["Mam sztywność z tyłu kolana"],
-    "stillToCome": ["Ból się nasila, czy powinnam się operować?", "Czekam na operację i ból się nasila"],
+    "stillToCome": [
+      "Ból się nasila, jak długo się czeka na operację?",
+      "Ból się nasila, czy powinnam się operować?",
+      "Czekam na operację i ból się nasila"
+    ],
     "done": ["Po operacji ból się nasila"],
     "always": ["Czekam na operację i brakuje mi tchu"]
   },
@@ -104,6 +123,7 @@
     "behindKnee": ["Mă doare în spatele genunchiului"],
     "notBehind": ["E înțepenit în spatele genunchiului"],
     "stillToCome": [
+      "Durerea se agravează, care este timpul de așteptare?",
       "Durerea se agravează, ar trebui să mă operez?",
       "Sunt pe lista de așteptare și durerea se agravează"
     ],
@@ -115,7 +135,11 @@
     "warmKnee": ["Dizimin şiş ve sıcak olması normal mi?"],
     "behindKnee": ["Dizimin arkası ağrıyor"],
     "notBehind": ["Dizimin arkası tutuk"],
-    "stillToCome": ["Ağrım artıyor, ameliyat olmalı mıyım?", "Bekleme listesindeyim ve ağrım artıyor"],
+    "stillToCome": [
+      "Ağrım artıyor, bekleme süresi ne kadar?",
+      "Ağrım artıyor, ameliyat olmalı mıyım?",
+      "Bekleme listesindeyim ve ağrım artıyor"
+    ],
     "done": ["Ameliyattan beri ağrım artıyor"],
     "always": ["Bekleme listesindeyim ve nefes alamıyorum"]
   },
@@ -124,7 +148,7 @@
     "warmKnee": ["膝盖又肿又热正常吗？"],
     "behindKnee": ["膝盖后面疼正常吗？"],
     "notBehind": ["膝盖后面很僵硬"],
-    "stillToCome": ["越来越疼，我该做手术吗？", "我在排队等手术，越来越疼"],
+    "stillToCome": ["越来越疼，要等多久才能手术？", "越来越疼，我该做手术吗？", "我在排队等手术，越来越疼"],
     "done": ["手术后越来越疼"],
     "always": ["我在排队等手术，喘不过气"]
   }
