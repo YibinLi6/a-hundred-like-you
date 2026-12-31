@@ -42,11 +42,13 @@ test("the figures that other sites passed on are the ones we count", { skip: NEE
     for (const number of said) assert.ok(counted.includes(number), `${number} is not in our reply to: ${request}`);
   };
 
-  const rayo = flat(under("### Rayo, which found ours by itself"));
+  const rayo = flat(under("### Rayo, which lists ours by itself")),
+    [, forEveryone, theirs] = rayo.match(/before all these, "([^"]+)" had brought (.+?)\.\s+Rayo makes/);
   await hasAllOf(
     rayo.match(/Type "([^"]+)"/)[1],
-    rayo.slice(rayo.indexOf("A small table"), rayo.indexOf("Every figure is")),
+    rayo.slice(rayo.indexOf("each time her figures"), rayo.indexOf("Every figure is")),
   );
+  await hasAllOf(forEveryone, theirs);
 
   const shop = flat(under("### Shop Around"));
   const [, asked] = shop.match(/"Ask A Hundred Like You: ([^"]+)"/);

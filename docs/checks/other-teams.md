@@ -8,7 +8,7 @@ anything with the teams. On 29 December we looked again, this time for sites tha
 quotation marks are theirs.
 
 - Four other sites asked ours, and every figure that they showed was one that we had sent. One of them is a search
-  engine for agentic websites, and it found ours by itself. The other three let any visitor enter an address, and we
+  engine for agentic websites, and it lists ours by itself. The other three let any visitor enter an address, and we
   entered ours.
 - Four directories list our sites. We have entered them in none of these.
 - Three sites answer on ours, after a yes from the visitor. One of them does it with an agent of its own, on the
@@ -30,33 +30,43 @@ These are the addresses we gave them. A tool that checks one network gets the lo
 
 ## Four sites asked ours
 
-### Rayo, which found ours by itself
+### Rayo, which lists ours by itself
 
 [Rayo](https://akshit9162.github.io/rayo/) is a search engine for agentic websites. Its program reads the
 organisers' list every day and looks at each site. Ours came onto that list on 28 December 2026, and Rayo had
-them the day after. We picked a question that our site can answer, and typed it as somebody would who has never heard
-of us. The search needs no key.
+them the day after. On 31 December we went there with a question about the woman in our example. The search needs
+no key.
 
-1. Type "how many people can kneel after a knee replacement" and press "Search", or [open the results
-   directly](https://akshit9162.github.io/rayo/?q=how+many+people+can+kneel+after+a+knee+replacement#board).
-   Of the 759 agent networks that Rayo knew, four fitted. All four were ours. The first was `people_like`, the one
-   for other websites.
+1. Type "how many women with a disability who can't kneel now can kneel after a knee replacement" and press
+   "Search", or [open the results
+   directly](https://akshit9162.github.io/rayo/?q=how+many+women+with+a+disability+who+can%27t+kneel+now+can+kneel+after+a+knee+replacement#board).
+   No site matched every word of that. Of the 810 agent networks that Rayo knew, it showed the four that matched a
+   part. All four were ours, and the first was `people_like`, the one for other websites.
 2. Press "Hand it to the top agent". From here on, Rayo needs an AI that the visitor brings. Ours was Gemma 4 26B.
 3. A card asks "Contact A Hundred Like You on your behalf?" and shows the question, word for word. Press "Allow".
 
-![Rayo's page. Over the results stands "how many people can kneel after a knee replacement". The first three are A Hundred Like You, twice, and its evidence desk.](rayo.png)
+![Rayo's page. A card asks "Contact A Hundred Like You on your behalf?", shows the question and is marked "Allowed". Below it stands a small table with our three figures for these women, and beside it our address with people_like.](rayo.png)
 
-The answer came about twelve seconds after the yes. A small table said that 30 of 100 could kneel and get up again
-with little or no difficulty, 41 with more difficulty, and 29 could not. Below it stood:
+We did this seven times, and each time her figures came back: 12 of 100 could kneel with little or no difficulty, 30
+with more, and 58 could not, counted from 10,068 people. In the visit on the picture the answer was complete eleven
+seconds after the yes. (For the picture we opened the page once more with the words that the AI had said then.) Below its
+table stood:
 
-> For those who could not kneel before the operation, 18 out of 100 could do so afterward; this dropped to 14 out
-> of 100 if they also had a disability. [...] In a smaller study of 122 people, more than twice as many could
-> actually kneel when they tried than initially thought they could. [...] These figures represent what happened to
-> others after a first operation; they are not a forecast or medical advice.
+> These figures are based on a study of 10,068 people. The study notes that if counted again in another year, the number
+> of those who can kneel with little difficulty would likely be between 10 and 15. For comparison, among everyone who had
+> a new knee (regardless of previous ability), 30 out of 100 could kneel. In a separate study of 122 people, more than
+> twice as many could kneel when they actually tried compared to what they initially thought they could.
 
 At the end stood the address of our page. Every figure is one that we had sent, but some of our words got lost on the
-way. The 18 and the 14, too, could kneel "with little or no difficulty". Our count became "a study". Nothing said who
-had asked the patients, or that some people never try to kneel.
+way. Our count became "a study". The 30 of 100, too, are those who could kneel "with little or no difficulty". Nothing
+said who had asked the patients, or that some people never try to kneel.
+
+**It depends on the words.** Rayo's AI decides whether to hand a question on. That morning we tried six ways to ask about
+this woman, in fifteen visits. With two of them it asked our agent each time, in nine visits. With three others it never
+did, in five visits. One of these was "I can't kneel and I have a disability. How many women like me can kneel after a knee
+replacement?" Our agent stood at the top each time, and Rayo's AI said that it couldn't hand the job on. For the sixth
+another website stood at the top. In the five visits before all these, "how many people can kneel after a knee
+replacement" had brought the figures for everyone: 30 of 100 with little or no difficulty, 41 with more, and 29 not.
 
 Rayo makes its index anew every day, so another day's order may be different.
 
