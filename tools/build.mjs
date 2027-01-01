@@ -23,8 +23,9 @@ import { alone, bringUpToDate, exists, inRoot, isStarted, readJson } from "./fil
 import { headersFile } from "./headers.mjs";
 import { completeHeads } from "./heads.mjs";
 import { listPages } from "./listed.mjs";
+import { buildHospitals } from "./hospitals.mjs";
 import { missingIn } from "./missing.mjs";
-import { originsOf, sitesOf } from "./origins.mjs";
+import { hospitalsOf, originsOf, sitesOf } from "./origins.mjs";
 import { preload } from "./preload.mjs";
 import { REGIONS } from "./regions.mjs";
 import { signsFiles } from "./signs.mjs";
@@ -61,12 +62,20 @@ export async function build({
       for (const region of REGIONS)
         await work.try(`desks-${region.id}`, () => work.region({ region, data: path.join(data, region.id), shared }));
       await work.try("main", () => work.main({ data, shared }));
+      if (work.problems.length === 0) await work.try("the hospitals", () => work.hospitals(shared));
     }
     await rm(work.staging, { recursive: true, force: true });
     // Links go from one web address to another, so all of them have to be there first.
-    if (strict && work.problems.length === 0) work.problems.push(...(await missingIn(sitesOf(origins), out)));
+    if (strict && work.problems.length === 0) work.problems.push(...(await missingInAll(origins, out, shared.desks)));
     return { built: work.built, problems: work.problems };
   });
+}
+
+/** What is missing at all our addresses, with those of the hospitals. */
+export async function missingInAll(origins, out, desks) {
+  const hospitals = hospitalsOf(origins, desks ?? []),
+    named = (what) => Object.fromEntries(hospitals.map((hospital) => [hospital.name, hospital[what]]));
+  return missingIn({ ...sitesOf(origins), ...named("origin") }, out, named("behind"));
 }
 
 /**
@@ -161,10 +170,15 @@ class Work {
   }
 
   region({ region: { id, name }, data, shared }) {
-    const origin = this.origins.desks[id];
+    const origin = this.origins.desks[id],
+      ownAt = new Map(hospitalsOf(this.origins, shared.desks).map((hospital) => [hospital.folder, hospital.origin]));
     const desks = shared.desks
       .filter((desk) => desk.region === id)
-      .map((desk) => ({ ...desk, folder: desk.code.toLowerCase(), url: `${origin}/${desk.code.toLowerCase()}/` }));
+      .map((desk) => {
+        const folder = desk.code.toLowerCase(),
+          own = ownAt.get(folder);
+        return { ...desk, folder, link: own ? `${own}/` : `${folder}/` };
+      });
     return this.site({
       folder: "desk",
       name: `desks-${id}`,
@@ -172,6 +186,14 @@ class Work {
       region: { id, name, origin, desks, data },
       also: data,
     });
+  }
+
+  /** The websites of the hospitals that have addresses of their own. */
+  async hospitals({ desks }) {
+    const hospitals = hospitalsOf(this.origins, desks);
+    if (hospitals.length === 0) return;
+    const files = await buildHospitals(hospitals, { out: this.out, staging: this.staging });
+    this.built.push(sayFiles(`${hospitals.length} hospitals`, files));
   }
 
   /**

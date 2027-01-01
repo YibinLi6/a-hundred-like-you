@@ -407,6 +407,7 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
   });
   visit.on("change", ({ what }) => {
     if (what === "words") asWell();
+    if (what === "goals" && page.goals.length) count.ahead(page.goals[0].question);
   });
   visit.on("change", keep);
   page.voice.agents.on("said", keep);

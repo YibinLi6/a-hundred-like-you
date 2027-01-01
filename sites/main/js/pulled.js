@@ -29,7 +29,8 @@ const PLUGS = {
   "north-east": ({ DESKS }) => goesTo(DESKS["north-east"]),
 };
 const goesToAnAi = ({ pathname }) => AI.test(pathname) || SHARE.test(pathname);
-const goesTo = (origin) => (url) => url.origin === origin;
+/** One address, or several: a region has one of its own and one for each of its hospitals. */
+const goesTo = (origins) => (url) => [origins].flat().includes(url.origin);
 
 /** The line at the top of the page, and what leads out of it. The last sentence is for paper and for words that are copied. */
 const SAYS = {

@@ -9,6 +9,7 @@ import { agesFile } from "../../tools/ages.mjs";
 import { buildDesks } from "../../tools/build-desks.mjs";
 import { epochFile } from "../../tools/epoch.mjs";
 import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
+import { hospitalsOf } from "../../tools/origins.mjs";
 import { REGIONS } from "../../tools/regions.mjs";
 
 export { NEEDS_DATA } from "../needs.mjs"; // tests/ask-us looks for it here
@@ -25,19 +26,24 @@ export const USUAL = {
 export class World {
   asked = []; // every address that was fetched, in order
   afresh = []; // those of them that were not to come from what the browser has kept
+  hospitals = new Map(); // host of a hospital's website > the folder with its files
   faults = new Map(); // address > what goes wrong there
 
-  static async open() {
+  /** :param hospital: how the address of each hospital's website is made, as in tools/origins.mjs. Without it they are folders */
+  static async open({ hospital } = {}) {
     const world = new World();
     world.data = await buildDesks();
     const origins = {
       main: "http://main.test",
+      hospital,
       desks: Object.fromEntries(REGIONS.map(({ id }) => [id, `http://${id}.test`])),
     };
     const built = await mkdtemp(path.join(tmpdir(), "count-test-"));
     const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json"));
     const ages = await agesFile(catalogue);
     world.made = await addUsual(world.data, built);
+    for (const { name, folder, region } of hospitalsOf(origins, await readJson(inRoot("data", "desks.json"))))
+      world.hospitals.set(`${name}.test`, `${region}/${folder}`);
     world.made["http://main.test"] = {
       "/epoch.json": Buffer.from(await epochFile({ data: world.data, origins, out: built, catalogue, ages })),
       "/ages.json": Buffer.from(ages),
@@ -90,6 +96,8 @@ export class World {
   };
 
   async #read({ origin, hostname, pathname }) {
+    const folder = this.hospitals.get(hostname);
+    if (folder) return this.#read(new URL(`${folder}${pathname}`));
     return this.made[origin]?.[pathname] ?? readFile(path.join(this.data, hostname.replace(".test", ""), pathname));
   }
 }

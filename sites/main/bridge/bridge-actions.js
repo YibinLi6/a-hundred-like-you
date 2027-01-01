@@ -8,6 +8,7 @@
 import { callFor, MOST_CHARACTERS, PASS_ON } from "../agents/for-others.js";
 import { Words } from "../agents/words.js";
 import { Count } from "../count/count.js";
+import { originsOf } from "../count/websites.js";
 import { answerDesk, answerRequest } from "./answer.js";
 import { inFull, inShort } from "./reply.js";
 import { SITES } from "./sites.js"; // written by build.mjs
@@ -41,7 +42,7 @@ export function registerActions({ register }) {
       const call = await callFor(request);
       if (call) return { reply: call, next: PASS_ON, sly_data: { [PRIVATE]: call } };
       const count = await Count.open({ base: SITE });
-      const isOurs = count.regions.some(({ origin }) => new URL(origin).origin === callerOrigin);
+      const isOurs = count.regions.some((region) => originsOf(region).includes(callerOrigin));
       // Our desks ask in sentences that code can read, and show the answer on their own page.
       const toDesk = isOurs && (await answerDesk(request, { count, site: SITE }));
       if (toDesk) return toDesk;

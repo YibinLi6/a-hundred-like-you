@@ -34,6 +34,7 @@ export async function epochFile({ data, origins, out, catalogue, ages }) {
         desks: desks.length,
         sha256: sha256(file),
         bundles: pins,
+        ...(origins.hospital && { websites: { at: origins.hospital, codes: desks.map(({ code }) => code) } }),
       };
     }),
   );

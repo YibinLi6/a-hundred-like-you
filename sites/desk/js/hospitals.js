@@ -2,6 +2,7 @@
 // hospitals.json is written by js/page/build/hospitals.mjs.
 
 import { hospitalsIn, nameWords, shortName } from "../agents/hospital-names.js";
+import { websiteOf } from "../count/websites.js";
 
 /**
  * Loads the list. It returns null when that fails, because the desk can do without.
@@ -21,13 +22,13 @@ export async function openHospitals(base) {
   }
 }
 
-/** The same from the list itself: { origins: { region: origin }, hospitals: [[code, name, town, region]] }. */
-export function namesOf({ origins, hospitals }) {
+/** The same from the list itself: { origins: { region: origin }, at?, hospitals: [[code, name, town, region]] }. `at` is as in websiteOf. */
+export function namesOf({ origins, at, hospitals }) {
   const words = new Map(hospitals.map(([code, name, town]) => [code, nameWords({ name, town })]));
   const known = new Map(
     hospitals.map(([code, name, , region]) => [
       code,
-      { code, name: shortName(name), url: `${origins[region]}/${code.toLowerCase()}/` },
+      { code, name: shortName(name), url: websiteOf({ origin: origins[region], websites: at && { at } }, code) },
     ]),
   );
   const ofTheNhs = (code) => Number(words.get(code).has("nhs"));

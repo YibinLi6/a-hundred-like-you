@@ -16,7 +16,9 @@ const { hospitalsFile } = await load("sites/desk/js/page/build/hospitals.mjs");
 
 const DESKS = JSON.parse(read("data/desks.json"));
 const HOSPITALS = namesOf(
-  hospitalsFile(DESKS, Object.fromEntries(DESKS.map(({ region }) => [region, `https://desks-${region}.example`]))),
+  hospitalsFile(DESKS, {
+    desks: Object.fromEntries(DESKS.map(({ region }) => [region, `https://desks-${region}.example`])),
+  }),
 );
 const NOT_COMPARED = "It is not compared, for a reason that stands on its page.";
 

@@ -8,6 +8,7 @@ import { questionList } from "../../shared/agents/build/network.mjs";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
 import { aiButton } from "../desk/js/page/build/ai.mjs";
 import buildCheck from "./check/build.mjs";
+import { originsByRegion } from "../../tools/origins.mjs";
 import { cast, drawPerson, SCENES, SvgPen } from "../../shared/crowd/person.js";
 import { IN_THE_NETWORK } from "./js/action-list.js";
 import buildForHospitals from "./kit/for-hospitals/build.mjs";
@@ -22,7 +23,8 @@ export const withAddresses = (text, origins) =>
   text.replace(/\{(main|evidence|recovery|ask)\}/g, (_, site) => origins[site]);
 
 /** The files of the page's agents alone. */
-export async function publishMain({ origins, out, catalogue }) {
+export async function publishMain({ origins, out, catalogue, desks = [] }) {
+  const hospitals = originsByRegion(origins, desks);
   const evidence = `${origins.evidence}/evidence`;
   const recovery = `${origins.recovery}/recovery`;
   await publishAgents({
@@ -49,7 +51,7 @@ export async function publishMain({ origins, out, catalogue }) {
     peers: [
       origins.evidence,
       origins.recovery,
-      ...Object.values(origins.desks),
+      ...Object.values(hospitals).flat(),
       ...new Set(NEIGHBOURS.map(({ url }) => new URL(url).origin)),
     ],
     peerNote: `Our own desks, and websites of other teams: ${NEIGHBOURS.map(({ name }) => name).join(", ")}.`,
@@ -61,7 +63,7 @@ export async function publishMain({ origins, out, catalogue }) {
   await writeFile(
     path.join(out, "bridge", "sites.js"),
     `export const SITES = ${JSON.stringify({ evidence: origins.evidence, recovery: origins.recovery })};
-export const DESKS = ${JSON.stringify(origins.desks)};\n`,
+export const DESKS = ${JSON.stringify(hospitals)};\n`,
   );
 }
 
@@ -73,13 +75,13 @@ export function drawHer() {
   return pen.toString();
 }
 
-export default async function buildMain({ env, origins, out, catalogue }) {
+export default async function buildMain({ env, origins, out, catalogue, desks }) {
   await buildCheck({ out: path.join(out, "check") });
   await buildForHospitals({
     out: path.join(out, "kit", "for-hospitals"),
     address: `${origins.main}/kit/for-hospitals/`,
   });
-  await publishMain({ origins, out, catalogue });
+  await publishMain({ origins, out, catalogue, desks: desks ?? [] });
   await dropBuildFiles(out);
   await writeFile(path.join(out, "her.svg"), drawHer());
   // Where our free AI answers, the button in the header says so from the start, as on the pages of our desks.

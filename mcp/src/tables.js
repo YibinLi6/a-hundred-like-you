@@ -12,7 +12,8 @@ const fetchFile = (address, { cache, ...options } = {}) =>
   fetch(address, { ...options, ...(cache && { cache: "no-store" }) });
 
 async function open() {
-  const count = await Count.open({ base: `${SITES.main}/`, fetch: fetchFile });
+  // A Worker may send only so many requests for one question, so it takes the nine files.
+  const count = await Count.open({ base: `${SITES.main}/`, fetch: fetchFile, askEach: false });
   return { count, words: new Words(count.catalogue) };
 }
 

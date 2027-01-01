@@ -68,7 +68,8 @@ addEventListener("pageshow", ({ persisted }) => {
 let taps;
 const leaving = new Leaving({ onEntry: () => taps?.refresh() });
 
-const counting = Count.open({ base: SITE.href });
+// From the nine files: somebody who counts their own records here needs the tables of all questions.
+const counting = Count.open({ base: SITE.href, askEach: false });
 const partnering = counting.then((count) => Partners.open(count));
 /** What the regions add up to for the question of our example. Without a single region there is nothing to count with. */
 const example = counting.then(async (count) => {

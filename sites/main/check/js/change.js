@@ -123,8 +123,12 @@ export class Change {
       );
     }
     const bytes = (await this.#files.get(address)).slice();
-    if (this.#changed !== null && address === this.#desk.bundle)
-      bytes.set(toTableFile(this.#table), (this.#desk.place * bytes.length) / this.#desk.of);
+    if (this.#changed !== null) {
+      // The desk would publish it like this in both places: on its own website, and in the region's file.
+      if (address === this.#desk.bundle)
+        bytes.set(toTableFile(this.#table), (this.#desk.place * bytes.length) / this.#desk.of);
+      if (address === this.#desk.address) bytes.set(toTableFile(this.#table));
+    }
     return new Response(bytes);
   };
 

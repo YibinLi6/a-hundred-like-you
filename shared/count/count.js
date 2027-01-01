@@ -13,18 +13,24 @@ import { signatureFits } from "../../kit/lib/keys.js";
 import { binsOf, layoutOf, levelsOf } from "../../kit/lib/layout.js";
 import { checkFigures, fewerThan } from "../../kit/lib/own-check.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
-import { checkStatement, folderOf, isSignedFor, rosterHash } from "../../kit/lib/region.js";
+import { checkStatement, isSignedFor, parseFile, rosterHash } from "../../kit/lib/region.js";
 import { AGES, nameOf } from "./ages.js";
 import { Edition, reasonOf, Unusable } from "./edition.js";
 import { answerOf, together } from "./regions.js";
+import { folderAt, OwnTables, pause, SILENT, websiteOf } from "./websites.js";
 
 export { widened } from "./regions.js";
 
 /** A region that has not answered after this many milliseconds is left out. */
 const PATIENCE = 8000;
+/** So many milliseconds the hospitals' own websites have before the region's file is asked for as well. */
+const HEAD_START = 400;
 
 export class Count {
   #edition;
+  #headStart;
+  #ownTables = null; // where the hospitals' websites have addresses of their own, and this Count asks them
+  #byFile = new Set(); // what was added up from a region's file so far, and not from the websites of its hospitals
   #answers = new Map(); // hash of a region's tables for a question > promise of what the region answered
   #tables = new Map(); // question id > the table made of all regions that are in, and the epoch.json it comes from
   #files = new Map(); // hash of a file that epoch.json pins, such as desks.json > promise of what it says
@@ -33,17 +39,37 @@ export class Count {
    * :param base: the address of the main site, which has epoch.json and the catalogue
    * :param fetch: how to fetch a file, for tests and for the page that lets you change a table
    * :param patience: how long to wait for a region, in milliseconds
+   * :param askEach: false takes one file for each region, and asks no hospital's website
+   * :param headStart: for tests, another HEAD_START
    */
-  static async open({ base = "/", fetch = (...request) => globalThis.fetch(...request), patience = PATIENCE } = {}) {
+  static async open({
+    base = "/",
+    fetch = (...request) => globalThis.fetch(...request),
+    patience = PATIENCE,
+    askEach = true,
+    headStart = HEAD_START,
+  } = {}) {
     const count = new Count();
     count.#edition = await Edition.open({ base: new URL(base, globalThis.location?.href), fetch, patience });
     count.catalogue = count.#edition.catalogue;
+    count.#headStart = headStart;
+    if (askEach) count.#ownTables = new OwnTables(count.#edition);
     return count;
   }
 
-  /** The regions, each { id, name, origin, desks, epoch }. `desks` says how many there are. */
+  /**
+   * The regions, each { id, name, origin, desks, epoch, websites? }. `desks` says how many there are, and `websites`
+   * where: see websiteOf in websites.js.
+   */
   get regions() {
-    return this.#regions.map(({ id, name, origin, desks, epoch }) => ({ id, name, origin, desks, epoch }));
+    return this.#regions.map(({ id, name, origin, desks, epoch, websites }) => ({
+      id,
+      name,
+      origin,
+      desks,
+      epoch,
+      ...(websites && { websites }),
+    }));
   }
 
   get #regions() {
@@ -51,7 +77,25 @@ export class Count {
   }
 
   /**
-   * Fetches a question's tables from all regions at once and adds them up.
+   * Whether every table that was added up came from the website of its hospital. A region whose file was faster
+   * counts as soon as its websites have sent the same.
+   */
+  get isFromEach() {
+    return this.#ownTables !== null && this.#byFile.size === 0 && this.#regions.every(({ websites }) => websites);
+  }
+
+  /**
+   * Fetches a question's tables before anybody wants to see them, so that nobody waits for 256 websites then.
+   * Nine files come fast enough without that.
+   */
+  ahead(questionId) {
+    if (this.#ownTables && this.#regions.some((region) => this.#ownTables.canAsk(region)))
+      this.table(questionId, { again: false }).catch(() => {}); // it is said when somebody asks
+  }
+
+  /**
+   * Fetches a question's tables from all regions at once and adds them up. They come from the website of each
+   * hospital. Where those are slow or silent, the region's address has all of them once more in one file.
    *
    * A region that can't be used is left out, and the others still count. Asking again tries only those
    * regions again. If we have put new tables online since the page was opened, it goes on with those.
@@ -196,11 +240,11 @@ export class Count {
       try {
         const list = await this.#listOf(region),
           listed = list.desks.find((entry) => entry.code === code);
-        const statement = await this.#edition.json(new URL("desk.json", url), listed.sha256);
+        const statement = parseFile(toText(await this.#ofDesk(code, region, "desk.json", listed.sha256)), "desk.json");
         if (!(await signatureFits(statement, listed.sign))) throw new Unusable("changed");
         await checkStatement(statement);
         if (!isSignedFor(statement, list, listed, await rosterHash(list))) throw new Unusable("changed");
-        const said = await this.#edition.json(new URL("own.json", url), statement.own);
+        const said = parseFile(toText(await this.#ofDesk(code, region, "own.json", statement.own)), "own.json");
         checkFigures(said, statement.noise);
         const figure = said.figures?.[questionId] ?? null;
         return {
@@ -227,12 +271,12 @@ export class Count {
   async usual(code, questionId) {
     questionOf(this.catalogue, questionId);
     return this.#edition.upToDate(async () => {
-      const { url, region } = await this.#desk(code);
+      const { region } = await this.#desk(code);
       try {
         const { extra } = (await this.#listOf(region)).desks.find((entry) => entry.code === code);
         if (!extra?.["usual.json"]) throw new Unusable("missing");
         const { figures, notCompared } = JSON.parse(
-          toText(await this.#edition.bytes(new URL("usual.json", url), extra["usual.json"])),
+          toText(await this.#ofDesk(code, region, "usual.json", extra["usual.json"])),
         );
         return { ok: true, figure: figures[questionId] ?? null, ...(notCompared && { notCompared }) };
       } catch (error) {
@@ -262,8 +306,8 @@ export class Count {
   /** All desks: { code, name, town, region, lat, lon, note?, url }. */
   async desks() {
     const list = await this.#pinned("desks", "The list of hospitals");
-    const originOf = new Map(this.#regions.map(({ id, origin }) => [id, origin]));
-    return list.map((desk) => ({ ...desk, url: `${originOf.get(desk.region)}/${folderOf(desk.code)}/` }));
+    const regions = new Map(this.#regions.map((region) => [region.id, region]));
+    return list.map((desk) => ({ ...desk, url: websiteOf(regions.get(desk.region), desk.code) }));
   }
 
   /** What a file on the main site says that epoch.json pins under this name. `what` is how a message calls it. */
@@ -286,6 +330,15 @@ export class Count {
     return said;
   }
 
+  /** A file of a hospital's website. Where that is silent, or has another one, the copy at the region's address does. */
+  async #ofDesk(code, regionId, file, hash) {
+    const region = this.#regions.find(({ id }) => id === regionId),
+      places = [...new Set([websiteOf(region, code), `${folderAt(region.origin, code)}/`])];
+    const [own, copy] = places.map((place) => new URL(file, place));
+    if (!copy) return this.#edition.bytes(own, hash);
+    return this.#edition.bytes(own, hash, SILENT).catch(() => this.#edition.bytes(copy, hash));
+  }
+
   async #desk(code) {
     const desk = (await this.desks()).find((entry) => entry.code === code);
     if (desk) return desk;
@@ -300,9 +353,45 @@ export class Count {
     );
   }
 
-  /** One region's total for a question. Never throws: a region that can't be used says why. */
+  /**
+   * One region's total for a question, from the websites of its hospitals or from its file, whichever can be used
+   * first. The websites have a head start. Never throws: a region that can't be used says why.
+   */
   async #ask(region, questionId, size) {
-    const { id, name, desks, noise, bundles } = region;
+    const key = `${region.id} ${questionId}`,
+      askFile = () => this.#askFile(region, questionId, size);
+    if (!this.#ownTables?.canAsk(region)) {
+      this.#byFile.add(key);
+      return askFile();
+    }
+    const each = this.#askEach(region, questionId, size);
+    const early = await Promise.race([each, pause(this.#headStart)]);
+    this.#byFile.delete(key);
+    if (early) return early;
+    const file = askFile(),
+      first = await Promise.race([file, each.then((answer) => answer ?? file)]);
+    const answer = first.ok ? first : ((await each) ?? first);
+    if (answer.ok) {
+      this.#byFile.add(key);
+      each.then((same) => same && this.#byFile.delete(key));
+    }
+    return answer;
+  }
+
+  /** The total from the websites of all hospitals of a region. It is null when one is silent, or has another table than it published. */
+  async #askEach(region, questionId, size) {
+    try {
+      const tables = await this.#ownTables.of(region, questionId);
+      if ((await sha256(tables)) !== region.bundles[questionId]) return null;
+      return this.#totalOf(region, tables, size);
+    } catch {
+      return null;
+    }
+  }
+
+  /** The same from the region's file, which has the tables of all its hospitals. Never throws. */
+  async #askFile(region, questionId, size) {
+    const { id, name, desks, bundles } = region;
     try {
       const bundle = await this.#edition.get(new URL(`bundles/${questionId}.bin`, `${region.origin}/`));
       if ((await sha256(bundle)) !== bundles[questionId]) {
@@ -316,12 +405,16 @@ export class Count {
           people: 0,
         };
       }
-      const counts = toCounts(addUp(partsOf(bundle, desks, size).map(fromTableFile)));
-      if (!canBeCounts(counts, noise)) throw new Unusable("nonsense");
-      return { id, name, desks, ok: true, people: counts.reduce((sum, people) => sum + people, 0), noise, counts };
+      return this.#totalOf(region, bundle, size);
     } catch (error) {
       return { id, name, desks, ok: false, reason: reasonOf(error), people: 0 };
     }
+  }
+
+  #totalOf({ id, name, desks, noise }, bundle, size) {
+    const counts = toCounts(addUp(partsOf(bundle, desks, size).map(fromTableFile)));
+    if (!canBeCounts(counts, noise)) throw new Unusable("nonsense");
+    return { id, name, desks, ok: true, people: counts.reduce((sum, people) => sum + people, 0), noise, counts };
   }
 
   /** Whose part of a bundle is not what it published? Not knowing is fine: the region is out anyway. */
