@@ -22,7 +22,7 @@ import { deskAskedFor } from "./route/desks.js";
 import { comparisonAsked, figureSaid, prepareFigure } from "./route/figures.js";
 import { forAnother } from "./route/for-another.js";
 import { findsGoals, isAWish, isForADesk } from "./route/goals-first.js";
-import { WHERE_IT_ASKS } from "./route/kinds.js";
+import { onlyAsksOfUs, WHERE_IT_ASKS } from "./route/kinds.js";
 import { latestWords, questionBesides, questionIn, toolsWanted, wishIn } from "./route/last-message.js";
 import { learn, named, sentencesIn, withTheTaps } from "./sentences.js";
 import { listIn } from "./sow-clock.js";
@@ -534,6 +534,8 @@ export class VisitAgents extends Agents {
     if (this.#neighbours.isOn && this.#neighbours.says) return this.#neighbours.says.text;
     const onStudies = this.#studies.answer(this.#named, this.onStage()); // before "Can I trust it?" is taken for trust in the knee
     if (onStudies) return onStudies;
+    if (!questionBesides(visit) && onlyAsksOfUs(visit, questionIn(visit)))
+      return this.#known() ?? this.#whereToRead(code);
     if (this.#isWish) visit.matchWords(words);
     const other = comparisonAsked(visit, this.#named); // before "Why is my number lower than everyone's?" is taken for the number
     if (other)
@@ -576,6 +578,12 @@ export class VisitAgents extends Agents {
       return joined([needsAi, isSetUp ? askLater : setOneUp]);
     if (understood) return isSetUp ? nothingNew : joined([noAi, thereAlready]);
     return isSetUp && before > 0 ? null : say;
+  }
+
+  // "What have you tested?" The documents are where the code is.
+  #whereToRead(code) {
+    const { needsAi, codeIsOpen, askLater, setOneUp } = sentencesIn(this.#visit.finder.language);
+    return joined([needsAi, codeIsOpen, code === "no-ai" ? setOneUp : askLater]);
   }
 
   /** What CiteGuard, another team's website, has found about some studies, in the words of the guide. */
