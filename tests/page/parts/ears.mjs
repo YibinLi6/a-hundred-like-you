@@ -394,7 +394,10 @@ export function ears(world) {
       });
       /** Goes to a control, presses Enter, and hears these lines. */
       const press = async (name, lines, options) => {
-        await page.waitForLoadState("networkidle"); // the tables are there. Without them the page would say less, and later
+        // The tables are there. Without them the page would say less, and later. After the tap that asks CiteGuard its
+        // frame has come and gone, and the browser never calls the network idle again.
+        if (options?.isLoaded) await page.waitForTimeout(1000);
+        else await page.waitForLoadState("networkidle");
         await tabTo(page, name, options);
         await page.keyboard.press("Enter");
         await hears(page, ...lines);
@@ -449,20 +452,25 @@ export function ears(world) {
       ]);
       // Only their tap asks another team's tool about the studies.
       await press("Have another team's tool check these studies", [
+        "paragraph: CiteGuard is looking.",
         "says: CiteGuard is looking.",
         "says: None of the # studies has been withdrawn.",
       ]);
-      await press("Next: sleep", [
-        ADDING,
-        "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
-        `says: Shall I ask the evidence desk? It's one of our own websites. We send only these words. The evidence desk: … ${YES}`,
-      ]);
+      await press(
+        "Next: sleep",
+        [
+          ADDING,
+          "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # if you count those who had it on some nights. # had it on most nights or every night.",
+          `says: Shall I ask the evidence desk? It's one of our own websites. We send only these words. The evidence desk: … ${YES}`,
+        ],
+        { isLoaded: true },
+      );
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       // By way of their goals they come to the same answers once more. The offer that nobody has answered comes back in silence.
       await press("Change something", ["heading: I heard two things"]);
       await press("Yes, show me how it went", [KNEELING]);
       await press("Next: sleep", [
-        "heading: # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks, about six months after a new knee. # had it on some nights. # had it on most nights or every night.",
+        "heading: # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks, about six months after a new knee. # if you count those who had it on some nights. # had it on most nights or every night.",
       ]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       await press("Print", []);

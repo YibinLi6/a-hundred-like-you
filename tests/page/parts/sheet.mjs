@@ -239,7 +239,10 @@ export function sheet(world) {
     // Here the visitor speaks. Only a question can say "you", to the surgeon.
     for (const part of [".goals", ".all", "footer"])
       assert.doesNotMatch(
-        (await textOf(page, `#sheet .table ${part}`)).replace(/so I am asking you|A Hundred Like You/g, ""),
+        (await textOf(page, `#sheet .table ${part}`)).replace(
+          /so I am asking you|A Hundred Like You|if you count/g,
+          "",
+        ),
         /\byou\b/i,
       );
     // It is read in this order.

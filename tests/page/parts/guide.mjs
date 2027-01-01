@@ -508,12 +508,12 @@ export function guide(world) {
     const said = await textOf(page, "dialog.asked");
     assert.match(
       said,
-      / 256 websites that we run For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its hospitals, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 websites ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ hospitals, added up /,
+      / 256 websites that we run There is one website for each hospital\. We built and run all 256, from public records\. No hospital takes part yet\. Any hospital can try it\. Why 256 hospitals\? For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its hospitals, and your browser added them up\. You can add up all 256 yourself on Check our work\. North East \d+ hospitals, added up /,
     );
     assert.equal([String(facts.desks.value), regions.length].join(), "256,9");
     assert.deepEqual(
       await page.locator("dialog.asked .stack > p a").evaluateAll((all) => all.map(({ pathname }) => pathname)),
-      ["/check/", "/kit/"],
+      ["/kit/", "/check/"],
     );
   });
 

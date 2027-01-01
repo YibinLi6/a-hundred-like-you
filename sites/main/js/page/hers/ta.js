@@ -178,7 +178,7 @@ export default {
     "could put on their own socks, stockings or tights with little or no difficulty": { one: "நபரால் சிறிது சிரமத்துடன் அல்லது சிரமமின்றித் தன் காலுறைகளை அல்லது டைட்ஸைத் தானே போட்டுக்கொள்ள முடிந்தது", other: "பேரால் சிறிது சிரமத்துடன் அல்லது சிரமமின்றித் தங்கள் காலுறைகளை அல்லது டைட்ஸைத் தாங்களே போட்டுக்கொள்ள முடிந்தது" },
     "{1} more could, but with more difficulty.": { one: "மேலும் {1} நபரால் முடிந்தது, ஆனால் அதிகச் சிரமத்துடன்.", other: "மேலும் {1} பேரால் முடிந்தது, ஆனால் அதிகச் சிரமத்துடன்." },
     "{1} could not.": { one: "{1} நபரால் முடியவில்லை.", other: "{1} பேரால் முடியவில்லை." },
-    "{1} if you count those who found it harder.": "அதிகச் சிரமப்பட்டவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",
+    "{1} if you count those who found it harder.": "சிரமத்துடன் முடிந்தவரையும் சேர்த்தால் {1}.",
     "{1} if you count those who had mild pain.": "லேசான வலி இருந்தவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",
     "{1} if you count those who had it on some nights.": "சில இரவுகள் வலி இருந்தவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",
     "{1} if you count those who could walk for 5 to 15 minutes.": "5 முதல் 15 நிமிடங்கள் நடக்க முடிந்தவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",

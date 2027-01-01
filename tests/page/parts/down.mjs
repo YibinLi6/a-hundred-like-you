@@ -116,7 +116,7 @@ export function down(world) {
     await page.getByRole("button", { name: "Ask them again" }).click();
     await page.waitForFunction(() => !document.querySelector("#answer .info").innerText.includes("North East"));
     await answered(page);
-    assert.equal(await textOf(page, "#asked"), `Your browser has just added up the answers from ${websites}`);
+    assert.equal(await textOf(page, "#asked"), `Your browser has just added up NHS answers from ${websites}`);
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${facts["example-people"].text} women`));
   });
 

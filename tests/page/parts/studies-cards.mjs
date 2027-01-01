@@ -288,13 +288,13 @@ export function studiesOnCards(world) {
     assert.equal(await says(page, "E01"), SAYS.en.found);
   });
 
-  test("on what the desks have sent, only the card with a study has the button", async (t) => {
+  test("on what the desks have sent, one link below the cards asks about their studies, and the card says what was found", async (t) => {
     const { page, went } = await open(t, HANDED),
       leaves = page.locator("#found .leaf");
     for (const button of await leaves.getByRole("button", { name: /^Read more/ }).all()) await button.click();
-    assert.equal(await page.locator("#found .studies:visible").count(), 1);
-    assert.deepEqual([await textOf(page, "#found .studies:visible"), went], [SAYS.en.one, []]);
-    await page.locator("#found .studies button").click();
+    assert.deepEqual([await page.locator("#found .studies:visible").count(), went], [0, []]);
+    await page.locator("#found .check-studies button").click();
+    await page.locator("#found .studies:visible", { hasText: "withdrawn" }).waitFor();
     await settled(page);
     assert.equal(await textOf(page, "#found .studies:visible"), SAYS.en.found);
     await goTo(page, KNEELING.place);
