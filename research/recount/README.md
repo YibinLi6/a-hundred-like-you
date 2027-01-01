@@ -27,6 +27,7 @@ first, or they are left out.
 | `unseen.py` | The test on the year that nobody here had looked at, done again |
 | `ranges.py` | "Give or take: 11 to 14", as the page said until 24 December: was it wide enough for people at one hospital, and for the year after? |
 | `range_rule.py` | How much wider the range has to be, chosen on one pair of years and tried on the next. And from when on a group differs from everyone |
+| `widths.py` | How much wider it has to be for each question, so that it held in both later years. And the figures of the test on 2025/26 with these ranges |
 | `hospitals.py` | What each of the 256 desks calls usual, and whether chance is all that lies behind a difference |
 | `missing.py` | Who isn't in the figures, and how far could that move them? |
 | `age.py` | What does age change, for every figure that the page can show? |
@@ -35,10 +36,11 @@ first, or they are left out.
 | `rows.py` | Rows, operations and people: what is left out, and what may be counted twice |
 | `claims.py` | The numbers behind three sentences: how much the start matters, how many had bad pain before, and which questions were misread |
 | `next_year.py` | Writes down the figures for [the test on 2025/26](../NEXT-YEAR.md), rehearses it, and runs it with `--test` |
+| `next_year_wider.py` | The same test once more, with the wider ranges that the page shows since 1 January 2027 |
 | `compare.py` | Every other count in the catalogue, `facts.json` and `research/README.md`, held against ours |
 | `forty.py` | Prints the table of the forty figures at the end of the review |
 
-Each but the first and the last writes what it found into `results/`. `compared.py` was written by another AI than the rest, which had
+Each but the first and the last writes what it found into `results/`, and `next_year_wider.py` only when the new year is there. `compared.py` was written by another AI than the rest, which had
 worked on the project's research before, but not on that part of the page.
 
 ## How it was done

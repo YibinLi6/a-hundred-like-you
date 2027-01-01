@@ -373,13 +373,14 @@ How each thing was done:
 - **Misread answers**: two signs, described in `misread.py`. The other questions with a general counterpart come out clean,
   within 0.1 points. Kneeling and putting on socks are different. Many people who are well otherwise say they can't do these,
   and nothing suggests that they misread the question.
-- **The range on the page** is the 95% Wilson interval, 1.5 points wider on each side and rounded outwards. It covers chance and
-  the small changes from one year to the next. It does not cover who answered. Does the range we state hold in the year after?
-  Nearly always. In 2024/25 it held for 96 of 100 people. One for chance alone held for only 79, because figures also move a
-  little from year to year. So ours is 1.5 points wider on each side, which we chose on 2023/24. By then we had all seen
-  2024/25, so nobody can call this a test on a year that was unknown. It held least often for "Kneel down and get up again"
-  (knee, 71 of 100) and "Have little or no pain in the knee" (knee, 73 of 100). These figures went down each year, and the page
-  says so there.
+- **The range on the page** is the 95% Wilson interval, made wider on each side and rounded outwards. It is meant to cover
+  chance and the changes from one year to the next. It does not cover who answered. Does the range we state hold in the year
+  after? We made it so wide that it did, in the two years that we could try. One for chance alone held for only 79 of 100 people
+  in 2024/25, because figures also move from year to year. So for each question ours is as much wider as it took to hold for at
+  least 95 of 100 people in 2023/24 and in 2024/25: 1.5 points on each side, and more for eight of the 40 questions. Widest are
+  "Have little or no pain in the knee" (knee, 4.5 points), "Get in and out of a car, or take the bus" (knee, 3.5 points) and "Be
+  free of sudden sharp pains" (hip, 3.5 points), and kneeling has 2.5. We had seen both years when we chose, so only the next
+  one can be a real test.
 - **The files**: the twelve answers add up to the published score on every form where all were given. 45 first operations are in
   the files of two years and count twice. Age and sex are hidden for 12 of 100 knees and 15 of 100 hips, where someone could be
   recognised.
@@ -409,7 +410,7 @@ run `python research/languages.py`, which asks the Office for National Statistic
 | `against_model.json` | our rule next to two full statistical models, in the first test |
 | `unseen_year.json` | the second test, on the year that nobody here had looked at |
 | `years_together.json` | what the page shows now, how the three years differ, and why it counts all of them |
-| `ranges.json` | how wide the range beside a figure is, and how often it held in a later year |
+| `ranges.json` | how wide the range beside each figure is, and how often it held in a later year |
 | `than_before.json` | better, the same or worse than before the operation, for every goal |
 | `age.json` | what age and sex would add |
 | `alone.json` | how many people like you one hospital has |

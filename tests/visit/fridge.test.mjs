@@ -96,6 +96,36 @@ test("whoever has no stairs at home gets no line on them, unless they tell of so
   }
 });
 
+test("a yes to what our recovery desk asked back counts like something they wrote", async () => {
+  const words =
+    "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?";
+  const { visit } = await openVisit({ words: [words] });
+  await learnLife(visit.finder, visit.text);
+  const ask = (asks) =>
+    inEnglish(requestFor({ joint: "knee", ...knownOf(visit, [{ question: "knee-kneel", by: "tap" }], asks) }));
+  const start = "What should somebody do before and after a new knee, month by month? They live alone";
+  for (const [question, out, ref] of [
+    ["stairs", " and have to use stairs", "H08"],
+    ["job", " and have to go back to work", "H20"],
+    ["driving", " and have to drive", "H19"],
+    ["home", " and have help at home", "H05"],
+  ]) {
+    const request = ask({ question, state: "yes" });
+    assert.equal(request, `${start}${out}. They want to kneel.`);
+    assert.ok(
+      (await fitting(request)).some((line) => line.ref === ref),
+      `${question}: the desk has a line for it`,
+    );
+    for (const state of ["open", "asked", "sent", "no", "kept"])
+      assert.equal(ask({ question, state }), `${start}. They want to kneel.`, `${question}, ${state}`);
+  }
+  assert.ok(
+    (await fitting(ask({ question: "stairs", state: "yes" }))).some(
+      ({ do: { en } }) => en === "Stairs: good leg up first, new knee down first.",
+    ),
+  );
+});
+
 test("a desk understands everything that can stand in a request", async () => {
   // About a chair the cards have a line for hips alone. What they say for everybody is also for whoever wants something else.
   const nothing = new Set(["knee-stand"]),

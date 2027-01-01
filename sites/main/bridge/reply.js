@@ -11,6 +11,8 @@ const LIMITS = "This is what happened to others after a first operation, not a f
 const NOT_ASKED = "People were not asked about everything in the request.";
 const CUT = "The request asks about more than fits in here. Ask about the rest on its own.";
 const UNREAD = "What the request says about the person is not used, because only English can be read here.";
+/** Behind how many people a figure is from. Without it the AI of another website made "a study of 10,068 people" of them. */
+const ANSWERS = "'s answers, not a study";
 const MOST_IFS = 2;
 /** What this site says about itself, by what somebody asks: see askedAboutUs in agents/for-others.js. */
 export const ABOUT_US = {
@@ -247,7 +249,7 @@ export function sayRead({
   return {
     figures: join([intro, ...counted.flatMap((one) => [figureOf(one), others.length ? noteOf(one) : ""])]),
     details: others.length
-      ? `Each of these was counted from at least ${sayPeople(fewest(counted))}.`
+      ? `Each of these was counted from at least ${sayPeople(fewest(counted))}${ANSWERS}.`
       : detailsOf(first),
     open: join([leftOut[0], ...asked, notKnown(unread ? [] : counted, missing)]),
     changes: join([others.length || tooFew.length ? "" : whatIf(first), leftOut[1]]),
@@ -266,7 +268,7 @@ const fewest = (counted) =>
 /** How many people a figure is from, how sure it is, and everyone's figure. */
 function detailsOf({ question, answer }) {
   return join([
-    `That was counted from ${sayPeople(stepOf(answer))}. ${sayAnswer(question, answer).range}`,
+    `That was counted from ${sayPeople(stepOf(answer))}${ANSWERS}. ${sayAnswer(question, answer).range}`,
     answer.chosen === "everyone"
       ? ""
       : `Of everyone who had ${newJoint(question)}, it was ${sayFigure(answer.everyone)}.`,

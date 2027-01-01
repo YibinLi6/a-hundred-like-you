@@ -195,7 +195,7 @@ test("two things asked at once get a figure each, for what is known about each",
   );
   assert.match(
     text,
-    /^About six months after a new knee, \d+ of 100 people with a disability, women and men together, could walk down a flight of stairs.*\. About six months after a new knee, \d+ of 100 women with a disability who could not kneel down and get up again before the operation could kneel.*\. Each of these was counted from at least [\d,]+ people\.\n/,
+    /^About six months after a new knee, \d+ of 100 people with a disability, women and men together, could walk down a flight of stairs.*\. About six months after a new knee, \d+ of 100 women with a disability who could not kneel down and get up again before the operation could kneel.*\. Each of these was counted from at least [\d,]+ people's answers, not a study\.\n/,
   );
   assert.match(
     text,
@@ -441,5 +441,5 @@ test("whatever is known, the group is large enough and the reply short enough to
       longest = Math.max(longest, text.length);
     }
   }
-  assert.ok(longest < 1100, `the longest reply has ${longest} characters`);
+  assert.ok(longest < 1125, `the longest reply has ${longest} characters`);
 });

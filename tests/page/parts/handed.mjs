@@ -60,6 +60,10 @@ export function handed(world) {
       const whose = ["our own website about the first weeks at home", "our own website about what research has found"];
       assert.deepEqual(await page.locator("#found .sign .whose:visible").allInnerTexts(), whose);
       assert.deepEqual(
+        await page.locator("#found .sign .by:visible").allInnerTexts(),
+        Array(2).fill("An AI wrote its cards from the pages they name. No doctor has read them."),
+      );
+      assert.deepEqual(
         await page.locator("#found .sign a:visible").evaluateAll((all) => all.map((one) => [one.innerText, one.href])),
         [recovery, evidence].map((origin, i) => [width < 1024 ? whose[i] : new URL(origin).host, `${origin}/`]),
         "in a narrow window an address looks like spam, so there the words lead to the website",

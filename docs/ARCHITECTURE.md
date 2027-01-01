@@ -287,8 +287,10 @@ const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, notComp
   together. A region that breaks this is left out of the question (`reason: "apart"`), as long as five
   stay. No region of today breaks it ([how it was chosen](../research/README.md#if-one-hospital-lies)).
 - `share` is the fraction whose answer is one of `counted`. `low` and `high` are the 95% Wilson interval,
-  1.5 points wider on each side, because figures also move from one year to the next, and wider still where
-  the desks have agreed on noise. A page rounds them outwards. Tried on a later year, this range held for 96 of 100 people ([ranges.py](../research/ranges.py)).
+  made wider on each side, because figures also move from one year to the next, and wider still where
+  the desks have agreed on noise. A page rounds them outwards. How many points wider depends on the question and
+  stands in `widths.js`: 1.5, or as many more as it took for the range to hold for 95 of 100 people in each of two
+  later years ([ranges.py](../research/ranges.py)).
 - `hundred` spreads a hundred people over the levels. They add up to 100, the counted ones to the
   headline. What rounding leaves over goes to the group of the others that it changes least.
 - `sayAnswer(question, answer)` gives the English sentences, and `sayChange(question, change)` says
@@ -507,8 +509,9 @@ our guide has read what the visitor wrote. Neither has both, and that stays so.
    answer the question, or it writes ASK. Code checks that the visitor wrote those words, and that they can be about it.
 3. When they have answered it already, the guide keeps it back. Otherwise it stands in the desk's bubble, with the words
    that a "Yes" sends. Code sends these over the bridge, and one more card comes. A "No" that brings no card stays here.
-   After a "No" to stairs the page for the fridge has no line on them either, unless the visitor's own words or taps
-   bring them in (`knownOf` in `sites/main/js/fridge-plan.js`). A mere "yes" or "no" that somebody types while the
+   For the page for the fridge a "Yes" counts like something the visitor has written: "They have to use stairs." stands
+   in the request to both desks, and the visitor reads that before it goes out. After a "No" to stairs the page has no
+   line on them, unless the visitor's own words or taps bring them in (`knownOf` in `sites/main/js/fridge-plan.js`). A mere "yes" or "no" that somebody types while the
    question stands there counts like the tap (`sites/main/js/yes-or-no.js`).
 
 Without an AI, or after 4 seconds, the page passes the question on. There is one question for a visit.
@@ -549,7 +552,7 @@ yes to several requests at once, and no agent takes part in any of them:
 
 | Asked | What goes out | What comes back | What the page takes from it |
 | --- | --- | --- | --- |
-| recovery and evidence desk, bridge read `plan_months` | `{ about }`: one sentence that code wrote (`sites/main/js/fridge-plan.js`) from the joint, what they told of their life and their goals | `{ report, lines: [{ when, ref, do: { en, es, zh }, link }] }`. `report` is a finished text for an agent of any other site | which lines fit. The words of a line come from the desk's `plan.json`, checked against `epoch.json` |
+| recovery and evidence desk, bridge read `plan_months` | `{ about }`: one sentence that code wrote (`sites/main/js/fridge-plan.js`) from the joint, what they told of their life, with a "Yes" to what the recovery desk asked back, and their goals | `{ report, lines: [{ when, ref, do: { en, es, zh }, link }] }`. `report` is a finished text for an agent of any other site | which lines fit. The words of a line come from the desk's `plan.json`, checked against `epoch.json` |
 | Sow Clock, bridge read `get_crop_catalog`, only for a garden and a goal to kneel | nothing but the request for its list | the list of its plants | at most three plants that the page knows, by our names for them, for the month in which the visitor may kneel again. No word of the list gets onto the page |
 | the regions of the hospitals | nothing about the visitor, as for every answer | tables | the count for the first goal |
 
@@ -810,7 +813,8 @@ and the two other websites are asked when somebody says yes, as for everybody.
 2. No cookies, analytics, third-party scripts or fonts. The Content-Security-Policy lets no foreign script
    run. Requests may go to any `https` address, because visitors bring an AI of their own, and to their own computer,
    where one may run. Every page tells browsers to come back only with encryption.
-3. What somebody taps about themselves never leaves the page, and no request is missing because of it. A browser test
+3. What somebody taps about themselves never leaves the page, and no request is missing because of it. The "Yes" to what
+   the recovery desk asks back is something else: the words that it sends stand above it. A browser test
    (`tests/page/taps.test.mjs`) makes the same visits with different answers, with none, and with answers that are
    changed, and compares all requests and all messages to the model, step by step. Which goal or which hospital
    somebody looks at does show, in the files that the page then fetches from our own sites.

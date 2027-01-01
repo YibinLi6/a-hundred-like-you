@@ -70,7 +70,7 @@ test("today every region fits, and every figure is the one from all nine togethe
         now = count.answer(question.id, about);
       assert.deepEqual(
         [now.everyone, now.steps, now.chosen],
-        [widened(everyone), steps.map(widened), chosen],
+        [widened(everyone, question.id), steps.map((step) => widened(step, question.id)), chosen],
         `${question.id} ${JSON.stringify(about)}`,
       );
       assert.deepEqual(

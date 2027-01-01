@@ -22,7 +22,7 @@ const rowsUnder = (heading) =>
 const flat = (text) => text.replace(/\n>? */g, " ");
 const numbersIn = (text) => text.match(/\d[\d,]*/g) ?? [];
 /** The figures in what they passed on, without its ranges. Ours were narrower then. */
-const figuresIn = (text) => numbersIn(text.replace(/land between \d+ and \d+/, ""));
+const figuresIn = (text) => numbersIn(text.replace(/between \d+ and \d+/g, ""));
 
 test("the figures that other sites passed on are the ones we count", { skip: NEEDS_DATA }, async () => {
   const { Count } = await load("shared/count/count.js");

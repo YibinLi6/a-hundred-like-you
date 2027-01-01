@@ -61,11 +61,11 @@ export function five({ table, sure }, { question, layout, counts, regions }, reg
     ),
   );
   if (one && isWhole)
-    sure.textContent = `In another year, one region would most likely give between ${range(one)} of 100, and all nine between ${range(all)}.`;
+    sure.textContent = `In another year, one region would most likely give between ${range(one, question.id)} of 100, and all nine between ${range(all, question.id)}.`;
 }
 
 /** "10 and 15", as wide and rounded outwards as on the main page. */
-function range({ can, people }) {
-  const { low, high } = widened({ people, ...likelyRange(can, people) });
+function range({ can, people }, questionId) {
+  const { low, high } = widened({ people, ...likelyRange(can, people) }, questionId);
   return `${Math.floor(low * 100)} and ${Math.ceil(high * 100)}`;
 }

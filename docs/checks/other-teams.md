@@ -57,7 +57,7 @@ the page once more with the words that the AI had said then.) Below its table st
 > a new knee (regardless of previous ability), 30 out of 100 could kneel. In a separate study of 122 people, more than
 > twice as many could kneel when they actually tried compared to what they initially thought they could.
 
-At the end stood a link to our page. Every figure is one that we had sent, but some of our words got lost on the
+At the end stood a link to our page. Every figure is one that we had sent (since 1 January 2027 the range is 9 to 16), but some of our words got lost on the
 way. Our count became "a study". The 30 of 100, too, are those who could kneel "with little or no difficulty". Nothing
 said who had asked the patients, or that some people never try to kneel.
 

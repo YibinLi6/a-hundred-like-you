@@ -23,6 +23,7 @@ export default {
 
   // --- For other websites -------------------------------------------------------------------------
 
+  "An AI wrote the cards from the pages they name. No doctor has read them.": "卡片是AI根据卡片上注明的网页写的，没有医生看过。", // not read yet
   "Other websites can ask this desk, too.": "别的网站也可以来这里提问。",
   "Other websites can ask this desk": "别的网站可以来这里提问",
   "Does your website have an AI agent? Give it this address, and it can ask here what your visitors want to know.": "您的网站有AI助手吗？把这个地址告诉它，它就可以来这里问您的访客想知道的事。",

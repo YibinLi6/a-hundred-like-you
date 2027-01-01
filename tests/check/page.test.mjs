@@ -55,6 +55,7 @@ test("no figure is typed into the page", async () => {
     ...SECTIONS.map((_, i) => `Step ${i + 1} of ${SECTIONS.length}`),
     "from 0 to 65,535",
     "after 65,535 comes 0", // what fits into the two bytes of a square, see below
+    "A dot stands for fewer than 8 people.", // isFew() in shared/ui/few.js
     "3 people,",
     "5 people,", // the example with one square, see js/two.js
     "Skip to step 1",

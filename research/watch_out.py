@@ -276,7 +276,8 @@ def held_up(results):
     effects = [e for r in results.values() for e in r["direction"]]
     turned, for_sure = ([e for e in effects if e[key]] for key in ("turns", "turns_beyond_chance"))
     ranges = result("ranges")
-    fell, for_chance = ranges["held_seldom_and_went_down_each_year"], ranges["held_if_so_many_points_wider"]["0"]
+    for_chance, least, width = ranges["held_if_so_many_points_wider"]["0"], ranges["least_points_wider"], ranges["points_wider"]
+    most = sorted((q for q in width if width[q] > least), key=lambda q: -width[q])
     wider = [x for r in results.values() for x in r["hospital_effect"]]
     blanks = [(q, t, s) for q, r in results.items() for t, s in r["skipped"].items()]
     worst = max(blanks, key=lambda x: abs(x[2]["moves_the_figure_for_everyone_by"]))
@@ -292,12 +293,12 @@ def held_up(results):
          "found": f"No. {len(turned)} of {len(effects)} effects change direction between years, and "
                   + ("none" if not for_sure else spelled(len(for_sure))) + " beyond chance."},
         {"checked": "Does the range we state hold in the year after?",
-         "found": f"Nearly always. In {LAST} it held for {ranges['held']['tried']} of 100 people. One for chance alone held for "
-                  f"only {for_chance['tried']}, because figures also move a little from year to year. So ours is "
-                  f"{ranges['points_wider']:g} points wider on each side, which we chose on {TESTED_ON}. By then we had all seen "
-                  f"{LAST}, so nobody can call this a test on a year that was unknown. It held least often for "
-                  + listed(label(q, f"{found['held']} of 100") for q, found in fell.items())
-                  + ". These figures went down each year, and the page says so there."},
+         "found": f"We made it so wide that it did, in the two years that we could try. One for chance alone held for only "
+                  f"{for_chance['tried']} of 100 people in {LAST}, because figures also move from year to year. So for each question "
+                  f"ours is as much wider as it took to hold for at least {ranges['held_for_at_least']} of 100 people in {TESTED_ON} "
+                  f"and in {LAST}: {least:g} points on each side, and more for {spelled(len(most))} of the {len(width)} questions. "
+                  f"Widest are " + listed(label(q, f"{width[q]:g} points") for q in most[:3]) + ", and kneeling has "
+                  f"{width['knee-kneel']:g}. We had seen both years when we chose, so only the next one can be a real test."},
         {"checked": "Are people at one hospital so alike that the range is too narrow?",
          "found": f"Not the one we show. One for chance alone would be, in large groups: with {LARGE:,} people or more it should "
                   f"be about {np.median(large):.1f} times as wide. Ours is wider than that. In smaller groups it would be about "

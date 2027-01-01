@@ -7,7 +7,7 @@ import json
 
 from records import RESULTS, of100
 
-found = {name: json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8")) for name in ("figures", "cells", "unseen", "range_rule", "missing", "age")}
+found = {name: json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8")) for name in ("figures", "cells", "unseen", "widths", "missing", "age")}
 by_name = {row["what"]: row for row in found["figures"]["figures"]}
 table = []
 
@@ -58,12 +58,13 @@ row("Give or take", "answer", "Give or take")
 ages = [(round(age["people"] * age["of 100"] / 100), age["people"], age["of 100"]) for age in found["age"]["the example"].values()]
 other("The example under 60, from 60 to 69, from 70 to 79, and at 80 or over", "answer", "10, 10, 14 and 15 of 100",
       listed([str(of100(share / 100)) for _, _, share in ages]) + " of 100", "; ".join(f"{can:,} of {people:,} = {share:.2f}" for can, people, share in ages))
-tried = found["range_rule"]["now, and with the rule"]["tried: 2024/25 told from both years before"]
-other("Of 100 people of a later year, for how many such ranges held", "How sure is this?", "96", f"{tried['all goals']['rule']:.0f}",
-      f"{tried['all goals']['rule']:.1f}")
-other("The same for kneeling, and for knee pain", "How sure is this?", "71 and 73",
-      " and ".join(f"{tried[name]['rule']:.0f}" for name in ("knee-kneel", "knee-pain")),
-      " and ".join(f"{tried[name]['rule']:.1f}" for name in ("knee-kneel", "knee-pain")))
+held = found["widths"]["held for, of 100 people"]
+least = min(share for years in held.values() for share in years.values())
+other("Of 100 people of each later year, for how many the range of every question held at least", "How sure is this?", "95",
+      f"{95 if least >= 95 else least:.0f}", f"{least:.1f} for the lowest")
+wider = found["widths"]["points wider on each side"]
+other("How many points wider than for chance alone it is on each side for kneeling, and for knee pain", "research/README", "2.5 and 4.5",
+      " and ".join(f"{wider[name]:g}" for name in ("knee-kneel", "knee-pain")))
 
 row("**Everyone: kneel down and get up again**", "home page, answer", "Everyone: knee-kneel")
 row("Everyone: could, but with more difficulty, and could not", "home page, answer",

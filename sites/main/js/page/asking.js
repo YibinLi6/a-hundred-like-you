@@ -15,6 +15,10 @@ export const WHOSE = {
   partner: t`somebody else's website. We don't run it and haven't checked it.`,
 };
 
+/** Who wrote the cards of our two desks. */
+const BY_AN_AI = t`An AI wrote its cards from the pages they name. No doctor has read them.`;
+export const WRITTEN_BY = { evidence: BY_AN_AI, recovery: BY_AN_AI };
+
 /** What ours know about, where the question says whose they are. */
 const SUBJECT = { evidence: t`what research has found`, recovery: t`the first weeks at home` };
 

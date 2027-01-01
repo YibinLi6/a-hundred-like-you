@@ -352,7 +352,7 @@ function addExample(add, catalogue, counts, sheets) {
   }
   add("example-can", woman.can, `How many of these ${who} could kneel afterwards`);
   add("example-people", woman.people, `How many ${who} answered`);
-  const { low, high } = widened(woman),
+  const { low, high } = widened(woman, question.id),
     made =
       "the 95% interval (Wilson) for the example, made wider for the changes from year to year (research/ranges.py)";
   add("example-low", Math.floor(low * 100), `Lower end of ${made}, rounded down`);
@@ -404,19 +404,24 @@ async function addResearch(add) {
   const ranges = await results("ranges.json");
   const held = (of100) => `${of100} of 100`;
   add(
+    "range-held-at-least",
+    ranges.held_for_at_least,
+    "The range beside each figure is so wide that in each of the two later years it held for at least so many of 100 people, for every question (research/ranges.py)",
+    held(ranges.held_for_at_least),
+  );
+  add(
     "range-held",
     ranges.held.tried,
-    "Of 100 people of the last year, told the figures of the years before, for how many it came out within the range (research/ranges.py)",
+    "Of 100 people of the last year, told the figures of the years before, for how many it came out within the range, over all goals. The widths were chosen on that year, too (research/ranges.py)",
     held(ranges.held.tried),
   );
-  for (const [id, { held: seldom, of_100_of_everyone: years }] of Object.entries(
-    ranges.held_seldom_and_went_down_each_year,
+  for (const [id, { points_wider: wider, of_100_of_everyone: years }] of Object.entries(
+    ranges.wider_and_went_down_each_year,
   )) {
     add(
-      `${id}-range-held`,
-      seldom,
-      `The same for the question "${id}" alone. It is one of those for which the range held least often, and their figures went down each year (research/ranges.py)`,
-      held(seldom),
+      `${id}-range-wider`,
+      wider,
+      `How many points wider than for chance alone the range for the question "${id}" is, on each side. It is one of those that need more than ${ranges.least_points_wider}, and its figure went down each year (research/ranges.py)`,
     );
     Object.entries(years).forEach(([year, of100], i) =>
       add(

@@ -19,6 +19,8 @@ const LIFE = {
   drives: t`have to drive`,
   works: t`have to go back to work`,
 };
+/** What a yes to our recovery desk says about their life, by its questions in ../agents/asks-back.js. */
+const SAID_YES = { home: "helped", stairs: "upstairs", job: "works", driving: "drives" };
 /** What they want to do again, by what the id of a question says after the joint. */
 const GOALS = {
   kneel: t`to kneel`,
@@ -39,10 +41,11 @@ const GOALS = {
 export const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 
 /**
- * The words for our two desks. They are made of the joint, of what the visitor wrote about their life and of
- * the goals they kept. No tap is in them, and nothing in the visitor's own words.
+ * The words for our two desks. They are made of the joint, of what the visitor told about their life and of
+ * the goals they kept. Of their taps only a yes to what our recovery desk has asked back is in them. What they tapped about
+ * themselves on our page is not, and nothing stands there in their own words. They read all of it before it goes out.
  *
- * :param life: the kinds of things they told, as lifeIn() in life.js has them
+ * :param life: the kinds of things they told, as knownOf() has them
  * :param goals: the ids of questions
  */
 export function requestFor({ joint, life = [], goals = [] }) {
@@ -64,18 +67,23 @@ export function requestFor({ joint, life = [], goals = [] }) {
  *
  * Whoever writes of stairs may have some at home. Once they have said that there are none, in their words or with a No to
  * the desk's question, stairs only count if they tell of some or want to climb them. A question says neither: "My mum is
- * 82. Can she still climb stairs?" Nor does the goal that the page adds for it, so that it can show the number.
+ * 82. Can she still climb stairs?" Nor does the goal that the page adds for it, so that it can show the number. A Yes to
+ * one of the desk's questions counts like their words.
  *
  * :param goals: the goals they have kept
  * :param asks: what our recovery desk has asked them back, as in asked-back.js, if it has
  */
 export function knownOf({ finder, text }, goals, asks = null) {
-  const life = [...lifeIn(finder, text).keys()],
-    hasNone = (asks?.question === "stairs" && asks.state === "no") || ruledOut(finder, text, "upstairs") !== null;
-  if (!hasNone && !life.includes("upstairs") && topicsIn(text).includes("stairs")) life.push("upstairs");
+  const life = new Set(lifeIn(finder, text).keys()),
+    told = asks?.state === "yes" ? SAID_YES[asks.question] : null;
+  const hasNone =
+    told !== "upstairs" &&
+    ((asks?.question === "stairs" && asks.state === "no") || ruledOut(finder, text, "upstairs") !== null);
+  if (told) life.add(told);
+  if (!hasNone && topicsIn(text).includes("stairs")) life.add("upstairs");
   const isTheirs = ({ question, quote, by }) =>
     !hasNone || suffixOf(question) !== "stairs" || Boolean(quote) || by !== "agent";
-  return { life, goals: goals.filter(isTheirs).map(({ question }) => question) };
+  return { life: [...life], goals: goals.filter(isTheirs).map(({ question }) => question) };
 }
 
 /** So many plants there is room for in a line. */

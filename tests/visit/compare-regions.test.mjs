@@ -59,7 +59,8 @@ function byHand(match, without = []) {
       });
   const { everyone, steps } = answerFrom(layout, counts, match),
     facts = Object.keys(match).length;
-  return widened(facts ? (steps.find(({ traits }) => traits.length === facts) ?? { people: 0 }) : everyone); // hardly anybody could kneel easily before
+  const step = facts ? (steps.find(({ traits }) => traits.length === facts) ?? { people: 0 }) : everyone; // hardly anybody could kneel easily before
+  return widened(step, KNEEL);
 }
 
 /** Holds every row of every comparison, and every reference to a group, against a count without these regions. */

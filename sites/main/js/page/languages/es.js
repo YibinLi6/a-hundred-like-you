@@ -841,8 +841,10 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "Si se contara en otro año, lo más probable es que la cifra quedara entre {1} y {2}.",
-  "We made such ranges from two years of answers, and tried them on the year after. They were right 96 times out of 100. They can't cover people who did not answer.": "Calculamos márgenes así con las respuestas de dos años y los probamos con las del año siguiente. Acertaron 96 de cada 100 veces. No pueden decir nada sobre quienes no respondieron.",
-  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So here the range was right only {4} times out of 100.": "Entre todas las personas ha bajado un poco cada año: {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen solo acertó {4} veces de 100.",
+  // not read yet
+  "For each question we made the range so wide that it was right for at least 95 of 100 people in both years on which we could try it. We had seen those years by then, so the next one will be the real test. The range can't cover people who did not answer.": "Para cada pregunta hicimos el margen tan amplio que acertó con al menos 95 de cada 100 personas en los dos años con los que pudimos probarlo. Para entonces ya habíamos visto esos años, así que la verdadera prueba será el próximo. El margen no puede decir nada sobre quienes no respondieron.",
+  // not read yet
+  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So the range is wider here.": "Entre todas las personas ha bajado un poco cada año: {1} de cada 100, luego {2} y luego {3}. Por eso aquí el margen es más amplio.",
   "In studies, a range like this is called a “confidence interval”.": "En los estudios, un margen así se llama «intervalo de confianza».",
   "{1} explains words like that.": "{1} explica términos como ese.",
   "What does “confidence interval” mean in medical research?": "¿Qué significa «intervalo de confianza» en la investigación médica?",
@@ -1356,6 +1358,7 @@ const sentences = {
   "two other websites": "otras dos páginas web",
   "The answer may be in English.": "La respuesta puede estar en inglés.",
   "our own website about what research has found": "una página web nuestra sobre lo que dicen los estudios",
+  "An AI wrote its cards from the pages they name. No doctor has read them.": "Una IA escribió sus fichas a partir de las páginas que citan. Ningún médico las ha leído.", // not read yet
   "our own website about the first weeks at home": "una página web nuestra sobre las primeras semanas en casa",
   "our own website, not run by the hospital": "una página web nuestra, no del hospital",
   "somebody else's website. We don't run it and haven't checked it.": "una página web que no es nuestra. No la gestionamos ni la hemos revisado.",
@@ -1726,6 +1729,7 @@ const sentences = {
   "our websites for {1} hospitals": "nuestras páginas sobre {1} hospitales",
   "This page was filled in by {1}.": "Esta hoja se ha rellenado con datos de {1}.",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.",
+  "An AI wrote our advice. No doctor has read it.": "Nuestros consejos los escribió una IA. Ningún médico los ha leído.", // not read yet
   "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.",
   "Made on {1} at {2}.": "Hecha el {1} en {2}.",
   "And one for the fridge.": "Y una para la nevera.",

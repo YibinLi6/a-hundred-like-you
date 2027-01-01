@@ -23,6 +23,7 @@
 .grid.coming, .grid.clear, .grid.going { color: var(--ink); --between: #7D86AB; }
 .grid:is(.coming, .going) { mask-image: linear-gradient(100deg, #000 calc(170% * var(--clear) - 70%), transparent calc(170% * var(--clear) - 20%)); }
 .grid [role="gridcell"] { position: absolute; left: 0; top: 0; display: grid; place-items: center; font: 600 var(--figure)/1 var(--display); letter-spacing: -.01em; outline: none; cursor: default; }
+.grid .few { -webkit-text-stroke: .1em; } /* a dot is small beside a number */
 .grid:is(.coming, .clear, .going) .counts { background: var(--accent); color: var(--pen); opacity: 1 !important; }
 .together b { color: var(--accent); }
 .tag b { color: inherit !important; }

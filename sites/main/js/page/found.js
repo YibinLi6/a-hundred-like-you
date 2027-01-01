@@ -7,7 +7,7 @@ import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t, together } from "../../ui/translate.js";
 import { answered, howLong } from "./answered.js";
-import { nameOf, pageOf, WHOSE } from "./asking.js";
+import { nameOf, pageOf, WHOSE, WRITTEN_BY } from "./asking.js";
 import { bubble } from "./asks-back.js";
 import { hereOf, replyRef } from "./brought.js";
 import { clothes, deskOf } from "./desk.js";
@@ -167,7 +167,7 @@ export function found(page) {
       band.element,
       senders.map((sender) =>
         deskOf(
-          { ...sender, whose: WHOSE[sender.kind] },
+          { ...sender, whose: WHOSE[sender.kind], by: WRITTEN_BY[sender.kind] },
           { colours, title: "h2", isNew: isNew(sender), says: sender.says },
           sender.leaves(senders.length > 1),
         ),

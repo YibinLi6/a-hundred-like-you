@@ -122,6 +122,15 @@ export function asksBack(world) {
       await page.locator("#sheet .table .asks").waitFor();
       await page.waitForTimeout(500);
       assert.equal(await question.count(), 0);
+
+      // And the page for the fridge knows of the stairs. They read that before it goes out.
+      await page.getByRole("button", { name: "One for the fridge, too" }).first().click();
+      await scene(page, "fridge");
+      await page.locator(".goes-out", { hasText: "They live alone and have to use stairs." }).waitFor();
+      await page.locator(".fridge-side .do").getByRole("button", { name: "Ask two websites" }).click();
+      await page
+        .locator(".fridge-door li:not(.blank)", { hasText: "Stairs: good leg up first, new knee down first." })
+        .waitFor();
     });
 
     test(`the guide keeps a question back that the visitor has answered, and nothing has moved, at ${width}x${height}`, async (t) => {

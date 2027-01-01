@@ -793,8 +793,10 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。",
-  "We made such ranges from two years of answers, and tried them on the year after. They were right 96 times out of 100. They can't cover people who did not answer.": "我们用两年的回答算出这样的范围，再拿后一年的回答来检验，100次里有96次是对的。对没有回答的人，这样的范围说明不了什么。",
-  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So here the range was right only {4} times out of 100.": "“所有人”的数字每年都下降一点：每100人中有{1}人，后来是{2}人，再后来是{3}人。所以这里的范围，100次里只对了{4}次。",
+  // not read yet
+  "For each question we made the range so wide that it was right for at least 95 of 100 people in both years on which we could try it. We had seen those years by then, so the next one will be the real test. The range can't cover people who did not answer.": "对每个问题，我们都把范围放宽，直到在能拿来检验的两年里，每100人中至少有95人是对的。那时我们已经看过这两年的数据，所以真正的检验要看下一年。对没有回答的人，这样的范围说明不了什么。",
+  // not read yet
+  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So the range is wider here.": "“所有人”的数字每年都下降一点：每100人中有{1}人，后来是{2}人，再后来是{3}人。所以这里的范围更宽。",
   "In studies, a range like this is called a “confidence interval”.": "在研究论文里，这样的范围叫“置信区间”。",
   "{1} explains words like that.": "{1}能解释这类词。",
   "What does “confidence interval” mean in medical research?": "在医学研究里，“置信区间”是什么意思？",
@@ -1308,6 +1310,7 @@ const sentences = {
   "two other websites": "另外两个网站",
   "The answer may be in English.": "回答可能是英文的。",
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
+  "An AI wrote its cards from the pages they name. No doctor has read them.": "卡片是AI根据卡片上注明的网页写的，没有医生看过。", // not read yet
   "our own website about the first weeks at home": "我们自己的网站，讲回家后的头几周",
   "our own website, not run by the hospital": "我们自己的网站，不是医院的",
   "somebody else's website. We don't run it and haven't checked it.": "别人的网站，不由我们管理，我们也没有检查过。",
@@ -1712,6 +1715,7 @@ const sentences = {
   "our websites for {1} hospitals": "我们为{1}家医院做的网站",
   "This page was filled in by {1}.": "填写这一页的有：{1}。",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。",
+  "An AI wrote our advice. No doctor has read it.": "我们的建议是AI写的，没有医生看过。", // not read yet
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。",
   "Made on {1} at {2}.": "{1}制作，网址{2}。",
   "And one for the fridge.": "冰箱上也贴一张。",

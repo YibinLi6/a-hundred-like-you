@@ -296,6 +296,11 @@ export function fridge(world) {
         assert.equal((await linesOnPaper(page)).length, 10);
         assert.ok(asked.some((address) => address.startsWith(CLOCK.origin)));
         if (size === LAPTOP) await inOneLook(page);
+        if (code === "en")
+          assert.match(
+            await textOf(page, ".fridge-door .origin"),
+            /An AI wrote our advice\. No doctor has read it\. Your hospital's own advice comes first\./,
+          );
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
         const { evidence, recovery } = world.sites.origins,
           links = await page.locator(".fridge-paper a").evaluateAll((all) => all.map(({ href }) => href));

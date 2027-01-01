@@ -1,6 +1,7 @@
 // Draws everything that moves in the first part: a clinic's table forms, is hidden, leaves through the
 // door, and is added to the others. Where things are, the page says: this only looks up its elements.
 
+import { isFew } from "../../../ui/few.js";
 import { blend, cellIn, colourOf, QUIET, tableBox } from "../cells.js";
 import { between, Frames, progress, smooth } from "../frames.js";
 
@@ -164,16 +165,22 @@ export class Stage {
     this.#pen.fillRect(x + (size - side) / 2, y + (size - side) / 2, side, side);
   }
 
-  /** How many people a square of the last sum stands for. */
+  /** How many people a square of the last sum stands for, or a dot for a few. */
   #people(count, { x, y, size }, shown) {
     if (shown === 0) return;
     const pen = this.#pen;
     pen.globalAlpha = shown;
     pen.fillStyle = INK;
-    pen.font = `600 ${size * 0.48}px Jost, sans-serif`;
-    pen.textAlign = "center";
-    pen.textBaseline = "middle";
-    pen.fillText(count, x + size / 2, y + size * 0.54);
+    if (isFew(count)) {
+      pen.beginPath();
+      pen.arc(x + size / 2, y + size / 2, size * 0.08, 0, 2 * Math.PI);
+      pen.fill();
+    } else {
+      pen.font = `600 ${size * 0.48}px Jost, sans-serif`;
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      pen.fillText(count, x + size / 2, y + size * 0.54);
+    }
     pen.globalAlpha = 1;
   }
 }

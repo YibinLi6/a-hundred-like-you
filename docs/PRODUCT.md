@@ -105,7 +105,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every word on a slip can be tapped and changed.
-- **How sure.** "Give or take a few: 10 to 15 of 100. About one in four told the NHS how it went." *What about
+- **How sure.** "Give or take a few: 9 to 16 of 100. About one in four told the NHS how it went." *What about
   the others?* says what isn't known.
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** Nearly everybody had it before the operation, so it stands under the other answers, too: 88 of 100
@@ -117,7 +117,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
   steps that add up, so they stand in the order in which the visitor was asked. On a phone they wait
   behind one line.
 - **Why 256 hospitals?** About 39 women like her had their operation at one hospital. They stand beside all 10,068, drawn
-  equally large. With so few, chance alone could make her figure 3 of 100, or 23. Added up, it is 10 to 15. Some
+  equally large. With so few, chance alone could make her figure 3 of 100, or 23. Added up, it is 9 to 16. Some
   lines of one hospital's table have very few people, so each desk hides its table, and only a region's sum can be read.
 - **And for men? Over 80?** The guide counts again for whomever somebody asks about, with an AI or without,
   and goes there with them.
@@ -152,7 +152,8 @@ What do I have to do, and when? One printed page says it for the months around t
 before it to half a year after. Each line is one short instruction with a box to tick, and at its end stands
 the website that said it.
 
-Several websites fill it in together. The visitor reads the words that would go out and taps once. Then our
+Several websites fill it in together. The visitor reads the words that would go out and taps once. Whoever has told our recovery desk that there are
+stairs at home finds that in them. Then our
 recovery desk and our evidence desk answer, the desks of 256 hospitals say how it went for people like the
 visitor, and whoever gardens and wants to kneel also gets a line from Sow Clock, a website of another team.
 It stands at the first April, May or June in which they may kneel again. For a new knee in May, the next April

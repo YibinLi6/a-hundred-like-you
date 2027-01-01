@@ -23,7 +23,8 @@ const SAY = [
   () => "One table from each clinic, hidden under random numbers. Press Publish and see one leave.",
   (name) => `This is all that ${name} Clinic publishes. On its own it says nothing.`,
   () => "Two tables, added up square by square. Still nothing to read.",
-  () => "All three are in. The random numbers cancel out, and the counts are left.",
+  () =>
+    "All three are in. The random numbers cancel out, and the counts are left. A dot stands for fewer than 8 people.",
   () => "No clinic showed its rows or its counts to anyone. The answer is exact all the same.",
 ];
 
