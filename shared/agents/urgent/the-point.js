@@ -1,6 +1,7 @@
 // "Ich sehe in der ganzen Verschlüsselung keinen Sinn" is about this page, and "… in den ganzen Übungen …" about care. But "Ich
 // sehe in allem keinen Sinn" needs somebody to call. English has the same lines in en.js, and in Turkish a
 // sentence about a thing set off no notice. They stand here, and urgent.js puts them with the other phrases of their language.
+// So do the few lines that the two longest of those files have no room for.
 //
 //   ofThings     a thing that somebody may see no point in
 //   andTheRest   a thing like that, and life or pain besides: that one counts
@@ -12,6 +13,8 @@
 
 export const THE_POINT = {
   de: {
+    // Redness that travels from a wound.
+    streaks: "rote/roten Streifen/Linien … Wunde/Narbe/Naht/Schnitt/Bein/Knie/Hüfte | Wunde/Narbe/Naht … rote/roten Streifen/Linien | Rötung … breitet/ausbreitet/ausgebreitet/wandert/größer",
     ofThings: "ganze/ganzen/all/alle/allen den/die/der/dem/diesem/diesen/diese/dieser/euren/eure/ihren/ihre … @things | ganze/ganzen/alle/allen @things",
     things: "kryptographie/kryptografie/verschlüsselung/code/mathematik/zahlen/daten/tabellen/statistik/statistiken/prozente/prozenten/agenten/roboter/robotern/webseiten/websites/seiten/krankenhäuser/krankenhäusern/kliniken/fragen/karten/knöpfe/knöpfen/übungen/physiotherapie/krankengymnastik/termine/terminen/formulare/formularen/papierkram/briefe/briefen",
     andTheRest: "sehe/seh/sieht … und/oder … leben/schmerzen/leiden/leid/allem … sinn | sinn … und/oder … leben/schmerzen/leiden/leid/allem",
@@ -20,6 +23,8 @@ export const THE_POINT = {
     hereAt: "früh/uhr/heute/morgen/termin/warte*/angemeldet",
   },
   es: {
+    // Redness that travels from a wound.
+    streaks: "líneas/rayas rojas … herida/cicatriz/puntos/pierna/rodilla/cadera | herida/cicatriz … líneas/rayas rojas | enrojecimiento/rojez … extiende/extendiendo/extendido",
     ofThings: "tod* _ @things | tant* @things",
     things: "criptografía/cifrado/código/matemáticas/números/cifras/porcentajes/estadísticas/datos/tablas/agentes/robots/webs/páginas/hospitales/preguntas/fichas/tarjetas/botones/ejercicio*/fisio*/citas/formularios/papeleo/cartas",
     andTheRest: "sentido … y/ni/o … vida/vivir/dolor*/nada",

@@ -1,6 +1,7 @@
 // Which of the two joints a text is about. "It's my hip, not my knee" corrects the page, and "My sister had a
-// new hip" is a story. phrases.js says how the phrases are written.
+// new hip" is a story. phrases.js says how the phrases are written. joint-words.js has the words of more languages.
 
+import { MORE_JOINTS } from "./joint-words.js";
 import { HAN, patternOf, plain } from "./phrases.js";
 import { fold } from "./quotes.js";
 
@@ -70,7 +71,8 @@ const AROUND_IN_SIGNS = new RegExp(
   "gu",
 );
 
-const names = (joint, folded, written) => JOINTS[joint].folded.test(folded) || JOINTS[joint].written.test(written);
+const names = (joint, folded, written) =>
+  [JOINTS[joint], MORE_JOINTS[joint]].some((words) => words.folded.test(folded) || words.written.test(written));
 /** The joints in a text: its words, folded and as written, without what one of the patterns finds. */
 function jointsIn(text, ...patterns) {
   const [folded, written] = [fold(text).text, text].map((said) =>

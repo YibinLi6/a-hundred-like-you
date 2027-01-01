@@ -254,5 +254,15 @@
     "number": "6,000 tests",
     "source": "What npm test says when it is done: 6,263 tests in version 6.4, on 29 December 2026",
     "in": ["README.md"]
+  },
+  {
+    "number": "98 people",
+    "source": "The people whose messages from public forums we tried in ten languages on 1 January 2027. Their words are not in this repository. The counts are in research/results/ai_real_people.json",
+    "in": ["docs/WHAT-THE-AI-ADDS.md"]
+  },
+  {
+    "number": "45 people",
+    "source": "Those of the 98 in whose messages neither of the two readers found a topic (research/results/ai_real_people.json, people_with_no_topic_from_either)",
+    "in": ["docs/WHAT-THE-AI-ADDS.md"]
   }
 ]

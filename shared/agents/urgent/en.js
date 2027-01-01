@@ -118,6 +118,20 @@ const words = {
   slurred: "slurred/slurring/slurs/slur | speech is/has/sounds/went/gone/getting …so funny/strange/odd/weird/gone | @cant speak/talk properly/clearly | he's/she's talking gibberish | sounds drunk | words back to front | speech/words/talking …so slurred/slurring/slurry/garbled/jumbled/muddled/gone/gibberish/gobbledygook | talking/speaking …so gibberish/gobbledygook/slurred/funny | @cant …so understand/make …so out a/what word/he/she/he's/she's",
   nonsense: `
     @who …so not/isn't making …so sense | i'm/am not making …so sense | doesn't know where he/she is | doesn't know where he's/she's | doesn't know what day | doesn't know who i/we | doesn't recognise me/us`,
+  // Confused in the days after an operation, as a family tells it: "she is very spaced out", "has become delusional".
+  muddledNow: "@who …so confused/muddled/disoriented/disorientated/delirious/delusional | @who …so spaced out | spent … spaced out | somewhat/increasingly delusional | become/became/becoming/seems/seem …so delusional",
+  wishful: "delusional if/to | delusional thinking",
+  justHadOp: "had/after/since … hip/knee …so replacement/surgery/op/operation | hip/knee replacement/surgery/op … *day/yesterday",
+  notSelf: "@who …so not herself/himself",
+  // A face that droops, also when it comes and goes. Only what has been so for years takes it away.
+  palsy: "face/mouth/smile …so dropped/drooping/droopy/droops/droop | droopy/drooping …so side of …so face/mouth | facial palsy | facial droop* | mouth droop*",
+  faceAlways: "always/usually | every/most day/days/time/night/morning | for … years/months | years ago | since birth/childhood | born with",
+  // Redness that travels from a wound.
+  streaks: "red streak*/line* … from/up/down …so wound*/scar/incision/cut/knee/leg/thigh/hip/stitches/staples/joint | red streak*/line* … spreading/spread/creeping/tracking | spreading … red streaks | spreading red lines | redness …so spreading/spread/spreads/creeping/tracking | spreading redness",
+  // Worse from one day to the next, and ill with it: a sign of an infection.
+  getsWorse: "worse/worsened/worsening …so daily | worse …so every/each day | worse day by day | worse by the day",
+  feelsIll: "sweating/sweats/shivery/shivering | feel/feeling/feels …so awful/terrible/dreadful/rotten/unwell/ill",
+  infectionTalk: "infection/infected/antibiotic*/incision/wound*/stitches | @operated",
   confused: "@who …so confused/muddled/disorientated/disoriented/delirious | feel*/felt/become/became/been/getting …so confused/muddled | disorientated/disoriented/delirious | confusion | seeing things | talking nonsense/rubbish/gibberish",
   // somebody who can't be woken, and waking as an everyday matter or a fear of the anaesthetic
   cantWake: `
@@ -278,7 +292,7 @@ const words = {
   busy: "without me/him/her *ing/at/on/for/in/when/while/to/there",
   easier: "better/easier/happier/kinder/nicer/simpler/free/relief/relieved/less/mercy/blessing/notice/noticed/miss/missed/care/suit/fine/manage/loss/grand/better/restful/tidy/bother/worry/nicely/world",
   despair: `
-    rather it just stop/stopped/ended | want*/wish/rather …so it all/everything …so end/stop/stopped | no way out | @cant see a way out | @cant see a/any future | without me in it | taking/take up space | nobody/noone/anyone/anybody … would/will/who'd miss me | nobody/noone needs me anymore | i'm/i …so a burden to/on everyone/everybody/all | no use/good to anyone/anybody/man/nobody/neither | waste of space/oxygen/skin | outlived my/his/her | just/only/nothing …so a burden/nuisance | she's/he's/i'm only/just in the way | useless old
+    hate who i've become | hate the person i've become | life …so like a prison … @cant get out | rather it just stop/stopped/ended | want*/wish/rather …so it all/everything …so end/stop/stopped | no way out | @cant see a way out | @cant see a/any future | without me in it | taking/take up space | nobody/noone/anyone/anybody … would/will/who'd miss me | nobody/noone needs me anymore | i'm/i …so a burden to/on everyone/everybody/all | no use/good to anyone/anybody/man/nobody/neither | waste of space/oxygen/skin | outlived my/his/her | just/only/nothing …so a burden/nuisance | she's/he's/i'm only/just in the way | useless old
     waiting for/on …so undertaker/reaper/lord/god/end/maker | god/lord/jesus … take/collect/fetch/leaving/forgot/forgotten/call me/him/her | pray/prays/praying to be taken/go | look/looking/looked/stare … @pills and/an think/thinking/thought/wonder* | stopped wanting to be here/alive | stopped wanting a/any/to future/tomorrow/live | no wish for/to tomorrow/live | no wish to be here/alive | better out this/the world | better out of this/the world | hope/hopes/hoping/wish … heart gives/give/giving/stops out/beating | hope/hopes/hoping/wish … surgeon/surgeons hand/knife slips/slip | care whether/if i/he/she live/lives/im/hes/shes or/here/alive | hopes/hope/hoping each/every … his/her/my last | will to stick around/live … gone/went/left | ready for the off`,
   cantGoOn: "@cant go/carry on anymore/longer | @cant go/carry on any longer | @cant cope anymore/longer | @cant cope any longer | don't think i can go/carry on | @cant face tomorrow/another day/morning",
   despairAlone: "i @cant go/carry on | i just/really/simply @cant go/carry on | i @cant do this anymore | i just @cant do this anymore | i just want/wish it all/everything to be over | i want/wish it all/everything to be over | i just want all this/that/of to be over",

@@ -204,6 +204,8 @@ const words = {
   neither: "nem/nada/sem …,hotOrBig @puffed | nem/nada/sem …,hotOrBig @hotOrRed | não/nao está/esta/tá/ta/fica …,hotOrBig @puffed | não/nao está/esta/tá/ta/fica …,hotOrBig @hotOrRed",
   awhile: "quanto tempo … dura/durar/fica | primeira/primeiras/primeiro/primeiros semana/semanas/dias/mês/meses | no início/começo",
   hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
+  // Redness that travels from a wound.
+  streaks: "riscas/linhas vermelhas … ferida/cicatriz/pontos/perna/joelho/anca/quadril | ferida/cicatriz … riscas/linhas vermelhas | vermelhidão … alastrar/alastra/alastrando/espalhar/espalhando/espalha",
   woundIs: "ferida/cicatriz/costura/incisão/corte | curativo/pontos/agrafos/grampos/operatória",
   numbFoot: "não … sinto/sente/sentir … pé/pés/perna | pé/pés … dormente*/insensíve*/morto | não … mexer/mexo/mexe/levantar/levanto … pé/pés",
   wound: "@woundIs … deita/sangr*/infe*tad*/escorr* | abriu/abriram se a/os pontos/ferida | aguadilha/líquido … cheira | @woundIs … encarnad*/ferver | com/tem/deita/deitar/sai/sair/saindo/de/há/muito pus | @woundIs … rebent*/rompe*/soltar* | @woundIs … inflam*/cheir*/fed*/vaz*/secreção/abriu/aberta/abert*/abrir/matéria/amarel*/verde*/pingar/líquido/deitar/podre | @woundIs … soltando/solta pus | cheiro/secreção/líquido … @woundIs | @woundIs … muito vermelh*/quente",

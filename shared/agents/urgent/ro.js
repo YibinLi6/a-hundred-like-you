@@ -211,6 +211,8 @@ const words = {
   neither: "nici/nimic/fără …,hotOrBig @puffed | nici/nimic/fără …,hotOrBig @hotOrRed | nu e/este/sunt/are …,hotOrBig @puffed | nu e/este/sunt/are …,hotOrBig @hotOrRed",
   awhile: "cât timp/durează … rămâne/ține/umfl* | prima/primele/primul/primii săptămână/săptămâni/zile/luni/lună | la început",
   hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
+  // Redness that travels from a wound.
+  streaks: "dungi/linii roșii … rană/rana/cicatrice/picior/genunchi/șold | din rană … dungi/linii roșii | roșeața … întinde/extinde/lărgește",
   woundIs: "rana/rană/plaga/cicatricea/cicatrice/copcile/pansamentul/pansament/tăietura/incizia/incizie/cusătura | firele/fire/operației/rănii/cusături/cusăturile/copci/bandajul/tăietură",
   numbFoot: "nu … simt/simte … laba/labele/piciorul/piciorului/picioarele/degetele | laba/labele/talpa/piciorul … amorțit*/insensibil* | degetele de la picior … amorțit* | nu … mișc/mișcă/mișca/ridic/ridica … laba/labele",
   wound: "lichid … rană/cicatrice | @woundIs … curge/supur*/puroi/deschis*/desfăcut*/sângerează/miroase/infectat*/lichid | curge … rană | desfăcut/deschis … tăietura/rana/copcile | puroi | lichid … incizie/incizia/tăietură | @woundIs … plesni*/crăpat* | curge … incizie/cicatrice | @woundIs … curge/puroi/miroase/mirosit*/miros/deschis*/desfăcut*/infectat*/zeamă/zeama/lichid/secreție/arde/frige/verde/galben*/supur*/pute/put | puroi/secreție/lichid/zeamă/miros … @woundIs | @woundIs … roșie/înroșit … tare/foarte/rău/frige/fierbinte",
