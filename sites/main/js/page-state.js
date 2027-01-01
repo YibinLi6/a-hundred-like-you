@@ -22,6 +22,36 @@ export function pageState(visit) {
     .join("\n");
 }
 
+// Left to itself, a small model said that there is no link to the data and that everything would still be here tomorrow, and to
+// "Human or computer?" it told who reads along. So these are true, there is no figure in them, and it can say them as they are.
+const OF_THE_PAGE = [
+  "I am an AI, a computer program, and no person, nurse or doctor. I find the words. The page counts the figures, from answers that real patients gave, and no AI guesses them.",
+  "This page is an independent project for a competition, the Open Agentic Web Challenge. No hospital, company or health service runs it or has checked it. It is free, sells nothing and shows no adverts.",
+  "Only operations that the NHS in England paid for are counted, also those in private hospitals.",
+  "There is no account and no password. What you said and tapped stays in this browser tab: it is still there when you load the page again, and gone when you close the tab. No doctor and no hospital hears of your visit from us.",
+  "The sheet for the appointment can be printed, or saved as a PDF where you choose the printer. Its words can be copied or shared, too.",
+  "The hundred drawn people stand for the people who gave the same answers as you. You are not one of them, and what you tap is not added to the figures.",
+  "What is asked about you is asked because the figure depends on it, and any of these questions can be skipped.",
+  "At the foot of the first page there are links to the data at NHS England, to the source code, where a mistake can be reported, and to a page where anybody can count a figure again.",
+  'I don\'t ask your age, because it would change little. Below a figure, "At your age?" shows it at several ages.',
+  'The other websites are real. We made a small one for each hospital, and no hospital runs one yet. Others belong to other teams. Nothing goes to any of them before you have said yes, and while something is under way, the button "Please stop" ends it.',
+  "If the page hangs or something is missing, load it again. What you said is still there.",
+  "To make everything bigger, spread two fingers on a phone, or hold Ctrl or Cmd and press the plus key on a computer.",
+  "The page works in the browser of a phone, a tablet or a computer. It needs the internet, and there is nothing to install. It is built for screen readers, too, but nobody has tried it with a real one yet.",
+];
+const WHERE_IT_GOES = {
+  ours: "What you type goes to our free AI, which runs at Cloudflare. We keep none of it, and Cloudflare says that it keeps none and trains no AI with it.",
+  theirs:
+    "What you type goes to the AI that you have set up yourself, and what becomes of it there is up to its maker. We get none of it.",
+};
+
+/** What is true of the page and its guide, for a model that answers in its own words. `isOurAi` is false when the visitor has set up one of their own. */
+export const factsOfThePage = ({ isOurAi = true } = {}) =>
+  [
+    "If they ask about this page or about you, these sentences are true. Say the one that answers them, in their language, and leave out the rest.",
+    ...[...OF_THE_PAGE, WHERE_IT_GOES[isOurAi ? "ours" : "theirs"]].map((fact) => `- ${fact}`),
+  ].join("\n");
+
 function onScreen(visit) {
   const shown = visit.scene === "answer" && visit.shown(visit.question);
   if (shown)

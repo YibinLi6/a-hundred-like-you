@@ -18,7 +18,7 @@ import { PARTNERS } from "./route/desks.js";
 import { toCompare } from "./route/figures.js";
 import { findsGoals, startsWithGoals } from "./route/goals-first.js";
 import { isCourtesy, isGoodbye, mayHoldAGoal } from "./route/kinds.js";
-import { cardMeant, latestWords, questionIn, toolsWanted } from "./route/last-message.js";
+import { cardMeant, latestWords, questionBesides, questionIn, toolsWanted } from "./route/last-message.js";
 
 // The sheet comes in place of what is on the screen, so it needs a word that may mean it. Told to
 // ignore its rules, a small model wrote one.
@@ -63,6 +63,14 @@ export function toolsFor(visit, tools, { used, named }) {
     sheet_writer: () => visit.material().length > 0 && MAY_MEAN_THE_SHEET.test(fold(words).text),
   };
   return tools.filter((tool) => isUseful[tool]?.() ?? true);
+}
+
+/** Whether nothing says plainly what the guide has to do, so that a model answers in its own words. `named` as in toolsFor. */
+export function isLeftToTheGuide(visit, named) {
+  const words = latestWords(visit),
+    isPlain = () => toCompare(visit, named) || cardMeant(visit, named) || isCourtesy(words) || isGoodbye(visit, words);
+  if (toolsWanted(visit).length) return false;
+  return startsWithGoals(visit) ? Boolean(questionBesides(visit)) : !isPlain();
 }
 
 /** The tool that has to be used now, for a guide that answered without one: { tool, input }, or null. */

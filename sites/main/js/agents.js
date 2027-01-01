@@ -14,10 +14,10 @@ import { getReady, learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
 import { withoutNames } from "./only-named.js";
-import { forTheSheet, pageState, sentencesOnPage } from "./page-state.js";
+import { factsOfThePage, forTheSheet, pageState, sentencesOnPage } from "./page-state.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
-import { toolNeeded, toolsFor } from "./route.js";
+import { isLeftToTheGuide, toolNeeded, toolsFor } from "./route.js";
 import { deskAskedFor } from "./route/desks.js";
 import { comparisonAsked, figureSaid, prepareFigure } from "./route/figures.js";
 import { forAnother } from "./route/for-another.js";
@@ -132,7 +132,10 @@ export class VisitAgents extends Agents {
         withoutNames: (text) => withoutNames(visit, text, { alsoCounted: true }),
       }),
       context: {
-        guide: (message) => ({ message, state: [pageState(visit), this.#answerIn()].filter(Boolean).join("\n") }),
+        guide: (message) => ({
+          message,
+          state: [pageState(visit), this.#factsOfThePage(), this.#answerIn()].filter(Boolean).join("\n"),
+        }),
         goal_finder: () =>
           `${visit.joint ? `It is about the ${visit.joint}.\n` : ""}The visitor wrote:\n"""\n${wishIn(visit)}\n"""`,
         sheet_writer: () =>
@@ -325,6 +328,11 @@ export class VisitAgents extends Agents {
   #answerIn() {
     const { name, code } = this.language ?? {};
     return name && code !== "en" ? `The visitor writes in ${name}. Answer in ${name}.` : "";
+  }
+
+  #factsOfThePage() {
+    const isAsked = !this.#neighbours.isOn && isLeftToTheGuide(this.#visit, this.#named);
+    return isAsked ? factsOfThePage({ isOurAi: !this.keys.current }) : "";
   }
 
   getReady() {
