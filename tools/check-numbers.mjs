@@ -153,8 +153,8 @@ export function straysOnCards(cards, sources) {
   });
 }
 
-/** Scripts write this from research/results, like research/README.md and research/faults.md, so none of its numbers is typed by hand. */
-const WRITTEN_BY_A_SCRIPT = "docs/WITHOUT-US.md";
+/** Scripts write these from research/results, like research/README.md and research/faults.md, so none of their numbers is typed by hand. */
+const WRITTEN_BY_A_SCRIPT = ["docs/WITHOUT-US.md", "docs/WHY-PEOPLE-LIKE-YOU.md"];
 
 /**
  * The texts that people read, without those that scripts write from research/results. A SOURCES.md is
@@ -168,7 +168,7 @@ export async function publicTexts() {
   const inFolder = async (folder) => (await filesIn(inRoot(folder))).filter(isText).map((file) => `${folder}/${file}`);
   const texts = await Promise.all(["docs", "examples", "shared", "sites"].map(inFolder));
   return [...listed.filter((_, i) => there[i]), ...texts.flat()]
-    .filter((file) => file !== WRITTEN_BY_A_SCRIPT)
+    .filter((file) => !WRITTEN_BY_A_SCRIPT.includes(file))
     .map((file) => inRoot(file));
 }
 
