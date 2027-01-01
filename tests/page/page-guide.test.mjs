@@ -3,7 +3,7 @@
 import { testParts } from "./helpers/parts.mjs";
 import { asked } from "./parts/asked.mjs";
 import { asksBack } from "./parts/asks-back.mjs";
-import { citeGuardItself } from "./parts/citeguard-itself.mjs";
+import { citeGuardAfterATap } from "./parts/citeguard-itself.mjs";
 import { guide } from "./parts/guide.mjs";
 import { handed } from "./parts/handed.mjs";
 import { handsOnPaper } from "./parts/hands-on-paper.mjs";
@@ -20,7 +20,7 @@ testParts({
   "what the listener hears": listenerPart,
   "what the guide offers": offers,
   "what one yes brings": secondTap,
-  "what CiteGuard does by itself": citeGuardItself,
+  "what CiteGuard does after a tap": citeGuardAfterATap,
   "letters to our two desks": asked,
   "who did what": story,
   "what other websites sent back": handed,

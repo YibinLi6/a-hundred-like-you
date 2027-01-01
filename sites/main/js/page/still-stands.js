@@ -37,7 +37,7 @@ async function ask({ citeGuard }, studies, box, says) {
   box.style.minHeight = `${box.offsetHeight}px`;
   const asking = citeGuard.ask(studies);
   says().focus({ preventScroll: true });
-  tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
+  tell(t`CiteGuard is looking.`, () => citeGuard.now !== null && says().isConnected && !says().closest("[hidden]"));
   await asking;
   const words = says(),
     lines = words.querySelectorAll("p");

@@ -25,6 +25,8 @@ const isPlaceFor = ({ scene, view }) => scene === "answer" && (!view || view ===
 const PAGE = 0.68;
 /** and the people this share of the place they had above the message box, */
 const SHARE = 0.56;
+/** and in its highest look no more than this share of it, unless somebody has opened it, */
+const TALL = 0.25;
 /** on a phone nearly all of it, so that most offers take the place of the message box and nothing on the page moves, */
 const PHONE = matchMedia("(max-width: 40rem)"),
   ON_PHONE = 0.9;
@@ -292,6 +294,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     if (by) scrollBy({ top: by, behavior: "instant" }); // by nothing it would still stop a page that glides somewhere
   }
 
+  /** Whether it wears the highest look, with the slips and the large type. */
+  const wearsWhole = () => !NAMES.some((name) => element.classList.contains(name));
+
   function wear(look) {
     for (const name of NAMES) element.classList.toggle(name, look.includes(name));
     keepRoom();
@@ -315,7 +320,11 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
       }
       const least = had && Math.max((PHONE.matches ? ON_PHONE : SHARE) * had.people, Math.min(CROWD, had.people));
       const isFine = (free) =>
-        !free || (free.page >= PAGE * innerHeight && free.people >= least && free.controls >= had.controls);
+        !free ||
+        (free.page >= PAGE * innerHeight &&
+          free.people >= least &&
+          free.controls >= had.controls &&
+          (isWhole || !wearsWhole() || PHONE.matches || element.offsetHeight <= TALL * innerHeight));
       (isWhole ? WHOLE : LOOKS).find((look) => isFine(wear(look))); // if none is, it wears the lowest of them
     });
     if (element.scrollTop !== read) element.scrollTop = read; // the lowest look has nothing to scroll

@@ -51,7 +51,7 @@ export function answer(world) {
     assert.match(
       await textOf(page, ".voice p"),
       new RegExp(
-        `^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example-next")} more could, .+ ${value("example-last")} could not\\.$`,
+        `^About six months after a new knee, ${value("example")} of 100 people like you could .+ ${value("example") + value("example-next")} if you count .+ ${value("example-last")} could not\\.$`,
       ),
     );
 
@@ -475,10 +475,11 @@ export function answer(world) {
           );
         else assert.equal(await pain(page).isVisible(), false, id);
         assert.equal(await page.locator("#answer .aside").count(), id === "knee-kneel" ? 1 : 0, id);
-        // With the big number, those behind it, and nobody twice: a hundred.
+        // With the big number, those behind it, and nobody twice: a hundred. Of two lines the first counts both together.
         const counts = [await textOf(page, "#answer .figure"), ...(await others(page))].map((line) =>
           /fewer than/i.test(line) ? 0 : /more than/i.test(line) ? 100 : Number(/\d+/.exec(line)[0]),
         );
+        if (counts.length === 3 && counts[1] > 0) counts[1] -= counts[0];
         assert.equal(
           counts.reduce((a, b) => a + b),
           100,

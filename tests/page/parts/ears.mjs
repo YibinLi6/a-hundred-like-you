@@ -446,7 +446,11 @@ export function ears(world) {
         "heading: Two other websites have answered.",
         "says: The recovery desk says: … The evidence desk says: …",
         "says: The recovery desk asks: Do you have stairs at home?",
-        "says: Three other websites have answered. None of the # studies has been withdrawn.",
+      ]);
+      // Only their tap asks another team's tool about the studies.
+      await press("Have another team's tool check these studies", [
+        "says: CiteGuard is looking.",
+        "says: None of the # studies has been withdrawn.",
       ]);
       await press("Next: sleep", [
         ADDING,

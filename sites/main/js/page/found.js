@@ -60,7 +60,8 @@ export function found(page) {
   /** Who has something for the visitor, in the order in which it was sent. `leaves` says it, and is short when there are others. */
   function sendersOf(refs) {
     const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []);
-    const theirs = agents.log.filter((entry) => refs.includes(replyRef(entry)));
+    const theirs = agents.log.filter((entry) => refs.includes(replyRef(entry))),
+      hasEvidence = cards.some(({ desk }) => desk === "evidence");
     return [
       ...theirs.map((entry) => ({
         kind: "partner",
@@ -96,15 +97,16 @@ export function found(page) {
             const leaves = own.map((card) => {
               const leaf = leafOf(page, card, {
                 among: own,
-                isOfferedBelow: kind === "evidence",
+                isOfferedBelow: hasEvidence,
                 brief: isShort && !unfolded.has(card.ref),
                 onUnfold: () => unfolded.add(card.ref),
               });
               leaf.classList.toggle("coming", !handed.has(card.ref) && !isNew({ refs: theirs }));
               return leaf;
             });
-            // Below the last of its cards: another team's tool can check the studies that they name.
-            return kind === "evidence" ? [...leaves, belowDesk(page, own)] : leaves;
+            // Below the last of the evidence desk's cards: another team's tool can check the studies that the cards name,
+            // a study behind a card of the recovery desk, too.
+            return kind === "evidence" ? [...leaves, belowDesk(page, cards)] : leaves;
           },
         };
       }),

@@ -1,11 +1,11 @@
-// CiteGuard, another team's website, looks something up by itself after a yes to an offer that named it. What stands on the
-// page meanwhile stays where it is, and whoever listens hears what it has found: all of it, once, and nothing else.
+// CiteGuard, another team's website, looks something up only after a tap on the link below the evidence desk's cards. What
+// stands on the page meanwhile stays where it is, and whoever listens hears what it has found: all of it, once, and nothing else.
 
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CITEGUARD, NOT_THERE } from "../../agents/helpers/citeguard.mjs";
 import { listen } from "../helpers/ears.mjs";
-import { openSlips, sayYes } from "../helpers/offers.mjs";
+import { checkStudies, openSlips, sayYes } from "../helpers/offers.mjs";
 import { numbersOf, studiesOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, scene, textOf, titleOf } from "../helpers/window.mjs";
@@ -19,14 +19,14 @@ const { origin } = new URL(CITEGUARD.url),
 const AT_WORK = { told: [["works", "I work in a bakery"]] },
   WORK = "H20";
 
-/** What was said by itself of who has answered and of CiteGuard, since the title of what came back was read out. */
+/** What was said of who has answered and of CiteGuard, since the title of what came back was read out. */
 const heard = async (page) => {
   await page.waitForTimeout(1200);
   return page.evaluate(() => {
     const from = globalThis.said.findIndex((line) => /^heading: .*(have answered|已经回答)/.test(line));
     return globalThis.said
       .slice(from)
-      .filter((line) => /^says: .*(have answered|CiteGuard|withdrawn|已经回答)/.test(line));
+      .filter((line) => /^says: .*(have answered|CiteGuard|withdrawn|已经回答|撤回)/.test(line));
   });
 };
 /** Until nothing is being looked up any more. */
@@ -39,7 +39,7 @@ const isThrough = (page, n) =>
     [CITEGUARD.name, n],
   );
 
-export function citeGuardItself(world) {
+export function citeGuardAfterATap(world) {
   const { open, asked } = afterYes(world);
 
   test("the studies behind the cards of both desks are looked up, and what stands there never goes back", async (t) => {
@@ -68,6 +68,8 @@ export function citeGuardItself(world) {
     await openSlips(page);
     await sayYes(page);
     await scene(page, "found");
+    await page.waitForTimeout(1500); // both desks have answered, and nobody has asked another team
+    await checkStudies(page);
     const [ofWork] = numbersOf(WORK),
       numbers = numbersOf(...(await refsOn(page, "recovery")), ...(await refsOn(page, "evidence")));
     assert.ok(ofWork && numbers.includes(ofWork), "the recovery desk has sent a card with a study");
@@ -82,7 +84,8 @@ export function citeGuardItself(world) {
       first = shown.findIndex((one) => one.startsWith("Three"));
     for (const later of shown.slice(first)) assert.match(later, /^Three .*withdrawn\.$/, shown.join("\n"));
     assert.deepEqual(await heard(page), [
-      `says: Three other websites have answered. None of the ${numbers.length} studies has been withdrawn.`,
+      "says: CiteGuard is looking.",
+      `says: None of the ${numbers.length} studies has been withdrawn.`,
     ]);
   });
 
@@ -113,49 +116,6 @@ export function citeGuardItself(world) {
     await page.waitForFunction(() => document.querySelectorAll("#found .leaf").length === 1);
     // That card stands right below now, so nobody names it.
     assert.equal(await column(page, "evidence"), says.replace(/The first: .* (?=We sent)/, ""));
-  });
-
-  test("when it was asked about one of several studies, only that one's number has gone out", async (t) => {
-    const refs = ["E01", "E02", "E03"],
-      { page } = await open(t, {
-        ...LAPTOP,
-        kept: visitWith(["knee-kneel"], { off: true, cards: refs }),
-        strangers: [origin],
-      });
-    await goTo(page, { scene: "answer", view: "found", refs, question: "knee-kneel" });
-    const button = page
-      .locator("#found .leaf")
-      .first()
-      .getByRole("button", { name: /^Ask CiteGuard/ });
-    await button.press("Enter");
-    await checked(page);
-    assert.equal(
-      await column(page, "partner"),
-      `CiteGuard, another team's website 1 of the ${studiesOf(...refs).length} studies was looked up, and it has not been withdrawn. We sent only its number.`,
-    );
-  });
-
-  test("after a reload the page still knows that the number of a study without an answer has gone out, too", async (t) => {
-    const refs = ["E01", "E06"],
-      [, second] = numbersOf(...refs),
-      { page } = await open(t, {
-        ...LAPTOP,
-        kept: visitWith(["knee-kneel"], { off: true, cards: refs }),
-        site: { about: { [second]: NOT_THERE } },
-        strangers: [origin],
-      });
-    await goTo(page, { scene: "answer", view: "found", refs, question: "knee-kneel" });
-    for (const i of refs.keys()) {
-      const leaf = page.locator("#found .leaf").nth(i);
-      await leaf.getByRole("button", { name: /^Ask CiteGuard/ }).evaluate((button) => button.click());
-      await leaf.locator(".studies", { hasText: i ? "reached" : "withdrawn" }).waitFor();
-    }
-    const says =
-      "CiteGuard, another team's website 1 of the 2 studies was looked up, and it has not been withdrawn. We sent only their numbers.";
-    assert.equal(await column(page, "partner"), says);
-    await page.reload();
-    await checked(page);
-    assert.equal(await column(page, "partner"), says);
   });
 
   test("a desk that has sent only one card has not sent a first one", async (t) => {
@@ -232,8 +192,9 @@ export function citeGuardItself(world) {
     assert.match(await column(page, "partner"), /CiteGuard is looking\./);
     await goTo(page, { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" });
     await page.locator("#found .lone").waitFor();
+    const before = await heard(page);
     await isThrough(page, 6);
-    assert.deepEqual(await heard(page), []);
+    assert.deepEqual(await heard(page), before);
   });
 
   test("when it can't be reached, whoever listens hears what that means, too", async (t) => {
@@ -241,36 +202,12 @@ export function citeGuardItself(world) {
     const { page } = await asked(t, { site: { about, wait: 200 }, before: listen });
     await checked(page);
     assert.deepEqual(await heard(page), [
-      "says: Two other websites have answered. CiteGuard can't be reached right now. That says nothing about the studies.",
+      "says: CiteGuard is looking.",
+      "says: CiteGuard can't be reached right now. That says nothing about the studies.",
     ]);
   });
 
-  test("a round that had to wait for one that somebody pressed is told, too", async (t) => {
-    const { page } = await open(t, {
-      ...LAPTOP,
-      kept: visitWith(["knee-kneel"], { told: [["alone", "I live alone"]], off: true, cards: ["E03"] }),
-      site: { wait: 1500 },
-      strangers: [origin],
-      before: listen,
-    });
-    await openSlips(page);
-    await page
-      .getByRole("button", { name: /^Ask CiteGuard/ })
-      .first()
-      .evaluate((button) => button.click());
-    await sayYes(page);
-    await scene(page, "found");
-    const numbers = numbersOf(...(await refsOn(page, "evidence")));
-    await isThrough(page, numbers.length);
-    const said = await heard(page);
-    assert.deepEqual(
-      said.filter((line) => line.startsWith("says: Three")),
-      [`says: Three other websites have answered. None of the ${numbers.length} studies has been withdrawn.`],
-      said.join("\n"),
-    );
-  });
-
-  test("in Chinese no blank stands between the two sentences that are heard", async (t) => {
+  test("in Chinese whoever listens hears that it looks, and then what it has found", async (t) => {
     const { page } = await asked(t, {
       site: { wait: 200 },
       before: async (page) => {
@@ -279,8 +216,9 @@ export function citeGuardItself(world) {
       },
     });
     await checked(page);
-    const [line, ...others] = await heard(page);
-    assert.match(line, /^says: 另外三个网站已经回答。\S+$/);
+    const [looking, found, ...others] = await heard(page);
+    assert.match(looking, /^says: CiteGuard\S+$/);
+    assert.match(found, /^says: \S+撤回\S+$/);
     assert.deepEqual(others, []);
   });
 

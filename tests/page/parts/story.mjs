@@ -221,9 +221,12 @@ export function story(world) {
       assert.equal(await page.locator(`${STORY} .by-ai`).count(), 0);
       const all = await steps(page);
       assert.match(
-        all.at(-1),
-        /^This page Asked the recovery desk, without an AI\. It sent \d+ of its \d+ cards\..*Asked the evidence desk, without an AI\..*Asked CiteGuard, without an AI\./,
+        all.at(-3),
+        /^This page Asked the recovery desk, without an AI\. It sent \d+ of its \d+ cards\..*Asked the evidence desk, without an AI\./,
       );
+      // Only their tap has asked another team's tool.
+      assert.match(all.at(-2), /^You /);
+      assert.match(all.at(-1), /^This page Asked CiteGuard, without an AI\./);
       const wide = await page
         .locator(STORY)
         .evaluate((one) =>

@@ -7,7 +7,6 @@ import { CITEGUARD, citeGuard, NOT_THERE } from "../../agents/helpers/citeguard.
 import { openIn } from "../../agents/helpers/neighbour.mjs";
 import { listen } from "../helpers/ears.mjs";
 import { lettersOf } from "../helpers/looks.mjs";
-import { gate } from "../helpers/model.mjs";
 import { checkStudies, answerRequest, openSlips, sayYes } from "../helpers/offers.mjs";
 import { numbersOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
@@ -189,7 +188,7 @@ export function secondTap(world) {
 
   test("the papers are there while CiteGuard still looks, nothing moves when it answers, and it is said once", async (t) => {
     for (const size of [{ width: 1366, height: 768 }, PHONE]) {
-      const { page } = await asked(t, { ...size, site: { wait: 700 }, before: listen });
+      const { page } = await asked(t, { ...size, site: { wait: 1200 }, before: listen });
       assert.equal(await titleOf(page), "Two other websites have answered.");
       if (size !== PHONE)
         assert.equal(
@@ -197,6 +196,7 @@ export function secondTap(world) {
           "CiteGuard, another team's website CiteGuard is looking. We sent only the numbers of the studies.",
         );
       assert.equal(await textOf(page, "#found .leaf .studies"), "CiteGuard is looking.");
+      await page.waitForTimeout(2500); // the cards have come over the desks
       const places = async () =>
         (await boxes(page, "#found :is(.leaf, .bubble, .clerk, .visitor)"))
           .slice(0, 5)
@@ -204,15 +204,14 @@ export function secondTap(world) {
       const before = await places();
       await checked(page);
       assert.deepEqual(await places(), before);
-      assert.equal(await page.evaluate(() => document.activeElement.id), "found-title", "the focus stays");
+      assert.ok(
+        await page.evaluate(() => document.activeElement.closest(".check-studies")),
+        "the focus stays where they tapped",
+      );
       await page.waitForTimeout(1200);
       const said = await page.evaluate(() => globalThis.said);
       assert.equal(said.filter((line) => /^heading: Two other websites have answered\.$/.test(line)).length, 1, said);
-      assert.equal(
-        said.filter((line) => /^says: Three other websites have answered\. None of the \d+ studies/.test(line)).length,
-        1,
-        said.join("\n"),
-      );
+      assert.equal(said.filter((line) => /^says: None of the \d+ studies/.test(line)).length, 1, said.join("\n"));
       assert.equal(
         await page
           .locator("#found")
@@ -276,7 +275,7 @@ export function secondTap(world) {
   });
 
   test("a phone doesn't name the only one that has answered a third time, between the title and its sign", async (t) => {
-    const { page } = await asked(t, { ...PHONE, told: [], goals: ["knee-wash"] });
+    const { page } = await asked(t, { ...PHONE, told: [], goals: ["knee-wash"], isChecked: false }); // no study
     assert.equal(await titleOf(page), "The recovery desk has answered.");
     assert.equal(await page.locator("#found .sign").first().isVisible(), true);
     assert.equal(await page.locator(BAND).isVisible(), false);
@@ -288,53 +287,13 @@ export function secondTap(world) {
     assert.equal(await page.locator(BAND).isVisible(), true, "there it says what was sent");
   });
 
-  test("after a stop nothing goes to CiteGuard any more", async (t) => {
-    const recovery = gate();
-    const words = "has a helper at home and has to drive"; // nobody else asks this
-    world.sites.model.when(words, recovery.step);
-    t.after(recovery.open);
-    const { page } = await open(t, {
-      kept: visitWith(["knee-kneel"], {
-        told: [
-          ["helped", "my son will help me"],
-          ["drives", "I drive to work"],
-        ],
-      }),
-      site: { wait: 2500 },
-    });
-    await openSlips(page);
-    await sayYes(page);
-    const log = () => page.evaluate(() => document.querySelector("#asked").innerText);
-    await page.waitForFunction(() => document.querySelector("#asked").innerText.startsWith("259"), null, {
-      timeout: 20_000,
-    }); // the evidence desk has answered, and the first number is out
-    await page.waitForTimeout(1000); // a tap on a button that has only just come counts for nothing
-    await page.getByRole("button", { name: "Please stop" }).click();
-    await page.waitForTimeout(400);
-    const numbers = () =>
-      // the answer to the last one can still be on its way
-      page.evaluate(
-        (name) =>
-          JSON.parse(sessionStorage.getItem("hundred-visit")).agents.log.find(({ site }) => site === name)?.what,
-        CITEGUARD.name,
-      );
-    const sent = await numbers();
-    await page.waitForTimeout(3000);
-    const [[later, became] = []] = await logOf(page);
-    assert.equal(became, "It was stopped before it had answered.");
-    assert.equal(await page.getByText("CiteGuard can't be reached").count(), 0, "nobody was silent");
-    assert.ok((await page.getByRole("button", { name: /^Ask CiteGuard/ }).count()) > 0, "they can still ask");
-    assert.ok(sent && !sent.includes(","), `${sent}, ${await log()}`);
-    assert.equal(later, sent, "no other number went out");
-  });
-
   test("a card that comes another way has the button for it, and so has a page that was loaded again", async (t) => {
     const { page, went } = await open(t, { goals: ["knee-night"], told: [] });
     await write(page, "What helps me sleep after the operation?");
     await page.keyboard.press("Enter");
     await answerRequest(page);
     await scene(page, "found");
-    const button = page.locator("#found").getByRole("button", { name: "Ask CiteGuard, another team's website" });
+    const button = page.locator("#found").getByRole("button", { name: /^Have another team's tool check th/ });
     await button.waitFor();
     await page.waitForTimeout(1200);
     await page.reload();
@@ -440,7 +399,7 @@ export function secondTap(world) {
 
   test("the link at the top counts websites only where there is room to say what they are", async (t) => {
     const LONG = "256 websites that we run",
-      ADDED = `Your browser has just added up the answers from ${LONG}`;
+      ADDED = `Your browser has just added up NHS answers from ${LONG}`;
     for (const [width, says] of [
       [1440, ADDED],
       [1360, ADDED],
