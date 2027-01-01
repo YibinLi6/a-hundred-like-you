@@ -46,6 +46,47 @@ const suffixOf = (id) => id.slice(id.indexOf("-") + 1);
 const isOnTheFirstWeeks = (finder, words) =>
   isInTheFirstWeeks(finder, words) && desksOn(topicsIn(words)).includes("recovery");
 
+// "Will it take away the pain?" No word there asks how many, and yet our figure on pain is the answer.
+const asksOnThePain = (finder, words) => finder.asks("painGone", words) && !finder.asks("notPainGone", words);
+
+// This page adds no answers up to a score. Said in English only, and "I want to score a goal again" is a wish.
+const A_SCORE = [
+  /\boxford (?:\w+ )?(?:score|scores|scoring|questionnaire)\b/,
+  /\b(?:knee|hip|replacement) scor(?:e|es|ing)\b/,
+  /\bhow many points\b.*\b(?:gain|gains|go up|improve)\b/,
+  /\bwhat (?:does|do) (?:the|my|a|this|that) scores? mean\b/,
+  /\baverage score\b.*\b(?:knee|hip|operation|surgery|replacement)\b/,
+  /\bshows? (?:\w+ ){0,2}scores?\b/,
+  /\bscores? (?:go|goes) up\b.*\b(?:after|operation|surgery)\b/,
+  /\bwhat score (?:will|would|should|can) (?:i|we|he|she|people)\b/,
+  /\bmy score (?:is|was) \d+/,
+];
+const HIGH_OR_LOW = /\b(?:good|bad|mean|means|normal|ok|okay|high|low)\b|\bmy\b.*\b\d+\b/;
+
+/**
+ * Whether somebody asks about a score such as the Oxford Knee Score: { ofTheirs } or null. ofTheirs tells that they want
+ * to know what a score says, which only whoever knows them can tell.
+ */
+export function asksOfAScore(finder, words) {
+  if ((finder.language ?? "en") !== "en") return null;
+  const { text } = fold(words);
+  // "Which hospital has the best knee scores?" is about the hospitals, and "my pain score" about the pain.
+  if (!A_SCORE.some((one) => one.test(text)) || /\b(?:hospital|surgeon)s?\b/.test(text)) return null;
+  return asksOnThePain(finder, words) ? null : { ofTheirs: HIGH_OR_LOW.test(text) };
+}
+
+/**
+ * What the page says of a score, in English only. The facts are from Oxford University Innovation's scoring guide and
+ * NHS England's guide to PROMs.
+ */
+export function sayOfAScore(joint, ofTheirs) {
+  const one = { knee: "The Oxford Knee Score adds", hip: "The Oxford Hip Score adds" }[joint],
+    name = one ?? "The Oxford Knee and Hip Scores each add";
+  const adds = `This page doesn't add up a score. ${name} up twelve answers about pain and everyday life, from 0 to 48`;
+  if (ofTheirs) return `${adds}. Whoever gave you a score, or your surgeon, can say what it means.`;
+  return `${adds}, and higher is better. Here you see single answers instead, such as ${joint === "knee" ? "kneeling" : "walking"}.`;
+}
+
 /**
  * What somebody wants the figure for, or null when they ask for something else:
  *   ids          questions of the catalogue. While nobody has said which joint it is, the same one for both
@@ -59,8 +100,15 @@ export function figureAsked(visit, words) {
   const asking = ADDING.includes(scene)
     ? sentencesOf(words).filter((one) => asksIt(one) && !NO_OUTCOME.test(fold(one).text))
     : [words];
-  if (!asking.length) return null;
-  const asked = finder.asksForAFigure(asking.join(" ")) ?? needsAFigure(finder, words),
+  if (!asking.length || asksOfAScore(finder, words)) return null;
+  const inWords = finder.asksForAFigure(asking.join(" ")),
+    // "Do most people lose the pain?" sounds like one for a desk, and "Will it take away the pain?" like none.
+    isOnPain =
+      (!inWords || !inWords.things.length || inWords.uncounted || MAY_BE_FOR_A_DESK.includes(inWords.how)) &&
+      asksOnThePain(finder, words),
+    asked = isOnPain
+      ? { how: "willI", about: asking.join(" "), things: [PAIN], uncounted: "", isOfAll: false }
+      : (inWords ?? needsAFigure(finder, words)),
     isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene)) || losesAJob(words)) return null;
   // "Will I get in the bath again?" Our figure is on washing, and a card has more on that.
@@ -74,7 +122,8 @@ export function figureAsked(visit, words) {
   )
     return null;
   if (
-    ["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) ||
+    ["asksAboutDying", "asksADoctor"].some((kind) => finder[kind](words)) ||
+    (!asksOnThePain(finder, words) && finder.asksWhetherToOperate(words)) || // "Is it worth it for the pain?" has a figure
     ["hospital", "desks", "whoRuns", "ranking"].some((kind) => finder.asks(kind, words)) ||
     askingIn(finder, words).some((one) => isAboutAHospital(visit, one)) // "I live in York. How many can kneel?" is about everyone
   )

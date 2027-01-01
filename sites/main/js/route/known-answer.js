@@ -7,7 +7,7 @@ import { joined } from "../../agents/caption.js";
 import { isAboutAPage } from "../../agents/on-a-screen.js";
 import { fold } from "../../agents/quotes.js";
 import { topicsIn } from "../../agents/topics.js";
-import { sayAgain } from "../figure-asked.js";
+import { asksOfAScore, sayAgain, sayOfAScore } from "../figure-asked.js";
 import { fridgeAnswer } from "../fridge-asks.js";
 import { asksAtAPlace, placeNamed, questionForHospital, sayOfAHospital } from "../hospital-desk.js";
 import { asksOfOurRange } from "../our-range.js";
@@ -275,6 +275,11 @@ const ANSWERS = {
   "a hospital that gives a false table": {
     when: ({ asks }) => asks("placeLies") && !asks("notPlaceLies"),
     says: ({ say }) => joined([say.falseTable, say.checkIt]),
+  },
+  // "How many points will I gain?" Goals that come with it are heard first.
+  "a score, which this page does not add up": {
+    when: ({ finder, words, isFirst }) => !isFirst && asksOfAScore(finder, words),
+    says: ({ visit, finder, words }, { ofTheirs }) => sayOfAScore(finder.jointIn(words) ?? visit.joint, ofTheirs),
   },
   "the range around the figure": {
     when: ({ visit, words }) => asksOfOurRange(visit, words),
