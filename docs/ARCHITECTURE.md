@@ -356,7 +356,9 @@ const parts = guard(text, { numbers, cards, visitorText, names, told });
 
 The guard strikes figures the model wrote itself: shares and statistics ("15%", "2 in 10", "2 von 10", "870 people"),
 other numbers above ten, lengths of time, odds, phone numbers and web addresses. What is everyday talk stands where no
-card is named: numbers up to ten, dates, "12 questions", hours and minutes. Right beside one of our own figures it
+card is named: numbers up to ten, dates, "12 questions", hours and minutes. It is no everyday talk where a number says
+how good the outcome or the chance is, as in "your chance is about 8" or "your score goes up by 9 points": such a number
+goes, whatever its size, unless a card or the page has it (`shared/guard/how-good.js`). Right beside one of our own figures it
 strikes a small one, too: "8[count:knee-kneel]" would read as one number. It reads a sentence as the visitor reads it,
 without the references that stand for nothing here, and whatever is left out leaves a space, on the page and read
 aloud. It also strikes claims without a source: that a sign is dangerous or harmless, that a hospital is good or bad,

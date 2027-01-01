@@ -24,6 +24,9 @@ import { topicsIn } from "./topics.js";
 const NAMES =
   /\b(?:cloudflare|neuro san\w*|sow clock|rayo|github|open source|gemma|chatgpt|gpt|llms?|claude|gemini|chat ?bots?|bots?|software|hackathon|hackers?|cookies|api)\b/;
 
+// "KI" is German for AI, and "ki" in Punjabi and Urdu asks or says "of": alone it counts only as it is written in German.
+const IN_CAPITALS = /\bKI\b/;
+
 const WORDS = {
   en: {
     only: "(?<!\\bj )ai|agents?|servers?|browsers?|codes?|algorithms?|prompts?|cryptograph\\w*|encrypt\\w*|spreadsheets?|demo|a recording|i type(?! (?:1|2|one|two))|sheet writer|goal finder|(?:other|another|those|these) (?:web ?)?sites?|(?:evidence|recovery|hospital) desks?",
@@ -38,7 +41,7 @@ const WORDS = {
       "(?:can|could|would|will) you (?:please )?\\w+|my (?:\\w+ ){0,2}?(?:questions?|answers?|messages?|words|text|data|phone|browser|computer|screen|name|visit)|i (?:just |have )?(?:type|typed|tap|tapped|chat|ask|asked|write|wrote|click\\w*)|(?:tell|show|give|ask|let) me|i (?:want|wanted|would like) to (?:know|ask)|id like to (?:know|ask)|i wonder",
   },
   de: {
-    only: "ki|agenten?|servers?|browsers?|(?:quell)?codes?|algorithm\\w*|prompts?|verschlussel\\w*|demo|ich (?:hier )?(?:eingebe|eintippe|tippe)|andere\\w* (?:web ?)?(?:seiten?|sites?)",
+    only: "(?<=\\b(?:die|mit der|eine[rmn]?|welche|keine|ihr|eure?|deine|ihre|unsere) )ki|^ki$|agenten?|servers?|browsers?|(?:quell)?codes?|algorithm\\w*|prompts?|verschlussel\\w*|demo|ich (?:hier )?(?:eingebe|eintippe|tippe)|andere\\w* (?:web ?)?(?:seiten?|sites?)",
     onScreen:
       "webseiten?|websites?|internetseiten?|seiten?|apps?|karten?|zahlen|statistik\\w*|daten|tabellen|nachrichten",
     shared: "modelle?|programme?|projekte?|\\w*verein\\w*|club|version\\w*|wettbewerb\\w*|videos?|filme?|quellen?",
@@ -164,11 +167,11 @@ const PATTERNS = Object.entries(WORDS).map(([code, { only, onScreen, shared, dee
   aside: new RegExp(whole(aside, code), "g"),
 }));
 
-function weightOf(said, text, hasATopic, { only, onScreen, shared, deed, ours, you }) {
+function weightOf(said, text, hasATopic, isNamed, { only, onScreen, shared, deed, ours, you }) {
   const isDone = deed.test(text),
     ofThings = onScreen.test(text) ? 2 : shared.test(text) ? 1 : 0;
   return (
-    (NAMES.test(said) || only.test(said) ? 2 : 0) +
+    (isNamed || only.test(said) ? 2 : 0) +
     (isDone ? ofThings : 0) +
     (ours.test(text) ? 1 : 0) +
     (isDone && !hasATopic && you.test(text) ? 1 : 0)
@@ -179,10 +182,11 @@ function weightOf(said, text, hasATopic, { only, onScreen, shared, deed, ours, y
 export function speaksOfUs(sentence) {
   const said = plain(sentence),
     hasATopic = topicsIn(sentence).length > 0,
+    isNamed = NAMES.test(said) || IN_CAPITALS.test(sentence),
     may = languagesOf(sentence); // "ai" is a model in English, and in French somebody has something
   return PATTERNS.filter(({ code }) => !may.length || may.includes(code)).some((words) => {
     const text = said.replace(words.aside, " "),
       needed = hasATopic ? (words.their.test(text) ? 3 : 2) : 1;
-    return weightOf(said, text, hasATopic, words) >= needed;
+    return weightOf(said, text, hasATopic, isNamed, words) >= needed;
   });
 }

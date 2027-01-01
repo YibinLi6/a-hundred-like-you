@@ -2,7 +2,7 @@
 // for other sites, the manifest, and the bridge through which those sites can ask how it went for
 // people like someone.
 
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { questionList } from "../../shared/agents/build/network.mjs";
 import { dropBuildFiles, publishAgents } from "../../shared/agents/build/publish.mjs";
@@ -75,6 +75,17 @@ export function drawHer() {
   return pen.toString();
 }
 
+/** The film of one visit, which GitHub does not play, on a page of our own. The repository has it once. */
+async function addFilm({ out, source }) {
+  const film = "visit-without-a-cut.mp4",
+    page = path.join(out, "index.html");
+  await cp(new URL(`../../docs/checks/${film}`, import.meta.url), path.join(out, film));
+  await writeFile(
+    page,
+    (await readFile(page, "utf8")).replaceAll("{source}", () => source),
+  );
+}
+
 export default async function buildMain({ env, origins, out, catalogue, desks }) {
   await buildCheck({ out: path.join(out, "check") });
   await buildForHospitals({
@@ -97,6 +108,7 @@ export default async function buildMain({ env, origins, out, catalogue, desks })
       path.join(out, name),
       withAddresses(await readFile(new URL(name, import.meta.url), "utf8"), origins),
     );
+  await addFilm({ out: path.join(out, "visit"), source: origins.source });
   // The test page is for us, not for visitors.
   if (env !== "local") await rm(path.join(out, "dev"), { recursive: true, force: true });
 }

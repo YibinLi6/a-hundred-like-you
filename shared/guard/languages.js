@@ -117,6 +117,37 @@ export const CHANCES = [
   "probabilidades?", "hipóteses?", "riscos?", String.raw`szans\p{L}*`, String.raw`ryzyk\p{L}*`, String.raw`șans\p{L}*`, String.raw`risc\p{L}*`, String.raw`şans\p{L}*`, String.raw`risk\p{L}*`, String.raw`olasılı\p{L}*`, String.raw`ihtimal\p{L}*`,
 ];
 
+// A number that says how good the outcome or the chance is: how-good.js. These name what it measures, besides CHANCES.
+export const SCORES = [
+  "success(?:es)?", "score[sd]?", "scoring", "scales?", "ratings?", "rate[ds]?", "in the top", "outlook", "prognosis", "(?:pain|mobility) level",
+  "éxito", "puntuaci\\p{L}*", "puntaje", "escala", "calificaci\\p{L}*", "réussite", "succès", "échelle", "notation",
+  "erfolg\\p{L}*", "punktzahl", "punktwert", "skala", "bewertung", "successo", "riuscita", "punteggio", "scala", "voto",
+  "sucesso", "êxito", "pontuação", "sukces\\p{L}*", "powodze\\p{L}*", "wynik\\p{L}*", "skal\\p{L}*", "ocen\\p{L}*", "succes\\p{L}*",
+  "reușit\\p{L}*", "scor(?:ul)?", "punctaj\\p{L}*", "pe o scar[ăa]", "başarı\\p{L}*", "skor\\p{L}*", "puan\\p{L}*", "ölçe[kğ]\\p{L}*",
+];
+export const SCORES_IN_HAN = "[机機][会會]|[机機几幾概]率|可能性|[胜勝]算|成功率|把握|[分评評][数數]|[评評打得]分|分值|量表|[满滿]分|[风風][险險]|危[险險]";
+export const POINTS = ["points?", "puntos?", "punkte?n?", "punti", "pontos?", "punkt\\p{L}*", "puncte", "puan\\p{L}*"];
+// "Up by 9 points": with such a word, points are a score. "Here are 3 points to ask about" has none.
+export const RISES = [
+  "gains?", "gained", "rises?", "rose", "increases?", "improv\\p{L}*", "higher", "better", "lower", "drops?", "falls?",
+  "sube[ns]?", "subir\\p{L}*", "gana\\p{L}*", "mejor\\p{L}*", "aument\\p{L}*", "baja\\p{L}*", "gagn\\p{L}*", "augment\\p{L}*",
+  "amélior\\p{L}*", "baiss\\p{L}*", "steig\\p{L}*", "gewinn\\p{L}*", "verbesser\\p{L}*", "höher", "sinkt", "besser", "sale", "salir\\p{L}*",
+  "guadagn\\p{L}*", "miglior\\p{L}*", "scend\\p{L}*", "sobe", "ganh\\p{L}*", "melhor\\p{L}*", "desce\\p{L}*", "wzro\\p{L}*", "zysk\\p{L}*",
+  "popraw\\p{L}*", "wyższ\\p{L}*", "spad\\p{L}*", "cre[sș]\\p{L}*", "câștig\\p{L}*", "îmbunătăț\\p{L}*", "scad\\p{L}*", "art(?:ar|acak|ış)\\p{L}*",
+  "yüksel\\p{L}*", "iyileş\\p{L}*", "kazan\\p{L}*", "düş\\p{L}*",
+];
+export const RISES_IN_HAN = "提[高升]|增加|上升|下降|降|[减減]少|改善|得|打";
+// After one of these a number is what something is, not what is counted next: "is about 8", "goes up to 9".
+export const SAID_AS = [
+  "is", "are", "be", "was", "of", "at", "by", "to", "from", "an?(?: solid| good| strong)?", "or", "and", "than", "top", "between", "adds?",
+  "say", "think", "estimate", "reach(?:es)?",
+  "es", "son", "será", "de", "en", "un", "una", "o", "y", "por", "hasta", "entre", "est", "sont", "sera", "à", "une", "ou", "et", "par",
+  "ist", "sind", "wird", "bei", "auf", "um", "von", "eine[nr]?", "oder", "und", "zu", "beträgt", "liegt", "zwischen",
+  "è", "sono", "sarà", "di", "del", "tra", "é", "são", "a", "para", "em", "um", "uma", "e", "wynosi", "do", "na", "lub", "i", "będzie",
+  "este", "sunt", "fi", "la", "cu", "sau", "și", "între",
+];
+export const SAID_AS_IN_HAN = "是|[为為]|[约約]|到|得|打|有|在|率|性|提[高升]|增加|上升|下降|降低|降|[减減]少|了";
+
 // "You wrote 90%" and "your surgeon said 90%": the sentence says whose number it is. The words
 // are compared without case, accents and apostrophes.
 const THEY_SAID = [
@@ -269,13 +300,15 @@ export const ELSEWHERE = [
 ];
 // "In 2024", "2024/25". But "£2000", "2000 mg" and "2000 days" are no year.
 const YEAR = String.raw`(?<!\p{Nd}|\p{Nd}[.,]|[£€$¥]\s?)(?:19|20)\p{Nd}{2}(?:\s?[/–-]\s?(?:19|20)?\p{Nd}{2})?(?!\p{Nd}|\s?[£€$¥]|[\s-]*(?:${[...LENGTHS, ...AMOUNTS, ...["minute", "hour", "night", "day", "week", "month"].flatMap((unit) => TIMES[unit]), "pounds?", "euros?"].join("|")})(?!\p{L}))`;
+/** "From 10 to 12": hours of a day, unless it is a score that goes from one to the other. */
+export const FROM_TO = String.raw`(?<=(?<!\p{L})(?:from|between|de|dalle|od|von|das|de la|entre)\s)\p{Nd}{1,2}\s+(?:to|and|a|à|alle|do|bis|às|la|y|et|und)\s+\p{Nd}{1,2}(?=\s*(?:[.,;:!?)]|$))`;
 // Dates, school years, times of day and numbers to call. Nobody mistakes them for a figure.
 export const EVERYDAY = [
   DATED,
   // "At twenty to eleven"
   String.raw`(?<=(?<!\p{L})(?:at|until|till|by|from|before|after)\s)(?:5|10|20|25)\s+(?:to|past)\s+\p{Nd}{1,2}(?=\s*(?:[.,;:!?)]|$))`,
   // "Open from 10 to 12", "24 h/24 et 7 j/7", "24 ore su 24"
-  String.raw`(?<=(?<!\p{L})(?:from|between|de|dalle|od|von|das|de la|entre)\s)\p{Nd}{1,2}\s+(?:to|and|a|à|alle|do|bis|às|la|y|et|und)\s+\p{Nd}{1,2}(?=\s*(?:[.,;:!?)]|$))`,
+  FROM_TO,
   String.raw`24\s?h\p{L}*\.?\s?/\s?24`, String.raw`7\s?[jd]\p{L}*\.?\s?/\s?7`, "24 ore su 24", "7/24",
   `\\p{Nd}{1,2}(?:st|nd|rd|th|er|\\.|º)?\\s+(?:(?:de|of|di)\\s+)?(?:${MONTHS})(?!\\p{L})`, `(?<!\\p{L})(?:${MONTHS})\\s+\\p{Nd}{1,2}(?!\\p{Nd})`,
   String.raw`\p{Nd}{1,2}[/.-]\p{Nd}{1,2}[/.-]\p{Nd}{2,4}`, YEAR, String.raw`\p{Nd}+\s*月(?:\s*\p{Nd}+\s*[日号號])?`,
