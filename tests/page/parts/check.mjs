@@ -14,9 +14,10 @@ const EXAMPLE = {
 const NAME = questions.get("knee-kneel").name;
 const said = (page) => textOf(page, "#count [data-status]");
 
-/** Goes on to the check page by the link beside the number, and returns what it says before anything is counted. */
+const proof = (page) => page.locator("#limits").getByRole("link", { name: "Check our work" });
+/** Goes on to the check page by the link under "How sure is this?", and returns what it says before anything is counted. */
 async function goOn(page) {
-  await page.locator("#answer").getByRole("link", { name: "Check it yourself" }).click();
+  await proof(page).click();
   return arrived(page);
 }
 /** The same for somebody who has no number before them. */
@@ -115,10 +116,7 @@ export function checkPart(world) {
     const page = await openPage(t, world.sites, EXAMPLE);
     await answered(page);
     for (const how of [{ modifiers: ["ControlOrMeta"] }, { modifiers: ["Shift"] }, { button: "middle" }]) {
-      const [other] = await Promise.all([
-        page.context().waitForEvent("page"),
-        page.locator("#answer").getByRole("link", { name: "Check it yourself" }).click(how),
-      ]);
+      const [other] = await Promise.all([page.context().waitForEvent("page"), proof(page).click(how)]);
       assert.match(await arrived(other), /^One press counts NHS England's files for /, JSON.stringify(how));
       assert.ok(await other.locator("#count [data-known]").isHidden());
       await other.close();

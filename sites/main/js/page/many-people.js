@@ -126,8 +126,8 @@ const alike = (few) =>
 const others = (few) =>
   few < 1 ? t`mostly nobody like them` : few === 1 ? t`about one person` : t`about ${few} people`;
 
-/** Puts it into `part`, below its title. */
-export function manyPeople(page, { part }) {
+/** Puts it into `part`, below its title. `proof` is the address of the page that adds up the hidden tables. */
+export function manyPeople(page, { part, proof }) {
   const place = () => {
     const [name, who, says] = [el("h3", { class: "t-head" }), el("p", { class: "t-label" }), el("p")];
     const canvas = el("canvas", { "aria-hidden": "true" }),
@@ -136,7 +136,8 @@ export function manyPeople(page, { part }) {
   };
   const [one, all] = [place(), place()];
   const therefore = el("p", { class: "t-label" }),
-    ten = el("p", { class: "t-small" });
+    ten = el("p", { class: "t-small" }),
+    yourself = el("p", { class: "t-lead" });
   part.append(
     therefore,
     el("div", { class: "beside" }, one.element, all.element),
@@ -146,6 +147,7 @@ export function manyPeople(page, { part }) {
       { class: "t-lead" },
       t`Some lines in a hospital's own table have very few people, and somebody could be recognised. So our website for each hospital hides its table, and only the sum of a whole region can be read.`,
     ),
+    yourself,
   );
 
   let now = null; // { scene, few, people } to be drawn once somebody comes near
@@ -190,6 +192,7 @@ export function manyPeople(page, { part }) {
           ? said(t`Most hospitals have too few people like you to tell. Added up, they are enough.`)
           : t`One hospital alone leaves more to chance than all of them together.`,
       );
+      fill(yourself, t`You can add up all ${desks} yourself on ${el("a", { href: proof }, t`Check our work`)}.`);
       fill(one.name, t`At one hospital`);
       fill(all.name, t`All ${desks} together`);
       fill(all.who, isLike ? said(t`${people} people like you`) : t`${people} people`);

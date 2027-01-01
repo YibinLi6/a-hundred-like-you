@@ -2,16 +2,18 @@
 // number. The wording is the one we use wherever a number is shown (docs/PRODUCT.md).
 
 import { groupOf, PERIOD, sayFigure, sayPeople } from "../../count/sentences.js";
-import { calm, el, fill, onResize } from "../../ui/dom.js";
+import { calm, el, fill } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
+import { isExample } from "../early.js";
 import { NARROW } from "./narrow.js";
 import { facts } from "./facts.js";
 import { aboutAge, aboutTrying } from "./notes.js";
 import { scale } from "./scale.js";
-import { OWN_WAYS } from "./to-figure.js";
 import { forWhom } from "./wording.js";
 
 export const FORECAST = t`It is what happened to other people, not a forecast for you.`;
+/** Where the page for that counts the figure on stage again. An address with the question would stay in the browser's history. */
+const TO_COUNT = isExample ? "check/?example#count" : "check/#count";
 const WHO = t`About one in four who had the operation ${PERIOD} are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.`;
 const WHEN = t`It is about six months after the operation. The records say nothing about later.`;
 
@@ -55,8 +57,7 @@ export function limits(page) {
     line = scale(),
     forecast = el("p", { class: "forecast" });
   const falling = el("p", { hidden: true }),
-    missing = el("li", { hidden: true }),
-    uncounted = el("li", { tabindex: "-1" });
+    missing = el("li", { hidden: true });
   const inStudies = el("div", { class: "in-studies", tabindex: "-1", hidden: true });
   const first = el("ul", { class: "points" });
   const rest = el("ul", { class: "points" });
@@ -89,11 +90,7 @@ export function limits(page) {
       first,
       el("details", {}, el("summary", { class: "words" }, t`More about the limits`), rest),
       wider,
-      el(
-        "p",
-        { class: "t-lead to-check" },
-        t`Don't take our word for it. ${el("a", { href: "check/" }, t`Check our work`)}.`,
-      ),
+      el("p", { class: "t-lead" }, t`Don't take our word for it. ${el("a", { href: TO_COUNT }, t`Check our work`)}.`),
     ),
   );
 
@@ -154,44 +151,17 @@ export function limits(page) {
     }
   }
 
-  // What comes late pushes down whoever is not counted. So the page goes there once more, until the visitor moves on by themselves.
-  let led = null,
-    isWatched = false;
-  const moveOn = () => {
-    led = null;
-  };
-  for (const own of OWN_WAYS) addEventListener(own, moveOn, { passive: true, capture: true });
-  function toThem() {
-    const { top: bar } = document.getElementById("guide").getBoundingClientRect(),
-      { bottom, height } = uncounted.getBoundingClientRect(),
-      start = element.getBoundingClientRect().top - parseFloat(getComputedStyle(element).scrollMarginTop),
-      isNear = bottom - start < bar;
-    (isNear ? element : uncounted).scrollIntoView({
-      behavior: calm() ? "instant" : "smooth",
-      block: isNear || height > bar ? "start" : "center", // of very large letters the first ones count
-    });
-  }
-
   return {
     element,
-    /** To what is said of those who are not counted. Where it can't be seen together with the title, it stands in the middle. */
-    toUncounted() {
-      if (!isWatched) onResize(element.parentElement, () => led?.());
-      isWatched = true;
-      led = toThem;
-      toThem();
-      uncounted.focus({ preventScroll: true });
-    },
     draw({ question, answer, chosen, counted: { low, high }, said }) {
-      moveOn();
       fill(range, said.range);
       line.show([Math.floor(low * 100), Math.ceil(high * 100)]);
       fill(forecast, forWhom(FORECAST, page.whose));
       showNumbers(question).catch(() => {}); // without them there is nothing to say
       nameIt();
       const about = !aboutTrying(question) && !aboutAge(question) && said.note; // about the figure itself
-      const point = (words, place = el("li")) => fill(place, forWhom(words, page.whose));
-      fill(first, about && point(about), point(WHO, uncounted), missing, point(WHEN));
+      const point = (words) => el("li", {}, forWhom(words, page.whose));
+      fill(first, about && point(about), point(WHO), missing, point(WHEN));
       const reachable = page.goals.filter((goal) => page.visit.questions.get(goal.question).kind !== "worry");
       fill(
         rest,

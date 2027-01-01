@@ -56,6 +56,8 @@ const LINE = ["brief", "slim"],
  * read     (line) => says it to a screen reader, and returns a function that takes it back
  * keepRoom () => tells the page how high the bar is now
  * isHers   () => whether it is the woman of the example who wrote
+ *
+ * The agents emit "offering" when isFor() can have changed though the offers are the same. "offers" draws the cards anew.
  */
 export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   const title = el("p", { class: "sub", id: "offer-title" });
@@ -102,6 +104,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   const other = button(t`Something else`, "words", () => {
     isLater = true;
     draw();
+    agents.emit("offering", {}); // the page has a way of its own to the same
     write();
   });
   const element = el(
@@ -358,6 +361,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     element,
     /** A number stands on the stage. */
     stands,
+    stay,
+    /** Whether one is for this desk. It may come up only in a moment. Before the desks are known there is none. */
+    isFor: (kind) => !isLater && (agents.offers ?? []).some(({ site }) => site.kind === kind),
     /**
      * The page went to another place. `isKnown` says that its number has been counted before, so it is there at once, and
      * `hasNew` that the next step is a number that has not.

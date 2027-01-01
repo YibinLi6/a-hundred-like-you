@@ -6,7 +6,6 @@ import { sayAnswer } from "../../count/sentences.js";
 import { ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, label } from "../../ui/dom.js";
 import { t, together } from "../../ui/translate.js";
-import { isExample } from "../early.js";
 import { adding } from "./adding.js";
 import { aloud } from "./aloud.js";
 import { cardsFor, help, weeks } from "./cards.js";
@@ -15,6 +14,7 @@ import { headline } from "./headline.js";
 import { heights } from "./heights.js";
 import { hers } from "./hers.js";
 import { hospital } from "./hospital.js";
+import { isInLastLine } from "./last-line.js";
 import { levels } from "./levels.js";
 import { FORECAST, limits } from "./limits.js";
 import { many } from "./many.js";
@@ -55,33 +55,22 @@ export function answer(page) {
   const counted = whom(page, { id: "answer", onTry: tryIt }); // who was counted
   const sure = el("p");
   const regions = el("p");
-  const toHelp = el("button", { class: "words", type: "button", onClick: () => toPart("help") });
+  const toHelp = el("button", { class: "words to-help", type: "button", onClick: () => toPart("help") });
   const toLimits = el(
     "button",
     { class: "words", type: "button", onClick: () => toPart("limits") },
     el("span", {}, t`How sure is this?`),
-  );
-  const toCheck = el(
-    "a",
-    { class: "words", href: isExample ? "check/?example#count" : "check/#count" },
-    el("span", {}, t`Check it yourself`),
-  ); // an address with the question would stay in the browser's history
-  const toUncounted = el(
-    "button",
-    { class: "words", type: "button", onClick: () => uncertain.toUncounted() },
-    t`What about the others?`,
   );
   const down = el("p", { class: "down" }); // to more about it, one beside the other
   const reader = aloud();
   const both = wrong(page); // what went well, what went wrong
   const others = compare(page, { draw, toPart }); // why 12 and not 30
   const hospitals = many(page); // why 256 of them
-  const uncertain = limits(page);
   const parts = [
     others,
     hospitals,
     levels(page),
-    uncertain,
+    limits(page),
     both,
     help(page),
     hospital(page),
@@ -121,10 +110,20 @@ export function answer(page) {
     }
     if (what === "answer" && !section.classList.contains("asking") && visit.shown(page.places.now.question)) draw();
   });
-  page.voice.agents.on("partner-reply", () => {
-    if (!section.hidden) drawBrought();
+  let hasSaidNo = false; // just now, to what the guide has offered
+  page.voice.agents.on("decided", ({ yes }) => {
+    hasSaidNo = !yes;
   });
+  for (const event of ["partner-reply", "offers", "offering", "change"])
+    page.voice.agents.on(event, () => {
+      if (section.hidden) return;
+      drawBrought();
+      if (event !== "offers") return;
+      if (hasSaidNo && toHelp.hidden) leadToHelp();
+      hasSaidNo = false;
+    });
 
+  let isSettled = false; // the number stands there, and nothing moves by itself any more
   let run = 0; // which visit to this scene is on stage, so that a late answer does not draw over a newer one
 
   /**
@@ -206,6 +205,8 @@ export function answer(page) {
    */
   async function ask(question, { again = false } = {}) {
     const mine = ++run;
+    isSettled = false;
+    const desksKnown = page.partners().catch(() => {}); // without them nobody knows what the guide will offer
     const coming = stage.gather(question, { sex: question.traits.includes("sex") ? visit.tapped("sex") : null });
     const patience = pause(PATIENCE);
     others.prepare(question);
@@ -234,7 +235,7 @@ export function answer(page) {
         },
       });
     }
-    await Promise.race([coming, patience]);
+    await Promise.race([Promise.all([coming, desksKnown]), patience]);
     if (mine === run) draw();
   }
 
@@ -283,9 +284,8 @@ export function answer(page) {
       toLimits,
       others.linkFor(question),
       hospitals.linkFor({ answer }, () => toPart("many")),
-      toCheck,
-      toHelp,
       reader.button(together(mine.aloud, instead)),
+      toHelp, // last, because it comes and goes
     );
     drawBrought();
     const both = sides.hidden ? [chosen] : [chosen === "everyone" ? step : "everyone", chosen];
@@ -334,6 +334,7 @@ export function answer(page) {
     if (isNew) result.come({ after: [beside, pain.element, next, info, down] });
     else if (was && was.textContent !== result.number) result.come({ was });
     stage.show({ counted: ofHundred(all.counted.share), partly: all.said.partly, sex: all.counted.match?.sex });
+    isSettled = true;
     page.voice.stands();
   }
 
@@ -361,17 +362,33 @@ export function answer(page) {
     );
     first.classList.toggle("in-two", second.childElementCount > 0);
     counted.draw(question, said, others.atAnyAge);
-    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED, toUncounted));
+    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED));
     const { leftOut } = answer.regions,
       canStillCome = leftOut.some(({ reason }) => reason !== "apart"); // numbers that don't fit would be the same again
     fill(regions, leftOut.length > 0 && together(said.regions, canStillCome && askAgain("words")));
   }
 
-  /** How many cards the evidence desk has sent on this. Before the visitor has asked for any, only the question stands there. */
+  /**
+   * The way to what might help, with how many cards the evidence desk has sent on this. It isn't there while the guide
+   * offers to ask that desk: the same would stand there twice. Once the number is there, the link comes and goes only where
+   * the row stays as high as it is, so that nothing below it moves.
+   */
   function drawBrought() {
     const cards = cardsFor(page, "evidence", visit.questions.get(page.places.now.question)).length;
     const howMany = cards > 0 && el("span", { class: "how-many" }, cards === 1 ? t`1 card` : t`${cards} cards`);
     fill(toHelp, together(t`What might help?`, howMany));
+    const hidden = cards === 0 && page.voice.isOffering("evidence");
+    if (hidden !== toHelp.hidden && (!isSettled || isInLastLine(toHelp, down))) toHelp.hidden = hidden;
+  }
+
+  /** The row has no room for the link, as on a phone. So the guide has it, where its offer stood. */
+  function leadToHelp() {
+    const way = el(
+      "button",
+      { class: "btn small line", type: "button", onClick: () => toPart("help") },
+      t`What might help?`,
+    );
+    page.voice.say(t`You can still ask later.`, [way]);
   }
 
   /** No region can be used. Everything the visitor said and tapped is still there. */
