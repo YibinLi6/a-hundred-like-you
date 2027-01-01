@@ -26,6 +26,8 @@ export { originsOf } from "./websites.js";
 const PATIENCE = 8000;
 /** So many milliseconds the hospitals' own websites have before the region's file is asked for as well. */
 const HEAD_START = 400;
+/** The same while the visitor still answers our questions: nobody waits for the tables then, so far-away websites count, too. */
+const UNHURRIED = 1500;
 
 export class Count {
   #edition;
@@ -54,7 +56,7 @@ export class Count {
     count.#edition = await Edition.open({ base: new URL(base, globalThis.location?.href), fetch, patience });
     count.catalogue = count.#edition.catalogue;
     count.#headStart = headStart;
-    if (askEach) count.#ownTables = new OwnTables(count.#edition, headStart);
+    if (askEach) count.#ownTables = new OwnTables(count.#edition);
     return count;
   }
 
@@ -91,7 +93,7 @@ export class Count {
    */
   ahead(questionId) {
     if (this.#ownTables && this.#regions.some((region) => this.#ownTables.canAsk(region)))
-      this.table(questionId, { again: false }).catch(() => {}); // it is said when somebody asks
+      this.table(questionId, { again: false, headStart: Math.max(UNHURRIED, this.#headStart) }).catch(() => {}); // it is said when somebody asks
   }
 
   /**
@@ -109,9 +111,10 @@ export class Count {
    *   fit theirs, or with what its new tables say.
    * :param again: false takes what is in already, so that nobody waits for a region that hangs. It asks
    *   only while no region is in
+   * :param headStart: milliseconds that the hospitals' own websites have before the nine files are asked for, see `ahead`
    * :return: what `together` returns: { question, layout, counts, regions }
    */
-  async table(questionId, { onRegion = () => {}, again = true } = {}) {
+  async table(questionId, { onRegion = () => {}, again = true, headStart = this.#headStart } = {}) {
     const { table: known, epoch } = this.#tables.get(questionId) ?? {};
     if (!again && epoch === this.#edition.epoch && known.regions.some(({ ok }) => ok)) {
       known.regions.forEach(({ counts, ...told }) => onRegion(told));
@@ -130,7 +133,7 @@ export class Count {
       Promise.all(
         this.#regions.map(async (region) => {
           const key = `${region.id} ${region.bundles[questionId]}`;
-          if (!this.#answers.has(key)) this.#answers.set(key, this.#ask(region, questionId, layout.size));
+          if (!this.#answers.has(key)) this.#answers.set(key, this.#ask(region, questionId, layout.size, headStart));
           const answer = await this.#answers.get(key);
           if (!answer.ok) this.#answers.delete(key);
           if (answer.reason !== "changed") tell(answer); // tables that don't fit may be new ones
@@ -358,21 +361,21 @@ export class Count {
    * One region's total for a question, from the websites of its hospitals or from its file, whichever can be used
    * first. The websites have a head start. Never throws: a region that can't be used says why.
    */
-  async #ask(region, questionId, size) {
+  async #ask(region, questionId, size, headStart) {
     const key = `${region.id} ${questionId}`,
       askFile = () => this.#askFile(region, questionId, size);
     if (!this.#ownTables?.canAsk(region)) {
       this.#byFile.add(key);
       return askFile();
     }
-    const headStart = pause(this.#headStart);
-    if (!(await this.#ownTables.isQuick(region, questionId))) {
+    const isTime = pause(headStart);
+    if (!(await this.#ownTables.isQuick(region, questionId, headStart))) {
       const file = await askFile();
       if (file.ok) this.#byFile.add(key);
       return file.ok ? file : ((await this.#askEach(region, questionId, size)) ?? file);
     }
     const each = this.#askEach(region, questionId, size);
-    const early = await Promise.race([each, headStart]);
+    const early = await Promise.race([each, isTime]);
     this.#byFile.delete(key);
     if (early) return early;
     const file = askFile(),

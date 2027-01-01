@@ -7,7 +7,7 @@
 /** A website that says nothing for so many milliseconds is taken as silent. */
 export const SILENT = 2500;
 /** Whoever waited so long for the two lists at the start has a slow line. */
-const SLOW_LINE = 1200;
+const SLOW_LINE = 2500;
 
 /** The address of a hospital's website. Its code stands in there, not its name: no hospital takes part. */
 export const addressFor = (pattern, code) => pattern.replace("{code}", code.toLowerCase());
@@ -40,14 +40,11 @@ const isSlowOrDear = ({ saveData = false, effectiveType = "4g", downlink = Infin
 /** The hidden tables as the hospitals' own websites have them. */
 export class OwnTables {
   #edition;
-  #patience;
   #isQuick = null; // a promise, once the first two websites were asked
   #early = new Map(); // what these two send: an address > a promise of its table
 
-  /** :param patience: milliseconds in which the first website has to answer, so that all others are asked, too */
-  constructor(edition, patience) {
+  constructor(edition) {
     this.#edition = edition;
-    this.#patience = patience;
   }
 
   /**
@@ -61,12 +58,14 @@ export class OwnTables {
   /**
    * How fast the line is shows best when it is used. So two websites are asked first, and for the rest of the visit it
    * counts whether one of them answers soon. All others can then use their connection, and don't open 255 more.
+   *
+   * :param patience: milliseconds in which the first website has to answer, so that all others are asked, too
    */
-  isQuick({ websites }, questionId) {
-    return (this.#isQuick ??= this.#tryTwo(websites, questionId));
+  isQuick({ websites }, questionId, patience) {
+    return (this.#isQuick ??= this.#tryTwo(websites, questionId, patience));
   }
 
-  async #tryTwo({ at, codes }, questionId) {
+  async #tryTwo({ at, codes }, questionId, patience) {
     const two = [codes[0], codes.at(-1)].map((code) => {
       const address = addressOf(at, code, questionId),
         table = this.#edition.get(address, {}, SILENT);
@@ -76,7 +75,7 @@ export class OwnTables {
         (error) => error.reason !== "late",
       );
     });
-    return Promise.race([...two, pause(this.#patience).then(() => false)]);
+    return Promise.race([...two, pause(patience).then(() => false)]);
   }
 
   /**

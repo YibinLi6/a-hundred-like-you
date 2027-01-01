@@ -196,7 +196,7 @@ test(
     connection({ saveData: false, effectiveType: "4g", downlink: 1.6, rtt: 0 }); // before it has measured anything
     assert.deepEqual(await isAskedOf({ headStart: PLENTY }), { files: 0, websites: 256 });
     connection(undefined); // as in Firefox and Safari: only the time of the first two files tells
-    world.break("http://main.test/epoch.json", (bytes) => new Promise((resolve) => setTimeout(resolve, 1300, bytes)));
+    world.break("http://main.test/epoch.json", (bytes) => new Promise((resolve) => setTimeout(resolve, 2600, bytes)));
     assert.deepEqual(await isAskedOf(), { files: 9, websites: 0 });
   },
 );
@@ -224,6 +224,17 @@ test("the tables of a question can come before anybody wants to see them", { ski
   count.ahead(KNEEL);
   assert.deepEqual(await ask(count), RIGHT);
   assert.equal(world.asked.filter((one) => one.includes("/tables/")).length, 256, "and each is fetched once");
+
+  // Nobody waits yet, so websites that are far away may take longer than where somebody does.
+  for (const { code } of await count.desks())
+    world.break(own(code.toLowerCase()), (bytes) => new Promise((resolve) => setTimeout(resolve, 700, bytes)));
+  const far = await open();
+  world.asked.length = 0;
+  far.ahead(KNEEL);
+  await new Promise((resolve) => setTimeout(resolve, 2500)); // three questions are tapped
+  assert.deepEqual(await ask(far), RIGHT);
+  assert.equal(far.isFromEach, true);
+
   const few = await open({ askEach: false });
   world.asked.length = 0;
   few.ahead(KNEEL);

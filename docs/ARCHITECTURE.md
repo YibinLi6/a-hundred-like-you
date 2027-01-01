@@ -54,7 +54,8 @@ on your own computer, and nothing else has to be changed.
   file of that region, byte for byte. So one SHA-256 is enough to check them.
 - **What if one is silent.** If a website doesn't answer within 2.5 seconds, or its table isn't the one that was
   published, the browser takes the region's file. It asks for that file after 0.4 seconds already and uses what comes
-  first, so nobody waits for a slow website. On a slow line, or where somebody saves data, it takes only these nine
+  first, so nobody waits for a slow website. The tables are fetched as soon as the page knows the question. Most
+  visitors then still have to tap about themselves, so the websites get 1.5 seconds. On a slow line, or where somebody saves data, it takes only these nine
   files. Two websites that are asked before all others show how fast the line is. "Who did what" says which way it
   was.
 - **Uploading.** `npm run deploy` sends the hospitals first, four at a time, and then switches the other twelve over
