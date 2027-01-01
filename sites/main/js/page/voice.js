@@ -448,6 +448,12 @@ export function openVoice(page, { base, saved = null }) {
     askHere,
     /** A number stands on the stage, so the guide may offer something soon. */
     stands: () => offer.stands(),
+    /** A line from the page itself, with the buttons in `ways` behind it. Whoever reads further down keeps their place, though the bar grows. */
+    say: (text, ways) =>
+      offer.stay(() => {
+        guide.say(text, { ways });
+        guide.keepRoom();
+      }),
     /** Whether the guide offers to ask this desk here, or will in a moment. */
     isOffering: (kind) => offer.isFor(kind),
     /** The page went to another place. The first one has a message box of its own. */

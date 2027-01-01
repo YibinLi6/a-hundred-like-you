@@ -347,7 +347,6 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
       timer ||= setTimeout(() => {
         isTime = true;
         draw();
-        agents.emit("offering", {}); // now it is settled whether there is one
       }, FIRST);
   }
 
@@ -362,8 +361,9 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     element,
     /** A number stands on the stage. */
     stands,
-    /** Whether one is for this desk, or could still be: beside the first number that is settled only after a moment. */
-    isFor: (kind) => !isLater && (!isTime || (agents.offers ?? []).some(({ site }) => site.kind === kind)),
+    stay,
+    /** Whether one is for this desk. It may come up only in a moment. Before the desks are known there is none. */
+    isFor: (kind) => !isLater && (agents.offers ?? []).some(({ site }) => site.kind === kind),
     /**
      * The page went to another place. `isKnown` says that its number has been counted before, so it is there at once, and
      * `hasNew` that the next step is a number that has not.

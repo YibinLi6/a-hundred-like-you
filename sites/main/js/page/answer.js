@@ -13,6 +13,7 @@ import { compare } from "./compare.js";
 import { headline } from "./headline.js";
 import { heights } from "./heights.js";
 import { hospital } from "./hospital.js";
+import { isInLastLine } from "./last-line.js";
 import { levels } from "./levels.js";
 import { limits } from "./limits.js";
 import { many } from "./many.js";
@@ -99,11 +100,20 @@ export function answer(page) {
     }
     if (what === "answer" && !section.classList.contains("asking") && visit.shown(page.places.now.question)) draw();
   });
+  let hasSaidNo = false; // just now, to what the guide has offered
+  page.voice.agents.on("decided", ({ yes }) => {
+    hasSaidNo = !yes;
+  });
   for (const event of ["partner-reply", "offers", "offering", "change"])
     page.voice.agents.on(event, () => {
-      if (!section.hidden) drawBrought();
+      if (section.hidden) return;
+      drawBrought();
+      if (event !== "offers") return;
+      if (hasSaidNo && toHelp.hidden) leadToHelp();
+      hasSaidNo = false;
     });
 
+  let isSettled = false; // the number stands there, and nothing moves by itself any more
   let run = 0; // which visit to this scene is on stage, so that a late answer does not draw over a newer one
 
   /**
@@ -182,6 +192,8 @@ export function answer(page) {
    */
   async function ask(question, { again = false } = {}) {
     const mine = ++run;
+    isSettled = false;
+    const desksKnown = page.partners().catch(() => {}); // without them nobody knows what the guide will offer
     const coming = stage.gather(question, { sex: question.traits.includes("sex") ? visit.tapped("sex") : null });
     const patience = pause(PATIENCE);
     others.prepare(question);
@@ -210,7 +222,7 @@ export function answer(page) {
         },
       });
     }
-    await Promise.race([coming, patience]);
+    await Promise.race([Promise.all([coming, desksKnown]), patience]);
     if (mine === run) draw();
   }
 
@@ -309,6 +321,7 @@ export function answer(page) {
     if (isNew) result.come({ after: [beside, pain.element, next, info, down] });
     else if (was && was.textContent !== result.number) result.come({ was });
     stage.show({ counted: ofHundred(all.counted.share), partly: all.said.partly, sex: all.counted.match?.sex });
+    isSettled = true;
     page.voice.stands();
   }
 
@@ -334,13 +347,25 @@ export function answer(page) {
 
   /**
    * The way to what might help, with how many cards the evidence desk has sent on this. It isn't there while the guide
-   * offers to ask that desk: the same would stand there twice.
+   * offers to ask that desk: the same would stand there twice. Once the number is there, the link comes and goes only where
+   * the row stays as high as it is, so that nothing below it moves.
    */
   function drawBrought() {
     const cards = cardsFor(page, "evidence", visit.questions.get(page.places.now.question)).length;
     const howMany = cards > 0 && el("span", { class: "how-many" }, cards === 1 ? t`1 card` : t`${cards} cards`);
     fill(toHelp, together(t`What might help?`, howMany));
-    toHelp.hidden = cards === 0 && page.voice.isOffering("evidence");
+    const hidden = cards === 0 && page.voice.isOffering("evidence");
+    if (hidden !== toHelp.hidden && (!isSettled || isInLastLine(toHelp, down))) toHelp.hidden = hidden;
+  }
+
+  /** The row has no room for the link, as on a phone. So the guide has it, where its offer stood. */
+  function leadToHelp() {
+    const way = el(
+      "button",
+      { class: "btn small line", type: "button", onClick: () => toPart("help") },
+      t`What might help?`,
+    );
+    page.voice.say(t`You can still ask later.`, [way]);
   }
 
   /** No region can be used. Everything the visitor said and tapped is still there. */

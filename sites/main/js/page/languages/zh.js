@@ -522,6 +522,7 @@ const sentences = {
   "{1}: {2} of 100": "{1}：每100人中有{2}人",
   "Like your {1}": "像您{1}这样的人",
   "Everyone": "所有人",
+  "You can still ask later.": "您以后也可以再问。", // not read yet
   "What might help?": "哪些办法可能有帮助？",
   "1 card": "1张卡片",
   "{1} cards": "{1}张卡片",

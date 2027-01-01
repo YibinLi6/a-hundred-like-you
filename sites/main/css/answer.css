@@ -99,11 +99,12 @@
 .tries .ballot button { min-height: var(--touch); padding: .75rem 1.1rem .85rem; font-size: 1.4375rem; }
 /* The ways to more stand together at the end, and quieter than what can be changed. */
 .down { grid-area: down; display: flex; flex-wrap: wrap; gap: 0 2.25rem; margin-top: .375rem; }
-@media (max-width: 64rem) { /* all in one line */
+@media (max-width: 78rem) { /* all in one line */
   .down { column-gap: 1.5rem; }
   .down .how-many { display: none; }
 }
 @media (max-width: 40rem) { .down { column-gap: 1.25rem; letter-spacing: -.02em; } } /* two beside each other */
+.down .measured { position: absolute; visibility: hidden; white-space: nowrap; }
 .down .words { margin-block: -.375rem; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 @media (hover: hover) { .down .words:hover { text-decoration-thickness: 3px; } }
 :is(.info, .down) .words { padding: .95rem 0; font: inherit; }

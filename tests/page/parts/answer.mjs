@@ -272,6 +272,76 @@ export function answer(world) {
       }
   });
 
+  test("on a phone, where a fifth link needs a line of its own, the guide has it after a no, and nothing moves", async (t) => {
+    for (const [width, height] of [
+      [390, 844],
+      [320, 640],
+    ])
+      for (const code of ["en", "es", "zh"]) {
+        const page = await openPage(t, world.sites, {
+          kept: visitWith(["knee-kneel"], { told: [], taps: { sex: "woman", disability: "yes" } }),
+          place: KNEELING,
+          width,
+          height,
+          before: (page) => (code === "en" ? null : remember(page, code)),
+        });
+        await turned(page, code);
+        await wholeAnswer(page);
+        await offerOf(page).waitFor();
+        await page
+          .locator("#answer .down")
+          .evaluate((row) => row.scrollIntoView({ block: "center", behavior: "instant" }));
+        await page.waitForTimeout(800);
+        const look = async () =>
+          (await boxes(page, "#answer .down > :not([hidden]), #compare h2")).flatMap(({ left, top }) => [left, top]);
+        const before = await look();
+        await offerOf(page).locator(".row > .line").click();
+        const way = page.locator("#guide .caption .line:visible");
+        await way.waitFor();
+        await page.waitForTimeout(300);
+        const after = await look();
+        assert.equal(after.length, before.length, `${code} at ${width}`);
+        assert.ok(
+          after.every((one, i) => Math.abs(one - before[i]) < 1),
+          `${code} at ${width}: ${before} became ${after}`,
+        );
+        if (code === "en")
+          assert.match(await textOf(page, "#guide .caption"), /You can still ask later\. What might help\?/);
+        await way.click();
+        assert.equal(await page.evaluate(() => document.activeElement === document.querySelector("#help h2")), true);
+      }
+  });
+
+  test("whether the row has the link to what might help is settled before the number comes, also when the desks are known late", async (t) => {
+    for (const [told, isThere] of [
+      [[], false], // the guide will offer the same
+      [null, true], // she has said no before
+    ]) {
+      const page = await openPage(t, world.sites, {
+        kept: visitWith(["knee-kneel"], { told, taps: { sex: "woman", disability: "yes" } }),
+        place: KNEELING,
+        before: async (page) => {
+          await page.route("**/epoch.json", async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 900));
+            await route.continue();
+          });
+          await page.addInitScript(() => {
+            const seen = (globalThis.seenLinks = []);
+            const look = () => {
+              const row = document.querySelector("#answer:not(.asking, [hidden]) .down:not([hidden])");
+              if (row) seen.push(Boolean(row.querySelector(".to-help:not([hidden])")));
+              requestAnimationFrame(look);
+            };
+            look();
+          });
+        },
+      });
+      await wholeAnswer(page);
+      if (!isThere) await offerOf(page).waitFor();
+      assert.deepEqual(await page.evaluate(() => [...new Set(globalThis.seenLinks)]), [isThere]);
+    }
+  });
+
   test('the two parts about the proof lead to it: "How sure is this?" to the count, "Why 256 hospitals?" to the adding up', async (t) => {
     for (const [width, height] of [
       [1440, 900],
