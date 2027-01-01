@@ -864,6 +864,38 @@ test("a hospital or its town is found in what people write", () => {
     assert.equal(placeIn(text, names), place, text);
 });
 
+test("a name with a Turkish ending behind its apostrophe, or a French d' before it, is found", () => {
+  for (const [text, place] of [
+    ["Exeter'deki insanlar için nasıl geçti?", "Exeter"],
+    ["Exeter’deki insanlar için nasıl geçti?", "Exeter"],
+    ["Leeds'teki sonuçlar nasıl?", "Leeds"],
+    ["Wigan'dan haber var mı?", "Wigan"],
+    ["York'un hastanesi iyi mi?", "York"],
+    ["Epsom'ye gideceğim", "Epsom"],
+    ["Epsom'a gideceğim", "Epsom"],
+    ["Wigan'lı biri ne dedi?", "Wigan"],
+    ["Exeter Hastanesi'nde ameliyat olacağım", "Exeter"],
+    ["On m'opère à l'hôpital d'Exeter.", "Exeter"],
+  ])
+    assert.equal(placeIn(text, names), place, text);
+});
+
+test("Turkish without a hospital in it names none", () => {
+  for (const text of [
+    "Ameliyattan sonra bahçede diz çökebilecek miyim?",
+    "Doktor'un dediğini anlamadım",
+    "Ayşe'nin dizi benimkinden kötü",
+    "Ankara'da yaşıyorum ve dizim ağrıyor",
+    "Kızım İzmir'den geliyor",
+    "NHS'in rakamları doğru mu?",
+    "Hastane'de kaç gün kalırım?",
+    "Merdiven çıkmak istiyorum",
+    "Banyo'ya girip çıkmak zor",
+    "Ağustos'ta ameliyat olacağım, sonra yürüyebilir miyim?",
+  ])
+    assert.equal(placeIn(text, names), null, text);
+});
+
 test("ordinary words are no places", () => {
   for (const text of [
     "I can't get into the bath",

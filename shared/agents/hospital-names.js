@@ -39,7 +39,10 @@ const BEFORE = new Set(
   ),
 );
 const ARTICLE = new Set(["the", "el", "le", "das", "il", "o"]);
-const AFTER = new Set(["hospital", "hospitals", "clinic", "trust", "da", "de", "ta", "te", "dan", "den"]); // the last ones are Turkish endings
+const AFTER = new Set(["hospital", "hospitals", "clinic", "trust", "hastanesi"]);
+// Turkish hangs endings on a name with an apostrophe: "Exeter'de", "Leeds'teki", "York'a". Not "Queen's".
+const TURKISH = /^(.+)[’'](?=(?:[dt][ae](?:n|ki(?:ler)?)?|nd[ae](?:n|ki)?|n?[iıuü]n|y?[aeiıuü]|y?l[aeiıuü])$)/u;
+const ELIDED = /^d[’'](?=\p{Lu})/iu; // "l'hôpital d'Exeter"
 // Many hospitals are named after the same people.
 const SHARED = new Set(
   "st queen king elizabeth mary marys george georges james victoria alexandra charles edward edwards thomas john johns luke lukes peter peters richard margaret anne lister".split(
@@ -67,20 +70,31 @@ const wordsOf = (text) =>
   [...String(text).matchAll(/[\p{Script=Latin}\p{N}]+(?:[.’'](?=\p{L})\p{L}+)?/gu)]
     .flatMap(({ 0: word, index }) => {
       // "King's Lynn" is a name, "Epsom'da" is a name with an ending.
-      const ending = /^(.+)[’'](?=(?:da|de|ta|te|dan|den)$)/.exec(word);
-      return ending
+      const name = TURKISH.exec(word)?.[1];
+      if (name) {
+        const at = name.length + 1;
+        return [
+          { word: name, index },
+          { word: word.slice(at), index: index + at, isEnding: true },
+        ];
+      }
+      return ELIDED.test(word)
         ? [
-            { word: ending[1], index },
-            { word: word.slice(ending[1].length + 1), index: index + ending[1].length + 1 },
+            { word: "de", index },
+            { word: word.slice(2), index: index + 2 },
           ]
         : [{ word, index }];
     })
-    .map(({ word, index }) => ({
+    .map(({ word, index, isEnding }) => ({
       start: index,
       end: index + word.length,
       capital: /^\p{Lu}/u.test(word),
       plain: plain(word),
+      isEnding,
     }));
+
+/** Whether a word tells that a name stands before it. */
+const follows = (word) => word !== undefined && (word.isEnding || AFTER.has(word.plain));
 
 const together = (run) => run.map((word) => word.plain).join(" ");
 
@@ -164,7 +178,7 @@ const isSomebody = (run, next, before) =>
   run[0].owns &&
   PEOPLE.has(run[0].plain) &&
   next &&
-  !AFTER.has(next.plain) &&
+  !follows(next) &&
   !OWNED.has(next.plain) &&
   !AT.includes(before?.plain);
 
@@ -195,7 +209,7 @@ function placesIn(text, names) {
         AFTER.has(before?.plain) ||
         IN_CHINESE.test(text));
     if (isSomebody(run, next, before)) continue;
-    if (!BEFORE.has(before?.plain) && !AFTER.has(next?.plain) && !isPart && run.length < words.length) continue;
+    if (!BEFORE.has(before?.plain) && !follows(next) && !isPart && run.length < words.length) continue;
     places.push({ run, next, text: text.slice(run[0].start, run.at(-1).end) });
     from = to - 1;
   }
