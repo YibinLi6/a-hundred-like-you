@@ -60,6 +60,9 @@ test("a question about care is never taken for one about this page, though it ha
     "The physio website says to check my wound twice a day, is that right?",
     "J'ai mal au genou la nuit, c'est normal ?",
     "Si può evitare l'operazione?",
+    // "ki" is Punjabi and Urdu here, and no German "KI"
+    "ki operation to baad dobara hospital dakhil hona penda?",
+    "ki main cycle chala sakdi haan?",
   ])
     assert.equal(isAboutAPage(text), false, text);
 });
