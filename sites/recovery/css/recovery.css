@@ -136,6 +136,8 @@ svg { overflow: visible; }
   .card dl { padding-top: 1.1rem; }
   .lists, .signs { display: block; }
   .signs + .signs { margin-top: 3.5rem; }
+  .ways { padding-top: 3rem; }
+  .ways img { margin-top: 1.5rem; }
 }
 /* "Semanas" and "adelante" are longer than "Weeks" and "Later". */
 @media (max-width: 22rem) { .weeks b:lang(es) { font-size: 1.125rem; } }
