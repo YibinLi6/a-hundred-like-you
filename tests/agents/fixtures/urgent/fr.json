@@ -224,6 +224,7 @@
     ["hipOut", "ma hanche est sortie"],
     ["hipOut", "j'ai entendu un craquement dans la hanche et je ne peux plus marcher"],
     ["legTurned", "ma jambe est tordue depuis ma chute"],
+    ["legTurned", "j'ai entendu un crac et ma jambe est toute de travers, je hurle de douleur"],
     ["leg", "mon mollet est gonflé et chaud"],
     ["wound", "du pus sort de ma cicatrice"],
     ["fever", "j'ai de la fièvre depuis l'opération"],

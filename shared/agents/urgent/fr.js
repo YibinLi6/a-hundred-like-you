@@ -135,7 +135,7 @@ const words = {
   injury: "blessure/accident/choc/renversé*",
   bentWrong: "genou/jambe/pied … l'envers | genou/jambe/pied … mauvais sens",
   slightly: "un peu/poil | légèrement",
-  legTurned: "@shorter | @turned",
+  legTurned: "@shorter | @turned | crac … jambe/pied … travers",
   shorter: "jambe*/pied … courte/court/raccourci* | jambe*/pied … plus court/courte/courts que",
   turned: "jambe*/pied … tourné*/tordu*/extérieur/intérieur | jambe/pied … tourn*/tord*/regarde/pointe/part … dehors/dedans/extérieur/intérieur/côté",
   cantMoveIt: "@cant … la/le bouger | @cant … bouger/remuer/lever … jambe/hanche | @cant la/le/plus bouger/remuer/lever",
