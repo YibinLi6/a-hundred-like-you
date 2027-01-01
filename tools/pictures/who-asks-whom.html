@@ -65,7 +65,7 @@ poster((pen, { width, height, number }) => {
     pen.fill();
     screen(drawPerson(pen, { who: 75, pose: "holdBoard", x: at[0] + 76, y: you, size, colours: on(YELLOW, [WHITE, BLUE, INK, WHITE]) }));
     say(["You"], 238, 172, { size: 33, name: true });
-    say(["An AI reads what you write. What you", "tap about yourself stays on the page."], 238, 212);
+    say(["An AI reads what you write. Your answers", "to the short questions stay on the page."], 238, 212);
     drawPerson(pen, { who: 41, pose: "readOnly", x: at[0] + 76, y: ground, size, colours: red });
     drawPerson(pen, { who: 63, pose: "listen", facing: "left", x: at[1] + 76, y: ground, size, colours: red });
     sheet(drawPerson(pen, { who: 14, pose: "holdBoard", x: at[2] + 76, y: ground, size, colours: red }));
@@ -135,7 +135,7 @@ poster((pen, { width, height, number }) => {
     say(["Any website", "can ask ours"], SIDE, OTHERS + 98, { size: 50, name: true, colour: WHITE, leading: 57 });
     reach(ASKS, ground, { ...look, who: 57, colours: on(FLOOR, [WHITE, YELLOW, "#3D86D6", "#E8604C"], grey) });
     reach(GETS, ground, { ...look, who: 22, facing: "left", colours: on(FLOOR, OURS, grey) });
-    desk(GETS + 28, GETS + 244, height, 100, ["people_like", "answers them"], { ground: FLOOR, colour: YELLOW, ink: INK });
+    desk(GETS + 28, GETS + 244, height, 100, ["Our agent", "answers them"], { ground: FLOOR, colour: YELLOW, ink: INK });
     slip(["How many like her can", "kneel after a new knee?"], ASKS, GETS, ground - 116);
     slip([`${number("example")} of 100 could kneel down`, "and get up again with little", "or no difficulty."], GETS + 268, width - SIDE, ground - 116);
   }

@@ -31,7 +31,7 @@ Below that it answers what everybody asks next: **why 12 and not 30?** It counts
 2. Tap **Yes, go on** and answer four short questions. A hundred people show how it went. Under *How sure is this?* press **Ask Endpoint Primer**: the agent of another team's website then explains on our page what a confidence interval is.
 3. The guide has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both** (on a phone, tap *Tips for living alone* first). One of them asks something back.
 4. Ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for people with a disability, for women.
-5. Open the link at the top that counts the websites, such as **256 websites**. It tells the story of your visit: what you wrote, what each AI made of it and how long that took, and what the page checked, counted and crossed out.
+5. Open **Who did what** at the top. It tells the story of your visit: what you wrote, what each AI made of it and how long that took, and what the page checked, counted and crossed out.
 6. On [Check our work](https://a-hundred.like-you.workers.dev/check/), add the tables of a region's hospitals one by one until the noise is gone. Let one hospital lie, and see its region left out. Play the AI, and try to get a made-up figure past the page.
 7. Pull a plug, and go through the same visit without [the AI](https://a-hundred.like-you.workers.dev/?pulled=ai), without [the recovery desk](https://a-hundred.like-you.workers.dev/?pulled=recovery), without [twelve hospitals](https://a-hundred.like-you.workers.dev/?pulled=north-east), or with [an AI that writes nonsense](https://a-hundred.like-you.workers.dev/?pulled=nonsense). [What else can fail](docs/ARCHITECTURE.md#what-can-fail), and which test plays it.
 
@@ -41,7 +41,7 @@ Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el
 
 ## Who asks whom
 
-![On the left our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, the recovery desk, a stand-in for the visitor's hospital that we run, and Endpoint Primer, by another team. At the foot another website asks ours how many people like her can kneel, and the agent people_like answers: 12 of 100.](docs/pictures/who-asks-whom.png)
+![On the left our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, the recovery desk, a stand-in for the visitor's hospital that we run, and Endpoint Primer, by another team. At the foot another website asks ours how many people like her can kneel, and our agent answers: 12 of 100.](docs/pictures/who-asks-whom.png)
 
 There are 259 agentic websites: ours, the evidence desk, the recovery desk and the 256 hospital desks. Each has a web address of its own, and at nine more stand the code that the desks of a region share and a second copy of their tables. All of them run on the official browser runtime of the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web), unmodified.
 

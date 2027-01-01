@@ -105,7 +105,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every word on a slip can be tapped and changed.
-- **How sure.** "Give or take a few: 9 to 16 of 100. About one in four told the NHS how it went." *How sure is
+- **How sure.** "Give or take a few: 9 to 16 of 100." *How sure is
   this?* says how we got the range and what isn't known of the others, and leads to the page that counts it again.
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** Nearly everybody had it before the operation, so it stands under the other answers, too: 88 of 100
@@ -116,7 +116,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
   can say what caused it. Compare each row with the first one." Sorted by size, the rows would look like
   steps that add up, so they stand in the order in which the visitor was asked. On a phone they wait
   behind one line.
-- **Why 256 hospitals?** The line on top of the answer opens a window, and from there a button leads here. On average, about 39 women like her had their operation at one hospital. They stand beside all 10,068, drawn
+- **Why 256 hospitals?** *Who did what*, on top of the answer, opens a window, and from there a button leads here. On average, about 39 women like her had their operation at one hospital. They stand beside all 10,068, drawn
   equally large. With so few, chance alone could make her figure 3 of 100, or 23. Added up, it is 9 to 16. Some
   lines of one hospital's table have very few people, so each desk hides its table, and only a region's sum can be read.
   The last line there leads to the page where anybody can add up all 256.
