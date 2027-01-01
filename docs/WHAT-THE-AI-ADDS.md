@@ -31,7 +31,7 @@ kneel down to bow at the gurdwara and sit cross-legged again." The page heard bo
 this for something that nobody was asked about, and named walking only as the closest question. But walking is one of
 our questions. So it counts as missed.
 
-What these visitors read then is in English. Since 31 December the sentences that matter also stand below it in their language. An AI
+What these visitors read then is in English. Since version 7.0 the sentences that matter also stand below it in their language. An AI
 translated them beforehand, and no person has checked them. No AI writes them during the visit.
 
 ## Does the page notice that somebody needs help now?
