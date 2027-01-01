@@ -26,7 +26,7 @@ export default {
   wish: "quero/quer/queria/gostava/gostaria/adorava/adoraria/espero/espera/sonho/sonha/voltar/novamente/poder/saudades | de novo | outra vez | e/mas/eu também | também o/a/os/as/de/quero/gostava/gostaria/poder/*ar/*er/*ir",
   doing: "ajoelhar*/dormir/conduzir/dirigir/andar/caminhar/subir/descer/fazer/dobrar/cruzar/levantar*/lavar*/tomar/ter/sentir/estar/viajar/voar/nadar/dançar/usar/levar/tirar/pôr",
 
-  sheet: `pergunta/perguntas para/ao/à | perguntas a fazer | que … perguntar/pergunto | escrev*/prepar*/imprim* … folha/perguntas/lista | que … dizer/digo/contar/dizer … médico/médica/cirurgião/cirurgiã/doutor/doutora
+  sheet: `como partilho/compartilho/envio/mando isto/isso/esta-página/a-página/esta-folha | como o/a partilho/compartilho/envio/mando | posso/podemos/como … partilhar/compartilhar com meu/minha/o-meu/a-minha | pergunta/perguntas para/ao/à | perguntas a fazer | que … perguntar/pergunto | escrev*/prepar*/imprim* … folha/perguntas/lista | que … dizer/digo/contar/dizer … médico/médica/cirurgião/cirurgiã/doutor/doutora
     imprimir*/imprimo/imprime/impresso/impressa | em papel | uma cópia | posso/podemos/poderia/como/quero/gostaria … mostrar/levar/guardar/descarregar/baixar/partilhar/compartilhar/enviar/mandar/copiar isto/isso/esta-página/a-página/esta-folha
     posso/podemos/poderia/como/quero … mostrá/levá/guardá/descarregá/partilhá/compartilhá/enviá/mandá/copiá lo/la
     ver/abrir/encontrar/ler … minha/a folha | onde está/estão … minha/minhas/a folha/perguntas | ver/abrir/encontrar/ler as-minhas perguntas`,

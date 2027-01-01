@@ -34,7 +34,7 @@ const DO_IT =
 
 // "It still puffs up, is that normal"
 const AFTER_A_COMMA =
-  /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
+  /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|when (?:can|could|should|do|does|will|would|is|are|am|may|must) |(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
 // "I'm only 48, won't it wear out". But "it's hard, isn't it" and "don't you worry" ask nothing.
 const NOT_AFTER_A_COMMA =
   /[,;:]\s+(?:and |but |so |then )?(?:(?:won|isn|aren|doesn|didn|can|couldn|wouldn|shouldn|hasn|haven|wasn)['’]?t (?:i|we|she|he|they|it|you|this|that|the|there|my)|don['’]?t (?:i|we|they)) \w/i;
@@ -58,17 +58,22 @@ const INSIDE = new RegExp(
 // behind that may still ask.
 const SAYS_WHAT_IT_IS =
   /^(?:(?:and|but|so|because) )?(?:the|my|our|his|her|their) (?:\w+ ){1,3}(?:is|are) (?:the|to|that (?=(?:i|im|ive|we|he|she|they|it|my|our|the)\b))/;
+// "I'm a baker, back on the job when": a question word at the end asks, but not in "I don't remember when"
+const ENDS_WITH_WHEN =
+  /\w\s+\w+\s+(?<!\b(?:know|knows|knew|sure|say|says|said|tell|told|remember|forgot|forget|since|idea)\s+)when\s*[.!]?\s*$/i;
 const asksInside = (text) => !TELLS_WHAT.test(text) && INSIDE.test(text.replace(SAYS_WHAT_IT_IS, ""));
 
 // inside counts anywhere in a sentence, and first only where one of its clauses begins. With a full stop behind it, one that
 // begins with a duty tells: "Tengo que conducir todos los días." What `tells` finds, and the clause behind it, are no beginning
-// of a question: "Was ich vermisse, ist das Knien."
+// of a question: "Was ich vermisse, ist das Knien." What `last` finds counts in the last clause only, because there it is most
+// likely asked: "Je reprends quand le boulot" has its "when" in the middle, and many put it at the end.
 const OTHERS = {
   es: {
     inside:
       /\b(?<!\b(?:en|unos|unas) )cuant[oa]s?\b(?! antes| mas)|\bcuando (?:me |se |nos |la |lo |le |te )?(?:puedo|puede|pueden|podre|podra|podria|podriamos|podremos|podemos|voy a|vamos a|va a|van a|debo|debe|deberia|tengo que|hay que|toca|empiezo|empezare|estare|sera|volvere|vuelvo a)\b|\bcomo (?:me |se |lo |la |le |nos )?(?:puedo|puede|hago|hacer|debo|evito|evitar|cuido|cuidar|subo|bajo|lavo|pongo|ducho|visto|siento|levanto|acuesto|preparo|sabe|saber|se|es de|funciona)\b|(?<!\blo )\bque (?:puedo|podria|debo|deberia|tengo que|hay que|se puede|pasa|pasara|pasaria|hago|hacemos|necesito|necesitare|ejercicios?|sillas?|movimientos|ropa|hace falta|me llevo|es mejor)\b|\bsab(?:e|en|eis) si\b|\bno (?:se|sabemos|tengo claro|estoy segur[ao]) (?:de )?(?:si|que|cual|cuando|cuanto|como|quien|donde)\b|\bpreguntan? (?:si|cuando|cuanto|como)\b|\b(?:quiero|quisiera|querria|queria|gustaria|necesito) saber\b|\bme pregunto\b/,
     first:
       /^(?:(?:a |de |con |en |hasta |desde )?que (?!me\b|se\b|no\b|la\b|el\b)|(?:a |de |con |para )?(?:cual|cuales|quien|quienes)\b|donde\b|adonde\b|por que\b|(?:me |se |nos |le |la |lo |te )?(?:puedo|puede|pueden|podre|podra|podran|podria|podrian|podremos|podemos|debo|debe|deberia|tengo que|tendre que|hay que|hace falta|habra que|dejan|dejaran|cubre)\b|(?:es|sera|seria) (?:normal|bueno|malo|mejor|seguro|peligroso|necesario|posible|verdad|obligatorio|grave)\b|(?:sirven?|ayudan?|funcionan?|vale la pena|merece la pena)\b|hay (?:algo|algun|alguna|alguien|riesgo|peligro)\b)/,
+    last: /(?<!\b(?:en|aun|se|sabe|sabemos) )\bcuando$|\b(?:vuelvo|volvere|regreso|regresare|empiezo) cuando (?:al|a la)\b|\bcuando (?:vuelvo|regreso|retomo|empiezo|me reincorporo) (?:al? |el |la |en )?(?:la |el )?(?:trabajo|trabajar|curro|oficina|fabrica|taller|tienda|obra|tajo|chamba|laburo|faena|empleo)\b/,
     duty: /^(?:me |se |nos )?(?:tengo que|tendre que|debo|debe|hay que|hace falta)\b/,
   },
   fr: {
@@ -76,10 +81,11 @@ const OTHERS = {
       /\bcombien\b|\bquand (?:est ce|puis|pourrai|pourrais|pourra|peut on|vais je|dois je|je peux|je pourrai|on peut|on pourra|faut il)\b|\bcomment\b|\best ce qu\w*|\bqu est ce\b|\b(?:puis|dois|vais|pourrais|pourrai|suis|devrais|aurai|serai) je\b|\b(?:peut|doit|va t|a t|pourra t|aura t) (?:on|il|elle)\b|\b(?:faut|est|y a t|sera t|existe t) (?:il|elle)\b|\b(?:veux|voudrais|aimerais) (?:bien )?savoir\b|\bme demande\b/,
     first:
       /^(?:(?:a |de |avec |dans )?(?:quel|quelle|quels|quelles|qui)\b|pourquoi\b|que (?:faire|puis|peut|dois|faut|se passe)\b|c ?est (?:normal|grave|dangereux|mauvais|possible|vrai)\b)/,
+    last: /(?<!\b(?:n ?importe|sais pas|sait pas|savons pas|plus) )\bquand$|\b(?:reprends?|reprendrai|reprendra|retournes?|retournerai|recommences?|recommencerai|commences?|peux|peut|pourrai|vais|va) (?:(?!quand)\w+ ){0,3}quand (?:(?:apres|avec|sans)\b|(?:le|la|au|a la|a ?l|l) ?(?:travail|boulot|taf|turbin|job|bureau|usine|chantier|service|volant|conduite|sport|velo|marche|piscine|natation|danse|jardin)(?: (?:apres|avec|sans)\b|$))/,
   },
   de: {
     inside:
-      /\b(?:wann|wie (?:lang|lange|viele?|oft|weit|schwer|schnell|hoch|bald)|wieviele?|warum|wieso|weshalb|womit|wofur|wozu|wohin|woher)\b|\bwie (?:komme|kann|soll|geht|mache|macht|muss|darf|bekomme|steige|gehe|ziehe|wasche|schlafe|liege|sitze|pflege|helfe|lauft|fuhlt|bereite)\b|\b(?:will|mochte|wurde)\b.{0,20}\bwissen\b|\bwusste gern\w*|\bfrage mich\b/,
+      /\b(?:wann|wie (?:lang|lange|viele?|oft|weit|schwer|schnell|hoch|bald)|wieviele?|warum|wieso|weshalb|womit|wofur|wozu|wohin|woher)\b|\bwie (?:weh|schlimm|schmerzhaft|stark|komme|kann|soll|geht|mache|macht|muss|darf|bekomme|steige|gehe|ziehe|wasche|schlafe|liege|sitze|pflege|helfe|lauft|fuhlt|bereite)\b|\b(?:will|mochte|wurde)\b.{0,20}\bwissen\b|\bwusste gern\w*|\bfrage mich\b/,
     first:
       /^(?:(?:mit |auf |in |fur |ab |bis )?(?:wer|wem|was|welche[rsnm]?)\b|wo\b|(?:darf|kann|konnen|muss|mussen|soll|sollte|sollen|konnte|durfte|werde|wird|werden|ist|sind|gibt|hilft|helfen|bringt|bringen|lohnt|braucht|kommt|zahlt|tut|geht|reicht|stimmt|schadet|macht|halt|halten|dauert) (?:ich|man|es|sie|er|wir|das|die|der|jemand|ein\w*|mein\w*|sich)\b|(?:habe|kriege|bekomme|brauche|brauch) ich\b|hat (?:man|jemand)\b)/,
     tells:
@@ -90,6 +96,7 @@ const OTHERS = {
       /(?<!\b(?:in|tanto|per) )\bquant[oaie]\b(?! prima)|\bquando (?:posso|potro|si puo|si potra|potremo|potra|devo|dovro|mi (?:fanno|danno|tolgono|dimettono|mandano)|torno|tornero|comincio|sara)\b|\bcome (?:posso|si|faccio|devo|mi|evito)\b|\bcosa (?:posso|devo|si|fare|succede|serve|porto|mi|puo|aiuta|bisogna)\b|\b(?:voglio|vorrei|volevo|piacerebbe) sapere\b|\bmi (?:chiedo|domando)\b/,
     first:
       /^(?:(?:a |di |con |da |in |per )?(?:quale|quali|chi)\b|dove\b|perche\b|che (?:esercizi|sedia|tipo|movimenti|cosa)\b|(?:mi |si |ci |lo |la |le |gli )?(?:posso|puo|possono|potro|potra|potranno|devo|deve|dovro|bisogna|conviene|servono|serve|aiuta|aiutano)\b|vale la pena\b|e (?:normale|meglio|pericoloso|possibile|vero|sicuro|necessario|grave)\b|fa male\b|c e (?:qualcuno|qualcosa|pericolo)\b)/,
+    last: /(?<!\b(?:in|so|sa|sappiamo|chissa) )\bquando$|\b(?:torno|tornero|rientro|riprendo|ricomincio) quando (?:al|in)\b|\bquando (?:rientro|riprendo|ricomincio) (?:al |in |a |il |con il )?(?:lavoro|lavorare|ufficio|fabbrica|bottega|negozio|cantiere|servizio|turno)\b/,
     duty: /^(?:mi |si |ci )?(?:devo|deve|dovro|bisogna|servono|serve)\b/,
   },
   pt: {
@@ -97,6 +104,7 @@ const OTHERS = {
       /\bquant[oa]s?\b(?! mais)|\bquando (?:e que|posso|poderei|pode|podemos|vou|devo|volto|se pode|da para|poderemos|podera|tiram|tenho)\b|\bcomo (?:e que|posso|faco|devo|se|evito|cuido|subo|entro|me)\b|\b(?:o que|porque|onde|quem|qual) e que\b|\bsera que\b|\bo que (?:posso|devo|faco|fazer|levo|preciso|acontece|ajuda|tenho)\b|\b(?:quero|queria|gostaria de|gostava de) saber\b|\b(?:me pergunto|pergunto me)\b/,
     first:
       /^(?:(?:a |de |com |em |para )?(?:qual|quais|quem)\b|onde\b|por ?que\b|que (?:exercicios|cadeira|tipo|movimentos|roupa)\b|(?:posso|pode|podem|poderei|podera|podemos|devo|deve|tenho (?:de|que)|(?:e )?preciso(?! de (?:uma?|uns|umas|ajuda)\b)|da para|vale a pena|compensa|ajudam?|servem?|faz mal)\b|ha (?:algum|alguma|alguem|algo|perigo)\b|e (?:normal|melhor|seguro|perigoso|verdade|possivel|mau)\b)/,
+    last: /(?<!\b(?:em|sei|sabe|sabemos) )\bquando$|\b(?:volto|voltarei|regresso|recomeco) quando (?:ao|pro|pra|para o)\b|\bquando (?:regresso|retomo|recomeco) (?:ao |o |a )?(?:trabalho|trabalhar|emprego|servico|escritorio|fabrica|loja|obra|batente)\b/,
     duty: /^(?:devo|deve|tenho (?:de|que)|(?:e )?preciso)\b/,
   },
   pl: {
@@ -104,6 +112,7 @@ const OTHERS = {
       /\bczy\b|\bjak (?:dlugo|czesto|daleko|szybko|duzo|moge|mozna|mam|sie|wejsc|wchodzic|schodzic|spac|przygotowac|dbac|zadbac|uniknac|pomoc|wstac|wstawac|ubrac|zalozyc)\b|\b(?:ile|po jakim|od kiedy|do kiedy|dlaczego|czemu)\b|\bkiedy (?:moge|mozna|bede|bedzie|wroce|zdejm\w*|wyjde|wolno|znow\w*|moglabym|moglbym|powinnam|powinienem|trzeba)\b|\bco (?:moge|mozna|robic|zrobic|zabrac|pomaga|pomoze|mam|powinnam|powinienem|jesli|bedzie|sie stanie|spakowac)\b|\b(?:chce|chcialabym|chcialbym) (?:sie )?(?:do)?wiedziec\b|\bzastanawiam sie\b/,
     first:
       /^(?:(?:z |na |w |do |po )?(?:kto|gdzie|jaki|jaka|jakie|jakich|jakim|ktora|ktory|ktore|ktorej|komu)\b|(?:moge|mozna|wolno|powinnam|powinienem|trzeba|da sie|warto|pomagaja?)\b)/,
+    last: /(?<!\b(?:malo|rzadko|byle|ot|wiem|wiadomo|pamietam) )(?<=\w )kiedy$|\bkiedy (?:wracam|wracamy|ide|zaczynam) do (?:pracy|roboty|biura|firmy|fabryki|sklepu|warsztatu|szkoly)\b|\bjak (?:bardzo|mocno) (?:to |mnie |bedzie )*(?:boli|bolec|bolalo)\b(?!.*\bkiedy\b)/,
     duty: /^trzeba\b/,
   },
   ro: {
@@ -111,6 +120,7 @@ const OTHERS = {
       /\bcat (?:timp|de|dureaza|tine|costa|trebuie|pot)\b|\bcat[aie] (?:zile|saptamani|luni|ore|nopti|persoane|oameni|kilograme|greutate)\b|\bcand (?:pot|voi|se poate|am voie|o sa|trebuie|ma pot|ma lasa|imi scot)\b|\bcum (?:pot|sa|se|ma|fac|trebuie|evit|imi|ingrijesc|urc|cobor)\b|\bce (?:pot|sa|trebuie|fac|se intampla|exercitii|scaun|am voie|ajuta|iau|imi trebuie|miscari)\b|\bde ce\b|\b(?:vreau|as vrea) sa (?:stiu|aflu)\b|\bma intreb\b/,
     first:
       /^(?:(?:pe |cu |la |de |din )?(?:care|cine|unde|cui)\b|(?:pot|poate|se poate|se pot|am voie|trebuie|ajuta|merita|exista|o sa pot|voi putea|ma pot)\b|(?:e|este) (?:normal|bine|rau|periculos|adevarat|posibil|grav)\b)/,
+    last: /(?<!\b(?:in|stiu|stie|stim|minte) )(?<=\w )cand$|\bcand (?:ma intorc|reincep|revin|ma re ?apuc|ma apuc) (?:iar |din nou )?(?:de |la |in |sa )?(?:munca|muncesc|lucru|lucrul|lucrez|serviciu|serviciul|birou|job|jobul|fabrica|magazin|santier|treaba)\b|^cat (?:de )?(?:tare |mult |rau )?doare\b|^cat (?:ma|te|il|o|ne) (?:va )?(?:doare|durea)\b(?=.*\b(?:dupa|operati\w*|interventi\w*)\b)/,
     duty: /^trebuie\b/,
   },
   tr: {
@@ -120,16 +130,20 @@ const OTHERS = {
   // Chinese says it in the sentence. But "什么都做不了" and "没多久" only tell something.
   zh: {
     inside:
-      /[吗嗎]$|(\p{Script=Han})[不没沒]\1|(?<![不没沒])(?:怎[么麼样樣]|什[么麼]|啥|[为為]何|如何|[谁誰]|哪|多[久少远遠重高大长長])(?![^ ]{0,4}[都也])|[几幾][^ ]{0,4}(?:能|可以|才)|[要住用做打歇休等戴穿待][几幾]|想知道|想[问問]|想了解|[请請][问問教]|先[^，。]{1,10}还是|(?:是|好)[^，。还]{0,10}还是|^[^，。还]{2,6}(?<![了我他她它你您们])还是(?!.*(?:[不很疼痛肿累没有老总在瘸跛拐硬僵麻痒响]|得))[^，。]{2,6}$/u,
+      /[吗嗎]$|(\p{Script=Han})[不没沒]\1|(?<![不没沒])(?:怎[么麼样樣]|什[么麼]|啥|[为為]何|如何|[谁誰]|哪|多[久少远遠重高大长長])(?![^ ]{0,4}[都也])|[几幾][^ ]{0,4}(?:能|可以|才)|[要住用做打歇休等戴穿待][几幾]|(?<![提说說道没沒])(?:有|会|會)多[疼痛]|(?<![不没沒这這那])多[疼痛]$|想知道|想[问問]|想了解|[请請][问問教]|先[^，。]{1,10}还是|(?:是|好)[^，。还]{0,10}还是|^[^，。还]{2,6}(?<![了我他她它你您们])还是(?!.*(?:[不很疼痛肿累没有老总在瘸跛拐硬僵麻痒响]|得))[^，。]{2,6}$/u,
   },
 };
 const OPENS =
-  /^(?:(?:hola|oiga|perdone|y|pero|entonces|bonjour|et|mais|alors|hallo|und|aber|also|buongiorno|e|ma|allora|ola|entao|dzien dobry|a|ale|buna ziua|si|dar) )+/;
+  /^(?:(?:hola|oiga|perdone|y|pero|entonces|oye|buenas|buenos dias|buenas tardes|disculpe|bonjour|bonsoir|et|mais|alors|dis|dites|hallo|guten tag|guten morgen|moin|sag mal|sagen sie|und|aber|also|buongiorno|buonasera|salve|scusi|senti|e|ma|allora|ola|bom dia|boa tarde|olha|entao|dzien dobry|czesc|przepraszam|prosze pani|prosze pana|sluchaj|a|ale|buna ziua|buna|salut|auzi|spuneti mi|si|dar) )+/;
 
-function isAsking({ inside, first, duty, tells }, { text }, before, isClosed) {
+function isAsking({ inside, first, last, duty, tells }, { text }, before, { isClosed, isLast }) {
   const begins = text.replace(OPENS, ""),
     isTold = [begins, before?.text.replace(OPENS, "") ?? ""].some((one) => tells?.test(one));
-  return inside.test(text) || Boolean(!isTold && first?.test(begins) && !(isClosed && duty?.test(begins)));
+  return (
+    inside.test(text) ||
+    Boolean(isLast && last?.test(begins)) ||
+    Boolean(!isTold && first?.test(begins) && !(isClosed && duty?.test(begins)))
+  );
 }
 /** The languages that a sentence may be in, or none when nobody can tell. */
 function codesOf(sentence) {
@@ -144,7 +158,9 @@ function asksElsewhere(sentence) {
     some.length > 0 &&
     clauses(sentence)
       .map(({ text }) => fold(text))
-      .some((clause, i, all) => some.some((code) => isAsking(OTHERS[code], clause, all[i - 1], isClosed)))
+      .some((clause, i, all) =>
+        some.some((code) => isAsking(OTHERS[code], clause, all[i - 1], { isClosed, isLast: i === all.length - 1 })),
+      )
   );
 }
 
@@ -177,6 +193,7 @@ export const asksOpenly = (sentence) =>
   (BEGINS.test(sentence) && mayBeEnglish(sentence) && !onlyTells(sentence)) ||
   asksAfterAComma(sentence) ||
   [WANTS_A_VERDICT, FORGOT, CRIES_FOR_HELP, CHOOSES].some((one) => one.test(sentence)) ||
+  (ENDS_WITH_WHEN.test(sentence) && mayBeEnglish(sentence)) ||
   asksElsewhere(sentence);
 
 /** The same, and also for one that has its question inside: "I'd like to know what I can sow." */
@@ -188,7 +205,7 @@ const BEFORE_IT =
     .split(" ")
     .join("|");
 const OPEN = new RegExp(
-  `^(?:(?:${BEFORE_IT}) ){0,2}(?:what|whats|how|who|where|which|when|que|como|quien|donde|cual|cuales|cuando|quoi|comment|qui|ou|quel\\w*|quand|qu|was|wie|wer|wem|wo|welche\\w*|wann|wohin|cosa|che|come|chi|dove|quali?|quando|quem|onde|quais|co|jak|kto|gdzie|jaki\\w*|kiedy|ce|cum|cine|unde|care|cand|ne|kim)\\b|\\b(?:nasil|nerede\\w*|hangi\\w*|neler|kime|kimden|ne yap\\w*)\\b|[什怎谁誰哪啥]|如何`,
+  `^(?:(?:${BEFORE_IT}) ){0,2}(?:cuant[oa]s?|combien|quant[oaie]s?|ile|cat (?:timp|de|dureaza)|what|whats|how|who|where|which|when|que|como|quien|donde|cual|cuales|cuando|quoi|comment|qui|ou|quel\\w*|quand|qu|was|wie|wer|wem|wo|welche\\w*|wann|wohin|cosa|che|come|chi|dove|quali?|quando|quem|onde|quais|co|jak|kto|gdzie|jaki\\w*|kiedy|ce|cum|cine|unde|care|cand|ne|kim)\\b|\\bcombien de temps\\b|\\b(?:nasil|nerede\\w*|hangi\\w*|neler|kime|kimden|ne yap\\w*)\\b|[什怎谁誰哪啥]|如何`,
 );
 /** Whether a question opens with a word such as "what" or "how", and so asks for more than yes or no. */
 export const isOpenQuestion = (question) => OPEN.test(fold(question).text);

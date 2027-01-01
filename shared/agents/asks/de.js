@@ -27,7 +27,7 @@ export default {
 
   it: "sind sie | bist du | seid ihr | ist das | ist hier | ist da | spreche ich | rede ich | schreibe ich",
 
-  sheet: `frage/fragen für/an | was … fragen | schreib*/druck* … fragen/liste/blatt | fragen aufschreiben | was … arzt/ärztin/chirurg/chirurgin/hausarzt … sagen/erzählen/erwähnen
+  sheet: `kann/könnte/darf/wie/möchte/will … das/dies/diese-seite/die-seite mit meinem/meiner/meinen/unserem/unserer … teilen | wie teile/schicke/sende ich das/dies/diese-seite/die-seite mit/an/meinem/meiner/meinen/unserem/unserer meinem/meiner/meinen/meine/unserem/unserer/sohn/tochter/mann/frau/kindern/familie | frage/fragen für/an | was … fragen | schreib*/druck* … fragen/liste/blatt | fragen aufschreiben | was … arzt/ärztin/chirurg/chirurgin/hausarzt … sagen/erzählen/erwähnen
     drucken/ausdrucken/ausdrucke/drucke/ausgedruckt/ausdruck/gedruckt | auf papier | eine kopie
     kann/könnte/darf/wie/möchte/will … das/dies/dieses/diese-seite/die-seite meinem/meiner/dem/der/unserem/unserer/zum/zur/per/mit … zeigen/mitnehmen/mitbringen/schicken/senden/weiterleiten
     kann/könnte/darf/wie/möchte/will … das/dies/dieses/diese-seite/die-seite speichern/herunterladen/teilen/kopieren/mitnehmen/mitbringen/weiterleiten/verschicken/abspeichern
@@ -196,7 +196,7 @@ export default {
     schalter/schaltern … wirklich/überhaupt/eigentlich/tatsächlich/schwestern/pflegern | gibt es diese/die schalter | macht/machen … krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken … da/hier/dabei/selber/selbst/wirklich … mit | was ist/sind/für … *schalter/*schaltern
     arbeitet/sitzt/sitzen da/dort/hier … mensch/einer/person/jemand | können/dürfen sie/ihr … zahlen/tabelle/tabellen/daten … sehen/einsehen/anschauen | betreibt/betreiben/steckt/führt/macht … gesundheitsdienst/staat/regierung/ministerium/behörde
     mit dem/einem/meinem/den krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken … zu-tun/verbunden | verbindung zum/zu-den/zu-meinem krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken | chirurg/arzt/ärzte/chirurgen … dass-sie/dass-ihr … zahlen/daten/werte | wer steckt/steht hinter/dahinter
-    wer/jeder/jemand/alle … unterlagen/akten/aufzeichnungen … krankenhaus*/klinik* | wer hat die/diese/sie eingerichtet/aufgebaut/aufgestellt/programmiert/erstellt/erfunden | antworten/antwortet/schreiben/schreibt da/dort/hier/mir … roboter/computer/maschinen
+    wer/jeder/jemand/alle … unterlagen/akten/aufzeichnungen … krankenhaus*/klinik* | wer hat die/diese/sie eingerichtet/aufgebaut/aufgestellt/programmiert/erstellt/erfunden | antworten/schreiben da/dort/hier/mir … roboter/computer/maschinen
     krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken … dafür/dadurch … geld/bezahlt | geld/bezahlt … krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken … dafür/dadurch | krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken … geld dafür | beschwere/beschweren … schalter/auskunft | wirklich/tatsächlich/echt 256
     256 krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken/schalter | prüft/kontrolliert/überprüft … schalter | ganze/ganzen/komplette tabelle | pseudo/schein/falsche/unechte/angebliche/erfundene/ausgedachte krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken
     krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken … mitzureden/mitreden/mitsprache/zu-sagen/einfluss | sind/bist sie/du … schalter/auskunft | ärzte/chirurgen … ihren-namen/unterschrieben/unterschrift | konnte/konnten/durfte/durften … krankenhaus/krankenhäuser/krankenhäusern/klinik/kliniken … nein/ablehnen/weigern

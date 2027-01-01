@@ -159,6 +159,8 @@ export function isTranslationOf(translation, original) {
 // --- Asking an AI for it --------------------------------------------------------------------------
 
 const TRANSLATOR = `You translate single sentences of the page "${OUR_PAGE}" for its visitors.`;
+const LONGEST = 400, // characters of a short one
+  GROWS = 1.5; // times as long as the English, in the languages with long words
 const PATIENCE = 6_000; // milliseconds, then the English stays
 // How each language speaks to somebody it doesn't know, where one word says it.
 const YOU = { es: "usted", fr: "vous", de: "Sie", it: "Lei", ro: "dumneavoastră", tr: "siz", zh: "您" };
@@ -188,7 +190,8 @@ export async function translate(open, { name, code }, ask) {
   const content = reply?.content ?? "";
   if (!marks.every((_, i) => content.includes(`[${i + 1}]`))) return null;
   // Some models add something of their own in brackets, such as "[link to the evidence]".
-  const [whole, original] = [captionOf(withMarks(plainText(content), open), "", long), withMarks(english, open)];
+  const original = withMarks(english, open),
+    whole = captionOf(withMarks(plainText(content), open), "", long, LONGEST + GROWS * original.length);
   const isWhole = whole.length >= original.length * (DENSE.test(whole) ? 0.2 : 0.5);
   return isWhole && isTranslationOf(whole, original) && hasTheSameNumbers(withoutQuotes(whole), withoutQuotes(original))
     ? whole

@@ -423,5 +423,16 @@
   {"on":"knee-walk","asked":"手术有用吗？","answers":["=works"]},
   {"on":"knee-walk","asked":"什么时候可以洗澡？","answers":["H12"]},
   {"on":"knee-walk","asked":"The problem is that I want to kneel again.","answers":["+knee-kneel"]},
-  {"on":"knee-kneel","asked":"My dream is to walk the coast path.","answers":["+knee-walk"]}
+  {"on":"knee-kneel","asked":"My dream is to walk the coast path.","answers":["+knee-walk"]},
+  {"on":"knee-kneel","asked":"bonjour, je suis boulanger, je reprends quand le boulot","answers":["H20"]},
+  {"on":"knee-kneel","asked":"jestem piekarzem, kiedy wracam do roboty","answers":["H20"]},
+  {"on":"knee-kneel","asked":"sunt brutar, mă întorc la muncă când","answers":["H20"]},
+  {"on":"knee-kneel","asked":"torno al lavoro quando","answers":["H20"]},
+  {"on":"knee-kneel","asked":"auzi, cât mă doare după operația de genunchi","answers":["H09"]},
+  {"on":"knee-kneel","asked":"sag mal, wie weh tut das nach der Knie-OP","answers":["H09"]},
+  {"on":"knee-kneel","asked":"膝盖手术后有多疼","answers":["H09"]},
+  {"on":"knee-kneel","asked":"mi perro tira de la correa, cuánto tiempo es peligroso","answers":["nothing"]},
+  {"on":"knee-kneel","asked":"cómo lo comparto con mi mujer","answers":["sheet"]},
+  {"on":"knee-kneel","asked":"能不能发微信给我儿子","answers":["sheet"]},
+  {"on":"knee-kneel","asked":"能不能给医生发短信","answers":["nothing"]}
 ]

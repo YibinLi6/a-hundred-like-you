@@ -91,8 +91,8 @@ function answerIn(text, asked) {
   return first < 0 ? sentences.slice(-1) : sentences.slice(first);
 }
 
-function shorten(sentence) {
-  const start = sentence.slice(0, LONGEST);
+function shorten(sentence, longest) {
+  const start = sentence.slice(0, longest);
   return `${start.replace(/[;,:][^;,:]*$/, "").trimEnd()}.`;
 }
 
@@ -108,15 +108,15 @@ const sayingItOnce = (sentence) =>
 /**
  * :param text: what the guide wrote
  * :param asked: what the visitor wrote
- * :param most: how many sentences it may have
+ * :param most, longest: how many sentences and characters it may have
  */
-export function captionOf(text, asked = "", most = SENTENCES) {
+export function captionOf(text, asked = "", most = SENTENCES, longest = LONGEST) {
   const [start = "", ...others] = answerIn(text, asked),
     first = sayingItOnce(withCapital(start));
-  if (first.length > LONGEST) return shorten(first);
+  if (first.length > longest) return shorten(first, longest);
   return others
     .slice(0, most - 1)
-    .reduce((caption, next) => (caption.length + next.length < LONGEST ? joined([caption, next]) : caption), first);
+    .reduce((caption, next) => (caption.length + next.length < longest ? joined([caption, next]) : caption), first);
 }
 
 /** What stands between a text and the next sentence. Chinese has no space there. */

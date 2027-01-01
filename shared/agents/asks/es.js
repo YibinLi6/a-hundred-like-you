@@ -28,7 +28,7 @@ export default {
   wish: "quiero/quiere/queremos/quisiera/querría/gustaría/encantaría/volver/vuelva/poder/pueda/extraño/extraña/sueño/sueña/deseo/desea/espero/ojalá/también | otra vez | de nuevo | echo/echa de menos",
   doing: "arrodillarme/arrodillarse/dormir/conducir/manejar/caminar/andar/subir/bajar/hacer/doblar/apoyar/apoyarme/cruzar/levantar/levantarme/agacharme/ducharme/bañarme/darme/lavarme/tomar/tener/sentir/estar/viajar/volar/nadar/bailar/usar/llevar/quitar/quitarme",
 
-  sheet: `pregunta/preguntas para | pregunta/preguntas que puedo/debo/debe/podemos | qué … preguntar*/pregunto/pregunte | escrib*/haz/imprim* … hoja/preguntas/lista | qué … decir/decirle/digo/cuento/contar/contarle … médico/médica/cirujano/cirujana/doctor/doctora
+  sheet: `cómo lo/la/esto comparto/comparte/mando/envío | cómo comparto/comparte/mando/envío esto/eso/esta-página/la-página/esta-hoja | pregunta/preguntas para | pregunta/preguntas que puedo/debo/debe/podemos | qué … preguntar*/pregunto/pregunte | escrib*/haz/imprim* … hoja/preguntas/lista | qué … decir/decirle/digo/cuento/contar/contarle … médico/médica/cirujano/cirujana/doctor/doctora
     imprimir*/imprimo/imprime/imprima/impreso/impresa | en papel | una copia | se puede guardar/descargar/compartir/enviar
     puedo/puede/podemos/podría/cómo/quiero/quisiera … enseñar/enseñarle/mostrar/mostrarle/llevar/llevarle/guardar/descargar/compartir/enviar/enviarle/mandar/mandarle/copiar esto/eso/esta-página/la-página/esta-hoja
     puedo/podemos/podría/cómo/quiero … enseñárselo/mostrárselo/llevárselo/enviárselo/mandárselo/guardarlo/descargarlo/compartirlo/enviarlo/copiarlo/llevármelo | se lo puedo/podría enseñar/mostrar/llevar/enviar/mandar

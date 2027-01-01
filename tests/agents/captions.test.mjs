@@ -6,7 +6,9 @@ import { test } from "node:test";
 import { load } from "./helpers/source.mjs";
 
 const { captionOf, isFull, joined, sentencesOf, startOf } = await load("shared/agents/caption.js");
-const { isTranslationOf, toTranslate, withMarks, withoutQuotes } = await load("shared/agents/translation.js");
+const { isTranslationOf, toTranslate, translate, withMarks, withoutQuotes } =
+  await load("shared/agents/translation.js");
+const { fetchChecks } = await load("shared/agents/checks.js");
 const { withLinks } = await load("shared/agents/with-links.js");
 
 test("a text is cut into sentences where they end", () => {
@@ -255,6 +257,18 @@ test("a translation with the same facts stands", () => {
 });
 for (const [what, ours, theirs] of WRONG)
   test(`no translation: ${what}`, () => assert.equal(isTranslationOf(theirs, ours), false));
+
+// Two cards in German are longer than what a guide may say of its own.
+test("a long translation comes whole", async () => {
+  const ours =
+    "Broken sleep is common in the first weeks and should get better with time. Lie the way that feels best, unless your hospital wants you on your back at first [H13]. Getting over a new hip can take several months, and a new knee can take longer. You usually have a check-up about 6 to 12 weeks after the operation [H22].";
+  const theirs =
+    "Unterbrochener Schlaf ist in den ersten Wochen häufig und sollte mit der Zeit besser werden. Liegen Sie so, wie es sich am besten anfühlt, es sei denn, Ihr Krankenhaus möchte, dass Sie anfangs auf dem Rücken liegen [H13]. Es kann mehrere Monate dauern, sich von einer neuen Hüfte zu erholen, und bei einem neuen Knie kann es länger dauern. Sie haben normalerweise etwa 6 bis 12 Wochen nach der Operation eine Nachuntersuchung [H22].";
+  await fetchChecks(theirs);
+  const answered = (content) => translate(toTranslate(ours), { name: "German", code: "de" }, async () => ({ content }));
+  assert.equal(await answered(theirs), theirs);
+  assert.equal(await answered(`${theirs} ${theirs} ${theirs}`), theirs);
+});
 
 test("what the visitor said and what stands in brackets is not the guide's own", () => {
   assert.equal(withoutQuotes('He oído "I want to kneel" [E07].').trim().replace(/\s+/g, " "), "He oído .");

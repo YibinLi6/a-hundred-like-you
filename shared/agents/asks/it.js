@@ -28,7 +28,7 @@ export default {
 
   it: "sei | siete | è lei | lei è | è un/una",
 
-  sheet: `domanda/domande per | domande da fare | cosa/che … chiedere/chiedergli/chiederle/domandare/chiedo | scriv*/prepar*/stamp* … foglio/domande/lista | cosa/che … dire/dirgli/dirle/raccontare … medico/chirurgo/dottore/dottoressa
+  sheet: `come lo/la condivido/condivide/invio/invia | come lo/la mando/manda a mio/mia/miei/mie | come condivido/mando/invio questo/questa-pagina/la-pagina/questo-foglio | domanda/domande per | domande da fare | cosa/che … chiedere/chiedergli/chiederle/domandare/chiedo | scriv*/prepar*/stamp* … foglio/domande/lista | cosa/che … dire/dirgli/dirle/raccontare … medico/chirurgo/dottore/dottoressa
     stampar*/stampa/stampo/stampato | su carta | una copia | posso/possiamo/potrei/come/vorrei/voglio … mostrare/portare/salvare/scaricare/condividere/mandare/inviare/copiare/far-vedere questo/questa-pagina/la-pagina/questo-foglio
     posso/possiamo/potrei/come/vorrei/voglio … mostrarlo/mostrarla/salvarlo/salvarla/scaricarlo/scaricarla/condividerlo/condividerla/mandarlo/mandarla/inviarlo/inviarla/farlo-vedere/farla-vedere | portarlo/portarla al/alla/dal/dalla
     vedere/aprire/trovare/leggere … mio/il foglio | dove è/sono/trovo … foglio/mie-domande | dov è … foglio | vedere/aprire/trovare/leggere le-mie domande`,

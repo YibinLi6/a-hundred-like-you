@@ -30,7 +30,7 @@ export default {
 
   it: "est ce | c est | est ce que c est | es tu | tu es | êtes vous | vous êtes",
 
-  sheet: `question/questions pour | question/questions à poser | que … demander | qu est ce que je … demander | écri*/prépar*/imprim* … feuille/questions/liste | que/quoi/qu … dire/raconter/dise … médecin/docteur/chirurgien/chirurgienne
+  sheet: `comment je/on partage/envoie/transfère ça/ceci/cette-page/la-page | comment partage/envoie t on ça/ceci/cette-page/la-page | comment je/on la/le/lui/leur partage/envoie/transfère | question/questions pour | question/questions à poser | que … demander | qu est ce que je … demander | écri*/prépar*/imprim* … feuille/questions/liste | que/quoi/qu … dire/raconter/dise … médecin/docteur/chirurgien/chirurgienne
     imprimer*/imprime/imprimé | sur papier | une copie | puis/peux/pourrais/comment/veux/voudrais/aimerais … montrer/apporter/emporter/enregistrer/sauvegarder/télécharger/partager/envoyer/copier ça/ceci/cela/cette-page/la-page
     puis/peux/pourrais/comment/veux/voudrais/aimerais … le/la/les/lui montrer/apporter/emporter/enregistrer/sauvegarder/télécharger/partager/envoyer/copier
     voir/ouvrir/trouver/lire … ma/la feuille | où est/sont … ma/mes/la feuille/questions | voir/ouvrir/trouver/lire mes questions`,

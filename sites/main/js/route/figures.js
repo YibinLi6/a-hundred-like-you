@@ -38,6 +38,7 @@ export function comparisonAsked(visit, named) {
     !asked ||
     startsWithGoals(visit) ||
     isAboutAPage(words) || // "Has anyone tested this on older people?"
+    visit.finder.asks("sheet", words) || // "¿Cómo lo comparto con mi mujer?" is about no women
     asksAtAPlace(visit, words) || // "And for men at Wigan?" No figure of the page is about Wigan's men, and England's would look like it
     ["asksADoctor", "asksAboutDying", "asksWhetherToOperate"].some((kind) => visit.finder[kind](words))
   )

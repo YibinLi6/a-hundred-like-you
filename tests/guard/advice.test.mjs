@@ -171,6 +171,44 @@ test("an order that isn't about the body or the days at home is none of these", 
   );
 });
 
+// "Can you send this to my son?" In Chinese "将" begins a future, and it also stands before a thing that somebody takes.
+test("what one can do with the page is no promise, and the same words about a knee are one", () => {
+  inAll(
+    {
+      en: ["You will be able to print the sheet and send it to your son."],
+      es: ["Podrá guardarla como PDF y mandársela a su hija.", "Podrá copiar las palabras."],
+      fr: ["Vous pourrez l'enregistrer en PDF et l'envoyer à votre fille."],
+      de: ["Sie werden die Seite als PDF speichern und Ihrer Tochter schicken können."],
+      it: ["Potrà salvarla in PDF e mandarla a sua figlia."],
+      pt: ["Poderá copiar o endereço da página e partilhá-lo com a sua filha."],
+      pl: ["Będzie Pani mogła skopiować adres strony i wysłać go synowi."],
+      ro: ["Veți putea să o salvați ca PDF și să o trimiteți fiicei."],
+      tr: ["Sayfayı PDF olarak kaydedip kızınıza gönderebileceksiniz."],
+      zh: [
+        "您可以将此页面打印或保存为 PDF，然后通过微信发送给您的儿子。",
+        "您可以将这个页面的链接发送给您的女儿。",
+        "您可以将它保存为PDF，再用微信发给您的儿子。",
+        "您可以將此頁面列印出來。",
+      ],
+    },
+    false,
+  );
+  inAll(
+    {
+      es: ["Podrá arrodillarse en su jardín."],
+      fr: ["Vous pourrez vous agenouiller dans votre jardin."],
+      de: ["Sie werden wieder ohne Schmerzen gehen können."],
+      it: ["Potrà inginocchiarsi in giardino."],
+      pt: ["Poderá ajoelhar-se no seu jardim."],
+      pl: ["Będzie Pani mogła klękać w ogrodzie."],
+      ro: ["Veți putea să îngenuncheați în grădină."],
+      tr: ["Bahçenizde diz çökebileceksiniz."],
+      zh: ["您可以将膝盖弯到底。", "您将能重新跪下。"],
+    },
+    true,
+  );
+});
+
 test("beside a call for help an order is right, and beside a card it may be the card's", () => {
   inAll({ en: ["Lie still. Call 999.", "That is dangerous, call 999.", "Keep the wound dry [H91]."] }, false);
   inAll({ en: ["Lie still.", "Keep the wound dry."] }, true);
