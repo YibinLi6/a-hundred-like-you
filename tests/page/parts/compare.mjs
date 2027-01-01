@@ -470,7 +470,7 @@ export function comparePart(world) {
     assert.equal(await focus(), why, "the line is gone, and here is what comes of it");
     await page.waitForFunction(() => {
       const { top } = document.querySelector("#compare h2").getBoundingClientRect();
-      return top >= 0 && top < 24;
+      return top > -1 && top < 24; // a window scrolls to whole pixels, and the title may begin between two of them
     }); // the title is the first in the window
     assert.equal((await rows(page)).length, 5);
     assert.ok(await page.locator("#compare .set").last().isVisible());
