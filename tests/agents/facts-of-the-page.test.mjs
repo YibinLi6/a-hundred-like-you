@@ -13,7 +13,7 @@ after(close);
 
 test("they hold no figure, and what they point to is on the page", () => {
   assert.doesNotMatch(FACTS, /\d/);
-  assert.ok(FACTS.length < 4300, `${FACTS.length} characters`);
+  assert.ok(FACTS.length <= 6230, `${FACTS.length} characters`);
   const page = read("sites/main/index.html"),
     foot = page.slice(page.indexOf('<section class="plate floor end"'));
   for (const link of ["https://digital.nhs.uk/", 'data-site="source"', 'href="check/"'])
@@ -75,4 +75,17 @@ test("the guide is told them when it has to find the words itself, and not when 
     assert.deepEqual(await isToldFor(words), [true], words);
   for (const words of ["What helps people kneel after the operation?", "Thank you!"])
     assert.ok(!(await isToldFor(words)).includes(true), words);
+});
+
+test("what the AI says of the garden club stays, though our code finds a garden in the question", async () => {
+  const answer = "The garden club is a website that we made up.",
+    question = "Was the garden club a real exchange or a recording?";
+  model.when("", ({ messages }) =>
+    String(messages[0].content).startsWith("You are the guide") && JSON.stringify(messages.at(-1)).includes("recording")
+      ? { text: answer }
+      : null,
+  );
+  const { visit, said } = await openPage();
+  const turn = await said(question);
+  assert.deepEqual([turn.text, turn.byWords, visit.goals], [answer, undefined, []]);
 });

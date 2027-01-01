@@ -36,6 +36,9 @@ const NOBODY = [];
 const SHORT = 60; // characters of an answer to the guide's own question
 const FEW = 4; // words of "And what about July?"
 
+// "What is Sow Clock doing on a knee page?" asks nobody what to sow.
+const withoutName = ({ name }, sentence) => sentence.replace(new RegExp(name, "gi"), " ");
+
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
 export class Errands {
@@ -103,8 +106,9 @@ export class Errands {
           codes.filter((code) => errand.in[code]).map((code) => ({ neighbour, errand, code, lines: errand.in[code] })),
         ),
     );
-    for (const sentence of askedIn(words)) {
+    for (const typed of askedIn(words)) {
       for (const ask of asks) {
+        const sentence = withoutName(ask.neighbour, typed);
         const reading = new Reading([sentence], this.#linesFor(ask).asks);
         const found = reading.mentions("asks") ? this.#errandFor(ask, sentence, reading) : null;
         if (found) return { ...found, rest: this.#besides(ask, words) };

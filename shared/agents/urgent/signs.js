@@ -54,7 +54,7 @@ export const SIGNS = [
   { id: "breath", call: "999", or: "A&E", isStrict: true, when: ["breath", "outOfBreath onset -usual", "outOfBreath soreLeg -usual -effort", "outOfBreath leg -usual", "outOfBreath +operated -usual", "outOfBreath +after -usual", "veryBreathless -effort -usual", "badBreathing sudden -usual", "badBreathing +operated -usual", "fall veryBreathless"] },
   // Out of breath on the stairs is an everyday word, but not for somebody who had to sit down there.
   { id: "breath", call: "999", or: "A&E", when: ["wasBreathless hadToStop -usual"] },
-  { id: "attack", call: "999", isStrict: true, when: ["attack", "face -usual", "limp atOnce", "limp,sudden", "limp,woke,-usual", "limp lost -usual", "limp slurred -usual", "lost atOnce"] },
+  { id: "attack", call: "999", isStrict: true, when: ["attack", "face -usual", "limp atOnce -seesNoPoint", "limp,sudden", "limp,woke,-usual", "limp lost -usual -seesNoPoint", "limp slurred -usual", "lost atOnce -seesNoPoint"] },
   { id: "throat", call: "999", when: ["throat -clothes", "puffedFace atOnce", "puffedFace +pill"] },
   { id: "confusion", call: "999", or: "A&E", when: ["slurred", "nonsense !dementia", "nonsense sudden", "nonsense onset", "confused sudden", "disoriented onset", "confused +operated -dementia", "confused +after -dementia", "muddledBy -dementia", "gotIt strongPill doubled muddled", ...MUDDLED_WITH.map((sign) => `muddled ${sign} -dementia`), ...DROWSY_WITH.map((sign) => `drowsy ${sign}`)] },
   { id: "faint", call: "999", or: "A&E", when: ["faint"] },
@@ -79,7 +79,7 @@ export const SIGNS = [
   { id: "shivering", call: "999", or: "A&E", when: ["shivering +operated -homely", "shivering +after -homely", "shivering woundIs"] },
   { id: "wrong", call: "999", or: "A&E", when: ["wrong unwell", "badlyWrong unwell", "badlyWrong +operated", "badlyWrong +after", "dying", "=dyingAlone"] },
   { id: "ambulance", call: "999", doubt: true, when: ["ambulance", "=emergency"] },
-  { id: "die", call: "999", isStrict: true, alone: true, when: ["die", "noLife -liveIn", "wantsNoWaking -wakeWith", "noWaking -wakeWith -anaesthetic", "noGoingOn -withWhat", "noPoint -ofWhat", "anotherYear -ofWhat", "notRound", "=dieAlone"] },
+  { id: "die", call: "999", isStrict: true, alone: true, when: ["die", "noLife -liveIn", "wantsNoWaking -wakeWith", "noWaking -wakeWith -anaesthetic", "noGoingOn -withWhat", "noPoint -ofWhat -ofThings", "andTheRest", "ofLife", "beingHere -hereAt -ofThings", "anotherYear -ofWhat", "notRound", "=dieAlone"] },
   { id: "harm", call: "999", isStrict: true, alone: true, when: ["harm", "hurtsSelf -byAccident"] },
   { id: "despair", call: "999", isStrict: true, alone: true, when: ["despair", "emptied -daily", "held !daily", "ifGone,easier,-busy", "cantGoOn -withWhat", "=despairAlone"] },
 

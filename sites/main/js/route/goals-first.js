@@ -15,11 +15,13 @@ import {
   isGoodbye,
   isOnlyAWorry,
   NEVER_AGAIN,
+  onlyAsksOfUs,
   tellingTopic,
   tellsAGoal,
   wishesMore,
 } from "./kinds.js";
 import { latestWords, questionBesides, toolsWanted, wishIn } from "./last-message.js";
+import { asksOnAnotherOperation } from "./other-operation.js";
 
 /**
  * Whether key words alone find a goal in the visitor's last message, or a wish nobody was asked
@@ -68,7 +70,9 @@ export function startsWithGoals(visit) {
     isOnAnotherJoint(visit, latestWords(visit))
   )
     return false;
-  if (isAWishForThePage(visit, words)) return false;
+  if (isAWishForThePage(visit, words) || onlyAsksOfUs(visit, words)) return false;
+  // "What are my odds of kneeling after a shoulder replacement?" is no wish for after a new knee.
+  if (finder.isRequest(words) && !questionBesides(visit) && asksOnAnotherOperation(visit, words)) return false;
   if (isOnlyAWorry(visit, words)) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;

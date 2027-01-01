@@ -530,3 +530,9 @@ test("an answer of one of our own desks is not touched, nor one that never came"
   assert.equal(await neighbours.tell({ site: GARDEN.site, text: "", failed: true }, answer), answer);
   assert.equal(await neighbours.tell({ site: GARDEN.site, text: "", declined: true }, answer), answer);
 });
+
+test("the name of Sow Clock alone asks nobody what to sow", async () => {
+  const about = await typing("What is Sow Clock doing on a knee page?");
+  assert.deepEqual([about.steps, about.says ?? null], [[], null]);
+  assert.equal(await monthOf("Ask Sow Clock what I can sow in June."), 6);
+});

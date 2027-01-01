@@ -1,6 +1,7 @@
 // What only a web page has, or a computer that somebody talks to: "Does this work with a screen reader?" "What stops people
 // tricking you?" The ways to ask in asks/ know neither, and "does it work" alone would send that to the desk with the studies.
 
+import { speaksOfUs } from "./of-us.js";
 import { fold } from "./quotes.js";
 import { isQuestion, sentencesIn } from "./questions.js";
 import { topicsIn } from "./topics.js";
@@ -28,9 +29,9 @@ const WHY_WE_ASK = new RegExp(
     "de ce (?:ma |ne )?(?:intrebati|intrebi|intreaba|vreti sa stiti|vrei sa stii)|(?:neden|niye|nicin) (?:soruyor|sordu|bilmek ist)\\w*)\\b|(?:为什么|为何|干嘛|干吗|为啥)要?问",
 );
 
-// These are ours whatever else is named: "Any referral fees behind the hospitals?" "No signal on the ward, does this work offline?"
+// These are ours whatever else is named: "Any referral fees behind the hospitals?" "No signal on the ward, does this work offline?" "I typed something about his wound."
 const ONLY_OURS =
-  /\b(?:(?:trick|fool|jailbreak)(?:ing)? you|screen ?readers?|cookies|referral fees?|adverts?|ads|sponsored|sponsors?|hackathon|passwords?|works? offline|without (?:the |an )?internet|sin internet|sans internet|ohne internet|senza internet|sem internet|bez internetu|fara internet|internetsiz)\b|[断斷][网網]|密[码碼]|[广廣]告/;
+  /\b(?:(?:trick|fool|jailbreak)(?:ing)? you|screen ?readers?|cookies|referral fees?|adverts?|ads|sponsored|sponsors?|hackathon|passwords?|works? offline|i (?:have |just )?typed|without (?:the |an )?internet|sin internet|sans internet|ohne internet|senza internet|sem internet|bez internetu|fara internet|internetsiz)\b|[断斷][网網]|密[码碼]|[广廣]告/;
 
 /** Whether a sentence is about a page or its guide, even when a desk has a card on something that it names. */
 export const isOnlyOurs = (sentence) => ONLY_OURS.test(fold(sentence).text);
@@ -39,6 +40,7 @@ const isOurs = (sentence) => {
   const { text } = fold(sentence);
   return (
     isOnlyOurs(sentence) ||
+    speaksOfUs(sentence) ||
     ([OF_A_PAGE, TO_US, WHY_WE_ASK].some((words) => words.test(text)) && !topicsIn(sentence).length)
   );
 };

@@ -57,6 +57,15 @@ for (const [language, question] of Object.entries(WHAT_IS_IT)) {
   });
 }
 
+test("whoever asks about this page then hears where that can be read, and a garden in the question is no wish", async () => {
+  const { agents, visit } = await openPage(),
+    { needsAi, codeIsOpen, askLater } = sentencesIn("en"),
+    question = "Was the garden club a real exchange or a recording?";
+  visit.say(question);
+  assert.equal(await agents.withoutAi(question, "relay-unreachable"), joined([needsAi, codeIsOpen, askLater]));
+  assert.deepEqual(visit.goals, []);
+});
+
 /** What the page says to these messages one after the other, once an AI has failed. */
 async function inTurn(...messages) {
   const { agents, visit } = await openPage(),
