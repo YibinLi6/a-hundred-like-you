@@ -56,6 +56,8 @@ const LINE = ["brief", "slim"],
  * read     (line) => says it to a screen reader, and returns a function that takes it back
  * keepRoom () => tells the page how high the bar is now
  * isHers   () => whether it is the woman of the example who wrote
+ *
+ * The agents emit "offering" when isFor() can have changed though the offers are the same. "offers" draws the cards anew.
  */
 export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   const title = el("p", { class: "sub", id: "offer-title" });
@@ -101,7 +103,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   const no = button(t`No`, "btn small line", () => agents.decline(drawn));
   const other = button(t`Something else`, "words", () => {
     isLater = true;
-    agents.emit("offers", {}); // the page has a way of its own to the same
+    draw();
+    agents.emit("offering", {}); // the page has a way of its own to the same
     write();
   });
   const element = el(
@@ -343,7 +346,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     if (!isTime)
       timer ||= setTimeout(() => {
         isTime = true;
-        agents.emit("offers", {}); // now it is settled whether there is one, for the page as well
+        draw();
+        agents.emit("offering", {}); // now it is settled whether there is one
       }, FIRST);
   }
 

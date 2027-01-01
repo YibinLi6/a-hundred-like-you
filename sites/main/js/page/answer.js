@@ -99,7 +99,7 @@ export function answer(page) {
     }
     if (what === "answer" && !section.classList.contains("asking") && visit.shown(page.places.now.question)) draw();
   });
-  for (const event of ["partner-reply", "offers", "change"])
+  for (const event of ["partner-reply", "offers", "offering", "change"])
     page.voice.agents.on(event, () => {
       if (!section.hidden) drawBrought();
     });
