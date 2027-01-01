@@ -1,0 +1,256 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "date": "2027-01-01",
+  "wishes": {
+    "people": 98,
+    "languages": 10,
+    "posts_left_out_about": 250,
+    "topics_both_readers_gave": 48,
+    "topics_only_one_reader_gave": 26,
+    "people_with_the_same_topics_from_both_readers": 77,
+    "people_with_no_topic_from_either": 45,
+    "messages_that_say_hip": 27,
+    "code_alone": {
+      "found": 3,
+      "missed": 45,
+      "extra": 4,
+      "names_a_topic_where_the_readers_gave_none": 2,
+      "shows_only_something_near_there": 1,
+      "names_the_other_joint": 0,
+      "no_joint_although_the_message_says_hip": 22,
+      "by_language": {
+        "fi": {
+          "found": 0,
+          "of": 12,
+          "extra": 0,
+          "people": 16
+        },
+        "sv": {
+          "found": 0,
+          "of": 1,
+          "extra": 1,
+          "people": 6
+        },
+        "da": {
+          "found": 0,
+          "of": 2,
+          "extra": 0,
+          "people": 10
+        },
+        "nl": {
+          "found": 0,
+          "of": 3,
+          "extra": 0,
+          "people": 3
+        },
+        "cs": {
+          "found": 3,
+          "of": 12,
+          "extra": 3,
+          "people": 23
+        },
+        "hu": {
+          "found": 0,
+          "of": 6,
+          "extra": 0,
+          "people": 11
+        },
+        "ja": {
+          "found": 0,
+          "of": 6,
+          "extra": 0,
+          "people": 10
+        },
+        "ru": {
+          "found": 0,
+          "of": 3,
+          "extra": 0,
+          "people": 13
+        },
+        "ko": {
+          "found": 0,
+          "of": 1,
+          "extra": 0,
+          "people": 5
+        },
+        "el": {
+          "found": 0,
+          "of": 2,
+          "extra": 0,
+          "people": 1
+        }
+      }
+    },
+    "with_agents_run_1": {
+      "found": 33,
+      "missed": 15,
+      "extra": 13,
+      "names_a_topic_where_the_readers_gave_none": 8,
+      "shows_only_something_near_there": 18,
+      "names_the_other_joint": 1,
+      "no_joint_although_the_message_says_hip": 20,
+      "by_language": {
+        "fi": {
+          "found": 6,
+          "of": 12,
+          "extra": 3,
+          "people": 16
+        },
+        "sv": {
+          "found": 1,
+          "of": 1,
+          "extra": 1,
+          "people": 6
+        },
+        "da": {
+          "found": 1,
+          "of": 2,
+          "extra": 0,
+          "people": 10
+        },
+        "nl": {
+          "found": 3,
+          "of": 3,
+          "extra": 2,
+          "people": 3
+        },
+        "cs": {
+          "found": 8,
+          "of": 12,
+          "extra": 3,
+          "people": 23
+        },
+        "hu": {
+          "found": 4,
+          "of": 6,
+          "extra": 0,
+          "people": 11
+        },
+        "ja": {
+          "found": 5,
+          "of": 6,
+          "extra": 3,
+          "people": 10
+        },
+        "ru": {
+          "found": 2,
+          "of": 3,
+          "extra": 1,
+          "people": 13
+        },
+        "ko": {
+          "found": 1,
+          "of": 1,
+          "extra": 0,
+          "people": 5
+        },
+        "el": {
+          "found": 2,
+          "of": 2,
+          "extra": 0,
+          "people": 1
+        }
+      }
+    },
+    "with_agents_run_2": {
+      "found": 31,
+      "missed": 17,
+      "extra": 13,
+      "names_a_topic_where_the_readers_gave_none": 8,
+      "shows_only_something_near_there": 18,
+      "names_the_other_joint": 1,
+      "no_joint_although_the_message_says_hip": 20,
+      "by_language": {
+        "fi": {
+          "found": 6,
+          "of": 12,
+          "extra": 3,
+          "people": 16
+        },
+        "sv": {
+          "found": 1,
+          "of": 1,
+          "extra": 1,
+          "people": 6
+        },
+        "da": {
+          "found": 1,
+          "of": 2,
+          "extra": 0,
+          "people": 10
+        },
+        "nl": {
+          "found": 3,
+          "of": 3,
+          "extra": 2,
+          "people": 3
+        },
+        "cs": {
+          "found": 7,
+          "of": 12,
+          "extra": 3,
+          "people": 23
+        },
+        "hu": {
+          "found": 3,
+          "of": 6,
+          "extra": 0,
+          "people": 11
+        },
+        "ja": {
+          "found": 5,
+          "of": 6,
+          "extra": 3,
+          "people": 10
+        },
+        "ru": {
+          "found": 2,
+          "of": 3,
+          "extra": 1,
+          "people": 13
+        },
+        "ko": {
+          "found": 1,
+          "of": 1,
+          "extra": 0,
+          "people": 5
+        },
+        "el": {
+          "found": 2,
+          "of": 2,
+          "extra": 0,
+          "people": 1
+        }
+      }
+    }
+  },
+  "calls_for_help": {
+    "messages": 167,
+    "posts_left_out_about": 95,
+    "calls_for_help": 13,
+    "other_messages": 143,
+    "not_scored": 11,
+    "same_label_from_both_readers": 153,
+    "code_alone": {
+      "heard": 5,
+      "false_alarms": 11
+    },
+    "listener_run_1": {
+      "heard": 10,
+      "false_alarms": 11
+    },
+    "listener_run_2": {
+      "heard": 10,
+      "false_alarms": 11
+    },
+    "page_run_1": {
+      "heard": 11,
+      "false_alarms": 17
+    },
+    "page_run_2": {
+      "heard": 11,
+      "false_alarms": 17
+    }
+  },
+  "calls_to_the_model": 775
+}
