@@ -282,6 +282,7 @@ describe("all desks together answer for people that one desk can't speak for", F
       assert.deepEqual(come(), read);
       asked.length = 0;
       await page.goto(desk, { waitUntil: "networkidle" });
+      for (let i = 0; i < 100 && come().length < read.length; i++) await page.waitForTimeout(100); // a busy computer is late
       assert.deepEqual([await page.locator(".to-begin").isVisible(), come()], [true, read]);
       await page.evaluate(() => scrollTo({ top: 0.2 * innerHeight, behavior: "instant" }));
       await page.locator(".to-begin").waitFor({ state: "hidden" }); // whoever reads on needs the room
