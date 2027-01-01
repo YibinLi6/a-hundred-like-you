@@ -39,7 +39,7 @@ async function count(page) {
 /** Where something that the two visitors below chose can leave the main page, and the check page's words for it. */
 const LEAVES = [
   [/\/chat\/completions /, "what you type to the guide and the goals on your list"],
-  [/\/bundles\/[\w-]+\.bin /, "Which goals you look at"],
+  [/\/(?:bundles|tables)\/[\w-]+\.bin /, "Which goals you look at"],
   [/\/(?:region|desk|own|usual)\.json /, "which hospital you choose"],
   [/\/(?:(?:es|zh)(?:-\w+)?|traditional|line-ends)\.js |\/signs\.(?:es|zh)\.json /, "which language you read"],
 ];
