@@ -334,7 +334,8 @@ test("epoch.json says where our code is, once it is public", { skip }, async () 
 
 test("a second build changes only what changed, and removes what is gone", { skip }, async () => {
   const count = ({ built }) => built.reduce((sum, line) => sum + Number(line.match(/(\d+) of them/)[1]), 0);
-  assert.equal(count(await run()), 0);
+  const again = await run();
+  assert.equal(count(again), 0, again.built.join("\n"));
   writeFileSync(path.join(home, "sites", "evidence", "new.html"), "new");
   assert.equal(count(await run()), 1);
   rmSync(path.join(home, "sites", "evidence", "new.html"));

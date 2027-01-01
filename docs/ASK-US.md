@@ -206,12 +206,12 @@ hospital's results.
 | --- | --- |
 | What helps, such as exercises? | `https://evidence.like-you.workers.dev/evidence` |
 | How do I get ready, and what about the first weeks? | `https://recovery.like-you.workers.dev/recovery` |
-| How did it go at one hospital? | `https://desks-north-west.like-you.workers.dev/rrf/desk` |
+| How did it go at one hospital? | `https://desk-rrf.like-you.workers.dev/desk` |
 
 The last one is the desk for Wrightington, Wigan and Leigh. There is one for each of 256 NHS trusts
 and independent hospitals, and none of them runs its desk. The form on
 [our page for site owners](https://a-hundred.like-you.workers.dev/kit/) finds the address of any of
-them. Each region has an origin of its own, and that of the address you use has to be in `allowed_peers`. Your
+them. Each desk has an origin of its own, and that of the address you use has to be in `allowed_peers`. Your
 agent calls such a desk by the hospital's code in small letters and `_desk`, here `rrf_desk`.
 
 A small model picks the wrong place more often when it can choose between many, so start with
@@ -223,7 +223,7 @@ tried:
         "https://a-hundred.like-you.workers.dev/people_like": "A Hundred Like You",
         "https://evidence.like-you.workers.dev/evidence": "Research on new hips and knees",
         "https://recovery.like-you.workers.dev/recovery": "The first weeks after a new hip or knee",
-        "https://desks-north-west.like-you.workers.dev/rrf/desk": "Answers from Wigan"
+        "https://desk-rrf.like-you.workers.dev/desk": "Answers from Wigan"
     },
 ```
 

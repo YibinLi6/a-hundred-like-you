@@ -82,7 +82,7 @@ jobs:
       - if: failure()
         uses: ./.github/actions/say-why
 
-  # One agentic website at each of our twelve web addresses, as the organisers check them. A website that fails gets a
+  # Our three websites and one hospital in each region, as the organisers check them. A website that fails gets a
   # second try, because the fault may lie between here and there. One of ours fails twice.
   official-check:
     name: the challenge's own check

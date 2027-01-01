@@ -149,8 +149,22 @@ export const ASKED = {
   ai: { reads: SAY.promise },
 };
 
-/** What there is to know about the desks before the list of them. `all` is how many there are. */
-export function aboutDesks(regions, all) {
+/** Where the hospitals' websites have addresses of their own: whether every table came from there. */
+const fromWebsites = ({ isFromEach }) =>
+  isFromEach
+    ? t`For each question, your browser fetched a hidden table from each of these websites, and added them up.`
+    : together(
+        t`For each question, your browser added up the hidden tables of these hospitals.`,
+        t`Where that was faster, they came from a second copy that we keep for each region.`,
+      );
+
+/**
+ * What there is to know about the desks before the list of them.
+ *
+ * :param all: how many there are
+ * :param own: what fromWebsites takes, or false where the tables of a region come in one file
+ */
+export function aboutDesks(regions, all, own = false) {
   const files = regions.filter(({ ok, reason }) => ok || reason === "apart").length,
     some = inWords(files); // one that doesn't fit the others has come, too
   const fetched =
@@ -165,7 +179,9 @@ export function aboutDesks(regions, all) {
     el(
       "p",
       { class: "t-label" },
-      together(fetched, t`Each holds the hidden tables of all its hospitals, and your browser added them up.`),
+      own
+        ? fromWebsites(own)
+        : together(fetched, t`Each holds the hidden tables of all its hospitals, and your browser added them up.`),
     ),
     el("p", {}, t`You can add up all ${all} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
     el(

@@ -186,7 +186,12 @@ export function openVoice(page, { base, saved = null }) {
         page.asked().filter(({ ok }) => ok).length === visit.count.regions.length &&
         visit.counted().every(({ id }) => visit.shown(id).answer.regions.leftOut.length === 0),
       regions: () => page.asked({ withNames: true }),
-      about: (regions) => aboutDesks(regions, desksIn(visit.count.regions)),
+      about: (regions) =>
+        aboutDesks(
+          regions,
+          desksIn(visit.count.regions),
+          visit.count.regions.some(({ websites }) => websites) && { isFromEach: visit.count.isFromEach },
+        ),
     },
   });
   agents.on("asks-back", () => asked.update());

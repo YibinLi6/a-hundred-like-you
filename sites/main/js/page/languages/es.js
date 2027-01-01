@@ -1490,6 +1490,10 @@ const sentences = {
   "{1} hospitals, {2}": { one: "{1} hospital, {2}", other: "{1} hospitales, {2}" },
   "added up": "sumados",
   "left out": "fuera de la suma",
+  // not read yet
+  "For each question, your browser fetched a hidden table from each of these websites, and added them up.": "Para cada pregunta, su navegador ha cargado una tabla oculta de cada una de estas páginas y las ha sumado.",
+  "For each question, your browser added up the hidden tables of these hospitals.": "Para cada pregunta, su navegador ha sumado las tablas ocultas de estos hospitales.",
+  "Where that was faster, they came from a second copy that we keep for each region.": "Donde era más rápido, las ha tomado de una segunda copia que guardamos para cada región.",
   "For each question, your browser fetched one file, one for each region that answered.": "Para cada pregunta, su navegador ha cargado un archivo, uno por cada región que ha respondido.",
   "For each question, your browser fetched {1} files, one for each region that answered.": {
     two: "Para cada pregunta, su navegador ha cargado dos archivos, uno por cada región que ha respondido.",

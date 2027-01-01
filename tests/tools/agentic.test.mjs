@@ -40,7 +40,6 @@ test("the facts have both numbers", async () => {
   const facts = await readJson(inRoot("shared", "catalogue", "facts.json"));
   const desks = await readJson(inRoot("data", "desks.json"));
   assert.equal(facts["agentic-websites"].value, desks.length + 3);
-  assert.equal(facts["web-addresses"].value, 12);
 });
 
 test("the tools never call the web addresses sites", async () => {

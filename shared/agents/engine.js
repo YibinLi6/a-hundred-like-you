@@ -65,7 +65,7 @@ function leaveOutTheHelpless(network, shared) {
 }
 
 export class SiteEngine extends Engine {
-  // All three by a partner's folder and name, because one origin can have many partners: all desks of a region share theirs.
+  // All three by a partner's folder and name, because one origin can have many partners: on your own computer all desks of a region share theirs.
   #waits = new Map(); // a partner > an AbortController. Once that aborts, nobody waits for it any more
   #pages = new Map(); // a partner > the address of its hidden page
   #files = new Map(); // a partner > the address of the file that holds its network
