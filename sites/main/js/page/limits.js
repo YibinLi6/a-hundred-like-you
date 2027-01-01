@@ -11,7 +11,7 @@ import { scale } from "./scale.js";
 import { OWN_WAYS } from "./to-figure.js";
 import { forWhom } from "./wording.js";
 
-const FORECAST = t`It is what happened to other people, not a forecast for you.`;
+export const FORECAST = t`It is what happened to other people, not a forecast for you.`;
 const WHO = t`About one in four who had the operation ${PERIOD} are counted. The others did not answer both times, or could not be matched to their hospital record. Nobody knows how they did.`;
 const WHEN = t`It is about six months after the operation. The records say nothing about later.`;
 

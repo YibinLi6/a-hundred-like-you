@@ -21,6 +21,7 @@ import { isInTrouble } from "../told-and-asked.js";
 import { aboutDesks, alsoChecks, ASKED, askedOne, asking, nameOf, whileAsking } from "./asking.js";
 import { isReply, replyRef } from "./brought.js";
 import { GuideAgents } from "./guide-agents.js";
+import { hers } from "./hers.js";
 import { askForHospital } from "./hospital.js";
 import { URGENT } from "./language.js";
 import { memory } from "./memory.js";
@@ -202,6 +203,7 @@ export function openVoice(page, { base, saved = null }) {
     guide,
     goOn: () => guide.send(visit.words.at(-1) ?? "", { with: (words, options) => agents.goOn(options) }),
     where: () => (page.places.now.scene === "arrive" && !page.places.now.view ? page.arrive : guide),
+    also: () => page.inHers.then(() => hers.help),
   });
 
   let turning = false; // true while the page follows what the guide just did

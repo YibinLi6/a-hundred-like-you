@@ -168,6 +168,13 @@ reads *February* and *June* instead of *before it* and *3 months*.
 Somebody who writes in Spanish or Chinese gets the page in that language from then on, and the sheet a
 second time in English, for the surgeon. The cards of our two other websites are translated, too, with the English one tap away. "English" is one tap away on every screen. The guide itself answers in
 ten languages. An AI translated the page, and no person has read it yet. The page says so.
+
+In thirteen more languages, from Panjabi and Urdu to Polish and Turkish, the page stays in English. But below the few sentences
+that matter the same one stands in the visitor's language: the question that patients were asked, our short questions with their
+answers, the sentence with the number, what became of the others, and the notice with 999 or 111. Every number in it comes from our
+code. Each screen says in both languages that an AI translated this and that no person has checked it. Everything else,
+such as the cards, the sheet and the links, is in English.
+
 [`LANGUAGES.md`](LANGUAGES.md) says how to correct a sentence and which language comes next.
 
 ### When it can't wait

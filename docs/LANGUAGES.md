@@ -2,7 +2,8 @@
 
 Some people who think about a new hip or knee read little or no English. If the page has their language,
 they get the visit in it, from the first message to a sheet for the appointment. A few things
-[stay in English](#what-stays-in-english).
+[stay in English](#what-stays-in-english). In thirteen other languages the page stays English, and [the sentences that
+matter](#the-same-sentence-below-the-english) stand below it in theirs, too.
 
 **Whoever adds or changes an English sentence on the page writes it in the other languages, too, in the same
 commit.** `npm test` names each one that is missing. You don't have to know the language: open its file, look
@@ -40,6 +41,28 @@ line. Whoever reads that language next looks for this mark.
 A line that is newer than its reading is marked `// not read yet`.
 
 The guide itself answers in ten languages, English included. The page follows one language at a time.
+
+## The same sentence below the English
+
+Somebody who writes their first message in Panjabi, Urdu, Bengali, Gujarati, Tamil, Arabic, Polish, Romanian, Portuguese,
+Italian, French, German or Turkish stays on the English page. Below these sentences, and no others, the same one stands in
+their language:
+
+- the question that patients were asked, where the page says what it has heard;
+- each short question about the visitor, every answer on its buttons, and what stands below the question;
+- the sentence with the number, what became of the others, and that it is no forecast;
+- the notice that says to call 999 or 111.
+
+Each screen says once, in both languages, that an AI translated this and that no person has checked it. Our own code
+finds out which language it is. In doubt nothing is added: English with a name, a place or one word of another language stays
+as it is. Every number in the second sentence is the one in the first.
+
+Each language has a file in [`sites/main/js/page/hers/`](../sites/main/js/page/hers/), written like the ones below. Polish,
+Romanian, Portuguese, Italian, French, German and Turkish take what people could do from the guide's file, so that no fact is
+translated twice. Who has checked them is written in [`research/languages/second-language.md`](../research/languages/second-language.md).
+
+Two things are not solved. Panjabi is there in Gurmukhi only: whoever writes it in Shahmukhi, with the letters of Urdu, gets
+Urdu. And for somebody who asks for their mum, the second sentence speaks of "this person".
 
 ## Correct a sentence
 

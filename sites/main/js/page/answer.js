@@ -13,9 +13,10 @@ import { cardsFor, help, weeks } from "./cards.js";
 import { compare } from "./compare.js";
 import { headline } from "./headline.js";
 import { heights } from "./heights.js";
+import { hers } from "./hers.js";
 import { hospital } from "./hospital.js";
 import { levels } from "./levels.js";
-import { limits } from "./limits.js";
+import { FORECAST, limits } from "./limits.js";
 import { many } from "./many.js";
 import { memory } from "./memory.js";
 import { NEVER_TRIED, aboutTrying } from "./notes.js";
@@ -45,6 +46,7 @@ export function answer(page) {
   const like = el("button", { type: "button", onClick: () => choose("mine") });
   const everyone = el("button", { type: "button", onClick: () => choose("everyone") });
   const sides = el("div", { class: "switch", role: "group", "aria-label": t`Whom to show` }, like, everyone);
+  const second = el("div", { class: "second" }); // the same in the visitor's language
   const close = el("p", { class: "close t-label" }); // when there is hardly a difference
   const sum = adding();
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
@@ -93,7 +95,15 @@ export function answer(page) {
   );
   const info = el("div", { class: "info" }, counted.element, sure, regions);
   const beside = el("div", { class: "sides" }, sides, close);
-  const look = el("div", { class: "look" }, title, beside, stand, el("div", { class: "go" }, pain.element, next));
+  const look = el(
+    "div",
+    { class: "look" },
+    title,
+    second,
+    beside,
+    stand,
+    el("div", { class: "go" }, pain.element, next),
+  );
   const first = el("div", { class: "first" }, look, info, down, sum.element);
   fill(section, first, below);
 
@@ -127,10 +137,12 @@ export function answer(page) {
     const measure = () =>
       writes.map((write) => {
         write();
-        return { title: heightOf(title), info: heightOf(info), people: heightOf(stand) };
+        // On a phone only the first part of it is above the people.
+        const inHers = heightOf(second) || (second.firstChild ? heightOf(second.firstChild) : 0);
+        return { title: heightOf(title), inHers, info: heightOf(info), people: heightOf(stand) };
       });
     if (crowded !== question) freeRoom();
-    for (const part of [title, info]) part.style.removeProperty("--spare");
+    for (const part of [title, second, info]) part.style.removeProperty("--spare");
     let needs = high.makeRoom(measure);
     if (!crowded && LAPTOP.matches && (first.classList.contains("loss") || needs.some(({ people }) => people < LOW))) {
       crowded = question;
@@ -141,6 +153,7 @@ export function answer(page) {
     const spare = (part, name) =>
       part.style.setProperty("--spare", `${Math.max(...needs.map((need) => need[name])) - needs.at(-1)[name]}px`);
     spare(title, "title");
+    spare(second, "inHers");
     high.tell();
     if (LAPTOP.matches && heightOf(stand) > least) spare(info, "info"); // where it is what holds people down
   }
@@ -148,7 +161,7 @@ export function answer(page) {
   function freeRoom() {
     crowded = null;
     first.classList.remove("much");
-    for (const part of [title, info]) part.style.removeProperty("--spare");
+    for (const part of [title, second, info]) part.style.removeProperty("--spare");
   }
 
   /** Somebody who is at one of the controls beside the number, or in the row below it, stays there when they are written anew. */
@@ -337,6 +350,16 @@ export function answer(page) {
       like: typeof side === "number" ? inShort(question, group) : null,
       instead: onlyClosest(visit.standsFor(question.id)),
     });
+    const { whole } = onlyClosest(visit.standsFor(question.id)) ?? {};
+    const became = said.others.map(({ text }) => text),
+      forecast = forWhom(FORECAST, page.whose);
+    fill(
+      second,
+      hers.line("main", said.sentence),
+      hers.line("rest-of-it", whole, ...became, aboutTrying(question) && NEVER_TRIED, said.still, forecast),
+      hers.madeBy(true),
+    );
+    first.classList.toggle("in-two", second.childElementCount > 0);
     counted.draw(question, said, others.atAnyAge);
     fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED, toUncounted));
     const { leftOut } = answer.regions,
@@ -356,7 +379,8 @@ export function answer(page) {
     words = null;
     memory.shown = null;
     freeRoom();
-    first.classList.remove("loss");
+    first.classList.remove("loss", "in-two");
+    fill(second);
     result.write({ share: null, of: t`hospitals can be counted`, what: said.regions });
     result.tell(together(t`${0} hospitals can be counted.`, said.regions));
     for (const part of [close, sure, regions]) fill(part);

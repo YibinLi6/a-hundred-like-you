@@ -13,6 +13,7 @@ import { isOtherWay } from "../../agents/up-or-down.js";
 import { broughtBy } from "./cards.js";
 import { colours, handUp, person } from "./figures.js";
 import { askForWhom } from "./for-whom.js";
+import { hers } from "./hers.js";
 import { widestIn } from "./widest.js";
 import { askedOthers, fromMe, lower, MY_JOINT } from "./wording.js";
 
@@ -40,11 +41,12 @@ export function heard(page) {
     if (!visit.joint) draw();
   }); // "My mum's knee" is "My knee" then
   const bands = el("ul", { class: "bands" });
+  const madeBy = el("div", { class: "translated" }); // who has put the questions into the visitor's language
   const foot = el("div", { class: "foot" });
   const next = el("button", { class: "btn", type: "button", onClick: goOn });
   const below = el("button", { class: "words", type: "button", hidden: true, onClick: down }); // "1 more below"
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
-  fill(section, el("div", { class: "head" }, title, under), forWhom.element, bands, foot, stand);
+  fill(section, el("div", { class: "head" }, title, under), forWhom.element, bands, madeBy, foot, stand);
 
   /**
    * The goals that the foot covers, because the list is too long for the window. Of a goal whose words are in sight only
@@ -134,7 +136,7 @@ export function heard(page) {
         "div",
         { class: "said" },
         name,
-        el("p", {}, when && [when, SPACE], what, notTheirWay(goal, question)),
+        el("p", {}, when && [when, SPACE], what, hers.line("", when, what), notTheirWay(goal, question)),
         broughtBy(page, (card) => card.goal === goal.id),
       ),
       drop,
@@ -193,6 +195,8 @@ export function heard(page) {
     const counted = visit.goals.find((one) => one.question === question.id)?.id,
       isOne = goals.length === 1;
     const names = goals.map((goal) => heading(goal, theirWords(goal)));
+    const nobody = isOne ? t`Nobody was asked about this.` : t`Nobody was asked about these.`,
+      closest = when ? t`The closest question was asked only afterwards:` : t`The closest question:`;
     const take = ({ id }) => {
       visit.takeInstead(question.id, id);
       tell(together(t`The closest question:`, askedOthers(visit.questions.get(id)).what));
@@ -211,15 +215,7 @@ export function heard(page) {
               { class: "wishes" },
               names.map(({ name, drop }, i) => el("li", { dataset: { goal: goals[i].id } }, name, drop)),
             ),
-        el(
-          "p",
-          {},
-          el("b", {}, isOne ? t`Nobody was asked about this.` : t`Nobody was asked about these.`),
-          SPACE,
-          when ? t`The closest question was asked only afterwards:` : t`The closest question:`,
-          SPACE,
-          what,
-        ),
+        el("p", {}, el("b", {}, nobody), SPACE, closest, SPACE, what, hers.line("", nobody, closest, what)),
         broughtBy(page, (card) => Boolean(counted) && card.goal === counted),
       ),
       isOne && names[0].drop,
@@ -295,9 +291,11 @@ export function heard(page) {
     hasNext = false;
     putForWhomBefore(stand);
     forWhom.draw(Boolean(page.whose) || page.forMe); // one question after the other, unless the page speaks of somebody already
-    fill(title, t`Is it a knee or a hip?`);
-    fill(under);
+    const which = t`Is it a knee or a hip?`;
+    fill(title, which);
+    fill(under, hers.line("", which));
     fill(bands);
+    fill(madeBy, hers.madeBy());
     fill(
       foot,
       el(
@@ -308,6 +306,7 @@ export function heard(page) {
             "button",
             { class: "whole-words", type: "button", onClick: () => sayJoint(joint) },
             fromMe(MY_JOINT[joint], page.whose),
+            hers.line("", fromMe(MY_JOINT[joint], page.whose)),
           ),
         ),
       ),
@@ -389,6 +388,7 @@ export function heard(page) {
       shown.map(([goal, alike]) => band(goal, alike)),
       loose && el("li", { class: "band more" }, loose),
     );
+    fill(madeBy, bands.querySelector(".hers") && hers.madeBy());
     hasNext = kept.length > 0;
     fill(next, whatNext(questions));
     fill(

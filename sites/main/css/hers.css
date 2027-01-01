@@ -1,0 +1,82 @@
+/* The same sentence in the visitor's language, below the English (js/page/her-language.js). It is smaller than the English, which
+   stays what the page says. Letters that our fonts don't have come from the visitor's own system. */
+.hers { display: block; font: 400 1.25rem/1.45 var(--text); letter-spacing: 0; text-align: start; text-wrap: pretty; }
+.hers:is(:lang(pa), :lang(gu), :lang(bn)) { line-height: 1.55; }
+.hers:lang(ta) { font-size: 1.125rem; line-height: 1.55; } /* its words are the longest */
+.hers:is(:lang(ur), :lang(ar)) { font-size: 1.375rem; line-height: 1.5; } /* their letters are smaller */
+.made-by { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: 1.125rem; line-height: 1.35; }
+.made-by .hers { font-size: 1.125rem; }
+
+/* On the answer: between the words and the people, as wide as the page. The ways to more go below the people. */
+#answer .second { grid-area: second; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: .25rem 2.5rem; margin: 1rem 0 var(--spare, 0); }
+#answer .second .main { font-weight: 700; }
+#answer .second .made-by { grid-column: 1 / -1; }
+#answer .second > [dir="rtl"].main { grid-area: 1 / 2; } /* whoever reads from the right begins there */
+#answer .second > [dir="rtl"].rest-of-it { grid-area: 1 / 1; }
+@media (min-width: 78.01rem) {
+  #answer .first.in-two { grid-template: "result sides" auto "result info" auto "go info" auto "second second" auto "stand stand" minmax(12rem, 1fr) "down down" auto / minmax(0, 1fr) 27.5rem; }
+  #answer .in-two .down { margin-block: 0 .5rem; }
+}
+@media (min-width: 78.01rem) and (min-height: 50.01rem) {
+  #answer .in-two.much:not(.loss) .look { grid-template: "result result" auto "sides go" auto "second second" auto "stand stand" minmax(11rem, 1fr) / auto minmax(0, 1fr); }
+}
+/* In a low window the line about the pain is the first thing below the edge. */
+@media (min-width: 78.01rem) and (max-height: 50rem) {
+  #answer .in-two .look { grid-template: "result sides" auto "result next" auto "second second" auto "stand stand" minmax(9rem, 1fr) "pain pain" 3.25rem / minmax(0, 1fr) 26rem; min-height: calc(100svh - var(--bar, 0px) - var(--head) + 3.25rem); }
+  #answer .in-two .go { display: contents; }
+  #answer .in-two .next { align-self: start; padding-top: .75rem; }
+  #answer .second { margin-top: 0; }
+  .second .original { display: none; }
+}
+/* Somebody who can do it now has more to read. Where it would leave people no room, only the sentence stands above them, and
+   the rest in their language right below. How far down people begin is measured (heights.js). */
+@media (min-width: 78.01rem) {
+  #answer .in-two.loss .look { --stand: max(7.5rem, 100svh - var(--bar, 0px) - var(--above, 0px)); min-height: 0; grid-template: "result result" auto "sides go" auto "main main" auto "stand stand" var(--stand) "more more" auto "made made" auto / auto minmax(0, 1fr); }
+  #answer .loss .second { display: contents; }
+  #answer .loss .second > .hers.main { grid-area: main; margin: .75rem 0 var(--spare, 0); }
+  #answer .loss .second > .hers.rest-of-it { grid-area: more; margin-top: 1rem; }
+  #answer .loss .second .made-by { grid-area: made; margin-top: .25rem; }
+}
+@media (min-width: 78.01rem) and (max-height: 50rem) {
+  #answer .in-two.loss .look { grid-template: "result result" auto "sides next" auto "main main" auto "stand stand" var(--stand) "more more" auto "made made" auto "pain pain" auto / auto minmax(0, 1fr); }
+}
+/* A tablet. */
+@media (min-width: 48.01rem) and (max-width: 78rem) {
+  #answer .in-two .look { grid-template: "result result" auto "second second" auto "sides next" auto "stand stand" minmax(13rem, 1fr) "pain pain" auto / auto minmax(0, 1fr); }
+}
+@media (max-width: 60rem) { #answer .second { grid-template-columns: minmax(0, 1fr); } #answer .second > [dir="rtl"]:is(.main, .rest-of-it) { grid-area: auto; } }
+/* One column: the sentence in both languages above the people, and everything else about it below them. */
+@media screen and (max-width: 40rem), screen and (max-width: 48rem) and (min-height: 30.01rem) {
+  .hers { font-size: 1.125rem; line-height: 1.35; }
+  .hers:is(:lang(pa), :lang(gu), :lang(bn), :lang(ta)) { line-height: 1.5; }
+  .hers:is(:lang(ur), :lang(ar)) { font-size: 1.25rem; line-height: 1.4; }
+  #answer .second { display: contents; }
+  #answer .second .main:lang(ta) { font-size: 1.0625rem; font-weight: 400; }
+  #answer .second .main { grid-area: main; margin: .25rem 0 var(--spare, 0); }
+  #answer .second .rest-of-it { grid-area: more; margin-top: .75rem; }
+  #answer .second .made-by { grid-area: made; margin-top: .5rem; }
+  #answer .in-two .look { --enough: 40vw; grid-template: "result" auto "main" auto "stand" var(--people) "sides" auto "next" auto "also" auto "more" auto "made" auto "pain" auto / minmax(0, 1fr); }
+  #answer .in-two .look.low { --both: calc(var(--free) - var(--between, 0px) - var(--last, 0px) - .4rem); --next-waits: clamp(0px, (var(--enough) - var(--both)) * 999, var(--last, 0px) + 1px); }
+}
+
+/* The question that patients were asked, and the short questions with their answers. */
+.said .hers { margin-top: .2rem; }
+.head .t-lead .hers { font-size: inherit; }
+.translated:not(:empty) { padding: .75rem var(--side) 0; }
+.switch.huge .hers { margin-top: .5rem; font-weight: 400; font-size: 1.5rem; }
+.more .asked { margin-top: .5rem; font-size: 1.5rem; }
+.more .asked:is(:lang(ur), :lang(ar)) { font-size: 1.625rem; }
+.conditions .hers { font-size: 1.125rem; line-height: 1.35; }
+.ballot .hers { margin-top: .25rem; font-size: 1.125rem; line-height: 1.3; text-align: center; text-wrap: balance; }
+.ballot .hers:is(:lang(ur), :lang(ar)) { font-size: 1.25rem; }
+.promise .made-by { justify-content: flex-end; margin-top: .25rem; }
+.promise .made-by > span { text-align: inherit; }
+@media (max-width: 40rem), (max-width: 62rem) and (max-aspect-ratio: 5/4) {
+  .more .asked { font-size: 1.25rem; line-height: 1.35; }
+  .ballot .hers { margin-top: .1rem; }
+  .promise .made-by { justify-content: flex-start; }
+}
+
+/* The notice with the number to call. */
+#urgent-title .hers, .panel.urgent .hers.t-lead { font-size: 1.5rem; }
+.panel.urgent button .hers { font-weight: 400; }

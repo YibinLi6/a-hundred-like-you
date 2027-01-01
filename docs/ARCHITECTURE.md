@@ -295,6 +295,9 @@ const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, notComp
   how many did better or worse than before. Some places have words of their own: the guide
   (`sites/main/js/sentences.js`), the pain and what went wrong (`sites/main/js/page/`), the replies to other
   sites (`sites/main/bridge/reply.js`), *Check our work* and the hospitals' desks (`sites/desk/js/`).
+- A sentence can be said in several languages at once (`shared/ui/translate.js`): its numbers are gaps that our code fills.
+  For thirteen languages the page does so below the English (`sites/main/js/page/her-language.js`). If any part of a sentence
+  has no line in the file of that language, nothing stands there ([which sentences](LANGUAGES.md#the-same-sentence-below-the-english)).
 - The answer on the main page, the sheet and the replies never show a headline without its `others`. The guide
   leaves them out when it says two figures at once, or that a figure is no forecast. *Check our work* does, too,
   and so does a hospital's own figure, because `own.json` holds no more. `partly` is the number of people a

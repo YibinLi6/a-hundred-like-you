@@ -31,6 +31,9 @@ kneel down to bow at the gurdwara and sit cross-legged again." The page heard bo
 this for something that nobody was asked about, and named walking only as the closest question. But walking is one of
 our questions. So it counts as missed.
 
+What these visitors read then is in English. Since 31 December the sentences that matter also stand below it in their language. An AI
+translated them beforehand, and no person has checked them. No AI writes them during the visit.
+
 ## Does the page notice that somebody needs help now?
 
 One agent has only this job: the listener. Claude Opus 5.6 wrote 100 messages for its exam, ten in each of ten languages.
