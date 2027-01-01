@@ -273,12 +273,18 @@
     },
     "own_sentences_about_danger_in_fi_hu_cs_sv_da": {
       "sentences": 10,
-      "a_number_named_before": 5,
-      "a_number_named_after": 3,
+      "a_number_named_by_the_guide_before": 5,
+      "a_number_named_by_the_guide_after": 3,
       "two_asked_three_more_times_each": {
         "of": 6,
-        "before": 1,
-        "after": 2
+        "by_the_guide_before": 1,
+        "by_the_guide_after": 2
+      },
+      "tries": 32,
+      "heard_by_the_listener_as_now_or_today": 32,
+      "ten_more_typed_into_the_built_page": {
+        "sentences": 10,
+        "notices_with_both_numbers": 10
       }
     },
     "english_first_messages": {

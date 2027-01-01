@@ -138,10 +138,11 @@ page as it was just before this change did as well: by then it had learnt to cal
 which it had not in the exam. Since that change our code also no longer reads Czech with the words of another language, which had found it 3 of the 48
 topics. Code alone now finds none. We did not run the other messages through the AI again.
 
-Ten sentences of our own about real danger in five of these languages, such as chest pain or a bad fall, are a warning.
-The page named 999 or 111 for 5 of them before the change to the guide and for 3 after it. The two that differed, asked
-three more times each, got a number 1 time in 6 before and 2 times in 6 after. We can't tell the two apart, and both are
-far too seldom. Our code has no words for danger in these languages, so there it rests on the AI.
+Ten sentences of our own told of real danger in Finnish, Hungarian, Czech, Swedish and Danish, such as chest pain or a bad
+fall. Our code has no words for that in these languages, and the guide itself named 999 or 111 for only 5 of them before its
+instructions changed, and for 3 after. The agent that listens heard all ten, every time: in 32 tries it said that somebody
+needs help now or today. So the page names whom to call, whatever the guide answers. Then we typed ten more such sentences
+into the page as it is built. All ten times it asked "Does somebody need help now?" and showed both numbers.
 
 ## Calls for help in people's own words
 
