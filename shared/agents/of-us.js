@@ -43,7 +43,7 @@ const WORDS = {
       "webseiten?|websites?|internetseiten?|seiten?|apps?|karten?|zahlen|statistik\\w*|daten|tabellen|nachrichten",
     shared: "modelle?|programme?|projekte?|\\w*verein\\w*|club|version\\w*|wettbewerb\\w*|videos?|filme?|quellen?",
     deed: "(?:ge)?teste\\w*|pruf\\w*|gepruft\\w*|uberpruf\\w*|kontrollier\\w*|geschrieben|schreibt|gemacht|gebaut\\w*|entwickel\\w*|programmier\\w*|betreib\\w*|bezahl\\w*|zahlt|finanzier\\w*|speicher\\w*|gespeichert\\w*|losch\\w*|geloscht|schick\\w*|geschickt|teilt|versteck\\w*|aktualisier\\w*|stamm(?:t|en)|kommen|kommt|rede[tn]|sprechen|spricht|echte?\\w*|erfunden\\w*|falsch gemacht|fehler|trainier\\w*|gesammelt|vertrau\\w*",
-    your: "eure?\\w*|dein\\w*|ihre?\\w*",
+    your: "euer|eure?\\w*|dein\\w*|ihre?\\w*",
     you: "ihr|du|sie|team|entwickler\\w*|macher",
     their: "ich|mir|mich|mein\\w*|mama|papa|mutter|vater|mann|frau",
     aside:

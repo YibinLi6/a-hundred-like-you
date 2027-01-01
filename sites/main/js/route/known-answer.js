@@ -240,6 +240,15 @@ const WHO_SEES = { when: ({ asks }) => asks("privacy"), says: ({ say }) => say.w
   WHAT_IT_IS = { when: askedOfThePage, says: ({ say }, about) => say[ABOUT_THE_PAGE[about]] };
 // What our own sentences say of this page and its desks.
 const OF_THE_PAGE = {
+  // "Can I trust these numbers if only one in four answered?" A figure itself says nothing of the page, and that patients
+  // speak for themselves is no answer to "What does your program do if a hospital lies?"
+  "what is known about all figures": {
+    when: ({ visit, words, say }) => {
+      const said = sayFigure(visit, words);
+      return said && said !== say.ownWords && !/\[\w+:/.test(said) && said;
+    },
+    says: (_, said) => said,
+  },
   "how the page works": HOW_IT_WORKS,
   "what a desk is": BEFORE_THE_DESKS["what a desk is"],
   "who runs the desks": BEFORE_THE_DESKS["who runs the desks"],
