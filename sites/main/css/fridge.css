@@ -78,6 +78,11 @@
   .fridge-below p { margin: 1.1rem 0 0; }
 }
 
+/* In one column the button and what goes out stand above the paper, and come when it is known who can be asked.
+   The paper waits for them, so that it doesn't jump from under a finger. */
+@media screen and (max-width: 74rem) {
+  .fridge:not(.ready) .fridge-door { display: none; }
+}
 /* A laptop shows the whole page in one look, beside the words. So its type is smaller there, and the website that
    says a line stands at its end. The fridge is as large as the window. --fits comes from fridge-paper.js. */
 @media screen and (min-width: 74.01rem) {

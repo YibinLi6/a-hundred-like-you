@@ -556,7 +556,7 @@ yes to several requests at once, and no agent takes part in any of them:
 | Asked | What goes out | What comes back | What the page takes from it |
 | --- | --- | --- | --- |
 | recovery and evidence desk, bridge read `plan_months` | `{ about }`: one sentence that code wrote (`sites/main/js/fridge-plan.js`) from the joint, what they told of their life, with a "Yes" to what the recovery desk asked back, and their goals | `{ report, lines: [{ when, ref, do: { en, es, zh }, link }] }`. `report` is a finished text for an agent of any other site | which lines fit. The words of a line come from the desk's `plan.json`, checked against `epoch.json` |
-| Sow Clock, bridge read `get_crop_catalog`, only for a garden and a goal to kneel | nothing but the request for its list | the list of its plants | at most three plants that the page knows, by our names for them, for the month in which the visitor may kneel again. No word of the list gets onto the page |
+| Sow Clock, bridge read `get_crop_catalog`, only for a goal to kneel and somebody who has asked what to sow | nothing but the request for its list | the list of its plants | at most three plants that the page knows, by our names for them, for the month in which the visitor may kneel again. No word of the list gets onto the page |
 | the regions of the hospitals | nothing about the visitor, as for every answer | tables | the count for the first goal |
 
 One file chooses the lines on both desks, `shared/agents/plan.js`: what somebody told comes before what is

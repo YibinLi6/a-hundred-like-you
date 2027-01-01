@@ -283,6 +283,7 @@ export function fridgePage(page, { section, kitchen, words }) {
     draw();
     await asks.prepare(() => open.size > 0).catch(() => {});
     isReady = true;
+    section.classList.add("ready");
     if (!section.hidden) draw();
   }
 

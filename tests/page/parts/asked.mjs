@@ -95,8 +95,12 @@ export function asked(world) {
       await here.waitFor({ state: "detached" });
       const came = await idsIn(page, HELP);
       assert.ok(came.length > 0);
-      const howMany = size.width > 640 && (came.length === 1 ? " 1 card" : ` ${came.length} cards`); // a phone has no room for it
-      assert.equal(await ways(page).innerText(), `What might help?${howMany || ""}`);
+      const count = came.length === 1 ? "1 card" : `${came.length} cards`;
+      assert.equal(await ways(page).textContent(), `What might help? ${count}`);
+      // Where the link would need a line of its own it stays away (answer.js), and a phone has no room for the count.
+      const inSight = await ways(page).isVisible();
+      if (size.width > 640) assert.ok(inSight, "the link is there");
+      assert.equal(await ways(page).locator(".how-many").isVisible(), inSight && size.width > 640);
       assert.deepEqual(
         [await page.locator("#answer").isVisible(), await page.evaluate(() => history.length)],
         [true, before[0]],

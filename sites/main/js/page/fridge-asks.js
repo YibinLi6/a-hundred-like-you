@@ -1,5 +1,6 @@
 // Whom the page for the fridge asks, what goes out to them, and what each has said. Our two desks get a request that
-// code has worded, over their bridges, and Sow Clock is asked for its list by a gardener who wants to kneel.
+// code has worded, over their bridges, and Sow Clock is asked for its list for a gardener who wants to kneel and has
+// asked before what they can sow.
 //
 // What a desk answers only says which of its lines fit. The page shows them from the desk's plan.json, checked
 // against the hash that epoch.json has for it, as it does with the cards. Of Sow Clock it takes the names of
@@ -7,12 +8,12 @@
 
 import { askBridge } from "../../agents/bridge.js";
 import { inEnglish, spokenNow, together } from "../../ui/translate.js";
+import { Errands } from "../errands.js";
 import { knownOf, requestFor, sayPlants } from "../fridge-plan.js";
 import { learnLife } from "../life.js";
 import { pageOf } from "./asking.js";
 import { desksOf, SOURCE } from "./fridge-words.js";
 import { figure } from "./sheet-words.js";
-import { isAboutGarden } from "./sowing.js";
 
 /** So long a website has time to answer, in milliseconds. The page is good without it. */
 const PATIENCE = 12_000;
@@ -39,10 +40,15 @@ export function fridgeAsks(page) {
       site: partners.desk(who),
       ask: (one) => askDesk(one, sentence),
     }));
-    if (clock && goals.some((id) => clock.goals.includes(id)) && isAboutGarden(visit.text, clock))
+    if (clock && goals.some((id) => clock.goals.includes(id)) && hasAskedToSow())
       asked.push({ who: "garden", site: clock.site, ask: askGarden });
     return { request, asked, id: `${sentence} ${asked.map(({ who }) => who).join(" ")}` };
   }
+
+  /** Whether they have asked what they can sow: Sow Clock has been asked for them, or one of their messages asks it. */
+  const hasAskedToSow = () =>
+    agents.log.some(({ site }) => site === clock.name) ||
+    visit.words.some((words) => new Errands(visit, () => new Date()).in(words, [clock]) !== null);
 
   const isAsked = () => now !== null && page.fridge.id === now.id;
   /** What came back so far: { who: what they said, or null }. Empty before the visitor has said yes. */

@@ -197,6 +197,8 @@ export function looks(world) {
           if (name === "pain") await page.locator("#pain .whom:not(:empty)").waitFor();
           if (name === "sheet") await letter(page, "#sheet .other-sites").waitFor();
           if (place.refs) await page.locator("#found h2").first().waitFor();
+          // The button and what goes out come when it is known who can be asked, and make the page higher.
+          if (name === "fridge") await page.locator("#fridge .goes-out p").first().waitFor();
           for (const [width, height] of [
             [1440, 900],
             [1280, 720],

@@ -7,6 +7,7 @@ import { inRoot, readJson } from "../../../tools/files.mjs";
 import { FIRST_WORDS } from "../fixtures/her-language.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { answerWith, boxes, openPage, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
+import { lettersOf } from "../helpers/looks.mjs";
 import { remember, turned } from "./languages.mjs";
 import { cutAtRest, lookAround, lookCloser } from "./looks.mjs";
 import { answered } from "./walk.mjs";
@@ -193,6 +194,17 @@ export function herLanguagePart(world) {
     }
   });
 
+  test("a low laptop window keeps people above the guide's bar, also where the system's Urdu letters are wider", async (t) => {
+    const page = await openPage(t, world.sites, { kept: begunIn("ur"), place: KNEELING, width: 1280, height: 720 });
+    await answered(page);
+    await speaks(page, "ur");
+    await page.addStyleTag({ content: "#answer .second .hers { word-spacing: .3em !important; }" });
+    assert.deepEqual(await cutAtRest(page), []);
+    const [[people], [bar]] = [await boxes(page, "#answer .stand"), await boxes(page, "#guide")];
+    assert.ok(people.bottom <= bar.top + 2, `people end at ${people.bottom}, the bar begins at ${bar.top}`);
+    assert.ok(people.height >= 150, `people have ${people.height} pixels`);
+  });
+
   for (const code of ["pa", "ur", "ta", "pl"])
     test(`${code}: in every window both languages are whole and clear, and the controls easy to hit`, async (t) => {
       for (const place of [KNEELING, { scene: "about", question: "knee-kneel" }, { scene: "heard" }]) {
@@ -207,6 +219,16 @@ export function herLanguagePart(world) {
         await lookCloser(page, `${code}, ${place.scene}`);
       }
     });
+
+  test("a word that is longer than its line never pushes the page sideways, whatever the font", async (t) => {
+    const page = await openPage(t, world.sites, { kept: begunIn("ta"), place: KNEELING, width: 320, height: 568 });
+    await answered(page);
+    await speaks(page, "ta");
+    await lettersOf(page, 32);
+    // A wider font than the one of this computer, whichever that is.
+    await page.addStyleTag({ content: "#answer .made-by > * { font-size: 3rem !important; }" });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  });
 
   test("the list of illnesses is there in both languages, and so is what stands below a question", async (t) => {
     const question = catalogue.questions.find(({ traits }) => traits.includes("conditions"));
