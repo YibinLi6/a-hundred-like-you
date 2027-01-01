@@ -6,6 +6,7 @@ import test from "node:test";
 import { openIn } from "../../agents/helpers/neighbour.mjs";
 import { sowClockWith } from "../../agents/helpers/sow-clock.mjs";
 import { atFocus, hears, listen } from "../helpers/ears.mjs";
+import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf, waitForGood, write } from "../helpers/window.mjs";
 import { LARGE, lookAround, lookCloser, WINDOWS } from "./looks.mjs";
@@ -29,28 +30,36 @@ const HERS = {
     words:
       "I'm 71 and live on my own. I have stairs at home. My knee operation is in March. I want to kneel in my garden and sleep through the night.",
     quote: "kneel in my garden",
+    sows: "What can I sow in June?",
   },
   es: {
     words:
       "Tengo 71 años y vivo sola. Tengo escaleras en casa. Me operan de la rodilla en marzo. Quiero arrodillarme en mi jardín y dormir toda la noche.",
     quote: "arrodillarme en mi jardín",
+    sows: "¿Qué puedo sembrar en junio?",
   },
   zh: {
     words: "我71岁，一个人住，家里有楼梯。我3月做膝盖手术。我想在花园里跪下来种花，晚上睡个整觉。",
     quote: "在花园里跪下来种花",
+    sows: "六月能播种什么？",
   },
 };
 const hers = (code = "en", more = {}) =>
   visitWith([{ quote: HERS[code].quote, question: "knee-kneel" }, "knee-night"], {
     taps: { sex: "woman" },
-    words: [HERS[code].words],
+    words: [HERS[code].words, HERS[code].sows],
     ...more,
   });
+/** The same, but nobody has asked what can be sown. */
+const unasked = (code = "en") => hers(code, { words: [HERS[code].words] });
 /** Somebody who told so much that not everything has room. */
 const FULL = (code = "en") =>
   visitWith(
     [{ quote: HERS[code].quote, question: "knee-kneel" }, "knee-night", "knee-stairs", "knee-walk", "knee-shop"],
-    { taps: { sex: "man" }, words: [`${HERS[code].words} I drive and I still work. I can't take ibuprofen.`] },
+    {
+      taps: { sex: "man" },
+      words: [`${HERS[code].words} I drive and I still work. I can't take ibuprofen.`, HERS[code].sows],
+    },
   );
 
 const SAYS = {
@@ -58,6 +67,7 @@ const SAYS = {
     open: "One for the fridge, too",
     title: "And one for the fridge.",
     ask: "Ask three websites",
+    askTwo: "Ask two websites",
     again: "Ask again",
     print: "Print",
     first: "Which month?",
@@ -93,6 +103,7 @@ const SAYS = {
     open: "Una también para la nevera",
     title: "Y una para la nevera.",
     ask: "Preguntar a tres páginas web",
+    askTwo: "Preguntar a dos páginas web",
     again: "Volver a preguntar",
     print: "Imprimir",
     filled: "La han rellenado 259 páginas web. Sow Clock es de otro equipo.",
@@ -114,6 +125,7 @@ const SAYS = {
     open: "也做一张贴在冰箱上",
     title: "冰箱上也贴一张。",
     ask: "问三个网站",
+    askTwo: "问两个网站",
     again: "再问一次",
     print: "打印",
     filled: "已由259个网站填好。Sow Clock是另一个团队的。",
@@ -455,6 +467,34 @@ export function fridge(world) {
       await doing(page, SAYS[code].again).waitFor({ timeout: 20_000 });
       assert.match(await lead(page), says);
     }
+  });
+
+  for (const code of Object.keys(SAYS))
+    test(`${code}: who has not asked what to sow gets no line about it, and Sow Clock is not asked`, async (t) => {
+      const says = SAYS[code],
+        { page, asked } = await open(t, { code, kept: unasked(code) });
+      await doing(page, says.askTwo).waitFor();
+      assert.doesNotMatch(await textOf(page, ".goes-out"), /Sow Clock/);
+      await doing(page, says.askTwo).click();
+      await settled(page, code);
+      const sowing = says.rows[4][2]; // the second line at three months
+      assert.ok(!(await linesOnPaper(page)).includes(sowing), sowing);
+      assert.doesNotMatch(await textOf(page, "#fridge"), /Sow Clock/);
+      assert.ok(!asked.some((address) => address.startsWith(CLOCK.origin)), asked.join(" "));
+    });
+
+  test("who has tapped “Ask Sow Clock” below the answer gets its line on the fridge, too", async (t) => {
+    const words = [HERS.en.words],
+      kept = hers("en", { words, asked: ["knee-kneel"], off: true });
+    const { page } = await open(t, { kept, place: { scene: "answer", question: "knee-kneel" } });
+    await page.locator("#weeks .sowing").getByRole("button", { name: "Ask Sow Clock" }).click();
+    await page.locator(".bed li").first().waitFor();
+    await goTo(page, HERE);
+    await scene(page, "fridge");
+    await doing(page, "Ask three websites").click();
+    await settled(page);
+    assert.equal(await lead(page), SAYS.en.filled);
+    assert.ok((await linesOnPaper(page)).includes("After the last frost, sow beans, sunflowers and basil."));
   });
 
   test("without a joint the page asks for it first, and without a goal or a garden it asks two websites", async (t) => {
@@ -908,7 +948,7 @@ export function fridge(world) {
     const kept = visitWith([{ quote: "kneel in her garden", question: "knee-kneel" }], {
       words: ["My mum needs a new knee in March. She lives on her own and wants to kneel in her garden again."],
     });
-    const { page } = await filled(t, { kept });
+    const { page } = await filled(t, { kept, ask: SAYS.en.askTwo });
     assert.equal(await textOf(page, ".fridge-door h2"), "For the fridge");
     assert.match((await linesOnPaper(page)).at(-1), /^\d+ of 100 people like my mum could /);
   });
