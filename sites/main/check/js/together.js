@@ -7,6 +7,7 @@
 import { sayAnswer, sayFigure } from "../../count/say.js";
 import { FEWEST_PEOPLE, answerFrom, ofHundred } from "../../kit/lib/answer.js";
 import { calm, el, fill, number } from "../../ui/dom.js";
+import { inWords, isFew } from "../../ui/few.js";
 import { arrange } from "./arrange.js";
 import { Cells } from "./cells.js";
 import { Frames, watch } from "./frames.js";
@@ -16,7 +17,7 @@ import { fails, relabel, wait, works } from "./press.js";
 import { isNarrow, unitNow } from "./squares.js";
 import { ALL, Sum } from "./sum.js";
 import { Tag } from "./tag.js";
-import { sayError, theRegion } from "./words.js";
+import { capital, sayError, theRegion } from "./words.js";
 
 /** Between two desks when several are added in one go. Slow enough to follow, and never a flicker. */
 const RHYTHM = 520;
@@ -347,10 +348,11 @@ export class Together {
     const people = alike.reduce((total, other) => total + counts[other], 0);
     const can = alike.filter((other) => cells.counts(other)).reduce((total, other) => total + counts[other], 0);
     const { did } = this.#answer;
-    const row =
-      people < FEWEST_PEOPLE
+    const row = isFew(people)
+      ? `${capital(inWords(people))} started out like that here, too few for an answer.`
+      : people < FEWEST_PEOPLE
         ? `Only ${number(people)} started out like that here. Fewer than ${FEWEST_PEOPLE} are too few for an answer.`
-        : `Of the ${number(people)} who started out like that, ${number(can)} ${did}: ${ofHundred(can / people)} of 100.`;
+        : `Of the ${number(people)} who started out like that, ${inWords(can)} ${did}${isFew(can) ? "" : `: ${ofHundred(can / people)} of 100`}.`;
     return { big: who, lines: [story, ...(people === 0 ? [] : [row])] };
   }
 
@@ -410,7 +412,7 @@ export class Together {
       [words, link] = asked.children,
       desk = this.#joined.findLast((one) => this.#sum.wants(one)) ?? 0;
     asked.hidden = settled === 0;
-    words.textContent = settled === 1 ? "" : `Each of the ${settled} came from its own address.`;
+    words.textContent = settled === 1 ? "" : `Each of the ${settled} came from our website for its hospital.`;
     link.textContent = settled === 1 ? "Open the website it came from" : "Open the page of the last one";
     link.href = this.#desks[desk].page;
   }

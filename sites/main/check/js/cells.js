@@ -7,7 +7,9 @@
 // alike, and the answer the main page gives is the share of them that did well.
 
 import { describeGroup } from "../../count/groups.js";
-import { list, number } from "../../ui/dom.js";
+import { list } from "../../ui/dom.js";
+import { inWords } from "../../ui/few.js";
+import { capital } from "./words.js";
 
 const LATER = "about six months after the operation";
 const NO_ANSWER = {
@@ -16,7 +18,6 @@ const NO_ANSWER = {
   sex: "are not recorded as women or men",
   long: "did not say how long they had had the problem",
 };
-const ONE = { women: "woman", men: "man", people: "person" };
 
 export class Cells {
   #catalogue;
@@ -130,12 +131,7 @@ export class Cells {
       earlier.length === 0
         ? `who ${after} ${LATER}.`
         : `who ${list(earlier)}${start.length + (before ? 1 : 0) > 0 ? " before the operation" : ""}, and ${after} ${start.length > 0 ? "after it" : LATER}.`;
-    const noun = count === 1 ? people.replace(/^\w+/, (word) => ONE[word]) : people;
-    return {
-      who: `${count === 0 ? "No" : number(count)} ${noun}`,
-      story: count === 1 ? story.replace(/\b(who|and) were\b/g, "$1 was") : story,
-      kind: people,
-    };
+    return { who: `${count === 0 ? "No" : capital(inWords(count))} ${people}`, story, kind: people };
   }
 
   /** "could not kneel down and get up again": the shared wording, without the people around it. */

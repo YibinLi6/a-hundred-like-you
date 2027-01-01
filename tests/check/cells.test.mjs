@@ -72,8 +72,8 @@ test("every square can be said as a sentence", { skip }, async (t) => {
       const [none, one, two, many] = versions.map(({ who, story }) => `${who} ${story}`);
       const right =
         /^No (?:people|women|men)\b/.test(none) &&
-        /^1 (?:person|woman|man)\b/.test(one) &&
-        /^2 (?:people|women|men)\b/.test(two) &&
+        /^Fewer than 8 (?:people|women|men)\b/.test(one) &&
+        two === one &&
         /^1,234 (?:people|women|men)\b/.test(many);
       const whole = [none, one, two, many].every(
         (sentence) =>
@@ -81,7 +81,7 @@ test("every square can be said as a sentence", { skip }, async (t) => {
           !/undefined|null|NaN|\[object|\?|  | ,|\.\.|\bwho who\b/.test(sentence) &&
           sentence.length < 400,
       );
-      if (!right || !whole || / (?:who|and) were /.test(one)) strange.push(`${id}: ${one} / ${two}`);
+      if (!right || !whole) strange.push(`${id}: ${one} / ${two}`);
     }
   }
   assert.deepEqual(strange, []);

@@ -1,7 +1,8 @@
 // The squares of a table, as elements that can be read, pointed at, pressed and walked through with
 // the arrow keys. In the first experiment they lie over a drawn picture, square on square.
 
-import { el, fill, number } from "../../ui/dom.js";
+import { el, fill } from "../../ui/dom.js";
+import { inSquare, inWords, isFew } from "../../ui/few.js";
 import { colourOf } from "./scale.js";
 
 const STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -97,7 +98,11 @@ export class Grid {
   tell(counts, explain) {
     this.#explain = explain;
     this.#cells.forEach((node, cell) => {
-      node.textContent = counts?.[cell] ? number(counts[cell]) : "";
+      node.textContent = counts?.[cell] ? inSquare(counts[cell]) : "";
+      node.classList.toggle("few", isFew(counts?.[cell]));
+      // Whoever reads through the page without the arrow keys hears this, until somebody asks about the square.
+      if (isFew(counts?.[cell])) node.setAttribute("aria-label", inWords(counts[cell]));
+      else node.removeAttribute("aria-label");
       node.style.opacity = counts ? Math.min(1, 0.8 + counts[cell] / 200) : 1;
     });
     this.#name(this.#current);

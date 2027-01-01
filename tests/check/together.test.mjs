@@ -48,6 +48,9 @@ async function tablesOf(region) {
 }
 const sumOf = (tables) => tables[0].map((_, cell) => tables.reduce((sum, table) => sum + table[cell], 0) % 65_536);
 
+/** What the square of so many people shows: nothing, a dot for fewer than 8, or the number. */
+const shown = (count) => (count > 7 ? count.toLocaleString("en-GB") : count ? "·" : "");
+
 const pressed = (page, name) => page.click(`#together [data-${name}]`);
 /** Waits until nothing moves any more and the page has said so. */
 const says = (page, words) => untilText(page, "#together [data-aloud]", words);
@@ -121,9 +124,14 @@ test(
       else {
         assert.deepEqual(sum, people[REGION], "the sum is what NHS England's files say");
         assert.deepEqual(
-          shown.map(({ text }) => Number(text.replace(",", ""))),
-          sum,
+          shown.map(({ text }) => text),
+          sum.map((people) => (people === 0 ? "" : people < 8 ? "·" : people.toLocaleString("en-GB"))),
         );
+        assert.ok(
+          shown.some(({ text }) => text === "·"),
+          "some are too few to show",
+        );
+        assert.match(await textOf(page, "#together .note"), /^A dot stands for fewer than 8 people\. Small numbers/);
       }
     }
   },
@@ -142,6 +150,26 @@ test("the sentence at the end is counted from the same squares, and says of whom
     await textOf(page, "#together [data-status]"),
     `The last table is in and the noise is gone. Yellow columns: ${could.toLocaleString("en-GB")} of ${all.toLocaleString("en-GB")} people. Of everyone in the North East, ${Math.round((100 * could) / all)} of 100 could kneel down and get up again with little or no difficulty.`,
   );
+});
+
+test("nobody hears or reads how many people are in a square with fewer than 8", { skip }, async (t) => {
+  const page = await open(t);
+  await pressed(page, "more");
+  await says(page, "One is missing");
+  await pressed(page, "next");
+  await says(page, "The last table is in");
+  const cells = page.locator("#together [role=gridcell]");
+  const shown = await cells.allTextContents();
+  const groups = shown.flatMap((text, cell) => (text === "·" ? [cell] : [])).filter((_, i) => i % 6 === 0);
+  for (const cell of groups) {
+    assert.match(await cells.nth(cell).getAttribute("aria-label"), /^fewer than 8/i);
+    await cells.nth(cell).focus();
+    const name = await textOf(page, "#together .tag");
+    assert.match(name, /^Fewer than 8 (women|men|people)\b.* who /);
+    for (const [, people] of name.matchAll(/(?:^|Only |Of the |that, )(\d[\d,]*)\b/g))
+      assert.ok(Number(people.replace(",", "")) >= 8, name);
+  }
+  assert.ok(groups.length > 5);
 });
 
 test("any desk can be taken out, and the noise is back until it returns", { skip }, async (t) => {
@@ -192,7 +220,7 @@ test("by keyboard: every desk in, a square read as a sentence, and a desk out ag
   assert.equal(first.role, "gridcell");
   assert.match(
     first.name,
-    /^(\d+|No) (women|men|people|woman|man|person)\b.* who .* before the operation, and .* after it\. Of the [\d,]+ who started out like that, \d+ could .*: \d+ of 100\./,
+    /^(\d+|No|Fewer than 8) (women|men|people|woman|man|person)\b.* who .* before the operation, and .* after it\. Of the [\d,]+ who started out like that, (\d+ could .*: \d+ of 100|fewer than 8 could .*)\./,
   );
   const tag = () =>
     page
@@ -496,8 +524,8 @@ test(
     await pressed(page, "next");
     await says(page, "The last table is in and the noise is gone.");
     assert.deepEqual(
-      (await squares(page)).map(({ text }) => Number(text.replace(",", ""))),
-      sumOf(tables),
+      (await squares(page)).map(({ text }) => text),
+      sumOf(tables).map(shown),
     );
     await page.evaluate(() => globalThis.goOn());
     await page.waitForTimeout(500);
@@ -591,8 +619,8 @@ test("it works with every region", { skip }, async (t) => {
       new RegExp(`^Of everyone in (the )?${name}, \\d+ of 100 could kneel`),
     );
     assert.deepEqual(
-      (await squares(page)).map(({ text }) => Number(text.replace(",", ""))),
-      people[id],
+      (await squares(page)).map(({ text }) => text),
+      people[id].map(shown),
       name,
     );
   }
@@ -640,7 +668,7 @@ test(
     );
     assert.deepEqual(
       [await where(page), await last(page)],
-      ["Each of the 2 came from its own address. Open the page of the last one", desks[1].page],
+      ["Each of the 2 came from our website for its hospital. Open the page of the last one", desks[1].page],
     );
     await pressed(page, "more");
     await says(page, "One is missing");
@@ -655,7 +683,7 @@ test(
     await says(page, "One table is out");
     assert.deepEqual(
       [await where(page), await last(page)],
-      ["Each of the 11 came from its own address. Open the page of the last one", desks[4].page],
+      ["Each of the 11 came from our website for its hospital. Open the page of the last one", desks[4].page],
       "the one that was put back",
     );
     assert.equal(asked.length, 12, "whoever takes one away and puts it back asks nobody again");

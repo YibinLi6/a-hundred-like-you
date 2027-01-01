@@ -7,6 +7,7 @@ import { sayRegion } from "../../count/say.js";
 import { layoutOf } from "../../kit/lib/layout.js";
 import { trustedScriptUrl } from "../../runtime/trusted-types.js";
 import { el, fill, list, number } from "../../ui/dom.js";
+import { inWords, isFew } from "../../ui/few.js";
 import { Cells } from "./cells.js";
 import { Cloth } from "./cloth.js";
 import { relabel, works } from "./press.js";
@@ -460,12 +461,7 @@ export class OwnCount {
       differences,
       different.slice(0, MOST_TO_LIST).map(({ question, layout, region, cell, own, theirs }) => {
         const { kind, story } = new Cells(this.#count.catalogue, { question, layout }).tell(cell, own);
-        return el(
-          "li",
-          {},
-          el("b", {}, `${region.name}: ${number(own)} in your files, ${number(theirs)} in ours`),
-          ` ${capital(kind)} ${story}`,
-        );
+        return el("li", {}, el("b", {}, `${region.name}: ${sayBoth(own, theirs)}`), ` ${capital(kind)} ${story}`);
       }),
       different.length > MOST_TO_LIST && el("li", {}, `And ${number(different.length - MOST_TO_LIST)} more.`),
     );
@@ -483,3 +479,9 @@ export class OwnCount {
     return { big: region.name, lines: [`${line}, ${result.exact ? "all equal" : "none too large"}.`] };
   }
 }
+
+/** One square that differs, in the files of the visitor and in ours. */
+const sayBoth = (own, theirs) =>
+  isFew(own) && isFew(theirs)
+    ? `${inWords(own)} in your files and in ours, but not the same number`
+    : `${inWords(own)} in your files, ${inWords(theirs)} in ours`;

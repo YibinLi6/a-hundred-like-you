@@ -210,15 +210,15 @@ test("one changed answer is found, and named", { skip }, async (t) => {
   for (const line of differences)
     assert.match(
       line,
-      /^[A-Z][A-Za-z ]+: [\d,]+ in your files, [\d,]+ in ours .* who could not kneel down and get up again before the operation, and .* after it\.$/,
+      /^[A-Z][A-Za-z ]+: ([\d,]+|fewer than 8) in your files(, ([\d,]+|fewer than 8) in ours| and in ours, but not the same number) .* who could not kneel down and get up again before the operation, and .* after it\.$/,
     );
-  const [one, other] = differences.map((line) =>
-    /: ([\d,]+) in your files, ([\d,]+) in ours/
-      .exec(line)
-      .slice(1)
-      .map((number) => Number(number.replaceAll(",", ""))),
+  const byOne = differences
+    .map((line) => /: ([\d,]+) in your files, ([\d,]+) in ours/.exec(line)?.slice(1))
+    .map((both) => both && Number(both[0].replaceAll(",", "")) - Number(both[1].replaceAll(",", "")));
+  assert.ok(
+    byOne.every((step) => step === undefined || Math.abs(step) === 1),
+    differences.join("\n"),
   );
-  assert.deepEqual([one[0] - one[1], other[0] - other[1]].sort(), [-1, 1]);
   assert.equal((await tiles(page)).filter((tile) => /yours, not the same$/.test(tile)).length, 1);
   assert.match(await choose(page, [pathOf("knee2324.csv")]), allEqual("Your file"), "the right file takes its place");
 });
