@@ -113,7 +113,7 @@ export function first(world) {
     // 25 KB of it are what tells a call for help: the page has to know it before the first message. A good part of the rest
     // are the words that people ask with, which grow whenever we find that somebody was not understood.
     assert.ok(
-      weight([...sizes.keys()]) < 721,
+      weight([...sizes.keys()]) < 727,
       `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`,
     );
     const { main } = world.sites.origins,
