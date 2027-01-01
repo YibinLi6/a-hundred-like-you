@@ -150,22 +150,17 @@ export function sayAnswer(question, answer) {
 /**
  * What those who came close add up to, with everybody whom the headline counts: "42 if you count those who
  * found it harder." Two numbers side by side, "30 more could" beside "Everyone: 30 of 100", read like one
- * number said twice. By the catalogue's words for those who came close.
+ * number said twice. By the catalogue's words for those who came close. Only where they could do the thing, too:
+ * where the words name a trouble that they had ("often limped"), the sum says the wrong thing, and they stand
+ * as the catalogue has them.
  */
 const WITH_THOSE = {
   "{n} more could, but with more difficulty.": (n) => t`${n} if you count those who found it harder.`,
   "{n} more could, but with more trouble.": (n) => t`${n} if you count those who found it harder.`,
   "{n} more had mild pain.": (n) => t`${n} if you count those who had mild pain.`,
-  "{n} had it on some nights.": (n) => t`${n} if you count those who had it on some nights.`,
   "{n} more could walk for 5 to 15 minutes.": (n) => t`${n} if you count walks of 5 to 15 minutes.`,
   "{n} more could, but with moderate pain.": (n) => t`${n} if you count those who could, but with moderate pain.`,
-  "{n} often limped.": (n) => t`${n} if you count those who often limped.`,
-  "For {n}, pain got in the way moderately.": (n) =>
-    t`${n} if you count those for whom pain got in the way moderately.`,
-  "{n} often felt it.": (n) => t`${n} if you count those who often felt it.`,
   "{n} more said a little better.": (n) => t`${n} if you count those who said a little better.`,
-  "{n} called it fair.": (n) => t`${n} if you count those who called it fair.`,
-  "{n} had it on some days.": (n) => t`${n} if you count those who had it on some days.`,
 };
 
 /**

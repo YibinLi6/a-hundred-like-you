@@ -460,7 +460,7 @@ export function ears(world) {
         "Next: sleep",
         [
           ADDING,
-          "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # if you count those who had it on some nights. # had it on most nights or every night.",
+          "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
           `says: Shall I ask the evidence desk? It's one of our own websites. We send only these words. The evidence desk: … ${YES}`,
         ],
         { isLoaded: true },
@@ -470,7 +470,7 @@ export function ears(world) {
       await press("Change something", ["heading: I heard two things"]);
       await press("Yes, show me how it went", [KNEELING]);
       await press("Next: sleep", [
-        "heading: # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks, about six months after a new knee. # if you count those who had it on some nights. # had it on most nights or every night.",
+        "heading: # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks, about six months after a new knee. # had it on some nights. # had it on most nights or every night.",
       ]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       await press("Print", []);

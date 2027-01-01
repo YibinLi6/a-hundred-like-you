@@ -407,7 +407,7 @@
  "knee-night-next": {
   "value": 23,
   "text": "23 of 100",
-  "how": "Of 100 people who answered \"Sleep without pain\", knee, after those in the headline: \"85 if you count those who had it on some nights.\""
+  "how": "Of 100 people who answered \"Sleep without pain\", knee, after those in the headline: \"23 had it on some nights.\""
  },
  "knee-night-last": {
   "value": 15,
@@ -557,7 +557,7 @@
  "knee-limp-next": {
   "value": 7,
   "text": "7 of 100",
-  "how": "Of 100 people who answered \"Walk without a limp\", knee, after those in the headline: \"89 if you count those who often limped.\""
+  "how": "Of 100 people who answered \"Walk without a limp\", knee, after those in the headline: \"7 often limped.\""
  },
  "knee-limp-last": {
   "value": 11,
@@ -587,7 +587,7 @@
  "knee-work-next": {
   "value": 17,
   "text": "17 of 100",
-  "how": "Of 100 people who answered \"Get on with my usual work, housework included\", knee, after those in the headline: \"92 if you count those for whom pain got in the way moderately.\""
+  "how": "Of 100 people who answered \"Get on with my usual work, housework included\", knee, after those in the headline: \"For 17, pain got in the way moderately.\""
  },
  "knee-work-last": {
   "value": 8,
@@ -617,7 +617,7 @@
  "knee-giveway-next": {
   "value": 6,
   "text": "6 of 100",
-  "how": "Of 100 people who answered \"Trust my knee not to give way\", knee, after those in the headline: \"96 if you count those who often felt it.\""
+  "how": "Of 100 people who answered \"Trust my knee not to give way\", knee, after those in the headline: \"6 often felt it.\""
  },
  "knee-giveway-last": {
   "value": 4,
@@ -732,7 +732,7 @@
  "knee-result-next": {
   "value": 10,
   "text": "10 of 100",
-  "how": "Of 100 people who answered \"Be pleased with the result\", knee, after those in the headline: \"97 if you count those who called it fair.\""
+  "how": "Of 100 people who answered \"Be pleased with the result\", knee, after those in the headline: \"10 called it fair.\""
  },
  "knee-result-last": {
   "value": 3,
@@ -877,7 +877,7 @@
  "hip-sudden-next": {
   "value": 11,
   "text": "11 of 100",
-  "how": "Of 100 people who answered \"Be free of sudden sharp pains\", hip, after those in the headline: \"96 if you count those who had it on some days.\""
+  "how": "Of 100 people who answered \"Be free of sudden sharp pains\", hip, after those in the headline: \"11 had it on some days.\""
  },
  "hip-sudden-last": {
   "value": 4,
@@ -907,7 +907,7 @@
  "hip-night-next": {
   "value": 15,
   "text": "15 of 100",
-  "how": "Of 100 people who answered \"Sleep without pain\", hip, after those in the headline: \"92 if you count those who had it on some nights.\""
+  "how": "Of 100 people who answered \"Sleep without pain\", hip, after those in the headline: \"15 had it on some nights.\""
  },
  "hip-night-last": {
   "value": 8,
@@ -1057,7 +1057,7 @@
  "hip-limp-next": {
   "value": 5,
   "text": "5 of 100",
-  "how": "Of 100 people who answered \"Walk without a limp\", hip, after those in the headline: \"89 if you count those who often limped.\""
+  "how": "Of 100 people who answered \"Walk without a limp\", hip, after those in the headline: \"5 often limped.\""
  },
  "hip-limp-last": {
   "value": 11,
@@ -1082,7 +1082,7 @@
  "hip-work-next": {
   "value": 10,
   "text": "10 of 100",
-  "how": "Of 100 people who answered \"Get on with my usual work, housework included\", hip, after those in the headline: \"95 if you count those for whom pain got in the way moderately.\""
+  "how": "Of 100 people who answered \"Get on with my usual work, housework included\", hip, after those in the headline: \"For 10, pain got in the way moderately.\""
  },
  "hip-work-last": {
   "value": 5,
@@ -1227,7 +1227,7 @@
  "hip-result-next": {
   "value": 5,
   "text": "5 of 100",
-  "how": "Of 100 people who answered \"Be pleased with the result\", hip, after those in the headline: \"98 if you count those who called it fair.\""
+  "how": "Of 100 people who answered \"Be pleased with the result\", hip, after those in the headline: \"5 called it fair.\""
  },
  "hip-result-last": {
   "value": 2,

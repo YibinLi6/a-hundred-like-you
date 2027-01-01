@@ -82,6 +82,8 @@ test("the note has the core of the reply, word for word, and the address as plai
 
 // "30 of 100 could kneel" sounds as if the other 70 could not. But 41 of them could, with more difficulty. So the next
 // sentence says how many it is with those: "71 if you count those who found it harder. 29 could not."
+const TROUBLE = /had it on some|often |got in the way|called it fair/;
+
 test("a figure never stands without what became of the others, in the reply and in the note", when, async () => {
   for (const question of count.catalogue.questions) {
     await count.table(question.id);
@@ -92,8 +94,9 @@ test("a figure never stands without what became of the others, in the reply and 
       `About six months after a new ${question.joint}, {n} of 100 people ${question.can}.`,
       ...question.others.map(({ text }) => text),
     ].map((text) => text.replace("{n}", "(\\d+|Fewer than 1 of 100)"));
-    // With two groups of others, the first is said together with the people of the headline.
-    const isTogether = question.others.length === 2;
+    // With two groups of others, the first is said together with the people of the headline, unless its words name
+    // a trouble that those people had.
+    const isTogether = question.others.length === 2 && !TROUBLE.test(question.others[0].text);
     if (isTogether) others[0] = "((?:More than 99 of )?\\d+)(?: of 100)? if you count (?:those|walks) [^.]*\\.";
     const inTwoSentences = [headline, `${others.map((text) => text.replace(/\.$/, "")).join(", and ")}.`].join(" ");
     for (const [text, form] of [
