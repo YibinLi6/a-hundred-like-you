@@ -39,6 +39,7 @@ export function comparisonAsked(visit, named) {
   if (
     !asked ||
     startsWithGoals(visit) ||
+    asksOfOurRange(visit, words) || // "Why does it say 9 to 16?" is no age
     asksOnAnotherOperation(visit, words) ||
     isAboutAPage(words) || // "Has anyone tested this on older people?"
     visit.finder.asks("sheet", words) || // "¿Cómo lo comparto con mi mujer?" is about no women

@@ -104,6 +104,7 @@ export default {
   howToJoin: "A hospital counts its patients' answers with our kit and puts up a small website of its own. \"Run a desk of your own\" on our first page shows how.",
   areReal: "The hospitals are real, and the figures come from what patients told the NHS. We made the hospitals' small websites, and no hospital runs one yet.",
   checkIt: "You can test that yourself: under \"Check our work\" on our first page, count a figure again, or let a hospital lie.",
+  falseTable: "When a hospital gives a false table, the page leaves out its region if that does not fit the others. A smaller lie still gets through.",
   sheetToSend: "Your sheet is on the page. Read it, change what you like, and then copy or share its words.",
   changeAnswers: "By the figure, tap the words that are not right, and the page counts again. To go back a step, use the back button of your browser.",
   howToStartAgain: "Tap \"A Hundred Like You\" at the top, and then \"Start again\". That clears all that you said and tapped.",

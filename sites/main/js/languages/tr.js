@@ -136,6 +136,7 @@ export default {
   howToJoin: "Bir hastane, hastalarının yanıtlarını bizim setimizle sayar ve kendi küçük sitesini açar. Nasıl yapılacağını ilk sayfamızdaki \"Run a desk of your own\" gösterir.", // not read yet
   areReal: "Hastaneler gerçek, sayılar da hastaların NHS'e söylediklerinden geliyor. Hastanelerin küçük sitelerini biz yaptık, henüz hiçbir hastane kendi sitesini işletmiyor.", // not read yet
   checkIt: "Bunu kendiniz deneyebilirsiniz: ilk sayfamızdaki \"Check our work\" bölümünde bir sayıyı yeniden sayın ya da bir hastaneye yalan söyletin.", // not read yet
+  falseTable: "Bir hastane yanlış bir tablo verirse, sayfa o hastanenin bölgesi diğerleriyle uyuşmuyorsa o bölgeyi dışarıda bırakır. Daha küçük bir yalan yine de geçer.", // not read yet
   sheetToSend: "Soru kâğıdınız sayfada. Okuyun, istediğinizi değiştirin, sonra metnini kopyalayın veya paylaşın.", // not read yet
   changeAnswers: "Sayının yanında doğru olmayan sözcüklere dokunun, sayfa yeniden sayar. Bir adım geri gitmek için tarayıcınızın geri düğmesini kullanın.", // not read yet
   howToStartAgain: "Yukarıdaki \"A Hundred Like You\" yazısına, sonra \"Start again\" düğmesine dokunun. Bu, söylediğiniz ve dokunduğunuz her şeyi siler.", // not read yet

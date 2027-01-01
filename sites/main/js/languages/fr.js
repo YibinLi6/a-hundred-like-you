@@ -136,6 +136,7 @@ export default {
   howToJoin: "Un hôpital compte les réponses de ses patients avec notre kit et met en ligne un petit site à lui. Sur notre première page, \"Run a desk of your own\" montre comment faire.", // not read yet
   areReal: "Les hôpitaux sont réels, et les chiffres viennent de ce que les patients ont dit au NHS. Nous avons fait les petits sites des hôpitaux, et aucun hôpital ne gère encore le sien.", // not read yet
   checkIt: "Vous pouvez le vérifier : sous \"Check our work\", sur notre première page, recomptez un chiffre ou faites mentir un hôpital.", // not read yet
+  falseTable: "Quand un hôpital donne un tableau faux, la page écarte sa région si celle-ci ne concorde pas avec les autres. Un mensonge plus petit passe quand même.", // not read yet
   sheetToSend: "Votre feuille est sur la page. Relisez-la, changez ce que vous voulez, puis copiez ou partagez son texte.", // not read yet
   changeAnswers: "À côté du chiffre, touchez les mots qui ne sont pas justes, et la page recompte. Pour revenir d'un pas en arrière, utilisez le bouton Retour de votre navigateur.", // not read yet
   howToStartAgain: "Touchez \"A Hundred Like You\" en haut, puis \"Start again\". Cela efface tout ce que vous avez dit et touché.", // not read yet

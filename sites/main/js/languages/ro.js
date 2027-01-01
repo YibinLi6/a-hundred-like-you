@@ -135,6 +135,7 @@ export default {
   howToJoin: "Un spital numără răspunsurile pacienților săi cu setul nostru și pune online un mic site propriu. Pe prima noastră pagină, \"Run a desk of your own\" arată cum.", // not read yet
   areReal: "Spitalele sunt reale, iar cifrele vin din ce au spus pacienții la NHS. Micile site-uri ale spitalelor le-am făcut noi, și niciun spital nu îl administrează încă pe al lui.", // not read yet
   checkIt: "Puteți verifica singur: la \"Check our work\", pe prima noastră pagină, numărați din nou o cifră sau puneți un spital să mintă.", // not read yet
+  falseTable: "Când un spital dă un tabel fals, pagina lasă deoparte regiunea lui dacă aceasta nu se potrivește cu celelalte. O minciună mai mică tot se strecoară.", // not read yet
   sheetToSend: "Foaia dumneavoastră este pe pagină. Citiți-o, schimbați ce doriți și apoi copiați sau distribuiți textul.", // not read yet
   changeAnswers: "Lângă cifră, atingeți cuvintele care nu sunt corecte, iar pagina numără din nou. Pentru a reveni un pas înapoi, folosiți butonul Înapoi al browserului.", // not read yet
   howToStartAgain: "Atingeți \"A Hundred Like You\" sus, apoi \"Start again\". Asta șterge tot ce ați spus și ați atins.", // not read yet

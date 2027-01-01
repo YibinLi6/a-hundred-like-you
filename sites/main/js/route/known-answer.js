@@ -7,8 +7,10 @@ import { joined } from "../../agents/caption.js";
 import { isAboutAPage } from "../../agents/on-a-screen.js";
 import { fold } from "../../agents/quotes.js";
 import { topicsIn } from "../../agents/topics.js";
+import { sayAgain } from "../figure-asked.js";
 import { fridgeAnswer } from "../fridge-asks.js";
 import { asksAtAPlace, placeNamed, questionForHospital, sayOfAHospital } from "../hospital-desk.js";
+import { asksOfOurRange } from "../our-range.js";
 import { overallOf, sentencesIn, worriesOf } from "../sentences.js";
 import { isARemark } from "../visit/goals.js";
 import { whatElse, withWhatElse } from "../what-else.js";
@@ -102,7 +104,8 @@ const HAS_A_CARD = /anaesthetic|pain/; // for a worry
 const AN_ASSISTANT = /\b(?:mcp|chatgpt|claude|gemini|copilot|siri|alexa|perplexity)\b|豆包|文心/iu; // and not a website's agent
 const ON_HOW_IT_WORKS = {
   crossedOut: ({ say }) => joined([say.crossesOut, say.neverCounts]),
-  madeUp: ({ say }) => joined([say.neverCounts, say.crossesOut]),
+  // "Can you show me the code that stops the AI making up numbers?"
+  madeUp: ({ say, asks }) => joined([asks("openCode") ? say.codeIsOpen : "", say.neverCounts, say.crossesOut]),
   withoutAi: ({ say }) => say.withoutAi,
   hiding: (message) => joined([message.say.hidesTables, sayWhoRuns(message)]),
   agents: ({ visit, say }) => joined([say.whatAgentsAre, say.otherSites(hospitals(visit))]),
@@ -261,7 +264,23 @@ const OF_THE_PAGE = {
   "what this page is": WHAT_IT_IS,
 };
 
+// "Can you summarise what you found?" The figure once more, and before there is one, what the page does.
+function inShort({ visit, say }) {
+  const question = visit.question && visit.shown(visit.question) && visit.questions.get(visit.question);
+  return question ? sayAgain(visit, question) : say.whatThisIs;
+}
+
 const ANSWERS = {
+  // A patient who lies is what "ownWords" is about. A hospital that does is ours to answer.
+  "a hospital that gives a false table": {
+    when: ({ asks }) => asks("placeLies") && !asks("notPlaceLies"),
+    says: ({ say }) => joined([say.falseTable, say.checkIt]),
+  },
+  "the range around the figure": {
+    when: ({ visit, words }) => asksOfOurRange(visit, words),
+    says: ({ say }) => say.itsRange,
+  },
+  "the figure once more, in short": { when: ({ asks }) => asks("sumUp"), says: inShort },
   "the plan for the fridge": {
     when: ({ visit, words }) => {
       const plan = fridgeAnswer(words);

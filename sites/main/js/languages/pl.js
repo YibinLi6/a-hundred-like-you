@@ -141,6 +141,7 @@ export default {
   howToJoin: "Szpital liczy odpowiedzi swoich pacjentów naszym zestawem i wystawia własną małą stronę. Jak to zrobić, pokazuje \"Run a desk of your own\" na naszej pierwszej stronie.", // not read yet
   areReal: "Szpitale są prawdziwe, a liczby pochodzą z tego, co pacjenci powiedzieli NHS. Małe strony szpitali zrobiliśmy my i żaden szpital nie prowadzi jeszcze swojej.", // not read yet
   checkIt: "Można to sprawdzić samemu: w \"Check our work\" na naszej pierwszej stronie można policzyć liczbę od nowa albo kazać szpitalowi skłamać.", // not read yet
+  falseTable: "Gdy szpital poda fałszywą tabelę, strona pomija jego region, jeśli nie pasuje on do pozostałych. Mniejsze kłamstwo i tak przejdzie.", // not read yet
   sheetToSend: "Kartka z pytaniami jest na stronie. Proszę ją przeczytać, zmienić, co trzeba, a potem skopiować lub udostępnić tekst.", // not read yet
   changeAnswers: "Przy liczbie wystarczy dotknąć słów, które się nie zgadzają, a strona policzy od nowa. Krok wstecz robi przycisk Wstecz w przeglądarce.", // not read yet
   howToStartAgain: "Wystarczy dotknąć \"A Hundred Like You\" na górze, a potem \"Start again\". To usuwa wszystko, co zostało napisane i dotknięte.", // not read yet

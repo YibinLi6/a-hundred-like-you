@@ -161,6 +161,15 @@ function needsAFigure(finder, words) {
 const isAboutThem = (visit, id) =>
   visit.joint === visit.questions.get(id).joint && visit.questions.get(id).traits.length > 0 && !visit.toAsk(id).length;
 
+/** The figure on stage once more, with what became of the others: "Can you sum it up?" */
+export function sayAgain(visit, question) {
+  const say = sentencesIn(visit.finder.language),
+    { asked } = visit.shown(question.id);
+  return asked !== "everyone" && isAboutThem(visit, question.id)
+    ? say.counted([question])
+    : say.figureOf(question, "everyone");
+}
+
 /**
  * Counts what somebody asks for, before the page says it. The goal they name is on the page then, and once they have
  * had an answer the page turns to this one, as when an agent shows it.

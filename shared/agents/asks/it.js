@@ -217,6 +217,9 @@ export default {
     margine di errore | il campione`,
   // which share of the people answered, and not of whom something is true
   howManyAnsweredLast: "che/quale/quanta/quanti/quante … risposto/partecipato/compilato/restituito/rispedito … questionario/sondaggio/modulo | che/quale/quanta/quanti/quante … risposto/partecipato/compilato/restituito/rispedito",
+  placeLies: `ospedale/ospedali/clinica/sito … mente/mentono/mentisse/mentito/bara/barasse/imbroglia/falsifica | ospedale/ospedali/clinica/sito … dati/numeri/cifre falsi/false/inventati | ospedale/clinica/sito … tabella falsa`,
+  notPlaceLies: `mi/ci mente/mentono | pazienti/paziente/gente/io … mente/mentono/mentito | questo/vostro sito`,
+  sumUpAlone: `riassumi | riassumimi | puoi riassumere | può riassumere | in breve | in sintesi | riassunto | la versione breve | cosa avete trovato | cosa hai trovato`,
   itsRange: `significa/vuol-dire/indica/rappresenta l/il/la/questo/questa/quel/quell/quella/vostro/vostra intervallo/margine/forbice | cos/cosa è l/il/la/questo/questa/quel/quell/quella intervallo/margine/forbice | qual/quali è/sono l/il/gli/i/vostro intervallo/intervalli di confidenza | margine di/d errore | intervallo/margine … di/per/intorno questa/questo/questi cifra/numero/risultato/percentuale | questo/vostro intervallo/margine
     come … calcolato/calcolata/calcolati/calcolate/ottenuto questa/queste/questo/questi/la/le/il/i/l/quel/quella cifra/cifre/numero/numeri/percentuale/percentuali/intervallo/margine/stima/@n | come calcolate/calcolano/calcola questa/queste/questo/questi/la/le/il/i/l/quel/quella cifra/cifre/numero/numeri/percentuale/percentuali/intervallo/margine/stima/@n`,
   itsRangeLast: "come avete calcolato questo/ciò | come lo/la/li calcolate/calcolano",

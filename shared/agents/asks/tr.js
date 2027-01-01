@@ -183,6 +183,9 @@ export default {
     güven*/inan* … rakam*/sayı*/veri*/istatistik*/sonuç*/bunlara/buna | rakam*/sayı*/veri*/istatistik*/sonuçlar*/bunlara/buna … güven*/inan* | ne kadar güvenilir/doğru/kesin/sağlam | güvenilir mi | hata payı | örneklem* | kaç kişi* … doldur*/cevapla*/yanıtla*`,
   // which share of the people answered, and not of whom something is true
   howManyAnsweredLast: "yüzde/yüzdesi/oranı/oranda/kaçı/kaç/kısmı … cevapladı/yanıtladı/doldurdu/katıldı/cevaplamış/yanıtlamış | yüzde/yüzdesi/oranı/oranda/kaçı/kaç/kısmı … cevap/yanıt verdi/vermiş | yüzde/yüzdesi/oranı/oranda/kaçı/kaç/kısmı … geri gönderdi",
+  placeLies: `hastane/hastaneler/klinik/site … yalan/hile/sahte/uydurursa/uydurur | yalan söyleyen hastane/klinik/site`,
+  notPlaceLies: `hastalar/hasta/insanlar/ben … yalan | bana/bize yalan | bu/sizin site`,
+  sumUpAlone: `özetle | özetler misin | özetleyebilir misin | özet | kısaca | kısacası | ne buldunuz | ne buldun`,
   itsRange: "bu/şu/sizin/buradaki aralık/aralığı/aralığın … anlama/anlamı/demek/ifade | bu/şu/buradaki aralık/aralığı/aralığın ne/nedir | bunun/bu/sizin/rakamın/sayının … güven aralığı* | güven aralığı* … kadar/kaç | bu/bunu/bunlar/bunları nasıl hesapla*/hesaplad*/hesapland* | bu/şu sayı/sayıyı/sayılar/sayıları/rakam/rakamı/rakamlar/rakamları/oran/oranı/yüzde/yüzdeyi/aralık/aralığı/@n nasıl hesapla*/hesapland*",
   itsRangeAlone: "nasıl hesaplanır/hesaplanmış/hesapladınız/hesaplandı/hesaplanıyor/hesaplıyorsunuz",
   otherRange: "hareket*/bükülme*/bükme*/fiyat* … aralı* | aralı*/aralığı* … hareket*/bük*/fiyat*",

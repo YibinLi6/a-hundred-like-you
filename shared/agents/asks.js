@@ -57,6 +57,9 @@
 //   howManyAnswered         which share of the people answered at all: "What percentage replied?"
 //   itsRange                the interval around our figure, or how that was worked out: "What is the confidence interval?"
 //   otherRange              a range that is none of ours: how far a knee bends, or prices
+//   placeLies               a hospital, a desk or a website that lies, cheats or sends a false table
+//   notPlaceLies            the same words, about somebody else who lies, or about lying down
+//   sumUp                   they want it all in short: "Can you sum it up?"
 //   sells                   next to private care: who pays us, whether we sell it, or who stands behind this page
 //   behindPage              who is behind this page, where the words for "behind" would mean our desks
 //   being                   what may be answering here: a person, a doctor, a robot. "Is" has to stand close before it. In

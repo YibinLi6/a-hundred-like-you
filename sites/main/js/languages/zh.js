@@ -130,7 +130,8 @@ export default {
   whoToTalkTo: "您的家庭医生和医院就是为此而在的：请问问医院，有事担心时该打电话给谁。如果拿不准能不能等，请打 111。", // not read yet
   howToJoin: "想加入的话，先用工具包统计病人的回答，再开一个小网站。做法见首页的“自己管理一个这样的网站”。", // not read yet
   areReal: "医院是真实的，数字来自病人告诉 NHS 的情况。这些医院的小网站是我们做的，目前还没有医院自己管理。", // not read yet
-  checkIt: "您可以自己检验：在首页的“核对我们的计算”里，把一个数字重新数一遍，或者试试把编造的数字混进去。", // not read yet
+  checkIt: "您可以自己检验：在首页的“核对我们的计算”里，把一个数字重新数一遍，或者让一家医院撒谎试试。", // not read yet
+  falseTable: "如果某家医院给出假的表格，而它所在地区与其他地区对不上，本页就把这个地区排除在外。较小的谎言仍然会混过去。", // not read yet
   sheetToSend: "您的问题单已经在页面上了。请看一看，修改您想改的地方，然后复制或分享里面的文字。", // not read yet
   changeAnswers: "在数字旁边，点一下不对的词，本页就会重新统计。要退回一步，请用浏览器的返回按钮。", // not read yet
   howToStartAgain: "请点最上面的“A Hundred Like You”，再点“重新开始”。这样会清除您说过和点过的一切。", // not read yet
