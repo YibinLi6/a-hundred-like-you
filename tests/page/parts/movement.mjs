@@ -243,7 +243,7 @@ export function movement(world) {
         .sort((a, b) => a.ends - b.ends);
     });
     assert.match(parts[0].words, /^\d+$/);
-    assert.match(parts[1].words, /more could/);
+    assert.match(parts[1].words, /if you count/);
     assert.match(parts.at(-1).words, /could not/);
     assert.ok(parts.at(-1).ends <= 1000);
     await wordsAreThere(page, "answer", 1000);

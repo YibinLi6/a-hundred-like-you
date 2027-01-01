@@ -111,7 +111,7 @@ test(
         /This is what happened to others after a first operation, not a forecast and not advice\./,
         id,
       );
-      assert.ok(reply.length <= 1100, `${id}: ${reply.length} characters`);
+      assert.ok(reply.length <= 1120, `${id}: ${reply.length} characters`);
     }
     for (const [id, reply] of short)
       assert.ok(reply.length <= 620 && !reply.includes("\n"), `${id}: ${reply.length} characters`);

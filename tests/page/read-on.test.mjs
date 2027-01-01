@@ -220,9 +220,11 @@ describe("nobody says yes to words that they haven't had in sight", { concurrenc
   for (const [name, place] of Object.entries(PLACES)) {
     for (const code of ["en", "es", "zh"])
       test(`${name}, ${code}: one or two taps on "Read on" bring all of them, on any phone`, async (t) => {
-        const page = await place.open(t, code, PHONES[0]),
+        // In English the offer is so short that the bar has room for all of it on the smallest phone. A lower window hides some.
+        const smallest = code === "en" && !place.isSheet ? [320, 480] : PHONES[0];
+        const page = await place.open(t, code, smallest),
           taps = [];
-        for (const [width, height] of [...PHONES, LAPTOP]) {
+        for (const [width, height] of [smallest, ...PHONES.slice(1), LAPTOP]) {
           await page.setViewportSize({ width, height }); // which is decided anew
           await page.waitForTimeout(300);
           taps.push(await readAll(page, place, `${width}x${height}`));

@@ -189,6 +189,8 @@ test("every question, with every answer a visitor can give", { skip: NEEDS_DATA 
   assert.ok(answers > 3000, `${answers} answers were said`);
 });
 
+const TROUBLE = /had it on some|often |got in the way|called it fair/;
+
 test(
   "the headline and the others are a hundred people, and nobody is left to guess what became of them",
   { skip: NEEDS_DATA },
@@ -203,7 +205,8 @@ test(
         assert.ok(Math.abs(of100 - (100 * people) / step.people) < 1, where);
         assert.equal(of100, inGroup(step.hundred), `the lines for the single answers say the same: ${where}`);
         // Of two groups the first is said together with the people of the headline, and not at all where it is nobody.
-        const isTogether = i === 0 && said.others.length === 2,
+        // Not where its words name a trouble that those people had.
+        const isTogether = i === 0 && said.others.length === 2 && !TROUBLE.test(entry.others[0].text),
           number = isTogether ? numbersIn(said.number)[0] + of100 : of100,
           isSaid = people > 0 && (!isTogether || of100 > 0);
         assert.equal(numbersIn(text)[0], isSaid ? number : undefined, where);
@@ -230,7 +233,7 @@ test("the others, for shares our data doesn't have", () => {
   );
   assert.deepEqual(others("knee-kneel", [999, 0, 0, 0, 1]), ["", "More than 99 of 100 could not."]);
   assert.deepEqual(others("knee-work", [1, 0, 1, 499, 499]), [
-    "", // where those with more trouble round to nobody, the sum would be the headline over again
+    "For fewer than 1 of 100, pain got in the way moderately.",
     "For fewer than 1 of 100, it got in the way a great deal or completely.",
   ]);
   assert.deepEqual(others("knee-better", [40, 30, 10, 10, 10]), [

@@ -347,7 +347,7 @@
  "knee-kneel-next": {
   "value": 41,
   "text": "41 of 100",
-  "how": "Of 100 people who answered \"Kneel down and get up again\", knee, after those in the headline: \"41 more could, but with more difficulty.\""
+  "how": "Of 100 people who answered \"Kneel down and get up again\", knee, after those in the headline: \"71 if you count those who found it harder.\""
  },
  "knee-kneel-last": {
   "value": 29,
@@ -377,7 +377,7 @@
  "knee-pain-next": {
   "value": 21,
   "text": "21 of 100",
-  "how": "Of 100 people who answered \"Have little or no pain in the knee\", knee, after those in the headline: \"21 more had mild pain.\""
+  "how": "Of 100 people who answered \"Have little or no pain in the knee\", knee, after those in the headline: \"80 if you count those who had mild pain.\""
  },
  "knee-pain-last": {
   "value": 20,
@@ -437,7 +437,7 @@
  "knee-wash-next": {
   "value": 11,
   "text": "11 of 100",
-  "how": "Of 100 people who answered \"Wash and dry myself\", knee, after those in the headline: \"11 more could, but with more trouble.\""
+  "how": "Of 100 people who answered \"Wash and dry myself\", knee, after those in the headline: \"More than 99 of 100 if you count those who found it harder.\""
  },
  "knee-wash-last": {
   "value": 0,
@@ -467,7 +467,7 @@
  "knee-transport-next": {
   "value": 26,
   "text": "26 of 100",
-  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", knee, after those in the headline: \"26 more could, but with more trouble.\""
+  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", knee, after those in the headline: \"More than 99 of 100 if you count those who found it harder.\""
  },
  "knee-transport-last": {
   "value": 0,
@@ -497,7 +497,7 @@
  "knee-walk-next": {
   "value": 11,
   "text": "11 of 100",
-  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", knee, after those in the headline: \"11 more could walk for 5 to 15 minutes.\""
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", knee, after those in the headline: \"94 if you count walks of 5 to 15 minutes.\""
  },
  "knee-walk-last": {
   "value": 6,
@@ -527,7 +527,7 @@
  "knee-stand-next": {
   "value": 16,
   "text": "16 of 100",
-  "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", knee, after those in the headline: \"16 more could, but with moderate pain.\""
+  "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", knee, after those in the headline: \"95 if you count those who could, but with moderate pain.\""
  },
  "knee-stand-last": {
   "value": 5,
@@ -647,7 +647,7 @@
  "knee-shop-next": {
   "value": 16,
   "text": "16 of 100",
-  "how": "Of 100 people who answered \"Do my own shopping\", knee, after those in the headline: \"16 more could, but with more difficulty.\""
+  "how": "Of 100 people who answered \"Do my own shopping\", knee, after those in the headline: \"94 if you count those who found it harder.\""
  },
  "knee-shop-last": {
   "value": 6,
@@ -677,7 +677,7 @@
  "knee-stairs-next": {
   "value": 25,
   "text": "25 of 100",
-  "how": "Of 100 people who answered \"Walk down a flight of stairs\", knee, after those in the headline: \"25 more could, but with more difficulty.\""
+  "how": "Of 100 people who answered \"Walk down a flight of stairs\", knee, after those in the headline: \"98 if you count those who found it harder.\""
  },
  "knee-stairs-last": {
   "value": 2,
@@ -707,7 +707,7 @@
  "knee-better-next": {
   "value": 16,
   "text": "16 of 100",
-  "how": "Of 100 people who answered \"Feel much better overall\", knee, after those in the headline: \"16 more said a little better.\""
+  "how": "Of 100 people who answered \"Feel much better overall\", knee, after those in the headline: \"90 if you count those who said a little better.\""
  },
  "knee-better-last": {
   "value": 10,
@@ -847,7 +847,7 @@
  "hip-pain-next": {
   "value": 12,
   "text": "12 of 100",
-  "how": "Of 100 people who answered \"Have little or no pain in the hip\", hip, after those in the headline: \"12 more had mild pain.\""
+  "how": "Of 100 people who answered \"Have little or no pain in the hip\", hip, after those in the headline: \"85 if you count those who had mild pain.\""
  },
  "hip-pain-last": {
   "value": 15,
@@ -937,7 +937,7 @@
  "hip-wash-next": {
   "value": 11,
   "text": "11 of 100",
-  "how": "Of 100 people who answered \"Wash and dry myself\", hip, after those in the headline: \"11 more could, but with more trouble.\""
+  "how": "Of 100 people who answered \"Wash and dry myself\", hip, after those in the headline: \"More than 99 of 100 if you count those who found it harder.\""
  },
  "hip-wash-last": {
   "value": 0,
@@ -967,7 +967,7 @@
  "hip-transport-next": {
   "value": 17,
   "text": "17 of 100",
-  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", hip, after those in the headline: \"17 more could, but with more trouble.\""
+  "how": "Of 100 people who answered \"Get in and out of a car, or take the bus\", hip, after those in the headline: \"More than 99 of 100 if you count those who found it harder.\""
  },
  "hip-transport-last": {
   "value": 0,
@@ -997,7 +997,7 @@
  "hip-walk-next": {
   "value": 8,
   "text": "8 of 100",
-  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", hip, after those in the headline: \"8 more could walk for 5 to 15 minutes.\""
+  "how": "Of 100 people who answered \"Walk for more than a quarter of an hour\", hip, after those in the headline: \"94 if you count walks of 5 to 15 minutes.\""
  },
  "hip-walk-last": {
   "value": 6,
@@ -1027,7 +1027,7 @@
  "hip-stand-next": {
   "value": 9,
   "text": "9 of 100",
-  "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", hip, after those in the headline: \"9 more could, but with moderate pain.\""
+  "how": "Of 100 people who answered \"Stand up from a chair without it hurting\", hip, after those in the headline: \"97 if you count those who could, but with moderate pain.\""
  },
  "hip-stand-last": {
   "value": 3,
@@ -1112,7 +1112,7 @@
  "hip-socks-next": {
   "value": 22,
   "text": "22 of 100",
-  "how": "Of 100 people who answered \"Put on my own socks or tights\", hip, after those in the headline: \"22 more could, but with more difficulty.\""
+  "how": "Of 100 people who answered \"Put on my own socks or tights\", hip, after those in the headline: \"95 if you count those who found it harder.\""
  },
  "hip-socks-last": {
   "value": 5,
@@ -1142,7 +1142,7 @@
  "hip-shop-next": {
   "value": 14,
   "text": "14 of 100",
-  "how": "Of 100 people who answered \"Do my own shopping\", hip, after those in the headline: \"14 more could, but with more difficulty.\""
+  "how": "Of 100 people who answered \"Do my own shopping\", hip, after those in the headline: \"93 if you count those who found it harder.\""
  },
  "hip-shop-last": {
   "value": 7,
@@ -1172,7 +1172,7 @@
  "hip-stairs-next": {
   "value": 18,
   "text": "18 of 100",
-  "how": "Of 100 people who answered \"Climb a flight of stairs\", hip, after those in the headline: \"18 more could, but with more difficulty.\""
+  "how": "Of 100 people who answered \"Climb a flight of stairs\", hip, after those in the headline: \"98 if you count those who found it harder.\""
  },
  "hip-stairs-last": {
   "value": 2,
@@ -1202,7 +1202,7 @@
  "hip-better-next": {
   "value": 9,
   "text": "9 of 100",
-  "how": "Of 100 people who answered \"Feel much better overall\", hip, after those in the headline: \"9 more said a little better.\""
+  "how": "Of 100 people who answered \"Feel much better overall\", hip, after those in the headline: \"95 if you count those who said a little better.\""
  },
  "hip-better-last": {
   "value": 5,
@@ -1372,7 +1372,7 @@
  "example-next": {
   "value": 30,
   "text": "30 of 100",
-  "how": "Of 100 women with a disability who could not kneel before the operation, after those in the headline: \"30 more could, but with more difficulty.\""
+  "how": "Of 100 women with a disability who could not kneel before the operation, after those in the headline: \"42 if you count those who found it harder.\""
  },
  "example-last": {
   "value": 58,

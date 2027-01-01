@@ -164,7 +164,7 @@ export function belowDesk(page, cards) {
 
   function draw() {
     const { now } = citeGuard,
-      { open, says: found } = sayStudies(visit, cards, THESE),
+      { open, says: found, who } = sayStudies(visit, cards, THESE),
       isLooking = Boolean(now?.studies.some(({ url }) => studies.some((one) => one.url === url)));
     offered.hidden = isLooking || open.length === 0;
     fill(
@@ -176,7 +176,11 @@ export function belowDesk(page, cards) {
     fill(note, offer(open.length));
     fill(
       says,
-      isLooking ? t`CiteGuard is looking.` : (found ?? (citeGuard.isSilentOn(open) && outOfReach(studies.length))),
+      isLooking
+        ? t`CiteGuard is looking.`
+        : found
+          ? together(found, who) // whose word it is stands beside it
+          : citeGuard.isSilentOn(open) && outOfReach(studies.length),
     );
     says.hidden = !says.textContent;
     // A card whose studies have all been withdrawn says so itself, and needs no link.

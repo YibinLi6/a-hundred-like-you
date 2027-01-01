@@ -963,7 +963,7 @@ export function fridge(world) {
     );
     assert.match(
       text,
-      /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(from NHS answers about 256 hospitals\)\n\n999: Chest pain, trouble breathing/,
+      /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(NHS answers\)\n\n999: Chest pain, trouble breathing/,
     );
   });
 }

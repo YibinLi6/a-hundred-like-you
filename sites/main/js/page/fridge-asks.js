@@ -12,7 +12,7 @@ import { Errands } from "../errands.js";
 import { knownOf, requestFor, sayPlants } from "../fridge-plan.js";
 import { learnLife } from "../life.js";
 import { pageOf } from "./asking.js";
-import { desksOf, SOURCE } from "./fridge-words.js";
+import { NHS_ANSWERS, SOURCE } from "./fridge-words.js";
 import { figure } from "./sheet-words.js";
 
 /** So long a website has time to answer, in milliseconds. The page is good without it. */
@@ -135,7 +135,7 @@ export function fridgeAsks(page) {
     if (!it) return null;
     const { desks } = visit.shown(goal.question).answer,
       text = together(it.of, it.did);
-    return { id: `count ${text} ${desks}`, who: "hospitals", tells: true, text, by: desksOf(desks), desks };
+    return { id: `count ${text} ${desks}`, who: "hospitals", tells: true, text, by: NHS_ANSWERS, desks };
   }
 
   /** Finds out who can be asked, and brings back what stood here before the page was loaded again. While `isBusy()`, somebody else counts. */
