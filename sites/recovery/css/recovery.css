@@ -21,7 +21,7 @@ main a[href^="tel:"]:not(.btn) { font-weight: 700; white-space: nowrap; }
 /* --- The line of weeks ------------------------------------------------------------------------------- */
 
 .opening { padding: .5rem var(--side) 0; }
-.opening .t-lead { max-width: 38em; margin-top: 1.25rem; }
+.opening .t-lead { max-width: 46em; margin-top: 1.25rem; }
 .weeks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 1rem var(--side) 0; }
 .weeks a { display: block; height: 100%; text-decoration: none; }
 .weeks svg { width: min(100%, 14.25rem); height: auto; }
@@ -103,6 +103,7 @@ svg { overflow: visible; }
 @media (max-width: 62rem), (max-height: 34rem) {
   html { scroll-padding-top: 5.5rem; }
   .call { display: contents; }
+  .opening .t-lead { margin-top: .75rem; }
   .call p { padding: 0 var(--side) .5rem; font-size: 1.1875rem; line-height: 1.28; }
   .call .at-once { position: sticky; top: 0; z-index: 10; display: flex; align-items: baseline; gap: 0 1.25rem; padding-block: 0; border-bottom: var(--line) solid #14121F; }
   .call .at-once + p { padding-top: .6rem; }

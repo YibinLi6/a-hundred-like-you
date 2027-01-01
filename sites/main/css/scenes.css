@@ -308,6 +308,10 @@
 .sign { padding: .75rem 1.25rem 1rem; margin-inline-start: 1.25rem; border-end-start-radius: .25rem; background: var(--desk); color: var(--words); --ring: var(--words); }
 .sign::before { content: ""; display: block; height: 1rem; margin: -.75rem -1.25rem .75rem -2rem; border-bottom: .25rem solid var(--ground); border-start-start-radius: .3125rem .25rem; background: var(--desk); }
 .sign p { margin-top: .25rem; font-size: 1.25rem; line-height: 1.2; }
+/* Two more lines, and hands and papers stay where they are. */
+.sign .by { margin-top: 0; font-size: 1.0625rem; }
+.sign:has(.by) { padding-bottom: .5rem; }
+.sign:has(.by)::before { margin-bottom: .5rem; }
 @media print, (min-width: 64rem) { .sign .if-narrow { display: none; } }
 @media screen and (max-width: 63.99rem) { .sign .if-wide { display: none; } }
 [data-kind="hospital"] .sign h2 { font-size: 1.375rem; } /* a name can be long */
@@ -436,6 +440,7 @@
   .clerk { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0; overflow-x: clip; }
   .clerk img { order: 1; height: 4.75rem; margin-block-end: -1px; margin-inline-start: -.1875rem; }
   .sign { position: relative; z-index: 1; margin: 0 0 .25rem; padding: .5rem 1rem; border-radius: var(--cut-sheet); }
+  .sign:has(.by) { padding-block: .375rem; }
   .sign::before { content: none; }
   .from-site:has(.bubble) .clerk { margin-top: 0; }
   .bubble { margin: 0 0 .75rem; padding: .875rem 1rem 1rem; }

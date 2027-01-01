@@ -160,7 +160,7 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
         const look = () =>
           page.evaluate(() => [
             document.querySelector("#standing.looking") !== null,
-            Math.round(document.getElementById("others").getBoundingClientRect().top + scrollY),
+            document.getElementById("others").getBoundingClientRect().top + scrollY,
             document.querySelector("#standing .says").textContent,
           ]);
         const [, before] = await look(),
@@ -169,7 +169,7 @@ describe("whether the studies behind the evidence desk's cards still stand", whe
         for (let [isLooking, below, text] = await look(); isLooking; [isLooking, below, text] = await look()) {
           const found = /^CiteGuard has looked up (\d+)\sof\s(\d+)\.10\./.exec(text);
           if (found) seen.push(found.slice(1).map(Number));
-          assert.equal(below, before);
+          assert.ok(Math.abs(below - before) < 1, `it was at ${before}, and is at ${below}`);
           await page.waitForTimeout(100);
         }
         assert.ok(

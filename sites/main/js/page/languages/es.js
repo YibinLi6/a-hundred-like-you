@@ -1358,6 +1358,7 @@ const sentences = {
   "two other websites": "otras dos páginas web",
   "The answer may be in English.": "La respuesta puede estar en inglés.",
   "our own website about what research has found": "una página web nuestra sobre lo que dicen los estudios",
+  "An AI wrote its cards from the pages they name. No doctor has read them.": "Una IA escribió sus fichas a partir de las páginas que citan. Ningún médico las ha leído.", // not read yet
   "our own website about the first weeks at home": "una página web nuestra sobre las primeras semanas en casa",
   "our own website, not run by the hospital": "una página web nuestra, no del hospital",
   "somebody else's website. We don't run it and haven't checked it.": "una página web que no es nuestra. No la gestionamos ni la hemos revisado.",
@@ -1728,6 +1729,7 @@ const sentences = {
   "our websites for {1} hospitals": "nuestras páginas sobre {1} hospitales",
   "This page was filled in by {1}.": "Esta hoja se ha rellenado con datos de {1}.",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.",
+  "An AI wrote our advice. No doctor has read it.": "Nuestros consejos los escribió una IA. Ningún médico los ha leído.", // not read yet
   "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.",
   "Made on {1} at {2}.": "Hecha el {1} en {2}.",
   "And one for the fridge.": "Y una para la nevera.",

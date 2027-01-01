@@ -88,9 +88,9 @@ main:focus, #cards:focus { outline: none; }
 
 @media (max-width: 62rem) {
   .opening { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding-bottom: .5rem; }
-  .opening .t-lead { margin-top: 1rem; }
+  .opening .t-lead { margin-top: .5rem; }
   .picks { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
-  .joints { gap: 0 .35rem; margin: .75rem 0 0 -.5rem; } /* all three in one line of a small phone */
+  .joints { gap: 0 .35rem; margin: .5rem 0 0 -.5rem; } /* all three in one line of a small phone */
   .goals { margin-inline-start: -.5rem; }
   .card > summary { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 5.75rem; padding: .8rem 2.25rem .8rem 0; }
   .sure { grid-column: 1; padding: 0; }

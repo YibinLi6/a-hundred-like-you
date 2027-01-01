@@ -31,7 +31,8 @@ const whoseAndWhere = ({ kind, url, whose }) =>
     : [whose && el("p", { class: "whose" }, whose), el("p", {}, address(url))];
 
 /**
- * site      { kind, name, url, whose }. `whose` can be left out where it is said already, and `took` says how long it took to answer
+ * site      { kind, name, url, whose }. `whose` can be left out where it is said already, `took` says how long it took to answer,
+ *           and `by` who wrote what comes over the desk
  * colours   what everybody wears: clothes(scene)
  * title     the element for the name, by its level: "h2", or "p" where it is no headline
  * isNew     whether they come in now
@@ -39,7 +40,7 @@ const whoseAndWhere = ({ kind, url, whose }) =>
  * over      what goes over the desk
  */
 export const deskOf = (
-  { kind, name, url, whose = null, took = null },
+  { kind, name, url, whose = null, by = null, took = null },
   { colours, title, isNew = false, says = null },
   ...over
 ) =>
@@ -55,6 +56,7 @@ export const deskOf = (
         { class: "sign" },
         el(title, { class: "t-label" }, name),
         whoseAndWhere({ kind, url, whose }),
+        by && el("p", { class: "by" }, by),
         took && el("p", { class: "took" }, took),
       ),
     ),

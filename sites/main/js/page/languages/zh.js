@@ -1310,6 +1310,7 @@ const sentences = {
   "two other websites": "另外两个网站",
   "The answer may be in English.": "回答可能是英文的。",
   "our own website about what research has found": "我们自己的网站，讲医学研究发现了什么",
+  "An AI wrote its cards from the pages they name. No doctor has read them.": "卡片是AI根据卡片上注明的网页写的，没有医生看过。", // not read yet
   "our own website about the first weeks at home": "我们自己的网站，讲回家后的头几周",
   "our own website, not run by the hospital": "我们自己的网站，不是医院的",
   "somebody else's website. We don't run it and haven't checked it.": "别人的网站，不由我们管理，我们也没有检查过。",
@@ -1714,6 +1715,7 @@ const sentences = {
   "our websites for {1} hospitals": "我们为{1}家医院做的网站",
   "This page was filled in by {1}.": "填写这一页的有：{1}。",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。",
+  "An AI wrote our advice. No doctor has read it.": "我们的建议是AI写的，没有医生看过。", // not read yet
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。",
   "Made on {1} at {2}.": "{1}制作，网址{2}。",
   "And one for the fridge.": "冰箱上也贴一张。",

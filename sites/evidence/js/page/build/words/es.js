@@ -23,6 +23,7 @@ export default {
 
   // --- For other websites -------------------------------------------------------------------------
 
+  "An AI wrote the cards from the pages they name. No doctor has read them.": "Las fichas las escribió una IA. Ningún médico las ha leído.", // not read yet
   "Other websites can ask this desk, too.": "También otras páginas web pueden preguntar aquí.",
   "Other websites can ask this desk": "Otras páginas web pueden preguntar aquí",
   "Does your website have an AI agent? Give it this address, and it can ask here what your visitors want to know.": "¿Tiene su página web un agente de IA? Dele esta dirección, y podrá preguntar aquí lo que quieran saber sus visitantes.",

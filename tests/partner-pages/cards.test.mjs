@@ -313,6 +313,13 @@ test("the recovery page says in one sentence whose advice it is", when, () => {
   );
 });
 
+test("both pages say at the top that an AI wrote their cards and no doctor has read them", when, () => {
+  for (const { words } of [evidence, recovery]) {
+    const at = words.indexOf("An AI wrote the cards from the pages they name. No doctor has read them.");
+    assert.ok(at > 0 && at < words.indexOf("Other websites can ask this desk, too."));
+  }
+});
+
 test("both pages say under which licence they use what GOV.UK and the NHS website say", when, () => {
   for (const { words } of [evidence, recovery])
     assert.ok(words.includes("Contains public sector information licensed under the Open Government Licence v3.0."));
