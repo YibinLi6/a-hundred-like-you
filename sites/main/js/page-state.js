@@ -40,8 +40,8 @@ const OF_THE_PAGE = [
   "When a hospital gives a false table, the page leaves out its region if that does not fit the others. A smaller lie still gets through.",
   "The weakest part of this: the page only knows of those who answered before the operation and again after it, and nobody can tell how it went for the others.",
   "When one of the other websites does not answer, the page says so and goes on without it. Whatever such a website writes changes no figure.",
-  "Anybody may use this page, and its code is open, under the Apache License. It was made for a competition. No clinic uses it, and no doctor has read its cards yet.",
-  "Every card about research or recovery names its source, with a link to read it there.",
+  "Anybody may use this page, and its code is open, under the Apache License. It was made for a competition. No clinic uses it.",
+  "Every card about research or recovery names its source, with a link to read it there. One AI wrote the cards from these sources, another AI checked them, and no doctor has read them.",
   'What you said and what I answered can be read again under "Everything said so far".',
   "The page looks for signs of an emergency in what you write, and then says whom to call. It can miss one, so never wait for this page when you are worried.",
   "To complain, or to report a mistake, write to us where the source code is kept. The link to it is at the foot of the first page.",
@@ -51,17 +51,17 @@ const OF_THE_PAGE = [
   "This page tells nobody what to decide. Whether to have the operation is for you and your surgeon.",
   "The agents run in your browser, on a toolkit called neuro-san-web, and only the AI model behind them runs elsewhere. Each has one job: one finds your goals, one listens for emergencies, one writes the sheet, and I ask the agents of other websites.",
   "There are figures for a new hip or knee in England only, and for no other operation or country. Others can use our kit to count answers to questions of their own.",
-  "Our test messages were written by AI programs. We also read what people in a forum for new knees want to do again. We have not tested how real patients get on with the page.",
+  "We tested whether the page finds the goals and the emergencies in what people write, whether it counts right, and whether it notices a hospital that lies. AI programs wrote the test messages. We also read what people in a forum for new knees want to do again. We have not tested how real patients get on with the page.",
   "We tuned our instructions with the same AI model before we showed that its answers get better when it asks us, though with other made-up people. So that result may flatter us.",
   "Asked for the same figures without us, the AI models that we tried did no better on average than one figure for everybody, and this page came much closer.",
   "The NHS figures are public, so here one computer could add them up. The hidden tables are for answers that no public list has. Before a hospital uses them for that, somebody who knows cryptography has to review them, and that is still to be done.",
-  "The garden club is a website that we made up, but its agent really asks ours once you say yes. Whoever makes a website can put our address among its agent's tools, and Rayo, another team's search engine for such websites, lists us. Sow Clock belongs to another team: our code asks it what can be sown when you may be kneeling in the garden again.",
+  "The garden club is a website that we made up, but its agent really asks ours once you say yes. Any website can put our address among its agent's tools, and Rayo, another team's search engine, lists us. Sow Clock belongs to another team: our code asks it what can be sown when you may kneel in the garden again.",
   "If the page hangs or something is missing, load it again. What you said is still there.",
   "To make everything bigger, spread two fingers on a phone, or hold Ctrl or Cmd and press the plus key on a computer.",
   "The page works in the browser of a phone, a tablet or a computer. It needs the internet, and there is nothing to install. It is built for screen readers, too, but nobody has tried it with a real one yet.",
 ];
 const WHERE_IT_GOES = {
-  ours: "What you type goes to our free AI, which runs at Cloudflare. We keep none of it, and Cloudflare says that it keeps none and trains no AI with it. When the day's share of it is used up, the page still counts, and you go on by tapping.",
+  ours: "What you type here, also about your health, goes to our free AI, which runs at Cloudflare. We keep none of it, and Cloudflare says that it keeps none and trains no AI with it. When the day's share of it is used up, the page still counts, and you go on by tapping.",
   theirs:
     "What you type goes to the AI that you have set up yourself, and what becomes of it there is up to its maker. We get none of it.",
 };
