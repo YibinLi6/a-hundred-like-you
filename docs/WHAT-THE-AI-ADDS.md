@@ -89,7 +89,13 @@ they meant the page, they send the same words once more and get their answer.
 AIs wrote those messages. So we asked people as well, in a forum for new knees: What do you want to do again? 38 told us:
 to walk without pain, to hike, to ski, to dance. We read their messages and wrote down 87 wishes. Then our code read them,
 without an AI, and before we had changed a word of the page for them. It heard 73 of the 87, and 12 things that nobody had
-said. Since that day, 27 December 2026, the page has learned from them, so a second try would prove nothing.
+said. Since that day, 27 December 2026, the page has learned from them, so a second try with today's page would prove
+nothing.
+
+On 1 January 2027 we gave the same messages twice to the page as it was before, version 6, this time with its AI agents.
+Agents and code together heard 67 and then 69 of the 87 wishes, and 9 and then 6 things that nobody had said: fewer
+wishes than the code alone, and less that was made up. On that page, when the agents found something, the code added only
+what it was sure of.
 
 Most of these people live in the United States, and our figures are from England. None of them had used the page, as far as we
 know. They wrote for the forum and not for us, so their words are not in this folder, and you can't check these numbers.
