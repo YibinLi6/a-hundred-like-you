@@ -15,6 +15,14 @@ export default {
     will … less pain | is/will … pain … much/any less | worth … for the pain | difference … to my/her/his/the/~ pain`,
   // The first weeks, and what to do about it.
   notPainGone: "first day/days/week/weeks/night/nights/few | night/nights/tonight | week/weeks | today/now/already | this morning | how long | when | how can/do/should i/we | what can/should/do | painkiller*/paracetamol/ibuprofen/tablets/medicine/medication/injection/physio/ice | ring/call | worse",
+  // "Do most people still need painkillers after six months?" Nobody was asked, but they were asked how bad the pain is.
+  pk: "painkiller/painkillers/paracetamol/codeine/cocodamol/tramadol | pain killer/killers/relief/tablet/tablets/pill/pills/medication/medicine/meds | co codamol",
+  painkillersLater: `how-many/chance/chances/likely … still/off/without … @pk | how-many/chance/chances … @pk … afterwards/later
+    will/would … still … @pk | will/would … off/without … @pk | will/would … stop/stops/quit … taking … @pk
+    do/does/will/would/are/is/can/could people/patients/most/they … still/off/without … @pk | do/does/will/would/can/could people/patients/most/they … stop/quit … @pk
+    do/does/will/would … need/needs/take/takes/taking/on … @pk … month/months/year/years | will/would … need/take/be-on … @pk … forever/long-term`,
+  // The medicine itself, and what is about today or the first weeks.
+  notPainkillersLater: "which/when/should | give/gives/giving/given/bring/brings/bringing/prescribe/prescribes/prescribed/prescribing/send/sends/supply/supplies/provide/provides/offer/offers | what painkiller*/paracetamol/can/should/do/does/about | home/discharge/discharged/immediately/straight/straightaway | how long/often/much | how-many painkiller*/paracetamol/codeine/tramadol/tablet/tablets/pills | before | run/ran/running out | too many | help/helps/work/works/working | addict*/hooked/allergic | drive/driving | day/days/week/weeks/night/nights/tonight | today/now | this morning",
   training: "exercis*/excercis*/physio*/prehab*/rehab*/training/train/lesson/lessons/class/classes/practice/practise/practising/practicing/weights/massage/acupuncture/hydrotherapy/balance",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "and/or",

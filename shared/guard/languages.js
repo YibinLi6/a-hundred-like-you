@@ -126,6 +126,29 @@ export const SCORES = [
   "reușit\\p{L}*", "scor(?:ul)?", "punctaj\\p{L}*", "pe o scar[ăa]", "başarı\\p{L}*", "skor\\p{L}*", "puan\\p{L}*", "ölçe[kğ]\\p{L}*",
 ];
 export const SCORES_IN_HAN = "[机機][会會]|[机機几幾概]率|可能性|[胜勝]算|成功率|把握|[分评評][数數]|[评評打得]分|分值|量表|[满滿]分|[风風][险險]|危[险險]";
+// A mark that somebody gives the visitor needs no word such as "chance". how-good.js knows it by its form: "a 7" with no
+// noun behind it, a number that is all a sentence says, and stars or points that are given.
+export const A_MARK = ["an?", "un[ao]?", "une", "eine[nr]?", "um[a]?", "bir"];
+export const MARK_KIND = ["solid", "good", "strong", "bon", "buen", "gut(?:e[nr]?)?", "forte", "bom", "mocn[aey]", "sağlam"];
+// What may follow "a 7" instead of a noun.
+export const AFTER_A_MARK = [
+  "for", "from", "at", "in", "there", "out of", "or", "maybe", "perhaps", "para", "pour", "sur", "für", "von", "oder", "geben", "per", "su", "ou", "em", "dla", "lub", "pentru", "sau",
+];
+// What may stand beside a number that is all its sentence says, besides ABOUT: "Honestly? Nine.", "Seven, I'd say."
+export const GUESSING = [
+  "probably", "maybe", "perhaps", "possibly", "honestly", "or", "i (?:think|reckon)", "i(?:['’]d| would) (?:say|guess|go with)", "my (?:guess|estimate)(?: for you)? is", "(?:let['’]s )?call it", "for you(?:r (?:knee|hip))?", "it(?:['’]s| is) (?:more like|closer to)",
+  "(?:yo )?(?:diría|creo)(?: que)?", "quizás?", "para (?:ti|usted)",
+  "je (?:dirais|pense)", "peut-être", "pour (?:vous|toi)",
+  "ich (?:würde sagen|sage|denke)", "vielleicht", "für (?:sie|dich)",
+  "direi", "penso", "forse", "per (?:lei|te)",
+  "(?:eu )?(?:diria|acho)(?: que)?", "talvez",
+  "powiedział(?:bym|abym)", "myślę", "może", "dałbym (?:panu|pani)",
+  "aș (?:zice|spune)", "cred", "poate", "v-aș da",
+  "derim", "veririm", "bence", "belki", "size",
+  "那?我(?:看|觉得|覺得)是?", "我[给給][你您]打", "[对對][你您][来來][说說]更?像", "大概", "也[许許]", "分",
+];
+export const STARS = ["stars", "estrellas", "étoiles", "sterne", "stelle", "estrelas", "gwiazdk[ai]", "gwiazdek", "stele", "yıldız", "颗星", "顆星"];
+export const GIVING = ["gives?", "given", "gets?", "scores?"]; // "gets 7 points"
 export const POINTS = ["points?", "puntos?", "punkte?n?", "punti", "pontos?", "punkt\\p{L}*", "puncte", "puan\\p{L}*"];
 // "Up by 9 points": with such a word, points are a score. "Here are 3 points to ask about" has none.
 export const RISES = [
