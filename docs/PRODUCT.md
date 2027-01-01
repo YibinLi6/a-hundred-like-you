@@ -152,7 +152,8 @@ What do I have to do, and when? One printed page says it for the months around t
 before it to half a year after. Each line is one short instruction with a box to tick, and at its end stands
 the website that said it.
 
-Several websites fill it in together. The visitor reads the words that would go out and taps once. Then our
+Several websites fill it in together. The visitor reads the words that would go out and taps once. Whoever has told our recovery desk that there are
+stairs at home finds that in them. Then our
 recovery desk and our evidence desk answer, the desks of 256 hospitals say how it went for people like the
 visitor, and whoever gardens and wants to kneel also gets a line from Sow Clock, a website of another team.
 It stands at the first April, May or June in which they may kneel again. For a new knee in May, the next April
