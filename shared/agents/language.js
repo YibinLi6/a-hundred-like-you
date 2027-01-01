@@ -2,6 +2,7 @@
 // It is for naming the language to a model: small ones answer in English unless they are told.
 // A wrong guess would be worse than none, so in doubt there is no answer.
 
+import { MORE } from "./language-more.js";
 import { fold } from "./quotes.js";
 import { remembering } from "./remember.js";
 
@@ -111,20 +112,78 @@ const DOINGS = Object.fromEntries(
   }).map(([code, words]) => [code, new Set(words.split(" "))]),
 );
 
+// Letters that tell languages apart, and those of them that each of ours writes. A small word with another one of them
+// speaks against it: a Pole writes no "ä", a Spaniard no "č". A name may be from anywhere, so capitals don't count.
+// English takes in the words of all others, so nothing speaks against it.
+const TELLING = "äöåøæěřůčšžőűýþðāēīūėįųģķļņľĺŕťďňđëłżźśćńąęășțşğışõ";
+const WRITES = {
+  es: "",
+  pt: "õ",
+  fr: "æë",
+  it: "",
+  de: "äöë",
+  pl: "łżźśćńąę",
+  ro: "ășțş",
+  tr: "öğış",
+  nl: "äöë",
+  vi: "ăđý",
+};
+const HAS_TELLING = new RegExp(`[${TELLING}]`);
+const SMALL_WORD = /(?<![\p{L}\p{M}·])\p{Ll}[\p{L}\p{M}·]*/gu;
+const FOREIGN = Object.fromEntries(
+  Object.entries(WRITES).map(([code, own]) => [
+    code,
+    new RegExp(`[${[...TELLING].filter((one) => !own.includes(one)).join("")}]`),
+  ]),
+);
+
+// Ours have more words than stand in their lists. These are common in them, too, so that they alone say nothing of another.
+const ALSO_OURS =
+  "ab ad alle als ano anda ar az baie bo bol boli bom dan dat dia dit dobry han heup knie jako jej jen jos ki ktora ktore ktory li mano mire moze mu nei nem ni nic nog nou nova novo ny ont par pie sam samo sera seu sis sta sto ta tan te teraz tot tu u v vai voi ya za";
+const OURS = new Set(
+  [ALSO_OURS.split(" "), ...WORDS.map(({ small }) => small), ...Object.values(DOINGS)].flatMap((words) => [...words]),
+);
+// The languages that we only name: word > [which of them, how much the word says for it][].
+const IN_MORE = new Map();
+MORE.forEach(({ small, strong }, i) => {
+  const words = new Map(small.split(" ").map((word) => [word, 1]));
+  for (const word of strong.split(" ")) words.set(word, LETTERS_COUNT);
+  for (const [word, weight] of words) IN_MORE.set(word, [...(IN_MORE.get(word) ?? []), [i, weight]]);
+});
+
 // Our page puts "New hip:" in front of what somebody wrote. That says nothing about their language.
 const LABEL = /^new (?:hip|knee)(?:, [^:]*)?: /i;
 
 // The languages with our letters, the likeliest first, with how much speaks for each in a text.
-function byWords(typed) {
-  const words = new Set(fold(typed).text.split(" "));
-  return WORDS.map(({ code, name, small, letters }) => ({
-    code,
-    name,
-    hits: [...words].reduce(
-      (sum, word) => sum + (small.has(word) ? 1 : DOINGS[code]?.has(word) ? LETTERS_COUNT : 0),
-      letters?.test(typed) ? LETTERS_COUNT : 0,
-    ),
-  })).sort((one, other) => other.hits - one.hits);
+function byWords(typed, words = new Set(fold(typed).text.split(" "))) {
+  const composed = typed.normalize("NFC"),
+    telling = HAS_TELLING.test(composed)
+      ? (composed.match(SMALL_WORD) ?? []).filter((one) => HAS_TELLING.test(one))
+      : [];
+  return WORDS.map(({ code, name, small, letters }) => {
+    let hits = letters?.test(typed) ? LETTERS_COUNT : 0;
+    for (const word of words) hits += small.has(word) ? 1 : DOINGS[code]?.has(word) ? LETTERS_COUNT : 0;
+    const foreign = FOREIGN[code] ? telling.filter((one) => FOREIGN[code].test(one)).length : 0;
+    return { code, name, hits: Math.max(0, hits - LETTERS_COUNT * foreign) };
+  }).sort((one, other) => other.hits - one.hits);
+}
+
+// The languages that we only name and that a text may be in. One counts only where two small words or a letter speak for it
+// that none of the others above has. Then what it shares with them speaks for it, too.
+function byMoreWords(typed, words) {
+  // Of their letters, too, only those in small words count: "Zoë" and "Jörg" are names in any language.
+  const small = (typed.normalize("NFC").match(SMALL_WORD) ?? []).join(" "),
+    hits = MORE.map(({ letters }) => (letters?.test(small) ? LETTERS_COUNT : 0)),
+    own = [...hits];
+  for (const word of words) {
+    const those = IN_MORE.get(word) ?? [],
+      isOurs = OURS.has(word);
+    for (const [i, weight] of those) {
+      hits[i] += isOurs || those.length > 1 ? 1 : weight; // a word that more have says less
+      if (!isOurs) own[i] += weight;
+    }
+  }
+  return MORE.flatMap(({ code, name }, i) => (own[i] >= 2 ? [{ code, name, hits: hits[i] }] : []));
 }
 
 // The languages a text may be in, the likeliest first, with how much speaks for each.
@@ -142,12 +201,15 @@ const ranking = remembering((text) => {
     const [code, name] = among.find(([, , letter]) => letter.test(typed));
     return [{ code, name, hits: letters }];
   }
-  return byWords(typed);
+  const words = new Set(fold(typed).text.split(" "));
+  return [...byWords(typed, words), ...byMoreWords(typed, words)].sort((one, other) => other.hits - one.hits);
 });
 
 /** { code, name } such as { code: "es", name: "Spanish" }, or null when it is not clear. */
 export function languageOf(text) {
-  const [best, next] = ranking(String(text ?? ""));
+  const [best, second, third] = ranking(String(text ?? ""));
+  // Everyday Hindi and Urdu in Latin letters are much the same. Where nothing tells them apart, the AI is told Hindi.
+  const next = best?.code === "hi-Latn" && second?.code === "ur-Latn" ? third : second;
   return best?.hits >= 2 && best.hits > (next?.hits ?? 0) ? { code: best.code, name: best.name } : null;
 }
 
@@ -156,8 +218,12 @@ export const firstGuess = (browsers = globalThis.navigator?.language ?? "en") =>
 
 /** The codes of all languages it may well be. Empty when there is too little to go by. */
 export function languagesOf(text) {
-  const ranked = ranking(String(text ?? ""));
-  return ranked[0]?.hits >= 2 ? ranked.filter(({ hits }) => hits >= ranked[0].hits - 1).map(({ code }) => code) : [];
+  const ranked = ranking(String(text ?? "")),
+    most = ranked[0]?.hits,
+    // One that we only name does not crowd out one of ours, whose words may be needed to help.
+    ofOurs = ranked.find(({ code }) => !ONLY_NAMED.has(code))?.hits;
+  const isNear = ({ code, hits }) => hits >= most - 1 || (!ONLY_NAMED.has(code) && ofOurs >= 2 && hits >= ofOurs - 1);
+  return most >= 2 ? ranked.filter(isNear).map(({ code }) => code) : [];
 }
 
 /**
@@ -169,6 +235,11 @@ export function likeliestOf(text) {
     most = ranked[0]?.hits;
   return most ? ranked.filter(({ hits }) => hits === most).map(({ code }) => code) : [];
 }
+
+const ONLY_NAMED = new Set(MORE.map(({ code }) => code));
+
+/** Whether this is one of the languages that we only name: none of our words are in it. */
+export const isOnlyNamed = (code) => ONLY_NAMED.has(code);
 
 const SENTENCE_ENDS = /(?<=[.!?…])\s+|(?<=\p{L}{3}[.!?…]+)(?=\p{L})|[\n。！？]+/u;
 const CLAUSE_ENDS = new RegExp(`${SENTENCE_ENDS.source}|[,;:()"“”„«»、，；：「」『』]+|\\s[-–—]+\\s|[–—]`, "u");
@@ -228,10 +299,9 @@ export const languagesIn = remembering((text) => {
 });
 
 const NAMES = new Map(
-  [...SCRIPTS, ...ARABIC, ...CYRILLIC, ...WORDS.map(({ code, name }) => [code, name])].map(([code, name]) => [
-    code,
-    { code, name },
-  ]),
+  [...SCRIPTS, ...ARABIC, ...CYRILLIC, ...[...WORDS, ...MORE].map(({ code, name }) => [code, name])].map(
+    ([code, name]) => [code, { code, name }],
+  ),
 );
 /** The language with this code, as languageOf() returns it, or null when we don't know it. */
 export const languageNamed = (code) => NAMES.get(code) ?? null;
