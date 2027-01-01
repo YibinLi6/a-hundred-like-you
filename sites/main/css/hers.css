@@ -5,6 +5,7 @@
 .hers:lang(ta) { font-size: 1.125rem; line-height: 1.55; } /* its words are the longest */
 .hers:is(:lang(ur), :lang(ar)) { font-size: 1.375rem; line-height: 1.5; } /* their letters are smaller */
 .made-by { display: flex; flex-wrap: wrap; gap: 0 1.25rem; font-size: 1.125rem; line-height: 1.35; }
+.made-by > * { min-width: 0; } /* so that a word that is longer than the line breaks and doesn't push the page sideways */
 .made-by .hers { font-size: 1.125rem; }
 
 /* On the answer: between the words and the people, as wide as the page. The ways to more go below the people. */
@@ -91,3 +92,8 @@
 #urgent-title .hers { margin-top: .5rem; font-weight: 700; font-size: 2rem; line-height: 1.25; }
 @media (max-width: 40rem) { #urgent-title .hers { font-size: 1.5rem; } }
 .panel.urgent button .hers { font-weight: 400; }
+
+/* Large letters on a narrow phone: Tamil words are so long that they would be torn in two. A query counts in the reader's letters. */
+@media (max-width: 12.5rem) {
+  :is(.hers, main q, #answer .second .hers):lang(ta) { font-size: min(1.125rem, max(16px, 7vw)); }
+}
