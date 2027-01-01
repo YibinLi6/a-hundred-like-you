@@ -8,7 +8,7 @@
 // call anyway, and the guide knows them too.
 
 import { LanguageFiles } from "./language-files.js";
-import { languageOf, languagesOf, languagesWithin } from "./language.js";
+import { isOnlyNamed, languageOf, languagesOf, languagesWithin } from "./language.js";
 import { shareIn, vocabularyOf } from "./phrases.js";
 import en from "./urgent/en.js";
 import { inSaid, Reading, sentencesIn } from "./urgent/reading.js";
@@ -237,7 +237,8 @@ export async function urgentSign(message, language = "en") {
   const text = String(message ?? ""); // another website may ask with something else
   const theirs = languageOf(text)?.code ?? language,
     inEnglish = find(text, [ENGLISH]);
-  const may = inEnglish ? [theirs] : languagesOf(text),
+  // Where a text may only be in a language that we have no phrases for, all are tried, as when nobody can tell.
+  const may = inEnglish ? [theirs] : languagesOf(text).filter((code) => !isOnlyNamed(code)),
     within = languagesWithin(text, theirs === "en" ? isStrange : undefined);
   const languages = await phrasesIn(may.length ? [...new Set([...may, ...within])] : [], theirs),
     isWithin = ({ lang }) => may.length > 0 && !may.includes(lang);
