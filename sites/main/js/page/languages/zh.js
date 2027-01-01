@@ -35,7 +35,7 @@ const sentences = {
   "Thinking about a new hip or knee?": "正在考虑换髋关节或膝关节吗？",
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1}，{2}先见见{3}一百个{4}像您这样的人。",
   "Before": "点头之前",
-  "After {1} hip and knee operations in England, people told the NHS what they could do again.": "英格兰{1}例换髋和换膝手术之后，人们告诉了NHS，自己能重新做些什么。",
+  "In three years, after {1} hip and knee operations in England, people told the NHS what they could do again.": "三年间，英格兰{1}例换髋换膝手术后，人们告诉了NHS，自己能重新做些什么。",
   "An example: she can't kneel now": "举个例子：她现在跪不下来",
   "{1} women like her, with a disability, could kneel again with little or no difficulty.": "像她这样有残疾的女性，{1}能重新跪下来，不费劲或只费一点劲。",
   "Everyone with a new knee: {1}.": "所有换膝的人：{1}。",

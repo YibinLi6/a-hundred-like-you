@@ -33,7 +33,7 @@ const sentences = {
   "Thinking about a new hip or knee?": "¿Está pensando en una prótesis de cadera o de rodilla?",
   "{1} you say yes,{2} meet{3} a hundred{4} people like you.": "{1} de decir que sí,{2} conozca{3} a cien{4} personas como usted.",
   "Before": "Antes",
-  "After {1} hip and knee operations in England, people told the NHS what they could do again.": "Después de {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
+  "In three years, after {1} hip and knee operations in England, people told the NHS what they could do again.": "En tres años, tras {1} operaciones de cadera y rodilla en Inglaterra, la gente contó al NHS qué podía volver a hacer.",
   "An example: she can't kneel now": "Ejemplo: ella ahora no puede arrodillarse",
   "{1} women like her, with a disability, could kneel again with little or no difficulty.": "{1} mujeres como ella, con discapacidad, pudieron volver a arrodillarse con poca o ninguna dificultad.",
   "Everyone with a new knee: {1}.": "Entre todos los operados: {1}.",
