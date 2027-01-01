@@ -187,6 +187,8 @@
   .fridge-paper { --u: var(--type-letter, 9pt); min-height: 256mm; }
   .fridge-paper a { color: inherit; text-decoration: none; }
   .fridge-row, .fridge-calls { break-inside: avoid; }
+  /* Letter is short, and a printer can break a line once more than the screen did, on which the type was fitted. */
+  .fridge-row { padding-block: calc(.4 * var(--u)); }
 }
 /* A4 is narrower and taller than Letter. */
-@media print and (max-aspect-ratio: 73/100) { .fridge-paper { --u: var(--type-a4, 9pt); min-height: 273.5mm; } }
+@media print and (max-aspect-ratio: 73/100) { .fridge-paper { --u: var(--type-a4, 9pt); min-height: 273.5mm; } .fridge-row { padding-block: calc(.5 * var(--u)); } }
