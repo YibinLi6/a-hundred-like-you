@@ -190,11 +190,18 @@ export function citeGuardAfterATap(world) {
       before: listen,
     });
     assert.match(await column(page, "partner"), /CiteGuard is looking\./);
+    // Their tap is answered at once: it looks. Then they go on.
+    await page.waitForFunction(() => globalThis.said.includes("says: CiteGuard is looking."));
     await goTo(page, { scene: "answer", view: "found", refs: ["RTG:knee-kneel"], question: "knee-kneel" });
     await page.locator("#found .lone").waitFor();
-    const before = await heard(page);
+    const before = await page.evaluate(() => globalThis.said.length);
     await isThrough(page, 6);
-    assert.deepEqual(await heard(page), before);
+    await page.waitForTimeout(1200);
+    const after = await page.evaluate((from) => globalThis.said.slice(from), before);
+    assert.deepEqual(
+      after.filter((line) => /CiteGuard|withdrawn/.test(line)),
+      [],
+    );
   });
 
   test("when it can't be reached, whoever listens hears what that means, too", async (t) => {

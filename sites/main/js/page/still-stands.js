@@ -33,17 +33,18 @@ const howFar = ({ done, studies }) => t`CiteGuard has looked up ${done}\u00A0of\
  *
  * :param says: () => the element with the words
  */
-async function ask({ citeGuard }, studies, box, says) {
+async function ask({ citeGuard, places }, studies, box, says) {
+  const at = places.now;
   box.style.minHeight = `${box.offsetHeight}px`;
   const asking = citeGuard.ask(studies);
   says().focus({ preventScroll: true });
-  tell(t`CiteGuard is looking.`, () => citeGuard.now !== null && says().isConnected && !says().closest("[hidden]"));
+  tell(t`CiteGuard is looking.`, () => citeGuard.now !== null);
   await asking;
   const words = says(),
     lines = words.querySelectorAll("p");
   tell(
     [...(lines.length > 0 ? lines : [words])].map((one) => one.textContent).join(" "),
-    () => !words.closest("[hidden]"),
+    () => places.now === at && !words.closest("[hidden]"),
   ); // they may have gone on to another scene
 }
 
