@@ -463,7 +463,7 @@ export function answer(world) {
       const kept = visitWith(ids.slice(0, 6));
       kept.visit.taps = visitWith(ids).visit.taps;
       const page = await openPage(t, world.sites, { kept, place: { scene: "sheet" } });
-      for (const { id, kind } of asked) {
+      for (const { id, kind, others: groups } of asked) {
         await goTo(page, { scene: "answer", question: id });
         await answered(page);
         // This visitor has said something that counts for the pain, too. So the line is about people like them.
@@ -475,11 +475,13 @@ export function answer(world) {
           );
         else assert.equal(await pain(page).isVisible(), false, id);
         assert.equal(await page.locator("#answer .aside").count(), id === "knee-kneel" ? 1 : 0, id);
-        // With the big number, those behind it, and nobody twice: a hundred. Of two lines the first counts both together.
+        // With the big number, those behind it, and nobody twice: a hundred. Of two lines the first counts both together,
+        // unless its words name a trouble that those people had.
         const counts = [await textOf(page, "#answer .figure"), ...(await others(page))].map((line) =>
           /fewer than/i.test(line) ? 0 : /more than/i.test(line) ? 100 : Number(/\d+/.exec(line)[0]),
         );
-        if (counts.length === 3 && counts[1] > 0) counts[1] -= counts[0];
+        const isTogether = !/had it on some|often |got in the way|called it fair/.test(groups[0].text);
+        if (isTogether && counts.length === 3 && counts[1] > 0) counts[1] -= counts[0];
         assert.equal(
           counts.reduce((a, b) => a + b),
           100,
