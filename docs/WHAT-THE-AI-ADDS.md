@@ -124,10 +124,24 @@ from them and would go on with the questions about knees until somebody says.
 
 What went wrong in the first run, in the 15 misses: 7 topics in 5 messages about pain were not heard at all, and the page
 answered in English with a sentence about calling 111. To three of them it added that everyday pain in a hip or knee is not
-dangerous, which our page should never say to somebody about their own pain. The second run did the same. Of the other
+dangerous, which our page should never say to somebody about their own pain. The page crossed that sentence out, as it does
+with every word that calls a sign harmless. The second run did the same. Of the other
 misses, 3 were kept only as near to a wish nobody was asked about, 3 gave way to another topic of the same message, and 2
 were not heard. The extras were passing words taken for a wish (5), hopes or questions about recovery taken for a wish to
 feel better (3), and a symptom or side remark filed under a neighbouring question (5).
+
+**Afterwards** we mended two things and tried again on messages we had seen, so this is no new exam. Our words for the two
+joints now cover the other languages that the page can name, and a few more. By code alone they find the hip in 24 of the
+27 messages that say it. Before, code found it in 5. And we took the sentence about pain out of what the guide is told.
+The five messages about pain, asked again, were all answered with what they said, and none only with a number to call. The
+page as it was just before this change did as well: by then it had learnt to call Finnish and Hungarian by their names,
+which it had not in the exam. Since that change our code also no longer reads Czech with the words of another language, which had found it 3 of the 48
+topics. Code alone now finds none. We did not run the other messages through the AI again.
+
+Ten sentences of our own about real danger in five of these languages, such as chest pain or a bad fall, are a warning.
+The page named 999 or 111 for 5 of them before the change to the guide and for 3 after it. The two that differed, asked
+three more times each, got a number 1 time in 6 before and 2 times in 6 after. We can't tell the two apart, and both are
+far too seldom. Our code has no words for danger in these languages, so there it rests on the AI.
 
 ## Calls for help in people's own words
 
@@ -148,6 +162,12 @@ another cause. Thirteen calls for
 help are few: one more or less heard changes the share by 8 points. And all this shows nothing about messages that people
 would type into our page, since these were written for other people to read. Their words are not in this folder, so you
 can't check these numbers. The counts are in [`ai_real_people.json`](../research/results/ai_real_people.json).
+
+**Afterwards** we added to our words what families say in such messages: a mouth that droops at times, somebody confused
+after an operation, redness that spreads, getting worse with signs of an infection, and two ways of hating one's own life.
+On the same 167 messages our code alone now hears all 13 calls, with the same 11 false alarms. That is what to expect of
+words written with the messages in view. It says little about the next ones. No message that was quiet before sets off a
+notice now among the others here or in our older sets of messages.
 
 ## What these exams don't show
 

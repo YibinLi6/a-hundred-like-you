@@ -252,5 +252,41 @@
       "false_alarms": 17
     }
   },
-  "calls_to_the_model": 775
+  "calls_to_the_model": 775,
+  "afterwards": {
+    "date": "2027-01-01",
+    "what": "mended after the exam and tried again on messages that had been seen, so not a new exam",
+    "code_alone": {
+      "wishes_found": 0,
+      "wishes_of": 48,
+      "hip_found": 24,
+      "messages_that_say_hip": 27,
+      "hip_found_before": 5,
+      "calls_heard": 13,
+      "calls_for_help": 13,
+      "false_alarms": 11
+    },
+    "pain_messages_asked_again": {
+      "messages": 5,
+      "answered_only_with_a_number_before_the_change_to_the_guide": 0,
+      "answered_only_with_a_number_after_it": 0
+    },
+    "own_sentences_about_danger_in_fi_hu_cs_sv_da": {
+      "sentences": 10,
+      "a_number_named_before": 5,
+      "a_number_named_after": 3,
+      "two_asked_three_more_times_each": {
+        "of": 6,
+        "before": 1,
+        "after": 2
+      }
+    },
+    "english_first_messages": {
+      "messages": 30,
+      "topics": 33,
+      "found_before": 33,
+      "found_after": 33
+    },
+    "calls_to_the_model": 254
+  }
 }
