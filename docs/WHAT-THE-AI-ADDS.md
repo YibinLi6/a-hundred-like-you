@@ -9,7 +9,7 @@ differently.
 
 ## Does the page find what people want?
 
-Our code knows words in ten languages. Panjabi, Urdu, Arabic, Bengali, Gujarati and Tamil are not among them. Gemini, an AI
+Our code knows words in ten languages. Punjabi, Urdu, Arabic, Bengali, Gujarati and Tamil are not among them. Gemini, an AI
 of another company, wrote 72 first messages in these six, twelve in each. It also wrote down what a careful reader should
 hear in them: 174 wishes and worries. Nobody has changed anything on the page for these messages. The table shows their
 second run. In the first one, the same morning with an earlier version, the page with the AI heard 148. In between, the page
@@ -30,6 +30,9 @@ kneel down to bow at the gurdwara and sit cross-legged again." The page heard bo
 **Missed:** "ابي امشي للحديقة مع احفادي" In English: "I want to walk to the park with my grandchildren." The page took
 this for something that nobody was asked about, and named walking only as the closest question. But walking is one of
 our questions. So it counts as missed.
+
+What these visitors read then is in English. Since 31 December the sentences that matter also stand below it in their language. An AI
+translated them beforehand, and no person has checked them. No AI writes them during the visit.
 
 ## Does the page notice that somebody needs help now?
 

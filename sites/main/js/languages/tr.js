@@ -2,8 +2,8 @@
 // have to fit the figure.
 
 const JOINT = {
-  knee: { word: "diz", inside: "dizinde", its: "dizi", from: "dizinden" },
-  hip: { word: "kalça", inside: "kalçasında", its: "kalçası", from: "kalçasından" },
+  knee: { word: "diz", inside: "dizinde", state: "dizinin", its: "dizi", from: "dizinden" },
+  hip: { word: "kalça", inside: "kalçasında", state: "kalçasının", its: "kalçası", from: "kalçasından" },
 };
 
 const COULD = {
@@ -11,41 +11,43 @@ const COULD = {
   pain: ({ inside }) => `${inside} hiç ağrı duymuyordu ya da yalnızca çok hafif ağrı duyuyordu`,
   sudden: ({ inside }) => `${inside} ani ve keskin ağrı duymuyordu ya da dört haftada yalnızca bir iki gün duyuyordu`,
   night: ({ word }) => `geceleri yatakta ${word} ağrısı çekmiyordu ya da dört haftada yalnızca bir iki gece çekiyordu`,
-  wash: ({ its }) => `${its} çok az sorun çıkararak ya da hiç çıkarmadan yıkanıp kurulanabiliyordu`,
-  transport: ({ its }) => `${its} çok az sorun çıkararak ya da hiç çıkarmadan arabaya binip inebiliyor veya toplu taşıma kullanabiliyordu`,
+  wash: ({ its }) => `${its} yüzünden çok az sorun yaşayarak ya da hiç sorun yaşamadan yıkanıp kurulanabiliyordu`,
+  transport: ({ its }) => `${its} yüzünden çok az sorun yaşayarak ya da hiç sorun yaşamadan arabaya binip inebiliyor veya toplu taşıma kullanabiliyordu`,
   walk: () => "şiddetli ağrı duymadan çeyrek saatten uzun yürüyebiliyordu",
-  stand: ({ inside }) => `yemekten sonra ${inside} az ağrıyla ya da ağrısız sandalyeden kalkabiliyordu`,
+  stand: ({ inside }) => `yemekten sonra sandalyeden, ${inside} az ağrıyla ya da hiç ağrı duymadan kalkabiliyordu`,
   limp: ({ its }) => `${its} yüzünden topallamıyordu ya da yalnızca ara sıra topallıyordu`,
-  work: () => "her zamanki işini ve ev işlerini çok az ağrıyla ya da ağrısız yapabiliyordu",
+  work: () => "her zamanki işini ve ev işlerini ağrı yüzünden çok az aksatarak ya da hiç aksatmadan yapabiliyordu",
   giveway: () => "dizinin boşalabileceğini hissetmiyordu ya da yalnızca ara sıra hissediyordu",
-  socks: () => "çoraplarını çok az zorlanarak ya da hiç zorlanmadan kendisi giyebiliyordu",
+  socks: () => "çoraplarını ya da külotlu çorabını çok az zorlanarak ya da hiç zorlanmadan kendisi giyebiliyordu",
   shop: () => "evin alışverişini çok az zorlanarak ya da hiç zorlanmadan kendi başına yapabiliyordu",
   stairs: ({ word }) => `çok az zorlanarak ya da hiç zorlanmadan bir kat merdiven ${word === JOINT.knee.word ? "inebiliyordu" : "çıkabiliyordu"}`,
-  better: ({ word }) => `${word} sorunlarının eskisinden çok daha iyi olduğunu söyledi`,
+  better: ({ state }) => `${state} eskisinden çok daha iyi olduğunu söyledi`,
   result: () => "sonucun iyi, çok iyi ya da mükemmel olduğunu söyledi",
-  again: ({ from }) => `aynı ${from} yeniden ameliyat olmuştu`,
-  readmitted: () => "ameliyattan sonra yeniden hastaneye yatmıştı",
+  again: ({ from }) => `o zamana kadar aynı ${from} yeniden ameliyat olmuştu`,
+  readmitted: () => "o zamana kadar yeniden hastaneye yatmıştı",
   wound: () => "yarayla ilgili sorun yaşadığını söyledi",
   urine: () => "idrarla ilgili sorun yaşadığını söyledi",
   bleeding: () => "kanama yaşadığını söyledi",
-  allergy: () => "bir ilaca alerji ya da tepki gösterdiğini söyledi",
+  allergy: () => "bir ilaca karşı alerjisi ya da reaksiyonu olduğunu söyledi",
 };
 
 // What became of the others: first those who came close. After a worry it is everybody else.
-const HARDER = ["ayrıca {n} kişi daha çok zorlanarak yapabiliyordu", "{n} kişi yapamıyordu"];
+const HARDER = ["{n} kişi de yapabiliyordu, ama daha fazla zorlanarak", "{n} kişi yapamıyordu"];
 const NOT_SO = ["{n} kişide bu olmadı"];
+const NOT_SAID = ["{n} kişi böyle bir şey söylemedi"];
 const OTHERS = {
   kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
   pain: ["ayrıca {n} kişi hafif ağrı duyuyordu", "{n} kişi orta ya da şiddetli ağrı duyuyordu"],
   night: ["{n} kişi bazı geceler çekiyordu", "{n} kişi çoğu gece ya da her gece çekiyordu"],
   sudden: ["{n} kişi bazı günler duyuyordu", "{n} kişi çoğu gün ya da her gün duyuyordu"],
   walk: ["ayrıca {n} kişi 5 ile 15 dakika arası yürüyebiliyordu", "{n} kişi yalnızca evin içinde yürüyebiliyor ya da hiç yürüyemiyordu"],
-  stand: ["ayrıca {n} kişi orta şiddette ağrıyla yapabiliyordu", "{n} kişi çok şiddetli ağrı duyuyordu"],
+  stand: ["{n} kişi de yapabiliyordu, ama orta şiddette ağrıyla", "{n} kişi çok şiddetli ağrı duyuyordu"],
   limp: ["{n} kişi sık sık topallıyordu", "{n} kişi çoğu zaman ya da her zaman topallıyordu"],
   work: ["{n} kişiyi ağrı orta derecede engelliyordu", "{n} kişiyi çok ya da tümüyle engelliyordu"],
   giveway: ["{n} kişi bunu sık sık hissediyordu", "{n} kişi bunu çoğu zaman ya da her zaman hissediyordu"],
-  better: ["ayrıca {n} kişi biraz daha iyi dedi", "{n} kişi aynı ya da daha kötü dedi"],
-  result: ["{n} kişi orta dedi", "{n} kişi kötü dedi"],
+  better: ["ayrıca {n} kişi “biraz daha iyi” dedi", "{n} kişi “aynı ya da daha kötü” dedi"],
+  wound: NOT_SAID, urine: NOT_SAID, bleeding: NOT_SAID, allergy: NOT_SAID,
+  result: ["{n} kişi “orta” dedi", "{n} kişi “kötü” dedi"],
 };
 
 // How the age mattered, where it did.
@@ -65,10 +67,10 @@ export default {
 
   between: [", ", ", ", "."],
   thanBefore: ["100 kişiden {n} kişide durum ameliyattan öncesine göre daha iyiydi", "{n} kişide aynıydı", "{n} kişide daha kötüydü", "100 kişiden {n} kişide durum ameliyattan önceki gibiydi", "kimsede daha kötü değildi"],
-  worseFirst: (joint) => [`${JOINT[joint].word} sorunlarının eskisiyle aynı ya da daha kötü olduğunu söyledi`, "{n} kişi çok daha iyi dedi"],
+  worseFirst: (joint) => [`${JOINT[joint].word} sorunlarının eskisiyle aynı ya da daha kötü olduğunu söyledi`, "{n} kişi “çok daha iyi” dedi"],
 
-  within: (usual, low, high) => `Böyle bir sayı yalnızca rastlantıyla da ortaya çıkabilir: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç yalnızca rastlantıyla ${low} ile ${high} arasında çıkar.`,
-  outside: (usual, low, high) => `Olağan sonuçtan bu kadar uzak bir sayı yalnızca rastlantıyla pek sık çıkmaz: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç yalnızca rastlantıyla ${low} ile ${high} arasında çıkar, ama hepsinde değil.`, // not read yet
+  within: (usual, low, high) => `Böyle bir sayı yalnızca rastlantıyla da ortaya çıkabilir: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç rastlantıyla ${low} ile ${high} arasında çıkar.`, // not read yet
+  outside: (usual, low, high) => `Olağan sonuçtan bu kadar uzak bir sayı yalnızca rastlantıyla sık çıkmaz: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç rastlantıyla ${low} ile ${high} arasında çıkar, ama hepsinde değil.`, // not read yet
   far: (usual, low, high) => `Tek başına rastlantı bu farkı açıklamaya yetmez: ${usual}, bu kadar yanıt alan hastanelerin çoğunda ise sonuç rastlantıyla ${low} ile ${high} arasında çıkar.`, // not read yet
   usual: (n, alike) => `${alike ? "ameliyattan önce benzer durumda olanlarda" : "tüm İngiltere'de"} olağan sonuç 100 kişiden ${n} kişidir`, // not read yet
   form: (usual) => `${usual}, ama fark formdan kaynaklanabilir: bu hastanenin birçok formu herhalde başka bir yolla toplanmış.`,

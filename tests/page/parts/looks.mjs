@@ -115,7 +115,7 @@ async function atRest(page, selector) {
 }
 
 /** What the guide's bar cuts in two, once the last words have come. While they change nothing moves. */
-async function cutAtRest(page) {
+export async function cutAtRest(page) {
   let cut = [];
   for (let i = 0; i < 8; i += 1) {
     await settled(page);

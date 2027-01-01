@@ -52,8 +52,10 @@ const sentences = ({ lines, alone }, above) =>
  * goOn()   is called when the visitor wants an answer to their words all the same. After the notice about wanting to die it
  *          is not: that one only closes, and what they wrote stands where they typed it. No AI reads it unless they send it again
  * where()  the box they typed in, as { putBack(words), focus() }. It is the guide's, unless the page has another one
+ * also()   resolves to what else stands in the notice our code has found, or to null. The notice does not wait for it. It is
+ *          help(notice), which returns { title, says, goOn }: an element for each place, or null
  */
-export function urgentNotice({ agents, guide, goOn, where = () => guide }) {
+export function urgentNotice({ agents, guide, goOn, where = () => guide, also = async () => null }) {
   const sheet = panel({
     name: "urgent",
     title: "",
@@ -165,6 +167,14 @@ export function urgentNotice({ agents, guide, goOn, where = () => guide }) {
         sentences(notice, alone ? numbersOf(notice) : [call]),
         onward(notice, "btn line"),
       );
+      const button = sheet.body.querySelector("button");
+      also().then((help) => {
+        if (!help || !button.isConnected) return; // another notice may have taken its place
+        const { title, says, goOn: go } = help(notice);
+        if (title) sheet.title.append(title);
+        if (says) button.parentElement.before(says);
+        if (go) button.append(go);
+      });
     },
     /** Ends once no notice stands in front of the page. Nothing else comes in front of one. */
     closed: () =>

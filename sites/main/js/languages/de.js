@@ -1,8 +1,8 @@
 // What the guide says in German. See en.js.
 
 const JOINT = {
-  knee: { inside: "im Knie", withIt: "mit dem Knie", because: "wegen des Knies", pain: "Knieschmerzen", trouble: "Kniebeschwerden", same: "am selben Knie", joint: "Kniegelenks" },
-  hip: { inside: "in der Hüfte", withIt: "mit der Hüfte", because: "wegen der Hüfte", pain: "Hüftschmerzen", trouble: "Hüftbeschwerden", same: "an derselben Hüfte", joint: "Hüftgelenks" },
+  knee: { inside: "im Knie", goes: "ihrem Knie", withIt: "mit dem Knie", because: "wegen des Knies", pain: "Knieschmerzen", trouble: "Kniebeschwerden", same: "am selben Knie", joint: "Kniegelenks" },
+  hip: { inside: "in der Hüfte", goes: "ihrer Hüfte", withIt: "mit der Hüfte", because: "wegen der Hüfte", pain: "Hüftschmerzen", trouble: "Hüftbeschwerden", same: "an derselben Hüfte", joint: "Hüftgelenks" },
 };
 
 const COULD = {
@@ -17,12 +17,12 @@ const COULD = {
   limp: ({ because }) => `hinkten ${because} nicht, oder nur ab und zu`,
   work: () => "konnten ihre übliche Arbeit und den Haushalt machen, und Schmerzen störten dabei kaum oder nicht",
   giveway: () => "hatten nicht das Gefühl, dass das Knie nachgeben könnte, oder nur ab und zu",
-  socks: () => "konnten sich mit wenig oder keiner Mühe selbst Socken oder Strümpfe anziehen",
+  socks: () => "konnten sich mit wenig oder keiner Mühe selbst Socken, Strümpfe oder eine Strumpfhose anziehen",
   shop: () => "konnten die Einkäufe für den Haushalt mit wenig oder keiner Mühe allein erledigen",
   stairs: ({ inside }) => `konnten mit wenig oder keiner Mühe eine Treppe ${inside === JOINT.knee.inside ? "hinuntergehen" : "hinaufgehen"}`,
-  better: ({ trouble }) => `sagten, ihre ${trouble} seien viel besser als vorher`,
+  better: ({ goes }) => `sagten, ${goes} gehe es viel besser als vorher`,
   result: () => "nannten das Ergebnis gut, sehr gut oder ausgezeichnet",
-  again: ({ same }) => `waren ${same} noch einmal operiert worden`,
+  again: ({ same }) => `waren inzwischen schon noch einmal ${same} operiert worden`,
   readmitted: () => "waren seit der Operation noch einmal im Krankenhaus gewesen",
   wound: () => "berichteten von Problemen mit der Wunde",
   urine: () => "berichteten von Problemen beim Wasserlassen",
@@ -33,6 +33,7 @@ const COULD = {
 // What became of the others: first those who came close. After a worry it is everybody else.
 const HARDER = ["{n} weitere konnten es, aber mit mehr Mühe", "{n} konnten es nicht"];
 const NOT_SO = ["bei {n} war das nicht so"];
+const NOT_SAID = ["{n} berichteten nicht davon"];
 const OTHERS = {
   kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
   pain: ["{n} weitere hatten leichte Schmerzen", "{n} hatten mäßige oder starke Schmerzen"],
@@ -41,9 +42,10 @@ const OTHERS = {
   walk: ["{n} weitere konnten 5 bis 15 Minuten gehen", "{n} konnten nur in der Wohnung oder gar nicht gehen"],
   stand: ["{n} weitere konnten es, aber mit mäßigen Schmerzen", "{n} hatten sehr starke Schmerzen"],
   limp: ["{n} hinkten oft", "{n} hinkten meistens oder immer"],
-  work: ["{n} störte der Schmerz mäßig", "{n} störte er sehr oder völlig"],
+  work: ["bei {n} störte der Schmerz mäßig", "bei {n} störte er sehr oder völlig"],
   giveway: ["{n} hatten es oft", "{n} hatten es meistens oder immer"],
-  better: ["{n} weitere nannten sie etwas besser", "{n} nannten sie gleich oder schlechter"],
+  better: ["{n} weitere sagten, es gehe etwas besser", "{n} sagten, es sei gleich geblieben oder schlechter geworden"],
+  wound: NOT_SAID, urine: NOT_SAID, bleeding: NOT_SAID, allergy: NOT_SAID,
   result: ["{n} nannten es mittelmäßig", "{n} nannten es schlecht"],
 };
 
@@ -84,7 +86,7 @@ export default {
   withHips: (figures) => `Bei einer neuen Hüfte waren es ${figures}, und wie viele gestorben sind, hat hier niemand gezählt.`,
   notCounted: "Wie viele gestorben sind und wie es denen ging, die nicht geantwortet haben, hat hier niemand gezählt.",
 
-  notAForecast: "So ging es anderen, und es sagt nicht, wie es Ihnen gehen wird.",
+  notAForecast: "So ging es anderen, und das sagt nicht, wie es Ihnen gehen wird.",
   tooFew: "Für Menschen, denen es vor der Operation ähnlich ging wie Ihnen, gibt es zu wenige Antworten für eine verlässliche Zahl, deshalb ist das die Zahl für alle zusammen.", // not read yet
   tooFewThere: (place) => `Zu wenige Menschen, die in ${place} operiert wurden, haben darauf geantwortet, um etwas Verlässliches zu sagen.`,
   notUsed: (place) => `Die Antworten der Menschen, die in ${place} operiert wurden, werden hierfür nicht benutzt, weil beim Erfassen etwas schiefgegangen ist.`,

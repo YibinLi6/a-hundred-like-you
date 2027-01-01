@@ -7,6 +7,7 @@ import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
 import { hasBeenDone } from "../life.js";
 import { since } from "../since.js";
+import { hers } from "./hers.js";
 import { noteBelow } from "./notes.js";
 import { HER } from "./whose.js";
 import { widestWord } from "./widest.js";
@@ -62,6 +63,7 @@ export function about(page) {
   );
   const reason = el("span", {}, REASON, SPACE, asksWhy, " ");
   const same = el("p", { class: "same t-label" });
+  const madeBy = el("span"); // who has put it into the visitor's language
   const stand = el("div", { class: "stand", dataset: { stand: "" } });
   fill(
     section,
@@ -74,7 +76,7 @@ export function about(page) {
       more,
       ballot,
       ways,
-      el("p", { class: "promise" }, reason, el("b", {}, SAY.stays)),
+      el("p", { class: "promise" }, reason, el("b", {}, SAY.stays), madeBy),
       because,
       same,
       stand,
@@ -191,15 +193,19 @@ export function about(page) {
     const { ask: asked, rest } = inTwo(ask);
     title.style.setProperty("--widest", widestWord(asked, CLOSE));
     fill(title, asked);
+    fill(madeBy, hers.madeBy());
     fill(
       more,
+      hers.line("asked", asked),
       conditions &&
         el(
           "ul",
           { class: "conditions" },
-          conditions.map((item) => el("li", {}, t(item))),
+          conditions.map((item) => el("li", {}, t(item), hers.line("", t(item)))),
         ),
-      [asBefore(name), rest, noteBelow(name, note, page.whose)].filter(Boolean).map((text) => el("p", {}, text)),
+      [asBefore(name), rest, noteBelow(name, note, page.whose)]
+        .filter(Boolean)
+        .map((text) => el("p", {}, text, hers.line("", text))),
     );
     ballot.classList.add("fresh");
     fill(
@@ -213,6 +219,7 @@ export function about(page) {
             onClick: ({ currentTarget }) => tap(name, answer, currentTarget),
           },
           el("span", { class: "whole-words" }, t(answer.label)),
+          hers.line("", t(answer.label)),
         ),
       ),
     );

@@ -336,7 +336,7 @@ export function ears(world) {
     await page.locator(".voice p", { hasText: "Ich habe " }).waitFor();
     for (const part of ["#heard .band q", "#guide .caption .sub", ".voice p"])
       assert.deepEqual(await voices(part), ["de"], part);
-    assert.deepEqual(await voices("#heard .band p"), ["en"], "what people were asked is still English");
+    assert.deepEqual(await voices("#heard .band p"), ["en", "de"], "what people were asked, and the same in German");
     await page.getByRole("button", { name: "Everything said so far" }).click();
     for (const who of ["visitor", "guide"]) assert.deepEqual(await voices(`.talk .by-${who} [dir=auto]`), ["de"], who);
   });

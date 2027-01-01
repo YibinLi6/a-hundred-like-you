@@ -35,7 +35,7 @@ Below that it answers what everybody asks next: **why 12 and not 30?** It counts
 
 We pay for a small amount of AI every day, for all visitors together. When that is used up, the page says so, and code does the agents' part: it matches your words, and at our two other websites code finds the answer. Some questions that you type have to wait then, and so does Endpoint Primer, whose agent needs an AI. A key of your own or a model on your computer brings the agents back.
 
-Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the page follows. The sheet for the appointment then includes an English copy for the surgeon. The guide itself answers in ten languages. An AI made the translations. [Who has checked them](docs/LANGUAGES.md) is written down.
+Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el huerto* or *我想重新在花园里跪下来干活*, and the page follows. The sheet for the appointment then includes an English copy for the surgeon. Write in Punjabi, Urdu, Bengali, Gujarati, Tamil, Arabic, Polish, Romanian, Portuguese, Italian, French, German or Turkish, and the page stays in English, but the sentences that matter stand below it in your language, too: the question people were asked, its answers, and how it went. The guide itself answers in ten languages. An AI made the translations, and no person has checked them. [Who has checked them](docs/LANGUAGES.md) is written down.
 
 ## Who asks whom
 

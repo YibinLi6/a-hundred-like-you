@@ -306,6 +306,14 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
     }); // nobody waits for that
   };
 
+  /** Somebody who doesn't write in English has the few sentences that matter in their own language, too: hers.js. */
+  page.inHers = Promise.resolve(); // ends when the second language is there, or when there is none
+  const asWell = () => {
+    if (visit.finder.english) return;
+    page.inHers = import("./her-language.js").then(({ learn }) => learn(page)).catch(() => {}); // without it the page is in English
+    return page.inHers;
+  };
+
   // The page was loaded again while an AI was reading. Nobody has answered, so the words go back into the box, and count as not said.
   const isUnread = saved && history.state?.place?.view === "listening";
 
@@ -318,7 +326,7 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
         ),
       );
     if (saved) visit.restore(saved.visit); // cards and the hospital come when their desks answer
-    if (visit.text) await learn(); // before anything is drawn, because what they wrote says whose knee it is
+    if (visit.text) await Promise.all([learn(), asWell()]); // before anything is drawn, because what they wrote says whose knee it is
     page.voice = openVoice(page, { base, saved: saved?.agents });
     page.story = new Story({ visit, agents: page.voice.agents, notes: saved?.story });
     page.citeGuard = citeGuard(page);
@@ -396,6 +404,9 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
   // With the other joint come other questions. The old rounds keep their numbers, because steps in the history lead to them.
   visit.on("change", ({ what }) => {
     if (what === "joint") page.rounds = page.rounds.map(() => []);
+  });
+  visit.on("change", ({ what }) => {
+    if (what === "words") asWell();
   });
   visit.on("change", keep);
   page.voice.agents.on("said", keep);

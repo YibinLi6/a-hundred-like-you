@@ -106,7 +106,7 @@ export function sayAnswer(question, answer) {
   const likeYou = answer.chosen !== "everyone";
   const newJoint = NEW_JOINT[question.joint];
   const number = sayNumber(step.share);
-  const did = t(question.can);
+  const did = t(question.can, number);
   const sentence = likeYou
     ? t`About six months after ${newJoint}, ${number} of 100 people like you ${did}.`
     : t`About six months after ${newJoint}, ${number} of 100 people ${did}.`;
