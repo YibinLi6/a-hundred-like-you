@@ -34,10 +34,12 @@ async function button(page, where, name) {
 
 /**
  * A visit that has come to the page for the appointment: our two desks have sent what they know about kneeling. It has no AI,
- * because neither of the two websites that are asked from there needs one.
+ * because neither of the two websites that are asked from there needs one. The page for the fridge asks Sow Clock only
+ * for somebody who has asked what they can sow.
  */
 const VISIT = visitWith([{ quote: "kneel in my garden", question: "knee-kneel" }], {
   off: true,
+  words: ["kneel in my garden", "What can I sow in June?"],
   taps: { sex: "woman" },
   asked: ["knee-kneel"],
 });
