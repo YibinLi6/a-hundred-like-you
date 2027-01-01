@@ -992,9 +992,9 @@ export function languages(world) {
       await openSlips(page);
       await page.getByRole("button", { name: language.askBoth }).click();
       await checkStudies(page);
-      await page.locator("#asked", { hasText: "259" }).waitFor(); // CiteGuard is asked, too
       await page.locator("#asked").click();
       const list = page.locator("dialog.asked[open] section:nth-of-type(2)");
+      await list.locator("q").nth(2).waitFor(); // CiteGuard is asked, too
       for (const more of await list.locator("summary").all()) await more.click();
       assert.deepEqual(
         await list.locator("q").evaluateAll((all) => all.map((one) => one.lang)),

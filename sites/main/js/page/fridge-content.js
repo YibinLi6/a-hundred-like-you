@@ -36,7 +36,7 @@ function poseOf(page, when) {
 }
 
 /**
- * The page as it is now: { title, about, rows, calls, from, small, desks, note }. A line of a website that has not had its
+ * The page as it is now: { title, about, rows, calls, from, small, note }. A line of a website that has not had its
  * turn is there, too.
  *
  * :param asks: what fridgeAsks() returned
@@ -77,8 +77,7 @@ export function contentOf(page, asks, { when, waiting, late, there }) {
     rows: some,
     calls: CALLS[joint ?? "either"],
     from,
-    desks: count?.desks,
-    small: smallType({ from, clock: clock?.name, desks: count?.desks }),
+    small: smallType({ from, clock: clock?.name }),
     note: page.example?.note,
   };
 }

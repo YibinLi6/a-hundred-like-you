@@ -169,8 +169,7 @@ export function pulled(world) {
       assert.match(said.figure, figure);
       assert.match(said.found, found);
       nothingWent(went, plug);
-      if (plug === "recovery")
-        assert.equal(await page.locator("#asked").getAttribute("aria-label"), "Who did what: 258 of 259 sites");
+      if (plug === "recovery") assert.equal(await textOf(page, "#asked"), "Who did what");
 
       const pdf = await page.pdf({ format: "A4" });
       assert.equal(pagesOf(pdf), 1, "the sheet still fits on one page");

@@ -110,7 +110,7 @@ export function secondTap(world) {
       const { page } = await asked(t, { width, height, site: { wait: 150 } });
       await checked(page);
       assert.equal(await titleOf(page), "Three other websites have answered.");
-      assert.equal(await textOf(page, "#asked"), "259 websites");
+      assert.equal(await textOf(page, "#asked"), "Who did what");
       const [advice, research] = [await refsOn(page, "recovery"), await refsOn(page, "evidence")],
         numbers = numbersOf(...research);
       // The papers of the second desk begin below the window. Where there is room, its first one is named above.
@@ -315,7 +315,7 @@ export function secondTap(world) {
       "CiteGuard, another team's website CiteGuard can't be reached right now. That says nothing about the studies.",
     );
     assert.equal(await titleOf(page), "Two other websites have answered.");
-    assert.equal(await textOf(page, "#asked"), "258 of 259 sites");
+    assert.equal(await textOf(page, "#asked"), "Who did what");
   });
 
   test("a study that has been withdrawn is named there, and its card says it", async (t) => {
@@ -397,21 +397,12 @@ export function secondTap(world) {
     );
   });
 
-  test("the link at the top counts websites only where there is room to say what they are", async (t) => {
-    const LONG = "256 websites that we run",
-      ADDED = `Your browser has just added up NHS answers from ${LONG}`;
-    for (const [width, says] of [
-      [1440, ADDED],
-      [1360, ADDED],
-      [1359, LONG],
-      [1024, LONG],
-      [1023, "Who did what"],
-      [390, "Who did what"],
-    ]) {
+  test("the link at the top says Who did what at every width, to the eye and to a screen reader", async (t) => {
+    for (const width of [1440, 1024, 390]) {
       const { page } = await open(t, { width, height: 800 });
-      await page.locator("#asked", { hasText: "256" }).waitFor();
-      assert.equal(await textOf(page, "#asked"), says);
-      assert.equal(await page.locator("#asked").getAttribute("aria-label"), `Who did what: ${ADDED}`);
+      await page.locator("#asked").waitFor();
+      assert.equal(await textOf(page, "#asked"), "Who did what");
+      assert.equal(await page.locator("#asked").getAttribute("aria-label"), null);
       const all = (await boxes(page, ".top > *")).filter((one) => one.width > 0);
       assert.ok(
         all.slice(1).every(({ left }, i) => left >= all[i].right),

@@ -63,19 +63,21 @@ const IN_SENTENCE = { recovery: t`our recovery desk`, evidence: t`our evidence d
 const FILLED = [null, t`One website filled it in.`, t`Two websites filled it in.`, t`Three websites filled it in.`];
 
 /** "259 websites filled it in." `from` are the kinds of websites with a line on the page, "hospitals" for all of theirs together. */
-export function sayFilled({ from, desks }, clock) {
+export function sayFilled({ from }, clock) {
   const sites = from.filter((kind) => kind !== "hospitals").length;
   return together(
-    from.includes("hospitals") ? t`${desks + sites} websites filled it in.` : FILLED[sites],
+    FILLED[sites],
     from.includes("garden") && t`${clock} is another team's.`,
+    from.includes("hospitals") && t`The last row is our count.`,
   );
 }
 
 /** The small type at the foot: who filled it in, that the hospital's own advice comes first, and the date. */
-export function smallType({ from, clock, desks }) {
-  const names = from.map((kind) =>
-    kind === "garden" ? t`${clock}` : kind === "hospitals" ? t`our websites for ${desks} hospitals` : IN_SENTENCE[kind],
-  );
+export function smallType({ from, clock }) {
+  // The last row says itself where it comes from.
+  const names = from
+    .filter((kind) => kind !== "hospitals")
+    .map((kind) => (kind === "garden" ? t`${clock}` : IN_SENTENCE[kind]));
   return together(
     names.length > 0 && t`This page was filled in by ${list(names)}.`,
     from.includes("garden") && t`${clock} is another team's website. We don't run it and haven't checked it.`,

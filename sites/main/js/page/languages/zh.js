@@ -530,7 +530,6 @@ const sentences = {
   "What might help?": "哪些办法可能有帮助？",
   "1 card": "1张卡片",
   "{1} cards": "{1}张卡片",
-  "About one in four told the NHS how it went.": "每四个人中，约有一人把恢复情况告诉了NHS。",
   "How sure is this?": "这个数字有多可靠？",
   "Give or take a few: {1} to {2} of 100.": "大致是每100人中有{1}到{2}人。",
   "Read this aloud": "读给我听",
@@ -1414,7 +1413,7 @@ const sentences = {
   "Did not let that stand, and used words of its own.": "没有采用那些话，换成了自己的话。",
   "Answered by itself, without an AI.": "自己回答了，没有用AI。",
   "an AI": "AI",
-  "an AI from another website": "来自另一个网站的AI",
+  "an AI from another website of ours": "来自我们另一个网站的AI", // not read yet
   "an AI from somebody else's website": "来自别人网站的AI",
   "{1} seconds": "{1}秒",
   "Word for word": "逐字查看",
@@ -1440,11 +1439,7 @@ const sentences = {
 
   // --- Which websites, and which AI ---------------------------------------------------------------
 
-  "1 website": "1个网站",
-  "1 silent website": "1个没有回答的网站",
-  "{1} of {2} sites": "{2}个网站中的{1}个",
-  "{1} websites": "{1}个网站",
-  "Your browser has just added up NHS answers from": "您的浏览器刚刚把NHS的问卷回答加在一起，来自", // not read yet
+  "You hadn't said, so your guide passed it on.": "您还没说过，所以向导把这个问题转给了您。", // not read yet
   "{1} websites that we run": "我们运行的{1}个网站", // not read yet
   "{1} hospitals, {2}": "{1}家医院，{2}",
   "added up": "已加在一起",
@@ -1678,7 +1673,7 @@ const sentences = {
   "I don't know yet": "还不知道",
   "our websites for the hospitals": "我们为各家医院做的网站",
   "{1} is writing.": "{1}正在填写。",
-  "{1} websites that we run are writing.": "我们运行的{1}个网站正在填写。", // not read yet
+  "Counting the NHS answers.": "正在统计NHS问卷。", // not read yet
   "It is another team's website.": "它是另一个团队的网站。",
   "What to do before and after, month by month.": "手术前后，每个月该做什么。",
   "What to do before and after, month by month. Which joint is it?": "手术前后，每个月该做什么。是哪个关节？",
@@ -1718,10 +1713,9 @@ const sentences = {
   "One website filled it in.": "已由一个网站填好。",
   "Two websites filled it in.": "已由两个网站填好。",
   "Three websites filled it in.": "已由三个网站填好。",
-  "{1} websites filled it in.": "已由{1}个网站填好。",
+  "The last row is our count.": "最后一行是我们统计的。", // not read yet
   "{1} is another team's.": "{1}是另一个团队的。",
   "NHS answers": "NHS问卷", // not read yet
-  "our websites for {1} hospitals": "我们为{1}家医院做的网站",
   "This page was filled in by {1}.": "填写这一页的有：{1}。",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。",
   "An AI wrote our advice. No doctor has read it.": "我们的建议是AI写的，没有医生看过。", // not read yet

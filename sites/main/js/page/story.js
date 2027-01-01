@@ -11,7 +11,7 @@ import { nodesOf } from "../../ui/parts.js";
 import { COMMA, decimal, langOf, list, ours, Sentence, SPACE, t } from "../../ui/translate.js";
 import { NEVER_WRITTEN } from "../proposal.js";
 import { storyOf } from "../steps.js";
-import { ASKED } from "./asking.js";
+import { ASKED, whoPassedOn } from "./asking.js";
 import { addStyles } from "./styles.js";
 import { DESKS, forWhom } from "./wording.js";
 
@@ -111,7 +111,7 @@ function brought({ entry, all }, { some, none }) {
           : all
             ? some(cards, all)
             : t`It sent cards.`;
-  return [what, asks && t`It asked back: “${t(QUESTIONS[asks.question].asks)}”`];
+  return [what, asks && t`It asked back: “${t(QUESTIONS[asks.question].asks)}”`, asks && whoPassedOn(asks)];
 }
 
 function doneByAi(act, site) {
@@ -342,7 +342,7 @@ function nameOf({ who, agent, site, ms }) {
     ? t`an AI`
     : site.whose === "partner"
       ? t`an AI from somebody else's website`
-      : t`an AI from another website`;
+      : t`an AI from another website of ours`;
   return el(
     "p",
     { class: "hand" },

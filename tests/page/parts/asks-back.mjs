@@ -61,6 +61,15 @@ export function asksBack(world) {
     return list;
   };
 
+  /** What the story at the top of "Who did what" says. */
+  const storyOf = async (page) => {
+    await page.locator("#asked").click();
+    await page.locator("dialog.asked[open]", { hasText: "It asked back" }).waitFor();
+    const all = await textOf(page, "dialog.asked[open]");
+    await page.keyboard.press("Escape");
+    return all;
+  };
+
   for (const [width, height] of [
     [1440, 900],
     [390, 844],
@@ -98,6 +107,7 @@ export function asksBack(world) {
         list,
         /There are stairs at home\. No AI took part\. This page sent the words, and the website found the answer by itself\./,
       );
+      assert.match(await storyOf(page), /It asked back: “Do you have stairs at home\?” This page passed it on\./);
 
       // They are one answer now: for somebody who goes on and comes back, and after a reload.
       await page.reload();
@@ -179,6 +189,10 @@ export function asksBack(world) {
       list,
     );
     assert.equal(list.split(/It answered/).length, 3, "both desks were asked once");
+    assert.match(
+      await storyOf(page),
+      /It asked back: “Do you have stairs at home\?” You hadn't said, so your guide passed it on\./,
+    );
   });
 
   // Asked how others do on stairs, the page shows the number and has a goal for it. The page for the fridge takes that for none of theirs.

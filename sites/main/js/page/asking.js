@@ -114,9 +114,18 @@ const WANTED = {
 /** What became of a question that a desk has asked back, and who decided it: our guide, or the page when no AI did. See ../asked-back.js. */
 export function sayAskedBack({ asks }) {
   if (!asks) return null;
-  const { question, state, by, because, why } = asks,
-    isGuide = by === "guide";
-  const became =
+  const { question, state } = asks;
+  return together(
+    WANTED[question],
+    whatBecameOf(asks),
+    state === "no" && !asks.card && beside(t`You said no, so nothing was sent`, t`.`),
+  );
+}
+
+/** Whether a question that a desk has asked back went on to the visitor, and who decided it. Null while it is open. */
+function whatBecameOf({ state, by, because, why }) {
+  const isGuide = by === "guide";
+  return (
     {
       open: () => null,
       kept: () =>
@@ -129,12 +138,14 @@ export function sayAskedBack({ asks }) {
           : why === "stopped"
             ? t`This page kept it back: you had stopped.`
             : t`This page kept it back: there was no good place for it.`,
-    }[state] ?? (() => (isGuide ? t`Your guide passed it on.` : t`This page passed it on.`));
-  return together(
-    WANTED[question],
-    became(),
-    state === "no" && !asks.card && beside(t`You said no, so nothing was sent`, t`.`),
-  );
+    }[state] ?? (() => (isGuide ? t`Your guide passed it on.` : t`This page passed it on.`))
+  )();
+}
+
+/** The same in the story, right after the question itself: the guide passes on what the visitor hadn't said. */
+export function whoPassedOn(asks) {
+  const isPassedOn = !["open", "kept", "dropped"].includes(asks.state);
+  return isPassedOn && asks.by === "guide" ? t`You hadn't said, so your guide passed it on.` : whatBecameOf(asks);
 }
 
 export const ASKED = {

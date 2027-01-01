@@ -236,7 +236,7 @@ export function studies(world) {
     const { page, asked } = await looked(t),
       sent = asked.map(({ doi }) => doi);
     assert.deepEqual(await logOf(page), [[sent.join(", "), sent.map((doi) => `${doi}: not withdrawn.`).join(" ")]]);
-    assert.equal(await textOf(page, "#asked"), "257 websites");
+    assert.equal(await textOf(page, "#asked"), "Who did what");
     await page.locator("#asked").click();
     const list = await textOf(page, "dialog.asked[open] section:nth-of-type(2)");
     for (const words of [

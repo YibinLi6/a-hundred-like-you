@@ -37,7 +37,7 @@ export function answer(world) {
     const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
     assert.ok(
       info.includes(
-        `Give or take a few: ${value("example-low")} to ${value("example-high")} of 100. About one in four told the NHS how it went. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}?`,
+        `Give or take a few: ${value("example-low")} to ${value("example-high")} of 100. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}?`,
       ),
       info,
     );

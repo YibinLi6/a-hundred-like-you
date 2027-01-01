@@ -33,9 +33,6 @@ const LOW = 180;
 /** Windows as wide as this have another layout for that (answer.css). */
 const LAPTOP = matchMedia("(min-width: 78.01rem)");
 
-/** The others did not answer both times, or could not be matched to their hospital record. */
-const COUNTED = t`About one in four told the NHS how it went.`;
-
 const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
 
 export function answer(page) {
@@ -360,7 +357,7 @@ export function answer(page) {
     );
     first.classList.toggle("in-two", second.childElementCount > 0);
     counted.draw(question, said, others.atAnyAge);
-    fill(sure, together(others.back, said.unused, giveOrTake(group), COUNTED));
+    fill(sure, together(others.back, said.unused, giveOrTake(group)));
     const { leftOut } = answer.regions,
       canStillCome = leftOut.some(({ reason }) => reason !== "apart"); // numbers that don't fit would be the same again
     fill(regions, leftOut.length > 0 && together(said.regions, canStillCome && askAgain("words")));

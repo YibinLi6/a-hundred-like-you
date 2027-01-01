@@ -5,8 +5,8 @@
 //   asked.update();      when more desks have been asked
 //
 // `card(ref)` says what a reference in a reply stands for, as for the guide (guide.js).
-// `desks` is for a site that counts with hospital desks: { count(), areAdded(), regions(), about(regions) }. There
-// areAdded() says whether all of them are in, and in each sum on the page. regions() resolves to
+// `desks` is for a site that counts with hospital desks: { count(), regions(), about(regions) }. There regions()
+// resolves to
 // [{ name, desks, state, list: [{ name, town, url }] }], and about() returns what is to be said about them. Other sites
 // leave it out.
 // `story` is for a site that tells who did what in the visit: { draw(), length, load() }. draw() resolves to what
@@ -14,18 +14,16 @@
 
 import { spentIn } from "../agents/spent.js";
 import { splitReferences } from "../guard/references.js";
-import { el, fill, label } from "./dom.js";
+import { el, fill } from "./dom.js";
 import { panel } from "./panel.js";
 import { nodesOf } from "./parts.js";
-import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t, together } from "./translate.js";
+import { COMMA, decimal, langOf, moment, ours, SPACE, spokenNow, t } from "./translate.js";
 
 export const ASKED_WORDS = {
   title: t`Who did what`,
   /** The titles get their number twice: as it is, and as it stands in them. */
   desks: {
     title: (n, number) => t`${number} websites that we run`,
-    /** Stands before the title at the head of the page, where there is room for it: the figures are not from a file of ours. */
-    added: t`Your browser has just added up NHS answers from`,
     size: (region) => t`${region.desks} hospitals, ${region.state}`,
   },
   sites: {
@@ -90,36 +88,11 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
   const isCounted = ({ whose }) => whose === "hospital" && desks?.count() > 0;
   const others = () => entriesOf("partner").filter((entry) => !isCounted(entry));
   const addressesOf = (entries) => new Set(entries.map(({ to }) => to)).size;
-  function saySites(all, silent) {
-    if (all === 1) return silent ? t`1 silent website` : t`1 website`;
-    return silent ? t`${all - silent} of ${all} sites` : t`${all} websites`;
-  }
-
   /** While nothing `isNew`, the list stays as it is: somebody may be reading it, or have a finger on a link. */
   function update({ isNew = true } = {}) {
-    // A website counts when the words went out. Of the others that sent nothing back it says so: "257 of 258 sites". As soon as
-    // `desks` counts any hospital, no hospital's desk is among those others, whatever became of its question in words.
-    const hospitals = desks?.count() ?? 0,
-      sites = addressesOf(others()),
-      silent = sites - addressesOf(others().filter(({ failed }) => !failed));
-    const all = hospitals + sites,
-      tally = all > 0 && saySites(all, silent);
-    // Where there is no room to say what so many websites are, the number is a riddle (ui.css). Where there is, it says what they
-    // are. With somebody else's among them that would be wrong.
-    const whole = hospitals > 1 && sites === 0 && say.desks.title(hospitals, hospitals),
-      added = whole && desks.areAdded() && say.desks.added;
-    fill(
-      button,
-      tally
-        ? [
-            el("span", { class: "called" }, say.title),
-            added && el("span", { class: "added" }, added, SPACE),
-            el("span", { class: "long" }, whole || tally),
-          ]
-        : say.title,
-    );
-    label(button, "aria-label", tally ? t`${say.title}: ${together(added, whole || tally)}` : say.title);
-    button.hidden = !tally && entriesOf("model").length === 0; // what an AI was sent stands in the list
+    const isAsked = (desks?.count() ?? 0) + others().length > 0;
+    fill(button, say.title);
+    button.hidden = !isAsked && entriesOf("model").length === 0; // what an AI was sent stands in the list
     if (!button.hidden) story?.load();
     if (sheet.element.open && isNew) draw();
   }

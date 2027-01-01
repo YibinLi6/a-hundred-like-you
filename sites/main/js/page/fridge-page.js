@@ -207,7 +207,7 @@ export function fridgePage(page, { section, kitchen, words }) {
       else
         fill(
           lead,
-          one ? t`${capital(nameOf(one))} is writing.` : t`${it.desks} websites that we run are writing.`,
+          one ? t`${capital(nameOf(one))} is writing.` : t`Counting the NHS answers.`,
           writing === "garden" && together(SPACE, t`It is another team's website.`),
         );
       fill(doing);

@@ -361,8 +361,8 @@ export function looks(world) {
     };
     for (const [name, log, place] of [
       ["Who did what", [anAi], { scene: "heard" }],
-      ["256 websites", [], SCENES.answer],
-      ["257 websites", [THEIRS], SCENES.answer],
+      ["Who did what", [], SCENES.answer],
+      ["Who did what", [THEIRS], SCENES.answer],
     ]) {
       const page = await openPage(t, world.sites, { width: 390, height: 844, kept: visitWith(GOALS, { log }), place });
       await page.locator("#ai", { hasText: "AI guide: on" }).waitFor();
@@ -906,27 +906,6 @@ export function looks(world) {
         );
       if (next.top >= sentence.bottom && next.top < sentence.bottom + 200)
         assert.ok(next.top - sentence.bottom >= 8, `${at}: ${next.top - sentence.bottom} pixels below the sentence`);
-    }
-  });
-
-  test("however much was asked, the name at the top stands in one line or two", async (t) => {
-    const page = await openPage(t, world.sites, { kept: visitWith(GOALS), place: SCENES.answer });
-    await answered(page);
-    await page.locator("#asked").evaluate((button) => {
-      button.replaceChildren(
-        ...["256\u00A0desks, ", "12\u00A0websites"].map((text) =>
-          Object.assign(document.createElement("span"), { textContent: text }),
-        ),
-      );
-    });
-    for (const [width, height] of WINDOWS) {
-      await lookAround(page, [[width, height]], "after many questions");
-      const lines = await page.locator("#name").evaluate((name) => {
-        const words = document.createRange();
-        words.selectNodeContents(name);
-        return new Set([...words.getClientRects()].map(({ top }) => Math.round(top / 6))).size;
-      });
-      assert.ok(lines <= 2, `${lines} lines at ${width} by ${height}`);
     }
   });
 

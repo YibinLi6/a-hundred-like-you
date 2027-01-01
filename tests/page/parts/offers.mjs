@@ -87,7 +87,7 @@ export function offers(world) {
       "one step back leads to the number",
     );
     await threeAnswered(page);
-    assert.equal(await textOf(page, "#asked"), "259 websites"); // the number at the top and the sentence below it agree
+    assert.equal(await textOf(page, "#asked"), "Who did what");
     assert.deepEqual(
       await page
         .locator("#found .sign")
@@ -136,15 +136,11 @@ export function offers(world) {
     await page.reload();
     await scene(page, "found");
     await page.locator("#asked").waitFor();
-    assert.equal(
-      await textOf(page, "#asked"),
-      "259 websites",
-      "after a reload it is the number that stood there before",
-    );
+    assert.equal(await textOf(page, "#asked"), "Who did what", "after a reload it is there, as before");
   });
 
   test("while they are asked the words stay in sight, and nothing jumps", async (t) => {
-    // With another language on offer there are four things at the top of a phone, and little room for "258 websites".
+    // With another language on offer there are four things at the top of a phone, and little room for "Who did what".
     for (const [width, height, locale] of [
       [1440, 900, "en-GB"],
       [1366, 650, "en-GB"],

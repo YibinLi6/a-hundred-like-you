@@ -288,7 +288,7 @@ export function guide(world) {
     );
     await question.getByRole("button", { name: "Send it" }).press("Enter"); // a click in this place would come too soon after the last one (once.js)
     await caption(page);
-    assert.equal(await textOf(page, "#asked"), `${facts.desks.value + 1} websites`);
+    assert.equal(await textOf(page, "#asked"), "Who did what");
     await page.locator("#asked").click();
     const log = await textOf(page, "dialog.asked");
     assert.match(log, /1 other website /);
@@ -651,20 +651,14 @@ export function guide(world) {
     );
     const page = await openPage(t, world.sites, { kept: visitWith(["knee-kneel"]), place: KNEELING });
     await answered(page);
-    assert.equal(
-      await textOf(page, "#asked"),
-      "Your browser has just added up NHS answers from 256 websites that we run",
-    );
+    assert.equal(await textOf(page, "#asked"), "Who did what");
     await tell(page, words);
     const card = page.locator("dialog.request[open]");
     await card.waitFor();
     const letter = await textOf(page, "dialog.request blockquote");
     await card.getByRole("button", { name: "Send it" }).click();
     await page.getByText("From the desk for your hospital").waitFor();
-    assert.equal(
-      await textOf(page, "#asked"),
-      "Your browser has just added up NHS answers from 256 websites that we run",
-    );
+    assert.equal(await textOf(page, "#asked"), "Who did what");
 
     // What went to it stands with the hospitals, and not with the other websites.
     await page.locator("#asked").click();

@@ -560,7 +560,6 @@ const sentences = {
   "What might help?": "¿Qué podría ayudar?",
   "1 card": "1 ficha",
   "{1} cards": "{1} fichas",
-  "About one in four told the NHS how it went.": "Cerca de una de cada cuatro personas contó al NHS cómo le fue.",
   "How sure is this?": "¿Es fiable esta cifra?",
   "Give or take a few: {1} to {2} of 100.": "Más o menos: de {1} a {2} de cada 100.",
   "Read this aloud": "Leer en voz alta",
@@ -1462,7 +1461,7 @@ const sentences = {
   "Did not let that stand, and used words of its own.": "No lo dejó así y usó sus propias palabras.",
   "Answered by itself, without an AI.": "Respondió por sí sola, sin IA.",
   "an AI": "una IA",
-  "an AI from another website": "una IA de otra página web",
+  "an AI from another website of ours": "una IA de otra página web nuestra", // not read yet
   "an AI from somebody else's website": "una IA de la página web de otra persona",
   "{1} seconds": "{1} segundos",
   "Word for word": "Palabra por palabra",
@@ -1488,11 +1487,7 @@ const sentences = {
 
   // --- Which websites, and which AI ---------------------------------------------------------------
 
-  "1 website": "1 web",
-  "1 silent website": "1 web sin respuesta",
-  "{1} of {2} sites": "{1} de {2} webs",
-  "{1} websites": "{1} webs",
-  "Your browser has just added up NHS answers from": "Su navegador acaba de sumar respuestas del NHS de", // not read yet
+  "You hadn't said, so your guide passed it on.": "Usted no lo había dicho, así que su guía se lo preguntó.", // not read yet
   "{1} websites that we run": { one: "{1} página web nuestra", other: "{1} páginas web nuestras" }, // not read yet
   "{1} hospitals, {2}": { one: "{1} hospital, {2}", other: "{1} hospitales, {2}" },
   "added up": "sumados",
@@ -1692,7 +1687,7 @@ const sentences = {
   "I don't know yet": "Aún no se sabe",
   "our websites for the hospitals": "nuestras páginas sobre los hospitales",
   "{1} is writing.": "{1} está escribiendo.",
-  "{1} websites that we run are writing.": "{1} páginas web nuestras están escribiendo.", // not read yet
+  "Counting the NHS answers.": "Contando las respuestas al NHS.", // not read yet
   "It is another team's website.": "Es una página web de otro equipo.",
   "What to do before and after, month by month.": "Qué hacer antes y después, mes a mes.",
   "What to do before and after, month by month. Which joint is it?": "Qué hacer antes y después, mes a mes. ¿Qué articulación es?",
@@ -1732,10 +1727,9 @@ const sentences = {
   "One website filled it in.": "La ha rellenado una página web.",
   "Two websites filled it in.": "La han rellenado dos páginas web.",
   "Three websites filled it in.": "La han rellenado tres páginas web.",
-  "{1} websites filled it in.": "La han rellenado {1} páginas web.",
+  "The last row is our count.": "La última fila es nuestro recuento.", // not read yet
   "{1} is another team's.": "{1} es de otro equipo.",
   "NHS answers": "Respuestas al NHS", // not read yet
-  "our websites for {1} hospitals": "nuestras páginas sobre {1} hospitales",
   "This page was filled in by {1}.": "Esta hoja se ha rellenado con datos de {1}.",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.",
   "An AI wrote our advice. No doctor has read it.": "Nuestros consejos los escribió una IA. Ningún médico los ha leído.", // not read yet
