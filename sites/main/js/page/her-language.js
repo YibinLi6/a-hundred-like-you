@@ -42,27 +42,42 @@ export function herLanguage(text) {
 }
 
 /**
- * A language out of its own file, what listener-words.js has in it, and the guide's file, where there is one. `questions` are
- * those of the catalogue.
+ * A language out of its own file, what listener-words.js has in it, and the guide's file, where there is one. The guide always
+ * speaks of several people; for other numbers the language's own file has the form. `questions` are those of the catalogue.
  */
 export function inBoth(code, file, guide, questions, help) {
   const sentences = { ...file.sentences };
   for (const [name, words] of Object.entries(HELP)) if (help?.[name]) sentences[words] = help[name];
-  if (!guide) return { code, ...file, sentences };
+  if (guide) addGuide(sentences, guide, questions);
+  for (const [english, words] of Object.entries(sentences)) {
+    const forms = typeof words === "string" ? { other: words } : words,
+      few = file.fewerIsOne ? forms.one : file.uncounted && forms.other?.replace(...file.uncounted);
+    if (!few || few === forms.other) continue;
+    const many = file.fewerIsOne ? forms.other : few;
+    sentences[english] = { ...sameFor(TOO_SMALL, few), ...sameFor(TOO_LARGE, many), ...forms };
+  }
+  return { code, ...file, sentences };
+}
+/** What stands in a gap instead of a number that is not worth saying. */
+const TOO_SMALL = ["fewer than 1", "fewer than 1 of 100"],
+  TOO_LARGE = ["more than 99", "more than 99 of 100"];
+const sameFor = (gaps, words) => Object.fromEntries(gaps.map((gap) => [gap, words]));
+
+function addGuide(sentences, guide, questions) {
   const joints = Object.fromEntries(questions.map(({ joint }) => [joint, guide.when({ kind: "goal", joint })]));
   const each = (say) =>
     Object.fromEntries(Object.entries(joints).map(([joint, when]) => [`a new ${joint}`, say("{2}", "{3}", when)]));
-  sentences["About six months after {1}, {2} of 100 people like you {3}."] = each(guide.likeYou);
-  sentences["About six months after {1}, {2} of 100 people {3}."] = each(guide.everyone);
+  sentences["About six months after {1}, {2} of 100 people like you {3}."] ??= each(guide.likeYou);
+  sentences["About six months after {1}, {2} of 100 people {3}."] ??= each(guide.everyone);
   sentences["It is what happened to other people, not a forecast for you."] = guide.notAForecast;
   for (const question of questions) {
-    sentences[question.can] = guide.could(question);
+    sentences[question.can] = { ...sentences[question.can], other: guide.could(question) };
     const others = guide.others(question);
     question.others?.forEach(({ text }, i) => {
-      sentences[text.replace("{n}", "{1}")] = others[i].replace("{n}", "{1}") + guide.between.at(-1);
+      const english = text.replace("{n}", "{1}");
+      sentences[english] = { ...sentences[english], other: others[i].replace("{n}", "{1}") + guide.between.at(-1) };
     });
   }
-  return { code, ...file, sentences };
 }
 
 /** What a sentence is in this language, or null when a part of it would be in English. */

@@ -9,7 +9,7 @@ differently.
 
 ## Does the page find what people want?
 
-Our code knows words in ten languages. Panjabi, Urdu, Arabic, Bengali, Gujarati and Tamil are not among them. Gemini, an AI
+Our code knows words in ten languages. Punjabi, Urdu, Arabic, Bengali, Gujarati and Tamil are not among them. Gemini, an AI
 of another company, wrote 72 first messages in these six, twelve in each. It also wrote down what a careful reader should
 hear in them: 174 wishes and worries. Nobody has changed anything on the page for these messages. The table shows their
 second run. In the first one, the same morning with an earlier version, the page with the AI heard 148. In between, the page

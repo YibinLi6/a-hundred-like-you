@@ -1,11 +1,10 @@
-// The second language: somebody writes in Panjabi or Urdu, the page stays English, and below the few sentences that matter
+// The second language: somebody writes in Punjabi or Urdu, the page stays English, and below the few sentences that matter
 // the same ones stand in theirs. tests/page/her-language.test.mjs compares the sentences themselves.
 
 import assert from "node:assert/strict";
 import test from "node:test";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { FIRST_WORDS } from "../fixtures/her-language.mjs";
-import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { answerWith, boxes, openPage, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { remember, turned } from "./languages.mjs";
@@ -50,7 +49,7 @@ async function speaks(page, code) {
     assert.equal(lang, code, text);
     assert.equal(dir, FROM_THE_RIGHT.includes(code) ? "rtl" : "ltr", text);
   }
-  assert.equal(await page.locator("html").getAttribute("lang"), "en-GB", "the page itself stays English");
+  assert.equal(await page.locator("html").getAttribute("lang"), "en", "the page itself stays English");
   assert.equal(
     await page.locator("main > section:not([hidden]) .made-by").count(),
     1,
@@ -62,7 +61,7 @@ async function speaks(page, code) {
 export function herLanguagePart(world) {
   for (const code of ["pa", "ur"])
     for (const [what, window] of Object.entries({ "a large screen": LARGE, "a phone": PHONE }))
-      test(`somebody writes in ${code === "pa" ? "Panjabi" : "Urdu"} on ${what}, and every sentence that matters is there in both languages`, async (t) => {
+      test(`somebody writes in ${code === "pa" ? "Punjabi" : "Urdu"} on ${what}, and every sentence that matters is there in both languages`, async (t) => {
         const [words] = FIRST_WORDS[code],
           lines = await linesOf(code);
         world.sites.model.when(words, ({ tools, last }) =>
@@ -110,7 +109,7 @@ export function herLanguagePart(world) {
           number = await textOf(page, "#answer .t-number");
         assert.match(told[0], new RegExp(`(?<!\\d)${number}(?!\\d)`), "the number is the one that stands there large");
         assert.match(told[0], /(?<!\d)100(?!\d)/);
-        const others = (await textOf(page, "#answer .rest")).match(/\d+/g);
+        const others = (await textOf(page, "#answer .others")).match(/\d+/g);
         assert.deepEqual(told[1].match(/\d+/g), others, "and so are those of the others");
         assert.ok(told[1].endsWith(lines["It is what happened to other people, not a forecast for you."]), told[1]);
 
@@ -139,7 +138,7 @@ export function herLanguagePart(world) {
     await answered(page);
     assert.deepEqual(await secondLines(page), []);
     assert.deepEqual(
-      loaded.filter((url) => /her-language|\/hers\/|hers\.css/.test(url)),
+      loaded.filter((url) => /\/her-language|\/hers\/|hers\.css/.test(url)),
       [],
     );
   });
@@ -172,6 +171,7 @@ export function herLanguagePart(world) {
             ),
           );
           const isLow = height < 700;
+          const sizes = `the sentence has ${sentence.height} pixels, people have ${people.height}`;
           assert.ok(sentence.bottom <= people.top + 2, `${at}: the sentence ends at ${sentence.bottom}`);
           assert.ok(
             people.bottom <= bar.top + 2,
@@ -179,7 +179,7 @@ export function herLanguagePart(world) {
           );
           assert.ok(people.height >= (width < 500 ? 105 : 150), `${at}: people have ${people.height} pixels`);
           assert.ok(sides.bottom <= bar.top, `${at}: the switch ends at ${sides.bottom}`);
-          if (!isLow) assert.ok(next.bottom <= bar.top, `${at}: the next step ends at ${next.bottom}`); // on the lowest phone it waits below, in English, too
+          if (!isLow) assert.ok(next.bottom <= bar.top, `${at}: the next step ends at ${next.bottom}, ${sizes}`); // on the lowest phone it waits below, in English, too
         }
         await page.context().close();
       }
@@ -188,12 +188,13 @@ export function herLanguagePart(world) {
 
   for (const code of ["pa", "ur", "ta", "pl"])
     test(`${code}: in every window both languages are whole and clear, and the controls easy to hit`, async (t) => {
-      const kept = begunIn(code);
-      const page = await openPage(t, world.sites, { kept, place: KNEELING });
-      await answered(page);
       for (const place of [KNEELING, { scene: "about", question: "knee-kneel" }, { scene: "heard" }]) {
-        await goTo(page, place);
+        const kept = begunIn(code);
+        if (place.scene !== "answer") kept.visit.taps = [];
+        if (place.scene === "heard") kept.visit.goals[0].state = "heard";
+        const page = await openPage(t, world.sites, { kept, place });
         await scene(page, place.scene);
+        if (place.scene === "answer") await answered(page);
         await speaks(page, code);
         await lookAround(page, WINDOWS, `${code}, ${place.scene}`);
         await lookCloser(page, `${code}, ${place.scene}`);
@@ -239,7 +240,7 @@ export function herLanguagePart(world) {
     }
   });
 
-  test("somebody who wrote in Panjabi first and then in English gets the notice in both", async (t) => {
+  test("somebody who wrote in Punjabi first and then in English gets the notice in both", async (t) => {
     const page = await openPage(t, world.sites, { kept: begunIn("pa"), place: KNEELING, ...PHONE });
     await answered(page);
     await page.locator("#guide-box").fill("I have chest pain right now");

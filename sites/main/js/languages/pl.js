@@ -13,17 +13,17 @@ const COULD = {
   wash: ({ withIt }) => `mogło się umyć i wytrzeć prawie bez kłopotów ${withIt} lub całkiem bez nich`,
   transport: ({ withIt }) => `mogło wsiąść do samochodu i wysiąść albo jeździć komunikacją publiczną prawie bez kłopotów ${withIt} lub całkiem bez nich`,
   walk: () => "mogło iść dłużej niż kwadrans bez silnego bólu",
-  stand: ({ inside }) => `mogło wstać z krzesła po posiłku prawie bez bólu ${inside} lub całkiem bez niego`,
+  stand: ({ inside }) => `mogło po posiłku wstać z krzesła bez bólu ${inside} lub prawie bez bólu`,
   limp: ({ because }) => `nie utykało ${because} albo utykało tylko od czasu do czasu`,
   work: () => "mogło wykonywać zwykłą pracę i prace domowe, a ból przeszkadzał mało lub wcale",
   giveway: () => "nie czuło, że kolano może się ugiąć, albo czuło to tylko od czasu do czasu",
   socks: () => "mogło bez trudu lub z niewielkim trudem samodzielnie założyć skarpetki, pończochy lub rajstopy",
   shop: () => "mogło bez trudu lub z niewielkim trudem samodzielnie robić zakupy do domu",
-  stairs: ({ of }) => `mogło bez trudu lub z niewielkim trudem ${of === JOINT.knee.of ? "zejść" : "wejść"} po schodach jedno piętro`,
+  stairs: ({ of }) => `mogło bez trudu lub z niewielkim trudem ${of === JOINT.knee.of ? "zejść" : "wejść"} po schodach o jedno piętro`,
   better: ({ withIt }) => `mówiło, że problemy ${withIt} są dużo mniejsze niż wcześniej`,
   result: () => "oceniło wynik jako dobry, bardzo dobry lub doskonały",
-  again: ({ of }) => `miało kolejną operację tego samego ${of}`,
-  readmitted: () => "było po operacji ponownie w szpitalu",
+  again: ({ of }) => `miało już za sobą kolejną operację tego samego ${of}`,
+  readmitted: () => "miało już za sobą ponowny pobyt w szpitalu po operacji",
   wound: () => "zgłosiło problemy z raną",
   urine: () => "zgłosiło problemy z oddawaniem moczu",
   bleeding: () => "zgłosiło krwawienie",
@@ -33,17 +33,19 @@ const COULD = {
 // What became of the others: first those who came close. After a worry it is everybody else.
 const HARDER = ["kolejne {n} mogło, ale z większym trudem", "{n} nie mogło"];
 const NOT_SO = ["u {n} tego nie było"];
+const NOT_SAID = ["{n} tego nie zgłosiło"];
 const OTHERS = {
   kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
   pain: ["kolejne {n} miało lekki ból", "{n} miało umiarkowany lub silny ból"],
-  night: ["{n} miało go w niektóre noce", "{n} miało go prawie w każdą noc lub w każdą"],
-  sudden: ["{n} miało go w niektóre dni", "{n} miało go prawie codziennie lub codziennie"],
+  night: ["{n} miało go w niektóre noce", "{n} miało go w większość nocy lub każdej nocy"],
+  sudden: ["{n} miało go w niektóre dni", "{n} miało go przez większość dni lub codziennie"],
   walk: ["kolejne {n} mogło iść od 5 do 15 minut", "{n} mogło chodzić tylko po domu albo wcale"],
   stand: ["kolejne {n} mogło, ale z umiarkowanym bólem", "{n} miało bardzo silny ból"],
-  limp: ["{n} utykało często", "{n} utykało prawie zawsze lub zawsze"],
-  work: ["u {n} ból przeszkadzał umiarkowanie", "u {n} przeszkadzał bardzo lub całkowicie"],
-  giveway: ["{n} czuło to często", "{n} czuło to prawie zawsze lub zawsze"],
+  limp: ["{n} utykało często", "{n} utykało przez większość czasu lub cały czas"],
+  work: ["w przypadku {n} ból przeszkadzał umiarkowanie", "w przypadku {n} przeszkadzał bardzo lub całkowicie"],
+  giveway: ["{n} czuło to często", "{n} czuło to przez większość czasu lub cały czas"],
   better: ["kolejne {n} mówiło, że są trochę mniejsze", "{n} mówiło, że są takie same lub większe"],
+  wound: NOT_SAID, urine: NOT_SAID, bleeding: NOT_SAID, allergy: NOT_SAID,
   result: ["{n} oceniło go jako przeciętny", "{n} oceniło go jako słaby"],
 };
 

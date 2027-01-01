@@ -22,7 +22,7 @@ line. Whoever reads that language next looks for this mark.
   is written, so nobody depends on us finding the sign in their words. A page that has turned says more:
   which signs can't wait, and when to call 111.
 - When it sounds as if somebody needs help now, the page says whom to call in twenty languages: the ten of the
-  guide, and Panjabi, Urdu, Arabic, Bengali, Gujarati, Tamil, Hindi, Somali, Persian and Vietnamese. The English
+  guide, and Punjabi, Urdu, Arabic, Bengali, Gujarati, Tamil, Hindi, Somali, Persian and Vietnamese. The English
   words always stand with them. In any other language they stand alone.
 - When the page offers to ask our two other websites, the visitor reads the question in their own language, and
   below it the English words that would go out. When it is their own question that would go out, they read exactly that.
@@ -44,7 +44,7 @@ The guide itself answers in ten languages, English included. The page follows on
 
 ## The same sentence below the English
 
-Somebody who writes their first message in Panjabi, Urdu, Bengali, Gujarati, Tamil, Arabic, Polish, Romanian, Portuguese,
+Somebody who writes their first message in Punjabi, Urdu, Bengali, Gujarati, Tamil, Arabic, Polish, Romanian, Portuguese,
 Italian, French, German or Turkish stays on the English page. Below these sentences, and no others, the same one stands in
 their language:
 
@@ -61,7 +61,7 @@ Each language has a file in [`sites/main/js/page/hers/`](../sites/main/js/page/h
 Romanian, Portuguese, Italian, French, German and Turkish take what people could do from the guide's file, so that no fact is
 translated twice. Who has checked them is written in [`research/languages/second-language.md`](../research/languages/second-language.md).
 
-Two things are not solved. Panjabi is there in Gurmukhi only: whoever writes it in Shahmukhi, with the letters of Urdu, gets
+Two things are not solved. Punjabi is there in Gurmukhi only: whoever writes it in Shahmukhi, with the letters of Urdu, gets
 Urdu. And for somebody who asks for their mum, the second sentence speaks of "this person".
 
 ## Correct a sentence
@@ -160,10 +160,10 @@ main language and speak little or no English. Of 100 of them, so many speak
 
 | Main language | Of 100 | What the page needs for it |
 |---|---|---|
-| Panjabi | 19 | a file for the page, one for the guide, the words for signs that can't wait, and Gurmukhi letters |
+| Punjabi | 19 | a file for the page, one for the guide, the words for signs that can't wait, and Gurmukhi letters |
 | Gujarati | 11 | the same, with Gujarati letters |
 | Urdu | 9 | the same, with its own letters, and a page that reads from right to left |
-| Bengali, with Sylheti | 8 | the same as Panjabi, with Bengali letters |
+| Bengali, with Sylheti | 8 | the same as Punjabi, with Bengali letters |
 | Chinese languages | 7 | nothing, it is there in simplified characters |
 | Polish | 5 | a file for the page |
 | Portuguese | 3 | a file for the page |
@@ -176,9 +176,9 @@ into Chinese, too, but in simplified ones.
 
 Urdu, Bengali and Arabic wait. Urdu and Arabic are written from right to left, so every scene has to be
 drawn and checked again: the people, the scales, the sheet. And the letters of all three are heavier to
-load than those of Panjabi and Gujarati.
+load than those of Punjabi and Gujarati.
 
-Our own code has no words for a sign that can't wait in Panjabi, Gujarati, Urdu, Bengali or Arabic. There an
+Our own code has no words for a sign that can't wait in Punjabi, Gujarati, Urdu, Bengali or Arabic. There an
 agent hears it, the listener, or nobody does. It can miss one, and no person who speaks these languages has
 tried it yet. What the page says then is in
 [`shared/agents/listener-words.js`](../shared/agents/listener-words.js): an AI wrote it, another AI checked it, and

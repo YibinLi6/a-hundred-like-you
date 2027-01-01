@@ -1,8 +1,8 @@
 // What the guide says in Italian. See en.js.
 
 const JOINT = {
-  knee: { at: "al ginocchio", because: "del ginocchio", same: "allo stesso ginocchio" },
-  hip: { at: "all'anca", because: "dell'anca", same: "alla stessa anca" },
+  knee: { the: "il ginocchio", at: "al ginocchio", because: "del ginocchio", same: "allo stesso ginocchio" },
+  hip: { the: "l'anca", at: "all'anca", because: "dell'anca", same: "alla stessa anca" },
 };
 
 const COULD = {
@@ -10,20 +10,20 @@ const COULD = {
   pain: ({ at }) => `non avevano dolore ${at}, o solo molto lieve`,
   sudden: ({ at }) => `non avevano fitte improvvise ${at}, o solo uno o due giorni in quattro settimane`,
   night: ({ at }) => `non avevano dolore ${at} di notte a letto, o solo una o due notti in quattro settimane`,
-  wash: ({ at }) => `riuscivano a lavarsi e ad asciugarsi con poco o nessun fastidio ${at}`,
-  transport: ({ at }) => `riuscivano a salire in auto e a scenderne, o a usare i mezzi pubblici, con poco o nessun fastidio ${at}`,
+  wash: ({ because }) => `riuscivano a lavarsi e ad asciugarsi con pochissimi problemi o nessuno a causa ${because}`,
+  transport: ({ because }) => `riuscivano a salire in auto e a scenderne, o a usare i mezzi pubblici, con pochissimi problemi o nessuno a causa ${because}`,
   walk: () => "riuscivano a camminare per più di un quarto d'ora senza un dolore forte",
-  stand: ({ at }) => `riuscivano ad alzarsi dalla sedia dopo un pasto con poco o nessun dolore ${at}`,
+  stand: ({ at }) => `riuscivano, dopo un pasto, ad alzarsi dalla sedia con poco o nessun dolore ${at}`,
   limp: ({ because }) => `non zoppicavano a causa ${because}, o solo ogni tanto`,
-  work: () => "riuscivano a fare il lavoro di sempre e le faccende di casa con poco o nessun dolore",
+  work: () => "riuscivano a fare il lavoro di sempre e le faccende di casa, e il dolore le ostacolava poco o per niente",
   giveway: () => "non avevano la sensazione che il ginocchio potesse cedere, o solo ogni tanto",
   socks: () => "riuscivano a infilarsi da sole calzini, calze o collant con poca o nessuna difficoltà",
   shop: () => "riuscivano a fare da sole la spesa per la casa con poca o nessuna difficoltà",
   stairs: ({ at }) => `riuscivano a ${at === JOINT.knee.at ? "scendere" : "salire"} una rampa di scale con poca o nessuna difficoltà`,
-  better: ({ at }) => `hanno detto che i loro problemi ${at} andavano molto meglio di prima`,
+  better: ({ the }) => `hanno detto che ${the} andava molto meglio di prima`,
   result: () => "hanno definito il risultato buono, molto buono o eccellente",
-  again: ({ same }) => `avevano avuto un'altra operazione ${same}`,
-  readmitted: () => "erano tornate in ospedale dopo l'operazione",
+  again: ({ same }) => `erano già state operate di nuovo ${same}`,
+  readmitted: () => "erano state di nuovo ricoverate in ospedale dopo l'operazione",
   wound: () => "hanno riferito problemi con la ferita",
   urine: () => "hanno riferito problemi urinari",
   bleeding: () => "hanno riferito sanguinamenti",
@@ -33,18 +33,20 @@ const COULD = {
 // What became of the others: first those who came close. After a worry it is everybody else.
 const HARDER = ["altre {n} ci riuscivano, ma con più difficoltà", "{n} non ci riuscivano"];
 const NOT_SO = ["a {n} non è successo"];
+const NOT_SAID = ["{n} non lo hanno riferito"];
 const OTHERS = {
   kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
   pain: ["altre {n} avevano un dolore lieve", "{n} avevano un dolore moderato o forte"],
-  night: ["{n} lo avevano alcune notti", "{n} lo avevano quasi tutte le notti o tutte"],
-  sudden: ["{n} le avevano alcuni giorni", "{n} le avevano quasi tutti i giorni o tutti"],
+  night: ["{n} lo avevano alcune notti", "{n} lo avevano la maggior parte delle notti o tutte le notti"],
+  sudden: ["{n} le avevano alcuni giorni", "{n} le avevano la maggior parte dei giorni o tutti i giorni"],
   walk: ["altre {n} riuscivano a camminare da 5 a 15 minuti", "{n} riuscivano a camminare solo in casa, o per niente"],
   stand: ["altre {n} ci riuscivano, ma con un dolore moderato", "{n} avevano un dolore molto forte"],
-  limp: ["{n} zoppicavano spesso", "{n} zoppicavano quasi sempre o sempre"],
+  limp: ["{n} zoppicavano spesso", "{n} zoppicavano la maggior parte del tempo o sempre"],
   work: ["a {n} il dolore dava un fastidio moderato", "a {n} dava molto fastidio o impediva tutto"],
-  giveway: ["{n} l'avevano spesso", "{n} l'avevano quasi sempre o sempre"],
-  better: ["altre {n} hanno detto che andavano un po' meglio", "{n} hanno detto che erano uguali o peggio"],
-  result: ["{n} lo hanno definito discreto", "{n} lo hanno definito scarso"],
+  giveway: ["{n} l'avevano spesso", "{n} l'avevano la maggior parte del tempo o sempre"],
+  better: ["altre {n} hanno detto che andava un po' meglio", "{n} hanno detto che andava come prima o peggio"],
+  wound: NOT_SAID, urine: NOT_SAID, bleeding: NOT_SAID, allergy: NOT_SAID,
+  result: ["{n} lo hanno definito così così", "{n} lo hanno definito scarso"],
 };
 
 // How the age mattered, where it did.

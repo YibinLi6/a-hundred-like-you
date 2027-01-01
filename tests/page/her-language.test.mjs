@@ -34,12 +34,69 @@ const languages = await Promise.all(
 );
 
 const FORECAST = t`It is what happened to other people, not a forecast for you.`;
+/** Urdu spells these two, because a number of people stands right before them. */
+const SPELLED = /پانچ سے پندرہ/;
 /** The numbers in a text, smallest first. Some languages say the hundred before the twelve. */
-const numbersIn = (text) => (text.match(/\d+/g) ?? []).map(Number).sort((one, other) => one - other);
+const numbersIn = (text) =>
+  (text.replace(SPELLED, "5 15").match(/\d+/g) ?? []).map(Number).sort((one, other) => one - other);
 /** What may stand in letters of ours in a language that has its own: short names that people see here. */
 const KNOWN_WORDS = /\b(?:AI|COPD|NHS|GP|Samaritans)\b/g;
 /** These are written like the English word. Then the page doesn't say it twice. */
 const SAME_WORD = /^(?:it No|de Depression|pt Diabetes)$/;
+
+const NUMBERS = [0, 1, 2, 3, 5, 11, 12, 21, 22, 99, 100];
+const ROUGHLY = ["fewer than 1", "more than 99"].map((words) => t(words));
+/** The sentences about the others, and about those who lost something. */
+const WITH_OTHERS = [
+  ...new Set(catalogue.questions.flatMap(({ others = [] }) => others.map(({ text }) => text.replace("{n}", "{1}")))),
+  "Afterwards, {1} of 100 people like you could not, or not that well.",
+  "Afterwards, {1} of 100 people like you had more.",
+];
+/** A number that no letter touches. */
+const standsAlone = (number) => new RegExp(`(?<![\\p{L}\\p{M}\\d])${number}(?![\\p{L}\\p{M}\\d])`, "u");
+/** In Bengali "fewer than 1" has the word for people in it. */
+const SPELT_TWICE = /জনের\S* \S+ জন/;
+const KNEEL = "could kneel down and get up again with little or no difficulty",
+  MORE = "{1} more could, but with more difficulty.";
+/** Written by hand: "could" after 1, 2, 5, 22 and "fewer than 1", or for all, and the word for "more" after 1 and the others. */
+const AFTER = {
+  pa: [["ਸਕਦਾ ਸੀ", "ਸਕਦੇ ਸਨ", "ਸਕਦੇ ਸਨ", "ਸਕਦੇ ਸਨ", "ਸਕਦੇ ਸਨ"]],
+  ur: [["سکتا تھا", "سکتے تھے", "سکتے تھے", "سکتے تھے", "سکتے تھے"]],
+  bn: [["জন", "জন", "জন", "জন", "মানুষ"]],
+  gu: [["શકતા હતા"]],
+  ta: [["நபரால்", "பேரால்", "பேரால்", "பேரால்", "பேரால்"]],
+  ar: [["استطاعوا"]],
+  pl: [
+    ["mogła", "mogły", "mogło", "mogły", "mogło"],
+    ["jeszcze", "kolejne"],
+  ],
+  ro: [
+    ["putea", "puteau", "puteau", "puteau", "puteau"],
+    ["încă", "alți"],
+  ],
+  pt: [
+    ["conseguia", "conseguiam", "conseguiam", "conseguiam", "conseguia"],
+    ["mais 1", "outras"],
+  ],
+  it: [
+    ["riusciva", "riuscivano", "riuscivano", "riuscivano", "riusciva"],
+    ["altra", "altre"],
+  ],
+  fr: [
+    ["pouvait", "pouvaient", "pouvaient", "pouvaient", "pouvait"],
+    ["autre", "autres"],
+    ["arrivait", "arrivaient", "arrivaient", "arrivaient", "arrivait"],
+  ],
+  de: [
+    ["konnte", "konnten", "konnten", "konnten", "konnte"],
+    ["weitere person", "weitere konnten"],
+  ],
+  tr: [["kişi"]],
+};
+/** The numbers after which a verb changes in these languages. */
+const CHANGES = { pl: [1, 2, 22], ro: [1], pt: [1], it: [1], fr: [1], de: [1], ta: [1] };
+/** Here the number stands behind a word that lets the verb stay as it is, such as "for". */
+const SAME_FOR_ALL = /^(?:w przypadku|u|la|a|com|pour|para|bei|ce n'était pas le cas pour) /i;
 
 /** Every sentence that gets a second line, apart from the answer itself: { where, said }. */
 function* shortSentences() {
@@ -160,6 +217,68 @@ for (const language of languages) {
       assert.deepEqual(text.match(/Q[a-e]/g), inEnglish(whole).match(/Q[a-e]/g), text);
       assert.deepEqual(numbersIn(text), numbersIn(inEnglish(whole)));
     }
+  });
+
+  test(`${code}: every whole sentence is well put together, whatever the number`, () => {
+    const say = (english, ...gaps) => saidIn(language, t(english, ...gaps));
+    for (const number of [...NUMBERS, ...ROUGHLY]) {
+      const inHers = typeof number === "number" ? String(number) : saidIn(language, number);
+      const wrong = (text) =>
+        /[{}]|undefined| {2}|^ | $| [.,।۔]/.test(text) || !standsAlone(inHers).test(text) || SPELT_TWICE.test(text);
+      for (const english of WITH_OTHERS) assert.ok(!wrong(say(english, number)), say(english, number));
+      for (const question of catalogue.questions)
+        for (const english of ["people like you", "people"].map(
+          (who) => `About six months after {1}, {2} of 100 ${who} {3}.`,
+        )) {
+          const text = say(english, t(`a new ${question.joint}`), number, t(question.can, number));
+          assert.ok(!wrong(text), text);
+          const { sentences } = language;
+          assert.match(
+            sentences[english][`a new ${question.joint}`],
+            /(?:\s|^)\{3\}(?![\p{L}\p{M}])/u,
+            "a word has grown",
+          );
+        }
+    }
+    for (const english of WITH_OTHERS)
+      for (const number of CHANGES[code] ?? [])
+        if (!SAME_FOR_ALL.test(say(english, 5)))
+          assert.notEqual(
+            say(english, number).replace(String(number), ""),
+            say(english, 5).replace("5", ""),
+            `${english} with ${number}`,
+          );
+  });
+
+  test(`${code}: the words after a number have the form that it asks for`, () => {
+    const all = [1, 2, 5, 22, t("fewer than 1")],
+      kneel = (number) =>
+        t("About six months after {1}, {2} of 100 people {3}.", t("a new knee"), number, t(KNEEL, number)),
+      more = (number) => t(MORE, typeof number === "number" ? number : t("{1} of {2}", number, 100));
+    const [words, others = [], ofMore = words] = AFTER[code];
+    all.forEach((number, i) => {
+      const said = saidIn(language, kneel(number)),
+        saidOfMore = saidIn(language, more(number)).toLowerCase();
+      for (const [text, forms] of [
+        [said, words],
+        [saidOfMore, ofMore],
+      ])
+        for (const form of forms) assert.equal(standsAlone(form).test(text), form === (forms[i] ?? forms[0]), text);
+      // "Fewer than 1 of 100 more could" is no good sentence in these languages.
+      for (const other of others)
+        assert.equal(standsAlone(other).test(saidOfMore), i < 4 && other === others[i && 1], saidOfMore);
+    });
+  });
+
+  test(`${code}: the words for somebody else fit their sentence`, () => {
+    const all = Object.values(language.sentences).flatMap((one) =>
+      typeof one === "string" ? one : Object.values(one),
+    );
+    for (const words of Object.keys(language.forWhom))
+      assert.ok(
+        all.some((one) => one.includes(words)),
+        `no sentence has "${words}"`,
+      );
   });
 
   test(`${code}: a line has the gaps of its sentence, and nothing between two brackets`, () => {

@@ -1,29 +1,29 @@
 // What the guide says in Portuguese. See en.js.
 
 const JOINT = {
-  knee: { inside: "no joelho", because: "do joelho", same: "ao mesmo joelho" },
-  hip: { inside: "na anca", because: "da anca", same: "à mesma anca" },
+  knee: { the: "o joelho", inside: "no joelho", because: "do joelho", same: "ao mesmo joelho" },
+  hip: { the: "a anca", inside: "na anca", because: "da anca", same: "à mesma anca" },
 };
 
 const COULD = {
   kneel: () => "conseguiam ajoelhar-se e voltar a levantar-se com pouca ou nenhuma dificuldade",
   pain: ({ inside }) => `não tinham dor ${inside}, ou só muito ligeira`,
-  sudden: ({ inside }) => `não tinham dores súbitas e fortes ${inside}, ou só um ou dois dias em quatro semanas`,
+  sudden: ({ inside }) => `não tinham dores súbitas e agudas ${inside}, ou só um ou dois dias em quatro semanas`,
   night: ({ inside }) => `não tinham dores ${inside} à noite na cama, ou só uma ou duas noites em quatro semanas`,
-  wash: ({ inside }) => `conseguiam lavar-se e secar-se com pouco ou nenhum incómodo ${inside}`,
-  transport: ({ inside }) => `conseguiam entrar e sair de um carro ou usar transportes públicos com pouco ou nenhum incómodo ${inside}`,
+  wash: ({ because }) => `conseguiam lavar-se e secar-se com muito pouca ou nenhuma dificuldade por causa ${because}`,
+  transport: ({ because }) => `conseguiam entrar e sair de um carro ou usar transportes públicos com muito pouca ou nenhuma dificuldade por causa ${because}`,
   walk: () => "conseguiam andar mais de um quarto de hora sem dor forte",
-  stand: ({ inside }) => `conseguiam levantar-se da cadeira depois de comer com pouca ou nenhuma dor ${inside}`,
+  stand: ({ inside }) => `conseguiam, depois de comer, levantar-se da cadeira com pouca ou nenhuma dor ${inside}`,
   limp: ({ because }) => `não coxeavam por causa ${because}, ou só de vez em quando`,
   work: () => "conseguiam fazer o seu trabalho habitual e as tarefas de casa com pouca ou nenhuma dor a atrapalhar",
-  giveway: () => "não sentiam que o joelho podia falhar, ou só de vez em quando",
-  socks: () => "conseguiam calçar sozinhas as meias ou a meia-calça com pouca ou nenhuma dificuldade", // not read yet
+  giveway: () => "não sentiam que o joelho podia ceder, ou só de vez em quando",
+  socks: () => "conseguiam calçar sozinhas as meias ou os collants com pouca ou nenhuma dificuldade", // not read yet
   shop: () => "conseguiam fazer sozinhas as compras da casa com pouca ou nenhuma dificuldade",
-  stairs: ({ inside }) => `conseguiam ${inside === JOINT.knee.inside ? "descer" : "subir"} um lance de escadas com pouca ou nenhuma dificuldade`,
-  better: ({ inside }) => `disseram que os seus problemas ${inside} estavam muito melhores do que antes`,
+  stairs: ({ inside }) => `conseguiam ${inside === JOINT.knee.inside ? "descer" : "subir"} um lanço de escadas com pouca ou nenhuma dificuldade`,
+  better: ({ the }) => `disseram que ${the} estava muito melhor do que antes`,
   result: () => "disseram que o resultado era bom, muito bom ou excelente",
-  again: ({ same }) => `tinham feito outra operação ${same}`,
-  readmitted: () => "tinham voltado ao hospital depois da operação",
+  again: ({ same }) => `já tinham sido operadas outra vez ${same}`,
+  readmitted: () => "tinham voltado a ser internadas depois da operação",
   wound: () => "disseram ter tido problemas com a ferida",
   urine: () => "disseram ter tido problemas urinários",
   bleeding: () => "disseram ter tido hemorragias",
@@ -33,17 +33,19 @@ const COULD = {
 // What became of the others: first those who came close. After a worry it is everybody else.
 const HARDER = ["outras {n} conseguiam, mas com mais dificuldade", "{n} não conseguiam"];
 const NOT_SO = ["com {n} isso não aconteceu"];
+const NOT_SAID = ["{n} não disseram isso"];
 const OTHERS = {
   kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
   pain: ["outras {n} tinham uma dor ligeira", "{n} tinham uma dor moderada ou forte"],
-  night: ["{n} tinham-nas algumas noites", "{n} tinham-nas quase todas as noites ou todas"],
-  sudden: ["{n} tinham-nas alguns dias", "{n} tinham-nas quase todos os dias ou todos"],
-  walk: ["outras {n} conseguiam andar 5 a 15 minutos", "{n} só conseguiam andar em casa, ou nada"],
-  stand: ["outras {n} conseguiam, mas com dor moderada", "{n} tinham muita dor"],
-  limp: ["{n} coxeavam muitas vezes", "{n} coxeavam quase sempre ou sempre"],
-  work: ["a {n} a dor atrapalhava um pouco mais", "a {n} atrapalhava muito ou por completo"],
-  giveway: ["{n} sentiam-no muitas vezes", "{n} sentiam-no quase sempre ou sempre"],
-  better: ["outras {n} disseram que estavam um pouco melhores", "{n} disseram que estavam iguais ou piores"],
+  night: ["{n} tinham-nas algumas noites", "{n} tinham-nas na maioria das noites ou todas as noites"],
+  sudden: ["{n} tinham-nas alguns dias", "{n} tinham-nas na maioria dos dias ou todos os dias"],
+  walk: ["outras {n} conseguiam andar 5 a 15 minutos", "{n} só conseguiam andar dentro de casa, ou não conseguiam andar"],
+  stand: ["outras {n} conseguiam, mas com dor moderada", "{n} tinham dores muito fortes"],
+  limp: ["{n} coxeavam muitas vezes", "{n} coxeavam a maior parte do tempo ou sempre"],
+  work: ["para {n}, a dor atrapalhava moderadamente", "para {n}, atrapalhava muito ou por completo"],
+  giveway: ["{n} sentiam-no muitas vezes", "{n} sentiam-no a maior parte do tempo ou sempre"],
+  better: ["outras {n} disseram que estava um pouco melhor", "{n} disseram que estava igual ou pior"],
+  wound: NOT_SAID, urine: NOT_SAID, bleeding: NOT_SAID, allergy: NOT_SAID,
   result: ["{n} disseram que era razoável", "{n} disseram que era fraco"],
 };
 
@@ -84,7 +86,7 @@ export default {
   withHips: (figures) => `Com uma anca nova foram ${figures}, e aqui ninguém contou quantas morreram.`,
   notCounted: "Aqui ninguém contou quantas morreram, nem como correu com quem não respondeu.",
 
-  notAForecast: "Foi assim com outras pessoas, e não diz o que lhe vai acontecer.",
+  notAForecast: "Foi isto que aconteceu a outras pessoas. Não diz o que lhe vai acontecer.",
   tooFew: "Foram muito poucas as pessoas que antes da operação estavam numa situação como a sua para se dizer algo fiável, por isso este número é o de todas as pessoas.", // not read yet
   tooFewThere: (place) => `Muito poucas pessoas operadas em ${place} responderam a isto para se dizer algo fiável.`,
   notUsed: (place) => `As respostas das pessoas operadas em ${place} não são usadas para isto, porque algo correu mal quando foram registadas.`,
@@ -192,7 +194,7 @@ export default {
   heardBut: (words, others) => `Ouvi ${words}, mas ninguém foi questionado sobre ${others}.`,
   nobodyAsked: (others) => `Ninguém foi questionado sobre ${others}.`,
   notAsked: "Ninguém foi questionado sobre isso.",
-  onlyThere: { kneel: "se conseguiam ajoelhar-se", giveway: "se sentiam que o joelho podia falhar", sudden: "se tinham dores súbitas e fortes", socks: "se conseguiam calçar sozinhas as meias ou a meia-calça" }, // not read yet
+  onlyThere: { kneel: "se conseguiam ajoelhar-se", giveway: "se sentiam que o joelho podia ceder", sudden: "se tinham dores súbitas e agudas", socks: "se conseguiam calçar sozinhas as meias ou os collants" }, // not read yet
   notWith: (joint, topics) => `Às pessoas com ${{ knee: "um joelho novo", hip: "uma anca nova" }[joint]} não se perguntou ${topics}.`,
   whatElse: "O que mais é importante para si?",
   closest: (question, could) => `A pergunta mais próxima: quantas pessoas ${could}?`,

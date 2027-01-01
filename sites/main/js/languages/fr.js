@@ -1,8 +1,8 @@
 // What the guide says in French. See en.js.
 
 const JOINT = {
-  knee: { the: "le genou", at: "au genou", because: "du genou", of: "de genou", same: "du même genou" },
-  hip: { the: "la hanche", at: "à la hanche", because: "de la hanche", of: "de hanche", same: "de la même hanche" },
+  knee: { the: "le genou", their: "leur genou", at: "au genou", because: "du genou", of: "de genou", same: "du même genou" },
+  hip: { the: "la hanche", their: "leur hanche", at: "à la hanche", because: "de la hanche", of: "de hanche", same: "de la même hanche" },
 };
 
 const COULD = {
@@ -10,20 +10,20 @@ const COULD = {
   pain: ({ at }) => `n'avaient pas de douleur ${at}, ou seulement très légère`,
   sudden: ({ at }) => `n'avaient pas de douleur vive et soudaine ${at}, ou seulement un ou deux jours en quatre semaines`,
   night: ({ at }) => `n'avaient pas mal ${at} la nuit au lit, ou seulement une ou deux nuits en quatre semaines`,
-  wash: ({ at }) => `pouvaient se laver et se sécher avec peu ou pas de gêne ${at}`,
-  transport: ({ at }) => `pouvaient monter en voiture et en descendre, ou prendre les transports en commun, avec peu ou pas de gêne ${at}`,
+  wash: ({ at }) => `pouvaient se laver et se sécher avec très peu ou pas de gêne due ${at}`,
+  transport: ({ at }) => `pouvaient monter en voiture et en descendre, ou prendre les transports en commun, avec très peu ou pas de gêne due ${at}`,
   walk: () => "pouvaient marcher plus d'un quart d'heure sans forte douleur",
-  stand: ({ at }) => `pouvaient se lever de leur chaise après un repas avec peu ou pas de douleur ${at}`,
+  stand: ({ at }) => `pouvaient, après un repas, se lever de leur chaise avec peu ou pas de douleur ${at}`,
   limp: ({ because }) => `ne boitaient pas à cause ${because}, ou seulement de temps en temps`,
-  work: () => "pouvaient faire leur travail habituel et le ménage avec peu ou pas de douleur",
-  giveway: () => "n'avaient pas l'impression que le genou allait lâcher, ou seulement de temps en temps",
+  work: () => "pouvaient faire leur travail habituel et le ménage, et la douleur les gênait peu ou pas du tout",
+  giveway: () => "n'avaient pas l'impression que le genou pouvait lâcher, ou seulement de temps en temps",
   socks: () => "pouvaient mettre seules leurs chaussettes, leurs bas ou leurs collants avec peu ou pas de difficulté",
   shop: () => "pouvaient faire seules les courses de la maison avec peu ou pas de difficulté",
   stairs: ({ the }) => `pouvaient ${the === JOINT.knee.the ? "descendre" : "monter"} un étage à pied avec peu ou pas de difficulté`,
-  better: ({ of }) => `ont dit que leurs problèmes ${of} allaient beaucoup mieux qu'avant`,
+  better: ({ their }) => `ont dit que ${their} allait beaucoup mieux qu'avant`,
   result: () => "ont trouvé le résultat bon, très bon ou excellent",
-  again: ({ same }) => `avaient été opérées une nouvelle fois ${same}`,
-  readmitted: () => "étaient retournées à l'hôpital depuis l'opération",
+  again: ({ same }) => `avaient déjà été opérées une nouvelle fois ${same}`,
+  readmitted: () => "avaient été de nouveau hospitalisées depuis l'opération",
   wound: () => "ont signalé des problèmes de cicatrice ou de plaie",
   urine: () => "ont signalé des problèmes urinaires",
   bleeding: () => "ont signalé des saignements",
@@ -33,17 +33,19 @@ const COULD = {
 // What became of the others: first those who came close. After a worry it is everybody else.
 const HARDER = ["{n} autres y arrivaient, mais plus difficilement", "{n} n'y arrivaient pas"];
 const NOT_SO = ["ce n'était pas le cas pour {n}"];
+const NOT_SAID = ["{n} n'en ont pas signalé"];
 const OTHERS = {
   kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
-  pain: ["{n} autres avaient une douleur légère", "{n} avaient une douleur moyenne ou forte"],
-  night: ["{n} avaient mal certaines nuits", "{n} avaient mal presque toutes les nuits ou toutes les nuits"],
-  sudden: ["{n} en avaient certains jours", "{n} en avaient presque tous les jours ou tous les jours"],
+  pain: ["{n} autres avaient une douleur légère", "{n} avaient une douleur modérée ou forte"],
+  night: ["{n} avaient mal certaines nuits", "{n} avaient mal la plupart des nuits ou toutes les nuits"],
+  sudden: ["{n} en avaient certains jours", "{n} en avaient la plupart des jours ou tous les jours"],
   walk: ["{n} autres pouvaient marcher de 5 à 15 minutes", "{n} ne pouvaient marcher que chez elles, ou pas du tout"],
-  stand: ["{n} autres y arrivaient, mais avec une douleur moyenne", "{n} avaient très mal"],
-  limp: ["{n} boitaient souvent", "{n} boitaient presque tout le temps ou tout le temps"],
+  stand: ["{n} autres y arrivaient, mais avec une douleur modérée", "{n} avaient très mal"],
+  limp: ["{n} boitaient souvent", "{n} boitaient la plupart du temps ou tout le temps"],
   work: ["pour {n}, la douleur gênait modérément", "pour {n}, elle gênait beaucoup ou complètement"],
-  giveway: ["{n} l'avaient souvent", "{n} l'avaient presque tout le temps ou tout le temps"],
+  giveway: ["{n} l'avaient souvent", "{n} l'avaient la plupart du temps ou tout le temps"],
   better: ["{n} autres ont dit que cela allait un peu mieux", "{n} ont dit que c'était pareil ou pire"],
+  wound: NOT_SAID, urine: NOT_SAID, bleeding: NOT_SAID, allergy: NOT_SAID,
   result: ["{n} l'ont trouvé moyen", "{n} l'ont trouvé mauvais"],
 };
 
@@ -81,7 +83,7 @@ export default {
   ages: ({ joint, byAge }) => `La plupart des personnes ayant reçu ${{ knee: "un nouveau genou", hip: "une nouvelle hanche" }[joint]} avaient entre 60 et 79 ans${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
-    `${when}, ${wound} personnes sur 100 ont signalé des problèmes de plaie, ${urine} des problèmes urinaires, ${allergy} une réaction à un médicament et ${bleeding} des saignements ; ${readmitted} étaient retournées à l'hôpital et ${again} avaient été opérées une nouvelle fois ${JOINT[joint].same}.`,
+    `${when}, ${wound} personnes sur 100 ont signalé des problèmes de plaie, ${urine} des problèmes urinaires, ${allergy} une réaction à un médicament et ${bleeding} des saignements ; ${readmitted} étaient retournées à l'hôpital et ${again} avaient déjà été opérées une nouvelle fois ${JOINT[joint].same}.`,
   withHips: (figures) => `Avec une nouvelle hanche, c'était ${figures}, et personne n'a compté ici combien sont mortes.`,
   notCounted: "Personne n'a compté ici combien sont mortes, ni comment cela s'est passé pour celles qui n'ont pas répondu.",
 
@@ -193,7 +195,7 @@ export default {
   heardBut: (words, others) => `J'ai entendu ${words}, mais personne n'a été interrogé sur ${others}.`,
   nobodyAsked: (others) => `Personne n'a été interrogé sur ${others}.`,
   notAsked: "Personne n'a été interrogé là-dessus.",
-  onlyThere: { kneel: "si elles pouvaient s'agenouiller", giveway: "si elles avaient l'impression que le genou allait lâcher", sudden: "si elles avaient des douleurs vives et soudaines", socks: "si elles pouvaient mettre seules leurs chaussettes, leurs bas ou leurs collants" },
+  onlyThere: { kneel: "si elles pouvaient s'agenouiller", giveway: "si elles avaient l'impression que le genou pouvait lâcher", sudden: "si elles avaient des douleurs vives et soudaines", socks: "si elles pouvaient mettre seules leurs chaussettes, leurs bas ou leurs collants" },
   notWith: (joint, topics) => `On n'a pas demandé aux personnes avec ${{ knee: "un nouveau genou", hip: "une nouvelle hanche" }[joint]} ${topics}.`,
   whatElse: "Qu'est-ce qui compte encore pour vous ?",
   closest: (question, could) => `La question la plus proche : combien de personnes ${could} ?`,

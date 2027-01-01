@@ -6,24 +6,24 @@ const JOINT = {
 };
 
 const COULD = {
-  kneel: () => "puteau să îngenuncheze și să se ridice la loc cu dificultate mică sau fără dificultate",
+  kneel: () => "puteau să îngenuncheze și să se ridice la loc cu puțină dificultate sau fără nicio dificultate",
   pain: ({ at }) => `nu aveau dureri ${at} sau aveau doar dureri foarte ușoare`,
-  sudden: ({ at }) => `nu aveau dureri bruște și puternice ${at} sau le aveau doar una sau două zile în patru săptămâni`,
+  sudden: ({ at }) => `nu aveau junghiuri bruște ${at} sau le aveau doar una sau două zile în patru săptămâni`,
   night: ({ at }) => `nu aveau noaptea în pat dureri ${at} sau le aveau doar una sau două nopți în patru săptămâni`,
-  wash: ({ at }) => `puteau să se spele și să se șteargă cu probleme mici sau fără probleme ${at}`,
-  transport: ({ at }) => `puteau să urce în mașină și să coboare sau să folosească transportul public cu probleme mici sau fără probleme ${at}`,
+  wash: ({ because }) => `puteau să se spele și să se șteargă cu probleme foarte mici sau fără nicio problemă ${because}`,
+  transport: ({ because }) => `puteau să urce în mașină și să coboare sau să folosească transportul public cu probleme foarte mici sau fără nicio problemă ${because}`,
   walk: () => "puteau să meargă mai mult de un sfert de oră fără dureri puternice",
-  stand: ({ at }) => `puteau să se ridice de pe scaun după masă cu dureri mici sau fără dureri ${at}`,
+  stand: ({ at }) => `puteau, după ce mâncau, să se ridice de pe scaun cu puțină durere sau fără nicio durere ${at}`,
   limp: ({ because }) => `nu șchiopătau ${because}, sau doar din când în când`,
   work: () => "puteau să își facă munca obișnuită și treburile casei, iar durerea îi încurca puțin sau deloc",
   giveway: () => "nu simțeau că genunchiul ar putea ceda, sau doar din când în când",
-  socks: () => "puteau să își pună singuri șosetele, ciorapii sau dresurile cu dificultate mică sau fără dificultate", // not read yet
-  shop: () => "puteau să facă singuri cumpărăturile pentru casă cu dificultate mică sau fără dificultate",
-  stairs: ({ at }) => `puteau să ${at === JOINT.knee.at ? "coboare" : "urce"} un rând de scări cu dificultate mică sau fără dificultate`,
+  socks: () => "puteau să își pună singuri șosetele, ciorapii sau dresurile cu puțină dificultate sau fără nicio dificultate", // not read yet
+  shop: () => "puteau să facă singuri cumpărăturile pentru casă cu puțină dificultate sau fără nicio dificultate",
+  stairs: ({ at }) => `puteau să ${at === JOINT.knee.at ? "coboare" : "urce"} un rând de scări cu puțină dificultate sau fără nicio dificultate`,
   better: ({ at }) => `au spus că problemele ${at} erau mult mai mici decât înainte`,
   result: () => "au spus că rezultatul era bun, foarte bun sau excelent",
-  again: ({ same }) => `fuseseră operați din nou ${same}`,
-  readmitted: () => "ajunseseră din nou în spital după operație",
+  again: ({ same }) => `fuseseră deja operați din nou ${same}`,
+  readmitted: () => "fuseseră deja internați din nou după operație",
   wound: () => "au spus că au avut probleme cu rana",
   urine: () => "au spus că au avut probleme urinare",
   bleeding: () => "au spus că au avut sângerări",
@@ -33,17 +33,19 @@ const COULD = {
 // What became of the others: first those who came close. After a worry it is everybody else.
 const HARDER = ["alți {n} puteau, dar mai greu", "{n} nu puteau"];
 const NOT_SO = ["la {n} nu s-a întâmplat"];
+const NOT_SAID = ["{n} nu au spus asta"];
 const OTHERS = {
   kneel: HARDER, shop: HARDER, socks: HARDER, stairs: HARDER, wash: HARDER, transport: HARDER,
   pain: ["alți {n} aveau dureri ușoare", "{n} aveau dureri moderate sau puternice"],
-  night: ["{n} le aveau în unele nopți", "{n} le aveau aproape în fiecare noapte sau în fiecare noapte"],
-  sudden: ["{n} le aveau în unele zile", "{n} le aveau aproape zilnic sau zilnic"],
+  night: ["{n} le aveau în unele nopți", "{n} le aveau în majoritatea nopților sau în fiecare noapte"],
+  sudden: ["{n} le aveau în unele zile", "{n} le aveau în majoritatea zilelor sau în fiecare zi"],
   walk: ["alți {n} puteau merge între 5 și 15 minute", "{n} puteau merge doar prin casă sau deloc"],
   stand: ["alți {n} puteau, dar cu dureri moderate", "{n} aveau dureri foarte mari"],
-  limp: ["{n} șchiopătau des", "{n} șchiopătau aproape mereu sau mereu"],
-  work: ["pe {n} durerea îi încurca moderat", "pe {n} îi încurca foarte mult sau complet"],
-  giveway: ["{n} simțeau asta des", "{n} simțeau asta aproape mereu sau mereu"],
+  limp: ["{n} șchiopătau des", "{n} șchiopătau în cea mai mare parte a timpului sau tot timpul"],
+  work: ["la {n} durerea încurca moderat treburile", "la {n} le încurca foarte mult sau complet"],
+  giveway: ["{n} simțeau asta des", "{n} simțeau asta în cea mai mare parte a timpului sau tot timpul"],
   better: ["alți {n} au spus că erau puțin mai mici", "{n} au spus că erau la fel sau mai mari"],
+  wound: NOT_SAID, urine: NOT_SAID, bleeding: NOT_SAID, allergy: NOT_SAID,
   result: ["{n} au spus că era acceptabil", "{n} au spus că era slab"],
 };
 
@@ -80,11 +82,11 @@ export default {
   ages: ({ joint, byAge }) => `Cei mai mulți oameni cu un ${{ knee: "genunchi", hip: "șold" }[joint]} nou aveau între 60 și 79 de ani${BY_AGE[byAge]}.`,
 
   wentWrong: ({ when, joint, wound, urine, allergy, bleeding, readmitted, again }) =>
-    `${when}, ${wound} din 100 de oameni au spus că au avut probleme cu rana, ${urine} probleme urinare, ${allergy} o reacție la un medicament și ${bleeding} sângerări; ${readmitted} ajunseseră din nou în spital, iar ${again} fuseseră operați din nou ${JOINT[joint].same}.`,
+    `${when}, ${wound} din 100 de oameni au spus că au avut probleme cu rana, ${urine} probleme urinare, ${allergy} o reacție la un medicament și ${bleeding} sângerări; ${readmitted} ajunseseră din nou în spital, iar ${again} fuseseră deja operați din nou ${JOINT[joint].same}.`,
   withHips: (figures) => `Cu un șold nou au fost ${figures}, iar câți au murit nu a numărat nimeni aici.`,
   notCounted: "Nimeni nu a numărat aici câți au murit sau cum a fost pentru cei care nu au răspuns.",
 
-  notAForecast: "Așa a fost pentru alții, nu ce vi se va întâmpla dumneavoastră.",
+  notAForecast: "Este ce li s-a întâmplat altora, nu ce vi se va întâmpla dumneavoastră.",
   tooFew: "Au fost prea puțini oameni într-o situație asemănătoare cu a dumneavoastră înainte de operație pentru a vă putea da o cifră de încredere, de aceea aceasta este cifra pentru toți.", // not read yet
   tooFewThere: (place) => `Prea puțini oameni operați la ${place} au răspuns la asta pentru a spune ceva de încredere.`,
   notUsed: (place) => `Răspunsurile oamenilor operați la ${place} nu sunt folosite aici, pentru că ceva nu a mers bine când au fost înregistrate.`,
