@@ -36,6 +36,8 @@ test("when no sentence of ours fits, the guide gets such a question without a de
     ["en", "Is the other agent allowed to see my swelling question?"],
     ["de", "Hat ein Arzt eure Karten über Schmerzen geprüft?"],
     ["fr", "Le club de jardinage, c'est un vrai site ?"],
+    ["en", "Have any real patients tried the site after their operation?"], // not where the figures are from
+    ["pl", "Czy testowaliście to na prawdziwych pacjentach?"],
     ["zh", "你们关于疼痛的卡片有医生审过吗？"],
   ])
     for (const hasFigure of [true, false]) {

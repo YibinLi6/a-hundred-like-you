@@ -219,6 +219,10 @@ function aboutTheFigure(message) {
   return joined([say.figureOf(question, onlyEveryone ? "everyone" : visit.shown(question.id).asked), say.notAForecast]);
 }
 
+// "Have any real patients tried the site?" is no question where our numbers come from. The words are folded.
+const TRIED =
+  /\b(?:tested|tried|getestet|ausprobiert|probado|probasteis|testee?s?|essayee?s?|provat[oa]|testat[oaie]?|testad[oa]|testaram|testowa\w+|denedi\w*|test etti\w*)\b|[测測]试过?|[测測]試過?|试用|試用/;
+
 // What they ask about the page. "My neighbour says … Is that true?" is about the neighbour, and "… Is that true, and where
 // are your numbers from?" about us.
 function askedOfThePage({ visit, finder, words }) {
@@ -227,7 +231,7 @@ function askedOfThePage({ visit, finder, words }) {
     about === "source" &&
     whatElse(finder, words).told &&
     finder.asksAboutThePage(withoutIsItTrue(finder, words)) !== "source";
-  return isOnTheirs ? null : about;
+  return isOnTheirs || (about === "source" && TRIED.test(fold(words).text)) ? null : about;
 }
 
 // "Da dove arrivano questi numeri?" is about the data, and "Da dove arrivano?" about the people. The words are folded.
