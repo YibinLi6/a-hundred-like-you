@@ -7,6 +7,14 @@ export default {
     how do/can i/we use this/it | how do/can i/we start/begin it/now/this/here/using | im afraid i/that/not/so | or leave it alone/be/on/off/in/there | number/numbers/figure/figures/results … look/looks/looked/be/get/seem better/worse/different
     put/puts/putting _ work/effort in | put/puts/putting in _ work/effort | is it right/true/correct that | which is/was/are/were/would/will/means/makes | wee man/lad/lass/bit/boy/girl/while/one/woman/wife/drop/dog/bairn/fella | which @us | can/could/must/should wait till/until morning/tomorrow/monday/then/the
     oxford score/scores/scoring/questionnaire/form | oxford hip/knee score/scores/scoring/questionnaire/form | im/shes/hes only/just @n | work/working/worked/sit/sitting/sat/job/day/days at/behind a/my desk | cost/costs/costing … private/privately | private/privately … cost/costs/expensive/price | is/was it/that/this real or am/did/do/is/was/just/all`,
+  // "Will it take away the pain?" "How much will the pain improve?" Our figure on pain, half a year later.
+  painGone: `how much … pain … improve/improves | how much … improve/improves … pain | how much better … pain | how much … relief | how much … help/helps with the/my/her/his/~ pain | how much … pain … go/come down
+    it/~/operation/op/surgery/replacement/knee/hip/one … take/takes away … pain | it/~/operation/op/surgery/replacement/knee/hip/one … rid of … pain | it/~/operation/op/surgery/replacement/knee/hip/one … stop/stops/cure/cures/end/ends … pain/hurting
+    is/will/does/has/would … pain gone | is/will/does/would … pain go/goes away | will/does … pain disappear | will/do/does/how-many … lose/loses the/their/my/her/his pain
+    how-many/will/do … still … pain | will … still hurt | ~ still hurt/hurting afterwards | how-many/will … out of pain | how-many/will/chance/chances … pain free | how-many/will/chance/chances … painfree | how-many/will/chance/chances … free of/from pain | how-many … no pain
+    will … less pain | is/will … pain … much/any less | worth … for the pain | difference … to my/her/his/the/~ pain`,
+  // The first weeks, and what to do about it.
+  notPainGone: "first day/days/week/weeks/night/nights/few | night/nights/tonight | week/weeks | today/now/already | this morning | how long | when | how can/do/should i/we | what can/should/do | painkiller*/paracetamol/ibuprofen/tablets/medicine/medication/injection/physio/ice | ring/call | worse",
   training: "exercis*/excercis*/physio*/prehab*/rehab*/training/train/lesson/lessons/class/classes/practice/practise/practising/practicing/weights/massage/acupuncture/hydrotherapy/balance",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "and/or",
