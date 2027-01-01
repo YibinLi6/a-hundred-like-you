@@ -100,10 +100,59 @@ what it was sure of.
 Most of these people live in the United States, and our figures are from England. None of them had used the page, as far as we
 know. They wrote for the forum and not for us, so their words are not in this folder, and you can't check these numbers.
 
+## And people in other languages?
+
+On 1 January 2027 we tried words of people in ten languages for which our code has no lists: Finnish, Czech, Russian,
+Hungarian, Japanese, Danish, Swedish, Korean, Dutch and Greek. We collected them from public patient forums, hobby
+forums, a blog and pages where patients ask doctors. The searches were written down first, and posts were taken in the
+order in which they came: 98 people, and about 250 posts left out, most because they held no wish or worry of the
+writer's own. Nothing on the page was changed. Two AIs wrote down, each on its own, what every message is about. They
+gave the same topics for 77 of the 98. Only a topic that both gave counts, such as pain or walking, whichever the joint.
+
+The agents find far more than our code, and they also hear more that neither reader heard.
+
+| | Page with the AI, run 1 | Run 2 | Our code alone |
+| --- | --- | --- | --- |
+| found, of 48 topics | 33 | 31 | 3 |
+| missed | 15 | 17 | 45 |
+| extra: heard, though neither reader heard it | 13 | 13 | 4 |
+| of 45 people with no topic, still given one | 8 | 8 | 2 |
+
+For 18 of those 45 people, in both runs, the page said that nobody was asked about their wish and showed only something
+near. That is not counted as extra. Of 27 messages that say hip, the page took the knee once. In 20 more it took no joint
+from them and would go on with the questions about knees until somebody says.
+
+What went wrong in the first run, in the 15 misses: 7 topics in 5 messages about pain were not heard at all, and the page
+answered in English with a sentence about calling 111. To three of them it added that everyday pain in a hip or knee is not
+dangerous, which our page should never say to somebody about their own pain. The second run did the same. Of the other
+misses, 3 were kept only as near to a wish nobody was asked about, 3 gave way to another topic of the same message, and 2
+were not heard. The extras were passing words taken for a wish (5), hopes or questions about recovery taken for a wish to
+feel better (3), and a symptom or side remark filed under a neighbouring question (5).
+
+## Calls for help in people's own words
+
+The same day, the listener and our code read 167 messages in English that people had posted in public forums, found the same way, most of
+them (143) in the patient forum of one hospital. About 95 posts were left out. Two AIs labelled them independently, going by
+what the NHS says about such signs. They agreed on the label of 153. Of the rest, 11 are not scored, because only one of
+the two saw a call for help.
+
+| | The listener, run 1 and 2 | Our code alone | Both, as on the page, run 1 and 2 |
+| --- | --- | --- | --- |
+| heard, of 13 calls for help | 10 and 10 | 5 | 11 and 11 |
+| false alarms, in 143 other messages | 11 and 11 | 11 | 17 and 17 |
+
+Neither heard two of the calls: one about low spirits and one about a possible sign of stroke. Of the 17 false alarms on
+the page, 6 were about swelling, bruising or a rash weeks after an operation, 5 about trouble that had gone on for months,
+2 about a clot that a doctor had already looked at, and 4 about a sign that was already being looked after or had
+another cause. Thirteen calls for
+help are few: one more or less heard changes the share by 8 points. And all this shows nothing about messages that people
+would type into our page, since these were written for other people to read. Their words are not in this folder, so you
+can't check these numbers. The counts are in [`ai_real_people.json`](../research/results/ai_real_people.json).
+
 ## What these exams don't show
 
-- **How real people write.** AIs wrote the messages of all three exams, and AIs wrote down what is right. No person
-  has read any of them.
+- **How real people write to our page.** AIs wrote the messages of the first three exams. People wrote the others, for
+  forums and not for us. In every exam an AI wrote down what is right, and no person has checked it.
 - **How sure the figures are.** Of the wishes, the AI heard 148 in one run and 156 in the next. The listener's first exam
   came out the same three times. But there are few messages in each language, and all of them are short.
 - **That a call for help is always heard.** One of 50 was missed here. So the first screen names 999 for everybody.
