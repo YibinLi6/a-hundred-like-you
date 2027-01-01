@@ -147,7 +147,8 @@ test(
     page.on("response", (response) => response.status() >= 400 && missing.push(response.url()));
     await page.goto(`${address}/`);
     await page.locator("#guide").first().waitFor();
-    await page.waitForLoadState("networkidle");
+    // "networkidle" would wait for what the page before this one had asked for, too.
+    for (let had = -1; had !== hospitals.asked.length; await page.waitForTimeout(1000)) had = hospitals.asked.length;
     assert.deepEqual(missing, []);
     assert.match(await page.title(), /Wrightington, Wigan and Leigh/);
     const at = (path) =>
