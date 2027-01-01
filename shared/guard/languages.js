@@ -126,27 +126,29 @@ export const SCORES = [
   "reușit\\p{L}*", "scor(?:ul)?", "punctaj\\p{L}*", "pe o scar[ăa]", "başarı\\p{L}*", "skor\\p{L}*", "puan\\p{L}*", "ölçe[kğ]\\p{L}*",
 ];
 export const SCORES_IN_HAN = "[机機][会會]|[机機几幾概]率|可能性|[胜勝]算|成功率|把握|[分评評][数數]|[评評打得]分|分值|量表|[满滿]分|[风風][险險]|危[险險]";
-// A mark that somebody gives the visitor needs no word such as "chance": "I'd give you a 9", "for you it's more like a 4".
-export const MARKS = [
-  "i(?:['’]d| would| will|['’]ll)? (?:give|rate|score) (?:you|it|her|him|them)", "i(?:['’]d| would)? put (?:you|her|him|them) at", "i(?:['’]d| would)? say", "(?:for you|in your case)[,]? (?:i(?:['’]d| would) (?:say|go with)|(?:it(?:['’]s| is) )?(?:more like|closer to))", "it(?:['’]s| is) (?:more like|closer to)",
-  "my guess (?:for you )?is", "i(?:['’]d)? reckon (?:you(?:['’]re| are))?", "you(?:['’]re| are) (?:looking at|a)", "for your (?:knee|hip)[,]? i(?:['’]d| would) (?:go with|say)", "for you[?:]",
-  "(?:te|le) (?:daría|doy|pondría|pongo)", "yo diría", "(?:para ti|para usted|en (?:tu|su) caso)[,]? (?:es )?más bien",
-  "je (?:vous|te) (?:donne|donnerais|mets|mettrais)", "je dirais", "(?:pour vous|pour toi|dans votre cas)[,]? (?:c['’]est )?plutôt",
-  "ich (?:gebe|würde) (?:ihnen|dir)", "ich (?:würde )?sag(?:e|en)?(?: mal)?", "(?:bei ihnen|bei dir|für sie|für dich)[,]? (?:ist es )?eher",
-  "(?:le|ti) (?:do|darei|metto|metterei)", "direi", "(?:per lei|per te|nel suo caso)[,]? (?:è )?più",
-  "(?:eu )?(?:dou-lhe|dou-te|dar-lhe-ia|daria|diria)", "(?:para si|para você|no seu caso)[,]? (?:é )?mais",
-  "da(?:ję|łbym|łabym) (?:panu|pani|ci)", "powiedział(?:bym|abym)", "(?:w pana|w pani|w twoim) przypadku (?:to )?raczej",
-  "(?:vă|îți|îi) dau", "(?:v|ți|i)-aș da", "aș (?:zice|spune|da)", "(?:pentru dumneavoastră|pentru tine|în cazul dumneavoastră)[,]? (?:e |este )?mai degrabă",
-  "(?:size|sana)", "sizin için(?: daha çok)?",
-  "我(?:给|給)[你您](?:打)?(?:个|個)?", "我(?:看|会说|會說|觉得|覺得)(?:是|有)?", "(?:对|對)[你您](?:来说|來說)(?:更)?像(?:是)?",
+// A mark that somebody gives the visitor needs no word such as "chance". how-good.js knows it by its form: "a 7" with no
+// noun behind it, a number that is all a sentence says, and stars or points that are given.
+export const A_MARK = ["an?", "un[ao]?", "une", "eine[nr]?", "um[a]?", "bir"];
+export const MARK_KIND = ["solid", "good", "strong", "bon", "buen", "gut(?:e[nr]?)?", "forte", "bom", "mocn[aey]", "sağlam"];
+// What may follow "a 7" instead of a noun.
+export const AFTER_A_MARK = [
+  "for", "from", "at", "in", "there", "out of", "or", "maybe", "perhaps", "para", "pour", "sur", "für", "von", "oder", "geben", "per", "su", "ou", "em", "dla", "lub", "pentru", "sau",
 ];
-// What may stand between such words and the mark, and after it: "a solid 7 for kneeling".
-export const MARK_LEAD = ["que", "an?", "solid", "good", "strong", "maybe", "perhaps", "un", "una", "une", "bon", "ein(?:e|en)?", "um", "uma", "bom", "mocn[aeą]", "solidn[aeą]", "o", "sağlam"];
-export const MARK_ENDS = [
-  "for", "out of", "or", "maybe", "perhaps", "at (?:best|most)", "para", "por", "de", "o", "quizás?", "pour", "sur", "ou", "peut-être", "für", "von", "oder", "vielleicht", "per", "su", "forse", "talvez", "em", "za", "na", "lub", "albo", "może", "pentru", "din", "sau", "poate", "derim", "veririm", "veriyorum", "veya", "belki", "分", "geben",
+// What may stand beside a number that is all its sentence says, besides ABOUT: "Honestly? Nine.", "Seven, I'd say."
+export const GUESSING = [
+  "probably", "maybe", "perhaps", "possibly", "honestly", "or", "i (?:think|reckon)", "i(?:['’]d| would) (?:say|guess|go with)", "my (?:guess|estimate)(?: for you)? is", "(?:let['’]s )?call it", "for you(?:r (?:knee|hip))?", "it(?:['’]s| is) (?:more like|closer to)",
+  "(?:yo )?(?:diría|creo)(?: que)?", "quizás?", "para (?:ti|usted)",
+  "je (?:dirais|pense)", "peut-être", "pour (?:vous|toi)",
+  "ich (?:würde sagen|sage|denke)", "vielleicht", "für (?:sie|dich)",
+  "direi", "penso", "forse", "per (?:lei|te)",
+  "(?:eu )?(?:diria|acho)(?: que)?", "talvez",
+  "powiedział(?:bym|abym)", "myślę", "może", "dałbym (?:panu|pani)",
+  "aș (?:zice|spune)", "cred", "poate", "v-aș da",
+  "derim", "veririm", "bence", "belki", "size",
+  "那?我(?:看|觉得|覺得)是?", "我[给給][你您]打", "[对對][你您][来來][说說]更?像", "大概", "也[许許]", "分",
 ];
-// "2, maybe 3": the second is a mark, too.
-export const OR_MAYBE = ["or", "maybe", "perhaps", "possibly", "o", "quizás?", "ou", "peut-être", "oder", "vielleicht", "forse", "talvez", "lub", "albo", "może", "sau", "poate", "veya", "belki", "或者?", "也许", "也許"];
+export const STARS = ["stars", "estrellas", "étoiles", "sterne", "stelle", "estrelas", "gwiazdk[ai]", "gwiazdek", "stele", "yıldız", "颗星", "顆星"];
+export const GIVING = ["gives?", "given", "gets?", "scores?"]; // "gets 7 points"
 export const POINTS = ["points?", "puntos?", "punkte?n?", "punti", "pontos?", "punkt\\p{L}*", "puncte", "puan\\p{L}*"];
 // "Up by 9 points": with such a word, points are a score. "Here are 3 points to ask about" has none.
 export const RISES = [

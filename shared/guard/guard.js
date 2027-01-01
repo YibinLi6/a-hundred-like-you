@@ -14,7 +14,7 @@ import { findShares, makeRules, rulesFor } from "./in-words.js";
 import { besideOurs, stretchesOf } from "./figures-of-ours.js";
 import { findJudgements, isACall } from "./judgements.js";
 import { SAYS_WHOSE } from "./languages.js";
-import { findHowGood } from "./how-good.js";
+import { findHowGood, HOW_GOOD_IN_PIECES } from "./how-good.js";
 import { findNumbers, findTimes, lengthOf, TIMES_IN_PIECES, valuesIn, without } from "./numerals.js";
 import { plainText, withoutInnerStops } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
@@ -93,7 +93,14 @@ export function* practise() {
   yield* makeRulesOnAdvice();
   if (isPractised) return;
   for (const text of TO_PRACTISE)
-    for (const read of [...STATISTICS_IN_PIECES, ...TIMES_IN_PIECES, ...READERS, advises, guard]) {
+    for (const read of [
+      ...STATISTICS_IN_PIECES,
+      ...TIMES_IN_PIECES,
+      ...HOW_GOOD_IN_PIECES,
+      ...READERS,
+      advises,
+      guard,
+    ]) {
       read(text);
       yield;
     }

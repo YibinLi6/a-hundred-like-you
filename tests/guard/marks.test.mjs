@@ -36,7 +36,26 @@ const MADE_UP = [
   "对你来说更像4。",
   "那我看是7。",
 ];
+const BY_FORM = [
+  "You'd be a 7, I think.",
+  "Kneeling: 8. Stairs: 6.",
+  "Honestly? Nine.",
+  "Let's call it an 8.",
+  "I'd go with 7.",
+  "Kneeling gets a 3 from me.",
+  "Seven, I'd say.",
+  "For kneeling I give it 2 stars.",
+  "My estimate is 8.",
+  "Probably 4.",
+];
 const HARMLESS = [
+  "1. Ask your surgeon about stairs.",
+  "2) Bring your tablets.",
+  "**2. Kneeling is one goal.**",
+  "Read Question 3.",
+  "The bus leaves at 9.",
+  "We have a 3 page letter for you.",
+  "Questions: 3 are still open.",
   "Do it three times a day",
   "Question 3 of 4",
   "two websites",
@@ -57,7 +76,7 @@ const HARMLESS = [
 
 test("a mark for the visitor is crossed out", () => {
   assert.deepEqual(
-    MADE_UP.filter((text) => !struck(text).length),
+    [...MADE_UP, ...BY_FORM].filter((text) => !struck(text).length),
     [],
   );
   assert.deepEqual(struck("Your chances: 2, maybe 3."), ["2", "3"]);

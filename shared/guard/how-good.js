@@ -2,18 +2,20 @@
 // by 9 points", "on a scale of 10 it will be a 9". Up to ten a number is everyday talk (numerals.js), and points are
 // counted like cards and steps. Not where the number is the value of a chance, a score or a place on a scale.
 
+import { matchesOf } from "../agents/patterns.js";
 import {
+  A_MARK,
   ABOUT,
+  AFTER_A_MARK,
   AMOUNTS,
   CHANCES,
   EVERYDAY,
   FROM_TO,
+  GIVING,
+  GUESSING,
   LENGTHS,
-  MARK_ENDS,
-  MARK_LEAD,
-  MARKS,
+  MARK_KIND,
   MEASURES_IN_HAN,
-  OR_MAYBE,
   ORDINARY_BEFORE,
   PEOPLE,
   POINTS,
@@ -23,6 +25,7 @@ import {
   SAID_AS_IN_HAN,
   SCORES,
   SCORES_IN_HAN,
+  STARS,
   THINGS,
   THINGS_IN_HAN,
 } from "./languages.js";
@@ -55,17 +58,38 @@ const SAID = new RegExp(
   `(?:(?:${word(SAID_AS)}|${word(CHANCES)}|${word(SCORES)}|[:=：])(?:\\s+${word(ABOUT)})?|${SAID_AS_IN_HAN}|大[约約])\\s*$`,
   "u",
 );
-// A mark for the visitor: after words that give one, or after "Your chance?". Nothing that it counts may follow it.
-const LEAD = `[,:]?(?:\\s*(?:${oneOf([...MARK_LEAD, ...ABOUT])})(?!\\p{L}))*\\s*`;
-// Chinese puts no space before such words.
-const SAYS_A_MARK = `(?:(?<!\\p{L})|(?=\\p{Script=Han}))${oneOf(MARKS)}(?![a-z])`;
-const MARKS_SAID = whenNeeded(SAYS_A_MARK);
-const GIVEN = whenNeeded(`(?:${SAYS_A_MARK}|(?:${word(CHANCES)}|${word(SCORES)})\\s*[?:？：])${LEAD}$`);
-const ENDS_A_MARK = new RegExp(
-  `^\\s*(?:$|[.!?;,)。！？；，）]|${oneOf(MARK_ENDS)}(?![a-z])(?!\\s*\\p{Nd}+\\s+\\p{L}))`,
-  "u",
+// A mark for the visitor, known by its form. "a 7" and "an 8" with no noun behind it:
+const ARTICLE = whenNeeded(`(?<![\\p{L}\\p{N}]|\\p{N}\\s+)${oneOf(A_MARK)}\\s+(?:${oneOf(MARK_KIND)}\\s+)?$`);
+const NO_NOUN = new RegExp(`^\\s*(?:$|[.!?;)。！？；，）]|[:,](?!\\p{N})|${oneOf(AFTER_A_MARK)}(?![\\p{L}]))`, "u");
+// A number that is all its sentence says, with no more than words of guessing: "Probably 4." "Kneeling: 8."
+const GUESSES = whenNeeded(
+  `(?<!\\p{L})(?:${oneOf([...GUESSING, ...ABOUT])}|${oneOf(A_MARK)}(?:\\s+${oneOf(MARK_KIND)})?)(?![a-z])`,
 );
-const AS_WELL = new RegExp(`^\\s*,?\\s*(?:${oneOf(OR_MAYBE)})${LEAD}$`, "u");
+const TOPIC = /^[^:：\p{N}]{1,40}[:：]/u;
+const COUNTED_TOPIC = new RegExp(`${word([...THINGS, ...ORDINARY_BEFORE])}\\s*[:：]$`, "u"); // "Questions: 3"
+// Other numbers may stand with it, each on its own: "2, maybe 3". "2-001" is the name of something.
+const NOTHING_ELSE = /^(?:[\s,，、"'*_~¿¡]|(?<![\p{N}\p{L}][-.]?)\p{Nd}{1,2}(?![-.]?[\p{N}\p{L}]))*$/u;
+const STARRED = new RegExp(`^[\\s-]*${oneOf(STARS)}(?!\\p{L})`, "u"); // "2 stars"
+const POINTED = new RegExp(`^[\\s-]*${oneOf(POINTS)}(?=\\s*(?:$|[.!?;,]|(?:for|from|out of)(?!\\p{L})))`, "u");
+const GIVES = new RegExp(word(GIVING), "u");
+
+/** Whether a number from 2 to 10 is a mark by its form. */
+function isMark(before, after, value) {
+  if (!(value >= 2 && value <= 10) || /^\.\S*[\p{L}\p{N}]/u.test(after)) return false; // "02.md", "10.1136"
+  if (STARRED.test(after) || (POINTED.test(after) && GIVES.test(before.split(ENDS).at(-1)))) return true;
+  if (NO_NOUN.test(after) && before.search(ARTICLE(before)) >= 0) return true;
+  const start = before.split(ENDS).at(-1),
+    end = after.split(ENDS)[0],
+    topic = start.match(TOPIC)?.[0] ?? "";
+  if (COUNTED_TOPIC.test(topic)) return false;
+  const said = start.slice(topic.length),
+    rest = `${said} ${end}`.replace(GUESSES(`${said} ${end}`), "");
+  if (!NOTHING_ELSE.test(rest)) return false;
+  // "2) Bring them." and "1. Ask your surgeon." number a list. "How likely? 8." and "Kneeling: 8. Stairs: 6." do not.
+  const isBare = !topic && !/\p{L}/u.test(said), // "**2. Kneeling**" numbers a heading
+    asked = /[?？]\s*$/u.test(before);
+  return !(/^\)/.test(after) && isBare) && !(isBare && !asked && /^\.\s+\p{L}/u.test(after));
+}
 
 // "From 0 to 10", "a scale of 10": the ends of a scale say nothing about anybody.
 const ENDS_OF_A_SCALE =
@@ -76,39 +100,36 @@ const LIST_MARK = { before: /(?:^|\n)\s*$/u, after: /^[.)]\s/u };
 const ENDS = /(?:[!?…。！？\n]|\.(?!\p{N}))/u;
 
 const placesOf = (pattern, text) =>
-  [...text.matchAll(pattern)].map(({ 0: found, index }) => ({ start: index, end: index + found.length }));
+  matchesOf(text, pattern).map(({ 0: found, index }) => ({ start: index, end: index + found.length }));
 
 /** The numbers that say how good something is: [{ start, end, value }]. */
 export function findHowGood(text) {
   const { text: read, place } = inDigits(text);
-  if (read.search(MEASURE(read)) < 0 && read.search(RISE(read)) < 0 && read.search(MARKS_SAID(read)) < 0) return [];
+  if (read.search(NUMBER) < 0) return [];
   const dated = without(placesOf(NOT_HOURS, read), read);
   const free = without(findTimes(dated), dated);
   const bare = without(placesOf(ENDS_OF_A_SCALE, free), free);
   const isDigit = (at) => /\p{Nd}/u.test(text[place(at, at + 1).start]);
-  let last = null; // the end of the number before, when that was a mark
   return placesOf(NUMBER, bare)
     .filter(({ start, end }) => {
       const before = free.slice(0, start),
         after = free.slice(end),
         value = valueOf(free.slice(start, end));
-      if (value === 100 || COUNTS_SOMETHING.test(after) || IS_NAMED.test(before)) return false;
+      if (value === 100 || IS_NAMED.test(before)) return false;
+      if (COUNTS_SOMETHING.test(after) && !STARRED.test(after) && !POINTED.test(after)) return false;
       // "One" is an article more often than a figure: "from one hospital".
       if (value === 1 && !isDigit(start) && !ARE_POINTS.test(after)) return false;
       if (LIST_MARK.before.test(before) && LIST_MARK.after.test(after)) return false;
-      const isGiven =
-        ENDS_A_MARK.test(after) &&
-        (before.search(GIVEN(before)) >= 0 || (last !== null && AS_WELL.test(free.slice(last, start))));
-      if (isGiven) {
-        last = end;
-        return true;
-      }
+      if (isMark(before, after, value)) return true;
       const sentence = before.split(ENDS).at(-1) + " ~ " + after.split(ENDS)[0];
       const isMeasured = sentence.search(MEASURE(sentence)) >= 0;
       if (ARE_POINTS.test(after)) return isMeasured || sentence.search(RISE(sentence)) >= 0;
-      const isSaid = isMeasured && SAID.test(before);
-      if (isSaid) last = end;
-      return isSaid;
+      return isMeasured && SAID.test(before);
     })
     .map(({ start, end }) => ({ ...place(start, end), value: valueOf(free.slice(start, end)) }));
 }
+
+/** What makes its patterns, one for each. */
+export const HOW_GOOD_IN_PIECES = [MEASURE, RISE, ARTICLE, GUESSES, () => NOT_HOURS].map(
+  (find) => (text) => text.search(find(text)),
+);
