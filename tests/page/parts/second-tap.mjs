@@ -8,7 +8,7 @@ import { openIn } from "../../agents/helpers/neighbour.mjs";
 import { listen } from "../helpers/ears.mjs";
 import { lettersOf } from "../helpers/looks.mjs";
 import { gate } from "../helpers/model.mjs";
-import { answerRequest, openSlips, sayYes } from "../helpers/offers.mjs";
+import { checkStudies, answerRequest, openSlips, sayYes } from "../helpers/offers.mjs";
 import { numbersOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, scene, textOf, titleOf, write } from "../helpers/window.mjs";
@@ -82,13 +82,17 @@ export function afterYes(world) {
     });
     return { page, went };
   }
-  /** Says yes. Where the window is low, "Read on" stands in its place until all the words have been in sight. */
-  async function asked(t, options) {
+  /**
+   * Says yes, and then taps the link below the evidence desk's cards, unless `isChecked` is false. Where the window is
+   * low, "Read on" stands in the place of the yes until all the words have been in sight.
+   */
+  async function asked(t, { isChecked = true, ...options } = {}) {
     const { page, went } = await open(t, options);
     await openSlips(page);
     assert.deepEqual(went, [], "before the yes nothing goes to another team");
     await sayYes(page);
     await scene(page, "found");
+    if (isChecked) await checkStudies(page);
     return { page, went };
   }
   return { open, asked };
@@ -435,7 +439,7 @@ export function secondTap(world) {
   });
 
   test("the link at the top counts websites only where there is room to say what they are", async (t) => {
-    const LONG = "256 websites, one for each hospital",
+    const LONG = "256 websites that we run",
       ADDED = `Your browser has just added up the answers from ${LONG}`;
     for (const [width, says] of [
       [1440, ADDED],

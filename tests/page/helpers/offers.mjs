@@ -44,9 +44,18 @@ export async function answerRequest(page, name = "Send it") {
   await button.click();
 }
 
-/** Waits until both desks have answered, and CiteGuard, which the offer has named and which nobody waits for. */
-export const threeAnswered = (page) =>
-  page.locator("#found h1", { hasText: "Three other websites have answered." }).waitFor();
+/** The link below the evidence desk's cards that has another team's tool check their studies. Only a tap asks CiteGuard. */
+export const checkStudies = (page) =>
+  page
+    .locator("#found")
+    .getByRole("button", { name: /^(Have another team's tool|Que la herramienta de otro equipo|请另一个团队的工具)/ })
+    .evaluate((button) => button.click());
+
+/** Waits until both desks have answered, has their studies checked, and waits until CiteGuard has answered, too. */
+export const threeAnswered = async (page) => {
+  await checkStudies(page);
+  await page.locator("#found h1", { hasText: "Three other websites have answered." }).waitFor();
+};
 
 /** What the AI of our two desks was given to read with these words in it, but for what its own tools brought it. */
 export const readByDesks = (model, words) =>

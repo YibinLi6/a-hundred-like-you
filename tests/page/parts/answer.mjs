@@ -29,7 +29,7 @@ export function answer(world) {
     assert.equal(
       await titleOf(page),
       `${value("example")} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. ` +
-        `${value("example-next")} more could, but with more difficulty. ${value("example-last")} could not. Some never try it.`,
+        `${value("example") + value("example-next")} if you count those who found it harder. ${value("example-last")} could not. Some never try it.`,
     );
     assert.equal(value("example") + value("example-next") + value("example-last"), 100);
     const everyonesPain = `And the pain? Of everyone, ${facts["knee-pain-less"].text} had less than before.`;
@@ -37,7 +37,7 @@ export function answer(world) {
     const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
     assert.ok(
       info.includes(
-        `Give or take a few: ${value("example-low")} to ${value("example-high")} of 100. About one in four told the NHS how it went. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals?`,
+        `Give or take a few: ${value("example-low")} to ${value("example-high")} of 100. About one in four told the NHS how it went. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}?`,
       ),
       info,
     );
@@ -60,7 +60,7 @@ export function answer(world) {
       .getByRole("button", { name: /^Everyone/ })
       .click();
     assert.deepEqual(await others(page), [
-      `${value("knee-kneel-next")} more could, but with more difficulty.`,
+      `${value("knee-kneel-everyone") + value("knee-kneel-next")} if you count those who found it harder.`,
       `${value("knee-kneel-last")} could not. Some never try it.`,
     ]);
     assert.equal(
@@ -335,7 +335,7 @@ export function answer(world) {
     }
   });
 
-  test('the two parts about the proof lead to it: "How sure is this?" to the count, "Why 256 hospitals?" to the adding up', async (t) => {
+  test('the two parts about the proof lead to it: "How sure is this?" to the count, "Why 256 hospitals?", behind the line on top, to the adding up', async (t) => {
     for (const [width, height] of [
       [1440, 900],
       [390, 844],
@@ -343,7 +343,12 @@ export function answer(world) {
       const page = await openPage(t, world.sites, { ...EXAMPLE, width, height });
       await wholeAnswer(page);
       const wayFrom = async (name) => {
-        await page.locator("#answer .down").getByRole("button", { name }).press("Enter");
+        const isBehindTop = name.startsWith("Why");
+        if (isBehindTop) await page.locator("#asked").click();
+        await page
+          .locator(isBehindTop ? "dialog.asked[open]" : "#answer .down")
+          .getByRole("button", { name })
+          .press("Enter");
         const last = page.locator(`#${name.startsWith("How") ? "limits" : "many"} .t-lead`).last();
         await last.waitFor();
         return [(await last.innerText()).trim(), await last.locator("a").getAttribute("href")];

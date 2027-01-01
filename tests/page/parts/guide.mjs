@@ -508,7 +508,7 @@ export function guide(world) {
     const said = await textOf(page, "dialog.asked");
     assert.match(
       said,
-      / 256 websites, one for each hospital For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its hospitals, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 websites ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ hospitals, added up /,
+      / 256 websites that we run For each question, your browser fetched nine files, one for each region\. Each holds the hidden tables of all its hospitals, and your browser added them up\. You can add up all 256 yourself on Check our work\. We built all 256 websites ourselves, from public records\. No hospital runs one yet\. Any hospital can try it\. North East \d+ hospitals, added up /,
     );
     assert.equal([String(facts.desks.value), regions.length].join(), "256,9");
     assert.deepEqual(
@@ -653,7 +653,7 @@ export function guide(world) {
     await answered(page);
     assert.equal(
       await textOf(page, "#asked"),
-      "Your browser has just added up the answers from 256 websites, one for each hospital",
+      "Your browser has just added up NHS answers from 256 websites that we run",
     );
     await tell(page, words);
     const card = page.locator("dialog.request[open]");
@@ -663,7 +663,7 @@ export function guide(world) {
     await page.getByText("From the desk for your hospital").waitFor();
     assert.equal(
       await textOf(page, "#asked"),
-      "Your browser has just added up the answers from 256 websites, one for each hospital",
+      "Your browser has just added up NHS answers from 256 websites that we run",
     );
 
     // What went to it stands with the hospitals, and not with the other websites.
@@ -671,7 +671,7 @@ export function guide(world) {
     const parts = page.locator("dialog.asked[open] section.pair");
     await parts.nth(2).waitFor();
     const [hospitals, others] = await parts.evaluateAll((all) => all.map((one) => one.textContent));
-    assert.match(hospitals, /^256 websites, one for each hospital/);
+    assert.match(hospitals, /^256 websites that we run/);
     assert.match(others, /^0 other websites/);
     assert.deepEqual([hospitals.includes(letter), others.includes(letter)], [true, false], letter);
     // The desk has the name of a real hospital, so whose website it is stands beside that.

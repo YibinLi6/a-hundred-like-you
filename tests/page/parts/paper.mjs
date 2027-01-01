@@ -229,7 +229,7 @@ export function paper(world) {
     assert.match(
       await textOf(page, "dialog.asked"),
       new RegExp(
-        `^Who did what (?:You write, tap and allow|No AI took part)\\. .* ${facts.desks.text} websites, one for each hospital`,
+        `^Who did what (?:You write, tap and allow|No AI took part)\\. .* ${facts.desks.text} websites that we run`,
       ),
     );
   });

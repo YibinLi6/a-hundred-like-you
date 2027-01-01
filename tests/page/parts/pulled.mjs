@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { listen } from "../helpers/ears.mjs";
-import { openSlips } from "../helpers/offers.mjs";
+import { checkStudies, openSlips } from "../helpers/offers.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf, wayOn, write } from "../helpers/window.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -109,6 +109,7 @@ export function pulled(world) {
     await openSlips(page);
     await page.getByRole("button", { name: "Ask both" }).click();
     await scene(page, "found");
+    await checkStudies(page);
     await page.locator('#found .answered [data-kind="partner"]', { hasText: "None of the" }).waitFor(); // CiteGuard has answered, too
     const found = `${await titleOf(page)} ${await caption(page)}`;
     await look("at the cards");

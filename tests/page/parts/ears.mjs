@@ -16,7 +16,7 @@ const ADDING = `heading: Adding up ${facts.desks.text} hospitals`;
 /** Where the buttons of an offer are, for whoever hears it somewhere else on the page. */
 const YES = "To say yes or no, use the link “Skip to the guide” at the top of the page.";
 /** The title of an answer that was counted before. It says as much as the sentence that comes after the counting. */
-const KNEELING = `heading: ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. # more could, but with more difficulty. # could not. Some never try it.`;
+const KNEELING = `heading: ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee. # if you count those who found it harder. # could not. Some never try it.`;
 
 const GOALS = [
   { quote: "kneel in my garden again", question: "knee-kneel" },
@@ -290,7 +290,7 @@ export function ears(world) {
     await hears(
       page,
       "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, …",
-      `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these words. Then CiteGuard, by another team, checks the studies by number. … ${YES}`,
+      `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these words. … ${YES}`,
     );
 
     await tabTo(page, "Skip to the guide", { back: true });
@@ -427,8 +427,8 @@ export function ears(world) {
       await press("Yes", [`heading: “Yes.” ${SAME} Question 4 of 4. Are you a woman or a man?`]);
       await press("A woman", [
         ADDING,
-        `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.`,
-        `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these words. Then CiteGuard, by another team, checks the studies by number. The recovery desk: … The evidence desk: … ${YES}`,
+        `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # if you count those who found it harder. # could not.`,
+        `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these words. The recovery desk: … The evidence desk: … ${YES}`,
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
       await press(/^And the pain\? Of everyone, \d+ of 100 /, [
@@ -451,7 +451,7 @@ export function ears(world) {
       await press("Next: sleep", [
         ADDING,
         "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
-        `says: Shall I ask the evidence desk? It's one of our own websites. We send only these words. Then CiteGuard, by another team, checks the studies by number. The evidence desk: … ${YES}`,
+        `says: Shall I ask the evidence desk? It's one of our own websites. We send only these words. The evidence desk: … ${YES}`,
       ]);
       await press("Make a page for my appointment", ["heading: For my appointment"]);
       // By way of their goals they come to the same answers once more. The offer that nobody has answered comes back in silence.

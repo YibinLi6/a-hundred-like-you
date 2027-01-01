@@ -1,4 +1,4 @@
-// "Why 256 hospitals?", below the figure: how few people like the visitor one hospital has, and what so few could tell.
+// "Why 256 hospitals?", the part below the figure: how few people like the visitor one hospital has, and what so few could tell.
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -50,7 +50,8 @@ export function manyPart(world) {
   const open = async (t, options) => {
     const page = await openPage(t, world.sites, { ...HERS, ...options });
     await answered(page);
-    await page.getByRole("button", { name: "Why 256 hospitals?" }).press("Enter");
+    await page.locator("#asked").click(); // the line on top. The way to this part is in the window behind it
+    await page.locator("dialog.asked[open]").getByRole("button", { name: "Why 256 hospitals?" }).press("Enter");
     await page.waitForFunction(() => document.activeElement?.matches("#many h2"));
     return page;
   };
@@ -75,7 +76,7 @@ export function manyPart(world) {
     const [one, all] = await Promise.all([1, 2].map((nth) => textOf(page, `#many .beside > :nth-child(${nth})`)));
     assert.equal(
       one,
-      `At one hospital about ${few} people like you 0 100 Chance could make it ${low} of 100, or ${high}.`,
+      `At one hospital, on average about ${few} people like you 0 100 Chance could make it ${low} of 100, or ${high}.`,
     );
     const [, from, to] = /Give or take a few: (\d+) to (\d+)/.exec(await textOf(page, "#answer"));
     assert.equal(
