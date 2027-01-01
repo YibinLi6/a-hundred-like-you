@@ -68,9 +68,9 @@ export default {
   thanBefore: ["para {n} em 100 foi melhor do que antes da operação", "para {n} foi igual", "para {n} foi pior", "para {n} em 100 foi como antes da operação", "para ninguém foi pior"],
   worseFirst: (joint) => [`disseram que os seus problemas ${JOINT[joint].inside} estavam iguais ou piores do que antes`, "{n} disseram que estavam muito melhores"],
 
-  within: (usual, low, high) => `Um número assim pode dever-se só ao acaso: ${usual}, e, se dependesse só do acaso, a maioria dos hospitais com este número de respostas ficaria entre ${low} e ${high}.`,
-  outside: (usual, low, high) => `O acaso, por si só, raramente dá um número tão afastado: ${usual}, e, se dependesse só do acaso, a maioria dos hospitais com este número de respostas ficaria entre ${low} e ${high}, mas não todos.`,
-  far: (usual, low, high) => `O acaso sozinho mal explica a diferença: ${usual}, e, se dependesse só do acaso, a maioria dos hospitais com este número de respostas ficaria entre ${low} e ${high}.`,
+  within: (usual, low, high) => `Um número assim pode dever-se só ao acaso: ${usual}, e, só por acaso, a maioria dos hospitais com este número de respostas ficaria entre ${low} e ${high}.`, // not read yet
+  outside: (usual, low, high) => `O acaso, por si só, raramente dá um número tão afastado: ${usual}, e, só por acaso, a maioria dos hospitais com este número de respostas ficaria entre ${low} e ${high}, mas não todos.`, // not read yet
+  far: (usual, low, high) => `O acaso sozinho mal explica a diferença: ${usual}, e, só por acaso, a maioria dos hospitais com este número de respostas ficaria entre ${low} e ${high}.`, // not read yet
   usual: (n, alike) => `${alike ? "para pessoas que antes da operação estavam nas mesmas condições, o habitual seria" : "em toda a Inglaterra o habitual é"} ${n} em 100`, // not read yet
   form: (usual) => `${usual}, mas a diferença pode vir do formulário: muitos deste hospital parecem ter sido recolhidos de outra forma.`,
   noUsual: "Esta página não pode dizer o que seria habitual ali, por isso o número sozinho diz pouco.",
@@ -86,7 +86,7 @@ export default {
   withHips: (figures) => `Com uma anca nova foram ${figures}, e aqui ninguém contou quantas morreram.`,
   notCounted: "Aqui ninguém contou quantas morreram, nem como correu com quem não respondeu.",
 
-  notAForecast: "Foi isto que aconteceu a outras pessoas. Não diz o que lhe vai acontecer.",
+  notAForecast: "Foi isto que aconteceu a outras pessoas, e não diz o que lhe vai acontecer.",
   tooFew: "Foram muito poucas as pessoas que antes da operação estavam numa situação como a sua para se dizer algo fiável, por isso este número é o de todas as pessoas.", // not read yet
   tooFewThere: (place) => `Muito poucas pessoas operadas em ${place} responderam a isto para se dizer algo fiável.`,
   notUsed: (place) => `As respostas das pessoas operadas em ${place} não são usadas para isto, porque algo correu mal quando foram registadas.`,

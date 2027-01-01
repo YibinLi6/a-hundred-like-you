@@ -86,7 +86,7 @@ export default {
   withHips: (figures) => `Bei einer neuen Hüfte waren es ${figures}, und wie viele gestorben sind, hat hier niemand gezählt.`,
   notCounted: "Wie viele gestorben sind und wie es denen ging, die nicht geantwortet haben, hat hier niemand gezählt.",
 
-  notAForecast: "So ging es anderen. Das sagt nicht, wie es Ihnen gehen wird.",
+  notAForecast: "So ging es anderen, und das sagt nicht, wie es Ihnen gehen wird.",
   tooFew: "Für Menschen, denen es vor der Operation ähnlich ging wie Ihnen, gibt es zu wenige Antworten für eine verlässliche Zahl, deshalb ist das die Zahl für alle zusammen.", // not read yet
   tooFewThere: (place) => `Zu wenige Menschen, die in ${place} operiert wurden, haben darauf geantwortet, um etwas Verlässliches zu sagen.`,
   notUsed: (place) => `Die Antworten der Menschen, die in ${place} operiert wurden, werden hierfür nicht benutzt, weil beim Erfassen etwas schiefgegangen ist.`,

@@ -10,8 +10,8 @@ const COULD = {
   pain: ({ at }) => `non avevano dolore ${at}, o solo molto lieve`,
   sudden: ({ at }) => `non avevano fitte improvvise ${at}, o solo uno o due giorni in quattro settimane`,
   night: ({ at }) => `non avevano dolore ${at} di notte a letto, o solo una o due notti in quattro settimane`,
-  wash: ({ because }) => `riuscivano a lavarsi e ad asciugarsi con pochissimi problemi o nessuno a causa ${because}`,
-  transport: ({ because }) => `riuscivano a salire in auto e a scenderne, o a usare i mezzi pubblici, con pochissimi problemi o nessuno a causa ${because}`,
+  wash: ({ because }) => `riuscivano a lavarsi e ad asciugarsi con problemi minimi o senza problemi a causa ${because}`,
+  transport: ({ because }) => `riuscivano a salire in auto e a scenderne, o a usare i mezzi pubblici, con problemi minimi o senza problemi a causa ${because}`,
   walk: () => "riuscivano a camminare per più di un quarto d'ora senza un dolore forte",
   stand: ({ at }) => `riuscivano, dopo un pasto, ad alzarsi dalla sedia con poco o nessun dolore ${at}`,
   limp: ({ because }) => `non zoppicavano a causa ${because}, o solo ogni tanto`,
@@ -68,9 +68,9 @@ export default {
   thanBefore: ["per {n} su 100 andava meglio di prima dell'operazione", "per {n} era uguale", "per {n} andava peggio", "per {n} su 100 era come prima dell'operazione", "per nessuno andava peggio"],
   worseFirst: (joint) => [`hanno detto che i loro problemi ${JOINT[joint].at} erano uguali a prima o peggiori`, "{n} hanno detto che andavano molto meglio"],
 
-  within: (usual, low, high) => `Una cifra così può uscire anche solo per caso: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte avrebbe risultati fra ${low} e ${high}.`,
-  outside: (usual, low, high) => `Di rado il solo caso porta a una cifra così: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte avrebbe risultati fra ${low} e ${high}, ma non tutti.`,
-  far: (usual, low, high) => `Difficilmente il solo caso basta a spiegare la differenza: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte avrebbe risultati fra ${low} e ${high}.`, // not read yet
+  within: (usual, low, high) => `Una cifra così può uscire anche solo per caso: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte sarebbe fra ${low} e ${high}.`, // not read yet
+  outside: (usual, low, high) => `Di rado il solo caso porta a una cifra così: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte sarebbe fra ${low} e ${high}, ma non tutti.`, // not read yet
+  far: (usual, low, high) => `Difficilmente il solo caso basta a spiegare la differenza: ${usual}, e se contasse solo il caso, la maggior parte degli ospedali con questo numero di risposte sarebbe fra ${low} e ${high}.`, // not read yet
   usual: (n, alike) => `${alike ? "fra persone che prima dell'operazione erano in una situazione simile," : "in tutta l'Inghilterra"} il valore abituale è ${n} su 100`,
   form: (usual) => `${usual}, ma la differenza può venire dal modulo: molti moduli di questo ospedale sembrano essere stati raccolti in un altro modo.`,
   noUsual: "Questa pagina non può dire che cosa sarebbe abituale lì, quindi la cifra da sola dice poco.",

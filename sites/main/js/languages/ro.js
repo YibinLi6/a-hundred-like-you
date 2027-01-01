@@ -68,9 +68,9 @@ export default {
   thanBefore: ["pentru {n} din 100 a fost mai bine decât înainte de operație", "pentru {n} a fost la fel", "pentru {n} a fost mai rău", "pentru {n} din 100 a fost la fel ca înainte de operație", "pentru nimeni nu a fost mai rău"],
   worseFirst: (joint) => [`au spus că problemele ${JOINT[joint].at} erau la fel ca înainte sau mai mari`, "{n} au spus că erau mult mai mici"],
 
-  within: (usual, low, high) => `O cifră ca aceasta poate apărea și numai din întâmplare: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar avea rezultate între ${low} și ${high}.`, // not read yet
-  outside: (usual, low, high) => `Rareori se ajunge atât de departe numai din întâmplare: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar avea rezultate între ${low} și ${high}, dar nu toate.`, // not read yet
-  far: (usual, low, high) => `Numai întâmplarea cu greu explică diferența: ${usual}, iar dacă ar ține numai de întâmplare, cele mai multe spitale cu atâtea răspunsuri ar avea rezultate între ${low} și ${high}.`, // not read yet
+  within: (usual, low, high) => `O cifră ca aceasta poate apărea și numai din întâmplare: ${usual}, iar numai din întâmplare, cele mai multe spitale cu atâtea răspunsuri ar fi între ${low} și ${high}.`, // not read yet
+  outside: (usual, low, high) => `Rareori se ajunge atât de departe numai din întâmplare: ${usual}, iar numai din întâmplare, cele mai multe spitale cu atâtea răspunsuri ar fi între ${low} și ${high}, dar nu toate.`, // not read yet
+  far: (usual, low, high) => `Numai întâmplarea cu greu explică diferența: ${usual}, iar numai din întâmplare, cele mai multe spitale cu atâtea răspunsuri ar fi între ${low} și ${high}.`, // not read yet
   usual: (n, alike) => `${alike ? "într-o situație asemănătoare înainte de operație, cifra obișnuită ar fi" : "în toată Anglia, cifra obișnuită este"} ${n} din 100`, // not read yet
   form: (usual) => `${usual}, dar diferența poate veni de la formular: multe formulare ale acestui spital par să fi fost adunate altfel.`,
   noUsual: "Această pagină nu poate spune ce ar fi obișnuit acolo, așa că cifra singură spune puțin.",

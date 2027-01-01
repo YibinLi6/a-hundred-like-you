@@ -69,9 +69,9 @@ export default {
   thanBefore: ["pour {n} sur 100, c'était mieux qu'avant l'opération", "pour {n} c'était pareil", "pour {n} c'était moins bien", "pour {n} sur 100, c'était comme avant l'opération", "pour personne ce n'était moins bien"],
   worseFirst: (joint) => [`ont dit que leurs problèmes ${JOINT[joint].of} étaient les mêmes qu'avant ou pires`, "{n} ont dit que cela allait beaucoup mieux"],
 
-  within: (usual, low, high) => `Un chiffre comme celui-là peut être dû au seul hasard : ${usual}, et du seul fait du hasard, la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`, // not read yet
-  outside: (usual, low, high) => `Le hasard seul produit rarement un tel écart : ${usual}, et du seul fait du hasard, la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}, mais pas tous.`, // not read yet
-  far: (usual, low, high) => `Le hasard seul n'explique guère la différence : ${usual}, et du seul fait du hasard, la plupart des hôpitaux avec autant de réponses se situent entre ${low} et ${high}.`, // not read yet
+  within: (usual, low, high) => `Un chiffre comme celui-là peut être dû au seul hasard : ${usual}, et par le seul hasard, la plupart des hôpitaux avec autant de réponses sont entre ${low} et ${high}.`, // not read yet
+  outside: (usual, low, high) => `Le hasard seul produit rarement un tel écart : ${usual}, et par le seul hasard, la plupart des hôpitaux avec autant de réponses sont entre ${low} et ${high}, mais pas tous.`, // not read yet
+  far: (usual, low, high) => `Le hasard seul n'explique guère la différence : ${usual}, et par le seul hasard, la plupart des hôpitaux avec autant de réponses sont entre ${low} et ${high}.`, // not read yet
   usual: (n, alike) => `${alike ? "chez des personnes dans une situation semblable avant l'opération, le chiffre habituel serait de" : "dans toute l'Angleterre, le chiffre habituel est de"} ${n} sur 100`, // not read yet
   form: (usual) => `${usual}, mais la différence peut venir du formulaire : beaucoup de ceux de cet hôpital semblent avoir été recueillis autrement.`,
   noUsual: "Cette page ne peut pas dire ce qui serait habituel là-bas, donc ce chiffre seul dit peu.",
