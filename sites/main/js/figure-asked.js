@@ -49,6 +49,10 @@ const isOnTheFirstWeeks = (finder, words) =>
 // "Will it take away the pain?" No word there asks how many, and yet our figure on pain is the answer.
 const asksOnThePain = (finder, words) => finder.asks("painGone", words) && !finder.asks("notPainGone", words);
 
+// "Will I still need painkillers?" Nobody was asked that, so they hear what people were asked: how bad the pain is.
+const asksOnPainkillers = (finder, words) =>
+  finder.asks("painkillersLater", words) && !finder.asks("notPainkillersLater", words);
+
 // This page adds no answers up to a score. Said in English only, and "I want to score a goal again" is a wish.
 const A_SCORE = [
   /\boxford (?:\w+ )?(?:score|scores|scoring|questionnaire)\b/,
@@ -101,14 +105,17 @@ export function figureAsked(visit, words) {
     ? sentencesOf(words).filter((one) => asksIt(one) && !NO_OUTCOME.test(fold(one).text))
     : [words];
   if (!asking.length || asksOfAScore(finder, words)) return null;
-  const inWords = finder.asksForAFigure(asking.join(" ")),
+  const onPainkillers = asksOnPainkillers(finder, words),
+    inWords = finder.asksForAFigure(asking.join(" ")),
     // "Do most people lose the pain?" sounds like one for a desk, and "Will it take away the pain?" like none.
     isOnPain =
       (!inWords || !inWords.things.length || inWords.uncounted || MAY_BE_FOR_A_DESK.includes(inWords.how)) &&
       asksOnThePain(finder, words),
-    asked = isOnPain
-      ? { how: "willI", about: asking.join(" "), things: [PAIN], uncounted: "", isOfAll: false }
-      : (inWords ?? needsAFigure(finder, words)),
+    asked = onPainkillers
+      ? { how: "howMany", about: "", things: [PAIN], uncounted: "", isOfAll: false } // as "How many are out of pain?"
+      : isOnPain
+        ? { how: "willI", about: asking.join(" "), things: [PAIN], uncounted: "", isOfAll: false }
+        : (inWords ?? needsAFigure(finder, words)),
     isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene)) || losesAJob(words)) return null;
   // "Will I get in the bath again?" Our figure is on washing, and a card has more on that.
@@ -256,8 +263,20 @@ export async function countWhatIsAsked(visit, words, { besides = "", isHeardLate
   }
 }
 
+// Said before the figure on pain, in English only, as the question is only heard in English.
+const saidOnPainkillers = (joint) =>
+  `Nobody was asked about painkillers. People were asked how bad the pain in ${joint ? `their ${joint}` : "the knee or hip"} usually is.`;
+
 /** What the page says to that, or null when it can't tell. The same for every visitor, whatever they tapped. */
 export function sayWhatIsAsked(visit, words) {
+  const said = sayOfTheFigure(visit, words),
+    { finder, joint } = visit;
+  // With no figure to read there is nothing to put the sentence before.
+  if (!said || !asksOnPainkillers(finder, words) || said === sentencesIn(finder.language).noneReadable) return said;
+  return joined([saidOnPainkillers(finder.jointIn(words) ?? joint), said]);
+}
+
+function sayOfTheFigure(visit, words) {
   const { questions, finder, joint } = visit,
     asked = figureAsked(visit, words),
     say = sentencesIn(finder.language);
