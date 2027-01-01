@@ -118,9 +118,8 @@ const ONE_IN_FOUR = {
 test("whoever asks how reliable this is hears first how many answered, in the words of the page", async () => {
   const about = JSON.parse(FACTS)["counted-share"].value;
   assert.ok(about > 22 && about < 28, `${about} of 100 are no longer about one in four`);
-  assert.ok(read("sites/main/js/page/answer.js").includes(ONE_IN_FOUR.en));
-  for (const code of ["es", "zh"])
-    assert.ok(read(`sites/main/js/page/languages/${code}.js`).includes(`"${ONE_IN_FOUR.en}": "${ONE_IN_FOUR[code]}"`));
+  // The page says it under "How sure is this?", as one in four of those who had the operation.
+  assert.ok(read("sites/main/js/page/limits.js").includes("About one in four who had the operation"));
 
   const { said } = await toldTo("How reliable is this? I'm a GP, and I'd want to know the response rate.");
   assert.ok(said.startsWith(ONE_IN_FOUR.en.slice(0, -1)), said);

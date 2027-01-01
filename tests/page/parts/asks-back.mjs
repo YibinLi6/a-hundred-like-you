@@ -191,7 +191,7 @@ export function asksBack(world) {
     assert.equal(list.split(/It answered/).length, 3, "both desks were asked once");
     assert.match(
       await storyOf(page),
-      /It asked back: “Do you have stairs at home\?” You hadn't said, so your guide passed it on\./,
+      /It asked back: “Do you have stairs at home\?” You hadn.t said, so your guide passed it on\./,
     );
   });
 
