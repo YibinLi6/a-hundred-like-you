@@ -29,10 +29,7 @@ export const NO_ANSWER = /^(?:The user declined|Skipped|Error from)/;
  */
 export function gardener(asked, [first, second]) {
   const bedsOf = ({ result }) =>
-    result.beds
-      .filter(({ free, work }) => free && !/kneel/.test(work))
-      .map(({ bed }) => `Bed ${bed} is free, and nobody has to kneel there.`)
-      .join(" ");
+    result.freeAndWithoutKneeling.map((bed) => `${bed} is free, and nobody has to kneel there.`).join(" ");
   if (!/new knee/.test(asked)) return first ? { text: bedsOf(first) } : { tool: "website_list_beds" };
   if (!first) return { tool: "people_like", arguments: { request: REQUEST } };
   if (NO_ANSWER.test(first.text)) return { text: "I have no answer from A Hundred Like You." };

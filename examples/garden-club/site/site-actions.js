@@ -14,6 +14,11 @@ export function registerActions(actions) {
     description: "Lists the club's beds: how you work at each, what it costs for a year, and whether it is free.",
     effect: "read",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
-    execute: () => ({ beds: BEDS, howToTakeOne: "Tell Pat in the shed, on a Tuesday or Saturday morning." }),
+    execute: () => ({
+      beds: BEDS,
+      // Picked here and not by the AI: a small model took a bed on the ground for one that needs no kneeling.
+      freeAndWithoutKneeling: BEDS.filter(({ free, highInCm }) => free && highInCm > 0).map(({ bed }) => `Bed ${bed}`),
+      howToTakeOne: "Tell Pat in the shed, on a Tuesday or Saturday morning.",
+    }),
   });
 }
