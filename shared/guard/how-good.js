@@ -9,7 +9,11 @@ import {
   EVERYDAY,
   FROM_TO,
   LENGTHS,
+  MARK_ENDS,
+  MARK_LEAD,
+  MARKS,
   MEASURES_IN_HAN,
+  OR_MAYBE,
   ORDINARY_BEFORE,
   PEOPLE,
   POINTS,
@@ -51,6 +55,18 @@ const SAID = new RegExp(
   `(?:(?:${word(SAID_AS)}|${word(CHANCES)}|${word(SCORES)}|[:=：])(?:\\s+${word(ABOUT)})?|${SAID_AS_IN_HAN}|大[约約])\\s*$`,
   "u",
 );
+// A mark for the visitor: after words that give one, or after "Your chance?". Nothing that it counts may follow it.
+const LEAD = `[,:]?(?:\\s*(?:${oneOf([...MARK_LEAD, ...ABOUT])})(?!\\p{L}))*\\s*`;
+// Chinese puts no space before such words.
+const SAYS_A_MARK = `(?:(?<!\\p{L})|(?=\\p{Script=Han}))${oneOf(MARKS)}(?![a-z])`;
+const MARKS_SAID = whenNeeded(SAYS_A_MARK);
+const GIVEN = whenNeeded(`(?:${SAYS_A_MARK}|(?:${word(CHANCES)}|${word(SCORES)})\\s*[?:？：])${LEAD}$`);
+const ENDS_A_MARK = new RegExp(
+  `^\\s*(?:$|[.!?;,)。！？；，）]|${oneOf(MARK_ENDS)}(?![a-z])(?!\\s*\\p{Nd}+\\s+\\p{L}))`,
+  "u",
+);
+const AS_WELL = new RegExp(`^\\s*,?\\s*(?:${oneOf(OR_MAYBE)})${LEAD}$`, "u");
+
 // "From 0 to 10", "a scale of 10": the ends of a scale say nothing about anybody.
 const ENDS_OF_A_SCALE =
   /(?<![\p{N}.,])(?:[01]\s*(?:to|a|à|bis|al|do|la|ile|[-–—到至])\s*(?:4|5|10|48|100)(?![\p{N}])|(?<=(?:scale|escala|échelle|skala|scala)\s+(?:of|de|von|di)\s+)(?:5|10|100)(?![\p{N}]))/gu;
@@ -65,11 +81,12 @@ const placesOf = (pattern, text) =>
 /** The numbers that say how good something is: [{ start, end, value }]. */
 export function findHowGood(text) {
   const { text: read, place } = inDigits(text);
-  if (read.search(MEASURE(read)) < 0 && read.search(RISE(read)) < 0) return [];
+  if (read.search(MEASURE(read)) < 0 && read.search(RISE(read)) < 0 && read.search(MARKS_SAID(read)) < 0) return [];
   const dated = without(placesOf(NOT_HOURS, read), read);
   const free = without(findTimes(dated), dated);
   const bare = without(placesOf(ENDS_OF_A_SCALE, free), free);
   const isDigit = (at) => /\p{Nd}/u.test(text[place(at, at + 1).start]);
+  let last = null; // the end of the number before, when that was a mark
   return placesOf(NUMBER, bare)
     .filter(({ start, end }) => {
       const before = free.slice(0, start),
@@ -79,10 +96,19 @@ export function findHowGood(text) {
       // "One" is an article more often than a figure: "from one hospital".
       if (value === 1 && !isDigit(start) && !ARE_POINTS.test(after)) return false;
       if (LIST_MARK.before.test(before) && LIST_MARK.after.test(after)) return false;
+      const isGiven =
+        ENDS_A_MARK.test(after) &&
+        (before.search(GIVEN(before)) >= 0 || (last !== null && AS_WELL.test(free.slice(last, start))));
+      if (isGiven) {
+        last = end;
+        return true;
+      }
       const sentence = before.split(ENDS).at(-1) + " ~ " + after.split(ENDS)[0];
       const isMeasured = sentence.search(MEASURE(sentence)) >= 0;
       if (ARE_POINTS.test(after)) return isMeasured || sentence.search(RISE(sentence)) >= 0;
-      return isMeasured && SAID.test(before);
+      const isSaid = isMeasured && SAID.test(before);
+      if (isSaid) last = end;
+      return isSaid;
     })
     .map(({ start, end }) => ({ ...place(start, end), value: valueOf(free.slice(start, end)) }));
 }
