@@ -1162,7 +1162,7 @@ const sentences = {
   "In the drawings, black is the first number, grey the next, and empty the rest.": "图里黑色的小人是第一个数字，灰色的是下一个，空心的是其余的人。",
   "In the drawings, black is the first number, and empty the rest.": "图里黑色的小人是第一个数字，空心的是其余的人。",
   "Counted from answers NHS England publishes about first operations {1}. Only people who answered both times are in it.": "根据NHS England公布的回答统计，都是首次手术，时间为{1}。只包括两次都回答的人。",
-  "Questions and advice from: {1}.": "问题和建议来自：{1}。",
+  "Questions by an AI, from: {1}.": "AI写的问题，据：{1}。", // not read yet
   "Made with A Hundred Like You, {1}.": "用A Hundred Like You制作，{1}。",
 
   "Take this with you.": "请带上这张问题单。",

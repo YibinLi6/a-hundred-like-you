@@ -179,6 +179,13 @@ export function herLanguagePart(world) {
           );
           assert.ok(people.height >= (width < 500 ? 105 : 150), `${at}: people have ${people.height} pixels`);
           assert.ok(sides.bottom <= bar.top, `${at}: the switch ends at ${sides.bottom}`);
+          if (width === 1440 && start === 0) {
+            const [info] = await boxes(page, "#answer .info"); // who was counted stays beside the number, or the top right would be empty
+            assert.ok(
+              info.left > width / 2 && info.bottom <= sentence.top,
+              `${at}: who was counted stands at ${info.left}, ${info.top}`,
+            );
+          }
           if (!isLow) assert.ok(next.bottom <= bar.top, `${at}: the next step ends at ${next.bottom}, ${sizes}`); // on the lowest phone it waits below, in English, too
         }
         await page.context().close();

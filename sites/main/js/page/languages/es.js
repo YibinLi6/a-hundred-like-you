@@ -1210,7 +1210,7 @@ const sentences = {
   "In the drawings, black is the first number, grey the next, and empty the rest.": "En los dibujos, el negro es el primer número; el gris, el siguiente; y lo vacío, el resto.",
   "In the drawings, black is the first number, and empty the rest.": "En los dibujos, el negro es el primer número; y lo vacío, el resto.",
   "Counted from answers NHS England publishes about first operations {1}. Only people who answered both times are in it.": "Contado a partir de las respuestas que publica NHS England sobre primeras operaciones, {1}. Solo incluye a quienes respondieron las dos veces.",
-  "Questions and advice from: {1}.": "Preguntas y consejos de: {1}.",
+  "Questions by an AI, from: {1}.": "Preguntas de IA, según: {1}.", // not read yet
   "Made with A Hundred Like You, {1}.": "Hecho con A Hundred Like You, {1}.",
 
   "Take this with you.": "Llévese esta hoja.",

@@ -141,10 +141,13 @@ function advice({ card }) {
   return canSay(first) ? t(first) : "";
 }
 
-/** Where questions and advice come from, as one line, or "". */
+/**
+ * Who wrote the questions that came with a card, and from what, as one line, or "". The paper has no room for one more line:
+ * with a longer sentence here one of the questions would have to wait.
+ */
 function sources(lines) {
   const names = lines.filter(({ card }) => card).map(({ card }) => [card.source, card.year].filter(Boolean).join(", "));
-  return names.length > 0 ? t`Questions and advice from: ${[...new Set(names)].join("; ")}.` : "";
+  return names.length > 0 ? t`Questions by an AI, from: ${[...new Set(names)].join("; ")}.` : "";
 }
 
 /** The cards behind some questions. */

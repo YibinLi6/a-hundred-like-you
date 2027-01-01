@@ -378,7 +378,7 @@ export function sheet(world) {
       assert.equal((await textOf(page, '#sheet .table [data-id="H18"] .fine')).replaceAll("’", "'"), says);
       assert.match(
         await paperOf(page),
-        new RegExp(`Questions and advice from: NHS, Recovering from a ${joint} replacement\\b`),
+        new RegExp(`Questions by an AI, from: NHS, Recovering from a ${joint} replacement\\b`),
       );
     }
   });
