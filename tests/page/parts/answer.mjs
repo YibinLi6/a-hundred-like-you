@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { boxes, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
-import { goTo, lettersOf } from "../helpers/looks.mjs";
+import { goTo } from "../helpers/looks.mjs";
+import { offer as offerOf } from "../helpers/offers.mjs";
 import { catalogue, facts, visitWith } from "../helpers/visits.mjs";
 import { remember, turned } from "./languages.mjs";
 import { answered, wholeAnswer } from "./walk.mjs";
@@ -36,7 +37,7 @@ export function answer(world) {
     const info = `${await textOf(page, "#answer .info")} ${await textOf(page, "#answer .down")}`;
     assert.ok(
       info.includes(
-        `Give or take a few: ${value("example-low")} to ${value("example-high")} of 100. About one in four told the NHS how it went. What about the others? How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals? Check it yourself`,
+        `Give or take a few: ${value("example-low")} to ${value("example-high")} of 100. About one in four told the NHS how it went. How sure is this? Why ${value("example")} and not ${value("knee-kneel-everyone")}? Why 256 hospitals?`,
       ),
       info,
     );
@@ -151,7 +152,7 @@ export function answer(world) {
     const title = await titleOf(page),
       addresses = [];
     page.context().on("request", (request) => addresses.push(request.url()));
-    await page.getByRole("link", { name: "Check it yourself" }).click();
+    await page.locator("#limits").getByRole("link", { name: "Check our work" }).click();
     await page.waitForURL(`${world.sites.origins.main}/check/#count`);
     await page.waitForFunction(() => {
       const { top } = document.getElementById("count-title").getBoundingClientRect();
@@ -172,7 +173,7 @@ export function answer(world) {
     assert.equal(await titleOf(page), title);
   });
 
-  test("on a laptop the way to the proof is in sight below the number, or in a low window right below the people, however much there is to say", async (t) => {
+  test("on a laptop the row of links is in sight below the number, or in a low window right below the people, however much there is to say", async (t) => {
     for (const id of ["knee-kneel", "hip-sudden", "knee-transport"]) {
       const page = await openPage(t, world.sites, {
         kept: visitWith([id], { taps: { sex: "woman", disability: "yes" } }),
@@ -187,19 +188,19 @@ export function answer(world) {
       ]) {
         await page.setViewportSize({ width, height });
         await page.waitForTimeout(80);
-        const [[link], [bar], [counted]] = await Promise.all(
-          ["#answer .down a[href='check/#count']", "#guide", "#answer .info"].map((part) => boxes(page, part)),
+        const [[row], [bar], [counted]] = await Promise.all(
+          ["#answer .down", "#guide", "#answer .info"].map((part) => boxes(page, part)),
         );
         // In a low window the people have the room. There it comes with who was counted, once somebody scrolls.
         if (height <= 800)
           assert.ok(
-            counted.top <= bar.top + 80 && link.top - counted.bottom < 24,
-            `${id} at ${width} by ${height}: ${JSON.stringify({ counted, link, bar })}`,
+            counted.top <= bar.top + 80 && row.top - counted.bottom < 24,
+            `${id} at ${width} by ${height}: ${JSON.stringify({ counted, row, bar })}`,
           );
         else
           assert.ok(
-            link.bottom <= bar.top,
-            `${id} at ${width} by ${height}: the link ends at ${link.bottom}, and the guide's bar begins at ${bar.top}`,
+            row.bottom <= bar.top,
+            `${id} at ${width} by ${height}: the row ends at ${row.bottom}, and the guide's bar begins at ${bar.top}`,
           );
       }
     }
@@ -229,98 +230,70 @@ export function answer(world) {
     assert.match(await textOf(page, "#help"), /^What might help\? Some people never try\. In a study of 122 people/);
   });
 
-  test("one tap behind the one operation in four leads to what is known of the others, whoever stands there", async (t) => {
-    const others = {
-      en: [
-        "What about the others?",
-        /^About one in four who had the operation from April 2022 to March 2025 are counted\. .+ Nobody knows how they did\.$/,
-      ],
-      es: [
-        "¿Y las demás?",
-        /^Se cuenta más o menos a una de cada cuatro personas operadas de abril de 2022 a marzo de 2025\./,
-      ],
-      zh: ["其他人呢？", /^2022年4月至2025年3月做过手术的人中，大约每四个有一个被统计在内。/],
-    };
-    /** The point that has the focus, and whether it stands above the guide's bar. One that is too long for that begins at the top. */
-    const look = (page) =>
-      page.evaluate(() => {
-        const { activeElement: it } = document,
-          { top, bottom, height } = it.getBoundingClientRect(),
-          { top: bar } = document.getElementById("guide").getBoundingClientRect();
-        return {
-          text: it.textContent,
-          isInSight: top > -1 && (bottom <= bar || (height > bar && top < 100)),
-          title: document.querySelector("#limits h2").getBoundingClientRect().top,
-        };
-      });
-    /** One tap on the link. The point has the focus and can be read, and with its title where both fit. */
-    async function leadsThere(page, code, { withTitle, at }) {
-      const [name, point] = others[code];
-      await page.locator("#answer .info").getByRole("button", { name, exact: true }).click();
-      await page.waitForFunction(() => document.activeElement.closest("#limits li"));
-      await page.waitForTimeout(500); // a slow computer has not drawn all parts yet, and the page follows them
-      const seen = await look(page);
-      assert.match(seen.text, point, at);
-      assert.ok(seen.isInSight, `${at}: it is not in sight`);
-      if (withTitle) assert.ok(seen.title >= 0, `${at}: the title is gone`);
-    }
-    for (const [width, height, size = 16] of [
-      [390, 844],
-      [375, 667],
-      [1366, 768],
-      [844, 390],
-      [375, 667, 32],
+  test("below the number stand four links in one row, each where the last answer had it, and they move nobody", async (t) => {
+    for (const [width, height] of [
+      [1440, 900],
+      [1280, 720],
+      [1024, 768],
     ])
-      for (const code of Object.keys(others)) {
+      for (const code of ["en", "es", "zh"]) {
         const page = await openPage(t, world.sites, {
-          ...EXAMPLE,
+          kept: visitWith(["knee-kneel", "knee-night"], { told: [], taps: { sex: "woman", disability: "yes" } }),
+          place: KNEELING,
           width,
           height,
           before: (page) => (code === "en" ? null : remember(page, code)),
         });
         await turned(page, code);
-        await answered(page);
-        await lettersOf(page, size);
-        await leadsThere(page, code, {
-          withTitle: width > 1000 && code === "en",
-          at: `${code}, ${width} by ${height}, letters of ${size}`,
-        });
+        await wholeAnswer(page);
+        const at = `${code}, ${width} by ${height}`,
+          look = async () => ({
+            row: (await boxes(page, "#answer .down > :not([hidden])")).map(({ left, top }) => [left, top]),
+            rest: (await boxes(page, "#answer :is(.t-number, .stand, .info)")).map(({ left, top }) => [left, top]),
+          });
+        const before = await look();
+        assert.equal(new Set(before.row.map(([, top]) => top)).size, 1, `${at}: ${JSON.stringify(before.row)}`);
+        assert.ok(before.row.length <= 4, at);
+        // Whoever wants no letter sent has the way to what might help in the row, behind the others.
+        await page.evaluate(() => globalThis.scrollTo(0, 0));
+        await offerOf(page).waitFor();
+        await page.waitForTimeout(800);
+        await offerOf(page).locator(".row > .line").click();
+        await page.locator("#answer .down .to-help:not([hidden])").waitFor();
+        await offerOf(page).waitFor({ state: "hidden" });
+        const after = await look();
+        assert.equal(after.row.length, before.row.length + 1, at);
+        const across = ({ row }) => row.map(([left]) => left);
+        assert.deepEqual(across(after).slice(0, -1), across(before), `${at}: the row has jumped`);
+        assert.equal(new Set(after.row.map(([, top]) => top)).size, 1, `${at}: it stands in a second line`);
+        // In a narrower window the row stands below the people, who get the room that the guide's offer had.
+        const still = ({ rest, row }) => (width > 1280 ? [rest, row.slice(0, before.row.length)] : rest[0]);
+        assert.deepEqual(still(after), still(before), `${at}: something has moved`);
       }
+  });
 
-    const page = await openPage(t, world.sites, EXAMPLE);
-    await answered(page);
-    await page
-      .locator("#answer .switch")
-      .getByRole("button", { name: /^Everyone/ })
-      .click();
-    await leadsThere(page, "en", { at: "everyone" });
-    const mum = await openPage(t, world.sites, {
-      kept: visitWith([{ quote: "My mum wants to kneel in her garden", question: "knee-kneel" }]),
-      place: KNEELING,
-    });
-    await answered(mum);
-    await leadsThere(mum, "en", { at: "for a mum" });
-
-    // On a slow line more comes in above it afterwards.
-    let letCome;
-    const late = new Promise((resolve) => {
-      letCome = resolve;
-    });
-    const slow = await openPage(t, world.sites, {
-      ...EXAMPLE,
-      before: (page) =>
-        page.context().route(/\/(?:facts\.json|in-studies\.js|many-people\.js|compared\.js)$/, async (route) => {
-          await late;
-          await route.continue();
-        }),
-    });
-    await answered(slow);
-    await leadsThere(slow, "en", { at: "on a slow line" });
-    letCome();
-    await slow.locator("#limits .in-studies").waitFor();
-    await slow.locator("#compare .set").first().waitFor();
-    await slow.waitForTimeout(500);
-    assert.ok((await look(slow)).isInSight, "what came late has pushed it out of sight");
+  test('the two parts about the proof lead to it: "How sure is this?" to the count, "Why 256 hospitals?" to the adding up', async (t) => {
+    for (const [width, height] of [
+      [1440, 900],
+      [390, 844],
+    ]) {
+      const page = await openPage(t, world.sites, { ...EXAMPLE, width, height });
+      await wholeAnswer(page);
+      const wayFrom = async (name) => {
+        await page.locator("#answer .down").getByRole("button", { name }).press("Enter");
+        const last = page.locator(`#${name.startsWith("How") ? "limits" : "many"} .t-lead`).last();
+        await last.waitFor();
+        return [(await last.innerText()).trim(), await last.locator("a").getAttribute("href")];
+      };
+      assert.deepEqual(await wayFrom("How sure is this?"), [
+        "Don't take our word for it. Check our work.",
+        "check/#count",
+      ]);
+      assert.deepEqual(await wayFrom("Why 256 hospitals?"), [
+        "You can add up all 256 yourself on Check our work.",
+        "check/",
+      ]);
+    }
   });
 
   test('beside "How sure is this?" a line shows the range where the sentence says it is, and on a phone the sentence is enough', async (t) => {

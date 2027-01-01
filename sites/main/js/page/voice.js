@@ -448,6 +448,8 @@ export function openVoice(page, { base, saved = null }) {
     askHere,
     /** A number stands on the stage, so the guide may offer something soon. */
     stands: () => offer.stands(),
+    /** Whether the guide offers to ask this desk here, or will in a moment. */
+    isOffering: (kind) => offer.isFor(kind),
     /** The page went to another place. The first one has a message box of its own. */
     moved(place, before, byGuide) {
       const isAtWork = agents.busy;

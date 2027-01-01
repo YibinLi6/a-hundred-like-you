@@ -99,16 +99,16 @@
 .tries .ballot button { min-height: var(--touch); padding: .75rem 1.1rem .85rem; font-size: 1.4375rem; }
 /* The ways to more stand together at the end, and quieter than what can be changed. */
 .down { grid-area: down; display: flex; flex-wrap: wrap; gap: 0 2.25rem; margin-top: .375rem; }
-@media (max-width: 40rem) {
-  .down { column-gap: 1.25rem; letter-spacing: -.02em; } /* two beside each other */
+@media (max-width: 64rem) { /* all in one line */
+  .down { column-gap: 1.5rem; }
   .down .how-many { display: none; }
 }
+@media (max-width: 40rem) { .down { column-gap: 1.25rem; letter-spacing: -.02em; } } /* two beside each other */
 .down .words { margin-block: -.375rem; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 @media (hover: hover) { .down .words:hover { text-decoration-thickness: 3px; } }
 :is(.info, .down) .words { padding: .95rem 0; font: inherit; }
 .info :not(.down) > .words { margin-block: -1rem; } /* in a sentence it does not push the lines apart */
 .info :not(.down) > .words::before { content: none; }
-.info .words:has(+ .words):lang(zh) { margin-inline-end: .75em; } /* Chinese has no space between two sentences. Behind the first, so that the second begins a new line at its edge. */
 /* While the desks are added up, the answer is written already, but nobody sees it yet. So everything has
    its place, and a screen reader need not wait. */
 .adding { display: none; position: absolute; top: 0; inset-inline: var(--side); padding-top: .75rem; }
@@ -147,7 +147,7 @@
 /* Below the stage. Each part is a big heading and what belongs to it. */
 .below { position: relative; background: var(--ground); }
 .part { padding: 5.5rem var(--side) 0; scroll-margin-top: -1rem; } /* or the feet of the letters above it would show below the line at the top */
-.part :is(h2, .points li):focus { outline: none; }
+.part h2:focus { outline: none; }
 #compare > h2 { margin-bottom: -.085em; } /* its lines stand apart, and that takes no room from the rows below */
 .compared .t-head { line-height: 1.02; }
 #compare { scroll-margin-top: -2rem; } /* so that a laptop shows all of it at once */
@@ -500,7 +500,6 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .part { padding-top: 1.5rem; }
   :is(#compare, #many) { scroll-margin-top: -1.5rem; }
   .part .t-lead { margin-top: .75rem; }
-  .to-check { display: none; } /* the same link stands right below the figure */
   .cards, .levels { margin-top: 1rem; }
   .levels li { padding-top: .5rem; }
   .levels + .t-head, .in-studies { margin-top: 1rem; }

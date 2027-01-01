@@ -3,6 +3,7 @@
 
 import { el, fill } from "../../ui/dom.js";
 import { t } from "../../ui/translate.js";
+import { isExample } from "../early.js";
 
 export function many(page) {
   const title = el("h2", { class: "t-title", tabindex: "-1" }),
@@ -29,7 +30,7 @@ export function many(page) {
       fill(title, t`Why ${desks} hospitals?`);
       try {
         const { manyPeople } = await import("./many-people.js");
-        below ??= manyPeople(page, { part: element });
+        below ??= manyPeople(page, { part: element, proof: isExample ? "check/?example" : "check/" });
       } catch {
         element.hidden = link.hidden = true; // the answer is whole without it
         return;

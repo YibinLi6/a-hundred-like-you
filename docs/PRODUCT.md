@@ -105,8 +105,8 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every word on a slip can be tapped and changed.
-- **How sure.** "Give or take a few: 9 to 16 of 100. About one in four told the NHS how it went." *What about
-  the others?* says what isn't known.
+- **How sure.** "Give or take a few: 9 to 16 of 100. About one in four told the NHS how it went." *How sure is
+  this?* says how we got the range and what isn't known of the others, and leads to the page that counts it again.
 - **Everyone.** One tap, and 30 kneel. Then back.
 - **The pain.** Nearly everybody had it before the operation, so it stands under the other answers, too: 88 of 100
   with a new knee had less than before.
@@ -119,6 +119,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
 - **Why 256 hospitals?** About 39 women like her had their operation at one hospital. They stand beside all 10,068, drawn
   equally large. With so few, chance alone could make her figure 3 of 100, or 23. Added up, it is 9 to 16. Some
   lines of one hospital's table have very few people, so each desk hides its table, and only a region's sum can be read.
+  The last line there leads to the page where anybody can add up all 256.
 - **And for men? Over 80?** The guide counts again for whomever somebody asks about, with an AI or without,
   and goes there with them.
 - **Your age.** We don't ask. *At your age?* shows the same people at each of four ages.
@@ -132,7 +133,8 @@ the one for people like the visitor stands right below it. *Read this aloud* rea
 is on the visitor's own computer. A voice on the internet would get to know what they tapped.
 
 *What might help?* is a question for our evidence desk. Its letter stands there with the exact words, and one
-tap sends it. What the desk sends back takes the letter's place. **Nothing from another website is on the page
+tap sends it. What the desk sends back takes the letter's place. A link below the number leads there, but not while
+the guide offers to ask that desk, because the same would stand there twice. **Nothing from another website is on the page
 before somebody has asked for it.** Only the signs that need a call are open to everybody.
 
 ### A page for the appointment

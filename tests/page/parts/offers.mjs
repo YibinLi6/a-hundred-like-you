@@ -668,8 +668,11 @@ export function offers(world) {
       );
       // Whoever would rather ask something finds the message box again.
       await page.waitForTimeout(400);
+      const same = page.locator("#answer .down .to-help"); // the link to what the offer is about
+      assert.equal(await same.isVisible(), false);
       await offer(page).getByRole("button", { name: "Something else" }).click();
       assert.equal(await page.evaluate(() => document.activeElement.id), "guide-box");
+      assert.equal(await same.isVisible(), true);
     });
   }
 

@@ -101,7 +101,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
   const no = button(t`No`, "btn small line", () => agents.decline(drawn));
   const other = button(t`Something else`, "words", () => {
     isLater = true;
-    draw();
+    agents.emit("offers", {}); // the page has a way of its own to the same
     write();
   });
   const element = el(
@@ -343,7 +343,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     if (!isTime)
       timer ||= setTimeout(() => {
         isTime = true;
-        draw();
+        agents.emit("offers", {}); // now it is settled whether there is one, for the page as well
       }, FIRST);
   }
 
@@ -358,6 +358,8 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
     element,
     /** A number stands on the stage. */
     stands,
+    /** Whether one is for this desk, or could still be: beside the first number that is settled only after a moment. */
+    isFor: (kind) => !isLater && (!isTime || (agents.offers ?? []).some(({ site }) => site.kind === kind)),
     /**
      * The page went to another place. `isKnown` says that its number has been counted before, so it is there at once, and
      * `hasNew` that the next step is a number that has not.

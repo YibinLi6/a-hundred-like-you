@@ -62,7 +62,7 @@ export function asked(world) {
       await answered(page);
       await here.waitFor();
       assert.deepEqual(await cardsOn(page), []);
-      assert.equal(await ways(page).innerText(), "What might help?");
+      assert.equal(await ways(page).isVisible(), false, "the guide offers the same right below");
       const words = await here.locator("q").innerText();
       assert.match(words, /^What helps people .+ after a new (?:knee|hip)\?$/);
       assert.equal(await textOf(page, `${HELP} .sign`), `The evidence desk ${new URL(evidence).host}`);
