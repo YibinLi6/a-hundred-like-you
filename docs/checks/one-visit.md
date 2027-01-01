@@ -50,7 +50,7 @@ describes the agent from there, and then the cards that the agent had named.
 [CiteGuard](https://citeguard-desk.netlify.app/) is another team's website. It says whether a study has been withdrawn. Our
 page asked it without an AI, about the studies behind these cards, one after the other. Six numbers went out,
 such as `10.1302/2058-5241.4.180085`, and nothing else. It took 5.7 seconds from her yes until the answer stood on
-the page: none of the six has been withdrawn.
+the page: none of the six has been withdrawn. Since 1 January 2027 the page asks CiteGuard only when somebody taps the link for it.
 
 **None of the three got** her three answers or the rest of what she had written.
 
