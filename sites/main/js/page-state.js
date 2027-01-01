@@ -39,7 +39,7 @@ const OF_THE_PAGE = [
   'How this was tested can be seen under "Check our work" on the first page: count a figure again there, let a hospital lie, or try to get a made-up figure past the page.',
   "When a hospital gives a false table, the page leaves out its region if that does not fit the others. A smaller lie still gets through.",
   "The weakest part of this: the page only knows of those who answered before the operation and again after it, and nobody can tell how it went for the others.",
-  "When one of the other websites does not answer, the page goes on without it.",
+  "When one of the other websites does not answer, the page says so and goes on without it. Whatever such a website writes changes no figure.",
   "Anybody may use this page, and its code is open, under the Apache License. It was made for a competition. No clinic uses it, and no doctor has read its cards yet.",
   "Every card about research or recovery names its source, with a link to read it there.",
   'What you said and what I answered can be read again under "Everything said so far".',
@@ -47,13 +47,21 @@ const OF_THE_PAGE = [
   "To complain, or to report a mistake, write to us where the source code is kept. The link to it is at the foot of the first page.",
   "Parking, visiting, interpreters, letters and waiting lists are up to the hospital, and only the hospital can tell you about them.",
   'I don\'t ask your age, because it would change little. Below a figure, "At your age?" shows it at several ages.',
-  'The other websites are real. We made a small one for each hospital, and no hospital runs one yet. Others belong to other teams. Nothing goes to any of them before you have said yes, and while something is under way, the button "Please stop" ends it.',
+  'The other websites are real. We made a small one for each hospital, all from one template, and no hospital runs one yet. Others belong to other teams. Nothing goes to any of them before you have said yes, and while something is under way, the button "Please stop" ends it.',
+  "This page tells nobody what to decide. Whether to have the operation is for you and your surgeon.",
+  "The agents run in your browser, on a toolkit called neuro-san-web, and only the AI model behind them runs elsewhere. Each has one job: one finds your goals, one listens for emergencies, one writes the sheet, and I ask the agents of other websites.",
+  "There are figures for a new hip or knee in England only, and for no other operation or country. Others can use our kit to count answers to questions of their own.",
+  "Our test messages were written by AI programs. We also read what people in a forum for new knees want to do again. We have not tested how real patients get on with the page.",
+  "We tuned our instructions with the same AI model before we showed that its answers get better when it asks us, though with other made-up people. So that result may flatter us.",
+  "Asked for the same figures without us, the AI models that we tried did no better on average than one figure for everybody, and this page came much closer.",
+  "The NHS figures are public, so here one computer could add them up. The hidden tables are for answers that no public list has. Before a hospital uses them for that, somebody who knows cryptography has to review them, and that is still to be done.",
+  "The garden club is a website that we made up, but its agent really asks ours once you say yes. Sow Clock belongs to another team: our code asks it what can be sown when you may be kneeling in the garden again.",
   "If the page hangs or something is missing, load it again. What you said is still there.",
   "To make everything bigger, spread two fingers on a phone, or hold Ctrl or Cmd and press the plus key on a computer.",
   "The page works in the browser of a phone, a tablet or a computer. It needs the internet, and there is nothing to install. It is built for screen readers, too, but nobody has tried it with a real one yet.",
 ];
 const WHERE_IT_GOES = {
-  ours: "What you type goes to our free AI, which runs at Cloudflare. We keep none of it, and Cloudflare says that it keeps none and trains no AI with it.",
+  ours: "What you type goes to our free AI, which runs at Cloudflare. We keep none of it, and Cloudflare says that it keeps none and trains no AI with it. When the day's share of it is used up, the page still counts, and you go on by tapping.",
   theirs:
     "What you type goes to the AI that you have set up yourself, and what becomes of it there is up to its maker. We get none of it.",
 };

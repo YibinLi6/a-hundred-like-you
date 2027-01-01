@@ -13,7 +13,7 @@ after(close);
 
 test("they hold no figure, and what they point to is on the page", () => {
   assert.doesNotMatch(FACTS, /\d/);
-  assert.ok(FACTS.length < 4000, `${FACTS.length} characters`);
+  assert.ok(FACTS.length < 6000, `${FACTS.length} characters`);
   const page = read("sites/main/index.html"),
     foot = page.slice(page.indexOf('<section class="plate floor end"'));
   for (const link of ["https://digital.nhs.uk/", 'data-site="source"', 'href="check/"'])
