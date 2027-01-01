@@ -513,8 +513,8 @@ at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)`
 offer, and nothing remembers a yes for the next letter. In a low window "Read on" stands in the place of the yes until
 the last line of the words has been in sight (`shared/ui/read-on.js`). What an AI has written never goes to another
 team's website. Two requests have no words to read: our code sends CiteGuard the numbers of studies and Sow Clock the
-request for its list, after a tap beside a sentence that says so. For CiteGuard that can be the yes to the guide's offer:
-when the offer goes to the evidence desk, it says that CiteGuard then checks the studies by number.
+request for its list, after a tap beside a sentence that says so. For CiteGuard that tap is the link below the evidence desk's cards
+(`belowDesk()` in `still-stands.js`), a button on one of its cards, or the yes to an offer of the guide that names it.
 
 **Nothing of a desk is on the page before somebody has asked it.** The answer and the sheet show a letter
 instead. `agents.letterTo(desk, questionIds)` gives its words, or null: what they told about their life, and

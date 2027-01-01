@@ -59,8 +59,8 @@ export function adding() {
       known = true;
       const few =
         alone === 1
-          ? t`One hospital alone has about one person like you. Too few.`
-          : t`One hospital alone has about ${alone} people like you. Too few.`;
+          ? t`One hospital alone has about one person like you, on average. Too few.`
+          : t`One hospital alone has about ${alone} people like you, on average. Too few.`;
       fill(line, forWhom(alone < 1 ? t`Most hospitals have nobody like you.` : few, whose));
       fill(total, t`Together ${all}.`);
       await pause(BREATH);

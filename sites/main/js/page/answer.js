@@ -282,7 +282,6 @@ export function answer(page) {
       down,
       toLimits,
       others.linkFor(question),
-      hospitals.linkFor({ answer }, () => toPart("many")),
       reader.button(together(mine.aloud, instead)),
       toHelp, // last, because it comes and goes
     );
@@ -444,6 +443,13 @@ export function answer(page) {
     part.scrollIntoView({ behavior: calm() ? "instant" : "smooth", block: "start" });
     part.querySelector("h2").focus({ preventScroll: true });
   }
+
+  /** To "Why 256 hospitals?", from the window behind the line on top. From another scene the answer comes first. */
+  page.showWhy = (question) => {
+    hospitals.unfold();
+    if (section.hidden) page.places.go({ scene: "answer", question, part: "many" });
+    else toPart("many");
+  };
 
   return {
     section,

@@ -23,9 +23,9 @@ export const ASKED_WORDS = {
   title: t`Who did what`,
   /** The titles get their number twice: as it is, and as it stands in them. */
   desks: {
-    title: (n, number) => t`${number} websites, one for each hospital`,
+    title: (n, number) => t`${number} websites that we run`,
     /** Stands before the title at the head of the page, where there is room for it: the figures are not from a file of ours. */
-    added: t`Your browser has just added up the answers from`,
+    added: t`Your browser has just added up NHS answers from`,
     size: (region) => t`${region.desks} hospitals, ${region.state}`,
   },
   sites: {
@@ -141,7 +141,7 @@ export function mountAsked(button, { agents, words = {}, desks = null, card = ()
     return part(
       desks.count(),
       say.desks.title,
-      desks.about(regions),
+      desks.about(regions, sheet.close),
       entriesOf("partner").filter(isCounted).map(drawSite),
       el(
         "div",

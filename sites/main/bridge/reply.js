@@ -352,7 +352,7 @@ export function forDesk(said, { question, answer, ask }) {
   if (!said.figures) return { report: said.limits };
   const step = stepOf(answer);
   return {
-    report: join([said.figures, `That was added up from ${answer.desks} websites, one for each hospital.`]),
+    report: join([said.figures, `That was added up from ${answer.desks} websites that we run, one for each hospital.`]),
     counted: {
       question: question.id,
       group: step.match,

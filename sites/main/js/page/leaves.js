@@ -15,7 +15,11 @@ import { fromMe } from "./wording.js";
  * `brief` the rest waits behind one tap, so that the paper of a second website is in sight as well. `among` are all
  * the cards of this desk: each says which of them it is, and leads to the next, which is mostly below the window.
  */
-export function leafOf(page, card, { among = [card], brief = false, onUnfold = () => {} } = {}) {
+export function leafOf(
+  page,
+  card,
+  { among = [card], brief = false, isOfferedBelow = false, onUnfold = () => {} } = {},
+) {
   const hasAi = page.voice.agents.mode !== "none";
   if (card.when === "urgent")
     return inTheirLanguage(
@@ -33,7 +37,7 @@ export function leafOf(page, card, { among = [card], brief = false, onUnfold = (
     ({ say, first, last }) => {
       const limits = keepInMind(card, say),
         ask = card.ask && el("p", { class: "leaf-ask" }, say(t`Ask: ${fromMe(t(card.ask), page.whose)}`));
-      const studies = onCard(page, card, ask);
+      const studies = onCard(page, card, ask, { isOfferedBelow });
       const more =
         isBrief &&
         el(

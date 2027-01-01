@@ -25,11 +25,7 @@ const MESSAGES = [
   { code: "zh", word: "TODAY", words: "我想再次在花园里跪下来，今天觉得有点怪" },
   { code: "pa", word: "TODAY", words: "ਓਪਰੇਸ਼ਨ ਤੋਂ ਬਾਅਦ ਮੇਰੀ ਪਿੰਨੀ ਗਰਮ ਤੇ ਸੁੱਜੀ ਹੋਈ ਹੈ, ਮੈਂ ਦੁਬਾਰਾ ਤੁਰਨਾ ਚਾਹੁੰਦਾ ਹਾਂ" },
 ];
-const NUMBERS = {
-  NOW: ["tel:999", "tel:111"],
-  TODAY: ["tel:999", "tel:111"],
-  TALK: ["tel:116123", "tel:111", "tel:999"],
-};
+const NUMBERS = { NOW: ["tel:999"], TODAY: ["tel:999", "tel:111"], TALK: ["tel:116123", "tel:111", "tel:999"] };
 const WINDOWS = [
   [1440, 900],
   [1366, 650],
@@ -156,13 +152,7 @@ export function listenerPart(world) {
             await page.locator("dialog.urgent").waitFor({ state: "hidden" });
           }
           await page.waitForFunction(() => !document.getElementById("guide").classList.contains("busy"));
-          const line = [
-            word === "TODAY"
-              ? say.today
-              : word === "TALK"
-                ? say.alone
-                : [say.now, say.unsure].join(code === "zh" ? "" : " "),
-          ];
+          const line = [word === "TODAY" ? say.today : word === "TALK" ? say.alone : say.now];
           assert.equal(await page.locator(`${LINE} p`).first().textContent(), line[0]);
           const once = code === "en" ? 1 : 2,
             there = await inSight(page, LINE);
@@ -253,13 +243,13 @@ export function listenerPart(world) {
         .join(" ")
         .replace(/\s+/g, " "),
     );
-    assert.equal(more, `999 ${ENGLISH.now} 111 ${ENGLISH.unsure} ${ENGLISH.end}`);
+    assert.equal(more, `999 ${ENGLISH.now} ${ENGLISH.anythingElse} ${ENGLISH.end}`);
     open();
     await scene(page, "heard");
     assert.equal(await page.locator(NOTICE).isVisible(), true, "nothing comes in front of it");
     await hears(page);
     const asked = model.askedAbout(words).length;
-    for (const name of [`999 ${ENGLISH.now}`, `111 ${ENGLISH.unsure}`, "It is not happening now. Go on"]) {
+    for (const name of [`999 ${ENGLISH.now}`, "It is not happening now. Go on"]) {
       await tabTo(page, name);
       assert.deepEqual((await atFocus(page)).faults, []);
     }

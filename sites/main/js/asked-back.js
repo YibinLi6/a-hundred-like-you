@@ -164,6 +164,7 @@ export class AskedBack {
     this.#now(entry, { state: "sent", isSilent: false });
     const site = this.#visit.partners.desk("recovery"),
       sent = this.#agents.notes(site, says);
+    sent.isAnswer = true; // "Who did what" says that the visitor's answer was passed on, and not that the page asked
     try {
       const { report } = await this.#ask({
         address: site.url,

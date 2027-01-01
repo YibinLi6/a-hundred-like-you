@@ -635,7 +635,7 @@ export function answer(world) {
     assert.equal(steps.at(-1).sum, value("example-people"));
     assert.equal(
       end,
-      `One hospital alone has about ${Math.round(value("example-people") / value("desks"))} people like you. Too few. Together ${facts["example-people"].text}.`,
+      `One hospital alone has about ${Math.round(value("example-people") / value("desks"))} people like you, on average. Too few. Together ${facts["example-people"].text}.`,
     );
     assert.ok(pauses > 500 && pauses <= 1500, `the sum pauses for ${pauses} ms`);
     assert.ok(time < 5000, `the sum ran for ${Math.round(time)} ms`); // nothing here moves for longer, on a slow computer either

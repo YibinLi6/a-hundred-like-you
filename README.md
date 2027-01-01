@@ -19,7 +19,7 @@ Here a patient, or the daughter who is helping, asks those records in her own wo
 | Everyone | 30 of 100 |
 | Women with a disability who could not kneel before | 12 of 100 |
 
-The page always says what became of the others. Of a hundred such women, 30 more could kneel, but with more difficulty, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some.
+The page always says what became of the others. Of a hundred such women, it is 42 if you count those who found it harder, and 58 could not. It says what became of the pain: of everyone, 88 of 100 had less than before. And it says what went wrong for some.
 
 Below that it answers what everybody asks next: **why 12 and not 30?** It counts again for everyone who could not kneel before, for people with a disability, for women, for men, at four ages, wherever enough people were alike. Ask the guide "And for men?", and it does the same. It never calls anything a cause.
 
