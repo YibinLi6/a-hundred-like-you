@@ -820,10 +820,7 @@ describe("the agents in a browser", { skip, concurrency: 3, timeout: 300_000 }, 
     });
     const { ok, urgent } = await said(words);
     assert.deepEqual([ok, urgent], [true, undefined]);
-    assert.deepEqual(await page.evaluate(() => window.heard), [
-      "NOW",
-      "If this is happening now, call 999. If you are not sure, call 111.",
-    ]);
+    assert.deepEqual(await page.evaluate(() => window.heard), ["NOW", "If this is happening now, call 999."]);
     assert.deepEqual(
       [model.heardAbout(words).length, everyRequest(model).map(({ tools }) => tools[0])],
       [1, ["goal_finder", PROPOSE]],

@@ -208,7 +208,7 @@ export default {
   onePerson: "我一次只能看一个人的情况。", // not read yet
   forAnother: "如果是另一个人，请重新开始，只写那个人的情况。", // not read yet
   nothingHeard: "我没有从中找到可以统计的内容，您希望能重新做什么？",
-  ifHelpIsNeeded: "如果现在有人需要帮助，请拨打999；如果不确定，请拨打111。",
+  ifHelpIsNeeded: "如果现在有人需要帮助，请拨打999。其他不能等的情况：请拨打111。", // not read yet
   thereAlready: "这已经在页面上了。",
   ofEveryone: "这是所有人的情况。",
   thenLikeYou: "想看手术前情况和您相近的人后来怎么样，请在页面上点选，回答关于您自己的问题。", // not read yet

@@ -211,7 +211,7 @@ export default {
   onePerson: "Mă pot ocupa doar de câte o persoană pe rând.", // not read yet
   forAnother: "Pentru altcineva, începeți din nou și scrieți doar despre acea persoană.", // not read yet
   nothingHeard: "Nu am găsit nimic de numărat aici: ce ați vrea să puteți face din nou?",
-  ifHelpIsNeeded: "Dacă cineva are nevoie de ajutor acum, sunați la 999, sau la 111 dacă nu sunteți sigur.",
+  ifHelpIsNeeded: "Dacă cineva are nevoie de ajutor acum, sunați la 999. Orice altceva care nu poate aștepta: sunați la 111.", // not read yet
   thereAlready: "Este deja pe pagină.",
   ofEveryone: "Asta este pentru toți.",
   thenLikeYou: "Pentru a vedea cum a fost la oameni care înainte de operație erau într-o situație asemănătoare cu a dumneavoastră, răspundeți la întrebările despre dumneavoastră de pe pagină, atingând răspunsurile.", // not read yet

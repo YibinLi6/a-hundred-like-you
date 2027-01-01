@@ -209,7 +209,7 @@ export default {
   onePerson: "Solo puedo ocuparme de una persona a la vez.", // not read yet
   forAnother: "Para otra persona, empiece de nuevo y escriba solo sobre ella.", // not read yet
   nothingHeard: "No he encontrado ningún objetivo en eso, así que dígame: ¿qué quiere volver a poder hacer?",
-  ifHelpIsNeeded: "Si alguien necesita ayuda ahora mismo, llame al 999, o al 111 si tiene dudas.",
+  ifHelpIsNeeded: "Si alguien necesita ayuda ahora mismo, llame al 999. Cualquier otra cosa que no pueda esperar: llame al 111.", // not read yet
   thereAlready: "Eso ya está en la página.",
   ofEveryone: "Eso vale para todas las personas.",
   thenLikeYou: "Para ver cómo les fue a personas que estaban como usted antes de la operación, responda a las preguntas sobre usted en la página, tocando las respuestas.", // not read yet

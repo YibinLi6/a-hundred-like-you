@@ -466,6 +466,7 @@ svg, canvas, img { display: block; }
 .heard .helplines { gap: 1rem; }
 .heard .helplines a { padding: 1rem 1.5rem 1.25rem; border: 0; border-radius: var(--cut-out); background: var(--floor-accent); color: var(--floor-pen); }
 .heard .helplines b { color: var(--floor); font-size: min(14.2vw, 24svh); }
+.heard .helplines a:only-child { grid-column: 1 / -1; } /* 999 alone, over the width that two would have */
 .urgent :is(h2, p) a { display: inline-block; padding: 0 .1em .07em; border-radius: var(--cut-out); background: var(--floor-accent) padding-box; color: var(--floor); text-decoration: none; }
 .urgent p a { margin: -.9375rem; border: .9375rem solid transparent; outline-offset: -.6875rem; } /* room for a finger that nobody sees */
 .urgent .panel-body { grid-template-columns: minmax(0, 1fr); }

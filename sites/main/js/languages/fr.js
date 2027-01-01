@@ -212,7 +212,7 @@ export default {
   onePerson: "Je ne peux m'occuper que d'une personne à la fois.", // not read yet
   forAnother: "Pour quelqu'un d'autre, recommencez et ne parlez que de cette personne.", // not read yet
   nothingHeard: "Je n'y ai rien trouvé à compter : qu'aimeriez-vous pouvoir refaire ?",
-  ifHelpIsNeeded: "Si quelqu'un a besoin d'aide tout de suite, appelez le 999, ou le 111 si vous n'êtes pas sûr.",
+  ifHelpIsNeeded: "Si quelqu'un a besoin d'aide tout de suite, appelez le 999. Toute autre chose qui ne peut pas attendre : appelez le 111.", // not read yet
   thereAlready: "C'est déjà sur la page.",
   ofEveryone: "C'est pour tout le monde.",
   thenLikeYou: "Pour voir comment cela s'est passé pour des personnes qui étaient dans la même situation que vous avant l'opération, répondez aux questions sur vous sur la page, en touchant les réponses.", // not read yet

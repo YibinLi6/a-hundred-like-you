@@ -64,9 +64,10 @@ test("all twenty languages have all sentences, with both numbers in each", () =>
       assert.ok(text.trim() === text && text.length > 1, `${code}: ${name}`);
     const numbersIn = (...texts) =>
       [...new Set(texts.join(" ").match(/116[ \u00a0]123|\d+/g))].map((number) => number.replace("\u00a0", " ")).sort();
-    assert.deepEqual(numbersIn(say.now, say.unsure), ["111", "999"], code);
+    // For NOW the large number is 999 alone. 111 is for anything else, in small type, as the second half of TODAY.
+    assert.ok(say.today.endsWith(say.anythingElse) && say.today.length > say.anythingElse.length, code);
     assert.deepEqual(
-      [numbersIn(say.now), numbersIn(say.unsure), numbersIn(say.interpreter)],
+      [numbersIn(say.now), numbersIn(say.anythingElse), numbersIn(say.interpreter)],
       [["999"], ["111"], ["111"]],
       code,
     );
@@ -113,27 +114,28 @@ test("a notice is in the visitor's language and then in English, and begins on t
   const urdu = await notice("NOW", "ur"),
     { ur, zh, es } = WORDS;
   assert.deepEqual([urdu.lang, urdu.dir, urdu.title, urdu.goOn], ["ur", "rtl", ur.title, ur.goOn]);
-  assert.deepEqual(urdu.numbers, [
-    { call: "999", says: ur.now },
-    { call: "111", says: ur.unsure },
-  ]);
+  assert.deepEqual(urdu.numbers, [{ call: "999", says: ur.now }], "999 alone, whoever is not sure, too");
   assert.deepEqual(textsOf(urdu.lines), [
-    ["ur", "rtl", `${ur.now} ${ur.unsure}`],
-    ["en", "ltr", "If this is happening now, call 999. If you are not sure, call 111."],
+    ["ur", "rtl", ur.now],
+    ["en", "ltr", "If this is happening now, call 999."],
   ]);
   assert.deepEqual(textsOf(urdu.below), [
-    ["ur", "rtl", `${ur.interpreter} ${ur.end}`],
+    ["ur", "rtl", `${ur.anythingElse} ${ur.interpreter} ${ur.end}`],
     [
       "en",
       "ltr",
-      `Does somebody need help now? If this is happening now, call 999. If you are not sure, call 111. On 111 you can ask for an interpreter.`,
+      `Does somebody need help now? If this is happening now, call 999. Anything else that can't wait: call 111. On 111 you can ask for an interpreter.`,
     ],
   ]);
   assert.deepEqual(textsOf((await notice("TODAY", "zh")).lines), [
     ["zh", "ltr", zh.today],
     ["en", "ltr", ENGLISH.today],
   ]);
-  assert.equal((await notice("NOW", "zh")).lines[0].text, `${zh.now}${zh.unsure}`, "Chinese has no spaces");
+  assert.equal(
+    (await notice("NOW", "zh")).below[0].text,
+    `${zh.anythingElse}${zh.interpreter}${zh.end}`,
+    "Chinese has no spaces",
+  );
   const talk = await notice("TALK", "es");
   assert.deepEqual(
     [talk.title, talk.goOn, talk.numbers.map(({ call }) => call)],
@@ -146,12 +148,12 @@ test("a notice is in the visitor's language and then in English, and begins on t
   // Whoever writes in English needs no interpreter, and reads it once.
   for (const code of ["en", null]) {
     const { lines, below } = await notice("NOW", code);
-    assert.deepEqual([lines.length, below.map(({ text }) => text)], [1, [ENGLISH.end]]);
+    assert.deepEqual([lines.length, below.map(({ text }) => text)], [1, [`${ENGLISH.anythingElse} ${ENGLISH.end}`]]);
   }
   const danish = await notice("NOW", "da"); // nobody has written it in that language
   assert.deepEqual(
     [danish.lang, danish.title, danish.below[0].text],
-    ["en", ENGLISH.title, `${ENGLISH.interpreter} ${ENGLISH.end}`],
+    ["en", ENGLISH.title, `${ENGLISH.anythingElse} ${ENGLISH.interpreter} ${ENGLISH.end}`],
   );
   const { lang } = await noticeFor("NOW", "ta", new Promise(() => {})); // the file never comes
   assert.equal(lang, "en");
@@ -284,7 +286,7 @@ test("NOW is said while the guide is still at work, and its answer comes all the
   const turn = said(words);
   await until(() => notices.length);
   assert.ok(agents.busy);
-  const line = "If this is happening now, call 999. If you are not sure, call 111.";
+  const line = "If this is happening now, call 999.";
   assert.deepEqual(all, ["heard NOW", `page ${line}`]);
   assert.equal(notices[0].title, "Does somebody need help now?");
   guide.open();
