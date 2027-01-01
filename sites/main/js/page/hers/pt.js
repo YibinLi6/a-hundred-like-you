@@ -183,7 +183,7 @@ export default {
     "{1} if you count those who found it harder.": { one: "Contando quem tinha mais dificuldade, é {1}.", other: "Contando quem tinha mais dificuldade, são {1}." },
     "{1} if you count those who had mild pain.": { one: "Contando quem tinha uma dor ligeira, é {1}.", other: "Contando quem tinha uma dor ligeira, são {1}." },
     "{1} if you count those who had it on some nights.": { one: "Contando quem tinha-as algumas noites, é {1}.", other: "Contando quem tinha-as algumas noites, são {1}." },
-    "{1} if you count those who could walk for 5 to 15 minutes.": { one: "Contando quem conseguia andar 5 a 15 minutos, é {1}.", other: "Contando quem conseguia andar 5 a 15 minutos, são {1}." },
+    "{1} if you count walks of 5 to 15 minutes.": { one: "Contando quem conseguia andar 5 a 15 minutos, é {1}.", other: "Contando quem conseguia andar 5 a 15 minutos, são {1}." },
     "{1} if you count those who could, but with moderate pain.": { one: "Contando quem conseguia, mas com dor moderada, é {1}.", other: "Contando quem conseguia, mas com dor moderada, são {1}." },
     "{1} if you count those who often limped.": { one: "Contando quem coxeava muitas vezes, é {1}.", other: "Contando quem coxeava muitas vezes, são {1}." },
     "{1} if you count those for whom pain got in the way moderately.": { one: "Contando quem teve a vida dificultada pela dor de forma moderada, é {1}.", other: "Contando quem teve a vida dificultada pela dor de forma moderada, são {1}." },

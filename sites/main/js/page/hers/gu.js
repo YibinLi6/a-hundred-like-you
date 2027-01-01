@@ -181,7 +181,7 @@ export default {
     "{1} if you count those who found it harder.": "જેમને વધુ મુશ્કેલી પડી, તેમને પણ ગણીએ તો સંખ્યા {1} છે.",
     "{1} if you count those who had mild pain.": "જેમને હળવો દુખાવો હતો, તેમને પણ ગણીએ તો સંખ્યા {1} છે.",
     "{1} if you count those who had it on some nights.": "જેમને તે કેટલીક રાતે થતો હતો, તેમને પણ ગણીએ તો સંખ્યા {1} છે.",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "જેઓ 5 થી 15 મિનિટ ચાલી શકતા હતા, તેમને પણ ગણીએ તો સંખ્યા {1} છે.",
+    "{1} if you count walks of 5 to 15 minutes.": "જેઓ 5 થી 15 મિનિટ ચાલી શકતા હતા, તેમને પણ ગણીએ તો સંખ્યા {1} છે.",
     "{1} if you count those who could, but with moderate pain.": "જેઓ મધ્યમ દુખાવા સાથે કરી શકતા હતા, તેમને પણ ગણીએ તો સંખ્યા {1} છે.",
     "{1} if you count those who often limped.": "જેઓ ઘણી વાર લંગડાતા હતા, તેમને પણ ગણીએ તો સંખ્યા {1} છે.",
     "{1} if you count those for whom pain got in the way moderately.": "જેમને કામમાં દુખાવો મધ્યમ પ્રમાણમાં નડતો હતો, તેમને પણ ગણીએ તો સંખ્યા {1} છે.",

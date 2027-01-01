@@ -183,7 +183,7 @@ export default {
     "{1} if you count those who found it harder.": "Contando anche chi faceva più fatica, si arriva a {1}.",
     "{1} if you count those who had mild pain.": "Contando anche chi aveva un dolore lieve, si arriva a {1}.",
     "{1} if you count those who had it on some nights.": "Contando anche chi lo aveva alcune notti, si arriva a {1}.",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "Contando anche chi riusciva a camminare da 5 a 15 minuti, si arriva a {1}.",
+    "{1} if you count walks of 5 to 15 minutes.": "Contando anche chi riusciva a camminare da 5 a 15 minuti, si arriva a {1}.",
     "{1} if you count those who could, but with moderate pain.": "Contando anche chi ci riusciva con un dolore moderato, si arriva a {1}.",
     "{1} if you count those who often limped.": "Contando anche chi zoppicava spesso, si arriva a {1}.",
     "{1} if you count those for whom pain got in the way moderately.": "Contando anche chi era ostacolato dal dolore in modo moderato, si arriva a {1}.",

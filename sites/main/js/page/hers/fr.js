@@ -183,7 +183,7 @@ export default {
     "{1} if you count those who found it harder.": "En comptant les personnes pour qui c'était plus difficile, cela fait {1}.",
     "{1} if you count those who had mild pain.": "En comptant les personnes qui avaient une douleur légère, cela fait {1}.",
     "{1} if you count those who had it on some nights.": "En comptant les personnes qui avaient mal certaines nuits, cela fait {1}.",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "En comptant les personnes qui pouvaient marcher de 5 à 15 minutes, cela fait {1}.",
+    "{1} if you count walks of 5 to 15 minutes.": "En comptant les personnes qui pouvaient marcher de 5 à 15 minutes, cela fait {1}.",
     "{1} if you count those who could, but with moderate pain.": "En comptant les personnes qui y arrivaient avec une douleur modérée, cela fait {1}.",
     "{1} if you count those who often limped.": "En comptant les personnes qui boitaient souvent, cela fait {1}.",
     "{1} if you count those for whom pain got in the way moderately.": "En comptant les personnes chez qui la douleur gênait modérément, cela fait {1}.",

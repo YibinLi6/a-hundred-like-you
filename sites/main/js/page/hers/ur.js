@@ -182,7 +182,7 @@ export default {
     "{1} if you count those who found it harder.": "جنہیں زیادہ مشکل ہوئی، انہیں ملا کر تعداد {1} ہے۔",
     "{1} if you count those who had mild pain.": "جنہیں ہلکا درد تھا، انہیں ملا کر تعداد {1} ہے۔",
     "{1} if you count those who had it on some nights.": "جنہیں یہ کچھ راتوں کو ہوا، انہیں ملا کر تعداد {1} ہے۔",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "جو 5 سے 15 منٹ تک چل سکتے تھے، انہیں ملا کر تعداد {1} ہے۔",
+    "{1} if you count walks of 5 to 15 minutes.": "جو 5 سے 15 منٹ تک چل سکتے تھے، انہیں ملا کر تعداد {1} ہے۔",
     "{1} if you count those who could, but with moderate pain.": "جو درمیانے درد کے ساتھ کر سکتے تھے، انہیں ملا کر تعداد {1} ہے۔",
     "{1} if you count those who often limped.": "جو اکثر لنگڑاتے تھے، انہیں ملا کر تعداد {1} ہے۔",
     "{1} if you count those for whom pain got in the way moderately.": "جن کے لیے درد نے درمیانی رکاوٹ ڈالی، انہیں ملا کر تعداد {1} ہے۔",

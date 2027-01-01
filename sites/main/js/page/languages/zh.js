@@ -498,7 +498,7 @@ const sentences = {
   "{1} if you count those who found it harder.": "算上觉得更难的人，是{1}人。",
   "{1} if you count those who had mild pain.": "算上有轻微疼痛的人，是{1}人。",
   "{1} if you count those who had it on some nights.": "算上有些夜里会痛的人，是{1}人。",
-  "{1} if you count those who could walk for 5 to 15 minutes.": "算上能走5到15分钟的人，是{1}人。",
+  "{1} if you count walks of 5 to 15 minutes.": "算上能走5到15分钟的人，是{1}人。",
   "{1} if you count those who could, but with moderate pain.": "算上能做到、但有中度疼痛的人，是{1}人。",
   "{1} if you count those who often limped.": "算上经常跛行的人，是{1}人。",
   "{1} if you count those for whom pain got in the way moderately.": "算上受疼痛中度妨碍的人，是{1}人。",
@@ -1726,7 +1726,7 @@ const sentences = {
   "Three websites filled it in.": "已由三个网站填好。",
   "{1} websites filled it in.": "已由{1}个网站填好。",
   "{1} is another team's.": "{1}是另一个团队的。",
-  "from NHS answers about {1} hospitals": "来自NHS关于{1}家医院的问卷", // not read yet
+  "NHS answers": "NHS问卷", // not read yet
   "our websites for {1} hospitals": "我们为{1}家医院做的网站",
   "This page was filled in by {1}.": "填写这一页的有：{1}。",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。",

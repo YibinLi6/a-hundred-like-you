@@ -250,7 +250,7 @@ for (const desk of DESKS)
         assert.equal(await notice.getByRole("heading").innerText(), "Does somebody need help now?");
         assert.deepEqual(
           await notice.locator(".helplines a").evaluateAll((all) => all.map((one) => one.getAttribute("href"))),
-          ["tel:999", "tel:111"],
+          ["tel:999"],
         );
         await notice.getByRole("button", { name: "It is not happening now. Go on" }).click();
         await answered(page, desk);

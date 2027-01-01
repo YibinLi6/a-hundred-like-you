@@ -94,7 +94,7 @@ test("a figure never stands without what became of the others, in the reply and 
     ].map((text) => text.replace("{n}", "(\\d+|Fewer than 1 of 100)"));
     // With two groups of others, the first is said together with the people of the headline.
     const isTogether = question.others.length === 2;
-    if (isTogether) others[0] = "((?:More than 99 of )?\\d+)(?: of 100)? if you count those [^.]*\\.";
+    if (isTogether) others[0] = "((?:More than 99 of )?\\d+)(?: of 100)? if you count (?:those|walks) [^.]*\\.";
     const inTwoSentences = [headline, `${others.map((text) => text.replace(/\.$/, "")).join(", and ")}.`].join(" ");
     for (const [text, form] of [
       [inFull(said), [headline, ...others].join(" ")],

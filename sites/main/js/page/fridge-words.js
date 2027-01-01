@@ -56,7 +56,7 @@ export const CALLS = {
 /** Who says a line, as it stands at its end. */
 export const SOURCE = { recovery: t`Recovery desk`, evidence: t`Evidence desk` };
 export const OTHER_TEAM = t`another team's website`;
-export const desksOf = (count) => t`from NHS answers about ${count} hospitals`;
+export const NHS_ANSWERS = t`NHS answers`;
 /** The same in a sentence. */
 const IN_SENTENCE = { recovery: t`our recovery desk`, evidence: t`our evidence desk` };
 

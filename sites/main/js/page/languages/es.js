@@ -500,7 +500,7 @@ const sentences = {
   "{1} if you count those who found it harder.": { one: "Si se cuenta a quienes les costó más, es {1}.", other: "Si se cuenta a quienes les costó más, son {1}." },
   "{1} if you count those who had mild pain.": { one: "Si se cuenta a quienes tenían un dolor leve, es {1}.", other: "Si se cuenta a quienes tenían un dolor leve, son {1}." },
   "{1} if you count those who had it on some nights.": { one: "Si se cuenta a quienes lo tenían algunas noches, es {1}.", other: "Si se cuenta a quienes lo tenían algunas noches, son {1}." },
-  "{1} if you count those who could walk for 5 to 15 minutes.": { one: "Si se cuenta a quienes podían caminar de 5 a 15 minutos, es {1}.", other: "Si se cuenta a quienes podían caminar de 5 a 15 minutos, son {1}." },
+  "{1} if you count walks of 5 to 15 minutes.": { one: "Si se cuenta a quienes podían caminar de 5 a 15 minutos, es {1}.", other: "Si se cuenta a quienes podían caminar de 5 a 15 minutos, son {1}." },
   "{1} if you count those who could, but with moderate pain.": { one: "Si se cuenta a quienes podían, pero con un dolor moderado, es {1}.", other: "Si se cuenta a quienes podían, pero con un dolor moderado, son {1}." },
   "{1} if you count those who often limped.": { one: "Si se cuenta a quienes cojeaban a menudo, es {1}.", other: "Si se cuenta a quienes cojeaban a menudo, son {1}." },
   "{1} if you count those for whom pain got in the way moderately.": { one: "Si se cuenta a aquellas personas a quienes el dolor se lo dificultaba moderadamente, es {1}.", other: "Si se cuenta a aquellas personas a quienes el dolor se lo dificultaba moderadamente, son {1}." },
@@ -1740,7 +1740,7 @@ const sentences = {
   "Three websites filled it in.": "La han rellenado tres páginas web.",
   "{1} websites filled it in.": "La han rellenado {1} páginas web.",
   "{1} is another team's.": "{1} es de otro equipo.",
-  "from NHS answers about {1} hospitals": "según respuestas al NHS sobre {1} hospitales", // not read yet
+  "NHS answers": "Respuestas al NHS", // not read yet
   "our websites for {1} hospitals": "nuestras páginas sobre {1} hospitales",
   "This page was filled in by {1}.": "Esta hoja se ha rellenado con datos de {1}.",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.",

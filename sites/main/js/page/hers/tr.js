@@ -28,7 +28,7 @@ export default {
     "{1} if you count those who found it harder.": "Daha çok zorlananlarla birlikte {1} kişi.",
     "{1} if you count those who had mild pain.": "Hafif ağrısı olanlarla birlikte {1} kişi.",
     "{1} if you count those who had it on some nights.": "Bazı geceler ağrısı olanlarla birlikte {1} kişi.",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "5 ila 15 dakika yürüyebilenlerle birlikte {1} kişi.",
+    "{1} if you count walks of 5 to 15 minutes.": "5 ila 15 dakika yürüyebilenlerle birlikte {1} kişi.",
     "{1} if you count those who could, but with moderate pain.": "Orta derecede ağrıyla yapabilenlerle birlikte {1} kişi.",
     "{1} if you count those who often limped.": "Sık sık topallayanlarla birlikte {1} kişi.",
     "{1} if you count those for whom pain got in the way moderately.": "Ağrının orta derecede engel olduğu kişilerle birlikte {1} kişi.",

@@ -182,7 +182,7 @@ export default {
     "{1} if you count those who found it harder.": "যাঁদের বেশি কষ্ট হয়েছিল, তাঁদের ধরলে সংখ্যা {1}।",
     "{1} if you count those who had mild pain.": "যাঁদের হালকা ব্যথা ছিল, তাঁদের ধরলে সংখ্যা {1}।",
     "{1} if you count those who had it on some nights.": "যাঁদের কিছু রাতে এটি হতো, তাঁদের ধরলে সংখ্যা {1}।",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "যাঁরা 5 থেকে 15 মিনিট হাঁটতে পারতেন, তাঁদের ধরলে সংখ্যা {1}।",
+    "{1} if you count walks of 5 to 15 minutes.": "যাঁরা 5 থেকে 15 মিনিট হাঁটতে পারতেন, তাঁদের ধরলে সংখ্যা {1}।",
     "{1} if you count those who could, but with moderate pain.": "যাঁরা মাঝারি ব্যথা নিয়ে পারতেন, তাঁদের ধরলে সংখ্যা {1}।",
     "{1} if you count those who often limped.": "যাঁরা প্রায়ই খুঁড়িয়ে হাঁটতেন, তাঁদের ধরলে সংখ্যা {1}।",
     "{1} if you count those for whom pain got in the way moderately.": "যাঁদের কাজে ব্যথা মাঝারি রকম বাধা দিত, তাঁদের ধরলে সংখ্যা {1}।",

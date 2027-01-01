@@ -183,7 +183,7 @@ export default {
     "{1} if you count those who found it harder.": { one: "Mit denen, denen es schwerer fiel, ist es {1}.", other: "Mit denen, denen es schwerer fiel, sind es {1}." },
     "{1} if you count those who had mild pain.": { one: "Mit denen, die leichte Schmerzen hatten, ist es {1}.", other: "Mit denen, die leichte Schmerzen hatten, sind es {1}." },
     "{1} if you count those who had it on some nights.": { one: "Mit denen, die sie in manchen Nächten hatten, ist es {1}.", other: "Mit denen, die sie in manchen Nächten hatten, sind es {1}." },
-    "{1} if you count those who could walk for 5 to 15 minutes.": { one: "Mit denen, die 5 bis 15 Minuten gehen konnten, ist es {1}.", other: "Mit denen, die 5 bis 15 Minuten gehen konnten, sind es {1}." },
+    "{1} if you count walks of 5 to 15 minutes.": { one: "Mit denen, die 5 bis 15 Minuten gehen konnten, ist es {1}.", other: "Mit denen, die 5 bis 15 Minuten gehen konnten, sind es {1}." },
     "{1} if you count those who could, but with moderate pain.": { one: "Mit denen, die es mit mäßigen Schmerzen konnten, ist es {1}.", other: "Mit denen, die es mit mäßigen Schmerzen konnten, sind es {1}." },
     "{1} if you count those who often limped.": { one: "Mit denen, die oft hinkten, ist es {1}.", other: "Mit denen, die oft hinkten, sind es {1}." },
     "{1} if you count those for whom pain got in the way moderately.": { one: "Mit denen, bei denen der Schmerz mäßig gestört hat, ist es {1}.", other: "Mit denen, bei denen der Schmerz mäßig gestört hat, sind es {1}." },

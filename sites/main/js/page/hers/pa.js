@@ -181,7 +181,7 @@ export default {
     "{1} if you count those who found it harder.": "ਜਿਨ੍ਹਾਂ ਨੂੰ ਵੱਧ ਮੁਸ਼ਕਲ ਹੋਈ, ਉਨ੍ਹਾਂ ਸਮੇਤ ਗਿਣਤੀ {1} ਹੈ।",
     "{1} if you count those who had mild pain.": "ਜਿਨ੍ਹਾਂ ਨੂੰ ਹਲਕਾ ਦਰਦ ਸੀ, ਉਨ੍ਹਾਂ ਸਮੇਤ ਗਿਣਤੀ {1} ਹੈ।",
     "{1} if you count those who had it on some nights.": "ਜਿਨ੍ਹਾਂ ਨੂੰ ਇਹ ਕੁਝ ਰਾਤਾਂ ਹੋਇਆ, ਉਨ੍ਹਾਂ ਸਮੇਤ ਗਿਣਤੀ {1} ਹੈ।",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "ਜੋ 5 ਤੋਂ 15 ਮਿੰਟ ਤੱਕ ਤੁਰ ਸਕਦੇ ਸਨ, ਉਨ੍ਹਾਂ ਸਮੇਤ ਗਿਣਤੀ {1} ਹੈ।",
+    "{1} if you count walks of 5 to 15 minutes.": "ਜੋ 5 ਤੋਂ 15 ਮਿੰਟ ਤੱਕ ਤੁਰ ਸਕਦੇ ਸਨ, ਉਨ੍ਹਾਂ ਸਮੇਤ ਗਿਣਤੀ {1} ਹੈ।",
     "{1} if you count those who could, but with moderate pain.": "ਜੋ ਦਰਮਿਆਨੇ ਦਰਦ ਨਾਲ ਕਰ ਸਕਦੇ ਸਨ, ਉਨ੍ਹਾਂ ਸਮੇਤ ਗਿਣਤੀ {1} ਹੈ।",
     "{1} if you count those who often limped.": "ਜੋ ਅਕਸਰ ਲੰਗੜਾਉਂਦੇ ਸਨ, ਉਨ੍ਹਾਂ ਸਮੇਤ ਗਿਣਤੀ {1} ਹੈ।",
     "{1} if you count those for whom pain got in the way moderately.": "ਜਿਨ੍ਹਾਂ ਲਈ ਦਰਦ ਨੇ ਦਰਮਿਆਨੀ ਰੁਕਾਵਟ ਪਾਈ, ਉਨ੍ਹਾਂ ਸਮੇਤ ਗਿਣਤੀ {1} ਹੈ।",

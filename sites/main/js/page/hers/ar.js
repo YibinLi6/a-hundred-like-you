@@ -182,7 +182,7 @@ export default {
     "{1} if you count those who found it harder.": "ومع احتساب من وجدوا ذلك أصعب يصبح العدد: {1}.",
     "{1} if you count those who had mild pain.": "ومع احتساب من كان لديهم ألم خفيف يصبح العدد: {1}.",
     "{1} if you count those who had it on some nights.": "ومع احتساب من كان لديهم هذا الألم في بعض الليالي يصبح العدد: {1}.",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "ومع احتساب من استطاعوا المشي من 5 إلى 15 دقيقة يصبح العدد: {1}.",
+    "{1} if you count walks of 5 to 15 minutes.": "ومع احتساب من استطاعوا المشي من 5 إلى 15 دقيقة يصبح العدد: {1}.",
     "{1} if you count those who could, but with moderate pain.": "ومع احتساب من استطاعوا لكن بألم متوسط يصبح العدد: {1}.",
     "{1} if you count those who often limped.": "ومع احتساب من كانوا يعرجون كثيرًا يصبح العدد: {1}.",
     "{1} if you count those for whom pain got in the way moderately.": "ومع احتساب من كان الألم يعيقهم بدرجة متوسطة يصبح العدد: {1}.",

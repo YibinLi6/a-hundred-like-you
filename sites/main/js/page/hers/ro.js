@@ -182,7 +182,7 @@ export default {
     "{1} if you count those who found it harder.": { one: "Cu cei cărora le-a fost mai greu, este {1}.", other: "Cu cei cărora le-a fost mai greu, sunt {1}." },
     "{1} if you count those who had mild pain.": { one: "Cu cei care aveau dureri ușoare, este {1}.", other: "Cu cei care aveau dureri ușoare, sunt {1}." },
     "{1} if you count those who had it on some nights.": { one: "Cu cei care le aveau în unele nopți, este {1}.", other: "Cu cei care le aveau în unele nopți, sunt {1}." },
-    "{1} if you count those who could walk for 5 to 15 minutes.": { one: "Cu cei care puteau merge între 5 și 15 minute, este {1}.", other: "Cu cei care puteau merge între 5 și 15 minute, sunt {1}." },
+    "{1} if you count walks of 5 to 15 minutes.": { one: "Cu cei care puteau merge între 5 și 15 minute, este {1}.", other: "Cu cei care puteau merge între 5 și 15 minute, sunt {1}." },
     "{1} if you count those who could, but with moderate pain.": { one: "Cu cei care puteau, dar cu dureri moderate, este {1}.", other: "Cu cei care puteau, dar cu dureri moderate, sunt {1}." },
     "{1} if you count those who often limped.": { one: "Cu cei care șchiopătau des, este {1}.", other: "Cu cei care șchiopătau des, sunt {1}." },
     "{1} if you count those for whom pain got in the way moderately.": { one: "Cu cei pe care durerea i-a încurcat moderat, este {1}.", other: "Cu cei pe care durerea i-a încurcat moderat, sunt {1}." },

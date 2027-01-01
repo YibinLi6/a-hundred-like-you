@@ -181,7 +181,7 @@ export default {
     "{1} if you count those who found it harder.": "சிரமத்துடன் முடிந்தவரையும் சேர்த்தால் {1}.",
     "{1} if you count those who had mild pain.": "லேசான வலி இருந்தவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",
     "{1} if you count those who had it on some nights.": "சில இரவுகள் வலி இருந்தவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "5 முதல் 15 நிமிடங்கள் நடக்க முடிந்தவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",
+    "{1} if you count walks of 5 to 15 minutes.": "5 முதல் 15 நிமிடங்கள் நடக்க முடிந்தவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",
     "{1} if you count those who could, but with moderate pain.": "மிதமான வலியுடன் செய்ய முடிந்தவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",
     "{1} if you count those who often limped.": "அடிக்கடி நொண்டியவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",
     "{1} if you count those for whom pain got in the way moderately.": "வலி மிதமான இடையூறாக இருந்தவர்களையும் சேர்த்தால் எண்ணிக்கை {1}.",

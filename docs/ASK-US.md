@@ -141,7 +141,8 @@ We tried our lines with real models, but none with such a line after them. So se
 
 A few finished sentences, in English. Every figure stands with what became of the others: how many
 could with more difficulty, and how many could not. What your visitor doesn't say, we don't guess. Most
-replies have 700 to 1000 characters. If yours has to be short, begin the request with "Please answer in one
+replies have 700 to 1000 characters, and none has more than 1120. If yours has to be short, begin the
+request with "Please answer in one
 short sentence." Then you get two or three sentences and the link, about 500 characters.
 
 | When the request | the reply |

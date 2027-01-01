@@ -182,7 +182,7 @@ export default {
     "{1} if you count those who found it harder.": "Licząc też osoby, którym było trudniej, to razem {1}.",
     "{1} if you count those who had mild pain.": "Licząc też osoby, które miały lekki ból, to razem {1}.",
     "{1} if you count those who had it on some nights.": "Licząc też osoby, które miały go w niektóre noce, to razem {1}.",
-    "{1} if you count those who could walk for 5 to 15 minutes.": "Licząc też osoby, które mogły iść od 5 do 15 minut, to razem {1}.",
+    "{1} if you count walks of 5 to 15 minutes.": "Licząc też osoby, które mogły iść od 5 do 15 minut, to razem {1}.",
     "{1} if you count those who could, but with moderate pain.": "Licząc też osoby, które mogły, ale z umiarkowanym bólem, to razem {1}.",
     "{1} if you count those who often limped.": "Licząc też osoby, które często utykały, to razem {1}.",
     "{1} if you count those for whom pain got in the way moderately.": "Licząc też osoby, którym ból przeszkadzał umiarkowanie, to razem {1}.",
