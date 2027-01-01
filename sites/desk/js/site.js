@@ -1,5 +1,5 @@
-// The agents of one hospital's desk, for its own page. The page lives in the desk's folder,
-// such as /rrf/.
+// The agents of one hospital's desk, for its own page. The page lives in the desk's folder, such as /rrf/,
+// and online also at an address of its own.
 //
 // Code answers most of what people ask, with an AI and without one: see answers.js. Where another site
 // of ours knows more, code asks it, once the visitor has read the words and said yes.

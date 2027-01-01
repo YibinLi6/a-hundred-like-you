@@ -47,6 +47,16 @@ async function open(t, { silent = [], path = "", ...options } = {}) {
   return { page, from };
 }
 
+/** The page asks 256 websites only where the first ones answer at once. A busy test computer would count as a slow line. */
+const asOnAQuickLine = (page) =>
+  page.route("**/count/count.js", async (route) => {
+    const response = await route.fetch(),
+      said = await response.text(),
+      quick = said.replace(/(?<=const HEAD_START = )\d+/, "5000");
+    assert.notEqual(quick, said, "count.js no longer says how long the websites have");
+    await route.fulfill({ response, body: quick });
+  });
+
 /** The list "Who did what", where it says how the tables came. */
 async function whoDidWhat(page) {
   await page.locator("#asked").click();
@@ -59,7 +69,7 @@ async function saysHers(page) {
 }
 
 test("the browser adds up a table from each of 256 websites", { skip }, async (t) => {
-  const { page, from } = await open(t);
+  const { page, from } = await open(t, { before: asOnAQuickLine });
   await saysHers(page);
   assert.equal(from.websites.size, 256);
   await page.waitForTimeout(3000); // on a busy computer some may be later than the files, and count once they are here
@@ -98,8 +108,9 @@ test("a region that is unplugged doesn't come back from anywhere", { skip }, asy
   const { page, from } = await open(t, {
     path: `?pulled=${plug}`,
     kept: null,
-    before: (page) =>
-      page.addInitScript(
+    before: async (page) => {
+      await asOnAQuickLine(page);
+      await page.addInitScript(
         ([name, kept, place]) => {
           if (top !== window || sessionStorage.getItem("test-has-begun")) return;
           sessionStorage.setItem("test-has-begun", "yes");
@@ -111,7 +122,8 @@ test("a region that is unplugged doesn't come back from anywhere", { skip }, asy
           JSON.stringify(visitWith([KNEEL], { taps: { sex: "woman", disability: "yes" } })),
           { scene: "answer", question: KNEEL },
         ],
-      ),
+      );
+    },
   });
   await page.locator("#answer .down button").first().waitFor();
   assert.match(await textOf(page, "#answer"), /The North East is left out: it could not be reached\./);

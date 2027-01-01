@@ -53,7 +53,7 @@ export class Count {
     count.#edition = await Edition.open({ base: new URL(base, globalThis.location?.href), fetch, patience });
     count.catalogue = count.#edition.catalogue;
     count.#headStart = headStart;
-    if (askEach) count.#ownTables = new OwnTables(count.#edition);
+    if (askEach) count.#ownTables = new OwnTables(count.#edition, headStart);
     return count;
   }
 
@@ -364,8 +364,14 @@ export class Count {
       this.#byFile.add(key);
       return askFile();
     }
+    const headStart = pause(this.#headStart);
+    if (!(await this.#ownTables.isQuick(region, questionId))) {
+      const file = await askFile();
+      if (file.ok) this.#byFile.add(key);
+      return file.ok ? file : ((await this.#askEach(region, questionId, size)) ?? file);
+    }
     const each = this.#askEach(region, questionId, size);
-    const early = await Promise.race([each, pause(this.#headStart)]);
+    const early = await Promise.race([each, headStart]);
     this.#byFile.delete(key);
     if (early) return early;
     const file = askFile(),

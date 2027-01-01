@@ -94,6 +94,36 @@ test("nobody waits for a website that is silent, and one that is only late still
   assert.equal(later.isFromEach, true, "its own table is the same");
 });
 
+test(
+  "where the first two websites take long, the others are left in peace, and the nine files come",
+  { skip },
+  async () => {
+    const slowly = (bytes) => new Promise((resolve) => setTimeout(resolve, 900, bytes));
+    const first = (await open()).regions[0].websites.codes.map((code) => own(code.toLowerCase())),
+      two = [first[0], first.at(-1)];
+    for (const address of two) world.break(address, slowly);
+    const count = await open(),
+      start = Date.now();
+    world.asked.length = 0;
+    assert.deepEqual(await ask(count), RIGHT);
+    assert.ok(Date.now() - start < 850, "nobody waits for the two");
+    assert.deepEqual(world.asked.filter((address) => address.includes("/tables/")).sort(), two.sort());
+    assert.equal(world.asked.filter(isBundle).length, 9);
+    assert.equal(count.isFromEach, false);
+
+    world.repair();
+    world.break(two[0], "never");
+    const again = await open({ headStart: 1500 });
+    assert.deepEqual(await ask(again), RIGHT);
+    assert.equal(world.asked.filter((address) => address.includes("/tables/")).length, 256, "one of the two is enough");
+
+    world.repair();
+    for (const address of two) world.break(address, slowly);
+    world.break(bundle("north-west"), "no network");
+    assert.deepEqual(await ask(await open()), RIGHT, "a region whose file can't be had still has its websites");
+  },
+);
+
 test("all websites silent: everything comes from the nine files", { skip }, async () => {
   for (const { code } of await (await open()).desks()) world.break(own(code.toLowerCase()), "never");
   const count = await open();
@@ -161,7 +191,9 @@ test(
     assert.deepEqual(await isAskedOf(), { files: 9, websites: 0 });
     connection({ saveData: false, effectiveType: "3g" });
     assert.deepEqual(await isAskedOf(), { files: 9, websites: 0 });
-    connection({ saveData: false, effectiveType: "4g" });
+    connection({ saveData: false, effectiveType: "4g", downlink: 1.4, rtt: 150 });
+    assert.deepEqual(await isAskedOf(), { files: 9, websites: 0 });
+    connection({ saveData: false, effectiveType: "4g", downlink: 1.6, rtt: 0 }); // before it has measured anything
     assert.deepEqual(await isAskedOf({ headStart: PLENTY }), { files: 0, websites: 256 });
     connection(undefined); // as in Firefox and Safari: only the time of the first two files tells
     world.break("http://main.test/epoch.json", (bytes) => new Promise((resolve) => setTimeout(resolve, 1300, bytes)));

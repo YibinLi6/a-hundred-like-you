@@ -53,8 +53,10 @@ on your own computer, and nothing else has to be changed.
   (`shared/count/websites.js`). One behind the other, in the order of `epoch.json`, the tables of a region are the
   file of that region, byte for byte. So one SHA-256 is enough to check them.
 - **What if one is silent.** If a website doesn't answer within 2.5 seconds, or its table isn't the one that was
-  published, the browser takes the region's file. On a slow line, or where somebody saves data, it begins with
-  these nine files. "Who did what" says which way it was.
+  published, the browser takes the region's file. It asks for that file after 0.4 seconds already and uses what comes
+  first, so nobody waits for a slow website. On a slow line, or where somebody saves data, it takes only these nine
+  files. Two websites that are asked before all others show how fast the line is. "Who did what" says which way it
+  was.
 - **Uploading.** `npm run deploy` sends the hospitals first, four at a time, and then switches the other twelve over
   together. Should it stop, the same command goes on where it was. In between, an old page may meet new tables. They
   don't fit its hashes, so it takes the files of the regions.

@@ -6,8 +6,6 @@
 
 /** A website that says nothing for so many milliseconds is taken as silent. */
 export const SILENT = 2500;
-/** So long all others wait for the first one, so that they can use its connection and don't open 255 more. */
-const FOR_THE_FIRST = 400;
 /** Whoever waited so long for the two lists at the start has a slow line. */
 const SLOW_LINE = 1200;
 
@@ -35,13 +33,21 @@ export const originsOf = ({ origin, websites }) => [
 
 export const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
 
+/** What Chrome and Edge say about the line: `downlink` in Mbit/s, `rtt` in milliseconds. They call it 4g even if both are poor. */
+const isSlowOrDear = ({ saveData = false, effectiveType = "4g", downlink = Infinity, rtt = 0 } = {}) =>
+  saveData || effectiveType !== "4g" || (downlink < 2 && rtt >= 150);
+
 /** The hidden tables as the hospitals' own websites have them. */
 export class OwnTables {
   #edition;
-  #first = null; // settled once the first website of all has answered, or has taken too long
+  #patience;
+  #isQuick = null; // a promise, once the first two websites were asked
+  #early = new Map(); // what these two send: an address > a promise of its table
 
-  constructor(edition) {
+  /** :param patience: milliseconds in which the first website has to answer, so that all others are asked, too */
+  constructor(edition, patience) {
     this.#edition = edition;
+    this.#patience = patience;
   }
 
   /**
@@ -49,22 +55,41 @@ export class OwnTables {
    * of them cost seconds. There, or where somebody saves data, one file for each region is the better way.
    */
   canAsk({ websites }) {
-    const { saveData, effectiveType = "4g" } = globalThis.navigator?.connection ?? {};
-    return Boolean(websites) && !saveData && effectiveType === "4g" && this.#edition.took < SLOW_LINE;
+    return Boolean(websites) && !isSlowOrDear(globalThis.navigator?.connection) && this.#edition.took < SLOW_LINE;
+  }
+
+  /**
+   * How fast the line is shows best when it is used. So two websites are asked first, and for the rest of the visit it
+   * counts whether one of them answers soon. All others can then use their connection, and don't open 255 more.
+   */
+  isQuick({ websites }, questionId) {
+    return (this.#isQuick ??= this.#tryTwo(websites, questionId));
+  }
+
+  async #tryTwo({ at, codes }, questionId) {
+    const two = [codes[0], codes.at(-1)].map((code) => {
+      const address = addressOf(at, code, questionId),
+        table = this.#edition.get(address, {}, SILENT);
+      this.#early.set(address.href, table);
+      return table.then(
+        () => true,
+        (error) => error.reason !== "late",
+      );
+    });
+    return Promise.race([...two, pause(this.#patience).then(() => false)]);
   }
 
   /**
    * One question's hidden tables from all websites of a region, one after the other. Together they are, byte for
    * byte, the region's file, so the same hash fits both.
    */
-  async of({ websites }, questionId) {
-    const table = (code) =>
-      this.#edition.get(new URL(`tables/${questionId}.bin`, `${addressFor(websites.at, code)}/`), {}, SILENT);
-    const [one, ...others] = websites.codes;
-    const first = this.#first ? this.#first.then(() => table(one)) : table(one);
-    this.#first ??= Promise.race([first.catch(() => {}), pause(FOR_THE_FIRST)]);
-    const rest = this.#first.then(() => Promise.all(others.map(table)));
-    const tables = (await Promise.all([first.then((bytes) => [bytes]), rest])).flat();
+  async of({ websites: { at, codes } }, questionId) {
+    const tables = await Promise.all(
+      codes.map((code) => {
+        const address = addressOf(at, code, questionId);
+        return this.#early.get(address.href) ?? this.#edition.get(address, {}, SILENT);
+      }),
+    );
     const all = new Uint8Array(tables.reduce((sum, { length }) => sum + length, 0));
     tables.reduce((at, bytes) => {
       all.set(bytes, at);
@@ -73,3 +98,5 @@ export class OwnTables {
     return all;
   }
 }
+
+const addressOf = (at, code, questionId) => new URL(`tables/${questionId}.bin`, `${addressFor(at, code)}/`);
