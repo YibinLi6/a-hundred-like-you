@@ -3,6 +3,7 @@
 import { breathe } from "../../agents/language-files.js";
 import { learnGroups } from "../../agents/named-groups.js";
 import { isAboutAPage } from "../../agents/on-a-screen.js";
+import { sentencesOf } from "../../agents/caption.js";
 import { fold } from "../../agents/quotes.js";
 import { readReference } from "../../guard/references.js";
 import { countWhatIsAsked, figureAsked, sayWhatIsAsked } from "../figure-asked.js";
@@ -14,6 +15,7 @@ import { learnWhatElse, OTHER_JOINT, sayWhoAnswered, whatElse, withWhatElse } fr
 import { plainlyWanted } from "./desks.js";
 import { isAWish, isOnAnotherJoint, startsWithGoals } from "./goals-first.js";
 import { latestWords, questionBesides, questionIn, toolsWanted, wishIn } from "./last-message.js";
+import { asksOnAnotherOperation } from "./other-operation.js";
 
 // The question a remark such as "Only 12?" is about: one they name, or the guide just named, or
 // the one on stage. Null when its figure is not on the page.
@@ -37,6 +39,7 @@ export function comparisonAsked(visit, named) {
   if (
     !asked ||
     startsWithGoals(visit) ||
+    asksOnAnotherOperation(visit, words) ||
     isAboutAPage(words) || // "Has anyone tested this on older people?"
     visit.finder.asks("sheet", words) || // "¿Cómo lo comparto con mi mujer?" is about no women
     asksAtAPlace(visit, words) || // "And for men at Wigan?" No figure of the page is about Wigan's men, and England's would look like it
@@ -75,6 +78,7 @@ export async function prepareFigure(visit, named = [], stopping = null) {
   }
   const words = questionIn(visit),
     asks = (kind) => finder.asks(kind, words);
+  if (asksOnAnotherOperation(visit, words)) return;
   if (asks("wrong")) await visit.countEveryone(worriesOf(joint));
   if (["works", "chances", "worseOff", "fails"].some(asks)) await visit.countEveryone(overallOf(joint));
   if (visit.figures.length) await learnGroups(words, finder.language); // "And for women at Wigan?"
@@ -108,6 +112,7 @@ const HOLDS_ON = /\bhold(?:s|ing)? on\b(?! (?:for|another|till|until|a bit|a whi
 
 export function sayFigure(visit, words) {
   if (asksAtAPlace(visit, words)) return null;
+  if (asksOnAnotherOperation(visit, words)) return sayWhoseFigures(visit, words);
   const { finder } = visit,
     asked = figureAsked(visit, words),
     { ids = [], never } = asked ?? {},
@@ -140,6 +145,19 @@ export function sayFigure(visit, words) {
   if (doubt && !isInTroubleToday(finder, words)) return sayWhoAnswered(finder, onStage); // "My wound looks red. Is this accurate?"
   if (finder.wordsFor("whySix", words) && isForThem) return say.onlyThen;
   return theirs && onStage && !never ? say.figureOf(onStage, visit.shown(onStage.id).asked) : null;
+}
+
+// No figure of ours is about another operation, and this says what they are about. What is plainly for a desk goes there.
+function sayWhoseFigures(visit, words) {
+  const { finder } = visit,
+    isOnChances = ["chances", "works", "worseOff", "fails", "compare", "behind", "meaning"].some((kind) =>
+      finder.asks(kind, words),
+    );
+  return figureAsked(visit, words) ||
+    visit.comparison?.asked(words) ||
+    (isOnChances && !plainlyWanted(visit, words).length)
+    ? sentencesOf(sentencesIn(finder.language).whatThisIs)[0]
+    : null;
 }
 
 /** The figure that the last message asks for, as a sentence. Null when it asks for none, or names goals that come first. */
