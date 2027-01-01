@@ -87,8 +87,9 @@ then reached our server. The page should stop it first, with `findsKey` from `sr
 `DAILY_NEURONS` in `wrangler.jsonc` is the most that our free AI may use in a day, for all visitors
 together. Neurons are Cloudflare's measure for what a model call costs. An account has 10,000 a day
 for free. On the Workers Paid plan it can use more, and 1,000 of those cost $0.011. We have that
-plan and 50,000 a day, enough for about 320 whole visits, or some 250 with [second calls](#a-second-call).
-So a visit costs about a fifth of a US cent. The day begins at 00:00 UTC. A call like
+plan and 50,000 a day. [Thirty visits to the live site](../docs/checks/thirty-visits.md) took about 80
+each, or 90 with [second calls](#a-second-call), so a day is enough for more than 500 like them, and one
+costs about a tenth of a US cent. The day begins at 00:00 UTC. A call like
 ours takes 11 neurons: eight of them had about 1,070 tokens in and 35 out (December 2026). The
 listener, which reads each message that somebody types, takes 4: sixteen calls had about 440 tokens
 in and 2 out.
@@ -158,8 +159,8 @@ the relay has nothing to pass on after `SECOND_TRY_MS` in `wrangler.jsonc`, it a
 **What it brings and costs.** We asked for the goals in a message 60 times. Nine answers in ten were there after 3.1
 seconds, and none took 5. With the second call after 4 seconds, 4 of 70 did. It takes about 20 calls more for every
 hundred. Cloudflare's pages say how a call can be ended, with a `signal` for `env.AI.run`, but not what such a call
-costs. So it counts at our guess, like one that a visitor leaves, and the day's share is used up about a fifth
-sooner: after some 250 whole visits instead of 320. The most that a day can cost stays the same.
+costs. So it counts at our guess, like one that a visitor leaves, and the day's share is used up sooner. In our
+thirty visits 18 of 342 calls needed it, one in twenty. The most that a day can cost stays the same.
 
 The relay on your own computer (`dev.mjs`) never asks twice.
 
