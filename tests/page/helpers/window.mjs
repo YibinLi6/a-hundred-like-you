@@ -11,10 +11,18 @@ import { watch } from "./state.mjs";
 
 export const browser = await openChrome({ args: [FOR_EARS] }).catch(() => null);
 
+/** What the server sends, or null once the window is closed: a test may end before the page has asked for everything. */
+const fetched = (route) =>
+  route.fetch().catch((error) => {
+    if (/disposed|closed/i.test(error.message)) return null;
+    throw error;
+  });
+
 /** On a slow device fewer people move (#isSlow in shared/crowd/crowd.js). A busy test computer would count as one. */
 async function asOnAQuickDevice(route) {
-  const response = await route.fetch(),
-    said = await response.text(),
+  const response = await fetched(route);
+  if (!response) return;
+  const said = await response.text(),
     quick = said.replace(/(?<=const TOO_LONG = )\d+/, "Infinity");
   assert.notEqual(quick, said, "crowd.js no longer says from when on a device is slow");
   await route.fulfill({ response, body: quick });
@@ -142,8 +150,9 @@ export const ready = (page) =>
 /** For `before`: a page that no AI was ever set up for, neither the visitor's nor our own allowance. */
 export const withoutAi = (page) =>
   page.route(/^http:\/\/localhost:\d+\/agent-manifest\.json$/, async (route) => {
-    const response = await route.fetch(),
-      { llm_router: ours, ...json } = await response.json();
+    const response = await fetched(route);
+    if (!response) return;
+    const { llm_router: ours, ...json } = await response.json();
     assert.ok(ours, "there was none to take away");
     await route.fulfill({ response, json });
   });
