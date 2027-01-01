@@ -301,8 +301,8 @@ export class Hospital {
       ofHundred,
     );
     if (sentence)
-      return `Without ${place}, ${all} of 100 becomes ${rest}. No other region changes the figure like that. So the page leaves ${place} out, and says so.`;
-    return `A hospital in ${place} makes up only ${number(madeUp)} good results. Without that region, ${all} of 100 becomes ${rest}. Honest regions can differ that much, too, so nobody notices.`;
+      return `With the lie, ${all} of 100. Without ${place}, ${rest}. No other region changes it so much. So the page leaves ${place} out, and says so.`;
+    return `A hospital in ${place} makes up only ${number(madeUp)} good results. With them, ${all} of 100. Without that region, ${rest}. Honest regions can differ that much, too, so nobody notices.`;
   }
 }
 
