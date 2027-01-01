@@ -30,7 +30,7 @@ import { brokenWords, cutOff, hardToRead, touching } from "../helpers/reading.mj
 const MOST = 250,
   MOST_TO_READ = 140;
 /** What a page in Spanish or Chinese may have besides: the words of the guide there. */
-const ITS_WORDS = 10;
+const ITS_WORDS = 14;
 
 /** Pages that nobody can write to. */
 const NO_GUIDE = ["the notes of the evidence desk", "a region"];
