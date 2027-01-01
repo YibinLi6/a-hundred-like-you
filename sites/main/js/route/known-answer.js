@@ -236,6 +236,18 @@ const OF_THE_DATA =
 const isOnTheData = (finder, words) =>
   finder.asksAboutThePage(words) === "source" && OF_THE_DATA.test(fold(words).text);
 
+const WHO_SEES = { when: ({ asks }) => asks("privacy"), says: ({ say }) => say.whoSees },
+  WHAT_IT_IS = { when: askedOfThePage, says: ({ say }, about) => say[ABOUT_THE_PAGE[about]] };
+// What our own sentences say of this page and its desks.
+const OF_THE_PAGE = {
+  "how the page works": HOW_IT_WORKS,
+  "what a desk is": BEFORE_THE_DESKS["what a desk is"],
+  "who runs the desks": BEFORE_THE_DESKS["who runs the desks"],
+  "which hospital is best": BEFORE_THE_DESKS["which hospital is best"],
+  "who sees what they tap": WHO_SEES,
+  "what this page is": WHAT_IT_IS,
+};
+
 const ANSWERS = {
   "the plan for the fridge": {
     when: ({ visit, words }) => {
@@ -256,6 +268,11 @@ const ANSWERS = {
   },
   "how a hospital joins": { when: ({ asks }) => asks("joining"), says: ({ say }) => say.howToJoin },
   "whether the hospitals are real": { when: ({ asks }) => asks("areReal"), says: ({ say }) => say.areReal },
+  // "What does your program do if a hospital lies?" No figure and no desk tells. What has no sentence of ours is for the AI.
+  "what speaks of this page": {
+    when: ({ words, isFirst }) => !isFirst && isAboutAPage(words),
+    says: (message) => firstOf(OF_THE_PAGE, message),
+  },
   // "Who will I talk to if I'm worried?" But "Who can I talk to about my swollen leg?" is for a desk.
   "whom they can talk to": {
     when: ({ words, asks }) => asks("talkTo") && topicsIn(words).every((topic) => topic === "warning signs"),
@@ -336,13 +353,13 @@ const ANSWERS = {
     says: ({ say }) => say.nobodyCounted,
   },
   "what can go wrong": { when: ({ asks }) => asks("wrong"), says: ({ visit, say }) => sayRisks(visit, say) },
-  "who sees what they tap": { when: ({ asks }) => asks("privacy"), says: ({ say }) => say.whoSees },
+  "who sees what they tap": WHO_SEES,
   "whether it is safe": { when: ({ asks }) => asks("safe"), says: ({ say }) => say.nobodyCounted },
   "whether to have it": {
     when: ({ finder, words }) => finder.asksWhetherToOperate(words),
     says: ({ say }) => say.notOurs,
   },
-  "what this page is": { when: askedOfThePage, says: ({ say }, about) => say[ABOUT_THE_PAGE[about]] },
+  "what this page is": WHAT_IT_IS,
   "one more goal": { when: ({ visit, words }) => namesMore(visit, words) },
   "whether they are a coward": { when: ({ asks }) => asks("coward"), says: ({ say }) => say.noCoward },
   "they are afraid": { when: ({ asks }) => asks("afraid"), says: ({ say }) => say.afraid },

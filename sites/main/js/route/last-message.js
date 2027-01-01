@@ -4,6 +4,7 @@
 
 import { knownAsks } from "../../agents/asks.js";
 import { sentencesOf } from "../../agents/caption.js";
+import { isAboutAPage } from "../../agents/on-a-screen.js";
 import { contentWords, fold } from "../../agents/quotes.js";
 import { halvesOf } from "../besides.js";
 import { inHalves, isInTroubleToday, questionsIn } from "../told-and-asked.js";
@@ -21,7 +22,10 @@ function troubleIn(visit, words) {
   const { finder, joint } = visit;
   if (!isInTroubleToday(finder, words)) return "";
   const isOnUs = (one) =>
-      asksForTheSheet(visit, one) || asksAboutUs(visit, one) || finder.sentencesWith("doubt", one).length > 0,
+      asksForTheSheet(visit, one) ||
+      asksAboutUs(visit, one) ||
+      isAboutAPage(one) ||
+      finder.sentencesWith("doubt", one).length > 0,
     told = sentencesOf(words).filter((one) => !isOnUs(one)),
     said = told.join(" "),
     { goals, unasked } = finder.match(said, joint || "knee");

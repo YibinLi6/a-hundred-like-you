@@ -17,7 +17,7 @@ import { withoutNames } from "./only-named.js";
 import { PARTNERS } from "./route/desks.js";
 import { toCompare } from "./route/figures.js";
 import { findsGoals, startsWithGoals } from "./route/goals-first.js";
-import { isCourtesy, isGoodbye, mayHoldAGoal } from "./route/kinds.js";
+import { isCourtesy, isGoodbye, mayHoldAGoal, onlyAsksOfUs } from "./route/kinds.js";
 import { cardMeant, latestWords, questionBesides, questionIn, toolsWanted } from "./route/last-message.js";
 
 // The sheet comes in place of what is on the screen, so it needs a word that may mean it. Told to
@@ -51,6 +51,7 @@ export function toolsFor(visit, tools, { used, named }) {
   if (cardMeant(visit, named)) return only("website_look");
   // What they ask for is plain, so no model has to choose.
   if (PARTNERS.includes(wanted[0]) || (wanted[0] === "sheet_writer" && visit.material().length)) return only(wanted[0]);
+  if (onlyAsksOfUs(visit, questionIn(visit))) return only("website_look"); // "What have you tested?" See factsOfThePage in page-state.js
   const isForADesk = () => !isAboutAPage(words);
   const isUseful = {
     goal_finder: () => mayHoldAGoal(visit, words),

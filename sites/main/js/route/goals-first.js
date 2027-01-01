@@ -15,6 +15,7 @@ import {
   isGoodbye,
   isOnlyAWorry,
   NEVER_AGAIN,
+  onlyAsksOfUs,
   tellingTopic,
   tellsAGoal,
   wishesMore,
@@ -68,7 +69,7 @@ export function startsWithGoals(visit) {
     isOnAnotherJoint(visit, latestWords(visit))
   )
     return false;
-  if (isAWishForThePage(visit, words)) return false;
+  if (isAWishForThePage(visit, words) || onlyAsksOfUs(visit, words)) return false;
   if (isOnlyAWorry(visit, words)) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;

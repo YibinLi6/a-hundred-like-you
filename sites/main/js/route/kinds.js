@@ -4,6 +4,7 @@
 import { sentencesOf } from "../../agents/caption.js";
 import { PAINS } from "../../agents/everyday-words.js";
 import { suffixOf } from "../../agents/match-goals.js";
+import { isAboutAPage } from "../../agents/on-a-screen.js";
 import { contentWords, fold } from "../../agents/quotes.js";
 import { DANGERS, desksOn, TROUBLES } from "../../agents/topics.js";
 import { withoutWorries } from "../../agents/worries.js";
@@ -41,6 +42,13 @@ export function asksAboutThePage({ finder, goals, words: { length } }, words) {
 /** The same, and also who reads along and how the page works. No desk knows more about that, and it is no wish. */
 export const asksAboutUs = (visit, words) =>
   Boolean(asksAboutThePage(visit, words) ?? visit.finder.asksHowItWorks(words)) || visit.finder.asks("privacy", words);
+
+/**
+ * Whether they ask about this page and want nothing else, also in words that no sentence of ours fits: "Was the garden club
+ * a real exchange or a recording?" names a garden, and nobody wants to go there. See shared/agents/of-us.js.
+ */
+export const onlyAsksOfUs = ({ finder }, words) =>
+  finder.isRequest(words) && isAboutAPage(words) && !finder.wordsFor("wish", words);
 
 // What the page itself can say something to, by its words in shared/agents/asks. No desk knows more about the first
 // ones. Those about a figure are for a desk when it has a card on their subject and the page has no figure on it:
