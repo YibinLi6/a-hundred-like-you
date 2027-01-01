@@ -454,8 +454,9 @@ export class VisitAgents extends Agents {
       callsForHelp(turn.text)
     )
       return turn;
-    // The AI answered and put nothing on the page. If the words leave no doubt, the page does.
-    if (!visit.matchWords().understood) return turn;
+    // The AI answered and put nothing on the page. If the words leave no doubt, the page does. A garden in a question about
+    // us is no doubtless wish.
+    if (onlyAsksOfUs(visit, questionIn(visit)) || !visit.matchWords().understood) return turn;
     const { byWords, check } = sentencesIn(visit.finder.language),
       found = joined([byWords, this.#onceInSight(check)]);
     this.note(found);

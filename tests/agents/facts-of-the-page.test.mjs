@@ -76,3 +76,16 @@ test("the guide is told them when it has to find the words itself, and not when 
   for (const words of ["What helps people kneel after the operation?", "Thank you!"])
     assert.ok(!(await isToldFor(words)).includes(true), words);
 });
+
+test("what the AI says of the garden club stays, though our code finds a garden in the question", async () => {
+  const answer = "The garden club is a website that we made up.",
+    question = "Was the garden club a real exchange or a recording?";
+  model.when("", ({ messages }) =>
+    String(messages[0].content).startsWith("You are the guide") && JSON.stringify(messages.at(-1)).includes("recording")
+      ? { text: answer }
+      : null,
+  );
+  const { visit, said } = await openPage();
+  const turn = await said(question);
+  assert.deepEqual([turn.text, turn.byWords, visit.goals], [answer, undefined, []]);
+});
