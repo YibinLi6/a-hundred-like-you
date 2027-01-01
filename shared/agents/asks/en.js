@@ -22,7 +22,7 @@ export default {
     do/does/will/would/are/is/can/could people/patients/most/they … still/off/without … @pk | do/does/will/would/can/could people/patients/most/they … stop/quit … @pk
     do/does/will/would … need/needs/take/takes/taking/on … @pk … month/months/year/years | will/would … need/take/be-on … @pk … forever/long-term`,
   // The medicine itself, and what is about today or the first weeks.
-  notPainkillersLater: "which/when/should | what painkiller*/paracetamol/can/should/do/does/about | home/discharge/discharged/immediately/straight/straightaway | how long/often/much | how-many painkiller*/paracetamol/codeine/tramadol/tablet/tablets/pills | before | run/ran/running out | too many | help/helps/work/works/working | addict*/hooked/allergic | drive/driving | day/days/week/weeks/night/nights/tonight | today/now | this morning",
+  notPainkillersLater: "which/when/should | give/gives/giving/given/bring/brings/bringing/prescribe/prescribes/prescribed/prescribing/send/sends/supply/supplies/provide/provides/offer/offers | what painkiller*/paracetamol/can/should/do/does/about | home/discharge/discharged/immediately/straight/straightaway | how long/often/much | how-many painkiller*/paracetamol/codeine/tramadol/tablet/tablets/pills | before | run/ran/running out | too many | help/helps/work/works/working | addict*/hooked/allergic | drive/driving | day/days/week/weeks/night/nights/tonight | today/now | this morning",
   training: "exercis*/excercis*/physio*/prehab*/rehab*/training/train/lesson/lessons/class/classes/practice/practise/practising/practicing/weights/massage/acupuncture/hydrotherapy/balance",
   n: "0*/1*/2*/3*/4*/5*/6*/7*/8*/9*",
   and: "and/or",

@@ -35,6 +35,11 @@ const NOT_LATER = [
   "Do I still need to take my painkillers?",
   "Should people stop painkillers after two weeks?",
   "Will I need to stop my painkillers before the surgery?",
+  "Will the nurse still give me painkillers?",
+  "Will my GP still prescribe painkillers after six months?",
+  "Will my daughter still bring me my painkillers?",
+  "Will the hospital still send me off with tramadol?",
+  "Will someone still give my mum her painkillers a year on?",
 ];
 const SAID =
   /^Nobody was asked about painkillers\. People were asked how bad the pain in their knee usually is\. \[(?:everyone|count):knee-pain\] of 100 /;
