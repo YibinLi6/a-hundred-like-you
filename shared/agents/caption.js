@@ -101,6 +101,10 @@ function shorten(sentence) {
 const withCapital = (sentence) =>
   sentence.replace(/^\p{Ll}/u, (letter) => (letter === "i" && /[ığş]/.test(sentence) ? "İ" : letter.toUpperCase()));
 
+// And it puts one number where two belong: "Please call 111 now, or 111 if you are not sure."
+const sayingItOnce = (sentence) =>
+  sentence.replace(/(\b111\b[^.!?。,，]*)[,，](?![^.!?。]*999)[^.!?。]*\b111\b[^.!?。]*/, "$1");
+
 /**
  * :param text: what the guide wrote
  * :param asked: what the visitor wrote
@@ -108,7 +112,7 @@ const withCapital = (sentence) =>
  */
 export function captionOf(text, asked = "", most = SENTENCES) {
   const [start = "", ...others] = answerIn(text, asked),
-    first = withCapital(start);
+    first = sayingItOnce(withCapital(start));
   if (first.length > LONGEST) return shorten(first);
   return others
     .slice(0, most - 1)

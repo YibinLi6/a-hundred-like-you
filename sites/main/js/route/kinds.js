@@ -9,6 +9,7 @@ import { DANGERS, desksOn, TROUBLES } from "../../agents/topics.js";
 import { isAForecast } from "../figure-asked.js";
 import { hasBeenDone } from "../life.js";
 import { inHalves, isATrouble } from "../told-and-asked.js";
+import { isInTheFirstWeeks } from "../what-else.js";
 
 // --- What they ask -------------------------------------------------------------------------------
 
@@ -73,8 +74,11 @@ export function isForThePage(visit, words) {
 export const hasACard = ({ finder }, words) => desksOn(finder.topicsIn(words)).length > 0;
 // "I want to fly in June. Is that too soon?" A card tells, and no figure.
 // The same goes for the first weeks: "How many people can walk without a stick after a month?"
+// In English our own line knows enough ways to say it, and elsewhere the time itself tells.
 const asksEarly = (finder, words) =>
-  finder.isPutAsAQuestion(words) && finder.asks("early", words) && !finder.asksForAFigure(words);
+  finder.isPutAsAQuestion(words) &&
+  (finder.asks("early", words) || (!finder.english && isInTheFirstWeeks(finder, words))) &&
+  !finder.asksForAFigure(words);
 export const asksForLeave = (visit, words) =>
   (visit.finder.asks("leave", words) || asksEarly(visit.finder, words)) && hasACard(visit, words);
 

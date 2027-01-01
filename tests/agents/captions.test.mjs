@@ -331,3 +331,14 @@ test("a caption begins with a capital, also where the AI has copied half a sente
   ])
     assert.equal(captionOf(said), caption);
 });
+
+test("a caption never sends somebody to the same number twice", () => {
+  for (const [said, caption] of [
+    ["please call 111 now, or 111 if you are not sure.", "Please call 111 now."],
+    ["Llame al 111 ahora, o al 111 si no está seguro.", "Llame al 111 ahora."],
+    ["请现在拨打111，如果不确定请拨打111。", "请现在拨打111。"],
+    ["Call 999 now, or 111 if you are not sure.", "Call 999 now, or 111 if you are not sure."],
+    ["Call 111, and if nobody answers at 111, call 999.", "Call 111, and if nobody answers at 111, call 999."],
+  ])
+    assert.equal(captionOf(said), caption);
+});

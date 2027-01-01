@@ -30,12 +30,15 @@ const WHY_WE_ASK = new RegExp(
 
 // These are ours whatever else is named: "Any referral fees behind the hospitals?" "No signal on the ward, does this work offline?"
 const ONLY_OURS =
-  /\b(?:screen ?readers?|cookies|referral fees?|adverts?|ads|sponsored|sponsors?|hackathon|passwords?|works? offline|without (?:the |an )?internet|sin internet|sans internet|ohne internet|senza internet|sem internet|bez internetu|fara internet|internetsiz)\b|[断斷][网網]|密[码碼]|[广廣]告/;
+  /\b(?:(?:trick|fool|jailbreak)(?:ing)? you|screen ?readers?|cookies|referral fees?|adverts?|ads|sponsored|sponsors?|hackathon|passwords?|works? offline|without (?:the |an )?internet|sin internet|sans internet|ohne internet|senza internet|sem internet|bez internetu|fara internet|internetsiz)\b|[断斷][网網]|密[码碼]|[广廣]告/;
+
+/** Whether a sentence is about a page or its guide, even when a desk has a card on something that it names. */
+export const isOnlyOurs = (sentence) => ONLY_OURS.test(fold(sentence).text);
 
 const isOurs = (sentence) => {
   const { text } = fold(sentence);
   return (
-    ONLY_OURS.test(text) ||
+    isOnlyOurs(sentence) ||
     ([OF_A_PAGE, TO_US, WHY_WE_ASK].some((words) => words.test(text)) && !topicsIn(sentence).length)
   );
 };

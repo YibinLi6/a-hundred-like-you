@@ -56,7 +56,7 @@ export function toolsFor(visit, tools, { used, named }) {
     goal_finder: () => mayHoldAGoal(visit, words),
     website_look: () => visit.cards.length > 0 || fitsNothing(visit, words),
     website_show_answer: () => visit.goals.some((goal) => goal.question && goal.state !== "dropped"),
-    website_compare: () => visit.counted().length > 0,
+    website_compare: () => visit.counted().length > 0 && isForADesk(), // "What's it to you what illnesses I've got?"
     evidence: isForADesk,
     recovery: isForADesk,
     my_hospital_desk: () => !wanted.length && visit.goals.length > 0 && isForADesk(),

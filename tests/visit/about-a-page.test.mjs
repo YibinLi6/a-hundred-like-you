@@ -8,6 +8,7 @@ import { load } from "./helpers/world.mjs";
 
 const { toolsFor } = await load("sites/main/js/route.js");
 const { toCompare } = await load("sites/main/js/route/figures.js");
+const { startsWithGoals } = await load("sites/main/js/route/goals-first.js");
 const { toolsWanted } = await load("sites/main/js/route/last-message.js");
 
 const DESKS = ["evidence", "recovery", "my_hospital_desk"];
@@ -94,5 +95,24 @@ test("how many it was some weeks or a year after has our figure, and that people
   ]) {
     const { said, say } = await asking(words, { wish: WISHES[code] });
     assert.ok(said?.includes("knee-pain]") && said.includes(say.onlyThen), `${words} ${said}`);
+  }
+});
+
+test("whoever begins with a question about the first weeks is sent to that desk at once, in ten languages", async () => {
+  for (const [code, words] of [
+    ["en", "Is it a good idea to drive after two weeks?"],
+    ["es", "¿Es buena idea conducir a las dos semanas?"],
+    ["fr", "Est-ce une bonne idée de conduire après deux semaines ?"],
+    ["de", "Ist es eine gute Idee, nach zwei Wochen Auto zu fahren?"],
+    ["it", "È una buona idea guidare dopo due settimane?"],
+    ["pt", "É boa ideia conduzir depois de duas semanas?"],
+    ["pl", "Czy prowadzenie samochodu po dwóch tygodniach to dobry pomysł?"],
+    ["ro", "E o idee bună să conduc după două săptămâni?"],
+    ["tr", "İki hafta sonra araba kullanmak iyi bir fikir mi?"],
+    ["zh", "两周后开车好不好？"],
+  ]) {
+    const { visit } = await asking(words, { hasFigure: false, wish: WISHES[code] });
+    assert.equal(startsWithGoals(visit), false, words);
+    assert.deepEqual(toolsWanted(visit), ["recovery"], words);
   }
 });

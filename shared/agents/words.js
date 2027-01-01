@@ -30,7 +30,7 @@ import {
 import { jointIn, namesOnlyAJoint } from "./joints.js";
 import { firstGuess, languagesOf, likeliestOf } from "./language.js";
 import { GoalMatcher, WITHOUT } from "./match-goals.js";
-import { isAboutAPage } from "./on-a-screen.js";
+import { isAboutAPage, isOnlyOurs } from "./on-a-screen.js";
 import { HAN } from "./phrases.js";
 import { asksOpenly, isQuestion, requestsIn, sentencesIn, SHORT, toldIn } from "./questions.js";
 import { clauses, fold } from "./quotes.js";
@@ -451,8 +451,9 @@ export class Words extends GoalMatcher {
     const kind = HOW_IT_WORKS.find((one) => this.asks(one, text)) ?? null;
     // "Can you read it out? I haven't got my glasses."
     const isOnTheirs = (one) =>
-      topicsIn(one).some((topic) => !(ON_THE_PAGE_TOO.has(topic) && (TO_SEE_IT.has(kind) || this.asks(kind, one)))) ||
-      (!NAMES_HOSPITALS_TOO.has(kind) && this.asks(kind, one) && namesAHospital(one));
+      !isOnlyOurs(one) &&
+      (topicsIn(one).some((topic) => !(ON_THE_PAGE_TOO.has(topic) && (TO_SEE_IT.has(kind) || this.asks(kind, one)))) ||
+        (!NAMES_HOSPITALS_TOO.has(kind) && this.asks(kind, one) && namesAHospital(one)));
     return kind && !sentencesIn(text).some(isOnTheirs) ? kind : null;
   }
 
@@ -476,6 +477,7 @@ export class Words extends GoalMatcher {
     return requestsIn(text).some(
       (request) =>
         (isOne("doctor", request) &&
+          !topicsIn(request).includes("which hospital") && // "How long until they can operate?" is about the waiting list
           (isOne("ill", request) || !isOnTheirOwn(isJust("doctor", request, this.codes) ? text : request))) ||
         (isOne("food", request) && this.#isOnlyAboutFood(request)),
     );

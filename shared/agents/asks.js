@@ -343,7 +343,7 @@ function isToGetBy(part, code, topics, setting) {
   return (
     hasStepsFor(topics) &&
     (read.mentions("getBy") || setting) &&
-    (isOpenQuestion(rest) || (code === "tr" && / ne /.test(rest))) && // Turkish has its "what" before the verb
+    (isOpenQuestion(rest) || (code === "tr" && / ne /.test(rest)) || / help(?: me| us| please)* $/.test(rest)) && // Turkish has its "what" before the verb
     !read.mentions("science") &&
     !read.mentions("training")
   );

@@ -67,7 +67,7 @@ export function figureAsked(visit, words) {
     return null;
   if (
     ["asksAboutDying", "asksADoctor", "asksWhetherToOperate"].some((kind) => finder[kind](words)) ||
-    ["hospital", "desks", "whoRuns"].some((kind) => finder.asks(kind, words)) ||
+    ["hospital", "desks", "whoRuns", "ranking"].some((kind) => finder.asks(kind, words)) ||
     askingIn(finder, words).some((one) => isAboutAHospital(visit, one)) // "I live in York. How many can kneel?" is about everyone
   )
     return null;

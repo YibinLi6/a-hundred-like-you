@@ -25,14 +25,19 @@ export function pageState(visit) {
 // Left to itself, a small model said that there is no link to the data and that everything would still be here tomorrow, and to
 // "Human or computer?" it told who reads along. So these are true, there is no figure in them, and it can say them as they are.
 const OF_THE_PAGE = [
-  "I am an AI, a computer program, and no person, nurse or doctor. I find the words. The page counts the figures, from answers that real patients gave, and no AI guesses them.",
+  "Here you say what you want to be able to do again with a new hip or knee. The page shows how it went for people like you, and helps you write down the questions for your surgeon.",
+  "I am an AI, a computer program, and no person, nurse or doctor.",
+  "The figures are counted, not guessed: real patients gave the answers behind them, and no AI makes up a figure or changes one.",
   "This page is an independent project for a competition, the Open Agentic Web Challenge. No hospital, company or health service runs it or has checked it. It is free, sells nothing and shows no adverts.",
+  "The NHS chose what its patients are asked, before the operation and again about six months after it. This page chose none of those questions.",
   "Only operations that the NHS in England paid for are counted, also those in private hospitals.",
   "There is no account and no password. What you said and tapped stays in this browser tab: it is still there when you load the page again, and gone when you close the tab. No doctor and no hospital hears of your visit from us.",
   "The sheet for the appointment can be printed, or saved as a PDF where you choose the printer. Its words can be copied or shared, too.",
   "The hundred drawn people stand for the people who gave the same answers as you. You are not one of them, and what you tap is not added to the figures.",
   "What is asked about you is asked because the figure depends on it, and any of these questions can be skipped.",
-  "At the foot of the first page there are links to the data at NHS England, to the source code, where a mistake can be reported, and to a page where anybody can count a figure again.",
+  "At the foot of the first page there are links to the data at NHS England and to a page where anybody can count a figure again.",
+  "To complain, or to report a mistake, write to us where the source code is kept. The link to it is at the foot of the first page.",
+  "Parking, visiting, interpreters, letters and waiting lists are up to the hospital, and only the hospital can tell you about them.",
   'I don\'t ask your age, because it would change little. Below a figure, "At your age?" shows it at several ages.',
   'The other websites are real. We made a small one for each hospital, and no hospital runs one yet. Others belong to other teams. Nothing goes to any of them before you have said yes, and while something is under way, the button "Please stop" ends it.',
   "If the page hangs or something is missing, load it again. What you said is still there.",

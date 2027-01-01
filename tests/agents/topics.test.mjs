@@ -220,6 +220,37 @@ test("people say that their own knee is worn out, and that is not how long a new
   }
 });
 
+// No card of ours is about that, and a card on something near it would pass for an answer.
+test("losing weight before the operation is not doing without it, and no exercise", () => {
+  const BEFORE = {
+      en: "Does losing weight help before a knee replacement?",
+      es: "¿Tengo que adelgazar antes de la operación?",
+      fr: "Dois-je maigrir avant l'opération ?",
+      de: "Muss ich vor der OP abnehmen?",
+      it: "Devo dimagrire prima dell'operazione?",
+      pt: "Tenho de emagrecer antes da operação?",
+      pl: "Czy muszę schudnąć przed operacją?",
+      ro: "Trebuie să slăbesc înainte de operație?",
+      tr: "Ameliyattan önce kilo vermem gerekir mi?",
+      zh: "手术前要先减肥吗？",
+    },
+    INSTEAD = {
+      en: "Would losing weight help instead of an operation?",
+      es: "¿Bastaría con adelgazar en vez de operarme?",
+      fr: "Est-ce que maigrir suffirait au lieu d'une opération ?",
+      de: "Reicht es abzunehmen statt einer Operation?",
+      it: "Basta dimagrire invece di operarsi?",
+      pt: "Basta emagrecer em vez de ser operado?",
+      pl: "Czy wystarczy schudnąć zamiast operacji?",
+      ro: "Ajunge să slăbesc în loc de operație?",
+      tr: "Ameliyat yerine kilo vermek yeter mi?",
+      zh: "减肥能不能代替手术？",
+    };
+  for (const [code, text] of Object.entries(BEFORE)) assert.deepEqual(topicsIn(text), [], `${code}: ${text}`);
+  for (const [code, text] of Object.entries(INSTEAD))
+    assert.ok(topicsIn(text).includes("without the operation"), `${code}: ${text}`);
+});
+
 test("a bungalow has no stairs", () =>
   assert.deepEqual(topicsIn("I live alone in a bungalow. It's my knee."), ["living alone"]));
 

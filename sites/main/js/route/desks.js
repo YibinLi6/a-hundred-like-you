@@ -123,7 +123,9 @@ export function toolsFrom(visit, words, about, isForOne) {
   if (visit.finder.onlyLeadsUp(words) || whatElse(visit.finder, words).notTold === OTHER_JOINT || !isForOne) return [];
   const tools = plainlyWanted(visit, about);
   // "I've got a temperature of 39, can I show this to my nurse?" What a desk knows about that comes before the sheet.
-  if (tools.join() === TOOL_FOR.sheet && isInTroubleToday(visit.finder, about))
+  // "What should I tell my doctor?" tells of none.
+  const told = sentencesOf(about).map((one) => inHalves(one)[0]);
+  if (tools.join() === TOOL_FOR.sheet && isInTroubleToday(visit.finder, told.join(" ")))
     return [...byTopic(visit, about), ...tools];
   return tools.length ? tools : byTopic(visit, about);
 }

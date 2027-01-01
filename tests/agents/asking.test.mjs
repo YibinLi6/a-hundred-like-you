@@ -17,6 +17,9 @@ const ASKS = {
     "I don't know when I may drive",
     "physio or exercises at home, which is better",
     "it still puffs up, is that normal",
+    "I'm only 48, won't it wear out",
+    "Dad is up every night since the operation, help",
+    "can't tie my shoes, please help me!",
   ],
   es: [
     "cuanto tiempo tarda en curarse",
@@ -35,7 +38,16 @@ const ASKS = {
 };
 
 const TELLS = {
-  en: ["I'm ok", "back to normal", "when I walk far it swells", "I can't sleep"],
+  en: [
+    "I'm ok",
+    "back to normal",
+    "when I walk far it swells",
+    "I can't sleep",
+    "it's hard, isn't it",
+    "I love my garden, don't you worry",
+    "my wife does it all, she's a great help",
+    "nothing seems to help",
+  ],
   es: ["cuando ando mucho se me hincha", "no puedo dormir", "en unas cuantas semanas me operan"],
   fr: ["quand je marche, ça gonfle", "je ne peux pas dormir"],
   de: ["wenn ich viel laufe, schwillt es an", "ich kann nicht schlafen"],

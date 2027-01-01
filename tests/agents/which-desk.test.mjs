@@ -610,3 +610,49 @@ for (const [code, all] of Object.entries(NO_POINT))
       [],
     );
   });
+
+// Whoever has had it done, and can't sleep, wants to know what to do. Six months on it is another question.
+const SINCE = {
+  en: "I can't sleep since the operation, what helps?",
+  es: "No duermo desde la operación, ¿qué ayuda?",
+  fr: "Je ne dors plus depuis l'opération, qu'est-ce qui aide ?",
+  de: "Seit der Operation schlafe ich nicht, was hilft?",
+  it: "Non dormo dall'operazione, cosa aiuta?",
+  pt: "Não durmo desde a operação, o que ajuda?",
+  pl: "Od operacji nie śpię, co pomaga?",
+  ro: "Nu dorm de la operație, ce ajută?",
+  tr: "Ameliyattan beri uyuyamıyorum, ne iyi gelir?",
+  zh: "手术后一直睡不着，怎么办？",
+};
+test("what helps with a trouble since the operation is for the desk that tells what to do, in ten languages", () => {
+  for (const [code, question] of Object.entries(SINCE)) assert.equal(desksOf(question, code), "recovery", question);
+  assert.equal(desksOf("Dad is up every night since the operation, help", "en"), "recovery");
+  for (const question of ["Does a new knee help you sleep better?", "Did people sleep better after six months?"])
+    assert.equal(desksOf(question, "en"), "evidence", question);
+});
+
+// "How long must I wait?" is about the waiting list, until somebody names what they are waiting to do.
+const WAITS = {
+  en: [
+    "How long do I have to wait to drive?",
+    "how long is the wait for a knee replacement",
+    "How long do I have to wait?",
+  ],
+  es: ["¿Cuánto tengo que esperar para conducir?", "¿Cuánto hay que esperar para la operación?"],
+  fr: ["Combien de temps attendre avant de conduire ?", "Combien de temps d'attente pour une prothèse du genou ?"],
+  de: ["Wie lange muss ich mit dem Autofahren warten?", "Wie lange muss ich auf die Operation warten?"],
+  it: ["Quanto devo aspettare per guidare?", "Quanto si aspetta per l'operazione?"],
+  pt: ["Quanto tempo tenho de esperar para conduzir?", "Quanto tempo de espera para a operação?"],
+  pl: ["Ile muszę czekać, żeby prowadzić samochód?", "Ile się czeka na operację?"],
+  ro: ["Cât trebuie să aștept ca să conduc?", "Cât se așteaptă pentru operație?"],
+  tr: ["Araba kullanmak için ne kadar beklemeliyim?", "Ameliyat için ne kadar beklerim?"],
+  zh: ["要等多久才能开车？", "要等多久才能做手术？", "手术要等多长时间？"],
+};
+for (const [code, [toDrive, ...forTheOperation]] of Object.entries(WAITS))
+  test(`how long to wait, for the operation or to do something again: ${code}`, () => {
+    assert.equal(desksOf(toDrive, code), "recovery", toDrive);
+    for (const question of forTheOperation) {
+      assert.equal(topicsIn(question)[0], "which hospital", question);
+      assert.equal(desksOf(question, code), "evidence", question);
+    }
+  });

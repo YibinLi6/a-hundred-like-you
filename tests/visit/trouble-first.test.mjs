@@ -30,3 +30,14 @@ for (const [code, { page, sheet }] of Object.entries(TEXTS)) {
       }
   });
 }
+
+test("whoever only asks what to tell or to ask gets the sheet", async () => {
+  for (const words of [
+    "What should I tell my doctor?",
+    "What do I ask the surgeon about the swelling?",
+    "Can you help me write down what to say to the nurse?",
+  ]) {
+    const { visit } = await asking(words);
+    assert.deepEqual(toolsWanted(visit), ["sheet_writer"], words);
+  }
+});

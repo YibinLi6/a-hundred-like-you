@@ -110,9 +110,10 @@ export function first(world) {
       `the first look weighs ${weight(look)} KB in ${look.length} files`,
     );
     // The agents, their guard and the catalogue come once there is something to look at. A library that slips in would show here.
-    // 25 KB of it are what tells a call for help: the page has to know it before the first message.
+    // 25 KB of it are what tells a call for help: the page has to know it before the first message. About 90 are the words
+    // that people ask with, which grow whenever we find that somebody was not understood.
     assert.ok(
-      weight([...sizes.keys()]) < 690,
+      weight([...sizes.keys()]) < 705,
       `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`,
     );
     const { main } = world.sites.origins,

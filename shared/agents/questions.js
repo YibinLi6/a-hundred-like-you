@@ -35,11 +35,16 @@ const DO_IT =
 // "It still puffs up, is that normal"
 const AFTER_A_COMMA =
   /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
+// "I'm only 48, won't it wear out". But "it's hard, isn't it" and "don't you worry" ask nothing.
+const NOT_AFTER_A_COMMA =
+  /[,;:]\s+(?:and |but |so |then )?(?:(?:won|isn|aren|doesn|didn|can|couldn|wouldn|shouldn|hasn|haven|wasn)['’]?t (?:i|we|she|he|they|it|you|this|that|the|there|my)|don['’]?t (?:i|we|they)) \w/i;
 // "Front crawl ok", "a numb patch beside the scar, normal": a verdict at the end asks for one, but not "I'm ok" and
 // "back to normal", nor a mere "OK." Whoever forgot something asks what to do.
 const WANTS_A_VERDICT =
   /(?<!^\s*)(?<!\b(?:i|i['’]?m|it['’]?s|that['’]?s|am|is|are|was|were|be|being|been|feel|feels|feeling|felt|look|looks|to|not|all|quite|perfectly|now|doing|going|than|as|more|less|the|a|my) )\b(?:normal|ok|okay|allowed|safe|worth it|possible|anything to worry about|too (?:soon|early|late|much))\s*[.!]?\s*$/i;
 const FORGOT = /^\s*(?:i |i['’]ve |ive )?(?:forgot|forgotten|missed) (?:my|a|an|the|to take)\b/i;
+// "Dad is up every night since the operation, help"
+const CRIES_FOR_HELP = /[,.;:!]\s*(?:please |pls )?help(?: me| us| please| pls)*\s*[.!]*\s*$/i;
 // "Physio or exercises at home, which is better" and "I always forget which foot goes first"
 const CHOOSES =
   /, which (?:(?:is|are) (?:better|best|safer|right|worse)|one|of|leg|foot|side|way)\b|\b(?:muddled|confused|mixed up|forget|forgotten|forgot|remember|unsure|not sure|no idea|don['’]?t know|wonder|wondering)(?: about)? (?:when|how|who|which|where|why|what(?! (?:to do|else)\b)|if|whether) \w/i;
@@ -157,6 +162,7 @@ export const onlyTells = (sentence) => {
 
 // "I want to go out more, do the stairs and dance" has no question behind its comma.
 const asksAfterAComma = (sentence) =>
+  NOT_AFTER_A_COMMA.test(sentence) ||
   [...sentence.matchAll(new RegExp(AFTER_A_COMMA, "gi"))].some(({ index }) => !onlyTells(sentence.slice(index + 1)));
 
 // "Was" opens a question in German, and "do" stands before a goal in Polish.
@@ -170,7 +176,7 @@ export const asksOpenly = (sentence) =>
   HAS_ITS_MARK.test(sentence) ||
   (BEGINS.test(sentence) && mayBeEnglish(sentence) && !onlyTells(sentence)) ||
   asksAfterAComma(sentence) ||
-  [WANTS_A_VERDICT, FORGOT, CHOOSES].some((one) => one.test(sentence)) ||
+  [WANTS_A_VERDICT, FORGOT, CRIES_FOR_HELP, CHOOSES].some((one) => one.test(sentence)) ||
   asksElsewhere(sentence);
 
 /** The same, and also for one that has its question inside: "I'd like to know what I can sow." */
