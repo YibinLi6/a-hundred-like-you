@@ -41,14 +41,12 @@ function sayMissing(known, { id }) {
   );
 }
 
-/** For the goals whose figure has gone down each year. There the range held less often. research/ranges.py finds them. */
+/** For the goals whose figure has gone down each year, and whose range is wider for that. research/ranges.py finds them. */
 function sayFalling(known, { id }) {
-  const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map(
-    (what) => known[`${id}-${what}`]?.value,
-  );
+  const [first, second, third] = ["year-1", "year-2", "year-3"].map((what) => known[`${id}-${what}`]?.value);
   return (
-    held &&
-    t`For everyone it went down a little each year: ${first} of 100, then ${second}, then ${third}. So here the range was right only ${held} times out of 100.`
+    first !== undefined &&
+    t`For everyone it went down a little each year: ${first} of 100, then ${second}, then ${third}. So the range is wider here.`
   );
 }
 
@@ -84,7 +82,7 @@ export function limits(page) {
       el(
         "p",
         {},
-        t`We made such ranges from two years of answers, and tried them on the year after. They were right 96 times out of 100. They can't cover people who did not answer.`,
+        t`For each question we made the range so wide that it was right for at least 95 of 100 people in both years on which we could try it. We had seen those years by then, so the next one will be the real test. The range can't cover people who did not answer.`,
       ),
       falling,
       inStudies,

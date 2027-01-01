@@ -9,7 +9,8 @@ import csv
 
 import numpy as np
 
-from records import GOALS, JOINTS, NONE, QUESTIONS, ROOT, YEARS, Question, give_or_take, of100, people, save, wilson
+from records import GOALS, JOINTS, NONE, QUESTIONS, ROOT, YEARS, Question, of100, people, save, wilson
+from widths import WIDER, give_or_take
 
 rows = []
 
@@ -75,10 +76,10 @@ figure("30 more could, but with more difficulty", where, "30 of 100", per100(lev
        exact(levels[1] + levels[2], n))
 figure("58 could not", where, "58 of 100", per100(levels[0], n), "answer 0", exact(levels[0], n))
 low, high = (100 * end for end in wilson(can, n))
-figure("Give or take", "answer, PRODUCT", "10 to 15", "{} to {}".format(*give_or_take(can, n)),
-       "95% range of Wilson, one and a half points wider on each side, the lower end rounded down and the upper end up. "
-       "Until 24 December the page said 11 to 14, which is the range without the one and a half",
-       f"{low:.2f} to {high:.2f}, then {low - 1.5:.2f} to {high + 1.5:.2f}")
+figure("Give or take", "answer, PRODUCT", "9 to 16", "{} to {}".format(*give_or_take("knee-kneel", can, n)),
+       f"95% range of Wilson, {WIDER['knee-kneel']:g} points wider on each side (widths.py), the lower end rounded down and the upper end up. "
+       "Until 24 December the page said 11 to 14, which is the range without them, and until the end of the year 10 to 15, with one and a half",
+       f"{low:.2f} to {high:.2f}, then {low - WIDER['knee-kneel']:.2f} to {high + WIDER['knee-kneel']:.2f}")
 
 # Everyone, and the goals that visitors tap most
 SAYS = {"knee-kneel": 30, "knee-pain": 59, "knee-night": 62, "knee-wash": 89, "knee-transport": 74, "knee-walk": 83,

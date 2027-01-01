@@ -793,8 +793,10 @@ const sentences = {
   // --- How sure the number is ---------------------------------------------------------------------
 
   "Counted in another year, the figure would most likely be between {1} and {2}.": "如果统计的是另一年的手术，这个数字很可能在{1}到{2}之间。",
-  "We made such ranges from two years of answers, and tried them on the year after. They were right 96 times out of 100. They can't cover people who did not answer.": "我们用两年的回答算出这样的范围，再拿后一年的回答来检验，100次里有96次是对的。对没有回答的人，这样的范围说明不了什么。",
-  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So here the range was right only {4} times out of 100.": "“所有人”的数字每年都下降一点：每100人中有{1}人，后来是{2}人，再后来是{3}人。所以这里的范围，100次里只对了{4}次。",
+  // not read yet
+  "For each question we made the range so wide that it was right for at least 95 of 100 people in both years on which we could try it. We had seen those years by then, so the next one will be the real test. The range can't cover people who did not answer.": "对每个问题，我们都把范围放宽，直到在能拿来检验的两年里，每100人中至少有95人是对的。那时我们已经看过这两年的数据，所以真正的检验要看下一年。对没有回答的人，这样的范围说明不了什么。",
+  // not read yet
+  "For everyone it went down a little each year: {1} of 100, then {2}, then {3}. So the range is wider here.": "“所有人”的数字每年都下降一点：每100人中有{1}人，后来是{2}人，再后来是{3}人。所以这里的范围更宽。",
   "In studies, a range like this is called a “confidence interval”.": "在研究论文里，这样的范围叫“置信区间”。",
   "{1} explains words like that.": "{1}能解释这类词。",
   "What does “confidence interval” mean in medical research?": "在医学研究里，“置信区间”是什么意思？",

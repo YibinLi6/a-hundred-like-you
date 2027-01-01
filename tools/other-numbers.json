@@ -160,6 +160,11 @@
     "in": ["docs/ARCHITECTURE.md"]
   },
   {
+    "number": "10 people",
+    "source": "Made up, as an example of what a model may say. The guard practises on it",
+    "in": ["shared/guard/guard.js"]
+  },
+  {
     "number": "870 people",
     "source": "Made up, as an example of a number the guard strikes out",
     "in": ["docs/ARCHITECTURE.md"]

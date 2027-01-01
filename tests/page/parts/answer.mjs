@@ -221,7 +221,7 @@ export function answer(world) {
     );
     const sure = await textOf(page, "#limits");
     for (const words of [
-      `They were right ${value("range-held")} times out of 100.`,
+      `it was right for at least ${value("range-held-at-least")} of 100 people in both years`,
       "About one in four who had the operation from April 2022 to March 2025 are counted.",
       `If the missing people did worse by as much, the number for everyone would be ${facts["knee-kneel-if-worse"].text}, not ${value("knee-kneel-everyone")}.`,
     ])
@@ -338,7 +338,7 @@ export function answer(world) {
     assert.equal(await line.isVisible(), false);
   });
 
-  test("where the figure has gone down each year, and only there, the page says so and how often the range held", async (t) => {
+  test("where the figure has gone down each year, and only there, the page says so and that the range is wider", async (t) => {
     const page = await openPage(t, world.sites, {
       kept: visitWith(["knee-night", "knee-kneel", "knee-pain"]),
       place: { scene: "answer", question: "knee-night" },
@@ -349,12 +349,10 @@ export function answer(world) {
     for (const id of ["knee-kneel", "knee-pain"]) {
       await goTo(page, { scene: "answer", question: id });
       await answered(page);
-      const [first, second, third, held] = ["year-1", "year-2", "year-3", "range-held"].map((what) =>
-        value(`${id}-${what}`),
-      );
+      const [first, second, third] = ["year-1", "year-2", "year-3"].map((what) => value(`${id}-${what}`));
       await falling
         .filter({
-          hasText: `a little each year: ${first} of 100, then ${second}, then ${third}. So here the range was right only ${held} times out of 100.`,
+          hasText: `a little each year: ${first} of 100, then ${second}, then ${third}. So the range is wider here.`,
         })
         .waitFor();
       await page

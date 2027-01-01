@@ -66,7 +66,10 @@ test("noise makes the likely range wider, just as for the kit's own command, and
     byKit.map(({ can, people, low, high }) => [can, people, Math.floor(low * 100), Math.ceil(high * 100)]),
     [...printed].map(([, ...numbers]) => numbers.map(Number)),
   );
-  assert.deepEqual(all(count.answer("read", about)), byKit.map(widened));
+  assert.deepEqual(
+    all(count.answer("read", about)),
+    byKit.map((step) => widened(step, "read")),
+  );
   const without = answerFrom(layout, counts).everyone,
     width = ({ low, high }) => high - low;
   assert.ok(width(everyone) > width(without)); // Not each end by itself: the noise may take the share to 100 of 100, and the range ends there.
@@ -75,7 +78,7 @@ test("noise makes the likely range wider, just as for the kit's own command, and
 test("the noise of several regions adds up, though less than the people do", async () => {
   const count = await open(noisy, "site", 3),
     { layout, counts } = await count.table("read");
-  const { low, high } = widened(answerFrom(layout, counts, {}, 8 * Math.sqrt(3)).everyone),
+  const { low, high } = widened(answerFrom(layout, counts, {}, 8 * Math.sqrt(3)).everyone, "read"),
     { everyone } = count.answer("read");
   assert.deepEqual([everyone.low, everyone.high], [low, high]);
 });

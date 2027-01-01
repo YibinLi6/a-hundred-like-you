@@ -3,15 +3,14 @@
 
 import { answerFrom, ENOUGH_PEOPLE } from "../../kit/lib/answer.js";
 import { canCompare, fitIn, misfits, whereApart } from "./compare.js";
+import { pointsWider } from "./widths.js";
 
-/** Figures move from one year to the next by more than chance alone explains. research/ranges.py found how much. */
-const FROM_YEAR_TO_YEAR = 0.015;
-
-/** A figure from answerFrom, with a range that is meant to hold for the people of another year, too. */
-export const widened = (step) =>
-  step.people > 0
-    ? { ...step, low: Math.max(0, step.low - FROM_YEAR_TO_YEAR), high: Math.min(1, step.high + FROM_YEAR_TO_YEAR) }
-    : step;
+/** A figure from answerFrom for one question, with a range that is meant to hold for the people of another year, too. */
+export function widened(step, questionId) {
+  if (step.people <= 0) return step;
+  const wider = pointsWider(questionId) / 100;
+  return { ...step, low: Math.max(0, step.low - wider), high: Math.min(1, step.high + wider) };
+}
 
 /**
  * Adds up the regions that are in. One whose numbers don't fit those of all the others stays out.
@@ -46,7 +45,7 @@ export function together(question, layout, regions) {
  *   `compared` is false while too few regions are in to see whether one of them is wrong. A region that is out
  *   because it doesn't fit says where, for these people first of all: `apart`, see whereApart
  */
-export function answerOf({ layout, counts, regions }, about = {}) {
+export function answerOf({ question, layout, counts, regions }, about = {}) {
   const answered = regions.filter(({ ok }) => ok);
   const noise = Math.hypot(...answered.map((region) => region.noise)); // each region has its own, and they add up like this
   const { everyone, steps, chosen } = answerFrom(layout, counts, about, noise);
@@ -60,8 +59,8 @@ export function answerOf({ layout, counts, regions }, about = {}) {
       return region.reason === "apart" ? { ...told, apart: whereApart(layout, region, answered, groups) } : told;
     });
   return {
-    everyone: widened(everyone),
-    steps: shown.map(widened),
+    everyone: widened(everyone, question.id),
+    steps: shown.map((step) => widened(step, question.id)),
     chosen: chosen === "everyone" ? chosen : shown.indexOf(steps[chosen]),
     about,
     regions: { answered: answered.length, asked: regions.length, compared: canCompare(answered.length), leftOut },

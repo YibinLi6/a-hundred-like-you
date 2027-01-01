@@ -127,6 +127,10 @@ number is the old range, the second the new one:
 
 The project tried the same range with a program of its own (`research/ranges.py`) and came to the same numbers.
 
+*1 January 2027: since then each question has a range of its own, as wide as it took to hold for at least 95 of 100 people in both
+years. Kneeling has 2.5 points on each side and knee pain 4.5. So the page says 9 to 16 for the example and not 10 to 15, and
+`run_all.py` prints this in rows 13, 15 and 16 of the table below. [`widths.py`](../research/recount/widths.py) counted it.*
+
 ## "Why 12 and not 30?"
 
 *Added later on the same day by another AI. It wrote neither this part of the page nor the review above, but it had worked on

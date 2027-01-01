@@ -41,13 +41,13 @@ function madeUp(id, levels, about = {}, theirs = about) {
   levels.forEach((people, level) => {
     counts[cellAt(layout, group, level)] = people;
   });
-  return { ...counted(layout, counts, about), about, regions: ALL_IN };
+  return { ...counted(id, layout, counts, about), about, regions: ALL_IN };
 }
 
 /** What Count.answer makes of these counts, with the range that is told. */
-function counted(layout, counts, about) {
+function counted(id, layout, counts, about) {
   const { everyone, steps, chosen } = answerFrom(layout, counts, about);
-  return { everyone: widened(everyone), steps: steps.map(widened), chosen };
+  return { everyone: widened(everyone, id), steps: steps.map((step) => widened(step, id)), chosen };
 }
 
 /** Everything a visitor can be told: every question, with every answer they can give, for every group they can choose. */
@@ -117,7 +117,7 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
       " before the operation.",
     ],
     unused: "",
-    range: "Counted in another year, the figure would most likely be between 10 and 15.",
+    range: "Counted in another year, the figure would most likely be between 9 and 16.",
     everyone: "Everyone: 30 of 100.",
     close: "",
     regions: "All nine regions answered.",
@@ -125,7 +125,7 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
       "About six months after a new knee, 12 of 100 people like you could kneel down and get up again with little or no difficulty. " +
       "30 more could, but with more difficulty. 58 could not. " +
       "Counted from 10,068 women with a disability who could not kneel down and get up again before the operation. " +
-      "Counted in another year, the figure would most likely be between 10 and 15. " +
+      "Counted in another year, the figure would most likely be between 9 and 16. " +
       `Of everyone who had a new knee, it was 30 of 100. ${note}`,
   });
 });
@@ -514,23 +514,23 @@ test(
       });
       [counts[cellAt(layout, [5, 0, 0], 0)], counts[cellAt(layout, [5, 0, 0], 4)]] = [of * 70, of * 30];
       const about = { now: "0" },
-        answer = { ...counted(layout, counts, about), about, regions: ALL_IN };
+        answer = { ...counted(id, layout, counts, about), about, regions: ALL_IN };
       return sayAnswer(question(id), { ...answer, chosen: 0 });
     };
-    assert.equal(close("knee-kneel", [690, 0, 0, 0, 310]).close, "Much the same as for everyone: 30 of 100.");
+    assert.equal(close("knee-kneel", [1035, 0, 0, 0, 465]).close, "Much the same as for everyone: 30 of 100.");
     assert.match(
-      close("knee-kneel", [690, 0, 0, 0, 310]).aloud,
+      close("knee-kneel", [1035, 0, 0, 0, 465]).aloud,
       /between 26 and 36\. Much the same as for everyone: 30 of 100\. Some people never try\./,
     );
-    assert.equal(close("knee-kneel", [670, 0, 0, 0, 330]).close, "", "three apart");
+    assert.equal(close("knee-kneel", [1005, 0, 0, 0, 495]).close, "", "three apart");
     assert.match(
-      close("knee-kneel", [670, 0, 0, 0, 330]).aloud,
+      close("knee-kneel", [1005, 0, 0, 0, 495]).aloud,
       /between 28 and 38\. Of everyone who had a new knee, it was 30 of 100\./,
     );
     assert.deepEqual(
-      [close("knee-kneel", [490, 0, 0, 0, 210]).close, close("knee-kneel", [420, 0, 0, 0, 180]).close],
+      [close("knee-kneel", [910, 0, 0, 0, 390]).close, close("knee-kneel", [840, 0, 0, 0, 360]).close],
       ["Much the same as for everyone: 30 of 100.", ""],
-      "700 people can tell, 600 can't",
+      "1,300 people can tell, 1,200 can't",
     );
 
     let said = 0;
@@ -598,7 +598,7 @@ test("which regions are counted, in words", () => {
     about = { now: "0", disability: "no", sex: "woman" },
     counts = new Array(layout.size).fill(50);
   const said = (regions, chosen) => {
-    const answer = { ...counted(layout, counts, about), about, regions };
+    const answer = { ...counted(one.id, layout, counts, about), about, regions };
     return sayAnswer(one, { ...answer, chosen: chosen ?? answer.chosen }).regions;
   };
   const late = { name: "London", ok: false, reason: "late" },

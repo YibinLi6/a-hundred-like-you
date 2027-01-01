@@ -365,7 +365,7 @@ def for_statisticians():
     clean, real = quality["misread"]["in_plain_words"][4:6]
     hidden = {joint: f"{quality['age_and_sex_withheld'][joint]['of_100']:.0f} of 100 {joint}s" for joint in JOINTS}
     twice = sum(quality["repeated_rows"][joint]["in_the_files_of_two_years"] for joint in JOINTS)
-    checks, wider = result("watch_out")["in_order"], result("ranges")["points_wider"]
+    checks = result("watch_out")["in_order"]
     holds = next(check for check in checks if "range we state hold" in check["checked"])
     return f"""## For statisticians
 
@@ -424,8 +424,8 @@ How each thing was done:
   expect comes from the person's answers about their health in general, or, for the other questions, from the twelve about the
   joint. We count it from {SURE} on twice the log likelihood ratio.
 - **Misread answers**: two signs, described in `misread.py`. {clean} {real}
-- **The range on the page** is the 95% Wilson interval, {wider:g} points wider on each side and rounded outwards. It covers chance
-  and the small changes from one year to the next. It does not cover who answered. {holds["checked"]} {holds["found"]}
+- **The range on the page** is the 95% Wilson interval, made wider on each side and rounded outwards. It is meant to cover chance
+  and the changes from one year to the next. It does not cover who answered. {holds["checked"]} {holds["found"]}
 - **The files**: the twelve answers add up to the published score on every form where all were given. {twice} first operations
   are in the files of two years and count twice. Age and sex are hidden for {hidden["knee"]} and {hidden["hip"]}, where someone
   could be recognised.
@@ -440,7 +440,7 @@ def run_it():
         ("against_model", "our rule next to two full statistical models, in the first test"),
         ("unseen_year", "the second test, on the year that nobody here had looked at"),
         ("years_together", "what the page shows now, how the three years differ, and why it counts all of them"),
-        ("ranges", "how wide the range beside a figure is, and how often it held in a later year"),
+        ("ranges", "how wide the range beside each figure is, and how often it held in a later year"),
         ("than_before", "better, the same or worse than before the operation, for every goal"),
         ("age", "what age and sex would add"),
         ("alone", "how many people like you one hospital has"),

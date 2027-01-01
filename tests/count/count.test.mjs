@@ -3,6 +3,7 @@ import { before, beforeEach, test } from "node:test";
 import { answerFrom } from "../../kit/lib/answer.js";
 import { openRegion } from "../../kit/lib/open.js";
 import { Count, widened } from "../../shared/count/count.js";
+import { pointsWider } from "../../shared/count/widths.js";
 import { sayAnswer, sayOwn } from "../../shared/count/say.js";
 import { sayChance } from "../../shared/count/say-chance.js";
 import { inRoot, readJson, sha256 } from "../../tools/files.mjs";
@@ -56,11 +57,16 @@ test("known answers come out exactly", { skip }, async () => {
 });
 
 test(
-  "a range is wider than for chance alone, by as much as our research found, and ends at none and at all",
+  "a range is wider than for chance alone, by as much as our research found for its question, and ends at none and at all",
   { skip },
   async () => {
     const count = await open(),
-      points = (await readJson(inRoot("research", "results", "ranges.json"))).points_wider;
+      { points_wider: widths } = await readJson(inRoot("research", "results", "ranges.json"));
+    assert.deepEqual(
+      widths,
+      Object.fromEntries(count.catalogue.questions.map(({ id }) => [id, pointsWider(id)])),
+      "shared/count/widths.js has other widths than research/ranges.py found",
+    );
     for (const [id, about] of KNOWN) {
       const { layout, counts } = await count.table(id);
       const [forChance, shown] = [answerFrom(layout, counts, about), count.answer(id, about)].map(
@@ -68,13 +74,13 @@ test(
       );
       assert.deepEqual(
         shown.map(({ low, high }) => [low, high]),
-        forChance.map(({ low, high }) => [Math.max(0, low - points / 100), Math.min(1, high + points / 100)]),
+        forChance.map(({ low, high }) => [Math.max(0, low - widths[id] / 100), Math.min(1, high + widths[id] / 100)]),
         id,
       );
     }
-    assert.deepEqual(widened({ people: 400, low: 0.001, high: 0.999 }), { people: 400, low: 0, high: 1 });
+    assert.deepEqual(widened({ people: 400, low: 0.001, high: 0.999 }, "knee-walk"), { people: 400, low: 0, high: 1 });
     assert.deepEqual(
-      widened({ people: 0, low: null, high: null }),
+      widened({ people: 0, low: null, high: null }, "knee-walk"),
       { people: 0, low: null, high: null },
       "nobody has no range",
     );

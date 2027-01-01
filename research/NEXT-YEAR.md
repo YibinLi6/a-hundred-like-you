@@ -121,3 +121,19 @@ test for the year after.
 # What happened
 
 Nothing yet. Everything that is written below this line comes after the plan, with its date.
+
+**1 January 2027: the page shows wider ranges.** Nobody here has seen a figure for 2025/26. Until now every range was the one for
+chance alone, 1.5 points wider on each side. Over all goals that held, but in 2024/25 it held for only 71 of 100 people for
+kneeling and for 73 for pain in the knee. We knew it, and still showed a range that was too narrow. Now each question has the
+smallest half point, never less than 1.5, with which its range held for at least 95 of 100 people in 2023/24 and in 2024/25.
+Eight questions got more, among them kneeling with 2.5 points and pain in the knee with 4.5. For the example in our README the
+page now says 9 to 16. No figure has changed.
+
+As the plan says, the test is made with the figures and ranges named above all the same, and once more with the wider ranges, which
+are the ones that visitors see. Both results are published, and for both it is as above what counts as failed. The wider ranges
+can pass more easily. That is why the first result still counts.
+
+| What | File | SHA-256 |
+| --- | --- | --- |
+| The same figures, each with its wider range | [next_year_figures_wider.json](recount/results/next_year_figures_wider.json) | `1574b92490870e71c48de96ade5974b8953d03a56b5fa2e85ed752ffdbe0a966` |
+| The test, once more with these | [next_year_wider.py](recount/next_year_wider.py) | `6ff57f8bf18406fb6682692040c4c4002f85b43fefb6d9ff99acd1d0a9fd05ab` |

@@ -114,11 +114,11 @@
   {
    "what": "Give or take",
    "where": "answer, PRODUCT",
-   "says": "10 to 15",
-   "counted": "10 to 15",
+   "says": "9 to 16",
+   "counted": "9 to 16",
    "same": true,
-   "how": "95% range of Wilson, one and a half points wider on each side, the lower end rounded down and the upper end up. Until 24 December the page said 11 to 14, which is the range without the one and a half",
-   "before rounding": "11.86 to 13.16, then 10.36 to 14.66"
+   "how": "95% range of Wilson, 2.5 points wider on each side (widths.py), the lower end rounded down and the upper end up. Until 24 December the page said 11 to 14, which is the range without them, and until the end of the year 10 to 15, with one and a half",
+   "before rounding": "11.86 to 13.16, then 9.36 to 15.66"
   },
   {
    "what": "Everyone: knee-kneel",

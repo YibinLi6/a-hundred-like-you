@@ -3,8 +3,8 @@
 1. Does the catalogue say what records.py was typed from: columns, good answers, order of matching, hospitals left out?
 2. Is every number in shared/catalogue/facts.json that comes from the records the same as here?
 3. Is every row of the two tables in research/README.md the same as here?
-It opens the project's own results, and counts nothing with the project's code. Run range_rule.py and missing.py first: what
-they found is held against the project's own numbers, too.
+It opens the project's own results, and counts nothing with the project's code. Run missing.py first: what it
+found is held against the project's own numbers, too.
 """
 
 import json
@@ -12,8 +12,9 @@ import re
 
 import numpy as np
 
-from records import (CONDITIONS, GOALS, JOINTS, NONE, QUESTIONS, RESULTS, ROOT, YEARS, Question, give_or_take, of100, people,
-                     save, told_everyone)
+from records import (CONDITIONS, GOALS, JOINTS, NONE, QUESTIONS, RESULTS, ROOT, YEARS, Question, of100, people, save,
+                     told_everyone)
+from widths import AIM, WIDER, give_or_take, out as ranges
 
 catalogue = json.loads((ROOT / "shared/catalogue/catalogue.json").read_text(encoding="utf-8"))
 facts = json.loads((ROOT / "shared/catalogue/facts.json").read_text(encoding="utf-8"))
@@ -154,7 +155,7 @@ fact("example-last", adds_up([can, levels[1] + levels[2], levels[0]])[2])
 fact("example-easier", of100((example & (kneel.answer > kneel.now)).sum() / n))
 fact("example-can", can)
 fact("example-people", n)
-low, high = give_or_take(can, n)
+low, high = give_or_take("knee-kneel", can, n)
 fact("example-low", low)
 fact("example-high", high)
 fact("example-could-not-kneel", int(kneel.like(now=0).sum()))
@@ -168,10 +169,10 @@ for name in ("knee-kneel", "knee-pain"):
     for number, year in enumerate(YEARS, 1):
         n, can, _ = q.count(q.used & (q.people["file"] == year))
         fact(f"{name}-year-{number}", of100(can / n))
-rule = json.loads((RESULTS / "range_rule.json").read_text(encoding="utf-8"))["now, and with the rule"]["tried: 2024/25 told from both years before"]
-fact("range-held", of100(rule["all goals"]["rule"] / 100))
+fact("range-held-at-least", AIM)
+fact("range-held", of100(ranges["held for, of 100 people, all goals"]["2024/25, told from both years before"] / 100))
 for name in ("knee-kneel", "knee-pain"):
-    fact(f"{name}-range-held", of100(rule[name]["rule"] / 100))
+    fact(f"{name}-range-wider", WIDER[name])
 
 supposed = json.loads((RESULTS / "missing.json").read_text(encoding="utf-8"))["if everybody we don't see did like them"]
 lower = {name: supposed[name]["counted"] - supposed[name]["had help with the second form"]["it would be"] for name in GOALS}

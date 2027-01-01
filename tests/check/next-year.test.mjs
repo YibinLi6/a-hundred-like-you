@@ -27,6 +27,10 @@ test("the figures and the test are the ones that the plan names by their fingerp
     named.slice(0, 3).map(([file]) => file),
     ["recount/results/next_year_figures.json", "recount/next_year.py", "recount/records.py"],
   );
+  assert.ok(
+    named.some(([file]) => file === "recount/results/next_year_figures_wider.json"),
+    "the plan names the wider ranges, too",
+  );
   for (const [file, sha256] of new Map(named)) {
     // one that had to change stands in the plan again, further down, and there it counts
     const now = createHash("sha256")
@@ -72,47 +76,62 @@ test("the plan has the limits of the script, and the numbers of its rehearsal", 
   );
 });
 
-test("every figure in the plan is the one that the page shows, and none is missing", { skip: NEEDS_DATA }, async () => {
-  const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json")),
-    sheets = await firstOperations(catalogue),
-    codeOf = deskOf(catalogue);
-  const shown = Object.fromEntries(
-    catalogue.questions
-      .filter(({ kind }) => kind === "goal")
-      .map((question) => {
-        const layout = layoutOf(catalogue, question);
-        const counts = tally(
-          catalogue,
-          question,
-          sheets
-            .filter(({ joint }) => joint === question.joint)
-            .map((sheet) => ({ ...sheet, rows: sheet.rows.filter((row) => !leavesOut(question, codeOf(row, sheet))) })),
-        );
-        const taps = layout.traits.reduce(
-          (all, { name, bins }) =>
-            all.flatMap((about) => [
-              about,
-              ...bins.filter((bin) => bin !== "?").map((bin) => ({ ...about, [name]: bin })),
-            ]),
-          [{}],
-        );
-        const figures = taps.map((about) => {
-          const { everyone, steps } = answerFrom(layout, counts, about),
-            named = Object.keys(about).length;
-          const step = named ? steps.find(({ traits }) => traits.length === named) : everyone;
-          if (!step || step.people < ENOUGH_PEOPLE) return null;
-          const { low, high } = widened(step);
-          return [
-            nameOf(question, about),
-            [step.people, step.can, ofHundred(step.share), Math.floor(low * 100), Math.ceil(high * 100)],
-          ];
-        });
-        return [question.id, Object.fromEntries(figures.filter(Boolean))];
-      }),
-  );
-  assert.deepEqual(
-    await result("next_year_figures"),
-    shown,
-    "The page shows other figures than the plan. research/NEXT-YEAR.md says what to do then",
-  );
-});
+test(
+  "every figure in the plan is the one that the page shows, with the wider range that it has by now, and none is missing",
+  { skip: NEEDS_DATA },
+  async () => {
+    const catalogue = await readJson(inRoot("shared", "catalogue", "catalogue.json")),
+      sheets = await firstOperations(catalogue),
+      codeOf = deskOf(catalogue);
+    const shown = Object.fromEntries(
+      catalogue.questions
+        .filter(({ kind }) => kind === "goal")
+        .map((question) => {
+          const layout = layoutOf(catalogue, question);
+          const counts = tally(
+            catalogue,
+            question,
+            sheets
+              .filter(({ joint }) => joint === question.joint)
+              .map((sheet) => ({
+                ...sheet,
+                rows: sheet.rows.filter((row) => !leavesOut(question, codeOf(row, sheet))),
+              })),
+          );
+          const taps = layout.traits.reduce(
+            (all, { name, bins }) =>
+              all.flatMap((about) => [
+                about,
+                ...bins.filter((bin) => bin !== "?").map((bin) => ({ ...about, [name]: bin })),
+              ]),
+            [{}],
+          );
+          const figures = taps.map((about) => {
+            const { everyone, steps } = answerFrom(layout, counts, about),
+              named = Object.keys(about).length;
+            const step = named ? steps.find(({ traits }) => traits.length === named) : everyone;
+            if (!step || step.people < ENOUGH_PEOPLE) return null;
+            const { low, high } = widened(step, question.id);
+            return [
+              nameOf(question, about),
+              [step.people, step.can, ofHundred(step.share), Math.floor(low * 100), Math.ceil(high * 100)],
+            ];
+          });
+          return [question.id, Object.fromEntries(figures.filter(Boolean))];
+        }),
+    );
+    const changed = "The page shows other figures than the plan. research/NEXT-YEAR.md says what to do then",
+      [planned, wider] = [await result("next_year_figures"), await result("next_year_figures_wider")];
+    assert.deepEqual(wider, shown, changed);
+    const withoutRanges = (figures) =>
+      Object.fromEntries(
+        Object.entries(figures).map(([goal, groups]) => [
+          goal,
+          Object.fromEntries(
+            Object.entries(groups).map(([name, [people, can, of100]]) => [name, [people, can, of100]]),
+          ),
+        ]),
+      );
+    assert.deepEqual(withoutRanges(planned), withoutRanges(shown), changed);
+  },
+);

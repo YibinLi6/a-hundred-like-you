@@ -287,8 +287,10 @@ const usual = await count.usual("RRF", "knee-kneel");  // { ok, figure?, notComp
   together. A region that breaks this is left out of the question (`reason: "apart"`), as long as five
   stay. No region of today breaks it ([how it was chosen](../research/README.md#if-one-hospital-lies)).
 - `share` is the fraction whose answer is one of `counted`. `low` and `high` are the 95% Wilson interval,
-  1.5 points wider on each side, because figures also move from one year to the next, and wider still where
-  the desks have agreed on noise. A page rounds them outwards. Tried on a later year, this range held for 96 of 100 people ([ranges.py](../research/ranges.py)).
+  made wider on each side, because figures also move from one year to the next, and wider still where
+  the desks have agreed on noise. A page rounds them outwards. How many points wider depends on the question and
+  stands in `widths.js`: 1.5, or as many more as it took for the range to hold for 95 of 100 people in each of two
+  later years ([ranges.py](../research/ranges.py)).
 - `hundred` spreads a hundred people over the levels. They add up to 100, the counted ones to the
   headline. What rounding leaves over goes to the group of the others that it changes least.
 - `sayAnswer(question, answer)` gives the English sentences, and `sayChange(question, change)` says

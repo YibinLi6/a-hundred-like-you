@@ -1,13 +1,14 @@
 """How wide must the range beside a figure be, so that it holds in a later year?
 
-The page says "12 of 100" and beside it "Give or take: 10 to 15". For chance alone a narrower range would do, the 95% interval
-of Wilson. But figures also move a little from one year to the next. So the page makes the range wider on each side. By how much
-was chosen on the people of 2023/24, who are told the figures of 2022/23: the smallest half point with which it holds for 95 of
-100 of them. Then it was tried on the people of 2024/25, who are told the figures of both years before.
+The page says "12 of 100" and beside it "Give or take a few: 9 to 16". For chance alone a narrower range would do, the 95%
+interval of Wilson. But figures also move from one year to the next, and some goals more than others. So the page makes the range
+wider on each side, and each question has a width of its own: the smallest half point with which the range held for at least 95 of
+100 people in both later years that we have. The people of 2023/24 are told the figures of 2022/23 ("chosen"), and the people of
+2024/25 those of both years before ("tried"). No question gets less than LEAST, which all goals together need.
 
 A range holds if what people like the visitor reported in the later year lies between the two whole numbers that the page shows.
-Everybody in the later year is a visitor, once for each question. When this was written we had all seen 2024/25 (unseen_year.py).
-The choice itself uses only the two years before.
+Everybody in the later year is a visitor, once for each question. Both years were used to choose, so how often the range holds
+there is no test. Only a year that nobody has seen can be one: NEXT-YEAR.md.
 """
 import numpy as np
 
@@ -15,8 +16,10 @@ from common import (CHOSEN_ON, COUNTED, MINIMUM, OneLine, TESTED_ON, UNSEEN, ans
                     match, not_answered, pick, points, question, questions, wilson, write)
 
 AIM = 95  # of 100 people
-STEPS = (0, 0.5, 1, 1.5, 2, 2.5)  # points on each side
-SELDOM = 90  # where it holds for fewer than this many of 100 people, we look for the reason
+STEP = 0.5  # points on each side
+LEAST = 1.5  # points, for every question: what all goals together need in the first of the two years. main() looks whether that is so
+WIDEST = 10  # points. Who needs more than this has no figure that can be told a year ahead
+CHOOSING = ("chosen", "tried")
 SIZES = ((MINIMUM, 300), (300, 1000), (1000, 3000), (3000, np.inf))  # people
 TRIALS = {"chosen": ((CHOSEN_ON,), TESTED_ON), "tried": ((CHOSEN_ON, TESTED_ON), UNSEEN), "two_years_on": ((CHOSEN_ON,), UNSEEN)}
 
@@ -61,45 +64,66 @@ def held(told, wider):
     return ((np.floor(low * 100) <= 100 * came) & (100 * came <= np.ceil(high * 100))).mean()
 
 
+def width_for(told, least=LEAST, trials=CHOOSING):
+    """The smallest half point, from `least` on, with which the range held for enough people in each of these trials."""
+    for wider in np.arange(least, WIDEST + STEP, STEP):
+        if all(100 * held(told[trial], wider) >= AIM for trial in trials):
+            return float(wider)
+    raise ValueError(f"Not even {WIDEST} points on each side are enough.")
+
+
+def of_100(some, wider):
+    """For how many of 100 people the range holds in each trial. `wider` is one number, or for each trial one for every person."""
+    return OneLine({trial: points(held(some[trial], wider[trial] if isinstance(wider, dict) else wider), 0) for trial in TRIALS})
+
+
 def main():
     told = {trial: dict(in_parallel(study, [(q, known_years, later) for q in questions()])) for trial, (known_years, later) in TRIALS.items()}
+    by_question = {q["id"]: {trial: told[trial][q["id"]] for trial in TRIALS} for q in questions()}
     goals = [q["id"] for q in questions(["goal"])]
     together = {trial: [np.concatenate(part) for part in zip(*(told[trial][q] for q in goals))] for trial in TRIALS}
-    of_100 = lambda some, wider: OneLine({trial: points(held(some[trial], wider), 0) for trial in TRIALS})
-
-    wider = next(step for step in STEPS if 100 * held(together["chosen"], step) >= AIM)
-    best, alone = of_100(together, wider), of_100(together, 0)
+    if width_for(together, 0, CHOOSING[:1]) != LEAST:
+        raise SystemExit("All goals together need another width than LEAST. Change it here and in shared/count/widths.js.")
+    width = {q: width_for(some) for q, some in by_question.items()}
+    own = {trial: np.concatenate([np.full(len(told[trial][q][0]), width[q]) for q in goals]) for trial in TRIALS}
+    best, one_for_all, alone = (of_100(together, wider) for wider in (own, LEAST, 0))
     by_size = {}
     for least, most in SIZES:
-        some = {trial: [part[(all_of[1] >= least) & (all_of[1] < most)] for part in all_of] for trial, all_of in together.items()}
-        by_size[f"{least:,} or more" if most == np.inf else f"{least:,} to {most - 1:,}"] = of_100(some, wider)
-    by_question = {q["id"]: of_100({trial: told[trial][q["id"]] for trial in TRIALS}, wider) for q in questions()}
-    seldom = sorted((q for q in goals if by_question[q]["tried"] < SELDOM), key=lambda q: by_question[q]["tried"])
-    everyone = {q: each_year(q) for q in seldom}
-    falling = [q for q in seldom if list(everyone[q].values()) == sorted(everyone[q].values(), reverse=True)]
+        which = {trial: (people >= least) & (people < most) for trial, (_, people, _) in together.items()}
+        some = {trial: [part[which[trial]] for part in parts] for trial, parts in together.items()}
+        by_size[f"{least:,} or more" if most == np.inf else f"{least:,} to {most - 1:,}"] = of_100(some, {trial: own[trial][which[trial]] for trial in own})
+    wider = sorted((q for q in by_question if width[q] > LEAST), key=lambda q: -width[q])
+    everyone = {q: each_year(q) for q in goals if width[q] > LEAST}
+    falling = [q for q in everyone if list(everyone[q].values()) == sorted(set(everyone[q].values()), reverse=True)]
     return write(
         "ranges",
-        "How often the range beside a figure held in a later year, and how much wider than for chance alone it is made for that.",
+        "How much wider than for chance alone the range beside each figure is made, so that it holds in a later year.",
         how_to_read={
+            "points_wider": "So many points on each side, before the two numbers are rounded outwards.",
             "held": "Of 100 people in the later year, for how many the share that came out among people like them lies between "
                     "the two numbers of the range.",
-            "chosen": f"People of {TESTED_ON}, told the figures of {CHOSEN_ON}. The width was chosen on them.",
-            "tried": f"People of {UNSEEN}, told the figures of both years before.",
-            "two_years_on": f"The same people, told the figures of {CHOSEN_ON} alone.",
+            "chosen": f"People of {TESTED_ON}, told the figures of {CHOSEN_ON}.",
+            "tried": f"People of {UNSEEN}, told the figures of both years before. The widths were chosen on these and on the ones above.",
+            "two_years_on": f"The same people, told the figures of {CHOSEN_ON} alone. No width was chosen on that.",
         },
         in_plain_words=[
-            f"The page shows the range for chance alone, made {wider:g} points wider on each side. That is the smallest half "
-            f"point with which it held for at least {AIM} of 100 people in {TESTED_ON}.",
-            f"In {UNSEEN} it held for {best['tried']} of 100 people. The one for chance alone held for {alone['tried']}.",
-            "It held least often for " + listed(label(q, f"{by_question[q]['tried']} of 100") for q in seldom) + "."
-            + (" Of everyone both went down each year, and the page says so there." if len(falling) == len(seldom) == 2 else ""),
+            f"The page shows the range for chance alone, made wider on each side: for each question by the smallest half point with "
+            f"which it held for at least {AIM} of 100 people in {TESTED_ON} and in {UNSEEN}, and never by less than {LEAST:g} points.",
+            f"{len(wider)} of {len(width)} questions need more than {LEAST:g}: " + listed(label(q, f"{width[q]:g} points") for q in wider) + ".",
+            f"With these widths it held for {best['chosen']} of 100 people in {TESTED_ON} and for {best['tried']} in {UNSEEN}, over all goals. "
+            f"That is no test, because the widths were chosen on both years. With {LEAST:g} points for every goal it was "
+            f"{one_for_all['chosen']} and {one_for_all['tried']}, and for chance alone {alone['chosen']} and {alone['tried']}.",
+            "Of everyone, " + listed(label(q) for q in falling) + " went down each year, and the page says there that the range is wider for that.",
         ],
-        points_wider=wider,
+        held_for_at_least=AIM,
+        least_points_wider=LEAST,
+        points_wider=OneLine(width),
         held=best,
-        held_if_so_many_points_wider={f"{step:g}": of_100(together, step) for step in STEPS},
+        held_if_so_many_points_wider={f"{step:g}": of_100(together, step) for step in np.arange(0, max(width.values()) + STEP, STEP)},
         held_by_people_behind_the_figure=by_size,
-        held_by_question=by_question,
-        held_seldom_and_went_down_each_year={q: {"held": by_question[q]["tried"], "of_100_of_everyone": everyone[q]} for q in falling},
+        held_by_question={q: of_100(some, width[q]) for q, some in by_question.items()},
+        held_by_question_if_all_were_as_wide={q: of_100(some, LEAST) for q, some in by_question.items() if q in wider},
+        wider_and_went_down_each_year={q: {"points_wider": width[q], "of_100_of_everyone": everyone[q]} for q in falling},
     )
 
 

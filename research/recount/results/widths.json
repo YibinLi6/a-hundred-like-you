@@ -1,0 +1,214 @@
+{
+ "points wider on each side": {
+  "knee-kneel": 2.5,
+  "knee-pain": 4.5,
+  "knee-night": 2.0,
+  "knee-wash": 1.5,
+  "knee-transport": 3.5,
+  "knee-walk": 1.5,
+  "knee-stand": 1.5,
+  "knee-limp": 1.5,
+  "knee-work": 1.5,
+  "knee-giveway": 1.5,
+  "knee-shop": 1.5,
+  "knee-stairs": 1.5,
+  "hip-pain": 1.5,
+  "hip-sudden": 3.5,
+  "hip-night": 3.0,
+  "hip-wash": 1.5,
+  "hip-transport": 1.5,
+  "hip-walk": 1.5,
+  "hip-stand": 1.5,
+  "hip-limp": 1.5,
+  "hip-work": 1.5,
+  "hip-socks": 1.5,
+  "hip-shop": 2.0,
+  "hip-stairs": 1.5,
+  "knee-better": 2.5,
+  "knee-result": 1.5,
+  "knee-again": 1.5,
+  "knee-readmitted": 1.5,
+  "knee-wound": 1.5,
+  "knee-urine": 1.5,
+  "knee-bleeding": 1.5,
+  "knee-allergy": 1.5,
+  "hip-better": 1.5,
+  "hip-result": 1.5,
+  "hip-again": 1.5,
+  "hip-readmitted": 1.5,
+  "hip-wound": 1.5,
+  "hip-urine": 1.5,
+  "hip-bleeding": 1.5,
+  "hip-allergy": 1.5
+ },
+ "held for, of 100 people": {
+  "knee-kneel": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 99.4333114323259
+  },
+  "knee-pain": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 99.70857447769158
+  },
+  "knee-night": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-wash": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-transport": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-walk": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-stand": {
+   "2023/24, told from 2022/23": 98.47495779403489,
+   "2024/25, told from both years before": 99.967155232582
+  },
+  "knee-limp": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-work": {
+   "2023/24, told from 2022/23": 96.73081251406708,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-giveway": {
+   "2023/24, told from 2022/23": 96.70481338777388,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-shop": {
+   "2023/24, told from 2022/23": 99.8931263359208,
+   "2024/25, told from both years before": 95.99343185550082
+  },
+  "knee-stairs": {
+   "2023/24, told from 2022/23": 99.17304230423042,
+   "2024/25, told from both years before": 96.62492301375487
+  },
+  "hip-pain": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 99.6233431868027
+  },
+  "hip-sudden": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 97.41996135164777
+  },
+  "hip-night": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-wash": {
+   "2023/24, told from 2022/23": 98.35187474248043,
+   "2024/25, told from both years before": 98.81275926190817
+  },
+  "hip-transport": {
+   "2023/24, told from 2022/23": 98.36641852770886,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-walk": {
+   "2023/24, told from 2022/23": 99.88263721090783,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-stand": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 99.4042330807421
+  },
+  "hip-limp": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-work": {
+   "2023/24, told from 2022/23": 99.98581157775256,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-socks": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 96.6569419867043
+  },
+  "hip-shop": {
+   "2023/24, told from 2022/23": 98.28977311909523,
+   "2024/25, told from both years before": 98.19617224880382
+  },
+  "hip-stairs": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 95.34839203675345
+  },
+  "knee-better": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-result": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-again": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-readmitted": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-wound": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-urine": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-bleeding": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "knee-allergy": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-better": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-result": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-again": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-readmitted": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-wound": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-urine": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-bleeding": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  },
+  "hip-allergy": {
+   "2023/24, told from 2022/23": 100.0,
+   "2024/25, told from both years before": 100.0
+  }
+ },
+ "held for, of 100 people, all goals": {
+  "2023/24, told from 2022/23": 99.39344662590074,
+  "2024/25, told from both years before": 99.06157311807772
+ },
+ "if each had one and a half points": {
+  "2023/24, told from 2022/23": 97.01165309822788,
+  "2024/25, told from both years before": 95.8928102121269
+ }
+}
