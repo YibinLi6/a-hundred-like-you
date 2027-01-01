@@ -135,7 +135,8 @@ is on the visitor's own computer. A voice on the internet would get to know what
 *What might help?* is a question for our evidence desk. Its letter stands there with the exact words, and one
 tap sends it. What the desk sends back takes the letter's place. A link below the number leads there, but not while
 the guide offers to ask that desk, because the same would stand there twice. Which of the two it is, is settled before the
-number comes, and after a "No" the link comes only where it pushes nothing down. On a phone the guide has it then. **Nothing from another website is on the page
+number comes, and nothing moves without a tap. After a "No" or "Something else" the link is there, on a phone on a line of its own, and whoever
+reads below keeps their place. **Nothing from another website is on the page
 before somebody has asked for it.** Only the signs that need a call are open to everybody.
 
 ### A page for the appointment

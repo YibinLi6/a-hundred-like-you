@@ -309,7 +309,9 @@ export function walk(world) {
     await answered(page);
     await letter(page, "#help").waitFor(); // about the hip nobody has been asked yet
     const way = page.locator("#answer .down button", { hasText: "What might help?" });
-    assert.equal(await way.isVisible(), false, "the guide offers the same right below");
+    await page.waitForTimeout(3000);
+    assert.equal(await page.locator("#guide .offer").isVisible(), false);
+    assert.equal(await way.innerText(), "What might help?", "the guide offers nothing here, and no card is the knee's");
     await askHere(page, "#help");
     const cards = page.locator("#help article");
     await cards.first().waitFor();

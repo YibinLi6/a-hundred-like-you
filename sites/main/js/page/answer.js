@@ -117,10 +117,9 @@ export function answer(page) {
   for (const event of ["partner-reply", "offers", "offering", "change"])
     page.voice.agents.on(event, () => {
       if (section.hidden) return;
-      drawBrought();
-      if (event !== "offers") return;
-      if (hasSaidNo && toHelp.hidden) leadToHelp();
-      hasSaidNo = false;
+      // "offering" is her "Something else". It and a "No" are the taps that may give the row another line.
+      drawBrought({ byHer: event === "offering" || (event === "offers" && hasSaidNo) });
+      if (event === "offers") hasSaidNo = false;
     });
 
   let isSettled = false; // the number stands there, and nothing moves by itself any more
@@ -371,24 +370,17 @@ export function answer(page) {
   /**
    * The way to what might help, with how many cards the evidence desk has sent on this. It isn't there while the guide
    * offers to ask that desk: the same would stand there twice. Once the number is there, the link comes and goes only where
-   * the row stays as high as it is, so that nothing below it moves.
+   * the row stays as high as it is. Only when she has turned the offer down does it take a line of its own, as on a phone,
+   * and whoever reads below keeps their place.
    */
-  function drawBrought() {
+  function drawBrought({ byHer = false } = {}) {
     const cards = cardsFor(page, "evidence", visit.questions.get(page.places.now.question)).length;
     const howMany = cards > 0 && el("span", { class: "how-many" }, cards === 1 ? t`1 card` : t`${cards} cards`);
     fill(toHelp, together(t`What might help?`, howMany));
     const hidden = cards === 0 && page.voice.isOffering("evidence");
-    if (hidden !== toHelp.hidden && (!isSettled || isInLastLine(toHelp, down))) toHelp.hidden = hidden;
-  }
-
-  /** The row has no room for the link, as on a phone. So the guide has it, where its offer stood. */
-  function leadToHelp() {
-    const way = el(
-      "button",
-      { class: "btn small line", type: "button", onClick: () => toPart("help") },
-      t`What might help?`,
-    );
-    page.voice.say(t`You can still ask later.`, [way]);
+    if (hidden === toHelp.hidden) return;
+    if (!isSettled || isInLastLine(toHelp, down)) toHelp.hidden = hidden;
+    else if (byHer && !hidden) page.voice.stay(() => (toHelp.hidden = false));
   }
 
   /** No region can be used. Everything the visitor said and tapped is still there. */

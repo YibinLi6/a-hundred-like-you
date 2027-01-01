@@ -272,7 +272,7 @@ export function answer(world) {
       }
   });
 
-  test("on a phone, where a fifth link needs a line of its own, the guide has it after a no, and nothing moves", async (t) => {
+  test("on a phone, where a fifth link needs a line of its own, it comes only with her no, and what she reads stays", async (t) => {
     for (const [width, height] of [
       [390, 844],
       [320, 640],
@@ -288,25 +288,18 @@ export function answer(world) {
         await turned(page, code);
         await wholeAnswer(page);
         await offerOf(page).waitFor();
+        const way = page.locator("#answer .down .to-help");
+        assert.equal(await way.isVisible(), false);
         await page
-          .locator("#answer .down")
-          .evaluate((row) => row.scrollIntoView({ block: "center", behavior: "instant" }));
+          .locator("#compare h2")
+          .evaluate((title) => title.scrollIntoView({ block: "center", behavior: "instant" }));
         await page.waitForTimeout(800);
-        const look = async () =>
-          (await boxes(page, "#answer .down > :not([hidden]), #compare h2")).flatMap(({ left, top }) => [left, top]);
-        const before = await look();
+        const topOf = async () => (await boxes(page, "#compare h2"))[0].top;
+        const before = await topOf();
         await offerOf(page).locator(".row > .line").click();
-        const way = page.locator("#guide .caption .line:visible");
         await way.waitFor();
         await page.waitForTimeout(300);
-        const after = await look();
-        assert.equal(after.length, before.length, `${code} at ${width}`);
-        assert.ok(
-          after.every((one, i) => Math.abs(one - before[i]) < 1),
-          `${code} at ${width}: ${before} became ${after}`,
-        );
-        if (code === "en")
-          assert.match(await textOf(page, "#guide .caption"), /You can still ask later\. What might help\?/);
+        assert.ok(Math.abs((await topOf()) - before) < 1, `${code} at ${width}: ${before} became ${await topOf()}`);
         await way.click();
         assert.equal(await page.evaluate(() => document.activeElement === document.querySelector("#help h2")), true);
       }

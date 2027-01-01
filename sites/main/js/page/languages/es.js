@@ -552,7 +552,6 @@ const sentences = {
   "{1}: {2} of 100": "{1}: {2} de cada 100",
   "Like your {1}": "Como su {1}",
   "Everyone": "Todas",
-  "You can still ask later.": "Puede preguntar más tarde.", // not read yet
   "What might help?": "¿Qué podría ayudar?",
   "1 card": "1 ficha",
   "{1} cards": "{1} fichas",

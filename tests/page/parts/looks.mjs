@@ -862,7 +862,9 @@ export function looks(world) {
           await page.setViewportSize({ width, height });
           const people = await atRest(page, "#answer .stand");
           // Whoever can do it already hears what they could lose, too, and that takes a line or two.
-          assert.ok(people.height >= (start ? enough - 35 : enough), `${at}: people have ${people.height} pixels`);
+          // On a phone they also give up room there, so that the next step shows whole above the bar (answer.css).
+          const lines = size === "390x844" ? 47 : 35;
+          assert.ok(people.height >= (start ? enough - lines : enough), `${at}: people have ${people.height} pixels`);
           const places = () => Promise.all(["#answer .switch", "#answer .stand"].map((part) => boxes(page, part)));
           const before = await places();
           shown = 1 - shown;
