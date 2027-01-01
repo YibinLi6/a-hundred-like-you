@@ -43,18 +43,18 @@ const WORDS = [
   [
     "pt",
     "Portuguese",
-    "o a os as que de e eu quero posso minha meu uma um com sem me para voltar nao como do da muito mais depois tenho pessoas esta dor joelho anca perna mae pai avo se no na nos nas ao ele ela mas ou vou ser ja sou estou tem foi isto isso queria gostava desde quando outra vez noite pela pelo das anos operacao ate conduzir deitar obrigada obrigado quem quais quantos quantas onde porque quer dizer significa protese operar em penso estes estas numeros sao acredito marido mulher ir fazer subir andar dormir compras jardim nadar viajar meus minhas muletas correr bicicleta levantar sangue",
+    "o a os as que de e eu quero custa custam posso minha meu uma um com sem me para voltar nao como do da muito mais depois tenho pessoas esta dor joelho anca perna mae pai avo se no na nos nas ao ele ela mas ou vou ser ja sou estou tem foi isto isso queria gostava desde quando outra vez noite pela pelo das anos operacao ate conduzir deitar obrigada obrigado quem quais quantos quantas onde porque quer dizer significa protese operar em penso estes estas numeros sao acredito marido mulher ir fazer subir andar dormir compras jardim nadar viajar meus minhas muletas correr bicicleta levantar sangue",
     /[ãõ]|(?<!\p{L})há(?!\p{L})|(?<!\p{L})andar de (?:metr|auto|comb|carr|[oô]nib|trem|bici)/iu,
   ],
   [
     "fr",
     "French",
-    "le la les que de et je veux peux mon ma mes une un avec sans pour ne pas est comment du au tres plus qui ce apres jai personnes sur il elle ses dans sest eu ans cette genou hanche jambe mere pere tante oncle se ces nous vous lui mais ou si suis peut a voudrais depuis quand encore fait operation cest tout dois faire merci beaucoup quoi quel quelle quels quelles combien pourquoi veut dire signifie prothese sont ils elles chiffres crois en mari femme aller dormir jardin toute",
+    "le la les que de et je veux coute coutent peux mon ma mes une un avec sans pour ne pas est comment du au tres plus qui ce apres jai personnes sur il elle ses dans sest eu ans cette genou hanche jambe mere pere tante oncle se ces nous vous lui mais ou si suis peut a voudrais depuis quand encore fait operation cest tout dois faire merci beaucoup quoi quel quelle quels quelles combien pourquoi veut dire signifie prothese sont ils elles chiffres crois en mari femme aller dormir jardin toute",
   ],
   [
     "it",
     "Italian",
-    "il la gli che di e io voglio posso mio mia una un con senza mi per non come della del molto piu sono le cosa dopo fare ho ha a si da persone su alla dellanca mamma vorrei ginocchio anca gamba madre papa padre zia nonna al nel nella dal dalla dei delle ma se ci suo sua lei lui devo devono essere stato anche ancora quando operazione notte anni guidare grazie chi qual quale quali quanto quanti quante dove perche vuol dire significa protesi morire uccidermi suicidarmi penso questo questa questi queste numeri cifre credo marito moglie andare miei mie scale dormire sangue simili",
+    "il la gli che di e io voglio costa costano posso mio mia una un con senza mi per non come della del molto piu sono le cosa dopo fare ho ha a si da persone su alla dellanca mamma vorrei ginocchio anca gamba madre papa padre zia nonna al nel nella dal dalla dei delle ma se ci suo sua lei lui devo devono essere stato anche ancora quando operazione notte anni guidare grazie chi qual quale quali quanto quanti quante dove perche vuol dire significa protesi morire uccidermi suicidarmi penso questo questa questi queste numeri cifre credo marito moglie andare miei mie scale dormire sangue simili",
   ],
   [
     "de",
@@ -65,13 +65,13 @@ const WORDS = [
   [
     "pl",
     "Polish",
-    "ja chce moge moj moja moje nie na do z i w sie jest jak bez po aby zeby znowu mam co prosze mi czy osob kolano biodro noga mama tata babcia ze tak juz ale lub od dla mnie jestem jestesmy ona on ma byc tylko bardzo przez kiedy operacja operacji kolana biodra chcialabym chcialbym lat warto dziekuje znaczy kto ile dlaczego gdzie jaki jaka jakie czym proteza zona maz krew krwi",
+    "ja chce moge moj moja moje kosztuje nie na do z i w sie jest jak bez po aby zeby znowu mam co prosze mi czy osob kolano biodro noga mama tata babcia ze tak juz ale lub od dla mnie jestem jestesmy ona on ma byc tylko bardzo przez kiedy operacja operacji kolana biodra chcialabym chcialbym lat warto dziekuje znaczy kto ile dlaczego gdzie jaki jaka jakie czym proteza zona maz krew krwi",
     /[łżźśćńąę]/i,
   ],
   [
     "ro",
     "Romanian",
-    "vreau pot sa si nu mea meu cu fara din la este cum dupa mai o un pe ma mi imi ce a de se am are e mama tata oameni genunchi genunchiul sold soldul picior sunt sau dar ca pentru as fi putea cand foarte operatie operatia noaptea ani isi il ei lui cine unde cati cate inseamna proteza aceste acestea astea asta cred cifrele sotia sotul merg dorm bicicleta baston mamei sange",
+    "vreau pot sa si nu mea meu costa cu fara din la este cum dupa mai o un pe ma mi imi ce a de se am are e mama tata oameni genunchi genunchiul sold soldul picior sunt sau dar ca pentru as fi putea cand foarte operatie operatia noaptea ani isi il ei lui cine unde cati cate inseamna proteza aceste acestea astea asta cred cifrele sotia sotul merg dorm bicicleta baston mamei sange",
     /[ășț]/i,
   ],
   [

@@ -5,6 +5,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { asking, WISHES } from "./helpers/at-the-figure.mjs";
+import { load } from "./helpers/world.mjs";
+
+const { toolsWanted } = await load("sites/main/js/route/last-message.js");
 
 const ASKED = {
   assistants: {
@@ -66,6 +69,23 @@ for (const [sentence, questions] of Object.entries(ASKED))
         assert.equal(said, say[sentence], words);
       }
   });
+
+test("a bath has a card, and our figure is on washing", async () => {
+  for (const [language, words] of [
+    ["en", "will I be able to get in the bath again"],
+    ["es", "¿podré volver a meterme en la bañera?"],
+    ["fr", "est-ce que je pourrai reprendre un bain"],
+    ["de", "kann ich wieder in die badewanne"],
+    ["it", "potrò rifare il bagno nella vasca"],
+    ["pl", "czy będę mogła znowu wejść do wanny"],
+    ["ro", "o să pot intra din nou în cadă"],
+    ["tr", "tekrar küvete girebilecek miyim"],
+    ["zh", "我以后还能泡澡吗"],
+  ]) {
+    const { said, visit } = await asking(words, { wish: WISHES[language] });
+    assert.deepEqual([said, toolsWanted(visit)], [null, ["recovery"]], words);
+  }
+});
 
 test("what only sounds like it is for others", async () => {
   for (const words of [

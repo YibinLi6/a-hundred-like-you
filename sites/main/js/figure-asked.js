@@ -63,6 +63,8 @@ export function figureAsked(visit, words) {
   const asked = finder.asksForAFigure(asking.join(" ")) ?? needsAFigure(finder, words),
     isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
   if (!asked || (isNext && ADDING.includes(scene)) || losesAJob(words)) return null;
+  // "Will I get in the bath again?" Our figure is on washing, and a card has more on that.
+  if (isAForecast(asked) && !ADDING.includes(scene) && topicsIn(words).includes("a bath")) return null;
   const isNoCount =
     MAY_BE_FOR_A_DESK.includes(asked.how) || IS_NORMAL.test(fold(words).text) || /[头頭前][几幾]/.test(words);
   if (isNoCount && isOnTheFirstWeeks(finder, words)) return null;

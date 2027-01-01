@@ -189,6 +189,7 @@ test("what one can do with the page is no promise, and the same words about a kn
         "您可以将这个页面的链接发送给您的女儿。",
         "您可以将它保存为PDF，再用微信发给您的儿子。",
         "您可以將此頁面列印出來。",
+        "您可以将预约单打印出来，或者选择另存为 PDF 发送给您的儿子。您可以直接复制单子上的文字。",
       ],
     },
     false,

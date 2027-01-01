@@ -72,6 +72,15 @@ test("what our page puts in front of a question says nothing about its language"
   assert.equal(languageOf("New knee, kneel down and get up again: Wann darf ich das wieder?").code, "de");
   assert.deepEqual(languagesOf("New hip: Quando tolgono i punti?"), [], "too few words to tell");
   assert.equal(languageOf("New hip: I want to kneel again").code, "en");
+  // Short, and next to what somebody asked in another language before.
+  for (const [code, text] of [
+    ["pt", "quanto custa isto"],
+    ["it", "quanto costa"],
+    ["fr", "combien ça coûte"],
+    ["ro", "cât costă"],
+    ["pl", "ile to kosztuje"],
+  ])
+    assert.equal(languageOf(text)?.code, code, text);
 });
 
 test("a short message keeps the language of the ones before", () => {
