@@ -1,0 +1,6049 @@
+{
+ "date": "2027-01-01",
+ "from": "2027-01-01T09:02:39.083Z",
+ "to": "2027-01-01T09:33:17.587Z",
+ "address": "https://a-hundred.like-you.workers.dev",
+ "models": [
+  "@cf/google/gemma-4-26b-a4b-it"
+ ],
+ "totals": {
+  "visits": 30,
+  "visitsThatStopped": 0,
+  "visitsThatEndedEarly": 1,
+  "askedWhichHospital": 1,
+  "answers": 241,
+  "answersThatNeverCame": 0,
+  "all": {
+   "answers": 241,
+   "median": 1793,
+   "slowestTenthBeginsAt": 3670,
+   "slowest": 7211
+  },
+  "byAnAgent": {
+   "answers": 156,
+   "median": 2259,
+   "slowestTenthBeginsAt": 3994,
+   "slowest": 7211
+  },
+  "byWhat": {
+   "first message": {
+    "answers": 30,
+    "median": 2164,
+    "slowestTenthBeginsAt": 3094,
+    "slowest": 3963
+   },
+   "yes to both desks": {
+    "answers": 35,
+    "median": 2897,
+    "slowestTenthBeginsAt": 4368,
+    "slowest": 4948
+   },
+   "second sentence": {
+    "answers": 29,
+    "median": 1286,
+    "slowestTenthBeginsAt": 2059,
+    "slowest": 2722
+   },
+   "third sentence": {
+    "answers": 29,
+    "median": 850,
+    "slowestTenthBeginsAt": 1145,
+    "slowest": 1786
+   },
+   "third sentence, after her yes": {
+    "answers": 29,
+    "median": 1963,
+    "slowestTenthBeginsAt": 4567,
+    "slowest": 7211
+   },
+   "question to a hospital": {
+    "answers": 29,
+    "median": 1304,
+    "slowestTenthBeginsAt": 1849,
+    "slowest": 2255
+   },
+   "question to a hospital, after her yes": {
+    "answers": 29,
+    "median": 2241,
+    "slowestTenthBeginsAt": 4171,
+    "slowest": 5567
+   },
+   "farewell": {
+    "answers": 29,
+    "median": 1847,
+    "slowestTenthBeginsAt": 3014,
+    "slowest": 3785
+   },
+   "first message, after her yes": {
+    "answers": 2,
+    "median": 2507,
+    "slowestTenthBeginsAt": 3764,
+    "slowest": 3764
+   }
+  },
+  "answersAskedTwice": 17,
+  "answersThatFailed": 0,
+  "relayCalls": 342,
+  "relayCallsAskedTwice": 18,
+  "medianDollarsPerVisit": 0.0008170084,
+  "meanDollarsPerVisit": 0.0008752483007386329,
+  "mostDollarsPerVisit": 0.0012200111999999999
+ },
+ "visits": [
+  {
+   "number": 1,
+   "language": "en",
+   "from": "first-messages m015",
+   "first": "look after mi goats. mi foot bad from the knee come down",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2103,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1006,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 508,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 3190,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2988,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1244,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 3190,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2612,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 577,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1372,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 237,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 947,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk",
+     "ms": 1531,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1407,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 826,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1411,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 3544,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Epsom and St Helier University Hospitals NHS Trust",
+       "ms": 3111,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 1753,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2441,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 621,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 355,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 12,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 7169,
+   "tokensOut": 253,
+   "dollars": 0.0007928074,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    508,
+    237,
+    253,
+    279,
+    355
+   ],
+   "measured": true
+  },
+  {
+   "number": 2,
+   "language": "en",
+   "from": "first-messages m023",
+   "first": "Jean is up at Larpool cemetery, the top end. It is a steep walk from the gate and I have not managed it since Easter. My son in law runs me there when he can but he has to sit and wait and I do not like to keep him. Right hip. I am 88. W. Storr",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2979,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 2154,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 610,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2366,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1529,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 399,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 2366,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2190,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 1071,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1962,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 638,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 628,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 1335,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1210,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 674,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1601,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2151,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 1757,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 539,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1720,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 437,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 238,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 12,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 9261,
+   "tokensOut": 294,
+   "dollars": 0.0010143103,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    610,
+    638,
+    284,
+    216,
+    238
+   ],
+   "measured": true
+  },
+  {
+   "number": 3,
+   "language": "es",
+   "from": "everyday es",
+   "first": "Quiero volver a arrodillarme en mi jardín. Es la rodilla.",
+   "said": [
+    "¿Qué significa esto para mí?",
+    "¿Qué debo preparar en casa?",
+    "¿Cómo les fue a las personas en Exeter?",
+    "Gracias, adiós."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1996,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 729,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 351,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 1675,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1560,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 353,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "guide",
+     "ms": 1793,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 733,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 983,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 831,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 1963,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1822,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 673,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 276,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1209,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2541,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 2258,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 1196,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1368,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 492,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 231,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 12,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 10021,
+   "tokensOut": 218,
+   "dollars": 0.0010814172118473013,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    351,
+    983,
+    420,
+    480,
+    231
+   ],
+   "measured": false
+  },
+  {
+   "number": 4,
+   "language": "en",
+   "from": "first-messages m046",
+   "first": "Sister Beverley from our church cannot manage the bus step to come to service. She has been missing since Easter. We pray but she also needs the knee.",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1829,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 663,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 412,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 4615,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 4392,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 2783,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 2491,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 515,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 1122,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk",
+     "ms": 1497,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1123,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 547,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1781,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2533,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Epsom and St Helier University Hospitals NHS Trust",
+       "ms": 2025,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 626,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2848,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 329,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 1110,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 11,
+   "relayTwice": 1,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6848,
+   "tokensOut": 169,
+   "dollars": 0.0007355068000000001,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    412,
+    515,
+    647,
+    557,
+    1110
+   ],
+   "measured": true
+  },
+  {
+   "number": 5,
+   "language": "en",
+   "from": "first-messages m053",
+   "first": "lie on my side in bed, its my hio. husbands away through to the spare room because i snore on my back",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2393,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1017,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 1486,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2605,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2474,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1277,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 2014,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 938,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 814,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 2968,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2576,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1734,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1927,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 3248,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 2750,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 1002,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2135,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 267,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 818,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 10,
+   "relayTwice": 1,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 8414,
+   "tokensOut": 187,
+   "dollars": 0.0008975082000000001,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    1486,
+    938,
+    235,
+    540,
+    818
+   ],
+   "measured": true
+  },
+  {
+   "number": 6,
+   "language": "zh",
+   "from": "everyday zh",
+   "first": "我想再跪在花园里种花。是膝盖。",
+   "said": [
+    "这对我意味着什么？",
+    "我在家里应该准备什么？",
+    "在Exeter做手术的人后来怎么样？",
+    "谢谢，再见。"
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2549,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1368,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 530,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2107,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1926,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 420,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 976,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 208,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 819,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 2036,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1929,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 468,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 235,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 887,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 1830,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 1576,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 448,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2904,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 1195,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 272,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 11,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6637,
+   "tokensOut": 206,
+   "dollars": 0.0007255066000000001,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    530,
+    208,
+    300,
+    226,
+    272
+   ],
+   "measured": true
+  },
+  {
+   "number": 7,
+   "language": "en",
+   "from": "first-messages m056",
+   "first": "doctor says theres no cartridge left in my knees, both. how soon can i go back to work after, i do home care its alot of kneeling",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "endedEarly": "The desk answered, and the page was back on its first screen with no wish to go on with.",
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1110,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "first message, after her yes",
+     "who": "recovery desk",
+     "ms": 2507,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2367,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 815,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 2,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 1112,
+   "tokensOut": 62,
+   "dollars": 0.0001298013,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    522
+   ],
+   "measured": true
+  },
+  {
+   "number": 8,
+   "language": "en",
+   "from": "first-messages m066",
+   "first": "Not had a bath since last Christmas. Got stuck in it and had to ring my sister to get me out. No cartlidge left in either knee",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2800,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 2105,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 568,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 4368,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 4245,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 3043,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 2722,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 680,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 4567,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 4382,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 2953,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 2255,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2803,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 2466,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 671,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 3785,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 2012,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 551,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 11,
+   "relayTwice": 3,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 8252,
+   "tokensOut": 201,
+   "dollars": 0.0008855082,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    568,
+    2106,
+    257,
+    495,
+    551
+   ],
+   "measured": true
+  },
+  {
+   "number": 9,
+   "language": "fr",
+   "from": "everyday fr",
+   "first": "Je veux à nouveau m'agenouiller dans mon jardin. C'est le genou.",
+   "said": [
+    "Qu'est-ce que cela veut dire pour moi ?",
+    "Que dois-je préparer à la maison ?",
+    "Comment cela s'est-il passé à Exeter ?",
+    "Merci, au revoir."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 3094,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 2305,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 690,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2446,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1681,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 420,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1153,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 774,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 905,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 4355,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 3243,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 1887,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 190,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 920,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 931,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 1935,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 1704,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 583,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2256,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 1793,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 482,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 13,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6977,
+   "tokensOut": 333,
+   "dollars": 0.0007976072,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    690,
+    774,
+    528,
+    308,
+    482
+   ],
+   "measured": true
+  },
+  {
+   "number": 10,
+   "language": "en",
+   "from": "first-messages m101",
+   "first": "hello is it on oh right I would love to get in the bath comma I've only had showers since the hip went and it's not the same is it full stop Tibby get down sorry that's the cat is it still going",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2446,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1883,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 436,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 1875,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1732,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 595,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 2059,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 1030,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk",
+     "ms": 1178,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1066,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 601,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1545,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 5400,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Epsom and St Helier University Hospitals NHS Trust",
+       "ms": 4967,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 3213,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2165,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 384,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 353,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 11,
+   "relayTwice": 1,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6877,
+   "tokensOut": 230,
+   "dollars": 0.0007567069,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    436,
+    1395,
+    229,
+    310,
+    353
+   ],
+   "measured": true
+  },
+  {
+   "number": 11,
+   "language": "en",
+   "from": "first-messages m148",
+   "first": "My father is 93 and when the time comes I want to be under the coffin with my brothers. The knee goes on me though, no warning",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 3434,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 2801,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 1280,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 1729,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1570,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 400,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1753,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 786,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 605,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 978,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 873,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 396,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1587,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 1971,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 1636,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 532,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1344,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 416,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 252,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 10,
+   "relayTwice": 1,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 8413,
+   "tokensOut": 193,
+   "dollars": 0.0008992083000000001,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    1280,
+    786,
+    222,
+    552,
+    252
+   ],
+   "measured": true
+  },
+  {
+   "number": 12,
+   "language": "de",
+   "from": "everyday de",
+   "first": "Ich möchte wieder in meinem Garten knien. Es ist das Knie.",
+   "said": [
+    "Was bedeutet das für mich?",
+    "Was sollte ich zu Hause vorbereiten?",
+    "Wie ging es den Menschen in Exeter?",
+    "Danke, auf Wiedersehen."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1850,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 972,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 712,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 3656,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2781,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1617,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 601,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 435,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 755,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 5028,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2417,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 1250,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 303,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 2455,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1468,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 4171,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 3962,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 2875,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2019,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 1056,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 1531,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 13,
+   "relayTwice": 2,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6920,
+   "tokensOut": 322,
+   "dollars": 0.0007886072000000002,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    712,
+    435,
+    216,
+    901,
+    1531
+   ],
+   "measured": true
+  },
+  {
+   "number": 13,
+   "language": "en",
+   "from": "first-messages m169",
+   "first": "to sleep on my side again, hip wakes me at 3 every nigth",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2743,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 2289,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 326,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2316,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2198,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 858,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1026,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 299,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 1786,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 2265,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2166,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 1072,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 416,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1207,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 3344,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Epsom and St Helier University Hospitals NHS Trust",
+       "ms": 3044,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 880,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1826,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 905,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 747,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 11,
+   "relayTwice": 1,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6612,
+   "tokensOut": 199,
+   "dollars": 0.0007209066,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    326,
+    299,
+    1527,
+    203,
+    747
+   ],
+   "measured": true
+  },
+  {
+   "number": 14,
+   "language": "en",
+   "from": "first-messages m226",
+   "first": "I’m 45 and I have sickle cell. The bone in my left hip has died, that is how they explained it to me. Everything I read is for old people. My son is six and I need to be able to go up and down with him. Also will it last, because 45 till when?",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2307,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1038,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 365,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 580,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 4665,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 4536,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 2992,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 741,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 182,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 795,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 1762,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1674,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 484,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1400,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2546,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 2439,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 1063,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2169,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 1147,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 292,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 12,
+   "relayTwice": 1,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 11087,
+   "tokensOut": 223,
+   "dollars": 0.0011756108,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    365,
+    182,
+    201,
+    438,
+    292
+   ],
+   "measured": true
+  },
+  {
+   "number": 15,
+   "language": "it",
+   "from": "everyday it",
+   "first": "Voglio tornare a inginocchiarmi in giardino. È il ginocchio.",
+   "said": [
+    "Che cosa significa per me?",
+    "Che cosa devo preparare a casa?",
+    "Come è andata alle persone a Exeter?",
+    "Grazie, arrivederci."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1470,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 757,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 737,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 3994,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 3021,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1702,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1197,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 949,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 3947,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2168,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 618,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 424,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 1562,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1226,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2063,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 1848,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 699,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2720,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 1644,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 545,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 12,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6446,
+   "tokensOut": 341,
+   "dollars": 0.0007469067999999999,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    737,
+    1823,
+    478,
+    408,
+    545
+   ],
+   "measured": true
+  },
+  {
+   "number": 16,
+   "language": "en",
+   "from": "first-messages m235",
+   "first": "Getting OUT of the sea. Getting in you just fall over, but it's all pebbles at Newgale and my hip packs in halfway up",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 3963,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 3433,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 313,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 3172,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 3053,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1945,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 745,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 267,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 1228,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk",
+     "ms": 1739,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1636,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 443,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 954,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 3670,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Epsom and St Helier University Hospitals NHS Trust",
+       "ms": 3565,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 2415,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 3014,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 2036,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 282,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 10,
+   "relayTwice": 1,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6536,
+   "tokensOut": 204,
+   "dollars": 0.0007148065,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    313,
+    267,
+    579,
+    283,
+    282
+   ],
+   "measured": true
+  },
+  {
+   "number": 17,
+   "language": "en",
+   "from": "first-messages m242",
+   "first": "Been sleeping in my armchair since August because I can't do the stairs. Right hip. I'd like to go up to bed at night, I'm 79.",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1675,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1098,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 317,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 4267,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 4136,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 2934,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 4267,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1660,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 506,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 963,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 152,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 702,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 1039,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 944,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 343,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1350,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 5567,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 5461,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 4021,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1262,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 369,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 271,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 12,
+   "relayTwice": 2,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 9182,
+   "tokensOut": 278,
+   "dollars": 0.0010016102,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    317,
+    152,
+    192,
+    476,
+    271
+   ],
+   "measured": true
+  },
+  {
+   "number": 18,
+   "language": "pt",
+   "from": "everyday pt",
+   "first": "Quero voltar a ajoelhar-me no jardim. É o joelho.",
+   "said": [
+    "O que é que isso significa para mim?",
+    "O que devo preparar em casa?",
+    "Como correu às pessoas em Exeter?",
+    "Obrigada, adeus."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1925,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 659,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 1355,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2897,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1407,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 297,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1232,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 568,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 2709,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1734,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 487,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 353,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 808,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1686,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2633,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 2407,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 1225,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 3610,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 3001,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 782,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 13,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6915,
+   "tokensOut": 328,
+   "dollars": 0.0007998885951491917,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    1355,
+    1077,
+    259,
+    1009,
+    782
+   ],
+   "measured": false
+  },
+  {
+   "number": 19,
+   "language": "en",
+   "from": "first-messages m320",
+   "first": "I want to walk the dog round the reservoir, im 68 and its my left knee",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1534,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1014,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 215,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 1646,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1533,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 432,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 938,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 599,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 763,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 1734,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1632,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 486,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 183,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1271,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 1963,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Epsom and St Helier University Hospitals NHS Trust",
+       "ms": 1728,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 438,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1847,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 369,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 827,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 11,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6595,
+   "tokensOut": 212,
+   "dollars": 0.0007231067000000001,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    215,
+    599,
+    222,
+    425,
+    827
+   ],
+   "measured": true
+  },
+  {
+   "number": 20,
+   "language": "en",
+   "from": "first-messages m371",
+   "first": "I lay floors for a living, 56. Can I go back to it with a new knee or is that me finished?",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2287,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 877,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 318,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 762,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2435,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2241,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 648,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 2435,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2313,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 748,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "CiteGuard",
+     "ms": 1253,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "CiteGuard",
+       "ms": null,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 218,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 959,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 1225,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1078,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 578,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1304,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 1951,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 1638,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 587,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1511,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 424,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 339,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 13,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 11408,
+   "tokensOut": 264,
+   "dollars": 0.0012200111999999999,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    318,
+    218,
+    194,
+    284,
+    339
+   ],
+   "measured": true
+  },
+  {
+   "number": 21,
+   "language": "pl",
+   "from": "everyday pl",
+   "first": "Chcę znowu klękać w ogrodzie. To kolano.",
+   "said": [
+    "Co to dla mnie znaczy?",
+    "Co powinnam przygotować w domu?",
+    "Jak poszło ludziom w Exeter?",
+    "Dziękuję, do widzenia."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1715,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 816,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 824,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 4948,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 3975,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 2884,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1303,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 378,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 1011,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 3593,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2107,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 1019,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 246,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 1246,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1042,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 1776,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 1461,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 387,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1387,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 486,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 171,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 13,
+   "relayTwice": 1,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6950,
+   "tokensOut": 347,
+   "dollars": 0.0007991071999999998,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    824,
+    378,
+    326,
+    256,
+    171
+   ],
+   "measured": true
+  },
+  {
+   "number": 22,
+   "language": "en",
+   "from": "first-messages m137",
+   "first": "I have been advised by the orthopaedic surgeon that my right hip requires replacement. Before consenting, I should like to know whether I may reasonably expect to resume my morning walk around the lake, which I have been compelled to abandon since August.",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2589,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1508,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 277,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 1738,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 1560,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 402,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1477,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 237,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 952,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 1674,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1562,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 360,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 156,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1710,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 1988,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Epsom and St Helier University Hospitals NHS Trust",
+       "ms": 1676,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 455,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2032,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 346,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 166,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 11,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6685,
+   "tokensOut": 215,
+   "dollars": 0.0007330067,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    277,
+    237,
+    366,
+    249,
+    166
+   ],
+   "measured": true
+  },
+  {
+   "number": 23,
+   "language": "en",
+   "from": "first-messages m249",
+   "first": "I'm the one paying so let me ask straight. My mother is 83, Kumasi, left knee. She tells me she wants to walk to her farm. Is it worth it at that age?",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1779,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 758,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 236,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2259,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2075,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 482,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1286,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 305,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 783,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 2322,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2238,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1734,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1849,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 1712,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 1573,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 513,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 930,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 265,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 229,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 10,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 8394,
+   "tokensOut": 209,
+   "dollars": 0.0009021083,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    236,
+    305,
+    286,
+    1536,
+    229
+   ],
+   "measured": true
+  },
+  {
+   "number": 24,
+   "language": "ro",
+   "from": "everyday ro",
+   "first": "Vreau să îngenunchez din nou în grădină. Este genunchiul.",
+   "said": [
+    "Ce înseamnă asta pentru mine?",
+    "Ce ar trebui să pregătesc acasă?",
+    "Cum le-a mers oamenilor la Exeter?",
+    "Mulțumesc, la revedere."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1534,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 628,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 260,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 3756,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2454,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1369,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 471,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 199,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 1102,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 7211,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2939,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 1552,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 544,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 4116,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 899,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2206,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 1897,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 747,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1724,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 625,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 873,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 13,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6980,
+   "tokensOut": 378,
+   "dollars": 0.000822883214423865,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    260,
+    199,
+    357,
+    262,
+    873
+   ],
+   "measured": false
+  },
+  {
+   "number": 25,
+   "language": "en",
+   "from": "first-messages m291",
+   "first": "This is for my mom. She’s 81 and her hip is bone on bone but if you ask her she’s fine. She can’t stand at the stove anymore. Used to make roti for half our street and now she sits behind me and tells me what I’m doing wrong lol",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2417,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1423,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 623,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 4174,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 3994,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 2818,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 4174,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1951,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 376,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1307,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 338,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 1145,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk",
+     "ms": 1453,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1213,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 604,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 990,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2123,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Epsom and St Helier University Hospitals NHS Trust",
+       "ms": 1850,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 467,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 2283,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 606,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 397,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 12,
+   "relayTwice": 1,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 7381,
+   "tokensOut": 263,
+   "dollars": 0.0008170084,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    623,
+    338,
+    345,
+    424,
+    397
+   ],
+   "measured": true
+  },
+  {
+   "number": 26,
+   "language": "en",
+   "from": "first-messages m332",
+   "first": "Both Mum's knees are bone on bone. She asks me every morning why they hurt. Would she even remember to do the exercises afterwards?",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1965,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1121,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 347,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "first message, after her yes",
+     "who": "evidence desk",
+     "ms": 3764,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 3568,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1989,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 1087,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 960,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 434,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1293,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 393,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 911,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 963,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 874,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 356,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1069,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2732,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 2589,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 1268,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 600,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 384,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 251,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 11,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 8813,
+   "tokensOut": 246,
+   "dollars": 0.0009551087999999999,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    347,
+    393,
+    205,
+    307,
+    251
+   ],
+   "measured": true
+  },
+  {
+   "number": 27,
+   "language": "tr",
+   "from": "everyday tr",
+   "first": "Bahçemde yeniden diz çökmek istiyorum. Sorun dizimde.",
+   "said": [
+    "Bu benim için ne anlama geliyor?",
+    "Evde ne hazırlamalıyım?",
+    "Exeter hastanesinde ameliyat olanlar nasıl oldu?",
+    "Teşekkürler, hoşça kalın."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 1465,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 824,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 428,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 3971,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2271,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 482,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 408,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 226,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 1006,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 3503,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1759,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 740,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 494,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 1572,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "guide",
+     "ms": 1677,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": null,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2129,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 1920,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 662,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1662,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 444,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 235,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [
+    "The page asked which hospital, with an empty box."
+   ],
+   "relayCalls": 14,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 10294,
+   "tokensOut": 377,
+   "dollars": 0.0011425103000000001,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    428,
+    226,
+    618,
+    299,
+    235
+   ],
+   "measured": true
+  },
+  {
+   "number": 28,
+   "language": "en",
+   "from": "first-messages m366",
+   "first": "Mum's 79, lives on her own out at Clunes, both knees stuffed. Six steps down to the yard and she hasn't been down them on her own since winter. My sister's been doing the chooks. Mum reckons she doesn't shut them up properly. She won't move so don't suggest it",
+   "said": [
+    "What does that mean for me?",
+    "What should I get ready at home?",
+    "How did it go for people at Epsom?",
+    "Thank you, goodbye."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 3451,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 2786,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 240,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 3908,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 3762,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 2631,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "recovery desk",
+     "ms": 3908,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 2600,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 1478,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": true,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1353,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 538,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 850,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk",
+     "ms": 1137,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1034,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 597,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 1218,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2066,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Epsom and St Helier University Hospitals NHS Trust",
+       "ms": 1935,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 939,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 1650,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 671,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 278,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 12,
+   "relayTwice": 2,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 7340,
+   "tokensOut": 284,
+   "dollars": 0.0008192085,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    240,
+    538,
+    284,
+    253,
+    278
+   ],
+   "measured": true
+  },
+  {
+   "number": 29,
+   "language": "en",
+   "from": "first-messages m155",
+   "first": "Kindly tell me, my elder brother is having knee pain since 4 years. He wants to climb to the temple on foot, not by the doli. Is replacement advisable at 61?",
+   "said": [
+    "Is that a lot?",
+    "What helps people afterwards?",
+    "And how did people get on at Wigan?",
+    "That's all for today, thanks."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2207,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 991,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 496,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 423,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2520,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2384,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1302,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 1662,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 683,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "evidence desk",
+     "ms": 2644,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2541,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 2119,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 924,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 2241,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",
+       "ms": 1998,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 828,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 849,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 475,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 304,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 11,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 10657,
+   "tokensOut": 225,
+   "dollars": 0.0011332102999999998,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    496,
+    1018,
+    291,
+    214,
+    304
+   ],
+   "measured": true
+  },
+  {
+   "number": 30,
+   "language": "de",
+   "from": "first-messages m229",
+   "first": "Ich möchte wieder in die Berge. Knie rechts, 70 Jahre alt",
+   "said": [
+    "Was bedeutet das für mich?",
+    "Was sollte ich zu Hause vorbereiten?",
+    "Wie ging es den Menschen in Exeter?",
+    "Danke, auf Wiedersehen."
+   ],
+   "answers": [
+    {
+     "what": "first message",
+     "who": "goal finder",
+     "ms": 2164,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "goal_finder",
+       "ms": 1374,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 388,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "yes to both desks",
+     "who": "evidence desk",
+     "ms": 2882,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The evidence desk",
+       "ms": 2334,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "evidence_desk",
+       "ms": 1226,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "second sentence",
+     "who": "the page itself, no agent",
+     "ms": 470,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 335,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence",
+     "who": "the page itself, no agent",
+     "ms": 762,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "third sentence, after her yes",
+     "who": "recovery desk + guide",
+     "ms": 3208,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The recovery desk",
+       "ms": 1727,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "recovery_desk",
+       "ms": 620,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 223,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 1252,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital",
+     "who": "the page itself, no agent",
+     "ms": 857,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": null,
+       "failed": null
+      }
+     ],
+     "byAgent": false,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "question to a hospital, after her yes",
+     "who": "hospital desk",
+     "ms": 3213,
+     "asked": [
+      {
+       "kind": "partner",
+       "who": "The desk for answers from people operated on at Nuffield Health Exeter Hospital",
+       "ms": 3036,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "desk",
+       "ms": 2008,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    },
+    {
+     "what": "farewell",
+     "who": "guide",
+     "ms": 893,
+     "asked": [
+      {
+       "kind": "model",
+       "who": "guide",
+       "ms": 378,
+       "failed": null
+      },
+      {
+       "kind": "model",
+       "who": "listener",
+       "ms": 268,
+       "failed": null
+      }
+     ],
+     "byAgent": true,
+     "triedTwice": false,
+     "failed": false
+    }
+   ],
+   "notes": [],
+   "relayCalls": 13,
+   "relayTwice": 0,
+   "relayStatuses": [
+    "ok"
+   ],
+   "tokensIn": 6872,
+   "tokensOut": 311,
+   "dollars": 0.0007805073,
+   "models": [
+    "@cf/google/gemma-4-26b-a4b-it"
+   ],
+   "listenerMs": [
+    388,
+    335,
+    527,
+    243,
+    268
+   ],
+   "measured": true
+  }
+ ]
+}
