@@ -9,7 +9,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { build } from "../../examples/build.mjs";
 import { inRoot, readJson } from "../../tools/files.mjs";
-import { originsOf, sitesOf } from "../../tools/origins.mjs";
+import { hospitalsOf, originsOf, sitesOf } from "../../tools/origins.mjs";
 import { load } from "../agents/helpers/source.mjs";
 import { NEEDS_DATA, openMain } from "./helpers/main.mjs";
 import {
@@ -279,9 +279,14 @@ test("a short reply is as short as the page says, and has the same figure", { sk
   assert.equal(figure, inFull);
 });
 
-test("every address of ours is one that we publish", () => {
+test("every address of ours is one that we publish", async () => {
   const origins = originsOf("prod"),
-    ours = [...Object.values({ ...sitesOf(origins), ...origins.examples }), origins.ask];
+    hospitals = hospitalsOf(origins, await readJson(inRoot("data", "desks.json"))),
+    ours = [
+      ...Object.values({ ...sitesOf(origins), ...origins.examples }),
+      origins.ask,
+      ...hospitals.map(({ origin }) => origin),
+    ];
   const found = page.match(/https:\/\/[a-z.-]*like-you\.workers\.dev/g);
   assert.ok(found.length > 10);
   for (const address of found) assert.ok(ours.includes(address), address);

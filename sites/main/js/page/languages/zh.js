@@ -1442,6 +1442,10 @@ const sentences = {
   "{1} hospitals, {2}": "{1}家医院，{2}",
   "added up": "已加在一起",
   "left out": "没有算进去",
+  // not read yet
+  "For each question, your browser fetched a hidden table from each of these websites, and added them up.": "每个问题，您的浏览器都从这里的每个网站取回一张隐藏的表格，再把它们加在一起。",
+  "For each question, your browser added up the hidden tables of these hospitals.": "每个问题，您的浏览器都把这些医院的隐藏表格加在一起。",
+  "Where that was faster, they came from a second copy that we keep for each region.": "如果那样更快，就从我们为每个地区保存的第二份副本里取。",
   "For each question, your browser fetched one file, one for each region that answered.": "每个问题，您的浏览器都取回一个文件，来自唯一有回答的地区。",
   "For each question, your browser fetched {1} files, one for each region that answered.": "每个问题，您的浏览器都取回{1}个文件，每个有回答的地区各一个。",
   "For each question, your browser fetched one file, one for each region.": "每个问题，您的浏览器都取回一个文件，来自那一个地区。",

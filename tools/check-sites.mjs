@@ -26,6 +26,7 @@ import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { inParallel } from "../kit/lib/parallel.js";
+import { websiteOf } from "../shared/count/websites.js";
 import { ChromeSession } from "../vendor/conformance/chrome_session.mjs";
 import { build, buildExamples } from "./build.mjs";
 import { inRoot, isStarted, readJson, writeJson } from "./files.mjs";
@@ -47,7 +48,7 @@ export function sitesToCheck(origins, desks, all) {
     const there = desks.filter(({ region }) => region === id);
     return (all ? there : there.slice(0, 1)).map(({ code, name }) => ({
       name,
-      url: `${origins.desks[id]}/${code.toLowerCase()}/`,
+      url: websiteOf({ origin: origins.desks[id], websites: origins.hospital && { at: origins.hospital } }, code),
     }));
   });
   return [
@@ -240,7 +241,7 @@ async function main() {
     console.log(`\n${passed} of ${sites.length} agentic websites pass.`);
     if (!all)
       console.log(
-        `That was one at each of our ${sites.length} web addresses. "npm run check -- ${live ? "--live " : ""}--all" checks all ${sitesToCheck(origins, desks, true).length}.`,
+        `That was the three others and one hospital in each region. "npm run check -- ${live ? "--live " : ""}--all" checks all ${sitesToCheck(origins, desks, true).length}.`,
       );
     if (all) {
       const commit = (await readFile(inRoot("vendor", "COMMIT"), "utf8")).trim();

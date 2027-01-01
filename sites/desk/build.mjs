@@ -1,5 +1,5 @@
-// Makes every hospital's desk of one region an agentic site at its own address, such as
-// /rrf/. All of them share one copy of the runtime and of the code at the region's address.
+// Makes every hospital's desk of one region an agentic site in a folder, such as /rrf/. All of them share one
+// copy of the runtime and of the code. Online each also has an address of its own: see tools/hospitals.mjs.
 
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";

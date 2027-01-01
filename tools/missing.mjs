@@ -15,9 +15,10 @@ const IMPORT = /(?:^[ \t]*(?:import|export)\b(?:[^"'`;]*?\bfrom)?\s*|\bimport\()
  *
  * :param sites: the web addresses to look at, { name: origin }. Links between two of them are followed.
  * :param out: the folder that holds a folder for each of them
+ * :param behind: { name: another name }, for a web address that hands on what it doesn't have to another one
  * :return: a sentence for each thing that is missing
  */
-export async function missingIn(sites, out) {
+export async function missingIn(sites, out, behind = {}) {
   const built = await Promise.all(
     Object.entries(sites).map(async ([name, origin]) => ({
       name,
@@ -25,7 +26,12 @@ export async function missingIn(sites, out) {
       files: new Set(await filesIn(path.join(out, name))),
     })),
   );
-  const filesOf = new Map(built.map(({ origin, files }) => [origin, files]));
+  const others = new Map(); // name > the files of a web address that others hand on to
+  for (const name of new Set(built.flatMap((site) => behind[site.name] ?? [])))
+    others.set(name, new Set(await filesIn(path.join(out, name))));
+  const filesOf = new Map(
+    built.map(({ name, origin, files }) => [origin, behind[name] ? files.union(others.get(behind[name])) : files]),
+  );
   const missing = new Set();
   for (const { name, origin, files } of built) {
     if (!files.has("index.html")) missing.add(`${name} has no front page, index.html`);

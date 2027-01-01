@@ -94,11 +94,6 @@
   "text": "259",
   "how": "Our agentic websites, each with a page, a manifest and an agent of its own: the main site, the evidence desk, the recovery desk, and one desk for every provider code"
  },
- "web-addresses": {
-  "value": 12,
-  "text": "12",
-  "how": "Where these are served from: one web address each for the main site and the two partner desks, and one for the desks of each region"
- },
  "desk-median": {
   "value": 324,
   "text": "324",

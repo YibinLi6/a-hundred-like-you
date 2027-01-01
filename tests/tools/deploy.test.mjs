@@ -8,11 +8,12 @@ import { makeKeys } from "../../kit/lib/keys.js";
 import { answersAt, checkLive, isHidden, otherEditions } from "../../tools/check-live.mjs";
 import { settingsFor, workerName } from "../../tools/cloudflare.mjs";
 import { relayOptions } from "../../tools/deploy.mjs";
-import { inRoot } from "../../tools/files.mjs";
+import { inRoot, readJson } from "../../tools/files.mjs";
+import handOn, { SHARED } from "../../tools/hand-on.js";
 import { headersFile } from "../../tools/headers.mjs";
 import { foldersOnlyHere, leftoversIn, readPrivate } from "../../tools/leftovers.mjs";
 import { missingIn } from "../../tools/missing.mjs";
-import { originsOf, sitesOf } from "../../tools/origins.mjs";
+import { hospitalsOf, originsOf, sitesOf } from "../../tools/origins.mjs";
 import { addressOf, serveSite } from "../../tools/serve.mjs";
 import { serveRelay } from "../../worker/dev.mjs";
 import relay from "../../worker/src/index.js";
@@ -144,6 +145,58 @@ test("each Worker has the name in its address", () => {
   const names = Object.values(sites).map(workerName);
   assert.equal(new Set(names).size, 13, "our twelve, and the garden club");
   for (const name of names) assert.match(name, /^[a-z0-9-]{1,63}$/);
+});
+
+test("a hospital's website is at an address made from its code, and asks the Worker of its region for what it lacks", async () => {
+  const origins = originsOf("prod"),
+    hospitals = hospitalsOf(origins, await readJson(inRoot("data", "desks.json"))),
+    site = hospitals.find(({ folder }) => folder === "rrf");
+  assert.equal(hospitals.length, 256);
+  assert.equal(new Set(hospitals.map(({ origin }) => workerName(origin))).size, 256);
+  for (const { origin } of hospitals) assert.match(workerName(origin), /^desk-[a-z0-9]{3,8}$/, "no hospital's name");
+  assert.deepEqual(site, {
+    name: "desk-rrf",
+    origin: "https://desk-rrf.like-you.workers.dev",
+    folder: "rrf",
+    behind: "desks-north-west",
+    region: origins.desks["north-west"],
+  });
+  const settings = settingsFor(site.name, site.origin, { region: site.region, folder: inRoot("dist", "prod") });
+  assert.equal(settings.name, "desk-rrf");
+  assert.equal(path.join(inRoot("dist", "prod"), settings.main), inRoot("tools", "hand-on.js"));
+  assert.deepEqual(settings.services, [{ binding: "REGION", service: "desks-north-west" }]);
+  assert.deepEqual(
+    hospitalsOf(originsOf("local"), [{ code: "RRF", region: "north-west" }]),
+    [],
+    "on this computer it is a folder",
+  );
+});
+
+test("the script at a hospital's address hands on the shared code, and nothing else", async () => {
+  const asked = [];
+  const REGION = {
+    fetch: async ({ url, method }) => {
+      asked.push(`${method} ${new URL(url).pathname}`);
+      return new Response();
+    },
+  };
+  const ask = (file, method = "GET") =>
+    handOn.fetch(new Request(`https://desk-rrf.example${file}`, { method }), { REGION });
+  for (const file of ["/ui/ui.css?a=b", "/agents/page-actions.js", "/hospitals.json", "/card.png"]) await ask(file);
+  for (const file of ["/rem/", "/bundles/knee-kneel.bin", "/region.json", "/no/ui/ui.css", "/hospitals.json/"])
+    await ask(file);
+  await ask("/ui/ui.css", "HEAD");
+  assert.deepEqual(asked, [
+    "GET /ui/ui.css",
+    "GET /agents/page-actions.js",
+    "GET /hospitals.json",
+    "GET /card.png",
+    ...Array(5).fill("GET /no-such-page"),
+    "HEAD /ui/ui.css",
+  ]);
+  const { shared, runtime } = await readJson(inRoot("sites", "desk", "site.json"));
+  for (const folder of [...shared, runtime && "runtime", "kit", "bridge", "css", "js"])
+    assert.match(`/${folder}/a.js`, SHARED, `${folder} is among what all desks share`);
 });
 
 test("our free AI answers three of our websites and the garden club, and no hospital's desk", async () => {

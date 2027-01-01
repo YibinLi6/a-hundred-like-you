@@ -136,16 +136,10 @@ function addPeople(add, catalogue, desks, sheets) {
   }
   add("desks", desks.length, "Provider codes with at least one first-time operation in these files");
   add("regions", REGIONS.length, "Regions of England in which the desks lie");
-  const addresses = Object.keys(sitesOf(originsOf("local"))).length;
   add(
     "agentic-websites",
-    addresses - REGIONS.length + desks.length,
+    Object.keys(sitesOf(originsOf("local"))).length - REGIONS.length + desks.length,
     "Our agentic websites, each with a page, a manifest and an agent of its own: the main site, the evidence desk, the recovery desk, and one desk for every provider code",
-  );
-  add(
-    "web-addresses",
-    addresses,
-    "Where these are served from: one web address each for the main site and the two partner desks, and one for the desks of each region",
   );
   add("desk-median", middleOf(sizes), "Operations per desk: half of the desks have fewer, half have more");
   add("desk-smallest", sizes[0], "Operations at the smallest desk");

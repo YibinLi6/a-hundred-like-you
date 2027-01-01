@@ -44,7 +44,7 @@ const TYPES = {
 export async function serveSite(folder, port, { headers: rules } = {}) {
   const root = path.resolve(folder);
   const server = createServer((request, response) => {
-    answer(root, request, rules).then(
+    answerFrom(root, request, rules).then(
       ({ status, headers, body }) => {
         response.writeHead(status, headers).end(request.method === "HEAD" ? undefined : body);
       },
@@ -71,7 +71,8 @@ export async function serveSite(folder, port, { headers: rules } = {}) {
 
 export const addressOf = (server) => `http://localhost:${server.address().port}`;
 
-async function answer(folder, { method, url }, headersText) {
+/** What the real host would answer from a folder: { status, headers, body }. */
+export async function answerFrom(folder, { method, url }, headersText) {
   if (method !== "GET" && method !== "HEAD") return { status: 405, headers: { Allow: "GET, HEAD" } };
   const { pathname, search } = new URL(`http://localhost${url}`);
   const wanted = decode(pathname);

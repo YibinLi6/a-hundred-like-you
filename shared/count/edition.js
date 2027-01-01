@@ -20,6 +20,9 @@ export class Edition {
   #lists = new Map(); // hash of a region.json > promise of what it says
   #renewing; // the promise of a look at epoch.json, while there is one
 
+  /** How many milliseconds the two lists took that everything starts with. It tells a slow line from a fast one. */
+  took = 0;
+
   /**
    * :param base: the address of the main site
    * :param fetch: how to fetch a file
@@ -35,6 +38,7 @@ export class Edition {
       return (await catalogueHash(catalogue)) === epoch.catalogue && { epoch, catalogue };
     };
     let found;
+    const start = Date.now();
     try {
       found = (await read()) || (await read(FROM_THE_NETWORK)); // the first time, one of the two may have been older
     } catch (error) {
@@ -47,6 +51,7 @@ export class Edition {
       throw new PlainError(
         "The list of questions doesn't fit the list of desks. The site may be changing right now. Load the page again in a minute.",
       );
+    edition.took = Date.now() - start;
     edition.#epoch = found.epoch;
     edition.catalogue = found.catalogue;
     return edition;
@@ -120,21 +125,21 @@ export class Edition {
   }
 
   /** Fetches a file that must be exactly the one that was published. */
-  async bytes(url, hash) {
-    const bytes = await this.get(url);
+  async bytes(url, hash, patience = this.#patience) {
+    const bytes = await this.get(url, {}, patience);
     if ((await sha256(bytes)) !== hash) throw new Unusable("changed");
     return bytes;
   }
 
-  /** Fetches a file within the time allowed, whatever is in it. */
-  async get(url, options = {}) {
+  /** Fetches a file within the time allowed, whatever is in it. `patience` is another time than usual, in milliseconds. */
+  async get(url, options = {}, patience = this.#patience) {
     const stop = new AbortController();
     let timer;
     const tooLate = new Promise((_, reject) => {
       timer = setTimeout(() => {
         reject(new Unusable("late"));
         stop.abort();
-      }, this.#patience);
+      }, patience);
     });
     const file = async () => {
       const response = await this.#fetch(url.href, {

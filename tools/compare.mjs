@@ -13,14 +13,16 @@ import { buildAsk } from "../mcp/build.mjs";
 import { checkAsk } from "./ask.mjs";
 import { build } from "./build.mjs";
 import { checkLive, isHidden } from "./check-live.mjs";
-import { filesIn } from "./files.mjs";
-import { originsOf, sitesOf } from "./origins.mjs";
+import { filesIn, inRoot, readJson } from "./files.mjs";
+import { hospitalsOf, originsOf, sitesOf } from "./origins.mjs";
 
 const PATIENCE = 10_000;
 
 async function main() {
   const origins = originsOf("prod"),
-    sites = sitesOf(origins),
+    hospitals = hospitalsOf(origins, await readJson(inRoot("data", "desks.json"))),
+    sites = { ...sitesOf(origins), ...Object.fromEntries(hospitals.map(({ name, origin }) => [name, origin])) },
+    behind = Object.fromEntries(hospitals.map((hospital) => [hospital.name, hospital.behind])),
     out = await mkdtemp(path.join(tmpdir(), "compare-"));
   try {
     console.log("Building everything afresh.");
@@ -28,7 +30,7 @@ async function main() {
     if (built.problems.length > 0) throw new Error(`The build is not complete:\n  ${built.problems.join("\n  ")}`);
     await buildAsk({ origins, out: path.join(out, "ask") });
 
-    const files = await checkLive(sites, out, { patience: PATIENCE, sample: 1, leaves: isHidden }),
+    const files = await checkLive(sites, out, { patience: PATIENCE, sample: 1, behind, leaves: isHidden }),
       server = await checkAsk(origins, out, { patience: PATIENCE });
     const problems = [...files.problems, ...server.problems];
     if (problems.length > 0)

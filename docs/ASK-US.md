@@ -211,8 +211,10 @@ hospital's results.
 The last one is the desk for Wrightington, Wigan and Leigh. There is one for each of 256 NHS trusts
 and independent hospitals, and none of them runs its desk. The form on
 [our page for site owners](https://a-hundred.like-you.workers.dev/kit/) finds the address of any of
-them. Each region has an origin of its own, and that of the address you use has to be in `allowed_peers`. Your
-agent calls such a desk by the hospital's code in small letters and `_desk`, here `rrf_desk`.
+them, such as `https://desk-rrf.like-you.workers.dev/desk`. There your agent calls it just `desk`. The address in
+the table leads to a second copy of the same desk, at the origin of its region. Your agent calls that one by the
+hospital's code in small letters and `_desk`, here `rrf_desk`, and so we tried it. The origin of the address you use
+has to be in `allowed_peers`.
 
 A small model picks the wrong place more often when it can choose between many, so start with
 `people_like` alone. If you add others, each needs steps 1 and 2 as well. These are the names that we

@@ -91,7 +91,7 @@ function map(desks, all) {
   const at = ({ x, y }) => `--x:${percent(x, MAP.width)};--y:${percent(y, MAP.height)}`;
   return html`<div class="map" aria-hidden="true">
     ${around.map((place) => html`<i style="${at(place)}"></i>`)}
-    ${desks.map(({ folder, name, table }, i) => html`<a href="${folder}/" tabindex="-1" style="${at(places[i])}"><img src="${patch(table, 18)}" alt="" />${names.filter(({ desk }) => desk === i).map(({ town, side, small }) => html`<b class="${side}${!small && " wide"}">${town}</b>`)}<span>${name}</span></a>`)}
+    ${desks.map(({ link, name, table }, i) => html`<a href="${link}" tabindex="-1" style="${at(places[i])}"><img src="${patch(table, 18)}" alt="" />${names.filter(({ desk }) => desk === i).map(({ town, side, small }) => html`<b class="${side}${!small && " wide"}">${town}</b>`)}<span>${name}</span></a>`)}
   </div>`;
 }
 
@@ -102,5 +102,5 @@ function listItem(desk) {
     knee || hip
       ? `${some(knee)} people with a new knee, ${some(hip)} with a new hip`
       : "fewer than 30 people for each joint";
-  return html`<li><a class="t-label" href="${desk.folder}/">${desk.name}</a> <span>${desk.town}: ${who}</span></li>`;
+  return html`<li><a class="t-label" href="${desk.link}">${desk.name}</a> <span>${desk.town}: ${who}</span></li>`;
 }

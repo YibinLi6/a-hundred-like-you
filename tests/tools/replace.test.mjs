@@ -8,7 +8,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { Cloudflare } from "../../tools/cloudflare.mjs";
 import { originsOf, sitesOf } from "../../tools/origins.mjs";
-import { replaceTogether } from "../../tools/replace.mjs";
+import { replaceOneByOne, replaceTogether } from "../../tools/replace.mjs";
 
 const SITES = Object.entries(sitesOf(originsOf("prod"))).map(([name, origin]) => ({ name, origin }));
 const soon = () => new Promise((resolve) => setTimeout(resolve, 5));
@@ -127,6 +127,45 @@ test("a new web address goes online at once, and nobody is switched over without
   const signedOut = new Host({ "sign in": 2 }); // the second time
   await assert.rejects(replaceTogether(SITES, signedOut, quiet), /Nobody is signed in/);
   assert.deepEqual([signedOut.shown(), steps(signedOut, "upload")], [["old@100"], 12]);
+});
+
+const HOSPITALS = ["a", "b", "c", "d", "e", "f"].map((code) => ({ name: `desk-${code}`, content: `files of ${code}` }));
+
+test("the hospitals come one after the other, and the next try goes on where the last one stopped", async () => {
+  const sent = {},
+    kept = [],
+    said = [],
+    options = {
+      sent,
+      note: (now) => kept.push({ ...now }),
+      say: (line) => said.push(line),
+      between: 0,
+      afterFailure: 0,
+    };
+  const host = new Host({ "create desk-c": 1, "create desk-e": 2 });
+  await assert.rejects(replaceOneByOne(HOSPITALS, host, options), ({ message }) => {
+    assert.match(
+      message,
+      /^desk-e could not be uploaded\. There is a reason\.\n\n1 hospitals are missing\. Start this again/,
+    );
+    return true;
+  });
+  assert.equal(steps(host, "create"), 5, "desk-c came at the second try");
+  assert.ok(host.most.create <= 4);
+  assert.deepEqual(kept.at(-1), sent);
+  assert.deepEqual(Object.keys(sent).sort(), ["desk-a", "desk-b", "desk-c", "desk-d", "desk-f"]);
+
+  const next = new Host();
+  await replaceOneByOne(HOSPITALS, next, options);
+  assert.deepEqual(next.done, ["signed in", "create desk-e"]);
+  assert.ok(said.includes("5 hospitals are online as they were built."));
+
+  const last = new Host();
+  await replaceOneByOne(HOSPITALS, last, options);
+  assert.deepEqual(last.done, [], "nobody has to sign in for nothing");
+  const changed = HOSPITALS.map((site) => (site.name === "desk-b" ? { ...site, content: "other files" } : site));
+  await replaceOneByOne(changed, last, options);
+  assert.deepEqual(last.done, ["signed in", "create desk-b"]);
 });
 
 const ID = "2da9ada4-261e-42f2-9d40-fead55c15a3a";

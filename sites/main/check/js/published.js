@@ -2,11 +2,12 @@
 // desks, and each desk's own hidden table. Every file is checked against the fingerprint
 // (SHA-256) that was published for it. The arithmetic and the rules for the files are the kit's.
 
+import { websiteOf } from "../../count/websites.js";
 import { fromTableFile, partsOf, sha256, toText } from "../../kit/lib/bytes.js";
 import { catalogueHash, parseCatalogue, questionOf } from "../../kit/lib/catalogue.js";
 import { layoutOf } from "../../kit/lib/layout.js";
 import { PlainError } from "../../kit/lib/plain-error.js";
-import { checkEpoch, checkRegionFile, folderOf, parseFile } from "../../kit/lib/region.js";
+import { checkEpoch, checkRegionFile, parseFile } from "../../kit/lib/region.js";
 
 export const SITE = new URL("../../", import.meta.url);
 /** For files that don't fit together: we may be putting new ones online, and that takes a moment. */
@@ -81,8 +82,8 @@ export class Published {
       code,
       name,
       table: fromTableFile(tables[i]),
-      address: `${region.origin}/${folderOf(code)}/tables/${questionId}.bin`,
-      page: `${region.origin}/${folderOf(code)}/`,
+      address: `${websiteOf(region, code)}tables/${questionId}.bin`,
+      page: websiteOf(region, code),
     }));
   }
 

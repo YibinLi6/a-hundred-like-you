@@ -81,6 +81,7 @@ export async function openPage(
     viewport: { width, height },
     reducedMotion: still ? "reduce" : "no-preference",
     locale: "en-GB",
+    bypassCSP: Boolean(sites.hospitals), // our policy allows every address with https, and here they have none
     ...options,
   });
   const page = await context.newPage(),
@@ -88,7 +89,8 @@ export async function openPage(
   const wrong = [],
     unknown = new Set();
   const { main, evidence, recovery, desks } = sites.origins;
-  const known = [main, evidence, recovery, sites.relay, ...Object.values(desks), ...strangers];
+  const hospitals = sites.hospitals?.origins ?? [];
+  const known = [main, evidence, recovery, sites.relay, ...Object.values(desks), ...hospitals, ...strangers];
   const { origin: checker } = new URL(CITEGUARD.url);
   if (!strangers.includes(checker)) await standsIn(context, page, () => known.push(checker));
   page.on("console", (message) => {

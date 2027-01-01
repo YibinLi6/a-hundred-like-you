@@ -31,13 +31,35 @@ sites the figure itself, in finished sentences.
 - An **agentic website** has a page, a manifest and an agent of its own. We have 259: the main site,
   the evidence desk, the recovery desk, and one desk for each of 256 NHS trusts and independent
   hospitals.
-- A **web address** is where they are served from (in code: an origin). We have 12: one each for the
-  main site, the evidence desk and the recovery desk, and one for each of nine regions. The desks of a
-  region share its web address, and each is a folder there, such as `/rrj/`.
+- A **web address** is where they are served from (in code: an origin). Online each of the 259 has one of
+  its own. A hospital's is made from its code, such as `desk-rrj`, and not from its name, because no hospital
+  takes part. Nine more belong to the regions. They hold the code that all desks of a region share, and a
+  second copy of each desk in a folder, such as `/rrj/`. On your own computer there are only 12: the desks of
+  a region share its address, and each is the folder there.
 
-Our texts never call the twelve "sites". In the code a `site` can be what one web address serves. The tools
+Our texts never call these addresses "sites". In the code a `site` can be what one web address serves. The tools
 count what is really there: `npm run build` ends with "Built into dist/local: 259 agentic websites at 12 web
 addresses, and beside them the example garden-club."
+
+## A website for each hospital
+
+`hospital` in the `prod` part of `tools/origins.json` turns these addresses on. Without that line everything is as
+on your own computer, and nothing else has to be changed.
+
+- **What is there.** A hospital's own files: its page, its agent, its manifest, its figures and its hidden tables.
+  `tools/hospitals.mjs` takes them out of the region's folder. For the shared code a very small script asks the
+  region's Worker (`tools/hand-on.js`). It runs only for a file that isn't there, and never for a table.
+- **How the browser counts.** It fetches the table of a question from all 256 websites
+  (`shared/count/websites.js`). One behind the other, in the order of `epoch.json`, the tables of a region are the
+  file of that region, byte for byte. So one SHA-256 is enough to check them.
+- **What if one is silent.** If a website doesn't answer within 2.5 seconds, or its table isn't the one that was
+  published, the browser takes the region's file. It asks for that file after 0.4 seconds already and uses what comes
+  first, so nobody waits for a slow website. On a slow line, or where somebody saves data, it takes only these nine
+  files. Two websites that are asked before all others show how fast the line is. "Who did what" says which way it
+  was.
+- **Uploading.** `npm run deploy` sends the hospitals first, four at a time, and then switches the other twelve over
+  together. Should it stop, the same command goes on where it was. In between, an old page may meet new tables. They
+  don't fit its hashes, so it takes the files of the regions.
 
 ## Folders
 
@@ -47,7 +69,7 @@ addresses, and beside them the example garden-club."
 | `shared/` | browser code used by several sites: `catalogue/`, `count/`, `crowd/`, `guard/`, `agents/`, `ui/` | each site gets the parts that its `site.json` names |
 | `sites/main/` | the main site | origin 1 |
 | `sites/evidence/`, `sites/recovery/` | the two partner desks | origins 2 and 3 |
-| `sites/desk/` | the template of a hospital desk and of a region's index page | origins 4 to 12 |
+| `sites/desk/` | the template of a hospital desk and of a region's index page | the regions, and one origin for each hospital |
 | `worker/` | the relay for our free AI allowance (Cloudflare Worker) | separate |
 | `mcp/` | the server that AI assistants ask over MCP (Cloudflare Worker), put together from the files of the main site's bridge and the two desks'. [Its README](../mcp/README.md) says what it sees | separate |
 | `examples/` | small websites that others can copy, all made up, and our guard for other websites | the garden club has an address of its own |
@@ -77,13 +99,13 @@ know one by heart: `sites/main/kit/for-hospitals/build.mjs`, because `docs/FOR-H
 
 `npm run build` writes `dist/<env>/<site>/`, each a complete static site with a `_headers` file.
 `npm run serve` serves all twelve web addresses, honouring `_headers`.
-`npm run deploy` puts them online. `epoch.json` on the main site names the data files of all the others by
-their hashes, so they only work together. That is why all twelve are uploaded first, and then switched over
+`npm run deploy` puts everything online. `epoch.json` on the main site names the data files of all the others by
+their hashes, so they only work together. That is why these twelve are uploaded first, and then switched over
 at the same moment, or none of them (`tools/replace.mjs`). Only a new address goes online at once, because no
 visitor knows it yet.
 
-**Is the code that runs the code in this repository?** `npm run compare` builds everything afresh, and every file at the
-twelve addresses must be the one online. The server that AI assistants ask must give the same answers as the one just
+**Is the code that runs the code in this repository?** `npm run compare` builds everything afresh, and every file at
+our addresses must be the one online. The server that AI assistants ask must give the same answers as the one just
 built. It needs no key of ours, so anybody can do it. Only the hidden tables can't be built a second time, because they
 get new random numbers in every edition. So it leaves them out, together with the files and pages that hold one or name
 its hash, and `node kit/desk.mjs verify` checks the tables instead. GitHub's computers do both twice a day, with the
@@ -191,11 +213,11 @@ own. Added up over the region, the streams cancel and the exact region total rem
 <desk origin>/catalogue.json              the list of questions that these tables follow
 <desk origin>/bundles/<question>.bin      the region's hidden tables, one after another, uint16 LE, in region.json order
 <desk origin>/bundles/<question>.json     SHA-256 of each desk's slice, to name a desk that does not match
-<desk origin>/<code>/desk.json            the desk's statement, public keys, table hashes, signature
-<desk origin>/<code>/own.json             figures the desk gives on its own (see below)
-<desk origin>/<code>/tables/<question>.bin
-<desk origin>/<code>/usual.json           what is usual next to each of these figures. We add it, not the desk
-<main origin>/epoch.json                  the nine regions, their origins and the SHA-256 of every bundle
+<desk website>/desk.json                  the desk's statement, public keys, table hashes, signature
+<desk website>/own.json                   figures the desk gives on its own (see below)
+<desk website>/tables/<question>.bin
+<desk website>/usual.json                 what is usual next to each of these figures. We add it, not the desk
+<main origin>/epoch.json                  the nine regions, their origins, the addresses of their hospitals and the SHA-256 of every bundle
 <main origin>/desks.json                  the 256 hospitals: code, name, town, region, place on the map
 <main origin>/signs.json                  the signs that need a call to 999 or 111, from the recovery desk's cards. They are open to everybody
 <main origin>/signs.es.json, signs.zh.json   what these signs say in Spanish and Chinese, and the questions for the surgeon from all cards. The build makes them from the desks' own files

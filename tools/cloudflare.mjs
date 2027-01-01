@@ -1,13 +1,13 @@
-// Cloudflare's own tool, wrangler, at a fixed version. Only this file knows its commands. Each of our
-// web addresses is a "Worker" there, without any code. A Worker keeps its earlier versions, so a new one
-// can be uploaded before anybody sees it, and switched to later. The commands are explained at
-// https://developers.cloudflare.com/workers/wrangler/commands/workers/
+// Cloudflare's own tool, wrangler, at a fixed version. Only this file knows its commands. Each of our web
+// addresses is a "Worker" there, without any code. Only those of the hospitals have a few lines: hand-on.js.
+// A Worker keeps its earlier versions, so a new one can be uploaded before anybody sees it, and switched to
+// later. The commands are explained at https://developers.cloudflare.com/workers/wrangler/commands/workers/
 
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { writeJson } from "./files.mjs";
+import { inRoot, writeJson } from "./files.mjs";
 
 const WRANGLER = "wrangler@4.177.0";
 const COMPATIBILITY_DATE = "2026-12-01";
@@ -17,17 +17,27 @@ const NOT_THERE_YET = /\[code: (10007|10090)\]/;
 /** The name of a Worker is the first part of its address. */
 export const workerName = (origin) => new URL(origin).hostname.split(".")[0];
 
-/** Settings for a Worker without any code: it hands out the files of one folder. */
-export const settingsFor = (name, origin) => ({
+/**
+ * Settings for a Worker that hands out the files of one folder. It has no code.
+ *
+ * :param region: the address that a hospital's website asks for the files it doesn't have. Cloudflare starts hand-on.js
+ *   only for those, and the two Workers talk to each other without the internet
+ * :param folder: where the settings are going to be, for the way to hand-on.js
+ */
+export const settingsFor = (name, origin, { region, folder = inRoot() } = {}) => ({
   name: workerName(origin),
   compatibility_date: COMPATIBILITY_DATE,
   workers_dev: true,
   preview_urls: false,
   send_metrics: false,
-  assets: { directory: name, not_found_handling: "404-page" },
+  assets: { directory: name, not_found_handling: region ? "none" : "404-page" },
+  ...(region && {
+    main: path.relative(folder, inRoot("tools", "hand-on.js")).replaceAll("\\", "/"),
+    services: [{ binding: "REGION", service: workerName(region) }],
+  }),
 });
 
-/** Our websites at Cloudflare. A site is { name, origin }, and its files are in the folder called `name`. */
+/** Our websites at Cloudflare. A site is { name, origin, region? }, and its files are in the folder called `name`. */
 export class Cloudflare {
   #folder;
   #run;
@@ -78,7 +88,7 @@ export class Cloudflare {
     checked(await this.#about(site, ["versions", "deploy", ...versions, "--yes"]));
   }
 
-  /** Puts a website online where nothing has been so far. Only there can't a version be uploaded first. */
+  /** Puts a website online at once, also where nothing has been so far. There a version can't be uploaded first. */
   async create(site) {
     await this.send(["--config", await this.#settings(site)], site.origin, this.#folder);
   }
@@ -98,9 +108,9 @@ export class Cloudflare {
     return this.#run([...command, "--config", await this.#settings(site)], this.#folder);
   }
 
-  async #settings({ name, origin }) {
+  async #settings({ name, origin, region }) {
     const file = `${name}.wrangler.json`;
-    await writeJson(path.join(this.#folder, file), settingsFor(name, origin));
+    await writeJson(path.join(this.#folder, file), settingsFor(name, origin, { region, folder: this.#folder }));
     return file;
   }
 }
