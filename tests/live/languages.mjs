@@ -1,4 +1,4 @@
-// What the page hears in the first messages of languages.json: Panjabi, Urdu, Arabic, Bengali, Gujarati and Tamil, for which
+// What the page hears in the first messages of languages.json: Punjabi, Urdu, Arabic, Bengali, Gujarati and Tamil, for which
 // our own code has no words. They go through whole turns of the main page's guide, in Node: the runtime, the agents and the
 // visit are the real ones, and a visitor's page asks for the same. ../visit/helpers/understanding.mjs says what is right.
 

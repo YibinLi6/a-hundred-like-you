@@ -551,7 +551,7 @@ test("when the day's share is used up, the page says that and nothing of the lis
   );
 });
 
-test("in Spanish, Chinese, Panjabi and Urdu it answers in that language, with the English below", async () => {
+test("in Spanish, Chinese, Punjabi and Urdu it answers in that language, with the English below", async () => {
   const messages = {
     es: "La abuela nos mira y no dice nada desde esta mañana",
     zh: "奶奶看着我们，什么也不说",
