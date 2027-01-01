@@ -37,7 +37,7 @@ test(
       assert.match(
         await ask(`How many women can kneel after a new knee? ${wish}`),
         new RegExp(
-          `^About six months after a new knee, \\d+ of 100 women could kneel down and get up again with little or no difficulty\\. \\d+ more could, but with more difficulty, and \\d+ could not\\.${SOURCE}`,
+          `^About six months after a new knee, \\d+ of 100 women could kneel down and get up again with little or no difficulty\\. \\d+ if you count those who found it harder, and \\d+ could not\\.${SOURCE}`,
         ),
         wish,
       );
@@ -65,7 +65,7 @@ test("a figure that is only the closest one comes in two sentences", when, async
     assert.match(
       await ask(`How many people can ${thing} again after a new knee?`),
       new RegExp(
-        `^About six months after a new knee, \\d+ of 100 people could [^.]+, and that is the closest answer there is, because nobody was asked about exactly that\\. \\d+ more could\\b[^.]+, and \\d+ could\\b[^.]+\\.${SOURCE}`,
+        `^About six months after a new knee, \\d+ of 100 people could [^.]+, and that is the closest answer there is, because nobody was asked about exactly that\\. \\d+ if you count those\\b[^.]+, and \\d+ could\\b[^.]+\\.${SOURCE}`,
       ),
       thing,
     );

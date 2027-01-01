@@ -155,7 +155,7 @@ export const forWhom = (said, whose) =>
 const aboutTheirs = (text, whose) =>
   text
     .replace(/\bYou (can|have)\b/g, (_, verb) => `Your ${whose} ${verb === "have" ? "has" : verb}`)
-    .replace(/(?<=\blike )you\b|\byou\b(?! said\b)/g, `your ${whose}`);
+    .replace(/(?<=\blike )you\b|\byou\b(?! (?:said|count)\b)/g, `your ${whose}`);
 
 /** The words for "people like you" in what the guide says, in the languages of the page. */
 const LIKE_YOU = {
@@ -189,7 +189,7 @@ export const asMe = (said, whose = null) =>
       )
         .replace(/\bYou (can|have)\b/g, "I $1")
         .replace(/(?<!\blike )\byou said\b/g, "I said")
-        .replace(/\byou\b/g, "me"),
+        .replace(/\byou\b(?! count\b)/g, "me"), // "if you count those who ..." speaks to nobody in particular
     whose ? "asTheirs" : "asMe",
     whose,
   );

@@ -212,7 +212,7 @@ export default {
   onePerson: "Aynı anda yalnızca bir kişiye bakabilirim.", // not read yet
   forAnother: "Başka biri için lütfen yeniden başlayın ve yalnızca onun hakkında yazın.", // not read yet
   nothingHeard: "Bunda sayılacak bir şey bulamadım: yeniden ne yapabilmek istiyorsunuz?",
-  ifHelpIsNeeded: "Şu anda birinin yardıma ihtiyacı varsa 999'u arayın, emin değilseniz 111'i.",
+  ifHelpIsNeeded: "Şu anda birinin yardıma ihtiyacı varsa 999'u arayın. Bekleyemeyecek başka bir durum varsa 111'i arayın.", // not read yet
   thereAlready: "Bu zaten sayfada.",
   ofEveryone: "Bu, herkes içindir.",
   thenLikeYou: "Ameliyattan önce sizinle benzer durumda olanların sonuçlarını görmek için lütfen sayfadaki sizinle ilgili soruları dokunarak yanıtlayın.", // not read yet

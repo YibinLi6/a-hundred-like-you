@@ -466,8 +466,11 @@ svg, canvas, img { display: block; }
 .heard .helplines { gap: 1rem; }
 .heard .helplines a { padding: 1rem 1.5rem 1.25rem; border: 0; border-radius: var(--cut-out); background: var(--floor-accent); color: var(--floor-pen); }
 .heard .helplines b { color: var(--floor); font-size: min(14.2vw, 24svh); }
+.heard .helplines a:only-child { grid-column: 1 / -1; } /* 999 alone, over the width that two would have */
 .urgent :is(h2, p) a { display: inline-block; padding: 0 .1em .07em; border-radius: var(--cut-out); background: var(--floor-accent) padding-box; color: var(--floor); text-decoration: none; }
 .urgent p a { margin: -.9375rem; border: .9375rem solid transparent; outline-offset: -.6875rem; } /* room for a finger that nobody sees */
+.urgent p a:focus-visible { --ring: var(--floor-accent); outline-offset: 0; } /* it stands on the floor, around the number */
+.urgent[lang="ta"] p { font-size: min(1em, 7vw); } /* its words are long, and with large letters one would be broken apart */
 .urgent .panel-body { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 40.01rem) { :root:lang(zh) .urgent h2 a { margin-inline: .08em; } } /* Chinese has no space in front of a number */
 @media (min-width: 62.01rem) {

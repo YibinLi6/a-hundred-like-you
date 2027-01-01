@@ -211,7 +211,7 @@ export default {
   onePerson: "Ich kann immer nur für eine Person nachsehen.", // not read yet
   forAnother: "Für jemand anderen beginnen Sie bitte neu und schreiben nur über diese Person.", // not read yet
   nothingHeard: "Darin habe ich nichts zum Zählen gefunden: Was möchten Sie wieder tun können?",
-  ifHelpIsNeeded: "Wenn jemand sofort Hilfe braucht, rufen Sie 999 an, oder 111, wenn Sie nicht sicher sind.",
+  ifHelpIsNeeded: "Wenn jemand sofort Hilfe braucht, rufen Sie 999 an. Alles andere, was nicht warten kann: Rufen Sie 111 an.", // not read yet
   thereAlready: "Das steht schon auf der Seite.",
   ofEveryone: "Das gilt für alle zusammen.",
   thenLikeYou: "Für die Zahlen zu Menschen, denen es vor der Operation ähnlich ging wie Ihnen, beantworten Sie bitte die Fragen zu Ihrer Person auf der Seite durch Antippen.", // not read yet

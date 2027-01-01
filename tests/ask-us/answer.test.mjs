@@ -76,11 +76,12 @@ test("the note has the core of the reply, word for word, and the address as plai
       /Not known here:[^.]*\./.exec(full)?.[0],
       "what was not known is never left out",
     );
-    assert.ok(note.length < COPY.length + (idsOf(question).length > 1 ? 1000 : 800), `${note.length} characters`);
+    assert.ok(note.length < COPY.length + (idsOf(question).length > 1 ? 1010 : 800), `${note.length} characters`);
   }
 });
 
-// "30 of 100 could kneel" sounds as if the other 70 could not. But 41 of them could, with more difficulty.
+// "30 of 100 could kneel" sounds as if the other 70 could not. But 41 of them could, with more difficulty. So the next
+// sentence says how many it is with those: "71 if you count those who found it harder. 29 could not."
 test("a figure never stands without what became of the others, in the reply and in the note", when, async () => {
   for (const question of count.catalogue.questions) {
     await count.table(question.id);
@@ -91,6 +92,9 @@ test("a figure never stands without what became of the others, in the reply and 
       `About six months after a new ${question.joint}, {n} of 100 people ${question.can}.`,
       ...question.others.map(({ text }) => text),
     ].map((text) => text.replace("{n}", "(\\d+|Fewer than 1 of 100)"));
+    // With two groups of others, the first is said together with the people of the headline.
+    const isTogether = question.others.length === 2;
+    if (isTogether) others[0] = "((?:More than 99 of )?\\d+)(?: of 100)? if you count those [^.]*\\.";
     const inTwoSentences = [headline, `${others.map((text) => text.replace(/\.$/, "")).join(", and ")}.`].join(" ");
     for (const [text, form] of [
       [inFull(said), [headline, ...others].join(" ")],
@@ -103,14 +107,16 @@ test("a figure never stands without what became of the others, in the reply and 
           `^${form} (?:That was counted|Not known here|This is what|Source: |A Hundred Like You: |The true figure is)`,
           "i",
         ).exec(text) ?? [];
-      const sum = numbers.reduce((all, number) => all + (Number(number) || 0), 0);
+      const [first, ...rest] = numbers.map((number) => (number?.startsWith("More than") ? 100 : Number(number) || 0));
+      if (isTogether) assert.ok(rest[0] >= first, `${question.id}: ${text}`);
+      const sum = rest.reduce((all, number) => all + number, isTogether ? 0 : first);
       assert.equal(sum, 100, `${question.id}: ${text}`);
     }
   }
   const two = await ask("How many people can kneel and climb the stairs after a new hip or a new knee?");
   assert.equal(
     two.match(/ of 100 people could/g).length,
-    two.match(/more could, but with more difficulty\. \d+ could not\./g).length,
+    two.match(/if you count those who found it harder\. \d+ could not\./g).length,
     two,
   );
 });
@@ -148,7 +154,7 @@ test(
     assert.match(
       two,
       new RegExp(
-        `could kneel [^.]*\\. \\d+ more could, but with more difficulty\\. \\d+ could not\\. ${note} About six months after a new knee, \\d+ of 100`,
+        `could kneel [^.]*\\. \\d+ if you count those who found it harder\\. \\d+ could not\\. ${note} About six months after a new knee, \\d+ of 100`,
       ),
       "right behind its own figure",
     );
@@ -208,7 +214,7 @@ test("a correction that belongs to a figure stays next to it", when, async () =>
   const text = await ask("Will the pain go after a new hip, and how many can climb the stairs?");
   assert.match(
     text,
-    /very mild pain in the hip\. \d+ more had mild pain\. \d+ had moderate or severe pain\. The true figure is probably a few points higher\./,
+    /very mild pain in the hip\. \d+ if you count those who had mild pain\. \d+ had moderate or severe pain\. The true figure is probably a few points higher\./,
   );
 });
 
@@ -441,5 +447,5 @@ test("whatever is known, the group is large enough and the reply short enough to
       longest = Math.max(longest, text.length);
     }
   }
-  assert.ok(longest < 1125, `the longest reply has ${longest} characters`);
+  assert.ok(longest < 1150, `the longest reply has ${longest} characters`);
 });

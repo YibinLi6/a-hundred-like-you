@@ -1,6 +1,6 @@
 // Asks CiteGuard, another team's website, whether the studies behind our cards have been withdrawn. Code asks and code
 // answers, so it works without an AI, too. Nothing of that website is loaded before somebody has said yes to
-// it: with a button, or to an offer of the guide that names it. What goes out are the numbers of the studies, their DOIs,
+// it: with a button that names it, or to an offer of the guide that does. What goes out are the numbers of the studies, their DOIs,
 // and "Who did what" shows each of them.
 
 /** What the log says of a site without an answer, as for all others. */
@@ -13,15 +13,14 @@ export function citeGuard(page) {
   /** Whether the number of the study with this link has gone out. The log knows it over a reload, too. */
   const isSent = (url) => page.voice.agents.log.some(({ studies }) => studies?.includes(url));
   const listeners = new Set();
-  let round = null, // a promise, as long as it looks something up
-    owed = 0; // how many rounds that nobody has pressed a button for wait until it is through with another
-  // What it is looking up: { studies, byItself, doi, done, said }. byItself is true when nobody has pressed a button for it.
-  // Then come the number that is out, how many it is through with, and what it said, by link.
+  let round = null; // a promise, as long as it looks something up
+  // What it is looking up: { studies, doi, done, said }. Then come the number that is out, how many it is through with, and
+  // what it said, by link.
   let now = null;
   const changed = () => listeners.forEach((listener) => listener());
 
-  async function look(studies, { signal, byItself = false } = {}) {
-    now = { studies, byItself, doi: null, done: 0, said: new Map() };
+  async function look(studies, { signal } = {}) {
+    now = { studies, doi: null, done: 0, said: new Map() };
     changed();
     const { agents, asked } = page.voice;
     let entry = null,
@@ -75,10 +74,7 @@ export function citeGuard(page) {
   return {
     /** Asks about those of some studies, as studiesBehind() has them, that nobody has looked up yet. It never fails. One round after the other: while it is out for others, this waits. With `signal` the visitor stops it. */
     async ask(studies, options) {
-      const mine = options?.byItself ? 1 : 0;
-      owed += mine;
       while (round) await round;
-      owed -= mine;
       const open = studies.filter(({ url }) => !visit.saidOf(url));
       if (open.length === 0 || options?.signal?.aborted) return changed();
       round = look(open, options).finally(() => {
@@ -88,10 +84,6 @@ export function citeGuard(page) {
     },
     get now() {
       return now;
-    },
-    /** Whether it goes on by itself after this round. */
-    get goesOn() {
-      return owed > 0;
     },
     /** The numbers of how many of these studies it has got, those that it is about to get included. */
     sentOf: (studies) =>

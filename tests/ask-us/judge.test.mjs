@@ -71,7 +71,7 @@ test("it notices when only the headline comes through", when, async () => {
   assert.equal((await after("kneel, disabled", (text) => text)).parts.others, true);
   const { ok, parts } = await after(
     "kneel, disabled",
-    swap(/ \d+ more could, but with more difficulty\. \d+ could not\./, ""),
+    swap(/ \d+ if you count those who found it harder\. \d+ could not\./, ""),
   );
   assert.deepEqual([ok, parts.others], [true, false]);
 });

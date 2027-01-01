@@ -42,7 +42,9 @@ async function standsIn(context, page, onYes) {
     addEventListener(
       "click",
       ({ target }) => {
-        if (target.closest(".offer .yes")) saidYes(target.closest(".offer").innerText);
+        // A yes to an offer that names it, or the link below the evidence desk's cards, which says beside it whom it asks.
+        const tapped = target.closest(".offer .yes, .check-studies button");
+        if (tapped) saidYes(tapped.closest(".offer, .check-studies").innerText);
       },
       { capture: true },
     );

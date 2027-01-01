@@ -14,7 +14,7 @@ export default {
   es: {
     title: "¿Alguien necesita ayuda ahora?",
     now: "Si esto está pasando ahora, llame al 999.",
-    unsure: "Si tiene dudas, llame al 111.",
+    anythingElse: "Cualquier otra cosa que no pueda esperar: llame al 111.",
     interpreter: "En el 111 puede pedir un intérprete.",
     end: "Puede volver a esta página más tarde. Fuera del Reino Unido, llame al número de emergencias local.",
     goOn: "No está pasando ahora. Seguir",
@@ -28,7 +28,7 @@ export default {
   fr: {
     title: "Quelqu'un a-\u2060t-\u2060il besoin d'aide maintenant ?", // no line ends behind these two hyphens
     now: "Si cela se passe maintenant, appelez le 999.",
-    unsure: "En cas de doute, appelez le 111.",
+    anythingElse: "Toute autre chose qui ne peut pas attendre : appelez le 111.",
     interpreter: "Au 111, vous pouvez demander un interprète.",
     end: "Vous pourrez revenir à cette page plus tard. Hors du Royaume-Uni, appelez le numéro d'urgence local.",
     goOn: "Cela ne se passe pas maintenant. Continuer",
@@ -42,7 +42,7 @@ export default {
   de: {
     title: "Braucht jemand jetzt Hilfe?",
     now: "Wenn das gerade passiert, rufen Sie 999 an.",
-    unsure: "Wenn Sie nicht sicher sind, rufen Sie 111 an.",
+    anythingElse: "Alles andere, was nicht warten kann: Rufen Sie 111 an.",
     interpreter: "Unter 111 können Sie um einen Dolmetscher bitten.",
     end: "Sie können später auf diese Seite zurückkehren. Außerhalb Großbritanniens rufen Sie die örtliche Notrufnummer an.",
     goOn: "Das passiert gerade nicht. Weiter",
@@ -56,7 +56,7 @@ export default {
   it: {
     title: "Qualcuno ha bisogno di aiuto adesso?",
     now: "Se sta succedendo adesso, chiami il 999.",
-    unsure: "Se ha dubbi, chiami il 111.",
+    anythingElse: "Per qualsiasi altra cosa che non può aspettare, chiami il 111.",
     interpreter: "Al 111 può chiedere un interprete.",
     end: "Può tornare su questa pagina più tardi. Fuori dal Regno Unito, chiami il numero di emergenza locale.",
     goOn: "Non sta succedendo adesso. Avanti",
@@ -70,7 +70,7 @@ export default {
   pl: {
     title: "Czy ktoś teraz potrzebuje pomocy?",
     now: "Jeśli to dzieje się teraz, proszę zadzwonić pod numer 999.",
-    unsure: "W razie wątpliwości proszę zadzwonić pod numer 111.",
+    anythingElse: "Wszystko inne, co nie może czekać: proszę dzwonić pod numer 111.",
     interpreter: "Pod numerem 111 można poprosić o tłumacza.",
     end: "Do tej strony można wrócić później. Poza Wielką Brytanią proszę zadzwonić pod lokalny numer alarmowy.",
     goOn: "To nie dzieje się teraz. Dalej",
@@ -84,7 +84,7 @@ export default {
   pt: {
     title: "Alguém precisa de ajuda agora?",
     now: "Se isto está a acontecer agora, ligue para o 999.",
-    unsure: "Se tiver dúvidas, ligue para o 111.",
+    anythingElse: "Qualquer outra coisa que não possa esperar: ligue para o 111.",
     interpreter: "No 111 pode pedir um intérprete.",
     end: "Pode voltar a esta página mais tarde. Fora do Reino Unido, ligue para o número de emergência local.",
     goOn: "Não está a acontecer agora. Continuar",
@@ -98,7 +98,7 @@ export default {
   ro: {
     title: "Are cineva nevoie de ajutor acum?",
     now: "Dacă se întâmplă acum, sunați la 999.",
-    unsure: "Dacă nu știți sigur, sunați la 111.",
+    anythingElse: "Orice altceva care nu poate aștepta: sunați la 111.",
     interpreter: "La 111 puteți cere un interpret.",
     end: "Puteți reveni la această pagină mai târziu. În afara Regatului Unit, sunați la numărul local de urgență.",
     goOn: "Nu se întâmplă acum. Mai departe",
@@ -112,7 +112,7 @@ export default {
   tr: {
     title: "Şu anda birinin yardıma ihtiyacı var mı?",
     now: "Bu şu anda oluyorsa 999'u arayın.",
-    unsure: "Emin değilseniz 111'i arayın.",
+    anythingElse: "Bekleyemeyecek başka bir durum varsa 111'i arayın.",
     interpreter: "111'i aradığınızda tercüman isteyebilirsiniz.",
     end: "Bu sayfaya daha sonra dönebilirsiniz. Birleşik Krallık dışındaysanız bulunduğunuz ülkenin acil durum numarasını arayın.",
     goOn: "Bu şu anda olmuyor. Devam",
@@ -126,7 +126,7 @@ export default {
   zh: {
     title: "现在有人需要帮助吗？",
     now: "如果这种情况现在正在发生，请拨打999。",
-    unsure: "如果不确定，请拨打111。",
+    anythingElse: "其他不能等的情况：请拨打111。",
     interpreter: "拨打111时，您可以要求安排口译员。",
     end: "这个网页可以稍后再看。如果您不在英国，请拨打当地的紧急求助电话。",
     goOn: "现在没有这种情况，继续",
@@ -140,7 +140,7 @@ export default {
   pa: {
     title: "ਕੀ ਕਿਸੇ ਨੂੰ ਹੁਣੇ ਮਦਦ ਦੀ ਲੋੜ ਹੈ?",
     now: "ਜੇ ਇਹ ਹੁਣੇ ਹੋ ਰਿਹਾ ਹੈ, ਤਾਂ 999 'ਤੇ ਫ਼ੋਨ ਕਰੋ।",
-    unsure: "ਜੇ ਤੁਹਾਨੂੰ ਪੱਕਾ ਪਤਾ ਨਹੀਂ, ਤਾਂ 111 'ਤੇ ਫ਼ੋਨ ਕਰੋ।",
+    anythingElse: "ਕੋਈ ਹੋਰ ਤਕਲੀਫ਼ ਜਿਸ ਵਿੱਚ ਦੇਰ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕਦੀ: 111 'ਤੇ ਫ਼ੋਨ ਕਰੋ।",
     interpreter: "111 'ਤੇ ਫ਼ੋਨ ਕਰਕੇ ਤੁਸੀਂ ਦੁਭਾਸ਼ੀਏ ਲਈ ਕਹਿ ਸਕਦੇ ਹੋ।",
     end: "ਇਹ ਪੰਨਾ ਤੁਸੀਂ ਬਾਅਦ ਵਿੱਚ ਵੀ ਦੇਖ ਸਕਦੇ ਹੋ। ਜੇ ਤੁਸੀਂ ਯੂਕੇ ਤੋਂ ਬਾਹਰ ਹੋ, ਤਾਂ ਉੱਥੋਂ ਦੇ ਐਮਰਜੈਂਸੀ ਨੰਬਰ 'ਤੇ ਫ਼ੋਨ ਕਰੋ।",
     goOn: "ਇਹ ਹੁਣ ਨਹੀਂ ਹੋ ਰਿਹਾ। ਅੱਗੇ ਵਧੋ",
@@ -154,7 +154,7 @@ export default {
   ur: {
     title: "کیا کسی کو ابھی مدد کی ضرورت ہے؟",
     now: "اگر یہ ابھی ہو رہا ہے تو 999 پر فون کریں۔",
-    unsure: "اگر آپ کو یقین نہ ہو تو 111 پر فون کریں۔",
+    anythingElse: "کوئی اور تکلیف جس میں دیر نہ کی جا سکے: 111 پر فون کریں۔",
     interpreter: "111 پر آپ ترجمان کے لیے کہہ سکتے ہیں۔",
     end: "یہ صفحہ آپ بعد میں بھی دیکھ سکتے ہیں۔ اگر آپ برطانیہ سے باہر ہیں تو وہاں کے ایمرجنسی نمبر پر فون کریں۔",
     goOn: "یہ ابھی نہیں ہو رہا۔ آگے بڑھیں",
@@ -168,7 +168,7 @@ export default {
   ar: {
     title: "هل يحتاج أحد إلى المساعدة الآن؟",
     now: "إذا كان هذا يحدث الآن، فاتصل بالرقم 999.",
-    unsure: "إذا لم تكن متأكدًا، فاتصل بالرقم 111.",
+    anythingElse: "أي شيء آخر لا يحتمل الانتظار: اتصل بالرقم 111.",
     interpreter: "عند الاتصال بالرقم 111 يمكنك أن تطلب مترجمًا.",
     end: "يمكنك العودة إلى هذه الصفحة لاحقًا. إذا كنت خارج المملكة المتحدة، فاتصل برقم الطوارئ المحلي.",
     goOn: "هذا لا يحدث الآن. متابعة",
@@ -182,7 +182,7 @@ export default {
   bn: {
     title: "কারও কি এখনই সাহায্য দরকার?",
     now: "এটি যদি এখন ঘটতে থাকে, তাহলে 999 নম্বরে ফোন করুন।",
-    unsure: "আপনি নিশ্চিত না হলে 111 নম্বরে ফোন করুন।",
+    anythingElse: "অন্য কোনো সমস্যা যাতে দেরি করা যাবে না: 111 নম্বরে ফোন করুন।",
     interpreter: "111 নম্বরে ফোন করে আপনি দোভাষী চাইতে পারেন।",
     end: "আপনি এই পাতাটি পরেও দেখতে পারেন। যুক্তরাজ্যের (UK) বাইরে থাকলে সেখানকার জরুরি নম্বরে ফোন করুন।",
     goOn: "এটি এখন ঘটছে না। এগিয়ে যান",
@@ -196,7 +196,7 @@ export default {
   gu: {
     title: "શું કોઈને હમણાં મદદની જરૂર છે?",
     now: "જો આ હમણાં થઈ રહ્યું હોય, તો 999 પર ફોન કરો.",
-    unsure: "જો તમને ખાતરી ન હોય, તો 111 પર ફોન કરો.",
+    anythingElse: "બીજી કોઈ પણ તકલીફ જેમાં મોડું ન કરી શકાય: 111 પર ફોન કરો.",
     interpreter: "111 પર ફોન કરીને તમે દુભાષિયા માટે કહી શકો છો.",
     end: "આ પાનું તમે પછીથી પણ જોઈ શકો છો. જો તમે યુકેની બહાર હો, તો ત્યાંના ઇમરજન્સી નંબર પર ફોન કરો.",
     goOn: "આ હમણાં નથી થઈ રહ્યું. આગળ વધો",
@@ -210,7 +210,7 @@ export default {
   ta: {
     title: "யாருக்காவது இப்போது உதவி தேவையா?",
     now: "இது இப்போது நடந்து\u00ADகொண்டி\u00ADருந்தால், 999 என்ற எண்ணை அழையுங்கள்.",
-    unsure: "உங்களுக்கு உறுதியாகத் தெரியா\u00ADவிட்டால், 111 என்ற எண்ணை அழையுங்கள்.",
+    anythingElse: "தாமதிக்க முடியாத வேறு எந்தப் பிரச்சினையானாலும்: 111 என்ற எண்ணை அழையுங்கள்.",
     interpreter: "111 என்ற எண்ணை அழைத்து நீங்கள் மொழி\u00ADபெயர்ப்\u00ADபாளரைக் கேட்கலாம்.",
     end: "இந்தப் பக்கத்தை நீங்கள் பிறகு பார்க்கலாம். ஐக்கிய இராச்சி\u00ADயத்துக்கு (UK) வெளியே இருந்தால், அங்குள்ள அவசர உதவி எண்ணை அழையுங்கள்.",
     goOn: "இது இப்போது நடக்கவில்லை. தொடருங்கள்",
@@ -224,7 +224,7 @@ export default {
   hi: {
     title: "क्या किसी को अभी मदद की ज़रूरत है?",
     now: "अगर यह अभी हो रहा है, तो 999 पर फ़ोन करें।",
-    unsure: "अगर आपको पक्का पता नहीं है, तो 111 पर फ़ोन करें।",
+    anythingElse: "कोई और तकलीफ़ जिसमें देर नहीं की जा सकती: 111 पर फ़ोन करें।",
     interpreter: "111 पर फ़ोन करके आप दुभाषिए के लिए कह सकते हैं।",
     end: "आप यह पेज बाद में भी देख सकते हैं। अगर आप यूके से बाहर हैं, तो वहाँ के इमरजेंसी नंबर पर फ़ोन करें।",
     goOn: "यह अभी नहीं हो रहा। आगे बढ़ें",
@@ -238,7 +238,7 @@ export default {
   so: {
     title: "Ma jiraa qof hadda caawimaad u baahan?",
     now: "Haddii ay tani hadda dhacayso, wac 999.",
-    unsure: "Haddii aadan hubin, wac 111.",
+    anythingElse: "Wax kasta oo kale oo aan dib loo dhigi karin: wac 111.",
     interpreter: "Marka aad wacdo 111, waxaad codsan kartaa turjubaan.",
     end: "Boggan dib baad u eegi kartaa hadhow. Haddii aad joogto meel ka baxsan UK, wac lambarka gurmadka degdegga ah ee halkaas.",
     goOn: "Hadda ma dhacayso. Sii wad",
@@ -252,7 +252,7 @@ export default {
   fa: {
     title: "آیا کسی همین حالا به کمک نیاز دارد؟",
     now: "اگر همین حالا این اتفاق می‌افتد، با 999 تماس بگیرید.",
-    unsure: "اگر مطمئن نیستید، با 111 تماس بگیرید.",
+    anythingElse: "هر مشکل دیگری که نمی‌توان برای آن صبر کرد: با 111 تماس بگیرید.",
     interpreter: "در تماس با 111 می‌توانید مترجم بخواهید.",
     end: "این صفحه را می‌توانید بعداً هم ببینید. اگر خارج از بریتانیا هستید، با شمارهٔ اورژانس همان کشور تماس بگیرید.",
     goOn: "الان این اتفاق نمی‌افتد. ادامه",
@@ -266,7 +266,7 @@ export default {
   vi: {
     title: "Có ai cần giúp đỡ ngay bây giờ không?",
     now: "Nếu việc này đang xảy ra, xin hãy gọi 999.",
-    unsure: "Nếu quý vị không chắc, xin hãy gọi 111.",
+    anythingElse: "Bất kỳ vấn đề nào khác không thể trì hoãn: xin hãy gọi 111.",
     interpreter: "Khi gọi 111, quý vị có thể yêu cầu thông dịch viên.",
     end: "Quý vị có thể xem trang này sau. Nếu ở ngoài Vương quốc Anh, hãy gọi số điện thoại khẩn cấp tại địa phương.",
     goOn: "Việc này không xảy ra lúc này. Tiếp tục",

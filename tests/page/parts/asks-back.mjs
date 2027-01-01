@@ -248,8 +248,6 @@ export function asksBack(world) {
   test("whoever listens hears the question once, and answers it with the keys alone", async (t) => {
     const page = await open(t, "I live alone near a wood.", { off: true, before: listen });
     await page.waitForFunction(() => said.some((line) => line.includes("asks")));
-    // What another team's website found is told as well, whenever it comes. Here it has had its turn before anybody presses.
-    await page.locator("#found .answered [data-kind=partner]", { hasText: "None of the 6 studies" }).waitFor();
     await page.waitForTimeout(900);
     const said = await page.evaluate(() => globalThis.said.splice(0));
     assert.equal(

@@ -95,7 +95,7 @@ const SAYS = {
       ],
       [
         "September after 6 months",
-        /^\d+ of 100 people like me could kneel down and get up again with little or no difficulty\. \d+ more could, but with more difficulty\. \d+ could not\.$/,
+        /^\d+ of 100 people like me could kneel down and get up again with little or no difficulty\. \d+ if you count those who found it harder\. \d+ could not\.$/,
       ],
     ],
   },
@@ -614,7 +614,7 @@ export function fridge(world) {
       said = [...new Set(turns.map(([words]) => words))];
     const writing = said.filter((words) => / writing\./.test(words));
     assert.deepEqual(writing.toSorted(), [
-      "256 websites, one for each hospital, are writing.",
+      "256 websites that we run are writing.",
       "Sow Clock is writing. It is another team's website.",
       "The evidence desk is writing.",
       "The recovery desk is writing.",
@@ -963,7 +963,7 @@ export function fridge(world) {
     );
     assert.match(
       text,
-      /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(256 hospitals, added up\)\n\n999: Chest pain, trouble breathing/,
+      /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(from NHS answers about 256 hospitals\)\n\n999: Chest pain, trouble breathing/,
     );
   });
 }

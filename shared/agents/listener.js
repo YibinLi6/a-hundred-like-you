@@ -190,10 +190,11 @@ export function forOneWord(llm) {
 
 /** The lines in English. listener-words.js has the same ones in other languages. */
 export const ENGLISH = {
-  // For NOW. The two numbers stand large above their sentences.
+  // For NOW. 999 stands large above its sentence, and it alone: nobody who may be having a stroke is to stop and think
+  // whether it is 111.
   title: "Does somebody need help now?",
   now: "If this is happening now, call 999.",
-  unsure: "If you are not sure, call 111.",
+  anythingElse: "Anything else that can't wait: call 111.", // in small type below. The second half of `today`
   interpreter: "On 111 you can ask for an interpreter.", // for whoever writes in another language. From nhs.uk, "When to use NHS 111 online or call 111", as it stood there on 28 December 2026
   end: "You can come back to this page later. Outside the UK, call the emergency number there.",
   goOn: "It is not happening now. Go on",
@@ -278,14 +279,13 @@ export async function noticeFor(word, code, lines) {
     dir,
     title: say.title,
     goOn: say.goOn,
-    lines: inBoth(() => ["now", "unsure"]),
-    numbers: [
-      { call: "999", says: say.now },
-      { call: "111", says: say.unsure },
-    ],
+    lines: inBoth(() => ["now"]),
+    numbers: [{ call: "999", says: say.now }],
     // In English it is for whoever is with them, so it says again what stands above, and no more than they need.
     below: inBoth((place) =>
-      place > 0 ? ["title", "now", "unsure", "interpreter"] : [...(isEnglish ? [] : ["interpreter"]), "end"],
+      place > 0
+        ? ["title", "now", "anythingElse", "interpreter"]
+        : ["anythingElse", ...(isEnglish ? [] : ["interpreter"]), "end"],
     ),
   };
 }

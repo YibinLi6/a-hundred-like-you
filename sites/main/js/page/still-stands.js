@@ -1,12 +1,12 @@
 // Whether the studies behind our cards still stand. CiteGuard can look that up (citeguard.js): beside the page
-// for the appointment for all the questions there are for it, on each card of the evidence desk, and where the guide offers
-// it. A yes to an offer that names it is enough, too (voice.js).
+// for the appointment for all the questions there are for it, below the cards that the evidence desk has just sent and on each
+// of its cards, and where the guide offers it. Only a tap on one of these asks it.
 
 import { isStudy, studiesBehind } from "../../agents/studies.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { SPACE, t, together } from "../../ui/translate.js";
-import { CARD, QUESTIONS, sayStudies, source, whoFound } from "./studies-words.js";
+import { CARD, QUESTIONS, sayStudies, source, THESE, whoFound } from "./studies-words.js";
 
 const outOfReach = (n) =>
   together(
@@ -33,7 +33,8 @@ const howFar = ({ done, studies }) => t`CiteGuard has looked up ${done}\u00A0of\
  *
  * :param says: () => the element with the words
  */
-async function ask({ citeGuard }, studies, box, says) {
+async function ask({ citeGuard, places }, studies, box, says) {
+  const at = places.now;
   box.style.minHeight = `${box.offsetHeight}px`;
   const asking = citeGuard.ask(studies);
   says().focus({ preventScroll: true });
@@ -43,7 +44,7 @@ async function ask({ citeGuard }, studies, box, says) {
     lines = words.querySelectorAll("p");
   tell(
     [...(lines.length > 0 ? lines : [words])].map((one) => one.textContent).join(" "),
-    () => !words.closest("[hidden]"),
+    () => places.now === at && !words.closest("[hidden]"),
   ); // they may have gone on to another scene
 }
 
@@ -139,12 +140,61 @@ export function stillStands(page) {
 let cardsSoFar = 0; // so that the words of each one have an id of their own
 
 /**
+ * Below the cards that the evidence desk has just sent: one link that has another team's tool check all their studies, and
+ * beside it, small, what goes to whom. Null when there is no study behind them. The cards then say what it has found.
+ */
+export function belowDesk(page, cards) {
+  const { visit, citeGuard } = page,
+    studies = studiesBehind(cards);
+  if (studies.length === 0) return null;
+  const note = el("span", { class: "t-small", id: `studies-${(cardsSoFar += 1)}` }),
+    says = el("p", { tabindex: "-1" });
+  const button = el("button", {
+    class: "words",
+    type: "button",
+    "aria-describedby": note.id,
+    dataset: { careful: "" },
+    onClick: () => {
+      page.story.press(button.textContent);
+      ask(page, sayStudies(visit, cards).open, element, () => says);
+    },
+  });
+  const offered = el("p", {}, button, SPACE, note),
+    element = el("div", { class: "check-studies" }, offered, says);
+
+  function draw() {
+    const { now } = citeGuard,
+      { open, says: found } = sayStudies(visit, cards, THESE),
+      isLooking = Boolean(now?.studies.some(({ url }) => studies.some((one) => one.url === url)));
+    offered.hidden = isLooking || open.length === 0;
+    fill(
+      button,
+      studies.length === 1
+        ? t`Have another team's tool check this study`
+        : t`Have another team's tool check these studies`,
+    );
+    fill(note, offer(open.length));
+    fill(
+      says,
+      isLooking ? t`CiteGuard is looking.` : (found ?? (citeGuard.isSilentOn(open) && outOfReach(studies.length))),
+    );
+    says.hidden = !says.textContent;
+    // A card whose studies have all been withdrawn says so itself, and needs no link.
+    element.hidden = offered.hidden && says.hidden;
+  }
+  const off = citeGuard.onChange(() => (element.isConnected ? draw() : off()));
+  draw();
+  return element;
+}
+
+/**
  * For a card with studies behind it: { first, last }, and nothing for one without. A card of the recovery desk only has the first. `last` belongs below its
  * source, with one quiet button and then what CiteGuard has found. `first` belongs above everything else. It has words in it once a study has been withdrawn.
  *
  * :param question: the element with what the card says to ask, if there is one. Nobody should ask what comes from a withdrawn study
+ * :param isOfferedBelow: one link below the cards offers to have their studies checked, so the card itself offers nothing
  */
-export function onCard(page, card, question) {
+export function onCard(page, card, question, { isOfferedBelow = false } = {}) {
   const { visit, citeGuard } = page,
     studies = studiesBehind([card]),
     isMine = ({ url }) => studies.some((one) => one.url === url);
@@ -173,7 +223,8 @@ export function onCard(page, card, question) {
       { open, says, who, more, citesBad } = sayStudies(visit, [card], CARD),
       isSilent = citeGuard.isSilentOn(open);
     first.hidden = gone.length === 0;
-    last.hidden = !first.hidden;
+    // With one link below all of the cards (belowDesk), a card only says what has been found, or that it is being looked up.
+    last.hidden = !first.hidden || (isOfferedBelow && !says && !now?.studies.some(isMine));
     if (question) question.hidden = !first.hidden;
     fill(
       first,

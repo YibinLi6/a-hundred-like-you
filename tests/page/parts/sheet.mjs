@@ -223,7 +223,7 @@ export function sheet(world) {
     assert.match(paper, /^For my appointment About a new knee/);
     assert.ok(
       paper.includes(
-        `${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${next.value} more could, but with more difficulty. ${last.value} could not. Give or take a few: ${low.value} to ${high.value} of 100. Everyone: ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`,
+        `${example.value} of 100 people like me could kneel down and get up again with little or no difficulty. ${example.value + next.value} if you count those who found it harder. ${last.value} could not. Give or take a few: ${low.value} to ${high.value} of 100. Everyone: ${facts["knee-kneel-everyone"].value}. Counted from ${facts["example-people"].text} women with a disability`,
       ),
       paper,
     );
@@ -239,7 +239,10 @@ export function sheet(world) {
     // Here the visitor speaks. Only a question can say "you", to the surgeon.
     for (const part of [".goals", ".all", "footer"])
       assert.doesNotMatch(
-        (await textOf(page, `#sheet .table ${part}`)).replace(/so I am asking you|A Hundred Like You/g, ""),
+        (await textOf(page, `#sheet .table ${part}`)).replace(
+          /so I am asking you|A Hundred Like You|if you count/g,
+          "",
+        ),
         /\byou\b/i,
       );
     // It is read in this order.

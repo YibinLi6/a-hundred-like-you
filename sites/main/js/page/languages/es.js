@@ -81,7 +81,7 @@ const sentences = {
   "Most hospitals know too few people like you": "La mayoría de los hospitales tienen datos de muy pocas personas como usted",
   "A typical patient finds {1} people like them at their own hospital. In all of England there are {2}.": "Lo típico es encontrar a {1} personas parecidas en el propio hospital. En toda Inglaterra hay {2}.",
   "about {1}": "unas {1}",
-  "So we made {1} small websites, one for each hospital. When you ask, your browser adds up the answers from all of them.": "Por eso hicimos {1} pequeñas páginas web, una por cada hospital. Cuando usted pregunta, su navegador suma las respuestas de todas.",
+  "So we made {1} small websites, one for each hospital, and we run them all. When you ask, your browser adds up the answers from all of them.": "Por eso hicimos {1} pequeñas páginas web, una por cada hospital, y las gestionamos todas nosotros. Cuando usted pregunta, su navegador suma las respuestas de todas.", // not read yet
   "A few people wait at one desk. Behind them a crowd stands as far as the horizon.": "Unas pocas personas esperan ante un mostrador. Detrás de ellas hay una multitud que llega hasta el horizonte.",
   "Why not one public list?": "¿Por qué no una sola lista pública?",
   "There is one. But where somebody could be recognised, NHS England has to blank out their age and sex. That is {1} of {2} people.": "Ya existe una. Pero cuando se podría reconocer a alguien, NHS England tiene que dejar en blanco su edad y su sexo. Eso pasa con {1} de {2} personas.",
@@ -107,7 +107,7 @@ const sentences = {
   "Another website": "Otra página web",
   "How many people can kneel after a new knee?": "¿Cuántas personas pueden arrodillarse con una prótesis de rodilla?",
   "{1} on this page": "{1} en esta página",
-  "About six months after a new knee, {1} people could kneel down and get up again with little or no difficulty. 41 more could, but with more difficulty. 29 could not.": "Unos seis meses después de recibir una prótesis de rodilla, {1} personas podían arrodillarse y volver a levantarse con poca o ninguna dificultad. Otras 41 podían con más dificultad. 29 no podían.",
+  "About six months after a new knee, {1} people could kneel down and get up again with little or no difficulty. 71 if you count those who found it harder. 29 could not.": "Unos seis meses después de recibir una prótesis de rodilla, {1} personas podían arrodillarse y volver a levantarse con poca o ninguna dificultad. Son 71 si se cuenta a quienes les costó más. 29 no podían.", // not read yet
   "Your answers stay here": "Sus respuestas se quedan aquí",
   "You can turn the AI off. There are no accounts and no cookies, and we don't count your visit.": "Puede desactivar la IA. No hay cuentas ni cookies, y no registramos su visita.",
   "A woman at home in her armchair, with the newspaper and a cup of tea.": "Una mujer en casa, en su sillón, con el periódico y una taza de té.",
@@ -398,7 +398,7 @@ const sentences = {
   "Why {1} hospitals?": "¿Por qué {1} hospitales?",
   "Most hospitals have too few people like you to tell. Added up, they are enough.": "En la mayoría de los hospitales hay muy pocas personas como usted para saberlo. Sumadas todas, son suficientes.",
   "One hospital alone leaves more to chance than all of them together.": "Con un solo hospital, la cifra depende más del azar que con todos juntos.",
-  "At one hospital": "En un solo hospital",
+  "At one hospital, on average": "En un solo hospital, de media", // not read yet
   "All {1} together": "Los {1} juntos",
   "{1} people like you": "{1} personas como usted",
   "about one person like you": "más o menos una persona como usted",
@@ -497,6 +497,17 @@ const sentences = {
   "fewer than 1": "menos de 1",
   "more than 99": "más de 99",
   "{1} of 100": "{1} de cada 100",
+  "{1} if you count those who found it harder.": { one: "Si se cuenta a quienes les costó más, es {1}.", other: "Si se cuenta a quienes les costó más, son {1}." },
+  "{1} if you count those who had mild pain.": { one: "Si se cuenta a quienes tenían un dolor leve, es {1}.", other: "Si se cuenta a quienes tenían un dolor leve, son {1}." },
+  "{1} if you count those who had it on some nights.": { one: "Si se cuenta a quienes lo tenían algunas noches, es {1}.", other: "Si se cuenta a quienes lo tenían algunas noches, son {1}." },
+  "{1} if you count those who could walk for 5 to 15 minutes.": { one: "Si se cuenta a quienes podían caminar de 5 a 15 minutos, es {1}.", other: "Si se cuenta a quienes podían caminar de 5 a 15 minutos, son {1}." },
+  "{1} if you count those who could, but with moderate pain.": { one: "Si se cuenta a quienes podían, pero con un dolor moderado, es {1}.", other: "Si se cuenta a quienes podían, pero con un dolor moderado, son {1}." },
+  "{1} if you count those who often limped.": { one: "Si se cuenta a quienes cojeaban a menudo, es {1}.", other: "Si se cuenta a quienes cojeaban a menudo, son {1}." },
+  "{1} if you count those for whom pain got in the way moderately.": { one: "Si se cuenta a aquellas personas a quienes el dolor se lo dificultaba moderadamente, es {1}.", other: "Si se cuenta a aquellas personas a quienes el dolor se lo dificultaba moderadamente, son {1}." },
+  "{1} if you count those who often felt it.": { one: "Si se cuenta a quienes lo sentían a menudo, es {1}.", other: "Si se cuenta a quienes lo sentían a menudo, son {1}." },
+  "{1} if you count those who said a little better.": { one: "Si se cuenta a quienes dijeron que estaban un poco mejor, es {1}.", other: "Si se cuenta a quienes dijeron que estaban un poco mejor, son {1}." },
+  "{1} if you count those who called it fair.": { one: "Si se cuenta a quienes dijeron que era regular, es {1}.", other: "Si se cuenta a quienes dijeron que era regular, son {1}." },
+  "{1} if you count those who had it on some days.": { one: "Si se cuenta a quienes los tenían algunos días, es {1}.", other: "Si se cuenta a quienes los tenían algunos días, son {1}." },
   "{1} of 100 people like you": "{1} de cada 100 personas como usted",
   "{1} of 100 people": "{1} de cada 100 personas",
   "about six months after {1}": "unos seis meses después de recibir {1}",
@@ -567,8 +578,8 @@ const sentences = {
   "Adding up {1} hospitals, region by region: {2}, {3}.": "Sumando los datos de {1} hospitales, región por región: {2}, {3}.",
   "{1} people like you so far": "{1} personas como usted hasta ahora",
   "{1} people so far": "{1} personas hasta ahora",
-  "One hospital alone has about one person like you. Too few.": "Un solo hospital tiene más o menos a una persona como usted. Es muy poco.",
-  "One hospital alone has about {1} people like you. Too few.": "Un solo hospital tiene a unas {1} personas como usted. Muy pocas.",
+  "One hospital alone has about one person like you, on average. Too few.": "De media, un solo hospital tiene más o menos a una persona como usted. Es muy poco.", // not read yet
+  "One hospital alone has about {1} people like you, on average. Too few.": "De media, un solo hospital tiene a unas {1} personas como usted. Muy pocas.", // not read yet
   "Most hospitals have nobody like you.": "La mayoría de los hospitales no tienen a nadie como usted.",
   "Together {1}.": "Todos juntos: {1}.",
   "hospitals can be counted": "hospitales pueden incluirse en el recuento",
@@ -1239,6 +1250,8 @@ const sentences = {
   "CiteGuard, another team's website, can look it up. We send it only the number of the study.": "CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envía el número del estudio.",
   "CiteGuard, another team's website, can look it up. We send it only the numbers of the studies.": "CiteGuard, la página web de otro equipo, puede consultarlo. Allí solo se envían los números de los estudios.",
   "Ask CiteGuard": "Preguntar a CiteGuard",
+  "Have another team's tool check this study": "Que la herramienta de otro equipo revise este estudio", // not read yet
+  "Have another team's tool check these studies": "Que la herramienta de otro equipo revise estos estudios", // not read yet
   "CiteGuard is looking.": "CiteGuard lo está consultando.",
   "CiteGuard has looked up {1} of {2}.": "CiteGuard ha consultado {1} de {2}.",
   "The study behind these questions has not been withdrawn.": "El estudio en el que se basan estas preguntas no ha sido retirado.",
@@ -1367,7 +1380,6 @@ const sentences = {
   "Don't send": "No enviar",
   "our two other websites": "dos webs nuestras",
   "We send only these words.": "Solo enviamos estas palabras.",
-  "Then CiteGuard, by another team, checks the studies by number.": "Luego CiteGuard, de otro equipo, comprueba los estudios por su número.",
   "Ask our two other websites": "Consultar dos webs nuestras",
   "Ask our recovery website": "Consultar: recuperación",
   "Ask our research website": "Consultar: investigación",
@@ -1448,6 +1460,7 @@ const sentences = {
   "Saw {1} and offered to ask {2}.": "Vio {1} y se ofreció a preguntar a {2}.",
   "Offered to ask {1}.": "Se ofreció a preguntar a {1}.",
   "Asked {1}, without an AI.": "Preguntó a {1}, sin IA.",
+  "Passed your answer on to {1}. That needs no AI.": "Pasó su respuesta a {1}. No hace falta ninguna IA para eso.", // not read yet
   "It sent {1} of its {2} cards.": "Envió {1} de sus {2} fichas.",
   "It has no card on this.": "No tiene ninguna ficha sobre esto.",
   "Put in the number itself. The AI only said where it goes.": "Puso el número directamente. La IA solo indicó dónde va.",
@@ -1485,8 +1498,8 @@ const sentences = {
   "1 silent website": "1 web sin respuesta",
   "{1} of {2} sites": "{1} de {2} webs",
   "{1} websites": "{1} webs",
-  "Your browser has just added up the answers from": "Su navegador acaba de sumar las respuestas de",
-  "{1} websites, one for each hospital": { one: "{1} página web, una por cada hospital", other: "{1} páginas web, una por cada hospital" },
+  "Your browser has just added up NHS answers from": "Su navegador acaba de sumar respuestas del NHS de", // not read yet
+  "{1} websites that we run": { one: "{1} página web nuestra", other: "{1} páginas web nuestras" }, // not read yet
   "{1} hospitals, {2}": { one: "{1} hospital, {2}", other: "{1} hospitales, {2}" },
   "added up": "sumados",
   "left out": "fuera de la suma",
@@ -1503,7 +1516,7 @@ const sentences = {
   "For each question, your browser fetched {1} files, one for each region.": "Para cada pregunta, su navegador ha cargado {1} archivos, uno por cada región.",
   "Each holds the hidden tables of all its hospitals, and your browser added them up.": "Cada archivo contiene las tablas ocultas de todos los hospitales de una región, y su navegador las ha sumado.",
   "You can add up all {1} yourself on {2}.": "Puede sumar las {1} por su cuenta aquí: {2}.",
-  "We built all {1} websites ourselves, from public records. No hospital runs one yet. {2}.": "Las {1} páginas las hicimos nosotros, con datos públicos. Ningún hospital lleva todavía la suya. {2}.",
+  "There is one website for each hospital. We built and run all {1}, from public records. No hospital takes part yet. {2}.": "Hay una página web por cada hospital. Las {1} las hemos hecho y las gestionamos nosotros, con datos públicos. Todavía no participa ningún hospital. {2}.", // not read yet
   "Any hospital can try it": "Cualquier hospital puede probarlo",
   "{1} other website": "{1} página web más",
   "{1} other websites": "{1} páginas web más",
@@ -1685,7 +1698,7 @@ const sentences = {
   "I don't know yet": "Aún no se sabe",
   "our websites for the hospitals": "nuestras páginas sobre los hospitales",
   "{1} is writing.": "{1} está escribiendo.",
-  "{1} websites, one for each hospital, are writing.": "{1} páginas web, una por cada hospital, están escribiendo.",
+  "{1} websites that we run are writing.": "{1} páginas web nuestras están escribiendo.", // not read yet
   "It is another team's website.": "Es una página web de otro equipo.",
   "What to do before and after, month by month.": "Qué hacer antes y después, mes a mes.",
   "What to do before and after, month by month. Which joint is it?": "Qué hacer antes y después, mes a mes. ¿Qué articulación es?",
@@ -1727,7 +1740,7 @@ const sentences = {
   "Three websites filled it in.": "La han rellenado tres páginas web.",
   "{1} websites filled it in.": "La han rellenado {1} páginas web.",
   "{1} is another team's.": "{1} es de otro equipo.",
-  "{1} hospitals, added up": "{1} hospitales, sumados",
+  "from NHS answers about {1} hospitals": "según respuestas al NHS sobre {1} hospitales", // not read yet
   "our websites for {1} hospitals": "nuestras páginas sobre {1} hospitales",
   "This page was filled in by {1}.": "Esta hoja se ha rellenado con datos de {1}.",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.",

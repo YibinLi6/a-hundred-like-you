@@ -527,11 +527,12 @@ test(
         if (seen.has(text)) return;
         seen.add(text);
         assert.equal(backTo(text, "mum"), before[i], id);
-        assert.doesNotMatch(text.replaceAll("you said", ""), /\byou\b/i, id);
+        // "if you count those who ..." speaks to nobody in particular, and stays as it is.
+        assert.doesNotMatch(text.replaceAll("you said", "").replaceAll("if you count", ""), /\byou\b/i, id);
         assert.doesNotMatch(text, /\b(?:he|she|him|her|his|hers)\b|mum (?:have|are|do)\b/i, id);
         const mine = asMe(before[i], "mum"),
           me = asMe(before[i]);
-        assert.doesNotMatch(`${mine} ${me}`, /\byour?\b/i, id);
+        assert.doesNotMatch(`${mine} ${me}`.replaceAll("if you count", ""), /\byour?\b/i, id);
         assert.doesNotMatch(mine, /\bme\b|\bI (?!said)/, id);
         assert.doesNotMatch(`${text} ${mine} ${me}`, /\blike (?:you|I) said\b/, id);
         const [theirs, onSheet] = [forWhom, asMe].map((change) => change(before[i], THEM));

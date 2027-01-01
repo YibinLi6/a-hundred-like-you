@@ -99,7 +99,7 @@ One at a time, with large buttons, and each can be skipped. Then it says how man
 ### The answer
 
 > **12 of 100 people like you** could kneel down and get up again with little or no difficulty, about six
-> months after a new knee. 30 more could, but with more difficulty. 58 could not. Some never try it.
+> months after a new knee. 42 if you count those who found it harder. 58 could not. Some never try it.
 
 Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the others stand.
 
@@ -116,7 +116,7 @@ Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the 
   can say what caused it. Compare each row with the first one." Sorted by size, the rows would look like
   steps that add up, so they stand in the order in which the visitor was asked. On a phone they wait
   behind one line.
-- **Why 256 hospitals?** About 39 women like her had their operation at one hospital. They stand beside all 10,068, drawn
+- **Why 256 hospitals?** The line on top of the answer opens a window, and from there a button leads here. On average, about 39 women like her had their operation at one hospital. They stand beside all 10,068, drawn
   equally large. With so few, chance alone could make her figure 3 of 100, or 23. Added up, it is 9 to 16. Some
   lines of one hospital's table have very few people, so each desk hides its table, and only a region's sum can be read.
   The last line there leads to the page where anybody can add up all 256.
@@ -215,8 +215,7 @@ none. So the first screen names 999 for everybody.
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
 **The guide asks by itself.** Somebody writes "I live alone. I want to kneel in my garden again." Next to the
-answer the guide says: *You wrote "I live alone". Shall I ask our two other websites? We send only these words.
-Then CiteGuard, by another team, checks the studies by number.* Two letters show the words, one for the recovery
+answer the guide says: *You wrote "I live alone". Shall I ask our two other websites? We send only these words.* Two letters show the words, one for the recovery
 desk and one for the evidence desk. Nothing goes without a yes. On a phone a button says what one gets and who
 would be asked (*Tips for living alone. Ask our two other websites*), and the tap on it shows the words first.
 Whoever reads on down the page finds the offer folded to one quiet line. When both have answered, the visitor
@@ -224,6 +223,10 @@ sees them hand over their cards. Above these stand the names of all three websit
 each desk has sent, the words that it got for them, and what CiteGuard has found. In a large window the second desk's
 cards begin further down, so the title of its first card stands there, too. Whoever has read on meanwhile isn't taken
 there, and finds a button.
+
+**Another team's tool can check the studies.** Where the evidence desk's answer names its studies, one link
+stands below them, *Have another team's tool check these studies*, and beside it, small, what would be sent and
+to whom: CiteGuard gets only the numbers of the studies. Only a tap asks it.
 
 **And one of them asks something back.** The recovery desk has a card on stairs, but it can't know whether somebody
 has any: *Do you have stairs at home?* Our guide has read the visitor's words, so it passes the question on only

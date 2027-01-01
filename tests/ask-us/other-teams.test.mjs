@@ -36,7 +36,13 @@ test("the figures that other sites passed on are the ones we count", { skip: NEE
       await answerRequest(request, { count, words: new Words(count.catalogue), site: `${originsOf("prod").main}/` }),
     );
   const hasAllOf = async (request, passedOn) => {
-    const counted = numbersIn(await ask(request)),
+    const reply = await ask(request);
+    // We then said "41 more could, but with more difficulty". Now the reply says how many it is with those: 30 of 100,
+    // and "71 if you count those who found it harder". So the 41 they passed on is the difference.
+    const between = [...reply.matchAll(/(\d+) of 100 [^.]*\. (\d+) if you count those /g)].map(([, one, both]) =>
+        String(both - one),
+      ),
+      counted = [...numbersIn(reply), ...between],
       said = figuresIn(passedOn);
     assert.ok(said.length >= 3, request);
     for (const number of said) assert.ok(counted.includes(number), `${number} is not in our reply to: ${request}`);

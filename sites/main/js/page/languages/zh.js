@@ -83,7 +83,7 @@ const sentences = {
   "Most hospitals know too few people like you": "大多数医院里，像您这样的人太少",
   "A typical patient finds {1} people like them at their own hospital. In all of England there are {2}.": "通常，一位患者在自己的医院里能找到{1}个和自己相似的人。整个英格兰则有{2}个。",
   "about {1}": "约{1}",
-  "So we made {1} small websites, one for each hospital. When you ask, your browser adds up the answers from all of them.": "所以我们做了{1}个小网站，每家医院对应一个。您提问时，您的浏览器会把所有网站的答案加在一起。",
+  "So we made {1} small websites, one for each hospital, and we run them all. When you ask, your browser adds up the answers from all of them.": "所以我们做了{1}个小网站，每家医院对应一个，全部由我们运行。您提问时，浏览器会把所有网站的回答加在一起。", // not read yet
   "A few people wait at one desk. Behind them a crowd stands as far as the horizon.": "几个人在一个柜台前等候。他们身后站着一大群人，一直到天边。",
   "Why not one public list?": "为什么不用一份公开的总表？",
   "There is one. But where somebody could be recognised, NHS England has to blank out their age and sex. That is {1} of {2} people.": "其实有一份。但只要有可能认出某个人，NHS England就必须把年龄和性别留空。{2}人中有{1}人是这样。",
@@ -109,7 +109,7 @@ const sentences = {
   "Another website": "另一个网站",
   "How many people can kneel after a new knee?": "换膝关节后，有多少人能跪下？",
   "{1} on this page": "本页的{1}",
-  "About six months after a new knee, {1} people could kneel down and get up again with little or no difficulty. 41 more could, but with more difficulty. 29 could not.": "换膝关节约六个月后，{1}能跪下再站起来，没有困难或只有一点困难。另有41人能做到，但困难更大。29人做不到。",
+  "About six months after a new knee, {1} people could kneel down and get up again with little or no difficulty. 71 if you count those who found it harder. 29 could not.": "换膝关节约六个月后，{1}能跪下再站起来，没有困难或只有一点困难。算上觉得比较吃力的人，是71人。29人做不到。", // not read yet
   "Your answers stay here": "您的回答留在这里",
   "You can turn the AI off. There are no accounts and no cookies, and we don't count your visit.": "您可以关掉AI。这里不用注册，也没有Cookie，我们也不统计您的访问。",
   "A woman at home in her armchair, with the newspaper and a cup of tea.": "一位女士坐在家里的扶手椅上，拿着报纸，旁边有一杯茶。",
@@ -396,7 +396,7 @@ const sentences = {
   "Why {1} hospitals?": "为什么要看{1}家医院？",
   "Most hospitals have too few people like you to tell. Added up, they are enough.": "大多数医院里像您这样的人太少，看不出来。加在一起就够了。",
   "One hospital alone leaves more to chance than all of them together.": "只看一家医院，数字比所有医院加在一起更容易碰巧偏高或偏低。",
-  "At one hospital": "在一家医院",
+  "At one hospital, on average": "平均在一家医院", // not read yet
   "All {1} together": "{1}家加在一起",
   "{1} people like you": "{1}个像您这样的人",
   "about one person like you": "大约一个像您这样的人",
@@ -495,6 +495,17 @@ const sentences = {
   "fewer than 1": "不到1",
   "more than 99": "超过99",
   "{1} of 100": "每100人中有{1}人",
+  "{1} if you count those who found it harder.": "算上觉得更难的人，是{1}人。",
+  "{1} if you count those who had mild pain.": "算上有轻微疼痛的人，是{1}人。",
+  "{1} if you count those who had it on some nights.": "算上有些夜里会痛的人，是{1}人。",
+  "{1} if you count those who could walk for 5 to 15 minutes.": "算上能走5到15分钟的人，是{1}人。",
+  "{1} if you count those who could, but with moderate pain.": "算上能做到、但有中度疼痛的人，是{1}人。",
+  "{1} if you count those who often limped.": "算上经常跛行的人，是{1}人。",
+  "{1} if you count those for whom pain got in the way moderately.": "算上受疼痛中度妨碍的人，是{1}人。",
+  "{1} if you count those who often felt it.": "算上经常有这种感觉的人，是{1}人。",
+  "{1} if you count those who said a little better.": "算上说好了一点的人，是{1}人。",
+  "{1} if you count those who called it fair.": "算上认为一般的人，是{1}人。",
+  "{1} if you count those who had it on some days.": "算上有些日子会痛的人，是{1}人。",
   "{1} of 100 people like you": "每100个像您这样的人中，有{1}人",
   "{1} of 100 people": "每100人中有{1}人",
   "about six months after {1}": "{1}约六个月后",
@@ -537,8 +548,8 @@ const sentences = {
   "Adding up {1} hospitals, region by region: {2}, {3}.": "正在把{1}家医院的数字逐个地区加起来：{2}，{3}。",
   "{1} people like you so far": "目前有{1}个像您这样的人",
   "{1} people so far": "目前有{1}人",
-  "One hospital alone has about one person like you. Too few.": "单独一家医院里，像您这样的人大约只有一个。太少了。",
-  "One hospital alone has about {1} people like you. Too few.": "单独一家医院里，像您这样的人大约有{1}个。太少了。",
+  "One hospital alone has about one person like you, on average. Too few.": "平均下来，单独一家医院里像您这样的人大约只有一个。太少了。", // not read yet
+  "One hospital alone has about {1} people like you, on average. Too few.": "平均下来，单独一家医院里像您这样的人大约有{1}个。太少了。", // not read yet
   "Most hospitals have nobody like you.": "大多数医院里，没有一个像您这样的人。",
   "Together {1}.": "加在一起：{1}。",
   "hospitals can be counted": "家医院可以统计",
@@ -1191,6 +1202,8 @@ const sentences = {
   "CiteGuard, another team's website, can look it up. We send it only the number of the study.": "另一个团队的网站CiteGuard可以查。发给它的只有这项研究的编号。",
   "CiteGuard, another team's website, can look it up. We send it only the numbers of the studies.": "另一个团队的网站CiteGuard可以查。发给它的只有这些研究的编号。",
   "Ask CiteGuard": "问CiteGuard",
+  "Have another team's tool check this study": "请另一个团队的工具查一查这项研究", // not read yet
+  "Have another team's tool check these studies": "请另一个团队的工具查一查这些研究", // not read yet
   "CiteGuard is looking.": "CiteGuard正在查。",
   "CiteGuard has looked up {1} of {2}.": "{2}项中，CiteGuard已经查了{1}项。",
   "The study behind these questions has not been withdrawn.": "这些问题依据的那项研究没有被撤回。",
@@ -1319,7 +1332,6 @@ const sentences = {
   "Don't send": "不发送",
   "our two other websites": "我们的另外两个网站",
   "We send only these words.": "我们只发这些文字。",
-  "Then CiteGuard, by another team, checks the studies by number.": "然后，另一个团队的CiteGuard会按编号核查这些研究。",
   "Ask our two other websites": "问我们的另外两个网站",
   "Ask our recovery website": "问我们的康复网页",
   "Ask our research website": "问我们的医学研究网页",
@@ -1400,6 +1412,7 @@ const sentences = {
   "Saw {1} and offered to ask {2}.": "看到{1}，提出可以去问{2}。",
   "Offered to ask {1}.": "提出可以去问{1}。",
   "Asked {1}, without an AI.": "问了{1}，没有用AI。",
+  "Passed your answer on to {1}. That needs no AI.": "把您的回答转给了{1}。这一步不需要AI。", // not read yet
   "It sent {1} of its {2} cards.": "它从{2}张卡片中发来了{1}张。",
   "It has no card on this.": "它没有这方面的卡片。",
   "Put in the number itself. The AI only said where it goes.": "数字是本页自己填的。AI只标出了位置。",
@@ -1437,8 +1450,8 @@ const sentences = {
   "1 silent website": "1个没有回答的网站",
   "{1} of {2} sites": "{2}个网站中的{1}个",
   "{1} websites": "{1}个网站",
-  "Your browser has just added up the answers from": "您的浏览器刚刚汇总的答案来自",
-  "{1} websites, one for each hospital": "{1}个网站，每家医院对应一个",
+  "Your browser has just added up NHS answers from": "您的浏览器刚刚把NHS的问卷回答加在一起，来自", // not read yet
+  "{1} websites that we run": "我们运行的{1}个网站", // not read yet
   "{1} hospitals, {2}": "{1}家医院，{2}",
   "added up": "已加在一起",
   "left out": "没有算进去",
@@ -1452,7 +1465,7 @@ const sentences = {
   "For each question, your browser fetched {1} files, one for each region.": "每个问题，您的浏览器都取回{1}个文件，每个地区各一个。",
   "Each holds the hidden tables of all its hospitals, and your browser added them up.": "每个文件里存着那个地区所有医院的隐藏表格，您的浏览器把它们加在了一起。",
   "You can add up all {1} yourself on {2}.": "您可以在{2}那一页，自己把全部{1}个加起来。",
-  "We built all {1} websites ourselves, from public records. No hospital runs one yet. {2}.": "全部{1}个网站都是我们根据公开的记录自己做的。现在还没有医院自己管理这样的网站。{2}。",
+  "There is one website for each hospital. We built and run all {1}, from public records. No hospital takes part yet. {2}.": "每家医院对应一个网站。这{1}个网站都是我们用公开记录做的，也由我们运行。目前还没有医院参与。{2}。", // not read yet
   "Any hospital can try it": "任何医院都可以试一试",
   "{1} other website": "另外{1}个网站",
   "{1} other websites": "另外{1}个网站",
@@ -1671,7 +1684,7 @@ const sentences = {
   "I don't know yet": "还不知道",
   "our websites for the hospitals": "我们为各家医院做的网站",
   "{1} is writing.": "{1}正在填写。",
-  "{1} websites, one for each hospital, are writing.": "{1}个网站正在填写，每家医院对应一个。",
+  "{1} websites that we run are writing.": "我们运行的{1}个网站正在填写。", // not read yet
   "It is another team's website.": "它是另一个团队的网站。",
   "What to do before and after, month by month.": "手术前后，每个月该做什么。",
   "What to do before and after, month by month. Which joint is it?": "手术前后，每个月该做什么。是哪个关节？",
@@ -1713,7 +1726,7 @@ const sentences = {
   "Three websites filled it in.": "已由三个网站填好。",
   "{1} websites filled it in.": "已由{1}个网站填好。",
   "{1} is another team's.": "{1}是另一个团队的。",
-  "{1} hospitals, added up": "{1}家医院合计",
+  "from NHS answers about {1} hospitals": "来自NHS关于{1}家医院的问卷", // not read yet
   "our websites for {1} hospitals": "我们为{1}家医院做的网站",
   "This page was filled in by {1}.": "填写这一页的有：{1}。",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。",

@@ -79,8 +79,9 @@ export const sayPeople = ({ people }) => (people === 1 ? t`1 person` : t`${peopl
  *   when      "about six months after a new knee"
  *   sentence  all of that as one sentence
  *   others    what became of everybody else, from best to worst, as sentences to stand right after it:
- *             [{ of100: 30, text: "30 more could, but with more difficulty." }, { of100: 58, text:
- *             "58 could not." }]. With the headline they make 100. A `text` is "" when it is nobody.
+ *             [{ of100: 30, text: "42 if you count those who found it harder." }, { of100: 58, text:
+ *             "58 could not." }]. The first says the two together, 12 and 30; `of100` is the group alone. With the
+ *             headline the groups make 100. A `text` is "" when it is nobody.
  *             The number in it is { of100, text }, so that a page can make it stand out
  *   partly    how many of them came close, for a picture: all of `others` but the last, or 0
  *   counts    what counts: 'That counts everyone who answered "With a little difficulty" or "Yes, easily".'
@@ -147,12 +148,43 @@ export function sayAnswer(question, answer) {
 }
 
 /**
+ * What those who came close add up to, with everybody whom the headline counts: "42 if you count those who
+ * found it harder." Two numbers side by side, "30 more could" beside "Everyone: 30 of 100", read like one
+ * number said twice. By the catalogue's words for those who came close.
+ */
+const WITH_THOSE = {
+  "{n} more could, but with more difficulty.": (n) => t`${n} if you count those who found it harder.`,
+  "{n} more could, but with more trouble.": (n) => t`${n} if you count those who found it harder.`,
+  "{n} more had mild pain.": (n) => t`${n} if you count those who had mild pain.`,
+  "{n} had it on some nights.": (n) => t`${n} if you count those who had it on some nights.`,
+  "{n} more could walk for 5 to 15 minutes.": (n) => t`${n} if you count those who could walk for 5 to 15 minutes.`,
+  "{n} more could, but with moderate pain.": (n) => t`${n} if you count those who could, but with moderate pain.`,
+  "{n} often limped.": (n) => t`${n} if you count those who often limped.`,
+  "For {n}, pain got in the way moderately.": (n) =>
+    t`${n} if you count those for whom pain got in the way moderately.`,
+  "{n} often felt it.": (n) => t`${n} if you count those who often felt it.`,
+  "{n} more said a little better.": (n) => t`${n} if you count those who said a little better.`,
+  "{n} called it fair.": (n) => t`${n} if you count those who called it fair.`,
+  "{n} had it on some days.": (n) => t`${n} if you count those who had it on some days.`,
+};
+
+/**
  * "12 of 100 could" sounds as if the other 88 could not. So the others are never left to guesswork:
  * the catalogue has a sentence for each group of them. Without one, their answers have to do.
  */
 function sayOthers(question, step) {
-  return othersOf(question).map((group, i) => {
+  return othersOf(question).map((group, i, groups) => {
     const { people, of100 } = step.others[i];
+    const withThose = i === 0 && groups.length === 2 && WITH_THOSE[group.text];
+    if (withThose) {
+      // With nobody left over it is all hundred, and that is said as it is.
+      const sum = ofHundred(step.share) + of100,
+        all = sum === 100 && step.others[1].people === 0;
+      const figure = all ? { of100: sum, text: sum } : inFigures(sum);
+      const counted = sum < 100 ? figure : t`${figure} of ${100}`;
+      // Where they round to nobody, it would be the headline over again.
+      return { of100, text: people > 0 && of100 > 0 ? capital(withThose(counted)) : "" };
+    }
     // After "89 of 100 could", "5 could not" is clear. "Fewer than 1 could not" needs the hundred once more. Its gap
     // is for the languages in which this is said in another way than sayFigure(), because a verb comes behind it.
     const number = of100 > 0 && of100 < 100 ? inFigures(of100) : t`${inFigures(of100)} of ${100}`;

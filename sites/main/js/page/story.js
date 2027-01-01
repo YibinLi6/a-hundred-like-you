@@ -197,9 +197,10 @@ function doneByPage(act, page, before) {
       const whom = list(sites.map(({ kind, name }) => DESKS[kind] ?? name));
       return line(quotes.length ? t`Saw ${quoted(quotes)} and offered to ask ${whom}.` : t`Offered to ask ${whom}.`);
     }
-    case "asked":
+    case "asked": {
+      const desk = DESKS[act.entry.whose] ?? act.entry.site;
       return inTurn(
-        t`Asked ${DESKS[act.entry.whose] ?? act.entry.site}, without an AI.`,
+        act.entry.isAnswer ? t`Passed your answer on to ${desk}. That needs no AI.` : t`Asked ${desk}, without an AI.`,
         act.entry.whose === "partner" && t`It is another team's website.`,
         isOurs(act.entry),
         ...brought(act, {
@@ -207,6 +208,7 @@ function doneByPage(act, page, before) {
           none: t`It has no card on this.`,
         }),
       );
+    }
     case "filled in":
       return [
         struck.length > 0 && [

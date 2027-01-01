@@ -50,12 +50,6 @@ const ASK_ONE = {
 /** The websites that these offers go to, each of them once. */
 const sitesOf = (offers) => [...new Map(offers.map(({ site }) => [site.host, site])).values()];
 
-/**
- * Whether a yes to these offers also lets CiteGuard, another team's website, check the studies that come back. The offer
- * names it then. A yes to anything that doesn't name it is none for CiteGuard.
- */
-export const alsoChecks = (offers) => offers.some(({ site }) => site.kind === "evidence");
-
 /** So many characters of what they wrote are enough to know which sentence is meant. Of two sentences the first is. */
 const ENOUGH = 48;
 function reminder(quote) {
@@ -90,7 +84,6 @@ export function offerOf(offers, { isHers = false } = {}) {
     more: [
       isOne && areOurs && el("span", { class: "spare" }, t`It's one of our own websites.`),
       t`We send only these words.`,
-      alsoChecks(offers) && t`Then CiteGuard, by another team, checks the studies by number.`,
       inWhichLanguage(sites),
     ].filter(Boolean),
     about,
@@ -164,7 +157,7 @@ const fromWebsites = ({ isFromEach }) =>
  * :param all: how many there are
  * :param own: what fromWebsites takes, or false where the tables of a region come in one file
  */
-export function aboutDesks(regions, all, own = false) {
+export function aboutDesks(regions, all, own = false, why = null) {
   const files = regions.filter(({ ok, reason }) => ok || reason === "apart").length,
     some = inWords(files); // one that doesn't fit the others has come, too
   const fetched =
@@ -176,18 +169,21 @@ export function aboutDesks(regions, all, own = false) {
         ? t`For each question, your browser fetched one file, one for each region.`
         : t`For each question, your browser fetched ${some} files, one for each region.`;
   return [
+    // First of all whose websites these are: the line on top of the answer names so many, and no hospital is among us.
     el(
       "p",
       { class: "t-label" },
+      t`There is one website for each hospital. We built and run all ${all}, from public records. No hospital takes part yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`,
+    ),
+    // Why so many: the part of the answer that shows it.
+    why && el("p", {}, el("button", { class: "words", type: "button", onClick: why }, t`Why ${all} hospitals?`)),
+    el(
+      "p",
+      {},
       own
         ? fromWebsites(own)
         : together(fetched, t`Each holds the hidden tables of all its hospitals, and your browser added them up.`),
     ),
     el("p", {}, t`You can add up all ${all} yourself on ${el("a", { href: "check/" }, t`Check our work`)}.`),
-    el(
-      "p",
-      {},
-      t`We built all ${all} websites ourselves, from public records. No hospital runs one yet. ${el("a", { href: "kit/" }, t`Any hospital can try it`)}.`,
-    ),
   ];
 }

@@ -193,7 +193,7 @@ export function manyPeople(page, { part, proof }) {
           : t`One hospital alone leaves more to chance than all of them together.`,
       );
       fill(yourself, t`You can add up all ${desks} yourself on ${el("a", { href: proof }, t`Check our work`)}.`);
-      fill(one.name, t`At one hospital`);
+      fill(one.name, t`At one hospital, on average`);
       fill(all.name, t`All ${desks} together`);
       fill(all.who, isLike ? said(t`${people} people like you`) : t`${people} people`);
       fill(one.who, isLike ? said(alike(few)) : others(few));

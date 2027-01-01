@@ -5,7 +5,7 @@
 import { reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
-import { t, together } from "../../ui/translate.js";
+import { t } from "../../ui/translate.js";
 import { answered, howLong } from "./answered.js";
 import { nameOf, pageOf, WHOSE, WRITTEN_BY } from "./asking.js";
 import { bubble } from "./asks-back.js";
@@ -15,6 +15,7 @@ import { AFTER, canFly, fly } from "./flight.js";
 import { figureLeaf, leafOf, theirWords } from "./leaves.js";
 import { loneFigure } from "./lone.js";
 import { onward } from "./onward.js";
+import { belowDesk } from "./still-stands.js";
 
 /** Who has answered, in one sentence: `name` when it is one, and otherwise how many. Whose they are stands on each desk. */
 const sayWho = (n, name) =>
@@ -59,7 +60,8 @@ export function found(page) {
   /** Who has something for the visitor, in the order in which it was sent. `leaves` says it, and is short when there are others. */
   function sendersOf(refs) {
     const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []);
-    const theirs = agents.log.filter((entry) => refs.includes(replyRef(entry)));
+    const theirs = agents.log.filter((entry) => refs.includes(replyRef(entry))),
+      hasEvidence = cards.some(({ desk }) => desk === "evidence");
     return [
       ...theirs.map((entry) => ({
         kind: "partner",
@@ -91,16 +93,21 @@ export function found(page) {
           refs: theirs,
           took: howLong(agents.log, theirs),
           says: kind === "recovery" && isAsking(theirs) && asksBack.element,
-          leaves: (isShort) =>
-            own.map((card) => {
+          leaves: (isShort) => {
+            const leaves = own.map((card) => {
               const leaf = leafOf(page, card, {
                 among: own,
+                isOfferedBelow: hasEvidence,
                 brief: isShort && !unfolded.has(card.ref),
                 onUnfold: () => unfolded.add(card.ref),
               });
               leaf.classList.toggle("coming", !handed.has(card.ref) && !isNew({ refs: theirs }));
               return leaf;
-            }),
+            });
+            // Below the last of the evidence desk's cards: another team's tool can check the studies that the cards name,
+            // a study behind a card of the recovery desk, too.
+            return kind === "evidence" ? [...leaves, belowDesk(page, cards)] : leaves;
+          },
         };
       }),
     ];
@@ -119,19 +126,16 @@ export function found(page) {
   }
 
   let drawn = "", // the references of what is on stage
-    senders = [],
-    isWaitedFor = false; // CiteGuard is still looking, and nobody has pressed a button for it
+    senders = [];
 
   /** Who has answered, and what went there. What another team wrote itself quotes the question, so alone it needs no such line. */
   function sayAnswered() {
     const cards = visit.cards.filter(({ ref }) => senders.some(({ refs }) => refs.includes(ref))),
-      { isAtIt, hasAnswered } = band.checked(cards),
-      { now } = page.citeGuard;
+      { hasAnswered } = band.checked(cards);
     const who = sayWho(senders.length + (hasAnswered ? 1 : 0), senders[0]?.name);
     if (title.textContent !== String(who)) fill(title, who); // it can have the focus, and is read out again when it changes
     band.element.hidden = senders.every(({ kind }) => kind === "partner");
     if (!band.element.hidden) band.draw(senders, cards, over);
-    isWaitedFor ||= isAtIt && now.byItself;
   }
   const isHere = () => !section.hidden && section.contains(given) && !band.element.hidden;
 
@@ -173,7 +177,6 @@ export function found(page) {
         ),
       ),
     );
-    isWaitedFor = false;
     sayAnswered();
     if (flies) {
       const clerks = Object.fromEntries(
@@ -200,13 +203,10 @@ export function found(page) {
     if (isAt) asksBack.element.focus({ preventScroll: true });
   });
 
-  // CiteGuard can answer when the papers are there already. Nothing moves then, and whoever listens hears it once.
+  // CiteGuard answers when the papers are there already. Nothing moves then. What it found is said below the cards,
+  // where the visitor has tapped, and whoever listens hears it there (still-stands.js).
   page.citeGuard.onChange(() => {
-    const { now, goesOn } = page.citeGuard;
     if (isHere()) sayAnswered();
-    if (now || goesOn) return;
-    if (isWaitedFor && isHere() && band.found) tell(together(title.textContent, band.found), isHere);
-    isWaitedFor = false;
   });
 
   // After a reload they come back one by one.

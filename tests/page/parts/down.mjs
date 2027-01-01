@@ -110,18 +110,18 @@ export function down(world) {
     await answered(page);
     assert.match(await titleOf(page), /^\d+ of 100 people like you could kneel/);
     assert.match(await textOf(page, "#answer .info"), /North East/);
-    const websites = `${facts.desks.text} websites, one for each hospital`;
+    const websites = `${facts.desks.text} websites that we run`;
     assert.equal(await textOf(page, "#asked"), websites, "not all of them are in the sum");
     line.restore();
     await page.getByRole("button", { name: "Ask them again" }).click();
     await page.waitForFunction(() => !document.querySelector("#answer .info").innerText.includes("North East"));
     await answered(page);
-    assert.equal(await textOf(page, "#asked"), `Your browser has just added up the answers from ${websites}`);
+    assert.equal(await textOf(page, "#asked"), `Your browser has just added up NHS answers from ${websites}`);
     assert.match(await textOf(page, "#answer .info"), new RegExp(`Counted from ${facts["example-people"].text} women`));
   });
 
   test("a region that is missing from one of their figures isn't added up, also when it is there for the next", async (t) => {
-    const websites = `${facts.desks.text} websites, one for each hospital`,
+    const websites = `${facts.desks.text} websites that we run`,
       line = cutOff([world.sites.origins.desks["north-east"]]);
     const page = await opening(t, line, {
       kept: visitWith(["knee-kneel", "knee-night"], { taps: { sex: "woman", disability: "yes" } }),
@@ -186,7 +186,7 @@ export function down(world) {
       },
     });
     const could =
-      "says: About six months after a new knee, # of 100 people like you could kneel down and get up again with little or no difficulty. # more could, but with more difficulty. # could not.";
+      "says: About six months after a new knee, # of 100 people like you could kneel down and get up again with little or no difficulty. # if you count those who found it harder. # could not.";
     await hears(
       page,
       `${could} The North East is left out: it could not be reached. The other eight regions answered.`,

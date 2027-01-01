@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gate } from "../helpers/model.mjs";
-import { letter, offer, openSlips, readByDesks, threeAnswered } from "../helpers/offers.mjs";
+import { checkStudies, letter, offer, openSlips, readByDesks, threeAnswered } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, caption, openPage, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { withCards } from "./cards.mjs";
@@ -16,8 +16,7 @@ const KNEELING = { scene: "answer", question: "knee-kneel" };
 const ALONE = "What should somebody who lives alone get ready before a new knee?",
   KNEEL = "What helps people kneel after a new knee?",
   SHOP = "What helps people do their own shopping after a new knee?";
-const BOTH =
-  /^You wrote “I live alone”\. Shall I ask our two other websites\? We send only these words\. Then CiteGuard, by another team, checks the studies by number\./;
+const BOTH = /^You wrote “I live alone”\. Shall I ask our two other websites\? We send only these words\./;
 /** What the official checker presses while an answer is on its way, if it can see it. */
 const STOPPER = /^(no|cancel|decline|deny|don'?t|do not|not now|keep|back|close|stop|reject|dismiss|never mind)\b/i;
 
@@ -82,6 +81,11 @@ export function offers(world) {
 
     await scene(page, "found");
     assert.deepEqual([...new Set([...sent(ALONE), ...sent(KNEEL)])], [ALONE, KNEEL], "word for word, and nothing else");
+    assert.deepEqual(
+      await page.evaluate(() => [history.length, document.activeElement.id]),
+      [before + 1, "found-title"],
+      "one step back leads to the number",
+    );
     await threeAnswered(page);
     assert.equal(await textOf(page, "#asked"), "259 websites"); // the number at the top and the sentence below it agree
     assert.deepEqual(
@@ -95,11 +99,6 @@ export function offers(world) {
         ["The evidence desk", "our own website about what research has found"],
       ],
     ); // in the order of the offer
-    assert.deepEqual(
-      await page.evaluate(() => [history.length, document.activeElement.id]),
-      [before + 1, "found-title"],
-      "one step back leads to the number",
-    );
     assert.equal(
       await page.locator("#guide .caption").isVisible(),
       false,
@@ -267,6 +266,8 @@ export function offers(world) {
     await openSlips(page);
     await page.getByRole("button", { name: "Ask both" }).click();
     await page.locator("#found:not([hidden])").waitFor({ timeout: 25_000 }); // the frame of a bridge has ten seconds to answer
+    await page.locator("#found h1", { hasText: "The evidence desk has answered." }).waitFor();
+    await checkStudies(page);
     await page.locator("#found h1", { hasText: "Two other websites have answered." }).waitFor(); // and CiteGuard
     assert.deepEqual(await page.locator("#found .sign h2").allInnerTexts(), ["The evidence desk"]);
     assert.match(await caption(page), /^The recovery desk did not answer, so I don’t know what it would say\./);
@@ -664,7 +665,7 @@ export function offers(world) {
         assert.ok(one.height > 0 && one.top >= height - bar && one.bottom <= height, JSON.stringify(one));
       assert.match(
         await textOf(page, "#guide .offer .sub"),
-        /Shall I ask our two other websites\? We send only these words\. Then CiteGuard, by another team, checks the studies by number\./,
+        /Shall I ask our two other websites\? We send only these words\./,
       );
       // Whoever would rather ask something finds the message box again.
       await page.waitForTimeout(400);
@@ -751,11 +752,18 @@ export function offers(world) {
     ); // enough to know which sentence is meant
     const words = await long.locator(".slips q").allInnerTexts();
     assert.equal(words.length, 2);
-    for (const name of ["Read on", "Ask both"]) {
-      // the second letter goes on behind the buttons
+    await long.waitForTimeout(1600);
+    // Where the second letter goes on behind the buttons, "Read on" stands in the place of the yes until it has been seen.
+    const on = long.getByRole("button", { name: "Read on" });
+    if (await on.isVisible()) {
+      await on.click();
       await long.waitForTimeout(1600);
-      await long.getByRole("button", { name }).click();
+    } else {
+      const [last] = (await boxes(long, ".slips q")).slice(-1),
+        [yes] = await boxes(long, "#guide .offer .yes");
+      assert.ok(last.bottom <= yes.top, `the second letter ends at ${last.bottom}, and the yes begins at ${yes.top}`);
     }
+    await long.getByRole("button", { name: "Ask both" }).click();
     await caption(long);
     assert.deepEqual(sent(words[0]).slice(0, 1), [words[0]]);
   });

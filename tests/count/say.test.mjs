@@ -98,7 +98,7 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
     sentence:
       "About six months after a new knee, 12 of 100 people like you could kneel down and get up again with little or no difficulty.",
     others: [
-      { of100: 30, text: "30 more could, but with more difficulty." },
+      { of100: 30, text: "42 if you count those who found it harder." },
       { of100: 58, text: "58 could not." },
     ],
     partly: 30,
@@ -123,7 +123,7 @@ test("the answer of the product's example, word for word", { skip: NEEDS_DATA },
     regions: "All nine regions answered.",
     aloud:
       "About six months after a new knee, 12 of 100 people like you could kneel down and get up again with little or no difficulty. " +
-      "30 more could, but with more difficulty. 58 could not. " +
+      "42 if you count those who found it harder. 58 could not. " +
       "Counted from 10,068 women with a disability who could not kneel down and get up again before the operation. " +
       "Counted in another year, the figure would most likely be between 9 and 16. " +
       `Of everyone who had a new knee, it was 30 of 100. ${note}`,
@@ -167,7 +167,7 @@ test("every question, with every answer a visitor can give", { skip: NEEDS_DATA 
       if (part === "others" && text)
         assert.match(
           text,
-          /^([1-9]\d?|Fewer than 1 of 100|For ([1-9]\d?|fewer than 1 of 100)),? [a-z][^{}]*\.$/,
+          /^([1-9]\d?|(100|More than 99) of 100|Fewer than 1 of 100|For ([1-9]\d?|fewer than 1 of 100)),? [a-z][^{}]*\.$/,
           where,
         );
       if (part !== "aloud") continue;
@@ -202,7 +202,11 @@ test(
         assert.deepEqual(step.others[i], { people, of100 }, where);
         assert.ok(Math.abs(of100 - (100 * people) / step.people) < 1, where);
         assert.equal(of100, inGroup(step.hundred), `the lines for the single answers say the same: ${where}`);
-        assert.equal(numbersIn(text)[0], people > 0 ? of100 : undefined, where);
+        // Of two groups the first is said together with the people of the headline, and not at all where it is nobody.
+        const isTogether = i === 0 && said.others.length === 2,
+          number = isTogether ? numbersIn(said.number)[0] + of100 : of100,
+          isSaid = people > 0 && (!isTogether || of100 > 0);
+        assert.equal(numbersIn(text)[0], isSaid ? number : undefined, where);
       });
       assert.equal(said.partly, said.others.length > 1 ? said.others[0].of100 : 0, where);
     }
@@ -212,10 +216,13 @@ test(
 test("the others, for shares our data doesn't have", () => {
   const others = (id, levels) => sayAnswer(question(id), madeUp(id, levels)).others.map(({ text }) => text);
   assert.deepEqual(others("knee-kneel", [100, 50, 50, 0, 0]), [
-    "50 more could, but with more difficulty.",
+    "50 if you count those who found it harder.",
     "50 could not.",
   ]);
-  assert.deepEqual(others("knee-kneel", [1, 0, 1, 98, 0]), ["1 more could, but with more difficulty.", "1 could not."]);
+  assert.deepEqual(others("knee-kneel", [1, 0, 1, 98, 0]), [
+    "99 if you count those who found it harder.",
+    "1 could not.",
+  ]);
   assert.deepEqual(
     others("knee-kneel", [1, 0, 0, 0, 999]),
     ["", "Fewer than 1 of 100 could not."],
@@ -223,11 +230,11 @@ test("the others, for shares our data doesn't have", () => {
   );
   assert.deepEqual(others("knee-kneel", [999, 0, 0, 0, 1]), ["", "More than 99 of 100 could not."]);
   assert.deepEqual(others("knee-work", [1, 0, 1, 499, 499]), [
-    "For fewer than 1 of 100, pain got in the way moderately.",
+    "", // where those with more trouble round to nobody, the sum would be the headline over again
     "For fewer than 1 of 100, it got in the way a great deal or completely.",
   ]);
   assert.deepEqual(others("knee-better", [40, 30, 10, 10, 10]), [
-    "30 more said a little better.",
+    "70 if you count those who said a little better.",
     "30 said the same or worse.",
   ]);
 });

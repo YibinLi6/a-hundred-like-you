@@ -183,7 +183,7 @@ export default {
   onePerson: "I can only look at one person at a time.",
   forAnother: "For somebody else, start again and write only about them.",
   nothingHeard: "I found nothing in that to count, so what do you want to be able to do again?",
-  ifHelpIsNeeded: "If somebody needs help right now, call 999, or 111 if you are not sure.",
+  ifHelpIsNeeded: "If somebody needs help right now, call 999. Anything else that can't wait: call 111.",
   thereAlready: "That is on the page already.",
   ofEveryone: "That is of everyone.",
   thenLikeYou: "For people like you, please answer the questions about you on the page, by tapping.",

@@ -7,7 +7,7 @@ import zh from "../../../sites/main/js/page/languages/zh.js";
 import { inRoot, readJson } from "../../../tools/files.mjs";
 import { listen } from "../helpers/ears.mjs";
 import { faultsOf, goTo, lettersOf } from "../helpers/looks.mjs";
-import { askHere, downToNext, letter, offer, openSlips } from "../helpers/offers.mjs";
+import { checkStudies, askHere, downToNext, letter, offer, openSlips } from "../helpers/offers.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { cards as inEnglish } from "../helpers/spoken.mjs";
 import {
@@ -991,6 +991,7 @@ export function languages(world) {
       });
       await openSlips(page);
       await page.getByRole("button", { name: language.askBoth }).click();
+      await checkStudies(page);
       await page.locator("#asked", { hasText: "259" }).waitFor(); // CiteGuard is asked, too
       await page.locator("#asked").click();
       const list = page.locator("dialog.asked[open] section:nth-of-type(2)");

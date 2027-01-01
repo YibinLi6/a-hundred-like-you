@@ -239,7 +239,7 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
     if (scene === "heard" && visit.joint && !visit.goals.length) return { scene, view: "pictures" };
     if (scene === "answer" && !question) return fit({ scene: "heard" });
     if (scene === "answer") {
-      if (!visit.toAsk(question).length) return { scene, question };
+      if (!visit.toAsk(question).length) return part ? { scene, question, part } : { scene, question };
       // Before the visitor has tapped, nobody can be like them. The guide can still show everyone.
       const everyone = place.everyone || visit.shown(question)?.group === "everyone";
       return everyone ? { scene, question, everyone } : fit({ scene: "about", question });
