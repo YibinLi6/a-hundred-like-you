@@ -47,7 +47,7 @@ const OF_THE_PAGE = [
   "To complain, or to report a mistake, write to us where the source code is kept. The link to it is at the foot of the first page.",
   "Parking, visiting, interpreters, letters and waiting lists are up to the hospital, and only the hospital can tell you about them.",
   'I don\'t ask your age, because it would change little. Below a figure, "At your age?" shows it at several ages.',
-  'The other websites are real. We made a small one for each hospital, all from one template, and no hospital runs one yet. Others belong to other teams. Nothing goes to any of them before you have said yes, and while something is under way, the button "Please stop" ends it.',
+  'The other websites are real. We count each that has a page and an agent of its own. We made a small one for each hospital, all from one template, and no hospital runs one yet. Others belong to other teams. Nothing goes to any of them before you have said yes, and while something is under way, the button "Please stop" ends it.',
   "This page tells nobody what to decide. Whether to have the operation is for you and your surgeon.",
   "The agents run in your browser, on a toolkit called neuro-san-web, and only the AI model behind them runs elsewhere. Each has one job: one finds your goals, one listens for emergencies, one writes the sheet, and I ask the agents of other websites.",
   "There are figures for a new hip or knee in England only, and for no other operation or country. Others can use our kit to count answers to questions of their own.",
