@@ -4,7 +4,7 @@
 
 ![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips. At the foot the guide says: “You wrote ‘I live alone’. Shall I ask our two other websites?” It holds out two letters, and every word of them can be read.](docs/pictures/answer.png)
 
-**[Open the site](https://a-hundred.like-you.workers.dev)** · [See a finished answer](https://a-hundred.like-you.workers.dev/?example) · [Watch one visit, 88 seconds](docs/checks/visit-without-a-cut.md) · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
+**[Open the site](https://a-hundred.like-you.workers.dev)** · [See a finished answer](https://a-hundred.like-you.workers.dev/?example) · [Watch one visit, 88 seconds](https://a-hundred.like-you.workers.dev/visit/) · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
 
 For whoever reads the code: [who asks whom](#who-asks-whom) · [run it](#run-it-on-your-computer) · [what is where](#what-is-where) · [nine files worth opening](#nine-files-worth-opening) · [what it can't tell you](#what-it-cant-tell-you)
 
