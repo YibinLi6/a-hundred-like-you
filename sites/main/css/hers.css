@@ -24,7 +24,7 @@
 }
 /* In a low window the line about the pain is the first thing below the edge. */
 @media (min-width: 78.01rem) and (max-height: 50rem) {
-  #answer .in-two .look { grid-template: "result sides" auto "result next" auto "second second" auto "stand stand" minmax(9rem, 1fr) "pain pain" 3.25rem / minmax(0, 1fr) 26rem; min-height: calc(100svh - var(--bar, 0px) - var(--head) + 3.25rem); }
+  #answer .in-two .look { grid-template: "result sides" auto "result next" auto "second second" auto "stand stand" minmax(9rem, 1fr) "pain pain" 3.25rem / minmax(0, 1fr) 24rem; min-height: calc(100svh - var(--bar, 0px) - var(--head) + 3.25rem); }
   #answer .in-two .go { display: contents; }
   #answer .in-two .next { align-self: start; padding-top: .75rem; }
   #answer .second { row-gap: 0; margin-top: 0; }
