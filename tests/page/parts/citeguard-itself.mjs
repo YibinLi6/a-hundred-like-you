@@ -11,7 +11,7 @@ import { visitWith } from "../helpers/visits.mjs";
 import { boxes, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { print } from "./paper.mjs";
 import { afterYes, BAND, checked, column, goTo, refsOn, speaks } from "./second-tap.mjs";
-import { logOf } from "./studies.mjs";
+import { logOf, LOOKED } from "./studies.mjs";
 
 const { origin } = new URL(CITEGUARD.url),
   LAPTOP = { width: 1366, height: 768 };
@@ -85,7 +85,7 @@ export function citeGuardAfterATap(world) {
     for (const later of shown.slice(first)) assert.match(later, /^Three .*withdrawn\.$/, shown.join("\n"));
     assert.deepEqual(await heard(page), [
       "says: CiteGuard is looking.",
-      `says: None of the ${numbers.length} studies has been withdrawn.`,
+      `says: None of the ${numbers.length} studies has been withdrawn. ${LOOKED}`,
     ]);
   });
 

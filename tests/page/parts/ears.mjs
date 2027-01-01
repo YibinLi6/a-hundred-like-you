@@ -454,7 +454,7 @@ export function ears(world) {
       await press("Have another team's tool check these studies", [
         "paragraph: CiteGuard is looking.",
         "says: CiteGuard is looking.",
-        "says: None of the # studies has been withdrawn.",
+        "says: None of the # studies has been withdrawn. CiteGuard, another team's website, looked on # …",
       ]);
       await press(
         "Next: sleep",
