@@ -213,6 +213,8 @@ const words = {
   neither: "né/ne/niente/nessun*/senza …,hotOrBig @puffed | né/ne/niente/nessun*/senza …,hotOrBig @hotOrRed | non è/e …,hotOrBig @puffed | non è/e …,hotOrBig @hotOrRed",
   awhile: "quanto … dura/resta/rimane | prime/prima/primi/primo settimana/settimane/giorni/mese/mesi | all'inizio",
   hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
+  // Redness that travels from a wound.
+  streaks: "strisce/linee/righe rosse … ferita/cicatrice/punti/gamba/ginocchio/anca | ferita/cicatrice … strisce/linee rosse | rossore/arrossamento … allarga/allargando/estende/estendendo",
   woundIs: "ferita/cicatrice/punti/medicazione/cerotto/garza/fasciatura/incisione/taglio/sutura",
   numbFoot: "non … sento/sente … piede/piedi/gamba | piede/piedi … addormentat*/intorpidit*/insensibil*/morto | non … muovere/muovo/muove/alzare/alzo … piede/piedi",
   wound: "@woundIs … perde/sanguina | liquido … ferita/cicatrice | aperto/aperta/aperti … taglio/ferita/punti | @woundIs … infiammat* | robaccia/roba/liquido … puzza | esce/uscito/uscire/con/c'è/del/di/ha/perde pus | @woundIs … salta*/scoppia* | @woundIs … cola/colano/colava/colato/colare/pus/puzza*/odore/apert*/aperto/infett*/giall*/verd*/liquido/sier*/marci*/spurga/scott*/secern*/fetid*/materia/roba | @woundIs … ross* fuoco/acceso | pus/liquido/odore/puzza/roba … @woundIs",

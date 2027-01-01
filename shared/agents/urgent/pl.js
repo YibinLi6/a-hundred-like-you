@@ -217,6 +217,8 @@ const words = {
   neither: "ani/nic/bez …,hotOrBig @puffed | ani/nic/bez …,hotOrBig @hotOrRed | nie jest/ma/są …,hotOrBig @puffed | nie jest/ma/są …,hotOrBig @hotOrRed",
   awhile: "jak długo … utrzymuje/bywa/trwa/jest | pierwsz* dni/tygodni*/tydzień/miesi* | na początku/poczatku | początkowo",
   hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
+  // Redness that travels from a wound.
+  streaks: "czerwone pręgi/smugi/linie/kreski … rany/ranie/rana/blizny/nogi/nodze/kolana/biodra | od rany … czerwone pręgi/smugi/linie/kreski | zaczerwienienie … rozszerza/rozchodzi/powiększa/rozprzestrzenia",
   woundIs: "rana/ranie/rany/ranę/szwy/szwów/opatrunek/opatrunku/blizny/bliznę/nacięcie/nacięcia | cięcie/cięcia/szew/szwu/szwach/szwami/ranka/rankę/blizną/bliźnie",
   numbFoot: "nie … czuję/czuje … stopy/stóp/nogi/palców | stopa/stopy/stopę/palce … zdrętwia*/drętw* | zdrętwia*/drętw* … stopa/stopy/stopę/palce | nie … ruszyć/ruszać/ruszam/rusza/podnieść … stopą/stopy/stopę",
   wound: "@woundIs … otwart*/krwawi/zakaził* | rozesz* … szwy/rana | cieknie ropa | @woundIs … gorące | sączy/cieknie … śmierdząc* | leci/wypływa/wychodzi/wycieka/sączy … ropa | ropa … leci/wypływa/wychodzi/wycieka/z | zropia* | puściły/pękły/pękł szwy/szew | @woundIs … ropie*/ropa/ropę/ropi/śmierdz*/zapach/cuchn*/sączy*/cieknie/wycieka*/płyn/otworzył*/rozesz*/rozlaz*/zainfekow*/zakażon*/żółt*/ziel*/wydziel* | ropa/płyn/wydzielina/smród … @woundIs | @woundIs … spuch* … piecze/pali/gorąc*",

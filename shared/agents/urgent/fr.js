@@ -208,6 +208,8 @@ const words = {
   neither: "pas/ni/rien/sans/aucun* …,hotOrBig @puffed | pas/ni/rien/sans/aucun* …,hotOrBig @hotOrRed",
   awhile: "combien de temps … reste/dure | première/premières/premiers/premier semaine/semaines/jours/mois | au début",
   hotSwollen: "@hotOrRed … @puffed | @puffed … @hotOrRed",
+  // Redness that travels from a wound.
+  streaks: "traînées/lignes/traits rouges … plaie/cicatrice/jambe/genou/hanche | plaie/cicatrice … traînées/lignes rouges | rougeur … étend/étendue/propage",
   woundIs: "plaie/cicatrice/points/pansement/incision/agrafes/suture/bandage",
   numbFoot: "sens/sent plus/pas … pied/pieds/orteils/jambe/jambes | pied/pieds/orteils … engourdi*/insensible*/endormi*/mort/morts | peux/peut/arrive plus/pas … bouger/lever/plier … pied/pieds/orteils",
   wound: "@woundIs … rouvert*/saigne/mauvais | du pus | coule … plaie/cicatrice | jus/liquide … pue/mauvais | @woundIs … sauté/craqué | @woundIs … coul*/suint*/suppur*/pus/ouvr*/ouvert*/odeur/pue/puer/puent/infect*/jaune*/vert*/brûl*/liquide/écoulement/sale/lâch*/moisi* | @woundIs … rouge vif/feu/écarlate | @woundIs … toute/tout/très rouge | de pus … @woundIs | écoulement/liquide/odeur/infection … @woundIs | opér* … pus/pue/infect*/suint*/coule | @joint … suint*/coule/pus/pue | écoulement/liquide … sale/jaune/épais/nauséabond/puant",
