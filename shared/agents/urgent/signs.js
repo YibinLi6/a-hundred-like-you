@@ -79,7 +79,7 @@ export const SIGNS = [
   { id: "shivering", call: "999", or: "A&E", when: ["shivering +operated -homely", "shivering +after -homely", "shivering woundIs"] },
   { id: "wrong", call: "999", or: "A&E", when: ["wrong unwell", "badlyWrong unwell", "badlyWrong +operated", "badlyWrong +after", "dying", "=dyingAlone"] },
   { id: "ambulance", call: "999", doubt: true, when: ["ambulance", "=emergency"] },
-  { id: "die", call: "999", isStrict: true, alone: true, when: ["die", "noLife -liveIn", "wantsNoWaking -wakeWith", "noWaking -wakeWith -anaesthetic", "noGoingOn -withWhat", "noPoint -ofWhat", "anotherYear -ofWhat", "notRound", "=dieAlone"] },
+  { id: "die", call: "999", isStrict: true, alone: true, when: ["die", "noLife -liveIn", "wantsNoWaking -wakeWith", "noWaking -wakeWith -anaesthetic", "noGoingOn -withWhat", "noPoint -ofWhat -ofThings", "andTheRest", "anotherYear -ofWhat", "notRound", "=dieAlone"] },
   { id: "harm", call: "999", isStrict: true, alone: true, when: ["harm", "hurtsSelf -byAccident"] },
   { id: "despair", call: "999", isStrict: true, alone: true, when: ["despair", "emptied -daily", "held !daily", "ifGone,easier,-busy", "cantGoOn -withWhat", "=despairAlone"] },
 

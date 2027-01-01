@@ -14,9 +14,16 @@ import en from "./urgent/en.js";
 import { inSaid, Reading, sentencesIn } from "./urgent/reading.js";
 import { SIGNS } from "./urgent/signs.js";
 
+// Without the second file there is one notice too many, and never one too few.
+const withThePoint =
+  (lang) =>
+  ([{ default: file }, { THE_POINT = {} }]) => ({ default: { ...file, words: { ...file.words, ...THE_POINT[lang] } } });
 const PHRASES = new LanguageFiles(
   en,
-  (lang) => import(`./urgent/${lang}.js`),
+  (lang) =>
+    Promise.all([import(`./urgent/${lang}.js`), import("./urgent/the-point.js").catch(() => ({}))]).then(
+      withThePoint(lang),
+    ),
   (lang) => `The words for urgent signs in "${lang}" did not load, so this message was not checked for them.`,
 );
 const ENGLISH = { lang: "en", ...en };

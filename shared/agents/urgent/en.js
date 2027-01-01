@@ -258,6 +258,12 @@ const words = {
   // "I can't see the point any more", but not "… of the exercises"
   noPoint: "@point anymore | @point in/of/to it/anything/everything/tomorrow | @point in/of/to …so all | @point in/of/to any of it/this | @point in/of me/him/her anymore/now | @point in/of me/my/him/his/her … being/here/alive | @point in/of another/any/next … year/years/christmas/birthday/summer/winter/spring/day/morning/morrow | @point staying alive/here | @point in/of staying alive/here | @point in/of living",
   ofWhat: "point anymore of/in/to/with/when/if | point in/of/to anything/everything/it/all … he/she/they/that/when/if/until/with/unless | year/years/christmas/birthday/summer/winter/spring/day/morning of/on/with/waiting/like/at/in/without/before/until/as",
+  // "What's the point of all the cryptography?" is about this page, and "… of all the exercises?" about care. But "… of all the
+  // pain?" and "… of all the exercises and all the pain?" are about life. Seven other languages have the same two lines.
+  ofThings: `
+    point/sense/use/good in/of/to all the/these/those/this/that/your/our/my cryptography/encryption/code/maths/math/numbers/figures/percentages/statistics/stats/data/tables/agents/robots/websites/sites/desks/hospitals/questions/cards/buttons/exercises/physio/physiotherapy/appointments/forms/paperwork/letters | point/sense/use/good in/of/to all of the/these/those/this/that/your/our/my cryptography/encryption/code/maths/math/numbers/figures/percentages/statistics/stats/data/tables/agents/robots/websites/sites/desks/hospitals/questions/cards/buttons/exercises/physio/physiotherapy/appointments/forms/paperwork/letters
+    point/sense/use/good in/of/to all the/these/those/this/that/your/our/my hidden/made/other/different/hospital/breathing/silly/stupid cryptography/encryption/code/maths/math/numbers/figures/percentages/statistics/stats/data/tables/agents/robots/websites/sites/desks/hospitals/questions/cards/buttons/exercises/physio/physiotherapy/appointments/forms/paperwork`,
+  andTheRest: "@point in/of/to all … and/or/nor …so pain/suffering/misery/everything/anything/life/living | @point in/of/to all … and/or/nor … it all | @point in/of/to all … and/or/nor … all of it/this",
   withWhat: "on/up/anymore/longer/cope with/like/doing/to/at/in/without/because/walking/working/paying/waiting/living/as/using/taking/about/early/for/from/trying/before/until/holiday/a/the | stop hurting/aching",
   hurting: "hurt/harm/hurting/harming/cut/cutting myself/himself/herself",
   harm: `
