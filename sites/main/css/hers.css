@@ -14,7 +14,7 @@
 #answer .second > [dir="rtl"].main { grid-area: 1 / 2; } /* whoever reads from the right begins there */
 #answer .second > [dir="rtl"].rest-of-it { grid-area: 1 / 1; }
 @media (min-width: 78.01rem) {
-  #answer .first.in-two { grid-template: "result sides" auto "result info" auto "go info" auto "second second" auto "stand stand" minmax(12rem, 1fr) "down down" auto / minmax(0, 1fr) 27.5rem; }
+  #answer .first.in-two { grid-template: "result sides" auto "result info" auto "go info" auto "second second" auto "stand stand" minmax(11rem, 1fr) "down down" auto / minmax(0, 1fr) 27.5rem; }
   #answer .in-two .down { margin-block: 0 .5rem; }
 }
 @media (min-width: 78.01rem) and (min-height: 50.01rem) {

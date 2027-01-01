@@ -529,6 +529,22 @@ export function answer(world) {
     }
   });
 
+  test("whoever can do it now reads what they could lose, and the next step still stands above the guide's bar on a phone", async (t) => {
+    const page = await openPage(t, world.sites, {
+      kept: visitWith(["knee-kneel"], { start: -1, off: true }),
+      place: KNEELING,
+      width: 390,
+      height: 844,
+    });
+    await answered(page);
+    const [[bar], [people], [next]] = await Promise.all(
+      ["#guide", "#answer .stand", "#answer .next .btn"].map((part) => boxes(page, part)),
+    );
+    assert.equal(await page.locator("#answer .still").isVisible(), true);
+    assert.ok(next.bottom <= bar.top, `the button ends at ${next.bottom}, and the bar begins at ${bar.top}`);
+    assert.ok(people.height >= 140, `people have ${people.height} pixels`);
+  });
+
   test("the desks are added up before the visitor's eyes, true to the last person, and only the first time in full", async (t) => {
     const watch = (page) =>
       page.addInitScript(() => {

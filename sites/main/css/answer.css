@@ -368,6 +368,7 @@ div.withdrawn > p + p { margin-top: .35rem; }
   .others, .still, .others + .who { clear: both; margin-top: .25rem; }
   .only-closest { clear: both; font-size: 1.125rem; line-height: 1.15; }
   .look:has(.only-closest:not(:empty)) { --enough: 44vw; } /* the line takes its room from the people, not from the next step */
+  .loss .look { --enough: 37vw; } /* so do the lines on what somebody could lose who can do it now */
   .only-closest .whole { display: none; }
   .only-closest .brief { display: flex; white-space: pre; }
   .brief > bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
