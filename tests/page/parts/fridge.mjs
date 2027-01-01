@@ -204,6 +204,30 @@ export function fridge(world) {
     return { page, asked };
   }
 
+  test("on a phone the paper waits for the button above it, so that it never jumps from under a finger", async (t) => {
+    let come;
+    const slow = new Promise((done) => {
+      come = done;
+    });
+    const page = await openPage(t, world.sites, {
+      ...PHONE,
+      kept: hers(),
+      place: HERE,
+      whole: false,
+      before: (page) =>
+        page.route("**/neighbours.json", async (route) => {
+          await slow;
+          await route.continue();
+        }),
+    });
+    await scene(page, "fridge");
+    await page.locator("#fridge .fridge-lead:not(:empty)").waitFor();
+    assert.equal(await page.locator("#fridge .fridge-door").isVisible(), false);
+    come();
+    await page.locator("#fridge .goes-out p").first().waitFor();
+    assert.equal(await page.locator("#fridge .fridge-door").isVisible(), true);
+  });
+
   test("both numbers to call show that they have the focus", async (t) => {
     const { page } = await open(t);
     await page.locator(".fridge-calls a:visible").first().waitFor();
