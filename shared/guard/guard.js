@@ -14,6 +14,7 @@ import { findShares, makeRules, rulesFor } from "./in-words.js";
 import { besideOurs, stretchesOf } from "./figures-of-ours.js";
 import { findJudgements, isACall } from "./judgements.js";
 import { SAYS_WHOSE } from "./languages.js";
+import { findHowGood } from "./how-good.js";
 import { findNumbers, findTimes, lengthOf, TIMES_IN_PIECES, valuesIn, without } from "./numerals.js";
 import { plainText, withoutInnerStops } from "./plain-text.js";
 import { quotesIn, settleQuotes } from "./quoted.js";
@@ -360,6 +361,10 @@ function strikes(whole, names, own, sourcesAt, beside) {
   };
   for (const time of findTimes(rest)) if (isWrong("time", time)) struck.push({ ...time, kind: "time" });
   for (const number of findNumbers(rest)) if (isWrong("number", number)) struck.push({ ...number, kind: "number" });
+  // "Your chance is about 8?" asks, and "you wrote 8" gives it back.
+  const isEchoed = (item) => isAsked(item) || (own.wrote(item) && isGivenAsTheirs(text, item));
+  for (const number of findHowGood(rest))
+    if (!isEchoed(number) && isWrong("number", number)) struck.push({ ...number, kind: "number" });
   for (const match of [...whole.matchAll(LINK), ...whole.matchAll(BARE_LINK)])
     if (!own.link(match[0])) struck.push({ start: match.index, end: match.index + match[0].length, kind: "link" });
   for (const match of whole.matchAll(PHONE))
