@@ -352,4 +352,8 @@ export default {
     confiance à/en/dans/aux … @study | fier/fie/fions à/aux … @study | croire … @study | fiabilité/qualité/sérieux/valeur de/des/d … @study | valent/vaut ces/cette/cet/ce/les/l/la @study | est ce une/un bonne/bon/vraie/vrai/mauvaise @study | c est une/un bonne/bon/vraie/vrai/mauvaise @study`,
   soundAlone: `puis/peut/pouvons/dois je/on/nous leur faire confiance | puis/peut/pouvons/dois je/on/nous s/m/nous y fier | je/on peux/peut leur faire confiance | est ce qu on/que peut/je/peux leur faire confiance | est ce que je/nous peux/pouvons leur faire confiance | est ce qu on peut leur faire confiance
     sont ils/elles fiables/sérieux/sérieuses/crédibles | ils/elles sont fiables/sérieux/sérieuses/crédibles | est ce qu ils/elles sont fiables/sérieux/sérieuses/crédibles`,
+  talkTo: "à qui je peux/puis-je/puis/pourrais-je/dois-je/parler … parler | à qui parler/m/me adresser | avec qui … parler | quelqu'un à qui parler",
+  joining: "comment/peut/peuvent … hôpital/hôpitaux/clinique … participer/rejoindre/rejoint/participe/inscrire/participent | comment/peut/peuvent … participer/rejoindre/inscrire … hôpital/hôpitaux/clinique",
+  areReal: "hôpitaux/hôpital … réels/vrais/inventés/fictifs/faux/réelles/inventées",
+  checking: "comment … savez/savoir/sais … calcul/comptage/comparaison/chiffres … bon/juste/justes/fiable/correct",
 };

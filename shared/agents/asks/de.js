@@ -388,4 +388,8 @@ export default {
     die/diese/dieser/das/dies/ihre/eure @study gut/schlecht/ernst | die/diese/dieser/ihre/eure @study … etwas/was wert | taugen/taugt … @study | wie gut/zuverlässig/verlässlich/seriös/sicher/belastbar/glaubwürdig ist/sind … @study | qualität … @study
     ist das/dies/es eine/ein gute/guter/seriöse/seriöser/schlechte/richtige/echte @study | sind das/dies/es gute/seriöse/schlechte/richtige/echte @study`,
   soundAlone: `kann/darf/soll/sollte ich/man denen/diesen trauen/vertrauen/glauben | können/dürfen/sollen/sollten wir denen/diesen trauen/vertrauen/glauben | sind die/diese zuverlässig/verlässlich/seriös/glaubwürdig/vertrauenswürdig | wie zuverlässig/verlässlich/seriös/glaubwürdig sind die/diese`,
+  talkTo: "mit wem kann/könnte/soll/sollte/darf ich … reden/sprechen | mit wem reden/sprechen | an wen kann/soll ich mich … wenden | an wen wende ich mich | jemand/jemanden mit dem ich reden/sprechen",
+  joining: "wie/kann/können … krankenhaus/klinik/krankenhäuser/kliniken … mitmachen/teilnehmen/beitreten/macht-mit/anmelden",
+  areReal: "krankenhäuser/kliniken … echt/erfunden/ausgedacht/real/fiktiv",
+  checking: "woher/wie … wissen/weiß/weiss … zuordnung/zählung/berechnung/vergleich/zahlen … stimmt/stimmen/gut/richtig/taugt",
 };

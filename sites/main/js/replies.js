@@ -3,9 +3,10 @@
 // figures from its own desk. The rest of the reply is read by nobody but the visitor.
 
 import { joined, sentencesOf } from "../agents/caption.js";
-import { answersFrom } from "../agents/cards.js";
+import { answersFrom, saysItHasNone } from "../agents/cards.js";
 import { learnGroups } from "../agents/named-groups.js";
-import { learnCards, topicsIn } from "../agents/topics.js";
+import { DANGERS, learnCards, topicsIn, TROUBLES } from "../agents/topics.js";
+import { tellsAWorry } from "../agents/worries.js";
 import { readReference } from "../guard/references.js";
 import { sayOfAHospital } from "./hospital-desk.js";
 import { plainlyWanted } from "./route/desks.js";
@@ -16,7 +17,7 @@ const MOST_CARDS = 4;
 const MOST_FIGURES = 2;
 
 /** Shows what a reply stands for, or says why there is none. Returns { shown, says, brief, lead, nothing, tell } as in Agents. */
-export async function showReply(visit, { site, request, refs, failed, isTooMuch, declined, another }) {
+export async function showReply(visit, { site, request, refs, text, failed, isTooMuch, declined, another }) {
   const { language } = visit.finder,
     say = sentencesIn(language);
   if (another) return {}; // the next question is which one
@@ -26,9 +27,11 @@ export async function showReply(visit, { site, request, refs, failed, isTooMuch,
   await Promise.all([visit.finder.learn(request), learnCards()]); // whoever only taps has not needed these words until now
   if (failed) return { tell: topicsIn(request).includes("how long it lasts") ? say.lasts : say.noAnswer(site.short) };
   if (site.kind === "hospital") return showFigures(visit, site, { request, refs });
-  const reply = await showCards(visit, site, { request, refs });
-  const nothing = joined([say.nothingThere(site.short), site.kind in LETTERS ? say.mayKnow : ""]);
-  return { ...reply, ...(speaks(language) && { lead: say.says(site.short) }), nothing };
+  const reply = await showCards(visit, site, { request, refs, text });
+  // "I lie awake thinking I won't wake up from the anaesthetic": a kind word comes before the card.
+  const kind = site.kind === "recovery" && tellsAWorry(visit.words.at(-1) ?? "") ? sentencesOf(say.afraid)[0] : "";
+  const nothing = joined([kind, say.nothingThere(site.short), site.kind in LETTERS ? say.mayKnow : ""]);
+  return { ...reply, ...(speaks(language) && { lead: joined([kind, say.says(site.short)]) }), nothing };
 }
 
 /** What a card says, in the guide's language if all of it has come in that one, too. Otherwise it stays as it is. */
@@ -37,10 +40,28 @@ function inTheirLanguage(visit, text) {
   return theirs.every(Boolean) ? joined(theirs) : text;
 }
 
-async function showCards(visit, site, { request, refs }) {
-  const letter = LETTERS[site.kind];
+const SIGNS = ["warning signs", "signs of danger", "signs after the operation"];
+// Which of a desk's cards answer. When its agent says that it has none, code there still sends the closest ones: they count
+// if the request names their topic, and a card on swimming is no answer to "Can one hospital work out another's figures?"
+// What to call 999 for answers whoever asks about signs or trouble, and nobody who only wants somebody to talk to.
+function thatAnswer(cards, request, text) {
+  const asked = topicsIn(request),
+    isTrouble = asked.some((topic) => [...SIGNS, ...DANGERS, ...TROUBLES].includes(topic)),
+    isNamed = ({ topics = [] }) => topics.some((topic) => asked.includes(topic)),
+    isOnSigns = ({ topics = [] }) => topics.some((topic) => SIGNS.includes(topic));
+  return cards.filter((card) => isNamed(card) || (!saysItHasNone(text) && (isTrouble || !isOnSigns(card))));
+}
+
+async function showCards(visit, site, { request, refs, text = "" }) {
+  const letter = LETTERS[site.kind],
+    isIts = (ref) => letter && readReference(ref)?.kind === "card" && ref.startsWith(letter),
+    given = await Promise.all(
+      refs.filter(isIts).map(async (ref) => ({ ref, ...(await visit.partners?.card(ref).catch(() => null)) })),
+    );
   const { shown } = await visit.showCards(
-    refs.filter((ref) => letter && readReference(ref)?.kind === "card" && ref.startsWith(letter)).slice(0, MOST_CARDS),
+    thatAnswer(given, request, text)
+      .map(({ ref }) => ref)
+      .slice(0, MOST_CARDS),
   );
   const cards = shown.map((ref) => visit.cards.find((card) => card.ref === ref)),
     say = (words) => inTheirLanguage(visit, words);

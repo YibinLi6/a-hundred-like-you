@@ -328,4 +328,8 @@ export default {
   sound: `ufać/zaufać/wierzyć/uwierzyć/ufam/wierzę/polegać … @study | te/to/ta/ten/tego/tych/tym @study … wiarygodn*/rzeteln*/solidn*/poważn*/porządn*/fałszyw*/zmyślon*/godn* | wiarygodn*/rzeteln*/solidn* są/jest … @study
     te/to/ta/ten @study jest/są dobre/dobra/dobry/złe/słabe | są/jest te/to/ta/ten @study dobre/dobra/dobry/złe/słabe | jak dobre/dobry/dobra są/jest … @study | to dobre/dobra/dobry/rzetelne/wiarygodne/porządne/prawdziwe @study | jakość/jakości/wiarygodność … @study`,
   soundAlone: `czy mogę/można/możemy/powinienem/powinnam/warto im ufać/zaufać/wierzyć | mogę/można im ufać/zaufać/wierzyć | czy one są wiarygodne/rzetelne | czy są one wiarygodne/rzetelne | czy są wiarygodne/rzetelne | są wiarygodne/rzetelne | na ile są one/te wiarygodne/rzetelne`,
+  talkTo: "z kim mogę/mogłabym/mógłbym/powinnam/powinienem … porozmawiać/rozmawiać/pogadać | z kim porozmawiać/rozmawiać | do kogo mogę/mam się … zwrócić/zgłosić",
+  joining: "jak/czy … szpital/szpitale/klinika … dołączyć/przystąpić/dołącza/uczestniczyć/wziąć-udział/zgłosić | jak/czy … dołączyć/przystąpić/uczestniczyć … szpital/szpitale/klinika | szpital/szpitale/klinika … dołączyć/przystąpić/uczestniczyć",
+  areReal: "szpitale/szpital … prawdziwe/prawdziwi/zmyślone/wymyślone/fikcyjne/zmyśleni",
+  checking: "skąd/jak … wiecie/wiadomo/wiem/wie … dopasowanie/liczenie/obliczenia/liczby/porównanie … dobre/poprawne/dobrze/prawidłowe/zgadza",
 };

@@ -129,6 +129,12 @@ export default {
   whatAgentsAre: "Ajan, tek bir işi olan bir yapay zekâdır: burada biri hedeflerinizi bulur, biri acil durumlara kulak verir, biri cerrahınız için sorular yazar, ben de rehber olarak başka sitelerin ajanlarına sorarım.", // not read yet
   othersCanAsk: "Başka bir sitenin ajanı da bize sorabilir: adresimizi bilmesi yeter, ajanımız orada, ziyaretçinin tarayıcısında yanıtlar. Nasıl yapılacağı ilk sayfamızdaki \"How to ask us\" bölümünde yazar.", // not read yet
   codeIsOpen: "Buradaki her şey açık: ilk sayfamızın en altındaki \"Source code\" koda götürür ve onu herkes Apache lisansıyla kullanabilir.", // not read yet
+  assistants: "MCP sunucularını kullanabilen bir yapay zekâ asistanı da bize sorabilir; nasıl yapılacağı kaynak kodumuzda yazar. Bu, iki yapay zekâyla işe yaradı, ama henüz kimse ChatGPT veya Claude ile denemedi.", // not read yet
+  whoToTalkTo: "Aile hekiminiz ve hastaneniz bunun için var: bir şey sizi endişelendirirse kimi arayacağınızı hastanenize sorun. Bekleyip bekleyemeyeceğinden emin değilseniz 111'i arayın.", // not read yet
+  howToJoin: "Bir hastane, hastalarının yanıtlarını bizim setimizle sayar ve kendi küçük sitesini açar. Nasıl yapılacağını ilk sayfamızdaki \"Run a desk of your own\" gösterir.", // not read yet
+  areReal: "Hastaneler gerçek, sayılar da hastaların NHS'e söylediklerinden geliyor. Hastanelerin küçük sitelerini biz yaptık, henüz hiçbir hastane kendi sitesini işletmiyor.", // not read yet
+  checkIt: "Bunu kendiniz deneyebilirsiniz: ilk sayfamızdaki \"Check our work\" bölümünde bir sayıyı yeniden sayın ya da bir hastaneye yalan söyletin.", // not read yet
+  sheetToSend: "Soru kâğıdınız sayfada. Okuyun, istediğinizi değiştirin, sonra metnini kopyalayın veya paylaşın.", // not read yet
   changeAnswers: "Sayının yanında doğru olmayan sözcüklere dokunun, sayfa yeniden sayar. Bir adım geri gitmek için tarayıcınızın geri düğmesini kullanın.", // not read yet
   howToStartAgain: "Yukarıdaki \"A Hundred Like You\" yazısına, sonra \"Start again\" düğmesine dokunun. Bu, söylediğiniz ve dokunduğunuz her şeyi siler.", // not read yet
   howToListen: "Sayının altındaki \"Read this aloud\" düğmesine dokunun. Sayfa İngilizce okunur.", // not read yet

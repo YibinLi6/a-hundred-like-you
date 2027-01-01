@@ -57,19 +57,20 @@ const isStillThere = (words, topic) => {
   return topic === "limping" && STILL.test(text) && FOR_WEEKS.test(text);
 };
 
-// Once a goal is on the page: "It hurts a lot the first nights." "I lie awake thinking I won't wake up from the anaesthetic."
-function tellsAWorry({ finder }, words, topics) {
+// Once a goal is on the page: "I lie awake thinking I won't wake up from the anaesthetic." "It hurts a lot the first nights."
+function asksForComfort({ finder, goals }, words, topics) {
   const has = (topic) => topics.includes(topic);
+  if (!goals.length) return false;
   return (
+    (has("the anaesthetic") && has("insomnia")) ||
     (has("pain") && (isInTheFirstWeeks(finder, words) || finder.asks("afraid", words))) ||
     (has("back to work") && losesAJob(words)) ||
-    (has("passenger") && has("living alone")) || // "I have nobody to drive me home"
-    (has("the anaesthetic") && has("insomnia"))
+    (has("passenger") && has("living alone")) // "I have nobody to drive me home"
   );
 }
 
 function asksByTelling(visit, words, topics) {
-  if (visit.goals.length && tellsAWorry(visit, words, topics)) return true;
+  if (asksForComfort(visit, words, topics)) return true;
   const { goals, unasked } = visit.finder.match(words, visit.joint || "knee"),
     isAlone = !goals.length && !unasked.length;
   const asksForHelp = (topic) =>
@@ -93,8 +94,9 @@ const isForNoDesk = (visit, words) =>
   visit.finder.asksAboutDying(words);
 
 // Whether they will be able to do something, and how it went for others, has a figure, and that comes first. So does a
-// goal as long as none is on the page.
+// goal as long as none is on the page. Nobody was asked about a bath, and a card has more on it than "wash and dry myself".
 const isOnAFigure = (visit, words) =>
+  !(visit.goals.length && topicsIn(words).includes("a bath")) &&
   !asksForLeave(visit, words) &&
   (!visit.goals.length || asksForAFigure(visit, words)) &&
   !asksOnAWorry(visit, words) &&

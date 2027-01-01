@@ -5,6 +5,7 @@
 
 import { joined } from "../agents/caption.js";
 import { findCards } from "../agents/cards.js";
+import { fold } from "../agents/quotes.js";
 import { nameOf } from "../agents/studies.js";
 import { PERIOD } from "../count/say.js";
 import { readReference } from "../guard/references.js";
@@ -15,6 +16,11 @@ import { latestWords, questionIn, toolsWanted, wishIn } from "./route/last-messa
 import { sentencesIn } from "./sentences.js";
 import { since } from "./since.js";
 import { NOT_THIS_JOINT } from "./visit/findings.js";
+
+// "Can I send this to my daughter?"
+const SENDING =
+  /\b(?:send|share|forward|e ?mail|whatsapp|messenger|envi\w*|mand\w*|compart\w*|envoy\w*|partag\w*|schick\w*|send\w*|teil(?:e|en)|condivid\w*|invi(?:o|are|arl\w*)|partilh\w*|wysl\w*|wysyl\w*|udostepni\w*|trimit\w*|gonder\w*|paylas\w*)\b|[发發][给給到]|分享|微信|[转轉][发發]/;
+const wantsToSend = (visit) => SENDING.test(fold(latestWords(visit)).text);
 
 // What was heard, in two or three sentences a visitor can be told. The page shows it in large letters already. So whoever
 // asks whether to have the operation gets the answer to that first, and whoever asks for two others that the page can't.
@@ -207,7 +213,7 @@ export function visitActions(visit, { notice = () => {}, listener = () => null, 
           }.`,
         };
       visit.go("sheet");
-      return { ok: true, refused, report: say().sheetReady };
+      return { ok: true, refused, report: wantsToSend(visit) ? say().sheetToSend : say().sheetReady };
     },
   };
 

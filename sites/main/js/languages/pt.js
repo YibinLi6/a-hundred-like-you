@@ -128,6 +128,12 @@ export default {
   whatAgentsAre: "Um agente é uma IA com uma só tarefa: aqui um encontra os seus objetivos, outro está atento a emergências, outro escreve perguntas para o seu cirurgião, e eu, o guia, pergunto aos agentes de outros sites.", // not read yet
   othersCanAsk: "O agente de outro site também nos pode perguntar: dê-lhe o nosso endereço, e o nosso agente responde lá, no navegador de quem o visita. Na nossa primeira página, \"How to ask us\" explica como.", // not read yet
   codeIsOpen: "Tudo isto é aberto: \"Source code\", no fundo da nossa primeira página, leva ao código, e qualquer pessoa pode usá-lo com a licença Apache.", // not read yet
+  assistants: "Um assistente de IA que saiba usar servidores MCP também nos pode perguntar, e o nosso código-fonte explica como. Funcionou com duas IA, mas ainda ninguém o experimentou com o ChatGPT ou o Claude.", // not read yet
+  whoToTalkTo: "O seu médico de família e o seu hospital estão lá para isso: pergunte no hospital a quem ligar se alguma coisa o preocupar. Se não souber se pode esperar, ligue para o 111.", // not read yet
+  howToJoin: "Um hospital conta as respostas dos seus doentes com o nosso kit e publica um pequeno site próprio. Na nossa primeira página, \"Run a desk of your own\" mostra como.", // not read yet
+  areReal: "Os hospitais são reais, e os números vêm do que os doentes disseram ao NHS. Fomos nós que fizemos os pequenos sites dos hospitais, e nenhum hospital gere ainda o seu.", // not read yet
+  checkIt: "Pode verificá-lo por si: em \"Check our work\", na nossa primeira página, volte a contar um número ou faça um hospital mentir.", // not read yet
+  sheetToSend: "A sua folha está na página. Leia-a, mude o que quiser e depois copie ou partilhe o texto.", // not read yet
   changeAnswers: "Junto ao número, toque nas palavras que não estão certas, e a página volta a contar. Para voltar um passo atrás, use o botão de retroceder do seu navegador.", // not read yet
   howToStartAgain: "Toque em \"A Hundred Like You\" no topo e depois em \"Start again\". Isso apaga tudo o que disse e tocou.", // not read yet
   howToListen: "Toque em \"Read this aloud\" por baixo do número. A leitura é em inglês.", // not read yet

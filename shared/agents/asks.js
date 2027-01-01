@@ -31,6 +31,9 @@
 //   stands, sound           whether the studies behind our cards still count or have been withdrawn, and whether they
 //                           are any good: "Can I trust that study?" The line "study" has the words for one
 //   surgeonSays             what their surgeon or doctor would say, which only that one can tell
+//   talkTo                  whom they can talk to when something worries them
+//   joining, areReal        how a hospital joins here, and whether the hospitals are real
+//   checking                how anybody knows that the counting is right
 //   lost, next, help        they don't know what to do, or what comes now, or call for help
 //   elsewhere               an operation on another part of the body
 //   coward, afraid          somebody needs a kind word first

@@ -34,6 +34,7 @@ import { isAboutAPage, isOnlyOurs } from "./on-a-screen.js";
 import { HAN } from "./phrases.js";
 import { asksOpenly, isQuestion, requestsIn, sentencesIn, SHORT, toldIn } from "./questions.js";
 import { clauses, fold } from "./quotes.js";
+import { withoutWorries } from "./worries.js";
 import { byRank, cantWait, desksOn, hasNoCard, learnTopics, topicsIn, topicsNow } from "./topics.js";
 
 // The page and its AI, in ten languages.
@@ -49,8 +50,8 @@ const HOW_IT_WORKS = [
   "withoutAi",
   "hiding",
   "agents",
-  "talking",
   "askUs",
+  "talking",
   "openCode",
   "fixing",
   "startAgain",
@@ -67,10 +68,12 @@ const HOW_IT_WORKS = [
   "device",
   "otherSites",
   "tracks",
+  "checking",
 ];
 const TO_SEE_IT = new Set(["aloud", "bigger"]);
 // Topics of the desks that such a question names, too: "Where do I click?" "What does the recovery desk know?"
 const ON_THE_PAGE_TOO = new Set([
+  "sport", // "Could one hospital work out another's figures?"
   "goals",
   "packing",
   "clicking",
@@ -423,6 +426,11 @@ export class Words extends GoalMatcher {
     const told = sentencesIn(text).filter((sentence) => !isQuestion(sentence) && isAsked("wish", sentence, this.codes));
     const { goals, unasked } = this.match(told.join(" "), joint);
     return { goals: goals.filter(({ strong }) => strong), unasked };
+  }
+
+  /** As in GoalMatcher. What somebody only dreads is nothing that they want: see worries.js. */
+  match(text, joint) {
+    return super.match(withoutWorries(text), joint);
   }
 
   /** Whether they ask about the page itself: "ai", "owner", "source", "guide", "page", or null. */

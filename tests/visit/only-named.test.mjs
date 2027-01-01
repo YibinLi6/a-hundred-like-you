@@ -227,4 +227,6 @@ test("nobody reads a number behind what they said they want", () => {
     assert.ok(!read.includes("[") && read.includes(end), read);
   }
   for (const said of A_SHARE) assert.equal(withoutWishes(said), said);
+  const card = "Lie the way that feels best, unless your hospital wants you on your back at first [H13].";
+  assert.equal(withoutWishes(card), card);
 });

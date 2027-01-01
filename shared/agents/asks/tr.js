@@ -226,7 +226,7 @@ export default {
   withoutAi: `@theAi olmadan/olmaksızın/kullanmadan | @theAi … kapatabilir*/kapatmak/kapat/kapatılabilir*/kapatayım/gerekli/zorunlu/şart/istemiyorum | @theAi … kullanmak zorunda* | @theAi … gerek/ihtiyacım/ihtiyaç/lazım var/mı/mi
     sohbeti/rehberi/asistanı … gizle*/kapat* | yapay-zeka/yapay-zekâ/ai … kapalı/kapalıyken/kapanırsa/kapatırsam/kapatılırsa/kapalıysa`,
   hiding: `şifreleme/şifreli/şifrelenmiş/şifreleniyor/kriptografi | rastgele sayı/sayılar/sayıların/sayılarla | tablo/tablolar/tablolarını/tablosunu/tablosu/tabloları/tablonun … gizli/gizleniyor/gizliyor/gizliyorlar/saklı/gizlenmiş/gürültü | neden/nasıl … tabloyu/tablosunu/tablolarını/verilerini/sayılarını gizliyor/gizliyorlar/saklıyor/saklıyorlar
-    hastane/hastaneler size/sana ne gönderiyor/gönderir/yolluyor/gönderiyorlar | hastaneler/hastanelerin/hastane … sayılarını/sayıları/verilerini/verileri/tablolarını/tabloları … topluyor/toplanıyor/topluyorlar/toplanır/toplarsınız | onların sayılarını/tablolarını/verilerini … gör*/oku* | güvenli toplama/toplam | hastane/hastaneler … başka/diğer/öteki hastanenin/hastanelerin/hastane … sayılarını/verilerini/tablosunu/rakamlarını … bul*/gör*/oku*/öğren*/hesapla*/tahmin`,
+    hastane/hastaneler size/sana ne gönderiyor/gönderir/yolluyor/gönderiyorlar | hastaneler/hastanelerin/hastane … sayılarını/sayıları/verilerini/verileri/tablolarını/tabloları … topluyor/toplanıyor/topluyorlar/toplanır/toplarsınız | onların sayılarını/tablolarını/verilerini … gör*/oku* | güvenli toplama/toplam | hastane/hastaneler … başka/diğer/öteki hastanenin/hastanelerin/hastane … sayılarını/verilerini/tablosunu/rakamlarını … bul*/gör*/oku*/öğren*/hesapla*/tahmin | başka _ hastanenin/hastane … sayılar*/rakam*/tablo*/verisi/verileri`,
   agents: `ajan* … ne/nedir/neler/kim/kaç/demek | hangi/kaç/ne ajan* | ajansal/ajanlı
     ajan* … neler/ne yapabilir*/yapar/yapıyor | ajan* … anlat*`,
   askUs: "başka/benim/kendi/bizim/diğer/bir site*/ajan*/uygulama*/asistan* … size/sizi/buraya/sizinle … sor*/bağlan*/kullan* | sitem*/ajanım*/uygulamam* … size/bunu/sizi/buna … sor*/bağla*/kullan*/ekle* | api | mcp | chatgpt/claude/gemini/copilot/siri/alexa … bunu/burayı/sizi/size/bu-sayfayı/bu-siteyi/buradan … kullan*/oku*/sor*/eriş*",
@@ -286,4 +286,8 @@ export default {
     hâlâ/hala/halen geçerliler/günceller mi/mı/mu | bunlar/onlar hâlâ/hala/halen geçerli/geçerliler/doğru/güncel mi/mı/mu`,
   sound: `@study … güven*/inan* | bu/şu/o/bunlar/onlar @study iyi/ciddi/sağlam/sahte/uydurma/kaliteli/gerçek/doğru mi/mı/mu | @study ne kadar iyi/ciddi/sağlam/kaliteli/doğru | bunlar/onlar/bu iyi/ciddi/sağlam/gerçek/sahte @study mi/mı | bu iyi/ciddi/sağlam/gerçek bir @study mi/mı | @study … kalite*`,
   soundAlone: `onlara/bunlara güvenebilir/inanabilir/güvenmeli/inanmalı miyim/miyiz/mıyım/mıyız | onlara/bunlara güvenilir/inanılır mi/mı | bunlar/onlar güvenilir/güvenilirler/inandırıcı mi/mı | bunlar/onlar ne kadar güvenilir`,
+  talkTo: "kiminle konuşabilirim/konuşmalıyım/konuşayım/görüşebilirim | kime danışabilirim/danışmalıyım/başvurabilirim/başvurmalıyım | konuşabileceğim biri/birisi/kimse",
+  joining: "hastane/hastaneler/klinik … nasıl/mi/mı … katılabilir/katılır/katılıyor | hastane/hastaneler/klinik nasıl … katılabilir/katılır/katılıyor | hastane/hastaneler/klinik nasıl katılabilir/katılır/katılıyor",
+  areReal: "hastaneler/hastane … gerçek/uydurma/hayali/sahte … mi/mı/mu/yoksa",
+  checking: "eşleştirmenin/hesabın/hesaplamanın/sayımın/sayıların … doğru/iyi … nereden/nasıl",
 };

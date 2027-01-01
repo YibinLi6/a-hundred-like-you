@@ -40,7 +40,7 @@ const OF_THE_PAGE = [
   "When a hospital gives a false table, the page leaves out its region if that does not fit the others. A smaller lie still gets through.",
   "The weakest part of this: the page only knows of those who answered before the operation and again after it, and nobody can tell how it went for the others.",
   "When one of the other websites does not answer, the page goes on without it.",
-  "Anybody may use this page and its code, also in a clinic. The code is open, under the Apache License. It was made for a competition, and it is no medical product.",
+  "Anybody may use this page, and its code is open, under the Apache License. It was made for a competition. No clinic uses it, and no doctor has read its cards yet.",
   "Every card about research or recovery names its source, with a link to read it there.",
   'What you said and what I answered can be read again under "Everything said so far".',
   "The page looks for signs of an emergency in what you write, and then says whom to call. It can miss one, so never wait for this page when you are worried.",

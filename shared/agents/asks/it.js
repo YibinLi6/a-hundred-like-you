@@ -336,4 +336,8 @@ export default {
     affidabil*/attendibil*/serio/seria/seri/serie/credibil*/solid*/buono/buona/buoni/buone è/sono … @study | fidarmi/fidarci/fidarsi/fidare/fido … @study | credere … @study | fare affidamento … @study | qualità/affidabilità … @study | questo/questa/questi/queste @study è/sono buono/buona/buoni/buone
     è un/uno/una buono/buon/buona/vero/vera/cattivo/cattiva @study | è un/uno/una @study serio/seria/affidabile/attendibile/valido/valida/credibile`,
   soundAlone: `posso/possiamo/devo/dovrei fidarmi/fidarci di loro/questi/queste/quelli/quelle | mi/ci/si posso/possiamo/può fidare di loro/questi/queste/quelli/quelle | sono affidabili/attendibili/credibili | questi/queste/quelli/quelle sono affidabili/attendibili/credibili | quanto sono affidabili/attendibili/credibili`,
+  talkTo: "con chi posso/potrei/dovrei/potrò parlare | con chi parlare | a chi posso/devo rivolgermi | qualcuno con cui parlare",
+  joining: "come/può/possono … ospedale/ospedali/clinica … partecipare/aderire/unirsi/partecipa/aderisce/iscriversi | come/può/possono … partecipare/aderire/unirsi/iscriversi … ospedale/ospedali/clinica",
+  areReal: "ospedali/ospedale … veri/vere/reali/inventati/inventate/finti/falsi",
+  checking: "come … sapete/sa/sai/so … calcolo/conteggio/confronto/cifre/conti … giusto/giusti/giuste/corretto/affidabile",
 };

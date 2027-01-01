@@ -6,6 +6,7 @@ import { PAINS } from "../../agents/everyday-words.js";
 import { suffixOf } from "../../agents/match-goals.js";
 import { contentWords, fold } from "../../agents/quotes.js";
 import { DANGERS, desksOn, TROUBLES } from "../../agents/topics.js";
+import { withoutWorries } from "../../agents/worries.js";
 import { isAForecast } from "../figure-asked.js";
 import { hasBeenDone } from "../life.js";
 import { inHalves, isATrouble } from "../told-and-asked.js";
@@ -180,7 +181,7 @@ export function wishesMore(visit, words) {
 // "She cannot sit cross-legged for her prayers. Will the operation give this back?" The desks answer the
 // question, and only the page can take the goal.
 export const tellsAGoal = ({ finder, joint }, words) =>
-  Boolean(finder.english && finder.openly?.tellsAGoal(words, joint || "knee"));
+  Boolean(finder.english && finder.openly?.tellsAGoal(withoutWorries(words), joint || "knee"));
 
 // Whether the goal finder may find something that is not on the page yet. In English our words
 // tell when somebody only speaks about their goals. In other languages they know too little.
@@ -195,10 +196,18 @@ export function mayHoldAGoal(visit, words) {
   );
 }
 
-// "I'm scared I'll never walk again" names a goal that is not on the page yet.
+// "I'd like to dance as well" names a goal that is not on the page yet.
 export function namesMore(visit, words) {
   const { goals } = visit.finder.match(words, visit.joint || "knee");
   return goals.some(({ question, strong }) => strong && !visit.goals.some((goal) => goal.question === question));
+}
+
+/** Whether they tell a worry about the operation and nothing else: no wish, no goal and no question. */
+export function isOnlyAWorry({ finder, joint }, words) {
+  const rest = withoutWorries(words);
+  if (rest === words || finder.asksSomething(words) || finder.asksAboutDying(words)) return false;
+  const { goals, unasked } = finder.match(rest, joint || "knee");
+  return !finder.wordsFor("wish", rest) && !goals.length && !unasked.length;
 }
 
 const WOULD_LIKE = /\b(?:id|would|wud|youd) (?:like|love)\b/;

@@ -129,6 +129,12 @@ export default {
   whatAgentsAre: "Un agent est une IA qui a une seule tâche : ici, l'un trouve vos objectifs, un autre guette les urgences, un autre écrit des questions pour votre chirurgien, et moi, le guide, j'interroge les agents d'autres sites.", // not read yet
   othersCanAsk: "L'agent d'un autre site peut aussi nous interroger : donnez-lui notre adresse, et notre agent répond là-bas, dans le navigateur du visiteur. Sur notre première page, \"How to ask us\" explique comment faire.", // not read yet
   codeIsOpen: "Tout ceci est ouvert : \"Source code\", en bas de notre première page, mène au code, et chacun peut l'utiliser sous la licence Apache.", // not read yet
+  assistants: "Un assistant IA capable d'utiliser des serveurs MCP peut aussi nous interroger, et notre code source explique comment. Cela a marché avec deux IA, mais personne ne l'a encore essayé avec ChatGPT ou Claude.", // not read yet
+  whoToTalkTo: "Votre médecin traitant et votre hôpital sont là pour ça : demandez à l'hôpital qui appeler si quelque chose vous inquiète. Si vous ne savez pas si cela peut attendre, appelez le 111.", // not read yet
+  howToJoin: "Un hôpital compte les réponses de ses patients avec notre kit et met en ligne un petit site à lui. Sur notre première page, \"Run a desk of your own\" montre comment faire.", // not read yet
+  areReal: "Les hôpitaux sont réels, et les chiffres viennent de ce que les patients ont dit au NHS. Nous avons fait les petits sites des hôpitaux, et aucun hôpital ne gère encore le sien.", // not read yet
+  checkIt: "Vous pouvez le vérifier : sous \"Check our work\", sur notre première page, recomptez un chiffre ou faites mentir un hôpital.", // not read yet
+  sheetToSend: "Votre feuille est sur la page. Relisez-la, changez ce que vous voulez, puis copiez ou partagez son texte.", // not read yet
   changeAnswers: "À côté du chiffre, touchez les mots qui ne sont pas justes, et la page recompte. Pour revenir d'un pas en arrière, utilisez le bouton Retour de votre navigateur.", // not read yet
   howToStartAgain: "Touchez \"A Hundred Like You\" en haut, puis \"Start again\". Cela efface tout ce que vous avez dit et touché.", // not read yet
   howToListen: "Touchez \"Read this aloud\" sous le chiffre. La page est lue en anglais.", // not read yet

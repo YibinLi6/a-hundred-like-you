@@ -115,7 +115,7 @@ const lastPart = (text) =>
     .split(/[,;:，；：、]/u)
     .at(-1);
 
-// "You have said that you want to kneel in your garden again [count:knee-kneel]." In ten languages.
+// "You have said that you want to kneel in your garden again [count:knee-kneel]." In ten languages. A card has no colon.
 const WISHING =
     /\b(?:want\w*|wish\w*|goals?|hope to|(?:would|d) like to|you said|quier\w*|objetiv\w*|metas?|voul\w*|veu[tx]|objectifs?|mocht\w*|woll\w*|ziele?|vuol\w*|vorrebbe|obiettiv\w*|quer\w*|objectiv\w*|chc\w*|cel(?:e|em)?|vre\w*|dori\w*|obiectiv\w*|isti?yor\w*|hedef\w*)\b|[想希]|目[标標]/,
   A_SHARE =
@@ -131,7 +131,7 @@ export function withoutWishes(said) {
     return WISHING.test(before) && ![A_SHARE, WENT].some((says) => says.test(before)) && !A_SHARE.test(read(sentence));
   };
   const without = sentences.map((sentence) =>
-    sentence.replace(BEHIND_A_WORD, (one, at) => (isAWish(sentence, at) ? "" : one)),
+    sentence.replace(BEHIND_A_WORD, (one, at) => (one.includes(":") && isAWish(sentence, at) ? "" : one)),
   );
   return without.some((sentence, i) => sentence !== sentences[i]) ? joined(without) : said;
 }

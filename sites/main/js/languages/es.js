@@ -128,6 +128,12 @@ export default {
   whatAgentsAre: "Un agente es una IA con una sola tarea: el buscador de objetivos busca lo que usted quiere volver a hacer, otro está atento a las urgencias, el redactor de la hoja escribe preguntas para su cirujano, y yo, la guía, pregunto a los agentes de otras páginas web.", // not read yet
   othersCanAsk: "El agente de otra página web también puede preguntarnos: dele nuestra dirección y nuestro agente responderá allí, en el navegador de quien la visite. En nuestra primera página, \"Cómo preguntarnos\" explica cómo.", // not read yet
   codeIsOpen: "Todo esto es abierto: \"Código fuente\", al pie de nuestra primera página, lleva hasta el código, y cualquiera puede usarlo con la licencia Apache.", // not read yet
+  assistants: "Un asistente de IA que sepa usar servidores MCP también puede preguntarnos, y nuestro código fuente explica cómo. Funcionó con dos IA, pero nadie lo ha probado todavía con ChatGPT ni con Claude.", // not read yet
+  whoToTalkTo: "Para eso están su médico de cabecera y su hospital: pregunte en el hospital a quién llamar si algo le preocupa. Si no sabe si puede esperar, llame al 111.", // not read yet
+  howToJoin: "Un hospital cuenta las respuestas de sus pacientes con nuestro kit y publica una pequeña página propia. En nuestra primera página, \"Lleve su propia página\" enseña cómo.", // not read yet
+  areReal: "Los hospitales son reales, y las cifras salen de lo que los pacientes dijeron al NHS. Las pequeñas páginas de los hospitales las hicimos nosotros, y ningún hospital lleva todavía la suya.", // not read yet
+  checkIt: "Puede comprobarlo por su cuenta: en \"Compruebe nuestro trabajo\", en nuestra primera página, vuelva a contar una cifra o haga mentir a un hospital.", // not read yet
+  sheetToSend: "Su hoja está en la página. Léala, cambie lo que quiera y después copie o comparta el texto.", // not read yet
   changeAnswers: "Junto a la cifra, toque las palabras que no sean correctas y la página volverá a contar. Para volver un paso atrás, use el botón de retroceso de su navegador.", // not read yet
   howToStartAgain: "Toque \"A Hundred Like You\" arriba y después \"Empezar de nuevo\". Eso borra todo lo que ha dicho y tocado.", // not read yet
   howToListen: "Toque \"Leer en voz alta\" debajo de la cifra. Si no aparece, su navegador no tiene voz para este idioma.", // not read yet

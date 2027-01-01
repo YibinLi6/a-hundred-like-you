@@ -299,4 +299,8 @@ export default {
     fiable*/confiable*/creíble*/serio/serios/serias/sólid*/bueno/buenos/buena/buenas es/son el/la/los/las/este/esta/estos/estas/ese/esa/esos/esas @study | este/esta/estos/estas/ese/esa/esos/esas @study es/son bueno/buenos/buena/buenas/malo/malos
     fiar/fiarme/fiarnos/fiarse/fío/confiar/confío/creer/creerme/creernos/creerse … @study | me creo/crea este/esta/estos/estas/ese/esa/esos/esas @study | calidad … @study | es un/una buen/buena/mal/mala @study | son buenos/buenas/malos/malas @study`,
   soundAlone: `puedo/podemos/debo/debería fiarme/fiarnos/fiar/confiar de/en ellos/ellas/estos/estas/esos/esas | me/nos/se puedo/podemos/puede fiar/confiar de/en ellos/ellas/estos/estas/esos/esas | son fiables/confiables/creíbles | estos/estas/esos/esas son fiables/confiables/creíbles | qué tan fiables/confiables son`,
+  talkTo: "con quién puedo/podría/debo/podré hablar | con quién hablar | hay alguien con quien hablar/pueda | a quién puedo/debo acudir",
+  joining: "cómo/puede/pueden … hospital/hospitales/clínica … unirse/participar/sumarse/apuntarse/une/participa/suma | cómo/puede/pueden … unirse/participar/sumarse/apuntarse … hospital/hospitales/clínica",
+  areReal: "hospitales/hospital … reales/verdaderos/inventados/inventadas/ficticios/falsos/falsas",
+  checking: "cómo … saben/sabe/sabes/sé … cálculo/recuento/comparación/cifras/cuentas … bien/correcto/correctas/correcta/fiable",
 };

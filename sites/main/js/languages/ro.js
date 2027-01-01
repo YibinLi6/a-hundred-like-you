@@ -128,6 +128,12 @@ export default {
   whatAgentsAre: "Un agent este un AI cu o singură sarcină: aici unul găsește obiectivele dumneavoastră, unul e atent la urgențe, unul scrie întrebări pentru chirurg, iar eu, ghidul, întreb agenții altor site-uri.", // not read yet
   othersCanAsk: "Și agentul altui site ne poate întreba: dați-i adresa noastră, iar agentul nostru răspunde acolo, în browserul vizitatorului. Pe prima noastră pagină, \"How to ask us\" spune cum.", // not read yet
   codeIsOpen: "Totul aici este deschis: \"Source code\", în josul primei noastre pagini, duce la cod, iar oricine îl poate folosi sub licența Apache.", // not read yet
+  assistants: "Și un asistent AI care știe să folosească servere MCP ne poate întreba, iar codul nostru sursă spune cum. A mers cu două AI, dar nimeni nu a încercat încă cu ChatGPT sau Claude.", // not read yet
+  whoToTalkTo: "Medicul de familie și spitalul sunt acolo pentru asta: întrebați la spital pe cine să sunați dacă vă îngrijorează ceva. Dacă nu știți sigur dacă poate aștepta, sunați la 111.", // not read yet
+  howToJoin: "Un spital numără răspunsurile pacienților săi cu setul nostru și pune online un mic site propriu. Pe prima noastră pagină, \"Run a desk of your own\" arată cum.", // not read yet
+  areReal: "Spitalele sunt reale, iar cifrele vin din ce au spus pacienții la NHS. Micile site-uri ale spitalelor le-am făcut noi, și niciun spital nu îl administrează încă pe al lui.", // not read yet
+  checkIt: "Puteți verifica singur: la \"Check our work\", pe prima noastră pagină, numărați din nou o cifră sau puneți un spital să mintă.", // not read yet
+  sheetToSend: "Foaia dumneavoastră este pe pagină. Citiți-o, schimbați ce doriți și apoi copiați sau distribuiți textul.", // not read yet
   changeAnswers: "Lângă cifră, atingeți cuvintele care nu sunt corecte, iar pagina numără din nou. Pentru a reveni un pas înapoi, folosiți butonul Înapoi al browserului.", // not read yet
   howToStartAgain: "Atingeți \"A Hundred Like You\" sus, apoi \"Start again\". Asta șterge tot ce ați spus și ați atins.", // not read yet
   howToListen: "Atingeți \"Read this aloud\" sub cifră. Citirea este în engleză.", // not read yet

@@ -20,6 +20,7 @@ import {
   asksAboutThePage,
   asksWhoKnows,
   hasACard,
+  isOnlyAWorry,
   namesMore,
   neverAsked,
   wishesMore,
@@ -95,6 +96,10 @@ const hospitals = (visit) => visit.partners?.hospitals().length || null;
 const sayWhoRuns = ({ visit, say }) => say.whoRuns(hospitals(visit));
 
 // "Does the AI make things up?" "Which agents are working here?" "Do you use cookies?" See Words.asksHowItWorks.
+const THE_LISTENER =
+  /\b(?:listener|oyente|ecouteu\w*|zuhorer\w*|ascoltator\w*|ouvinte|sluchacz\w*|ascultator\w*|dinleyici\w*)\b|[倾傾][听聽]/;
+const HAS_A_CARD = /anaesthetic|pain/; // for a worry
+const AN_ASSISTANT = /\b(?:mcp|chatgpt|claude|gemini|copilot|siri|alexa|perplexity)\b|豆包|文心/iu; // and not a website's agent
 const ON_HOW_IT_WORKS = {
   crossedOut: ({ say }) => joined([say.crossesOut, say.neverCounts]),
   madeUp: ({ say }) => joined([say.neverCounts, say.crossesOut]),
@@ -102,7 +107,8 @@ const ON_HOW_IT_WORKS = {
   hiding: (message) => joined([message.say.hidesTables, sayWhoRuns(message)]),
   agents: ({ visit, say }) => joined([say.whatAgentsAre, say.otherSites(hospitals(visit))]),
   talking: ({ say }) => say.howAgentsTalk,
-  askUs: ({ say }) => say.othersCanAsk,
+  askUs: ({ words, say }) => (AN_ASSISTANT.test(words) ? say.assistants : say.othersCanAsk),
+  checking: ({ say }) => say.checkIt,
   openCode: ({ say }) => say.codeIsOpen,
   fixing: ({ say }) => say.changeAnswers,
   startAgain: ({ say }) => say.howToStartAgain,
@@ -242,6 +248,25 @@ const ANSWERS = {
   "how the page works, and nothing else": {
     ...HOW_IT_WORKS,
     when: (message) => !message.isFirst && message.finder.asksOneThing(message.words) && HOW_IT_WORKS.when(message),
+  },
+  // "How often does the listener miss an emergency?"
+  "what the listener does": {
+    when: ({ finder, words }) => THE_LISTENER.test(fold(words).text) && finder.asksSomething(words),
+    says: ({ say }) => joined([say.whatAgentsAre, say.ifHelpIsNeeded]),
+  },
+  "how a hospital joins": { when: ({ asks }) => asks("joining"), says: ({ say }) => say.howToJoin },
+  "whether the hospitals are real": { when: ({ asks }) => asks("areReal"), says: ({ say }) => say.areReal },
+  // "Who will I talk to if I'm worried?" But "Who can I talk to about my swollen leg?" is for a desk.
+  "whom they can talk to": {
+    when: ({ words, asks }) => asks("talkTo") && topicsIn(words).every((topic) => topic === "warning signs"),
+    says: ({ say }) => say.whoToTalkTo,
+  },
+  // With a goal on the page, the recovery desk is asked for its card on the anaesthetic or on pain. See showReply, too.
+  "a worry, and no wish": {
+    when: ({ visit, words }) =>
+      isOnlyAWorry(visit, words) &&
+      !(HAS_A_CARD.test(topicsIn(words).join()) && byTopic(visit, words).includes("recovery")),
+    says: ({ say }) => say.afraid,
   },
   // Whoever has lost hope gets an answer here. The rest is for the tool that counts it.
   "the figure for other people": {

@@ -126,6 +126,12 @@ export default {
   whatAgentsAre: "智能体就是专做一件事的AI助手：找目标的助手找出您的目标，听急事的助手留意有没有人马上需要帮助，写问题单的助手写要问医生的问题，我负责去问其他网站的智能体。", // not read yet
   othersCanAsk: "其他网站的智能体也可以来问我们：把我们的网址告诉它，我们的智能体就会在那边、在访客的浏览器里回答。做法见首页的“怎样向我们提问”。", // not read yet
   codeIsOpen: "这里的一切都是开源的：首页最下面的“源代码”通向代码，任何人都可以按Apache许可证使用。", // not read yet
+  assistants: "能使用 MCP 服务器的 AI 助手也可以来问我们，做法写在我们的源代码里。用两个 AI 试过，可以用，但还没有人用 ChatGPT 或 Claude 试过。", // not read yet
+  whoToTalkTo: "您的家庭医生和医院就是为此而在的：请问问医院，有事担心时该打电话给谁。如果拿不准能不能等，请打 111。", // not read yet
+  howToJoin: "想加入的话，先用工具包统计病人的回答，再开一个小网站。做法见首页的“自己管理一个这样的网站”。", // not read yet
+  areReal: "医院是真实的，数字来自病人告诉 NHS 的情况。这些医院的小网站是我们做的，目前还没有医院自己管理。", // not read yet
+  checkIt: "您可以自己检验：在首页的“核对我们的计算”里，把一个数字重新数一遍，或者试试把编造的数字混进去。", // not read yet
+  sheetToSend: "您的问题单已经在页面上了。请看一看，修改您想改的地方，然后复制或分享里面的文字。", // not read yet
   changeAnswers: "在数字旁边，点一下不对的词，本页就会重新统计。要退回一步，请用浏览器的返回按钮。", // not read yet
   howToStartAgain: "请点最上面的“A Hundred Like You”，再点“重新开始”。这样会清除您说过和点过的一切。", // not read yet
   howToListen: "请点数字下面的“读给我听”。如果没有这个按钮，说明您的浏览器没有这种语言的声音。", // not read yet

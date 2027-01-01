@@ -8,6 +8,7 @@
 
 import { sentencesOf } from "../../agents/caption.js";
 import { fold } from "../../agents/quotes.js";
+import { isInAWorry } from "../../agents/worries.js";
 import { fromItsStart, toItsEnd } from "../proposal.js";
 
 const MAX_GOALS = 6;
@@ -151,6 +152,7 @@ export class Goals {
 
   /** Puts one finding on the list. `text` is all that the visitor typed. Returns { goal }, or { why } it is not on it. */
   take({ quote: found, question = null, closest = [], by }, text) {
+    if (isInAWorry(found, text)) return { why: "That is a worry, and nothing that they want." };
     const quote = this.#whole(fromItsStart(found, text), question, text);
     const { text: read } = fold(quote ?? "");
     const same = question

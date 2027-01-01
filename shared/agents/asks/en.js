@@ -371,4 +371,8 @@ export default {
     trust/believe/trusting/believing … @study | rely/relying/depend on … @study | faith in … @study | quality of … @study | are these/those/they good/bad/proper/serious/real/decent/reliable/trustworthy/genuine @study
     is this/that/it good/bad/proper/serious/real/decent/reliable/genuine @study | is this/that/it a good/bad/proper/serious/real/decent/reliable/genuine @study`,
   soundAlone: `can/could/should/do i/we trust/believe them/these/those | are they/these/those reliable/trustworthy/believable/credible/genuine | how reliable/trustworthy/credible are they/these/those | can they/these/those be trusted/believed`,
+  talkTo: "who … talk/speak/turn to … worried/frightened/scared/afraid/anxious | dont/not know who to talk/speak/turn to | who can/could/should/will/do i talk/speak/turn to | is there anyone/anybody/someone/somebody i can talk/speak to",
+  joining: "how/can/could/may … hospital/hospitals/clinic/clinics … join/joins/take-part/sign-up/get-in | how … hospital/clinic … run its own/a desk",
+  areReal: "are/is … hospital/hospitals … real/made-up/invented/fake/fictional/genuine",
+  checking: "how … you/we/i … know … matching/counting/match/count/figures/numbers/calculation … good/right/correct/works/work | is/was … matching/counting/calculation … good/right/correct/tested/checked",
 };

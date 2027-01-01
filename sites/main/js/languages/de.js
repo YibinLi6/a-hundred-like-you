@@ -128,6 +128,12 @@ export default {
   whatAgentsAre: "Ein Agent ist eine KI mit einer einzigen Aufgabe: Hier findet einer Ihre Ziele, einer achtet auf Notfälle, einer schreibt Fragen für Ihren Chirurgen, und ich frage die Agenten anderer Websites.", // not read yet
   othersCanAsk: "Auch der Agent einer anderen Website kann uns fragen: Geben Sie ihm unsere Adresse, und unser Agent antwortet dort, im Browser der Besucher. Wie das geht, steht auf unserer ersten Seite unter \"How to ask us\".", // not read yet
   codeIsOpen: "All das ist offen: \"Source code\" ganz unten auf unserer ersten Seite führt zum Code, und jeder darf ihn unter der Apache-Lizenz nutzen.", // not read yet
+  assistants: "Auch ein KI-Assistent, der MCP-Server nutzen kann, kann uns fragen, und wie, steht bei unserem Quellcode. Mit zwei KIs hat das geklappt, aber mit ChatGPT oder Claude hat es noch niemand versucht.", // not read yet
+  whoToTalkTo: "Dafür sind Ihre Hausarztpraxis und Ihr Krankenhaus da: Fragen Sie im Krankenhaus, wen Sie anrufen können, wenn Ihnen etwas Sorgen macht. Wenn Sie nicht sicher sind, ob es warten kann, rufen Sie 111 an.", // not read yet
+  howToJoin: "Ein Krankenhaus zählt die Antworten seiner Patienten mit unserem Baukasten und stellt eine eigene kleine Website ins Netz. Wie das geht, zeigt \"Run a desk of your own\" auf unserer ersten Seite.", // not read yet
+  areReal: "Die Krankenhäuser gibt es wirklich, und die Zahlen stammen aus dem, was Patienten dem NHS gesagt haben. Die kleinen Websites der Krankenhäuser haben wir gemacht, und noch betreibt kein Krankenhaus seine eigene.", // not read yet
+  checkIt: "Das können Sie selbst prüfen: Zählen Sie unter \"Check our work\" auf unserer ersten Seite eine Zahl nach, oder lassen Sie dort ein Krankenhaus lügen.", // not read yet
+  sheetToSend: "Ihr Blatt steht auf der Seite. Lesen Sie es, ändern Sie, was Sie möchten, und kopieren oder teilen Sie dann den Text.", // not read yet
   changeAnswers: "Tippen Sie bei der Zahl auf die Wörter, die nicht stimmen, und die Seite zählt neu. Einen Schritt zurück geht es mit der Zurück-Taste Ihres Browsers.", // not read yet
   howToStartAgain: "Tippen Sie ganz oben auf den Namen \"A Hundred Like You\" und danach auf \"Start again\". Damit wird alles gelöscht, was Sie gesagt und angetippt haben.", // not read yet
   howToListen: "Tippen Sie unter der Zahl auf \"Read this aloud\". Vorgelesen wird auf Englisch.", // not read yet

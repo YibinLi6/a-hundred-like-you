@@ -13,6 +13,7 @@ import {
   isCourtesy,
   isForThePage,
   isGoodbye,
+  isOnlyAWorry,
   NEVER_AGAIN,
   tellingTopic,
   tellsAGoal,
@@ -68,6 +69,7 @@ export function startsWithGoals(visit) {
   )
     return false;
   if (isAWishForThePage(visit, words)) return false;
+  if (isOnlyAWorry(visit, words)) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
   if (tellsAGoal(visit, words) || fearsForAGoal(visit, words)) return true;

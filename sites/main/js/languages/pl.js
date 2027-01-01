@@ -134,6 +134,12 @@ export default {
   whatAgentsAre: "Agent to AI z jednym zadaniem: tutaj jeden znajduje cele, drugi czuwa, czy nie dzieje się coś nagłego, trzeci pisze pytania do chirurga, a ja, przewodnik, pytam agentów z innych stron.", // not read yet
   othersCanAsk: "Agent innej strony też może nas zapytać: wystarczy podać mu nasz adres, a nasz agent odpowie tam, w przeglądarce osoby, która ją odwiedza. Jak to zrobić, mówi \"How to ask us\" na naszej pierwszej stronie.", // not read yet
   codeIsOpen: "Wszystko tu jest otwarte: \"Source code\" na samym dole naszej pierwszej strony prowadzi do kodu, a każdy może go używać na licencji Apache.", // not read yet
+  assistants: "Asystent AI, który umie korzystać z serwerów MCP, też może nas zapytać, a jak to zrobić, mówi nasz kod źródłowy. Udało się to z dwiema AI, ale nikt nie próbował jeszcze z ChatGPT ani z Claude.", // not read yet
+  whoToTalkTo: "Od tego są lekarz rodzinny i szpital: proszę zapytać w szpitalu, do kogo dzwonić, gdy coś niepokoi. Jeśli nie wiadomo, czy to może poczekać, proszę zadzwonić pod 111.", // not read yet
+  howToJoin: "Szpital liczy odpowiedzi swoich pacjentów naszym zestawem i wystawia własną małą stronę. Jak to zrobić, pokazuje \"Run a desk of your own\" na naszej pierwszej stronie.", // not read yet
+  areReal: "Szpitale są prawdziwe, a liczby pochodzą z tego, co pacjenci powiedzieli NHS. Małe strony szpitali zrobiliśmy my i żaden szpital nie prowadzi jeszcze swojej.", // not read yet
+  checkIt: "Można to sprawdzić samemu: w \"Check our work\" na naszej pierwszej stronie można policzyć liczbę od nowa albo kazać szpitalowi skłamać.", // not read yet
+  sheetToSend: "Kartka z pytaniami jest na stronie. Proszę ją przeczytać, zmienić, co trzeba, a potem skopiować lub udostępnić tekst.", // not read yet
   changeAnswers: "Przy liczbie wystarczy dotknąć słów, które się nie zgadzają, a strona policzy od nowa. Krok wstecz robi przycisk Wstecz w przeglądarce.", // not read yet
   howToStartAgain: "Wystarczy dotknąć \"A Hundred Like You\" na górze, a potem \"Start again\". To usuwa wszystko, co zostało napisane i dotknięte.", // not read yet
   howToListen: "Wystarczy dotknąć \"Read this aloud\" pod liczbą. Strona czyta po angielsku.", // not read yet

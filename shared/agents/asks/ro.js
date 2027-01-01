@@ -238,7 +238,7 @@ export default {
   madeUp: `@theAi … inventează/inventa/inventeze/inventat/inventate/inventând | inventează/inventa/inventeze … @theAi | @theAi … greșește/greși/greșească/greșeală/greșeli/eroare/erori/minte/minți/mintă/halucinează/halucinații/halucineze | greșește/halucinează … @theAi | încredere/cred/creadă/bazez … @theAi | încredere în/într ai/ia/un-ai/o-ia | @theAi … încredere/fiabil/fiabilă
     ce face … @theAi | la ce folosește/servește/folosiți … @theAi | rolul … @theAi | de ce/cum folosiți/folosește/utilizați/utilizează … @theAi | cum folosiți/folosește/utilizați/utilizează … @theAi | cine verifică/controlează/supraveghează … @theAi
     diferența/diferit/diferă/diferență/mai-bun … chatgpt/gpt/gemini/claude/google | de ce nu … chatgpt/gemini/claude/google
-    greșești/greșiți uneori/vreodată/des | faci/faceți greșeli | ce/cum împiedică/oprește/opriți/împiedicați … @theAi … inventeze/inventa/inventare`,
+    greșești/greșiți uneori/vreodată/des | faci/faceți greșeli | ce/cum împiedică/oprește/opriți/împiedicați … @theAi … inventeze/inventa/inventare | ce/cum … împiedică/oprește … ia/ai … inventeze/inventa`,
   withoutAi: `fără @theAi | fără ai/ia/inteligență/chatbot | fără să/a … @theAi | opri/opresc/dezactiva/dezactivez/închide/opriți … @theAi | nevoie … @theAi | nevoie de ai/ia | trebuie să folosesc/utilizez … @theAi
     @theAi … obligatoriu/obligatorie/necesar/necesară/opțional/oprit/opri | nu vreau … @theAi
     ascunde/ascund/închide/închid … chat/chatul/ghidul/asistentul | ia/ai/inteligența-artificială … oprită/oprit/dezactivată/închisă/opresc`,
@@ -310,4 +310,8 @@ export default {
   sound: `încredere în … @study | baza/bazez/bazăm pe … @study | cred/crede/creadă/credem acest/această/aceste/acestui/acestor/acestei/acel/acea/acele/acelui @study | acest/această/aceste/acel/acea/acele @study … serios/serioase/serioasă/credibil*/fiabil*/solid*/bun/bune/bună/fals*/încredere
     studiul/studiile/cercetarea/cercetările/articolul/articolele/fișa/fișele … serios/serioase/serioasă/credibil*/fiabil*/încredere | încredere/credibil*/fiabil*/serioase/serios/solide/bune acest/această/aceste/acel/acea/acele @study | cât de _ este/e/sunt … @study | calitatea/credibilitatea … @study`,
   soundAlone: `pot/putem/pot să am/avea/avem încredere în ele/ei/acestea/astea | să am/avem încredere în ele/ei/acestea/astea | sunt de încredere | sunt credibile/fiabile/serioase | ele/acestea/astea sunt de încredere | ele/acestea/astea sunt credibile/fiabile/serioase | cât de credibile/fiabile/serioase sunt`,
+  talkTo: "cu cine pot/aș-putea/trebuie/voi-putea … vorbi/vorbesc/discuta | cu cine să vorbesc/discut | la cine pot să apelez/mă-adresez | cui mă pot adresa",
+  joining: "cum/poate/pot … spital/spitalul/spitale/spitalele/clinică … participa/alătura/alătură/înscrie/participă | cum/poate/pot … participa/alătura/înscrie … spital/spitalul/spitale/spitalele/clinică",
+  areReal: "spitalele/spitale … reale/adevărate/inventate/fictive/false/reali/inventați",
+  checking: "cum/de-unde … știți/știi/știu … calculul/numărătoarea/comparația/cifrele/potrivirea … bun/bună/corect/corectă/corecte",
 };
