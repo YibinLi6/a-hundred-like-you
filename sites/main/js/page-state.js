@@ -55,7 +55,7 @@ const OF_THE_PAGE = [
   "We tuned our instructions with the same AI model before we showed that its answers get better when it asks us, though with other made-up people. So that result may flatter us.",
   "Asked for the same figures without us, the AI models that we tried did no better on average than one figure for everybody, and this page came much closer.",
   "The NHS figures are public, so here one computer could add them up. The hidden tables are for answers that no public list has. Before a hospital uses them for that, somebody who knows cryptography has to review them, and that is still to be done.",
-  "The garden club is a website that we made up, but its agent really asks ours once you say yes. Sow Clock belongs to another team: our code asks it what can be sown when you may be kneeling in the garden again.",
+  "The garden club is a website that we made up, but its agent really asks ours once you say yes. Whoever makes a website can put our address among its agent's tools, and Rayo, another team's search engine for such websites, lists us. Sow Clock belongs to another team: our code asks it what can be sown when you may be kneeling in the garden again.",
   "If the page hangs or something is missing, load it again. What you said is still there.",
   "To make everything bigger, spread two fingers on a phone, or hold Ctrl or Cmd and press the plus key on a computer.",
   "The page works in the browser of a phone, a tablet or a computer. It needs the internet, and there is nothing to install. It is built for screen readers, too, but nobody has tried it with a real one yet.",
