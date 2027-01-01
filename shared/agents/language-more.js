@@ -151,7 +151,7 @@ export const MORE = [
     "ur-Latn",
     "Urdu in Latin letters",
     "hai hain ho hun hoon tha thi mera meri mere mujhe mujh hum aap apna ka ki ke ko se mein par aur ya nahi nahin kya kyun kaise kab kitna kitne bohat boht bahut bhi abhi ab yeh ye woh wo toh sakta sakti sakte chahta chahti chahiye raha rahi rahe karna karne kar baad pehle liye sath wala hota hoti gaya magar lekin",
-    "ghutna ghutne koolha koolhe dard seerhiyan seerhi chalna neend ziada takleef bardasht tabdeel namaz sajda baghair",
+    "ghutna ghutne koolha koolhe dard seerhiyan seerhi chalna neend ziada takleef bardasht tabdeel namaz baghair",
   ],
   // So that Punjabi is not taken for Hindi.
   [
