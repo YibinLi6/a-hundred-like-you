@@ -10,7 +10,7 @@ const { learnTopics } = await load("shared/agents/topics.js");
 const { fetchChecks } = await load("shared/agents/checks.js");
 const { guard } = await load("shared/guard/guard.js");
 const { insteadOf } = await load("sites/main/js/instead.js");
-const { withoutNames } = await load("sites/main/js/only-named.js");
+const { withoutNames, withoutWishes } = await load("sites/main/js/only-named.js");
 const { toolNeeded } = await load("sites/main/js/route.js");
 const { sentencesIn } = await load("sites/main/js/sentences.js");
 await fetchChecks();
@@ -195,4 +195,36 @@ test("nobody reads a number behind the name of a question, also when it is count
   );
   const figure = "Nobody was asked about riding. For walking it was [everyone:hip-walk] of 100.";
   assert.equal(withoutNames(visit, figure, { alsoCounted: true }), figure);
+});
+
+// "What are my goals?"
+const A_WISH = [
+  ["You have said you want to kneel in your garden again [count:knee-kneel]. Is there anything else?", "again."],
+  ["Your goals are to kneel [count:knee-kneel] and to sleep through the night [count:knee-night].", "the night."],
+  ["You want to be able to kneel in your garden [count:knee-kneel].", "garden."],
+  ["Sie möchten wieder knien können [count:knee-kneel].", "können."],
+  ["Usted quiere arrodillarse en su jardín [count:knee-kneel].", "jardín."],
+  ["Vous voulez vous agenouiller dans votre jardin [count:knee-kneel].", "jardin."],
+  ["Sie möchten wieder in Ihrem Garten knien [count:knee-kneel].", "knien."],
+  ["Il suo obiettivo è inginocchiarsi in giardino [count:knee-kneel].", "giardino."],
+  ["O seu objetivo é ajoelhar-se no jardim [count:knee-kneel].", "jardim."],
+  ["Chce Pani znowu klękać w ogrodzie [count:knee-kneel].", "ogrodzie."],
+  ["Vreți să îngenuncheați din nou în grădină [count:knee-kneel].", "grădină."],
+  ["Bahçenizde yeniden diz çökmek istiyorsunuz [count:knee-kneel].", "istiyorsunuz."],
+  ["您想再次在花园里跪下[count:knee-kneel]。", "跪下。"],
+];
+const A_SHARE = [
+  "You want to kneel, and the number is [count:knee-kneel].",
+  "You want to kneel: [count:knee-kneel] of 100 people like you could.",
+  "Of 100 people who want to kneel, this many could [count:knee-kneel].",
+  "You want to kneel, and most could do that [count:knee-kneel].",
+  "Usted quiere arrodillarse, y de cada 100 personas lo lograron [count:knee-kneel].",
+  "For kneeling the share was [count:knee-kneel].",
+];
+test("nobody reads a number behind what they said they want", () => {
+  for (const [said, end] of A_WISH) {
+    const read = withoutWishes(said);
+    assert.ok(!read.includes("[") && read.includes(end), read);
+  }
+  for (const said of A_SHARE) assert.equal(withoutWishes(said), said);
 });

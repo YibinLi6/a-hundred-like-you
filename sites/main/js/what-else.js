@@ -105,14 +105,15 @@ export function whatElse(finder, words) {
 // The recovery desk has cards on the first weeks, and nobody was asked about them: "Is it normal that it still hurts after a fortnight?"
 const IN_WEEKS = { day: 1 / 7, week: 1, fortnight: 2, month: 4.35 },
   FIRST_WEEKS = 12;
+const THE_FIRST =
+  /\b(?:first (?:few |couple of )?(?:night|day|week)s?|primer[ao]s? (?:noche|dia|semana)s?|premiere?s? (?:nuit|jour|semaine)s?|ersten? (?:paar )?(?:nacht|tag|woche)\w*|prim[aeio]\w* (?:nott|giorn|settiman|nopt|noapt|zile|saptaman)\w*|primeir[ao]s? (?:noite|dia|semana)s?|pierwsz\w* (?:noc|dni|tygodni)\w*|ilk (?:birkac )?(?:gece|gun|hafta)\w*)\b|[头頭最前][初一两兩三几幾]?[个個]?(?:晚上|天|夜|[周週]|星期)/;
 /** Whether the time that they ask about lies in the first weeks. */
 export function isInTheFirstWeeks(finder, words) {
   const asking = finder.asking(words),
     times = (asking.length ? asking : [words]).flatMap(timesIn);
-  return (
-    times.length > 0 &&
-    times.every(({ unit, values }) => unit in IN_WEEKS && Math.max(...values) * IN_WEEKS[unit] <= FIRST_WEEKS)
-  );
+  return times.length
+    ? times.every(({ unit, values }) => unit in IN_WEEKS && Math.max(...values) * IN_WEEKS[unit] <= FIRST_WEEKS)
+    : THE_FIRST.test(fold(words).text);
 }
 
 /** Fetches what the page has to know for whatElse(). It never fails: without it a figure of theirs is passed over, or ours is left out. */

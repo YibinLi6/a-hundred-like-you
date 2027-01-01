@@ -136,7 +136,7 @@ export default {
   "car insurance": "kasko* | sigorta* … araba*/araç/aracım*/araç*/trafik*/kullan*/bildir*/haber* | araba*/araç*/aracım*/trafik* … sigorta*",
   "car insurance not": "sağlık/özel/hayat sigorta*",
   "back to work": `işe … dön*/dönebil*/başla*/git*/gidebil*/ne | iş/işime/işimin/işimi … dön*/başla*/başın* | işyer*/patron*/müdür*/ofis*/büro*/fabrika*/dükkan*/işveren*/vardiya*/mesai*/meslek*/mesleğ*/şantiye* | iş başı/başına | işbaşı*/raporlu | iş yer*/arkadaş*/izni*/veren* | işim/işimde … ayakta/ağır/masa* | çalışabil*/çalışmaya/çalışırım/çalışıyorum/çalışmak/çalışayım/çalışacağım/çalışamam
-    evden çalış* | yarım gün* | ne zaman … işe/işime/çalış* | kaç gün/hafta/ay … izin/izinli/rapor*/işe | izinli/izne ayrıl* | memur*/öğretmen*/hemşire*/şoför*/garson*/inşaat*/tesisat*/elektrikçi*/kasiyer*/aşçı*/çiftçi*/temizlikçi*/kuaför*/satıcı*/boyacı* … dön*/başla*/zaman/hafta*/çalış* | boyacıyım/şoförüm/öğretmenim/hemşireyim/garsonum/aşçıyım/çiftçiyim/işçiyim/memurum/temizlikçiyim`,
+    evden çalış* | yarım gün* | ne zaman … işe/işime/çalış* | kaç gün/hafta/ay … izin/izinli/rapor*/işe | izinli/izne ayrıl* | memur*/öğretmen*/hemşire*/şoför*/garson*/inşaat*/tesisat*/elektrikçi*/kasiyer*/aşçı*/çiftçi*/temizlikçi*/kuaför*/satıcı*/boyacı* … dön*/başla*/zaman/hafta*/çalış* | boyacıyım/şoförüm/öğretmenim/hemşireyim/garsonum/aşçıyım/çiftçiyim/işçiyim/memurum/temizlikçiyim | işimi/işten kaybeder*/kaybet*/kaybed*/çıkar*/at*/kovul*`,
   "back to work not": "ev/bahçe iş* | kaslar*/kasım/dizim … çalış* | eşim/oğlum/kızım/kocam/karım/çocuklar* … çalış* | işe yara* | hemşire* … eve/gel*",
   "sick note": "rapor/raporu/raporum*/raporlu/raporumu/istirahat*/işgöremezlik*/maaş*/ödeneğ*/ödenek* | iş göremezlik* | hastalık izn*/izin* | rapor* … kim/ver*/al*/yaz*/kaç/uzat* | kim … rapor* … ver*/yaz* | para/maaş/ücret … alır*/alabilir*/kesil*/öde* | sgk … öde*",
   "sick note not": "engelli rapor* | havaalan*/uçak*/güvenlik* … rapor* | ameliyat rapor* | istirahat et*",
@@ -182,6 +182,7 @@ export default {
   strength: "güç/gücüm/gücü/güçlen*/güçlü/güçsüz*/güçlendir*/kas/kaslar*/kaslarım*/kuvvet*/ağırlıklar*/dambıl*/squat*/uyluk*/uyluğ*/baldır*/quadriceps | bacak*/bacağ*/kas* … zayıf*/zayıfla* | zayıf … bacak*/bacağ*/kas* | çömelme hareket*",
   "strength not": "baldır*/uyluk*/uyluğ* … şiş*/ağrı*/mor*/kızar*/sıcak | güçlü ağrı*/ilaç* | güç … oluyor/geliyor",
   goals: "hedef*/amaç*/amac*/adımsayar*/hobi*/motivasyon*/motive* | adım*/adımlar* say* | telefon uygulama* | uygulama* … adım*/telefon*/indir*/öner*/takip | günlük tut*",
+  "goals not": "hedeflerim/hedefim/amaçlarım ne/neler/neydi/nelerdi/hangileri",
   "more help": `daha … yardım*/seans*/tedavi*/fizyoterapi*/destek* | ek/ilave seans*/tedavi*/fizyoterapi* | fizik/fizyoterapi*/seans*/rehabilitasyon* … bitti/bitince/bitiyor/devam/uzat*/yeniden/yeter*/tekrar | hâlâ/hala/halen … yapam*/zorlan*/yürüyem*/iyileşme*/olmuyor/çıkam*/düzelme* | ilerleme … yok/kaydedem*
     ilerleyemiyorum/düzelmiyor*/iyileşemiyorum | aylar*/ay/hafta* … düzelme*/ilerleme*/iyileşem* | sevk* | kimden yardım* | nereden yardım* | nereye başvur* | fizik … hakkım*/hak*`,
 

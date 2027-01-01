@@ -34,7 +34,7 @@ const DO_IT =
 
 // "It still puffs up, is that normal"
 const AFTER_A_COMMA =
-  /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|when (?:can|could|should|do|does|will|would|is|are|am|may|must) |(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
+  /[,;:]\s+(?:and |but |so |then )?(?:(?:what|how|why)\b|when (?:can|could|will|do|am) (?:i|we|he|she) (?:\w+ ){0,2}(?:back|work)\b|(?:can|could|should|do|does|will|would|is|are|am|may|must) (?:i|we|she|he|they|it|you|this|that|the|there|my)\b)/i;
 // "I'm only 48, won't it wear out". But "it's hard, isn't it" and "don't you worry" ask nothing.
 const NOT_AFTER_A_COMMA =
   /[,;:]\s+(?:and |but |so |then )?(?:(?:won|isn|aren|doesn|didn|can|couldn|wouldn|shouldn|hasn|haven|wasn)['’]?t (?:i|we|she|he|they|it|you|this|that|the|there|my)|don['’]?t (?:i|we|they)) \w/i;

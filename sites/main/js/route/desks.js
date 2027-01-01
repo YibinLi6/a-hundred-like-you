@@ -9,6 +9,7 @@ import { isOpenQuestion } from "../../agents/questions.js";
 import { desksOn, isDone, topicsIn, TROUBLES } from "../../agents/topics.js";
 import { asksAtAPlace } from "../hospital-desk.js";
 import { inHalves, IS_NORMAL, isInTroubleToday } from "../told-and-asked.js";
+import { losesAJob } from "../figure-asked.js";
 import { isInTheFirstWeeks, OTHER_JOINT, whatElse } from "../what-else.js";
 import {
   asksAboutUs,
@@ -56,7 +57,19 @@ const isStillThere = (words, topic) => {
   return topic === "limping" && STILL.test(text) && FOR_WEEKS.test(text);
 };
 
+// Once a goal is on the page: "It hurts a lot the first nights." "I lie awake thinking I won't wake up from the anaesthetic."
+function tellsAWorry({ finder }, words, topics) {
+  const has = (topic) => topics.includes(topic);
+  return (
+    (has("pain") && (isInTheFirstWeeks(finder, words) || finder.asks("afraid", words))) ||
+    (has("back to work") && losesAJob(words)) ||
+    (has("passenger") && has("living alone")) || // "I have nobody to drive me home"
+    (has("the anaesthetic") && has("insomnia"))
+  );
+}
+
 function asksByTelling(visit, words, topics) {
+  if (visit.goals.length && tellsAWorry(visit, words, topics)) return true;
   const { goals, unasked } = visit.finder.match(words, visit.joint || "knee"),
     isAlone = !goals.length && !unasked.length;
   const asksForHelp = (topic) =>

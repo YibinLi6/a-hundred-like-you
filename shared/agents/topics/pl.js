@@ -131,7 +131,7 @@ export default {
   "driving not": "jechać/jazda … pasażer*/taksówk*/dom*/godzin* | kto … zawiezie/odwiezie/kieruje | jazda/jazdę/jazdy konn* | jeździć … rower*/konn*/autobus*/pociąg*/nart*",
   "car insurance": "ubezpiecz*/ubezpieczyciel*/polis*/oc … samoch*/auto/auta/autem/aucie/autku/prowadz*/kierow*/jeźdz*/powiadomić/zawiadomić | samoch*/auto/auta/autem/aucie/autku/prowadz*/kierow* … ubezpiecz*/polis*",
   "back to work": `pracy/pracować/pracę/praca/pracuję/pracą/robotę/roboty/szef*/szefow*/biur*/firm*/fabry*/sklepie/pracodawc*/zmian*/zmianę/etat*/zawod*/zawód/zdaln*/działalność/budow*/warsztat*/koleg*/kolegów | zwolnieni* lekarsk*/chorobow* | na zwolnieniu/chorobowym/l4 | dni/tygodni/miesięcy zwolnienia/wolnego | medycyn* pracy
-    murarz*/hydraulik*/elektryk*/kelnerk*/kelner*/pielęgniark*/nauczyciel*/kierowc*/sprzedawczyn*/fryzjer*/kuchark*/kucharz*/rolnik*/opiekunk*/sprzątaczk* … kiedy/wróc*/tygodni*/czasu/znowu`,
+    murarz*/hydraulik*/elektryk*/kelnerk*/kelner*/pielęgniark*/nauczyciel*/kierowc*/sprzedawczyn*/fryzjer*/kuchark*/kucharz*/rolnik*/opiekunk*/sprzątaczk* … kiedy/wróc*/tygodni*/czasu/znowu | stracę/stracić/straci/utracę … pracę/posadę/robotę | zwolnią/zwolnić mnie/z-pracy`,
   "back to work not": "pracy/prace/pracować/roboty/robot* … ogrod*/domow*/domu/działc* | pracuje/pracują … mięśni*/kolan*/noga | mąż/żona/syn/córka/dzieci … pracuje/pracują | zmian*/zmienić … opatrun*/termin*/szpital*/pogod*/datę/pozycj*/pościel*",
   "sick note": "l4/chorobow*/zasiłk*/wynagrodzeni*/zus/pensj*/wypłat*/zwolnieni*/zaświadczeni* … lekarsk*/chorobow*/pracy/pracodawc*/kto/wystawi/płac*/dosta*/długo/ile/zus/l4/zwolnieni* | kto … wystawi/wypisze/wypisuje/daje/da … zwolnieni*/l4 | płacą/płaci/zapłacą/zapłaci/dostanę/dostaję … pensj*/wypłat*/chorobow*/zwolnieni*/zasiłek/pieniądz*/mi | mi płacą/zapłacą | l4",
   "sick note not": "zaświadczeni* … lotnisk*/samolot*/lot*/protez*",
@@ -172,6 +172,7 @@ export default {
   strength: "siła/siły/siłę/siłow*/wzmocni*/wzmacnia*/mięsień/mięśnie/mięśni/mięśniach/silniejsz*/silne/słab*/osłabion*/ciężark*/udo/uda/łydk*/czworogłow*/przysiad*",
   "strength not": "siniak*/fioletow*/opuch*/spuch*/boli/ból … udo/uda/łydk* | udo/uda/łydk* … siniak*/fioletow*/opuch*/spuch*/boli/ból/twarda | silne/silny/silniejsz* … ból*/lek*/tabletk* | słabo",
   goals: "cel/cele/celów/celem/aplikacj*/krokomierz*/licznik/hobby/motywacj*/zmotywować/dziennik*/dzienniczek | liczyć/licz* … kroki/kroków | wyznacz* … cel*",
+  "goals not": "jakie/co/jaki są/były/jest/to moje/mój/nasze cele/cel",
   "more help": `więcej/dodatkow*/kolejn*/jeszcze/dłużej … pomocy/rehabilitac*/fizjoterapi*/zajęć/zabiegów/ćwiczeń/wsparcia | przedłużyć/kontynuować … rehabilitac*/fizjoterapi* | nadal/wciąż/ciągle nie … mogę/radzę/umiem/chodzę/dobrze/poprawy/lepiej | brak/bez … postęp*/poprawy | nie … postęp*/poprawia … miesi*/dalej | do kogo … pomoc/pomocy | skierowani* … rehabilitac*/fizjoterapi*
     należy/przysługuje … rehabilitac*/fizjoterapi*/pomoc | skończył*/zakończył*/koniec … rehabilitac*/fizjoterapi*/zajęcia | rehabilitac*/fizjoterapi* … skończył*/zakończył*/koniec/znowu/jeszcze | wrócić … fizjoterapeut*/rehabilitant* | utknęłam/utknąłem | stoję w miejscu`,
 

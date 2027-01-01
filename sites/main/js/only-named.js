@@ -115,6 +115,27 @@ const lastPart = (text) =>
     .split(/[,;:，；：、]/u)
     .at(-1);
 
+// "You have said that you want to kneel in your garden again [count:knee-kneel]." In ten languages.
+const WISHING =
+    /\b(?:want\w*|wish\w*|goals?|hope to|(?:would|d) like to|you said|quier\w*|objetiv\w*|metas?|voul\w*|veu[tx]|objectifs?|mocht\w*|woll\w*|ziele?|vuol\w*|vorrebbe|obiettiv\w*|quer\w*|objectiv\w*|chc\w*|cel(?:e|em)?|vre\w*|dori\w*|obiectiv\w*|isti?yor\w*|hedef\w*)\b|[想希]|目[标標]/,
+  A_SHARE =
+    /\d|%|\b(?:hundred|percent|cien|ciento|cent|hundert|prozent|cento|cem|sto|stu|suta|yuz|yuzde)\b|百|(?:\b(?:is|was|are|were|es|son|fue|est|sont|ist|sind|war|e|sono|era|sao|foi|jest|este|sunt)|[是为為])$/;
+/** A reply without the figures right behind what somebody wants. There it is no share of anything: "kneel again 12". */
+export function withoutWishes(said) {
+  if (said.search(BEHIND_A_WORD) < 0) return said;
+  const sentences = sentencesOf(said);
+  const isAWish = (sentence, at) => {
+    const before = read(sentence.slice(0, at))
+      .replace(/\b(?:be able to|pouvoir|konnen|poder|putea)\b/g, "") // "want to be able to kneel"
+      .trim();
+    return WISHING.test(before) && ![A_SHARE, WENT].some((says) => says.test(before)) && !A_SHARE.test(read(sentence));
+  };
+  const without = sentences.map((sentence) =>
+    sentence.replace(BEHIND_A_WORD, (one, at) => (isAWish(sentence, at) ? "" : one)),
+  );
+  return without.some((sentence, i) => sentence !== sentences[i]) ? joined(without) : said;
+}
+
 /** A reply without the references that only name a question. Those that somebody has counted can be a figure, and stay unless `alsoCounted`. */
 export function withoutNames(visit, said, { alsoCounted = false } = {}) {
   if (said.search(BEHIND_A_WORD) < 0) return said;

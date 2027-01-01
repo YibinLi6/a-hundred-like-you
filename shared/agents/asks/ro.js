@@ -53,7 +53,7 @@ export default {
   leave: "e/este/ar fi bine/sigur/prudent/permis/indicat/prea/ok/okay | prea devreme | fac bine/rău | ar trebui să aștept",
   worse: "mai rău/prost/bun/bine/slab/slabă/bună | e/este bun/bună/slab",
   compare: "e/este/sunt mult/mulți/puțin/puțini/normal/obișnuit | asta e/este mult/puțin/normal | e/este asta mult/puțin/normal | peste/sub medie",
-  meaning: "ce înseamnă/semnifică | ce vrea să zică/spună | nu înțeleg | explică*/explicați*/explica",
+  meaning: "ce înseamnă/semnifică | ce vrea să zică/spună | nu înțeleg | explică*/explicați*/explica | rezumă/rezumați/rezuma/rezumatul/rezumat/rezumați-mi/rezumă-mi | pe scurt",
   wrong: "ce/ceva … merge/meargă/mers/ieși prost/rău/greșit | complicați* | ce/care/sunt/mari riscuri/riscurile/pericole | e/este riscant*/periculoas* operația | operația … riscantă/periculoasă | cel/ce mai rău | câți/câte/citi … merge/iese/ies/merg prost/rău | câte complicații",
   wrongAlone: "și/dar dacă merge/iese prost/rău | și/dar dacă ceva merge/iese prost/rău/greșit | ce se întâmplă dacă merge/iese prost/rău | ce se întâmplă dacă ceva merge/iese prost/rău/greșit",
   safe: "sigur/periculos/riscant/risc pentru mine/ea/el/mama/tata | la vârsta mea/ei/lui | mai riscant/riscantă/periculos/periculoasă | risc/riscul mai/e/este mai/mare | risc mai mare | e/este sigură/periculoasă/riscantă operația/intervenția/o | operația/intervenția e/este … sigură/periculoasă/riscantă | sigur/periculos/riscant la … ani",
@@ -86,6 +86,7 @@ export default {
   whether: `potrivit/potrivită/potrivite/bun/bună/bine/indicat/indicată/recomandat/recomandată pentru mine/ea/el/noi/mama/tata/cineva | mi/i/ni se potrivește/potrivesc | este/e pentru mine/ea/el/noi | idee/alegere bună/proastă/corectă/potrivită | bună/proastă idee | alegerea/decizia bună/corectă/potrivită | momentul potrivit/bun/cel
     ar/trebuie/dacă/mai/bine să mă/se/ne operez/opereze/operăm | să mă/se/ne operez/opereze/operăm sau/la/acum | mă/se/ne operez/operează/operăm sau | să fac/facă/facem operația/operatia/operație | are/ar/avea sens | candidat/candidată pentru`,
   whetherAlone: "să mă operez | să se opereze | operez",
+  surgeonSays: "ce ar spune/zice/recomanda/sfătui/crede chirurgul/medicul/doctorul/doctorița/ortopedul",
   opinion: "ce ați/ai/ar face/zice/recomanda/sfătui | ce mă/ne sfătuiți/sfătuiești | ce părere aveți/ai | ce credeți/crezi/ziceți/zici | în locul meu/ei/lui/nostru | dumneavoastră/voi ce ați",
   // Who asks how many can do something, see figureIn() in asks.js
   likeMe: `ca mine/noi/el/ea/ei/ele/dânsa/dânsul/dansa/dansul | ca și mine/noi/el/ea | la fel ca mine/el/ea/noi | ca mama/tata/soțul/soția/soacra/socrul/nevasta/bărbatul/sora/fratele/vecina/vecinul/mătușa/unchiul/bunica/bunicul/cumnata/cumnatul/fiica/fiul/prietena/prietenul mea/meu/ei/lui/noastră/nostru
@@ -237,17 +238,17 @@ export default {
   madeUp: `@theAi … inventează/inventa/inventeze/inventat/inventate/inventând | inventează/inventa/inventeze … @theAi | @theAi … greșește/greși/greșească/greșeală/greșeli/eroare/erori/minte/minți/mintă/halucinează/halucinații/halucineze | greșește/halucinează … @theAi | încredere/cred/creadă/bazez … @theAi | încredere în/într ai/ia/un-ai/o-ia | @theAi … încredere/fiabil/fiabilă
     ce face … @theAi | la ce folosește/servește/folosiți … @theAi | rolul … @theAi | de ce/cum folosiți/folosește/utilizați/utilizează … @theAi | cum folosiți/folosește/utilizați/utilizează … @theAi | cine verifică/controlează/supraveghează … @theAi
     diferența/diferit/diferă/diferență/mai-bun … chatgpt/gpt/gemini/claude/google | de ce nu … chatgpt/gemini/claude/google
-    greșești/greșiți uneori/vreodată/des | faci/faceți greșeli`,
+    greșești/greșiți uneori/vreodată/des | faci/faceți greșeli | ce/cum împiedică/oprește/opriți/împiedicați … @theAi … inventeze/inventa/inventare`,
   withoutAi: `fără @theAi | fără ai/ia/inteligență/chatbot | fără să/a … @theAi | opri/opresc/dezactiva/dezactivez/închide/opriți … @theAi | nevoie … @theAi | nevoie de ai/ia | trebuie să folosesc/utilizez … @theAi
     @theAi … obligatoriu/obligatorie/necesar/necesară/opțional/oprit/opri | nu vreau … @theAi
     ascunde/ascund/închide/închid … chat/chatul/ghidul/asistentul | ia/ai/inteligența-artificială … oprită/oprit/dezactivată/închisă/opresc`,
   hiding: `agregare/agregarea | criptare/criptarea/criptat/criptate/criptografie/criptografia | numere aleatorii/aleatoare | numere la întâmplare | tabel/tabelul/tabele/tabelele … ascuns/ascunse/ascund/ascunde/secret/secrete/zgomot | ascuns/ascunse … tabel/tabelul/tabele/tabelele | ascunde/ascund/ascundeți … tabel/tabelul/tabele/tabelele/date/datele/cifre/cifrele
-    ce vă/ți/v trimite/trimit … spitalul/spital/spitalele | ce vă trimite/trimit | cum … adună/adunate/însumează/însumate/aduna … spital/spitalul/spitalele/spitale/spitalelor/tabele/tabelele/cifre/cifrele/date/datele | cum … spitalele/tabelele/cifrele/datele … adună/adunate/însumate/însumează | vedea/citi/vedeți cifrele/tabelele/datele/numerele lor`,
+    ce vă/ți/v trimite/trimit … spitalul/spital/spitalele | ce vă trimite/trimit | cum … adună/adunate/însumează/însumate/aduna … spital/spitalul/spitalele/spitale/spitalelor/tabele/tabelele/cifre/cifrele/date/datele | cum … spitalele/tabelele/cifrele/datele … adună/adunate/însumate/însumează | vedea/citi/vedeți cifrele/tabelele/datele/numerele lor | spital/spitalul/spitale/spitalele … afle/vadă/citească/ghicească/calculeze/descopere … cifrele/datele/tabelul/numerele altuia/altora/altui/altor/celorlalte`,
   agents: `ce este/e/sunt/înseamnă … agent/agenți/agenții/agentic | care/câți/ce agenți | ce face/fac … agent/agentul/agenții | agentic/agentică | cine sunt agenții
     ce pot/știu … agenții/agenți | povest* … agenți`,
   askUs: `cum/poate/pot … alt-site/alte-site-uri/site-ul/agent/agentul/asistent/asistentul/aplicație/aplicația … întreba/întrebe/întreb/folosi/folosească/conecta/integra | agentul/asistentul/alt-site … poate … întreba/întrebe/folosi
-    întreba/întreb/folosi/integra … de-pe/pe/în site-ul/alt-site | api | mcp`,
-  openCode: "cod/codul sursă/deschis | open source | văd/vedea/citi/citesc/copia/descărca … codul | github | licență/licența … cod*/software/proiect*/apache",
+    întreba/întreb/folosi/integra … de-pe/pe/în site-ul/alt-site | api | mcp | poate/pot/ar-putea chatgpt/claude/gemini/copilot/siri/alexa … folosi/folosească/citi/citească/întreba/întrebe/accesa/acceseze | chatgpt/claude/gemini/copilot/siri/alexa poate … folosi/folosească/citi/citească/întreba/întrebe | întrebare/întreba/întreabă … agentul/asistentul altui/altor site/site-uri`,
+  openCode: "cod/codul sursă/deschis | open source | văd/vedea/citi/citesc/copia/descărca … codul | github | licență/licența … cod*/software/proiect*/apache | codul/codul-vostru este/e/va-fi … deschis/public/liber/disponibil/publicat | este/e deschis/public/liber codul",
   fixingLast: "cum/pot/aș-putea/unde/vreau … schimb/schimba/modific/modifica/corecta/corectez/anula … alegerea",
   fixing: `atins/apăsat/ales/scris/bifat … greșit/greșeală/greșită | buton/butonul/răspuns/răspunsul greșit | greșit butonul/răspunsul
     cum/pot/aș-putea/unde/vreau … schimb/schimba/modific/modifica/corecta/corectez/anula … răspuns/răspunsul/răspunsurile/date/datele/vârsta/sexul | pagina/ecranul anterioară/anterior/precedentă`,
@@ -274,7 +275,7 @@ export default {
     folosi/folosesc/deschide/deschid/merge/funcționează … pe telefon/telefonul/mobil/tabletă/tableta/calculator/calculatorul`,
   deviceLast: "nevoie/există … aplicație | descarc/descărca/instalez/instala … aplicație/aplicația/ceva",
   otherSites: `care/cine/ce sunt … celelalte/alte/aceste site-uri/site-urile/agenți/pagini | ce/care alte site-uri/agenți/pagini | câte site-uri/agenți/pagini | alte site-uri/agenți/pagini … întrebați/întreabă/întrebi | întrebați/întreabă/întrebi … alte site-uri/agenți/pagini
-    cele @n site-uri/de-site-uri | cele @n de site-uri | pe cine altcineva/mai întrebați/întreabă/întrebi | celelalte/alte site-uri/site-urile/siteuri/pagini … adevărate/reale/păcăleli/păcăleală/false/serioase/oficiale/inventate`,
+    cele @n site-uri/de-site-uri | cele @n de site-uri | pe cine altcineva/mai întrebați/întreabă/întrebi | celelalte/alte site-uri/site-urile/siteuri/pagini … adevărate/reale/păcăleli/păcăleală/false/serioase/oficiale/inventate | care/ce … site-uri/site-urile/site/pagini … voastre/dumneavoastră/vostru/făcute-de-voi`,
   tracks: `cookie/cookies | cookie uri/urile | mă urmăriți/urmăriti | mă urmărește site-ul/pagina/ai-ul | gdpr | protecția datelor | șterge/șterg/ștergeți … datele/răspunsurile/istoricul/conversația/mesajele/informațiile | fac/creez/face/am/nevoie-de un cont | parolă
     acest/site-ul/site site/e/este … sigur | sigur … acest/site-ul site | această/pagina pagină/e/este … sigură | sigură … această pagină | sigur să scriu aici`,
   being: "persoană/om/umană/robot/mașină/medic/doctor/doctoriță/asistentă/inteligență/calculator",

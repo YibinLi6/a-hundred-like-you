@@ -13,7 +13,7 @@ import { HospitalAsked, requestForHospital } from "./hospital-desk.js";
 import { getReady, learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
 import { Offers } from "./offers.js";
-import { withoutNames } from "./only-named.js";
+import { withoutNames, withoutWishes } from "./only-named.js";
 import { factsOfThePage, forTheSheet, pageState, sentencesOnPage } from "./page-state.js";
 import { showReply } from "./replies.js";
 import { requestForDesk } from "./requests.js";
@@ -129,7 +129,7 @@ export class VisitAgents extends Agents {
           .map(({ name, title }) => name ?? title)
           .concat(partNamedIn(sentencesIn(visit.finder.language).howSure)),
         told: sentencesOnPage(visit).join("\n"),
-        withoutNames: (text) => withoutNames(visit, text, { alsoCounted: true }),
+        withoutNames: (text) => withoutNames(visit, withoutWishes(text), { alsoCounted: true }),
       }),
       context: {
         guide: (message) => ({

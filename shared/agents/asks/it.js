@@ -58,7 +58,7 @@ export default {
   leave: "va/andrebbe bene | è/sarebbe prudente/permesso/sicuro/consigliabile/troppo/presto | troppo presto | faccio bene/male | devo/dovrei aspettare",
   worse: "peggio/peggiore/peggiori/meglio/migliore/migliori/buono/cattivo/bravi",
   compare: "è/sono tanto/tanti/molti/poco/pochi/normale/comune | è/sono molto o/per/rispetto/in-confronto/no/vero | è questo/quello tanto/molto/poco/normale | sopra/sotto la media | sembra/pare tanto/poco/tantissimo",
-  meaning: "cosa/che significa/significano/vuol/vogliono | non lo/la capisco | non capisco | spiega/spieghi/spiegami/spiegatemi/spiegarmi",
+  meaning: "cosa/che significa/significano/vuol/vogliono | non lo/la capisco | non capisco | spiega/spieghi/spiegami/spiegatemi/spiegarmi | riassuma/riassumi/riassumimi/riassumere/riassunto/riassumermi/riassumerlo/riassumerebbe | in breve/sintesi | in poche parole",
   wrong: "cosa/qualcosa/che … andare/va/vada/andato storto/male | complicazion*/complicanz* | quali/i/ci/che/tanti rischi/rischio/pericoli | è rischios*/pericolos* l/la/questa/operarsi | il peggio | quanti/quante … va/vanno/finisce/finiscono male/storto/storte | quante complicazioni",
   wrongAlone: "e se va/andasse/vada male/storto | e se qualcosa va/andasse/vada male/storto | cosa succede se va male/storto | cosa succede se qualcosa va male/storto",
   safe: "sicuro/pericoloso/rischioso/rischio per me/lei/lui/mia/mio/uno/una | alla mia/sua età | più rischioso/rischiosa/pericoloso/pericolosa/rischi/rischio | rischio maggiore/più | maggior/maggiore rischio | operazione/intervento è/sarebbe … sicura/sicuro/pericolosa/pericoloso/rischiosa/rischioso | è/sarebbe sicura/sicuro/pericolosa/pericoloso/rischiosa/rischioso l/un/a operazione/intervento | è/sarebbe sicuro/pericoloso/rischioso a … anni",
@@ -91,6 +91,7 @@ export default {
     hanno/avevano tutti/tutte la-mia/la-stessa/più-o-meno età | hanno/avevano tutti/tutte la mia età | hanno/avevano la mia età | sono/erano tutti/tutte della mia età | sono/erano tutti/tutte coetanei/coetanee`,
   whether: `giusto/giusta/adatto/adatta/adatti/indicato/indicata/consigliato/consigliata/meglio/bene/buono/buona/ideale per/a me/lei/lui/noi/mia/mio/qualcuno/chi | fa/farebbe/è per me/lei/lui/noi | adatto/adatta/candidato/candidata per/a | cosa/scelta/momento giusta/giusto/migliore | giusta/giusto/migliore cosa/scelta/momento
     buona/cattiva idea | faccio/fa/farei/farebbe/facciamo bene/meglio/male a | devo/deve/dovrei/dovrebbe farlo/farla/operarmi/operarsi | ha/avrebbe senso | mi/si opero/opera o`,
+  surgeonSays: "cosa/che direbbe/dirà/penserebbe/consiglierebbe/ne-direbbe … chirurgo/chirurga/medico/dottore/dottoressa",
   opinion: "cosa/che farebbe/faresti/fareste/consiglia/consigli/consigliate/pensa/pensi/ne/suggerisce/mi | lei/voi/tu cosa farebbe/fareste/faresti | al mio/suo/nostro posto | che ne pensa/pensi/dice/dici | mi consiglia/consigli/consigliate",
   // Who asks how many can do something, see figureIn() in asks.js
   likeMe: `come me/noi/lui/lei/loro/te/voi | come mio/mia/miei/mie/suo/sua/nostro/nostra marito/moglie/madre/mamma/padre/papà/fratello/sorella/suocera/suocero/vicina/vicino/zia/zio/nonna/nonno/figlia/figlio/cognata/cognato/amica/amico/compagna/compagno | come il/la/i/le mio/mia/suo/sua
@@ -266,12 +267,12 @@ export default {
   withoutAi: `senza @theAi | senza l/un/usare/nessuna … @theAi | spegnere/disattivare/togliere/spengo/disattivo … @theAi | bisogno … @theAi | devo usare … @theAi | @theAi … obbligatoria/necessaria/facoltativa/spegnere/disattivare | non voglio … @theAi
     nascondere/chiudere … chat/guida/assistente | ia/ai/intelligenza-artificiale … spenta/spento/disattivata/disattivato/spengo/spegne`,
   hiding: `aggregazione | cifratura/crittografia/crittografato/crittografati/cifrato/cifrati | numeri casuali | numeri a caso | tabella/tabelle … nascosta/nascoste/nasconde/nascondono/segreta/segrete/rumore | nasconde/nascondono/nascondete/nascondere … tabella/tabelle/dati/numeri/cifre
-    cosa/che vi/ci invia/inviano/manda/mandano … ospedale/ospedali | come si/vengono/sono/fate … somma/sommano/sommati/sommate/sommare … ospedale/ospedali/tabella/tabelle/numeri/dati | come … ospedali/tabelle/numeri/dati … sommano/sommati/sommate | vedere/leggere i/le loro numeri/tabelle/dati/cifre`,
+    cosa/che vi/ci invia/inviano/manda/mandano … ospedale/ospedali | come si/vengono/sono/fate … somma/sommano/sommati/sommate/sommare … ospedale/ospedali/tabella/tabelle/numeri/dati | come … ospedali/tabelle/numeri/dati … sommano/sommati/sommate | vedere/leggere i/le loro numeri/tabelle/dati/cifre | ospedale/ospedali … scoprire/vedere/leggere/indovinare/calcolare/conoscere … numeri/dati/tabella/cifre di/degli/dell/del un-altro/altri/altro`,
   agents: `che/cosa/cos è/sono … agente/agenti | quali/quanti agenti | cosa fa/fanno … agente/agenti | agentico/agentica/agentici | cosa significa/vuol-dire … agente/agenti | chi sono gli/questi/i agenti
     cosa/che possono/sanno fare … agenti | mi parli/parlami … agenti`,
   askUs: `come/può/possono/posso/potrebbe … mio/altro/altri/nostro/un sito/siti/agente/agenti/assistente/app … chiedere/chiedervi/interrogare/interrogarvi/usare/usarvi/collegarsi/collegare/integrare
-    mio/altro/nostro/un agente/sito/assistente … può/potrebbe … chiedere/chiedervi/interrogare/interrogarvi/usare/usarvi | chiedervi/usarvi/integrare/collegare … dal/nel/sul/al mio/nostro sito | da un altro sito | api | mcp`,
-  openCode: "codice sorgente/aperto | open source | vedere/leggere/copiare/trovare/scaricare … il/vostro/questo codice | github | repository | licenza … codice/software/progetto/apache",
+    mio/altro/nostro/un agente/sito/assistente … può/potrebbe … chiedere/chiedervi/interrogare/interrogarvi/usare/usarvi | chiedervi/usarvi/integrare/collegare … dal/nel/sul/al mio/nostro sito | da un altro sito | api | mcp | chatgpt/claude/gemini/copilot/siri/alexa … può/possono/potrebbe … usare/leggere/chiedere/consultare/accedere | può/potrebbe chatgpt/claude/gemini/copilot/siri/alexa … usare/leggere/chiedere/consultare/accedere`,
+  openCode: "codice sorgente/aperto | open source | vedere/leggere/copiare/trovare/scaricare … il/vostro/questo codice | github | repository | licenza … codice/software/progetto/apache | il/vostro/suo/questo codice è/sarà … aperto/pubblico/libero/disponibile/pubblicato | è aperto/pubblico/libero il/vostro/questo codice",
   fixing: `toccato/premuto/cliccato/scelto/scritto/segnato … sbagliato/sbagliata/errore/per-sbaglio | tasto/pulsante/risposta/casella sbagliato/sbagliata | sbagliato risposta/pulsante/tasto
     come/posso/potrei/dove/vorrei … cambiare/cambio/correggere/correggo/modificare/modifico/annullare … risposta/risposte/dati/età/sesso/scelta/scelte/detto/scritto/messo | tornare alla pagina/domanda/schermata | tornare indietro di | pagina/schermata precedente`,
   fixingAlone: "come torno indietro | come si torna indietro | come tornare indietro",
@@ -299,7 +300,7 @@ export default {
     usarlo/usarla/aprirlo/aprirla/vederlo/vederla/funziona … sul/su/dal/nel … telefono/cellulare/telefonino/tablet/computer/browser/smartphone`,
   deviceLast: "serve/bisogno/c-è/esiste/scaricare/installare … app/applicazione | scaricare/installare qualcosa",
   otherSites: `quali/chi/cosa/che sono … altri/questi siti/agenti | quali/che altri siti/agenti | quanti siti/agenti | altri siti/agenti … chiedete/chiedi/interrogate/consultate/parlate | chiedete/interrogate/consultate/parlate … altri siti/agenti | i/questi/quei @n siti
-    web agentico | a chi altro chiedete/chiedi`,
+    web agentico | a chi altro chiedete/chiedi | quali/quale … siti/sito … vostri/vostro/suoi/fatti-da-voi/gestiti-da-voi`,
   tracks: `cookie/cookies | tracciate/tracciamento/tracciati | gdpr | protezione dei dati | cancellare/eliminare/cancello/elimino … miei/i/la dati/risposte/cronologia/conversazione/informazioni/messaggi | creare/serve/bisogno-di/avere un account/password
     questo/il/vostro sito … sicuro | sicuro … questo/il/vostro sito | questa/la/vostra pagina … sicura | sicura … questa/la/vostra pagina | sicuro scrivere … qui`,
   being: "persona/umano/umana/robot/macchina/medico/dottore/dottoressa/infermiere/infermiera/ia/intelligenza/computer",

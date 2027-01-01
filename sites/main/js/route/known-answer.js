@@ -259,6 +259,11 @@ const ANSWERS = {
     says: (_, other) => other,
   },
   "their goals come first": { when: ({ isFirst }) => isFirst },
+  // "What would the surgeon say about my tablets?" is for a desk.
+  "what their surgeon would say": {
+    when: ({ words, asks }) => asks("surgeonSays") && !topicsIn(words).length,
+    says: ({ say }) => say.notOurs,
+  },
   // "Are they from my hospital, too?" is no question for its desk.
   "who the hundred people are": {
     when: ({ visit, finder, words, named, asks }) =>

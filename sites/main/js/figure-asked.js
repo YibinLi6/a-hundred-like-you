@@ -28,6 +28,11 @@ const SHORT = 30; // characters. "How likely is that?" and "¿Es normal?" are ab
 // "Would I have to go to Leeds for it?" "Can I have the operation in May?"
 const NO_OUTCOME =
   /\b(?:would|will) (?:i|we|he|she) (?:have|need) to (?:go|travel|wait|pay)\b|\b(?:can|could) (?:i|we|he|she) (?:do|have|get) (?:the |my |an? )?(?:operation|op|surgery)\b/;
+// "Will I lose my job if I'm off that long?" In the languages where our figure on work would answer that.
+const LOSES_A_JOB =
+  /\b(?:los(?:e|ing)|loose|keep|perdre|perds|perdrai|garder|strac\w+|utrac\w+|perder\w*|pierd\w*|verlier\w*|perd\w*) (?:\w+ ){0,3}?(?:jobs?|work|travail|emploi|boulot|poste|prac\w*|posad\w*|trabajo|empleo|puesto|arbeit\w*|stelle|lavoro|posto|emprego|trabalho|munca|slujba)\b|(?:丢|保住)了?(?:工作|饭碗)/;
+/** Whether they fear for their job, also without a question: "I could lose my job over this." */
+export const losesAJob = (words) => LOSES_A_JOB.test(fold(words).text);
 /** Where the page turns to the question they ask about. */
 const TURNING = ["answer", "sheet"];
 /** Whether somebody asks what will become of them: "Will I kneel again?" And not how many can. */
@@ -57,9 +62,10 @@ export function figureAsked(visit, words) {
   if (!asking.length) return null;
   const asked = finder.asksForAFigure(asking.join(" ")) ?? needsAFigure(finder, words),
     isNext = asked?.how === "andX"; // "And stairs?" While they still tell their goals, that is one more
-  if (!asked || (isNext && ADDING.includes(scene))) return null;
-  if ((MAY_BE_FOR_A_DESK.includes(asked.how) || IS_NORMAL.test(fold(words).text)) && isOnTheFirstWeeks(finder, words))
-    return null;
+  if (!asked || (isNext && ADDING.includes(scene)) || losesAJob(words)) return null;
+  const isNoCount =
+    MAY_BE_FOR_A_DESK.includes(asked.how) || IS_NORMAL.test(fold(words).text) || /[头頭前][几幾]/.test(words);
+  if (isNoCount && isOnTheFirstWeeks(finder, words)) return null;
   if (
     MAY_BE_FOR_A_DESK.includes(asked.how) &&
     ["evidence", "recovery"].some((desk) => finder.asksFor(words).includes(desk))

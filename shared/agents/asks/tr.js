@@ -49,7 +49,7 @@ export default {
   leave: "bu/böyle … olur mu/uygun mu/doğru mu/güvenli mi/erken mi/sakıncalı mı | olur mu/uygun mu/güvenli mi/sakıncası var | çok erken | beklemeli miyim",
   worse: "daha kötü/iyi | kötü mü | iyi mi",
   compare: "çok/az/normal/fazla mu/mı/mi | normal/olağan mi/mı | ortalama* üstünde/altında/göre",
-  meaning: "ne demek | ne anlama/demektir | anlamıyorum/anlamadım/anlayamadım | açıkla*",
+  meaning: "ne demek | ne anlama/demektir | anlamıyorum/anlamadım/anlayamadım | açıkla* | özetle/özetler/özetleyin/özetleyebilir/özet/özeti/özetini | kısaca anlat*",
   wrong: "ne/neler … ters/kötü/yanlış | ters/kötü giderse/gidebilir/gider | komplikasyon* | riskleri/risk/riski/riskler/tehlikeleri ne/neler/nedir/var/nelerdir | ameliyat* … riskli/tehlikeli | en kötü | kaç/kaçı/kaçında … ters/kötü",
   wrongAlone: "ya ters/kötü/yanlış giderse | ya bir şey/şeyler ters/kötü/yanlış giderse | ters/kötü giderse ne olur | bir şey/şeyler ters/kötü giderse ne olur",
   safe: `benim/onun/annem/babam için … güvenli/tehlikeli/riskli | bu/benim/onun yaşımda/yaşta/yaşında … güvenli/tehlikeli/riskli/risk*/ameliyat/narkoz*/anestezi*/kaldırır*/yapılır | güvenli/tehlikeli/riskli/risk*/ameliyat/narkoz*/anestezi* … bu/benim/onun yaşımda/yaşta/yaşında | daha riskli/tehlikeli | daha fazla/yüksek/büyük risk*`,
@@ -88,6 +88,7 @@ export default {
     hepsi/hepsine/hepsinin/tümüne/tümü/herkese … takıldı/takılmış/protez/yeni-diz/yeni-kalça | ne kadar hastaydı/hastaydılar/hastalarmış/sağlıklıydı*/kötüydü/kötüydüler/yaşlıydı*/gençti* | önceden/önce ne-kadar/nasıl … hastaydı*/kötüydü*/durumdaydı*/durumdalardı`,
   whether: `benim/onun/bizim/annem/babam/eşim/senin/sizin için/icin uygun*/doğru/iyi/ideal/gerekli mu/mı/mi/mudur/midir/olur | bana/ona/bize/anneme/babama/eşime uygun/göre mu/mi/mudur/midir/olur | iyi/kötü/doğru bir/karar fikir/karar/seçim/olur/mı/mi | iyi/doğru fikir/karar/seçim/zaman/zamanı | mantıklı/akıllıca/makul mı/mi/mıdır/olur
     ameliyat olayım/olsam/olmalı/olmalıyım/şart/gerekli/doğru/olsun/mu/mı | yaptırmalı/yaptırmalıyım/yaptırayım/yaptırsam/yaptırsın`,
+  surgeonSays: "cerrah/cerrahım/cerrahınız/doktor/doktorum/hekim … ne derdi/der/önerirdi/düşünürdü/söylerdi/diyecek",
   opinion: "siz/sen olsanız/olsaydınız/olsan | benim/onun yerimde/yerinde | ne tavsiye/önerir*/öneriyor* | ne düşünüyorsunuz/düşünürsünüz/dersiniz/derdiniz/yapardınız/yapardın | fikriniz ne",
   // Who asks how many can do something, see figureIn() in asks.js
   likeMe: `benim/benimki/benimkiler/bizim/onun/annem/babam/eşim/kocam/karım/teyzem/hanımım/komşum/ablam/ağabeyim/abim/kardeşim/amcam/dayım/halam/kayınvalidem/ninem/dedem/bende/bendeki/ben gibi* | benim/onun/bizim/bu yaşım*/yaşın*/yaşta*/yaşımız*/yaştaki* | yaşıt*/akran*
@@ -225,11 +226,11 @@ export default {
   withoutAi: `@theAi olmadan/olmaksızın/kullanmadan | @theAi … kapatabilir*/kapatmak/kapat/kapatılabilir*/kapatayım/gerekli/zorunlu/şart/istemiyorum | @theAi … kullanmak zorunda* | @theAi … gerek/ihtiyacım/ihtiyaç/lazım var/mı/mi
     sohbeti/rehberi/asistanı … gizle*/kapat* | yapay-zeka/yapay-zekâ/ai … kapalı/kapalıyken/kapanırsa/kapatırsam/kapatılırsa/kapalıysa`,
   hiding: `şifreleme/şifreli/şifrelenmiş/şifreleniyor/kriptografi | rastgele sayı/sayılar/sayıların/sayılarla | tablo/tablolar/tablolarını/tablosunu/tablosu/tabloları/tablonun … gizli/gizleniyor/gizliyor/gizliyorlar/saklı/gizlenmiş/gürültü | neden/nasıl … tabloyu/tablosunu/tablolarını/verilerini/sayılarını gizliyor/gizliyorlar/saklıyor/saklıyorlar
-    hastane/hastaneler size/sana ne gönderiyor/gönderir/yolluyor/gönderiyorlar | hastaneler/hastanelerin/hastane … sayılarını/sayıları/verilerini/verileri/tablolarını/tabloları … topluyor/toplanıyor/topluyorlar/toplanır/toplarsınız | onların sayılarını/tablolarını/verilerini … gör*/oku* | güvenli toplama/toplam`,
+    hastane/hastaneler size/sana ne gönderiyor/gönderir/yolluyor/gönderiyorlar | hastaneler/hastanelerin/hastane … sayılarını/sayıları/verilerini/verileri/tablolarını/tabloları … topluyor/toplanıyor/topluyorlar/toplanır/toplarsınız | onların sayılarını/tablolarını/verilerini … gör*/oku* | güvenli toplama/toplam | hastane/hastaneler … başka/diğer/öteki hastanenin/hastanelerin/hastane … sayılarını/verilerini/tablosunu/rakamlarını … bul*/gör*/oku*/öğren*/hesapla*/tahmin`,
   agents: `ajan* … ne/nedir/neler/kim/kaç/demek | hangi/kaç/ne ajan* | ajansal/ajanlı
     ajan* … neler/ne yapabilir*/yapar/yapıyor | ajan* … anlat*`,
-  askUs: "başka/benim/kendi/bizim/diğer/bir site*/ajan*/uygulama*/asistan* … size/sizi/buraya/sizinle … sor*/bağlan*/kullan* | sitem*/ajanım*/uygulamam* … size/bunu/sizi/buna … sor*/bağla*/kullan*/ekle* | api | mcp",
-  openCode: "kaynak kod* | açık kaynak* | kodu/kodunuzu/koda … gör*/oku*/indir*/kopyala*/bak* | github | lisans* … kod*/yazılım*/proje* | kod*/yazılım*/proje* … lisans*",
+  askUs: "başka/benim/kendi/bizim/diğer/bir site*/ajan*/uygulama*/asistan* … size/sizi/buraya/sizinle … sor*/bağlan*/kullan* | sitem*/ajanım*/uygulamam* … size/bunu/sizi/buna … sor*/bağla*/kullan*/ekle* | api | mcp | chatgpt/claude/gemini/copilot/siri/alexa … bunu/burayı/sizi/size/bu-sayfayı/bu-siteyi/buradan … kullan*/oku*/sor*/eriş*",
+  openCode: "kaynak kod* | açık kaynak* | kodu/kodunuzu/koda … gör*/oku*/indir*/kopyala*/bak* | github | lisans* … kod*/yazılım*/proje* | kod*/yazılım*/proje* … lisans* | kod/kodu/kodunuz/kodlar … açık/herkese-açık/halka-açık/yayında mı/mi",
   fixing: "yanlış* … dokundum/tıkladım/seçtim/işaretledim/yazdım/girdim | yanlış düğme*/yanıt*/cevap*/seçim* | yanıt*/cevap*/bilgilerim*/yaşım*/cinsiyet*/seçim* … değiştir*/düzelt*/düzenle* | önceki sayfa*/ekran*/soru* | bir adım geri",
   fixingAlone: "nasıl geri dönerim | geri dön | nasıl geri giderim | geri nasıl dönerim",
   startAgain: "baştan başla* | en baştan başla* | sıfırdan başla* | sıfırla* | her şeyi/hepsini/yanıtlarımı sil* | kalça/diz yerine | yerine kalça/diz",
@@ -250,7 +251,7 @@ export default {
   tapWhere: "nereye/neye … dokun*/tıkla* | hangi düğme*",
   device: "bu/bunu/sayfa*/site* … telefon*/tablet*/bilgisayar*/tarayıcı* … kullan*/aç*/çalış*/açıl* | telefon*/tablet*/bilgisayar* çalışır/çalışıyor/açılır/açılıyor",
   deviceLast: "uygulama … var mı | uygulama … gerekli/gerekiyor/gerek/lazım mı/mi/var | uygulama/şey indirmem/yüklemem/kurmam … gerekli/gerekiyor/gerekir/lazım mi/mı",
-  otherSites: "diğer/başka/bu siteler/ajanlar/sayfalar … kim/ne/neler/hangi/hangileri/kimler/kimin | hangi diğer/başka site/siteler/ajanlar | kaç site/ajan/web-sitesi | diğer/başka sitelere/ajanlara/sayfalara … sor* | başka kime/kimlere … sor* | bu @n site",
+  otherSites: "diğer/başka/bu siteler/ajanlar/sayfalar … kim/ne/neler/hangi/hangileri/kimler/kimin | hangi diğer/başka site/siteler/ajanlar | kaç site/ajan/web-sitesi | diğer/başka sitelere/ajanlara/sayfalara … sor* | başka kime/kimlere … sor* | bu @n site | sitelerden/siteler/sayfalardan/sitelerin … hangisi/hangileri … sizin/size-ait/sizinki",
   tracks: `çerez*/cookie/cookies | beni izliyor musunuz/musun | beni takip ediyor musunuz/musun | site*/sayfa*/uygulama* … beni izliyor/takip | kvkk/gdpr | verilerimi/yanıtlarımı/cevaplarımı/bilgilerimi/geçmişimi/mesajlarımı/konuşmayı … sil* | hesap aç*/gerek*/lazım/oluştur* | üye ol*
     bu site/sayfa/uygulama … güvenli/güvenilir | bu web/internet sitesi/sayfası … güvenli/güvenilir | bu siteyi/sayfayı kullanmak … güvenli | buraya yazmak … güvenli`,
   being: "insan/kişi/robot/doktor/hemşire/makine/zeka/bilgisayar/yapay/gerçek",

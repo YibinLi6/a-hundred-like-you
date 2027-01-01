@@ -13,7 +13,7 @@ after(close);
 
 test("they hold no figure, and what they point to is on the page", () => {
   assert.doesNotMatch(FACTS, /\d/);
-  assert.ok(FACTS.length < 3000, `${FACTS.length} characters`);
+  assert.ok(FACTS.length < 4000, `${FACTS.length} characters`);
   const page = read("sites/main/index.html"),
     foot = page.slice(page.indexOf('<section class="plate floor end"'));
   for (const link of ["https://digital.nhs.uk/", 'data-site="source"', 'href="check/"'])
@@ -22,6 +22,7 @@ test("they hold no figure, and what they point to is on the page", () => {
   for (const [button, file] of [
     ["At your age?", "sites/main/js/page/compare.js"],
     ["Please stop", "shared/ui/guide.js"],
+    ["Everything said so far", "shared/ui/guide.js"],
   ]) {
     assert.ok(FACTS.includes(`"${button}"`), button);
     assert.ok(read(file).includes(`t\`${button}\``), button);

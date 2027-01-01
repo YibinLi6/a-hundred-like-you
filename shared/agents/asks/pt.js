@@ -56,7 +56,7 @@ export default {
   leave: "está/estaria/é/seria bem/seguro/prudente/permitido/aconselhável/cedo/muito/demasiado | cedo demais/demasiado | faço bem/mal | devo/deveria esperar",
   worse: "pior/piores/melhor/melhores/bom/mau",
   compare: "é/são muito/muitos/pouco/poucos/normal/habitual/comum | isto/isso é muito/pouco/normal | acima/abaixo da média",
-  meaning: "que isso/isto significa/quer | que significa/quer dizer/isto/isso/este/esta/o/a | não percebo/entendo/compreendo | explica/explicar/explique",
+  meaning: "que isso/isto significa/quer | que significa/quer dizer/isto/isso/este/esta/o/a | não percebo/entendo/compreendo | explica/explicar/explique | resuma/resume/resumir/resumo isto/isso/tudo/para/me/disto/disso/a/o | em poucas palavras | em resumo",
   wrong: "que/algo/alguma … correr/corre/corra/dar/ir mal/errado | complicaç* | quais/os/há/que/muitos risco/riscos/perigos | é arriscad*/perigos* a/esta/ser | o pior | quantos/quantas … corre/correm/correu/acaba/acabam mal | quantas complicações",
   wrongAlone: "e se correr/der/corre/dá mal/errado | e se algo correr/der/corre/dá mal/errado | e se alguma coisa correr/der/corre mal/errado | o que acontece se correr/der mal/errado | o que acontece se algo correr/der mal/errado",
   safe: "seguro/perigoso/arriscado/risco para mim/ela/ele/a/o/alguém | na minha/sua idade | mais arriscado/arriscada/perigoso/perigosa/riscos/risco | maior risco | risco maior | operação/cirurgia é/será/seria … segura/perigosa/arriscada | é/será/seria segura/perigosa/arriscada a/uma/esta operação/cirurgia | é/será/seria seguro/perigoso/arriscado aos/com … anos",
@@ -88,6 +88,7 @@ export default {
     escolhid*/selecionad*/escolheram/tirad* … respostas | de quem falam/fala/estão-a-falar/está-a-falar/é-que-falam/é-que-fala | a quem se referem/refere | o caso deles/delas | eles/elas também viviam/tinham/eram/estavam/moravam/sofriam | há/ha/a quanto tempo … tinham/sofriam/estavam/andavam`,
   whether: `certo/certa/indicado/indicada/adequado/adequada/melhor/bom/boa/ideal/apropriad*/aconselhável para mim/ela/ele/nós/alguém | é/seria/será para mim/ela/ele/nós | boa/má/bom ideia/opção/escolha | altura/momento/hora certa/certo/ideal/boa/bom | bom/boa altura/momento
     devo/devia/deveria/tenho/preciso/tem/deve … operar*/operado/operada/operação/cirurgia | compensa | faz/fará/faria sentido | candidato/candidata a/à/para | operar me/se ou`,
+  surgeonSays: "que diria/dirá/acharia/pensaria/recomendaria/aconselharia … cirurgião/cirurgiã/médico/médica/doutor/doutora",
   opinion: "o que faria/farias/fariam/aconselha/aconselhas/acha/achas/pensa/recomenda/me | que me aconselha/recomenda | no meu/seu/nosso lugar | na minha posição",
   // Who asks how many can do something, see figureIn() in asks.js
   likeMe: `como eu/nós/ele/ela/eles/elas/mim/você/vocês | como o/a/os/as meu/minha/meus/minhas/seu/sua/nosso/nossa marido/mulher/mãe/pai/irmão/irmã/sogra/sogro/vizinha/vizinho/tia/tio/avó/avô/filha/filho/cunhada/cunhado/amiga/amigo/homem/esposa/esposo | como o/a meu/minha/seu/sua
@@ -256,12 +257,12 @@ export default {
   withoutAi: `sem ia/chatbot/chatgpt | sem … @theAi | desligar/desativar/desligo/desativo/tirar … @theAi | preciso/precisa … @theAi | tenho de/que usar/utilizar … @theAi | @theAi … obrigatória/necessária/opcional/desligar/desativar | não quero … @theAi
     esconder/fechar/ocultar … chat/guia/assistente | ia/ai/inteligência-artificial … desligada/desligado/desativada/desactivada/desligo/desliga`,
   hiding: `agregação | encriptação/encriptado/encriptados/encriptada/encriptadas/criptografia/criptografados/criptografadas/cifragem | números aleatórios | números ao acaso | tabela/tabelas … escondida/escondidas/esconde/escondem/oculta/ocultas/secreta/secretas/ruído | esconde/escondem/esconder/ocultam … tabela/tabelas/dados/números
-    que vos/lhe/lhes/te envia/enviam … hospital/hospitais | hospital/hospitais vos/lhe/lhes envia/enviam | como se/são/é/somam/soma/foram … somam/soma/somados/somadas/somar … hospital/hospitais/tabela/tabelas/números/dados | como somam … hospital/hospitais/tabela/tabelas/números/dados | hospitais … somam | ver/ler os/as seus números/tabelas/dados | ver/ler os/as números/tabelas/dados deles`,
+    que vos/lhe/lhes/te envia/enviam … hospital/hospitais | hospital/hospitais vos/lhe/lhes envia/enviam | como se/são/é/somam/soma/foram … somam/soma/somados/somadas/somar … hospital/hospitais/tabela/tabelas/números/dados | como somam … hospital/hospitais/tabela/tabelas/números/dados | hospitais … somam | ver/ler os/as seus números/tabelas/dados | ver/ler os/as números/tabelas/dados deles | hospital/hospitais … descobrir/ver/ler/adivinhar/calcular/saber … números/dados/tabela de/dos/do outro/outros/outro-hospital/outros-hospitais`,
   agents: `que é/são … agente/agentes | quais/quantos/que agentes | que faz/fazem … agente/agentes | agêntico/agêntica/agênticos/agênticas | que significa … agente/agentes | quem são os/estes/esses agentes
     que podem/sabem fazer … agentes | fale/fala me … agentes`,
   askUs: `como/pode/podem/posso/poderia … meu/outro/outros/nosso/um site/sites/agente/agentes/assistente … perguntar/consultar/usar/ligar/integrar/vos/lhe | meu/outro/nosso/um agente/site/assistente … pode/podem/poderia … perguntar/consultar/usar/ligar
-    como/pode/podem/posso … minha/outra página/aplicação … perguntar/consultar/usar/ligar/integrar | perguntar/usar/integrar/ligar … no/do/ao/a-partir-do meu/nosso site | de outro site | api | mcp`,
-  openCode: "código fonte/aberto/livre | open source | ver/ler/copiar/encontrar/descarregar/baixar … o/vosso/seu/este código | github | repositório | licença … código/software/projeto/apache",
+    como/pode/podem/posso … minha/outra página/aplicação … perguntar/consultar/usar/ligar/integrar | perguntar/usar/integrar/ligar … no/do/ao/a-partir-do meu/nosso site | de outro site | api | mcp | chatgpt/claude/gemini/copilot/siri/alexa … pode/podem/poderia … usar/ler/perguntar/consultar/aceder/acessar | pode/poderia o/a chatgpt/claude/gemini/copilot/siri/alexa … usar/ler/perguntar/consultar/aceder/acessar`,
+  openCode: "código fonte/aberto/livre | open source | ver/ler/copiar/encontrar/descarregar/baixar … o/vosso/seu/este código | github | repositório | licença … código/software/projeto/apache | o/vosso/seu/este código é/está/será … aberto/público/livre/disponível/publicado",
   fixingLast: "como/posso/poderia/onde/quero … mudar/mudo/alterar/altero/corrigir … escolha/escolhas",
   fixing: `toquei/carreguei/cliquei/escolhi/marquei/escrevi/apertei … errado/errada/engano/mal | botão/resposta/opção errado/errada | enganei … resposta/botão/opção/tocar/carregar/clicar
     como/posso/poderia/onde/quero/gostaria … mudar/mudo/alterar/altero/corrigir/corrijo/editar/desfazer … resposta/respostas/dados/idade/sexo/disse/escrevi/pus | desfazer | voltar à página/pergunta | página/ecrã/tela anterior`,
@@ -289,7 +290,7 @@ export default {
     funciona/abre … no meu telemóvel/celular/telefone/tablet/computador`,
   deviceLast: "preciso/há/existe/descarregar/instalar/baixar … app/aplicação/aplicativo | instalar/descarregar/baixar alguma-coisa/algo",
   otherSites: `quais/quem/que são … outros/esses/estes/outras sites/agentes/páginas | quais/que outros/outras sites/agentes/páginas | quantos/quantas sites/agentes/páginas | outros sites/agentes … perguntam/pergunta/consultam/consulta/falam/fala
-    perguntam/pergunta/consultam/consulta/falam/fala … outros sites/agentes | os/estes/esses @n sites | web agêntica | a quem mais pergunta/perguntam`,
+    perguntam/pergunta/consultam/consulta/falam/fala … outros sites/agentes | os/estes/esses @n sites | web agêntica | a quem mais pergunta/perguntam | quais/qual … sites/site/páginas … vossos/vosso/vossas/feitos-por-vós/feitos-por-vocês/de-vocês/seus`,
   tracks: `cookie/cookies | rastreiam/rastreia/rastrear/rastreio | rgpd/lgpd | proteção de dados | apagar/eliminar/apago/elimino … meus/os/minhas/as/a dados/respostas/histórico/conversa/informações/mensagens | criar/ter/preciso-de/abrir uma conta/senha
     este/o/vosso site … seguro | seguro … este/o/vosso site | esta/a/vossa página … segura | segura … esta/a/vossa página | seguro escrever … aqui`,
   being: "pessoa/humano/humana/robô/robot/máquina/médico/médica/doutor/doutora/enfermeiro/enfermeira/ia/inteligência/computador",
