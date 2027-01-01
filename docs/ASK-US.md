@@ -19,7 +19,7 @@ Then a visitor of yours writes:
 
 And this is what they read:
 
-> About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again with little or no difficulty. 30 more could, but with more difficulty. 58 could not. That was counted from 10,068 people. Counted in another year, the figure would most likely be between 9 and 16. Of everyone who had a new knee, it was 30 of 100. Some people never try. In a study of 122 people with a full or partial new knee, more than twice as many could kneel when they tried as thought they could.
+> About six months after a new knee, 12 of 100 women with a disability who could not kneel down and get up again before the operation could kneel down and get up again with little or no difficulty. 30 more could, but with more difficulty. 58 could not. That was counted from 10,068 people's answers, not a study. Counted in another year, the figure would most likely be between 9 and 16. Of everyone who had a new knee, it was 30 of 100. Some people never try. In a study of 122 people with a full or partial new knee, more than twice as many could kneel when they tried as thought they could.
 >
 > This is what happened to others after a first operation, not a forecast and not advice. Source: [A Hundred Like You](https://a-hundred.like-you.workers.dev/#knee-kneel), counted from NHS England patient questionnaires for operations from April 2022 to March 2025.
 
