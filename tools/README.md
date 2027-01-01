@@ -42,7 +42,8 @@ They share these:
 | `missing.mjs` | finds files that a page or a script asks for and nobody has made |
 | `leftovers.mjs` | finds what must never go online, such as a private key |
 | `replace.mjs` | uploads the websites of the hospitals one by one, and new versions of the other twelve, which it then switches over together, or not at all |
-| `hospitals.mjs`, `hand-on.js` | take each hospital's own files out of its region for the address of its own, and hand on what all of them share |
+| `hospitals.mjs` | takes each hospital's own files out of its region, for the address of its own |
+| `hand-on.js` | runs at these addresses, and hands on the files that all hospitals share |
 | `cloudflare.mjs` | the commands of Cloudflare's own tool |
 | `agentic.mjs` | says how many agentic websites there are at how many web addresses |
 | `files.mjs` | hashes, JSON, copies, and one build at a time |

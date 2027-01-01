@@ -20,6 +20,7 @@ import { answerOf, together } from "./regions.js";
 import { folderAt, OwnTables, pause, SILENT, websiteOf } from "./websites.js";
 
 export { widened } from "./regions.js";
+export { originsOf } from "./websites.js";
 
 /** A region that has not answered after this many milliseconds is left out. */
 const PATIENCE = 8000;

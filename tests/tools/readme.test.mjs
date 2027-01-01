@@ -7,7 +7,7 @@ import { inRoot } from "../../tools/files.mjs";
 
 test("the list of the tools is complete", async () => {
   const readme = await readFile(inRoot("tools", "README.md"), "utf8");
-  const listed = [...readme.matchAll(/`([\w-]+\.(?:mjs|json|html|ico))`/g)]
+  const listed = [...readme.matchAll(/`([\w-]+\.(?:m?js|json|html|ico))`/g)]
     .map(([, name]) => name)
     .filter((name) => name !== "epoch.json"); // one that a tool writes
   const here = (await readdir(inRoot("tools"), { withFileTypes: true })).filter(({ name }) => name !== "README.md"),

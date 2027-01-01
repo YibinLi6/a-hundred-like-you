@@ -7,8 +7,7 @@
 
 import { callFor, MOST_CHARACTERS, PASS_ON } from "../agents/for-others.js";
 import { Words } from "../agents/words.js";
-import { Count } from "../count/count.js";
-import { originsOf } from "../count/websites.js";
+import { Count, originsOf } from "../count/count.js";
 import { answerDesk, answerRequest } from "./answer.js";
 import { inFull, inShort } from "./reply.js";
 import { SITES } from "./sites.js"; // written by build.mjs

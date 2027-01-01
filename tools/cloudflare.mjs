@@ -1,7 +1,7 @@
-// Cloudflare's own tool, wrangler, at a fixed version. Only this file knows its commands. Each of our
-// web addresses is a "Worker" there, without any code. Only those of the hospitals have a few lines: hand-on.js. A Worker keeps its earlier versions, so a new one
-// can be uploaded before anybody sees it, and switched to later. The commands are explained at
-// https://developers.cloudflare.com/workers/wrangler/commands/workers/
+// Cloudflare's own tool, wrangler, at a fixed version. Only this file knows its commands. Each of our web
+// addresses is a "Worker" there, without any code. Only those of the hospitals have a few lines: hand-on.js.
+// A Worker keeps its earlier versions, so a new one can be uploaded before anybody sees it, and switched to
+// later. The commands are explained at https://developers.cloudflare.com/workers/wrangler/commands/workers/
 
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
