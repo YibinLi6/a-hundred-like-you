@@ -68,6 +68,7 @@ const HOW_IT_WORKS = [
   "otherSites",
   "tracks",
 ];
+const TO_SEE_IT = new Set(["aloud", "bigger"]);
 // Topics of the desks that such a question names, too: "Where do I click?" "What does the recovery desk know?"
 const ON_THE_PAGE_TOO = new Set([
   "goals",
@@ -448,8 +449,9 @@ export class Words extends GoalMatcher {
    */
   asksHowItWorks(text) {
     const kind = HOW_IT_WORKS.find((one) => this.asks(one, text)) ?? null;
+    // "Can you read it out? I haven't got my glasses."
     const isOnTheirs = (one) =>
-      topicsIn(one).some((topic) => !(ON_THE_PAGE_TOO.has(topic) && this.asks(kind, one))) ||
+      topicsIn(one).some((topic) => !(ON_THE_PAGE_TOO.has(topic) && (TO_SEE_IT.has(kind) || this.asks(kind, one)))) ||
       (!NAMES_HOSPITALS_TOO.has(kind) && this.asks(kind, one) && namesAHospital(one));
     return kind && !sentencesIn(text).some(isOnTheirs) ? kind : null;
   }

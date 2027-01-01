@@ -29,6 +29,9 @@ export function findsGoals(visit, { onlyStrong = false } = {}) {
   return goals.some(({ strong }) => strong || !onlyStrong) || unasked.length > 0;
 }
 
+// What somebody may want to do with the page itself
+const TO_DO_HERE = new Set(["startAgain", "fixing", "aloud", "bigger", "tongue", "withoutAi", "hiding"]);
+
 const fearsForAGoal = (visit, words) =>
   visit.finder.english && NEVER_AGAIN.test(fold(words).text) && findsGoals(visit, { onlyStrong: true });
 
@@ -41,6 +44,12 @@ export function isOnAnotherJoint({ finder, joint, goals: there }, words) {
     !unasked.length &&
     goals.every(({ question }) => PAINS.has(suffixOf(question)))
   );
+}
+
+// "I want to wipe it and do one for my wife instead." "Be straight with me, human or computer?"
+function isAWishForThePage({ finder, joint }, words) {
+  const isOurs = TO_DO_HERE.has(finder.asksHowItWorks(words)) || finder.asksAboutThePage(words) === "guide";
+  return isOurs && !finder.match(words, joint || "knee").goals.length;
 }
 
 // The goal finder comes first when somebody says what they want and it is not on the page yet. As
@@ -58,6 +67,7 @@ export function startsWithGoals(visit) {
     isOnAnotherJoint(visit, latestWords(visit))
   )
     return false;
+  if (isAWishForThePage(visit, words)) return false;
   if (wishesMore(visit, words)) return true;
   if (visit.goals.length) return false;
   if (tellsAGoal(visit, words) || fearsForAGoal(visit, words)) return true;

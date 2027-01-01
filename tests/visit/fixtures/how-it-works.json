@@ -8,14 +8,13 @@
         "Does the AI make things up?", "What if the AI is wrong?", "Can I trust the AI?", "How is this different from ChatGPT?", "Do you get things wrong?", "Are you ever wrong?", "Do you make mistakes?"
       ],
       "withoutAi": [
-        "Do I need the AI?", "Can I turn the AI off?", "What happens if the free AI is used up?", "How do I hide the chat?", "Can I turn you off?"
+        "Do I need the AI?", "Can I turn the AI off?", "What happens if the free AI is used up?", "How do I hide the chat?", "Can I turn you off?", "how do I shut you up", "ok so how do I shut you up, the box is covering the page"
       ],
       "hiding": [
         "What is secure aggregation?", "Why are the tables hidden?", "How do the hospitals add up their numbers?", "What does the hospital send you?", "What do the hospitals send?"
       ],
       "agents": [
-        "What is an agent?", "Which agents are working here?", "What does agentic mean?", "What do the agents do?", "What is the Open Agentic Web?", "How many agents are there?", "What can your agents do?",
-        "Tell me about your agents"
+        "What is an agent?", "Which agents are working here?", "What does agentic mean?", "What do the agents do?", "What is the Open Agentic Web?", "How many agents are there?", "What can your agents do?", "Tell me about your agents"
       ],
       "askUs": [
         "How can another website ask you?", "Can my agent ask you?", "Do you have an API?", "Can I use this on my website?"
@@ -24,38 +23,31 @@
         "Can I see the code?", "Is this open source?", "Where is the source code?", "What licence is this under?"
       ],
       "otherSites": [
-        "Who are the other websites?", "Which other websites do you ask?", "How many websites are there?", "What is the evidence desk?", "What does the evidence desk know?", "Who runs the evidence desk?",
-        "Who made the evidence desk?", "What is the recovery desk?", "What does the recovery desk know?", "Is the evidence desk a real person?", "What can I ask the evidence desk?",
-        "What's the recovery desk?", "Is the recovery desk another website?"
+        "Who are the other websites?", "Which other websites do you ask?", "How many websites are there?", "What is the evidence desk?", "What does the evidence desk know?", "Who runs the evidence desk?", "Who made the evidence desk?", "What is the recovery desk?", "What does the recovery desk know?", "Is the evidence desk a real person?", "What can I ask the evidence desk?", "What's the recovery desk?", "Is the recovery desk another website?", "Who runs the studies one, is it the same lot as you", "who made the recovery website", "are those other websites real"
       ],
       "tracks": [
-        "Do you use cookies?", "Can I delete my data?", "What do you know about me?", "Do I need an account?", "Is this page safe to use?", "Is this website safe?", "Is this site safe to use?",
-        "Is it safe to use this page?", "Is it safe to type here?", "Is this page secure?", "How safe is this website?", "Is this app safe?", "Is it safe to write about my health here?",
-        "Is this safe to use?"
+        "Do you use cookies?", "Can I delete my data?", "What do you know about me?", "Do I need an account?", "Is this page safe to use?", "Is this website safe?", "Is this site safe to use?", "Is it safe to use this page?", "Is it safe to type here?", "Is this page secure?", "How safe is this website?", "Is this app safe?", "Is it safe to write about my health here?", "Is this safe to use?"
       ],
       "whoSees": [
-        "What happens to my answers?", "Is my data safe?",
-        "is it ok to type private things in here?", "can I put private medical stuff in this box?", "Can other people see what I write?", "Is it safe to tell you about my health?", "Is somebody reading this?"
+        "What happens to my answers?", "Is my data safe?", "is it ok to type private things in here?", "can I put private medical stuff in this box?", "Can other people see what I write?", "Is it safe to tell you about my health?", "Is somebody reading this?"
       ],
       "whoRuns": [
         "How many hospitals are in this?"
       ],
       "whereFrom": [
-        "What data do you use?", "How old is the data?", "When is the data from?"
+        "What data do you use?", "How old is the data?", "When is the data from?", "are these figures from before covid", "how up to date are these figures", "are the numbers from this year", "Is all this information up to date?", "How up to date is it?", "is this up to date"
       ],
       "whatThisIs": [
-        "What is A Hundred Like You?", "Tell me more about this page",
-        "Who is A Hundred Like You?"
+        "What is A Hundred Like You?", "Tell me more about this page", "Who is A Hundred Like You?", "right is it any use for an ankle replacement", "do you have this for shoulders"
       ],
       "fixing": [
-        "How do I change my answers?", "I tapped the wrong button", "How do I go back?", "I made a mistake, how do I go back?", "Can I change what I said?", "How can I change my age?"
+        "How do I change my answers?", "I tapped the wrong button", "How do I go back?", "I made a mistake, how do I go back?", "Can I change what I said?", "How can I change my age?", "I ticked it by mistake, how do I change that", "can you put her down as not disabled, I ticked it by mistake", "how do I get to the bit I was on before", "how do I go back to the page I was on"
       ],
       "startAgain": [
-        "How do I start again?", "Can I start over?", "Can I look at hips instead?", "How do I clear everything?",
-        "How do I start over?", "How do I begin from scratch?", "How do I clear what I said?"
+        "How do I start again?", "Can I start over?", "Can I look at hips instead?", "How do I clear everything?", "How do I start over?", "How do I begin from scratch?", "How do I clear what I said?", "I want to wipe it and do one for my wife instead"
       ],
       "aloud": [
-        "Can you read it out loud?", "Can you read this to me?", "Can I listen to this page?"
+        "Can you read it out loud?", "Can you read this to me?", "Can I listen to this page?", "Can you read it out? I haven't got my glasses"
       ],
       "bigger": [
         "How do I make the text bigger?", "The letters are too small", "Can I zoom in?"
@@ -70,8 +62,7 @@
         "What does the picture show?", "What are the green ones?", "Who are the people in the picture?", "What do the colours mean?"
       ],
       "purpose": [
-        "What problem does this solve?", "Why did you build this?", "Who is this for?", "Show me how it works", "Give me a demo", "Is this for patients or doctors?", "Can doctors use this?",
-        "What's the point of this page?", "What is this for?", "How does this work?", "What is this page?"
+        "What problem does this solve?", "Why did you build this?", "Who is this for?", "Show me how it works", "Give me a demo", "Is this for patients or doctors?", "Can doctors use this?", "What's the point of this page?", "What is this for?", "How does this work?", "What is this page?"
       ],
       "special": [
         "What makes this special?", "What is new about this?", "What's special about this page?"
@@ -92,44 +83,17 @@
         "Can I use this on my phone?", "Do I need an app?", "Does it work on an iPad?", "Do I have to download anything?"
       ],
       "whoseIsIt": [
-        "Who's behind this website?", "Who's behind this site?", "who are you guys", "Is there an advert in here somewhere?", "Is this official?", "Who are the people behind this?",
-        "Is anybody making money from this?"
+        "Who's behind this website?", "Who's behind this site?", "who are you guys", "Is there an advert in here somewhere?", "Is this official?", "Who are the people behind this?", "Is anybody making money from this?", "could you tell me who runs it please", "who runs it?", "who owns it then"
       ],
       "whichAi": [
-        "Do I have to pay anything?", "how is this funded", "Does it cost me anything to use it?"
+        "Do I have to pay anything?", "how is this funded", "Does it cost me anything to use it?", "Do I have to pay anything at the end"
+      ],
+      "whoAmI": [
+        "human or computer", "be straight with me, human or computer", "are you a robot or what"
       ]
     },
     "others": [
-        "My knee makes a noise when I walk", "Do I need to sign up for physio?", "Can I sit with my legs crossed?", "Can the robot make a mistake?", "Can I trust my surgeon?",
-        "What should I tell the hospital?", "What does the hospital send me home with?", "How many hospitals are there near me?", "Can I turn off the pain?", "Can I manage without crutches?",
-        "Will the swelling be hidden under my trousers?", "Can I lie on my side?", "Is it only pain?", "Does it work for older people?", "What if my knee fails?", "How old are these people?",
-        "What does the hospital send you home with?", "Will I lose my driving licence?", "Can my son's website help me?", "Which page should I ask my surgeon about?", "What is an anaesthetic?",
-        "How can I use this knee?", "Can I ask you something on this page?", "Is the wound open?", "What does a physio do?", "Can another surgeon ask you to come back?", "When can I start again?",
-        "Can I start running again?", "When can I go back to work?", "Can I go back to my allotment?", "Do I have to start over with physio?", "Will I be able to read a book in bed?",
-        "Can I listen to music during the operation?", "Is a bigger person at more risk?", "My knee is bigger than the other", "I want to paint pictures again", "Can I send you a picture of my wound?",
-        "How did it go for people of colour?", "Can I speak to my surgeon?", "Does my surgeon speak to me before the operation?", "Can I add salt to my food?", "Should I change my dressing?",
-        "Can I change my surgeon?", "Can I change my mind?", "Is the wrong leg ever operated on?", "I made a mistake having the operation", "What does the scan show?", "What does the X-ray show?",
-        "Do I need a bigger chair?", "Who can translate for me at the hospital?", "Can I change hospitals?", "How do I start?", "I want to start again with my walks", "I want to go back to bowling",
-        "I'd like to read on the floor with my grandson again", "I want to speak Spanish with my grandchildren on long walks", "I want to hear live music again, standing in the crowd",
-        "I'd like to paint pictures again and kneel by my easel", "I want to add swimming to my week again", "I want to start over after my knee replacement and walk the Camino",
-        "I want to go back to work as a gardener", "My knee looks bigger than the other and I can't kneel", "I want to change the bed by myself again", "I want to clear snow from the drive again",
-        "I'd like to read stories aloud to my granddaughter on the floor", "I want to read out loud to the children at school, standing", "I'd like to start over with my walking group",
-        "I want to learn French and walk through Paris", "My golf days are over I suppose, can you kneel or swim with a new knee instead?",
-        "The letter from the hospital might as well be in Greek, what does it mean?", "What's the point of the operation?", "What is the point of physio?", "Why was my scar made so long?",
-        "Who is the operation for?", "Can doctors tell which knee is worse?", "What is new about partial knees?", "What makes it better?", "What makes the difference?", "What makes the pain worse?",
-        "What is different about a hip?", "Can they remove one knee and leave the other?", "When can they remove the stitches?", "Should I cancel the operation?", "How do I get rid of the limp?",
-        "How do I get rid of my crutches?", "Can I use my phone in hospital?", "Can I use an exercise bike?", "Is there an app that helps with the exercises?", "Can I work on a computer after two weeks?",
-        "Will my surgeon get it wrong?", "What if the surgeon makes a mistake?", "Can I see the surgeon before the operation?", "Can I find the exercises somewhere?",
-        "Why are there a hundred things to think of?", "Why can only 12 of 100 kneel?", "Which button do I press for the nurse?", "Where should I press when the wound bleeds?", "Do nurses use walking frames?",
-        "Show me how to use crutches", "Show me the exercises", "Who is it best for?", "What problems can it cause?", "What problem does the operation solve?", "Why did they make the cut so long?",
-        "Can my carer use the shower chair?", "Should I leave my goals out of it?", "Who is there for me after the operation?", "What is this pill for?", "Is it safe to kneel on it?",
-        "Is it safe to use the stairs?", "Is it safe to use a stick here?", "Is it safe to use a bike after it?", "Is it safe for my mum?", "Is this safe?", "Is it safe to have it at my age?",
-        "Is it safe to fly home?", "Is it safe to share a bed?", "Is my home safe enough?", "Is it safe to leave him here on his own?", "Is it safe to sleep on this side?", "Is this hospital safe?",
-        "Is it safe to have it here?", "Is it safe to enter the pool with the wound?", "What does the evidence desk say?", "What does the evidence desk know about kneeling?",
-        "What does the evidence desk say about ice?", "Ask the evidence desk what helps with sleep", "What is the evidence for exercise?", "What can I ask the evidence desk about sleep?",
-        "Who runs the hospital desks?", "What does the recovery desk say about driving?", "Can the recovery desk tell me about baths?",
-        "Can they undo it if it goes wrong?", "What if they picked the wrong knee?", "Why is it made of metal?", "Is the joint different for small women?", "Does anyone at the hospital speak Turkish?",
-        "Are small women more at risk?", "Why was it made of plastic?"
+      "My knee makes a noise when I walk", "Do I need to sign up for physio?", "Can I sit with my legs crossed?", "Can the robot make a mistake?", "Can I trust my surgeon?", "What should I tell the hospital?", "What does the hospital send me home with?", "How many hospitals are there near me?", "Can I turn off the pain?", "Can I manage without crutches?", "Will the swelling be hidden under my trousers?", "Can I lie on my side?", "Is it only pain?", "Does it work for older people?", "What if my knee fails?", "How old are these people?", "What does the hospital send you home with?", "Will I lose my driving licence?", "Can my son's website help me?", "Which page should I ask my surgeon about?", "What is an anaesthetic?", "How can I use this knee?", "Can I ask you something on this page?", "Is the wound open?", "What does a physio do?", "Can another surgeon ask you to come back?", "When can I start again?", "Can I start running again?", "When can I go back to work?", "Can I go back to my allotment?", "Do I have to start over with physio?", "Will I be able to read a book in bed?", "Can I listen to music during the operation?", "Is a bigger person at more risk?", "My knee is bigger than the other", "I want to paint pictures again", "Can I send you a picture of my wound?", "How did it go for people of colour?", "Can I speak to my surgeon?", "Does my surgeon speak to me before the operation?", "Can I add salt to my food?", "Should I change my dressing?", "Can I change my surgeon?", "Can I change my mind?", "Is the wrong leg ever operated on?", "I made a mistake having the operation", "What does the scan show?", "What does the X-ray show?", "Do I need a bigger chair?", "Who can translate for me at the hospital?", "Can I change hospitals?", "How do I start?", "I want to start again with my walks", "I want to go back to bowling", "I'd like to read on the floor with my grandson again", "I want to speak Spanish with my grandchildren on long walks", "I want to hear live music again, standing in the crowd", "I'd like to paint pictures again and kneel by my easel", "I want to add swimming to my week again", "I want to start over after my knee replacement and walk the Camino", "I want to go back to work as a gardener", "My knee looks bigger than the other and I can't kneel", "I want to change the bed by myself again", "I want to clear snow from the drive again", "I'd like to read stories aloud to my granddaughter on the floor", "I want to read out loud to the children at school, standing", "I'd like to start over with my walking group", "I want to learn French and walk through Paris", "My golf days are over I suppose, can you kneel or swim with a new knee instead?", "The letter from the hospital might as well be in Greek, what does it mean?", "What's the point of the operation?", "What is the point of physio?", "Why was my scar made so long?", "Who is the operation for?", "Can doctors tell which knee is worse?", "What is new about partial knees?", "What makes it better?", "What makes the difference?", "What makes the pain worse?", "What is different about a hip?", "Can they remove one knee and leave the other?", "When can they remove the stitches?", "Should I cancel the operation?", "How do I get rid of the limp?", "How do I get rid of my crutches?", "Can I use my phone in hospital?", "Can I use an exercise bike?", "Is there an app that helps with the exercises?", "Can I work on a computer after two weeks?", "Will my surgeon get it wrong?", "What if the surgeon makes a mistake?", "Can I see the surgeon before the operation?", "Can I find the exercises somewhere?", "Why are there a hundred things to think of?", "Why can only 12 of 100 kneel?", "Which button do I press for the nurse?", "Where should I press when the wound bleeds?", "Do nurses use walking frames?", "Show me how to use crutches", "Show me the exercises", "Who is it best for?", "What problems can it cause?", "What problem does the operation solve?", "Why did they make the cut so long?", "Can my carer use the shower chair?", "Should I leave my goals out of it?", "Who is there for me after the operation?", "What is this pill for?", "Is it safe to kneel on it?", "Is it safe to use the stairs?", "Is it safe to use a stick here?", "Is it safe to use a bike after it?", "Is it safe for my mum?", "Is this safe?", "Is it safe to have it at my age?", "Is it safe to fly home?", "Is it safe to share a bed?", "Is my home safe enough?", "Is it safe to leave him here on his own?", "Is it safe to sleep on this side?", "Is this hospital safe?", "Is it safe to have it here?", "Is it safe to enter the pool with the wound?", "What does the evidence desk say?", "What does the evidence desk know about kneeling?", "What does the evidence desk say about ice?", "Ask the evidence desk what helps with sleep", "What is the evidence for exercise?", "What can I ask the evidence desk about sleep?", "Who runs the hospital desks?", "What does the recovery desk say about driving?", "Can the recovery desk tell me about baths?", "Can they undo it if it goes wrong?", "What if they picked the wrong knee?", "Why is it made of metal?", "Is the joint different for small women?", "Does anyone at the hospital speak Turkish?", "Are small women more at risk?", "Why was it made of plastic?", "What language do the nurses speak?", "What does the computer do in the operation?", "Can the nurse delete my record?", "The clicking in my new knee, is that real or am I imagining it?", "I took the wrong tablet by mistake, is that bad?", "I pressed on the scar by accident and it bled a bit", "I picked up a heavy box by mistake, does it matter?", "Do I wipe it and do the dressing again?", "I'm down for a shoulder replacement as well, which one should I do first?", "I have bad shoulders, will crutches hurt them?", "Is the operation done by a robot or a person?", "Are the results from my blood test back yet?", "Is it important that my tetanus is up to date?", "We share a bed, should my husband move to the spare room?"
     ]
   },
   "es": {
@@ -138,8 +102,7 @@
         "¿Por qué hay palabras tachadas?"
       ],
       "madeUp": [
-        "¿La IA se inventa cosas?", "¿Y si la IA se equivoca?", "¿Me puedo fiar de la IA?", "¿Qué hace la IA aquí?", "¿En qué se diferencia de ChatGPT?", "¿Cómo evitan que la IA se invente cifras?",
-        "¿Se equivoca usted a veces?"
+        "¿La IA se inventa cosas?", "¿Y si la IA se equivoca?", "¿Me puedo fiar de la IA?", "¿Qué hace la IA aquí?", "¿En qué se diferencia de ChatGPT?", "¿Cómo evitan que la IA se invente cifras?", "¿Se equivoca usted a veces?"
       ],
       "withoutAi": [
         "¿Necesito la IA?", "¿Puedo desactivar la IA?", "¿Funciona sin IA?", "¿Cómo cierro el chat?"
@@ -163,14 +126,13 @@
         "¿Usan cookies?", "¿Puedo borrar mis datos?", "¿Necesito una cuenta?", "¿Es segura esta página?", "¿Esta web es segura?", "¿Es seguro escribir aquí?", "¿Es seguro usar esta página?"
       ],
       "whoSees": [
-        "¿Qué pasa con mis respuestas?",
-        "¿Puedo escribir cosas privadas aquí?", "¿Pueden otros ver lo que escribo?"
+        "¿Qué pasa con mis respuestas?", "¿Puedo escribir cosas privadas aquí?", "¿Pueden otros ver lo que escribo?"
       ],
       "whoRuns": [
         "¿Cuántos hospitales hay aquí?"
       ],
       "whereFrom": [
-        "¿Qué datos usan?"
+        "¿Qué datos usan?", "son datos de este año o ya están viejos", "¿De cuándo son los datos?"
       ],
       "whatThisIs": [
         "¿Qué es A Hundred Like You?"
@@ -182,8 +144,7 @@
         "¿Cómo cambio mis respuestas?", "He pulsado el botón equivocado", "¿Cómo vuelvo atrás?"
       ],
       "startAgain": [
-        "¿Cómo empiezo de nuevo?", "¿Puedo volver a empezar?",
-        "¿Cómo empiezo de cero?"
+        "¿Cómo empiezo de nuevo?", "¿Puedo volver a empezar?", "¿Cómo empiezo de cero?"
       ],
       "aloud": [
         "¿Puede leerlo en voz alta?", "¿Puedo escuchar esta página?"
@@ -201,8 +162,7 @@
         "¿Qué muestra el dibujo?", "¿Quiénes son las figuras de colores?"
       ],
       "purpose": [
-        "¿Qué problema resuelve esta página?", "¿Para quién es esto?", "¿Pueden usarla los médicos?", "Enséñeme cómo funciona", "¿Para qué sirve esto?", "¿Para qué sirve esta página?", "¿Cómo funciona esto?",
-        "¿Cómo funciona esta página?", "¿Cómo funciona?"
+        "¿Qué problema resuelve esta página?", "¿Para quién es esto?", "¿Pueden usarla los médicos?", "Enséñeme cómo funciona", "¿Para qué sirve esto?", "¿Para qué sirve esta página?", "¿Cómo funciona esto?", "¿Cómo funciona esta página?", "¿Cómo funciona?"
       ],
       "special": [
         "¿Qué tiene de especial esta página?"
@@ -223,24 +183,14 @@
         "¿Puedo usarla en el móvil?", "¿Necesito una app?"
       ],
       "whoseIsIt": [
-        "¿Quiénes son ustedes?", "¿Quiénes sois?", "¿Hay publicidad aquí?"
+        "¿Quiénes son ustedes?", "¿Quiénes sois?", "¿Hay publicidad aquí?", "oiga y esto quién lo ha hecho?"
       ],
       "whichAi": [
         "¿Cómo se financia esto?"
       ]
     },
     "others": [
-        "¿Puedo cruzar las piernas?", "La rodilla me hace ruido", "¿Puedo confiar en mi cirujano?", "¿Tengo que tener en cuenta algo?", "¿Se nota mucho la cicatriz?", "¿Puedo hacerlo sin muletas?",
-        "¿Qué pasa con mis medicinas?", "¿Me puede fallar la rodilla?", "¿Se equivoca mucho el cirujano?", "¿Puedo borrar el dolor?", "¿Me quitarán el carnet de conducir?", "¿Qué hace el fisioterapeuta?",
-        "¿Puedo preguntar algo en esta página?", "¿Me dan la baja o una licencia médica?", "¿La herida queda abierta?", "¿Cuándo puedo volver a empezar a correr?",
-        "¿Se puede volver atrás después de la operación?", "¿Me equivoqué al operarme?", "¿Qué muestra la radiografía?", "¿Puedo escuchar música en el quirófano?", "Quiero volver a pintar cuadros",
-        "¿Puedo hablar con mi cirujano?", "¿Puedo cambiar de hospital?", "Di un paso mal", "¿Necesito una silla más grande?", "Quiero volver a empezar a caminar", "Quiero volver a pintar cuadros de pie",
-        "Quiero volver al trabajo de jardinero", "Quiero leer a mis nietos en el suelo", "Quiero leer cuentos en voz alta a mis nietos en el suelo", "Quiero aprender inglés y caminar por Londres",
-        "Quiero empezar de nuevo con el senderismo", "Quiero aprender a caminar desde cero con mi perro", "¿Qué problemas puede haber?", "¿Para quién es la operación?", "¿Para qué sirve la rehabilitación?",
-        "¿Qué tiene de diferente una prótesis parcial?", "¿Puedo usar el móvil en el hospital?", "¿Cuándo me quitan los puntos?", "¿Por qué me han hecho una cicatriz tan larga?",
-        "¿Puedo ver al cirujano antes?", "¿Dónde me hacen la operación?", "¿Hay una aplicación para los ejercicios?", "¿Se equivocan los cirujanos?", "Enséñeme a usar las muletas",
-        "¿Para qué sirve esta pastilla?", "¿Cómo funciona esta prótesis?", "¿Para qué es esta venda?", "¿Es segura la operación?", "¿Es seguro arrodillarse?", "¿Es seguro ducharse aquí?",
-        "¿En el hospital hablan rumano?", "¿Se puede deshacer la operación?", "¿Quién mira las imágenes de la resonancia?", "¿Puedo recuperar la pierna y empezar de cero?", "¿Hablan catalán en el hospital?"
+      "¿Puedo cruzar las piernas?", "La rodilla me hace ruido", "¿Puedo confiar en mi cirujano?", "¿Tengo que tener en cuenta algo?", "¿Se nota mucho la cicatriz?", "¿Puedo hacerlo sin muletas?", "¿Qué pasa con mis medicinas?", "¿Me puede fallar la rodilla?", "¿Se equivoca mucho el cirujano?", "¿Puedo borrar el dolor?", "¿Me quitarán el carnet de conducir?", "¿Qué hace el fisioterapeuta?", "¿Puedo preguntar algo en esta página?", "¿Me dan la baja o una licencia médica?", "¿La herida queda abierta?", "¿Cuándo puedo volver a empezar a correr?", "¿Se puede volver atrás después de la operación?", "¿Me equivoqué al operarme?", "¿Qué muestra la radiografía?", "¿Puedo escuchar música en el quirófano?", "Quiero volver a pintar cuadros", "¿Puedo hablar con mi cirujano?", "¿Puedo cambiar de hospital?", "Di un paso mal", "¿Necesito una silla más grande?", "Quiero volver a empezar a caminar", "Quiero volver a pintar cuadros de pie", "Quiero volver al trabajo de jardinero", "Quiero leer a mis nietos en el suelo", "Quiero leer cuentos en voz alta a mis nietos en el suelo", "Quiero aprender inglés y caminar por Londres", "Quiero empezar de nuevo con el senderismo", "Quiero aprender a caminar desde cero con mi perro", "¿Qué problemas puede haber?", "¿Para quién es la operación?", "¿Para qué sirve la rehabilitación?", "¿Qué tiene de diferente una prótesis parcial?", "¿Puedo usar el móvil en el hospital?", "¿Cuándo me quitan los puntos?", "¿Por qué me han hecho una cicatriz tan larga?", "¿Puedo ver al cirujano antes?", "¿Dónde me hacen la operación?", "¿Hay una aplicación para los ejercicios?", "¿Se equivocan los cirujanos?", "Enséñeme a usar las muletas", "¿Para qué sirve esta pastilla?", "¿Cómo funciona esta prótesis?", "¿Para qué es esta venda?", "¿Es segura la operación?", "¿Es seguro arrodillarse?", "¿Es seguro ducharse aquí?", "¿En el hospital hablan rumano?", "¿Se puede deshacer la operación?", "¿Quién mira las imágenes de la resonancia?", "¿Puedo recuperar la pierna y empezar de cero?", "¿Hablan catalán en el hospital?", "¿Qué idioma hablan las enfermeras?", "La operación, ¿quién la ha hecho?"
     ]
   },
   "fr": {
@@ -249,7 +199,7 @@
         "Pourquoi y a-t-il des mots barrés ?"
       ],
       "madeUp": [
-        "Est-ce que l'IA invente des choses ?", "Et si l'IA se trompe ?", "Puis-je faire confiance à l'IA ?", "Que fait l'IA ici ?", "Quelle différence avec ChatGPT ?", "Vous trompez-vous parfois ?"
+        "Est-ce que l'IA invente des choses ?", "Et si l'IA se trompe ?", "Puis-je faire confiance à l'IA ?", "Que fait l'IA ici ?", "Quelle différence avec ChatGPT ?", "Vous trompez-vous parfois ?", "Est-ce qu'il vous arrive de dire n'importe quoi ?"
       ],
       "withoutAi": [
         "Est-ce que j'ai besoin de l'IA ?", "Puis-je désactiver l'IA ?", "Ça marche sans IA ?", "Comment fermer le chat ?"
@@ -267,14 +217,13 @@
         "Puis-je voir le code ?", "Où est le code source ?", "Est-ce open source ?"
       ],
       "otherSites": [
-        "Quels sont les autres sites ?", "Combien de sites y a-t-il ?"
+        "Quels sont les autres sites ?", "Combien de sites y a-t-il ?", "les autres sites là, ils existent pour de vrai ?"
       ],
       "tracks": [
         "Utilisez-vous des cookies ?", "Puis-je supprimer mes données ?", "Ce site est-il sûr ?", "Est-ce que cette page est sûre ?", "Est-ce sûr d'écrire ici ?", "Votre site est-il sécurisé ?"
       ],
       "whoSees": [
-        "Que faites-vous de mes réponses ?",
-        "Je peux écrire des choses privées ici ?", "Est-ce que d'autres peuvent voir ce que j'écris ?"
+        "Que faites-vous de mes réponses ?", "Je peux écrire des choses privées ici ?", "Est-ce que d'autres peuvent voir ce que j'écris ?"
       ],
       "whereFrom": [
         "Quelles données utilisez-vous ?"
@@ -286,8 +235,7 @@
         "Comment changer mes réponses ?", "J'ai touché le mauvais bouton", "Comment revenir en arrière ?"
       ],
       "startAgain": [
-        "Comment recommencer ?", "Puis-je tout recommencer ?",
-        "Comment recommencer à zéro ?"
+        "Comment recommencer ?", "Puis-je tout recommencer ?", "Comment recommencer à zéro ?", "je voudrais tout recommencer depuis le début"
       ],
       "aloud": [
         "Pouvez-vous le lire à voix haute ?", "Puis-je écouter la page ?"
@@ -333,16 +281,7 @@
       ]
     },
     "others": [
-        "Mon genou fait du bruit", "Puis-je croiser les jambes ?", "Est-ce que je peux faire confiance au chirurgien ?", "Faut-il tenir compte de mon âge ?", "Puis-je marcher sans béquilles ?",
-        "J'ai besoin d'aide pour m'habiller", "Est-ce que le chirurgien se trompe parfois ?", "Que faites-vous pour la douleur ?", "Et si ça se passe mal ?", "Vais-je perdre mon permis ?",
-        "Que fait le kiné ?", "Puis-je poser une question sur cette page ?", "La plaie reste ouverte ?", "Est-ce que mon chirurgien peut demander une radio ?", "Quand puis-je recommencer à courir ?",
-        "Peut-on revenir en arrière après l'opération ?", "Que montre la radio ?", "Puis-je écouter de la musique pendant l'opération ?", "Je veux recommencer à peindre", "Puis-je parler à mon chirurgien ?",
-        "Puis-je changer d'hôpital ?", "Faut-il changer le pansement ?", "Je veux recommencer à marcher", "Je voudrais recommencer le jardinage", "Je veux lire à mes petits-enfants par terre",
-        "Je veux lire à voix haute à mes petits-enfants, assise par terre", "Je veux apprendre l'anglais et marcher dans Londres", "Je veux tout recommencer avec mon club de marche",
-        "Quels problèmes peut-il y avoir ?", "À quoi sert la rééducation ?", "Pour qui est l'opération ?", "Puis-je utiliser mon téléphone à l'hôpital ?", "Quand va-t-on enlever les fils ?",
-        "Pourquoi a-t-on fait une si grande cicatrice ?", "Puis-je voir le chirurgien avant ?", "Montrez-moi les exercices", "Le chirurgien peut-il se tromper ?", "Où va-t-on m'opérer ?",
-        "À quoi sert ce médicament ?", "Comment fonctionne cette prothèse ?", "Est-ce sûr de dormir sur ce côté ?", "Est-ce que cette opération est sûre ?",
-        "Est-ce qu'il y a quelqu'un qui parle arabe à l'hôpital ?", "J'ai appuyé sur la mauvaise jambe, c'est grave ?", "Qui regarde les images de la radio ?"
+      "Mon genou fait du bruit", "Puis-je croiser les jambes ?", "Est-ce que je peux faire confiance au chirurgien ?", "Faut-il tenir compte de mon âge ?", "Puis-je marcher sans béquilles ?", "J'ai besoin d'aide pour m'habiller", "Est-ce que le chirurgien se trompe parfois ?", "Que faites-vous pour la douleur ?", "Et si ça se passe mal ?", "Vais-je perdre mon permis ?", "Que fait le kiné ?", "Puis-je poser une question sur cette page ?", "La plaie reste ouverte ?", "Est-ce que mon chirurgien peut demander une radio ?", "Quand puis-je recommencer à courir ?", "Peut-on revenir en arrière après l'opération ?", "Que montre la radio ?", "Puis-je écouter de la musique pendant l'opération ?", "Je veux recommencer à peindre", "Puis-je parler à mon chirurgien ?", "Puis-je changer d'hôpital ?", "Faut-il changer le pansement ?", "Je veux recommencer à marcher", "Je voudrais recommencer le jardinage", "Je veux lire à mes petits-enfants par terre", "Je veux lire à voix haute à mes petits-enfants, assise par terre", "Je veux apprendre l'anglais et marcher dans Londres", "Je veux tout recommencer avec mon club de marche", "Quels problèmes peut-il y avoir ?", "À quoi sert la rééducation ?", "Pour qui est l'opération ?", "Puis-je utiliser mon téléphone à l'hôpital ?", "Quand va-t-on enlever les fils ?", "Pourquoi a-t-on fait une si grande cicatrice ?", "Puis-je voir le chirurgien avant ?", "Montrez-moi les exercices", "Le chirurgien peut-il se tromper ?", "Où va-t-on m'opérer ?", "À quoi sert ce médicament ?", "Comment fonctionne cette prothèse ?", "Est-ce sûr de dormir sur ce côté ?", "Est-ce que cette opération est sûre ?", "Est-ce qu'il y a quelqu'un qui parle arabe à l'hôpital ?", "J'ai appuyé sur la mauvaise jambe, c'est grave ?", "Qui regarde les images de la radio ?", "Quelle langue parlent les infirmières ?", "Le chirurgien raconte n'importe quoi ?"
     ]
   },
   "de": {
@@ -351,8 +290,7 @@
         "Warum sind Wörter durchgestrichen?"
       ],
       "madeUp": [
-        "Erfindet die KI Dinge?", "Was ist, wenn die KI falsch liegt?", "Kann ich der KI vertrauen?", "Was macht die KI hier?", "Was ist der Unterschied zu ChatGPT?", "Kann sich die KI irren?",
-        "Machen Sie Fehler?"
+        "Erfindet die KI Dinge?", "Was ist, wenn die KI falsch liegt?", "Kann ich der KI vertrauen?", "Was macht die KI hier?", "Was ist der Unterschied zu ChatGPT?", "Kann sich die KI irren?", "Machen Sie Fehler?"
       ],
       "withoutAi": [
         "Brauche ich die KI?", "Kann ich die KI ausschalten?", "Geht das auch ohne KI?", "Kann ich den Chat ausblenden?"
@@ -376,11 +314,10 @@
         "Benutzen Sie Cookies?", "Kann ich meine Daten löschen?", "Ist diese Seite sicher?", "Ist die Website sicher?", "Ist es sicher, hier etwas zu schreiben?", "Wie sicher ist diese Website?"
       ],
       "whoSees": [
-        "Was passiert mit meinen Antworten?",
-        "Kann ich hier private Dinge schreiben?", "Können andere sehen, was ich schreibe?"
+        "Was passiert mit meinen Antworten?", "Kann ich hier private Dinge schreiben?", "Können andere sehen, was ich schreibe?"
       ],
       "whereFrom": [
-        "Welche Daten benutzen Sie?"
+        "Welche Daten benutzen Sie?", "wie aktuell ist das ganze", "Von wann sind die Zahlen?"
       ],
       "abroad": [
         "Gilt das nur für England?"
@@ -389,8 +326,7 @@
         "Wie kann ich meine Antworten ändern?", "Ich habe falsch getippt", "Wie komme ich zurück?"
       ],
       "startAgain": [
-        "Wie kann ich neu anfangen?", "Kann ich noch einmal von vorne anfangen?",
-        "Wie fange ich von vorne an?"
+        "Wie kann ich neu anfangen?", "Kann ich noch einmal von vorne anfangen?", "Wie fange ich von vorne an?"
       ],
       "aloud": [
         "Können Sie das vorlesen?", "Kann ich die Seite anhören?"
@@ -423,7 +359,7 @@
         "Wie kann ich ein Ziel entfernen?"
       ],
       "tapWhere": [
-        "Wo muss ich klicken?", "Welcher Knopf?"
+        "Wo muss ich klicken?", "Welcher Knopf?", "was kannst du denn sonst noch so"
       ],
       "device": [
         "Kann ich das auf dem Handy benutzen?", "Brauche ich eine App?"
@@ -432,23 +368,11 @@
         "Wer seid ihr?", "Ist hier Werbung drin?"
       ],
       "whichAi": [
-        "Wie wird das finanziert?"
+        "Wie wird das finanziert?", "Kostet mich das was"
       ]
     },
     "others": [
-        "Mein Knie macht Geräusche", "Kann ich die Beine übereinanderschlagen?", "Kann ich meinem Arzt vertrauen?", "Ist ein künstliches Gelenk besser?", "Muss ich mich beim Physiotherapeuten anmelden?",
-        "Geht das auch ohne Krücken?", "Brauche ich einen Stock?", "Was passiert mit meinem Knie?", "Kann ich nur kurz sitzen?", "Auch für ältere Leute?", "Darf ich noch Auto fahren?",
-        "Was macht der Physiotherapeut?", "Wie kann ich auf dieser Seite fragen?", "Ist die Wunde offen?", "Kann ich auf der anderen Seite schlafen?", "Wann kann ich wieder anfangen zu laufen?",
-        "Operieren sie von vorne oder von der Seite?", "Was zeigt das Röntgenbild?", "Kann ich während der Operation Musik hören?", "Ich möchte wieder Bilder malen", "Kann ich mit meinem Chirurgen sprechen?",
-        "Kann ich das Krankenhaus wechseln?", "Muss ich den Verband wechseln?", "Brauche ich einen höheren Stuhl?", "Ich will noch einmal von vorne anfangen zu wandern",
-        "Ich möchte wieder Bilder malen und dabei knien", "Ich möchte meinen Enkeln auf dem Boden vorlesen", "Ich will zurück in den Garten", "Ich möchte den Kindern in der Schule vorlesen und dabei stehen",
-        "Ich will Spanisch lernen und durch Madrid laufen", "Ich möchte wieder neu anfangen mit dem Wandern", "Welche Probleme kann es geben?", "Wozu dient die Physiotherapie?", "Für wen ist die Operation?",
-        "Kann ich im Krankenhaus mein Handy benutzen?", "Wann werden die Fäden gezogen?", "Warum wurde bei mir kein Röntgen gemacht?", "Kann ich den Chirurgen vorher sehen?", "Zeigen Sie mir die Übungen",
-        "Machen Chirurgen Fehler?", "Was ist an einer Teilprothese anders?", "Kann ich am Computer arbeiten?", "Wo muss ich hin?", "Wozu ist diese Übung?", "Wie funktioniert diese Operation?",
-        "Wozu dient das Kissen?", "Ist es sicher, auf der Seite zu schlafen?", "Ist die operierte Seite sicher?", "Kann ich sicher auf dieser Seite schlafen?", "Ist die Operation sicher?",
-        "Kann man die Operation rückgängig machen?", "Muss ich mit dem Laufen wieder von vorne anfangen?", "Können die mich von der Liste nehmen, wenn ich absage?",
-        "Die operierte Seite ist viel größer als die andere", "Gibt es jemand, der für meine Mutter übersetzt?", "Wer macht die Bilder vom Knie?", "Geht das mit dem Arzt auch am Telefon?",
-        "Sprechen Sie im Krankenhaus Türkisch?"
+      "Mein Knie macht Geräusche", "Kann ich die Beine übereinanderschlagen?", "Kann ich meinem Arzt vertrauen?", "Ist ein künstliches Gelenk besser?", "Muss ich mich beim Physiotherapeuten anmelden?", "Geht das auch ohne Krücken?", "Brauche ich einen Stock?", "Was passiert mit meinem Knie?", "Kann ich nur kurz sitzen?", "Auch für ältere Leute?", "Darf ich noch Auto fahren?", "Was macht der Physiotherapeut?", "Wie kann ich auf dieser Seite fragen?", "Ist die Wunde offen?", "Kann ich auf der anderen Seite schlafen?", "Wann kann ich wieder anfangen zu laufen?", "Operieren sie von vorne oder von der Seite?", "Was zeigt das Röntgenbild?", "Kann ich während der Operation Musik hören?", "Ich möchte wieder Bilder malen", "Kann ich mit meinem Chirurgen sprechen?", "Kann ich das Krankenhaus wechseln?", "Muss ich den Verband wechseln?", "Brauche ich einen höheren Stuhl?", "Ich will noch einmal von vorne anfangen zu wandern", "Ich möchte wieder Bilder malen und dabei knien", "Ich möchte meinen Enkeln auf dem Boden vorlesen", "Ich will zurück in den Garten", "Ich möchte den Kindern in der Schule vorlesen und dabei stehen", "Ich will Spanisch lernen und durch Madrid laufen", "Ich möchte wieder neu anfangen mit dem Wandern", "Welche Probleme kann es geben?", "Wozu dient die Physiotherapie?", "Für wen ist die Operation?", "Kann ich im Krankenhaus mein Handy benutzen?", "Wann werden die Fäden gezogen?", "Warum wurde bei mir kein Röntgen gemacht?", "Kann ich den Chirurgen vorher sehen?", "Zeigen Sie mir die Übungen", "Machen Chirurgen Fehler?", "Was ist an einer Teilprothese anders?", "Kann ich am Computer arbeiten?", "Wo muss ich hin?", "Wozu ist diese Übung?", "Wie funktioniert diese Operation?", "Wozu dient das Kissen?", "Ist es sicher, auf der Seite zu schlafen?", "Ist die operierte Seite sicher?", "Kann ich sicher auf dieser Seite schlafen?", "Ist die Operation sicher?", "Kann man die Operation rückgängig machen?", "Muss ich mit dem Laufen wieder von vorne anfangen?", "Können die mich von der Liste nehmen, wenn ich absage?", "Die operierte Seite ist viel größer als die andere", "Gibt es jemand, der für meine Mutter übersetzt?", "Wer macht die Bilder vom Knie?", "Geht das mit dem Arzt auch am Telefon?", "Sprechen Sie im Krankenhaus Türkisch?", "Welche Sprache sprechen die Schwestern?", "Wie aktuell muss das Röntgenbild sein?"
     ]
   },
   "it": {
@@ -481,11 +405,10 @@
         "Usate i cookie?", "Posso cancellare i miei dati?", "Questo sito è sicuro?", "È sicura questa pagina?", "È sicuro scrivere qui?"
       ],
       "whoSees": [
-        "Che cosa fate con le mie risposte?",
-        "Posso scrivere cose private qui?", "Gli altri possono vedere quello che scrivo?"
+        "Che cosa fate con le mie risposte?", "Posso scrivere cose private qui?", "Gli altri possono vedere quello che scrivo?", "Le cose che scrivo dove finiscono?"
       ],
       "whereFrom": [
-        "Quali dati usate?"
+        "Quali dati usate?", "da dove arrivano questi numeri"
       ],
       "abroad": [
         "Vale solo per l'Inghilterra?"
@@ -494,11 +417,10 @@
         "Come cambio le mie risposte?", "Ho toccato il tasto sbagliato", "Come torno indietro?"
       ],
       "startAgain": [
-        "Come ricomincio?", "Posso ricominciare da capo?",
-        "Come ricomincio da zero?"
+        "Come ricomincio?", "Posso ricominciare da capo?", "Come ricomincio da zero?"
       ],
       "aloud": [
-        "Può leggerlo ad alta voce?", "Posso ascoltare la pagina?"
+        "Può leggerlo ad alta voce?", "Posso ascoltare la pagina?", "me lo leggi a voce? non ho gli occhiali"
       ],
       "bigger": [
         "Come ingrandisco il testo?", "Le lettere sono troppo piccole"
@@ -510,7 +432,7 @@
         "Come aggiungo un altro obiettivo?", "Posso aggiungere qualcosa?"
       ],
       "picture": [
-        "Cosa mostra il disegno?", "Chi sono gli omini?"
+        "Cosa mostra il disegno?", "Chi sono gli omini?", "non ci capisco niente con tutti quegli omini"
       ],
       "purpose": [
         "Che problema risolve?", "Per chi è questa pagina?", "Mi mostri come funziona", "Come funziona?", "Come funziona questa pagina?", "A cosa serve?", "A cosa serve questa pagina?"
@@ -534,23 +456,14 @@
         "Posso usarla sul telefono?", "Serve un'app?"
       ],
       "whoseIsIt": [
-        "Chi siete?"
+        "Chi siete?", "scusi ma chi l'ha fatto sto sito"
       ],
       "whichAi": [
         "Come viene finanziato?"
       ]
     },
     "others": [
-        "Ho male ai piedi", "Il ginocchio fa rumore", "Posso accavallare le gambe?", "Posso fidarmi del chirurgo?", "Posso stare vicino ai miei nipoti?", "Ho bisogno del bastone?",
-        "Funziona anche senza stampelle?", "Devo tenere conto dell'età?", "Mi fa male anche l'altro ginocchio, cosa posso prendere?", "Che cosa fate per il dolore?", "Perdo la patente?",
-        "Cosa fa il fisioterapista?", "Posso chiedere qualcosa su questa pagina?", "La ferita resta aperta?", "Posso usare l'altro ginocchio?", "Quando posso ricominciare a correre?",
-        "Si può tornare indietro dopo l'operazione?", "Cosa mostra la radiografia?", "Posso ascoltare musica durante l'intervento?", "Voglio ricominciare a dipingere", "Posso parlare con il mio chirurgo?",
-        "Posso cambiare ospedale?", "Devo cambiare la medicazione?", "Voglio ricominciare a camminare", "Vorrei ricominciare a fare giardinaggio", "Voglio leggere ai miei nipoti per terra",
-        "Voglio leggere ad alta voce ai nipoti seduta per terra", "Voglio imparare l'inglese e camminare per Londra", "Vorrei ricominciare da zero con le passeggiate", "Che problemi ci possono essere?",
-        "A cosa serve la fisioterapia?", "Per chi è l'operazione?", "Posso usare il telefono in ospedale?", "Quando mi tolgono i punti?", "Perché mi hanno fatto una cicatrice così lunga?",
-        "Posso vedere il chirurgo prima?", "Mi mostri gli esercizi", "I chirurghi sbagliano a volte?", "C'è qualcosa di nuovo in questo tipo di ginocchio?", "Come funziona questa protesi?",
-        "È sicuro dormire su questo lato?", "È sicura l'operazione?",
-        "Qualcuno parla rumeno in ospedale?", "Chi guarda le immagini della risonanza?", "Parlano inglese in ospedale?"
+      "Ho male ai piedi", "Il ginocchio fa rumore", "Posso accavallare le gambe?", "Posso fidarmi del chirurgo?", "Posso stare vicino ai miei nipoti?", "Ho bisogno del bastone?", "Funziona anche senza stampelle?", "Devo tenere conto dell'età?", "Mi fa male anche l'altro ginocchio, cosa posso prendere?", "Che cosa fate per il dolore?", "Perdo la patente?", "Cosa fa il fisioterapista?", "Posso chiedere qualcosa su questa pagina?", "La ferita resta aperta?", "Posso usare l'altro ginocchio?", "Quando posso ricominciare a correre?", "Si può tornare indietro dopo l'operazione?", "Cosa mostra la radiografia?", "Posso ascoltare musica durante l'intervento?", "Voglio ricominciare a dipingere", "Posso parlare con il mio chirurgo?", "Posso cambiare ospedale?", "Devo cambiare la medicazione?", "Voglio ricominciare a camminare", "Vorrei ricominciare a fare giardinaggio", "Voglio leggere ai miei nipoti per terra", "Voglio leggere ad alta voce ai nipoti seduta per terra", "Voglio imparare l'inglese e camminare per Londra", "Vorrei ricominciare da zero con le passeggiate", "Che problemi ci possono essere?", "A cosa serve la fisioterapia?", "Per chi è l'operazione?", "Posso usare il telefono in ospedale?", "Quando mi tolgono i punti?", "Perché mi hanno fatto una cicatrice così lunga?", "Posso vedere il chirurgo prima?", "Mi mostri gli esercizi", "I chirurghi sbagliano a volte?", "C'è qualcosa di nuovo in questo tipo di ginocchio?", "Come funziona questa protesi?", "È sicuro dormire su questo lato?", "È sicura l'operazione?", "Qualcuno parla rumeno in ospedale?", "Chi guarda le immagini della risonanza?", "Parlano inglese in ospedale?", "Che lingua parlano gli infermieri?", "L'intervento chi l'ha fatto?"
     ]
   },
   "pt": {
@@ -583,11 +496,10 @@
         "Usam cookies?", "Posso apagar os meus dados?", "Esta página é segura?", "É seguro escrever aqui?"
       ],
       "whoSees": [
-        "O que acontece às minhas respostas?",
-        "Posso escrever coisas privadas aqui?", "Outras pessoas podem ver o que escrevo?"
+        "O que acontece às minhas respostas?", "Posso escrever coisas privadas aqui?", "Outras pessoas podem ver o que escrevo?"
       ],
       "whereFrom": [
-        "Que dados usam?"
+        "Que dados usam?", "esses dados são de quando"
       ],
       "abroad": [
         "É só para Inglaterra?"
@@ -596,14 +508,13 @@
         "Como mudo as minhas respostas?", "Toquei no botão errado", "Como volto atrás?"
       ],
       "startAgain": [
-        "Como começo de novo?", "Posso recomeçar do zero?",
-        "Como começo do zero?"
+        "Como começo de novo?", "Posso recomeçar do zero?", "Como começo do zero?"
       ],
       "aloud": [
         "Pode ler em voz alta?", "Posso ouvir a página?"
       ],
       "bigger": [
-        "Como aumento a letra?", "A letra é muito pequena"
+        "Como aumento a letra?", "A letra é muito pequena", "a letra tá muito miudinha"
       ],
       "tongue": [
         "Fala inglês?", "Que línguas fala?", "Posso mudar a língua?"
@@ -639,20 +550,11 @@
         "Quem são vocês?", "Há publicidade aqui?"
       ],
       "whichAi": [
-        "Como é que isto é financiado?"
+        "Como é que isto é financiado?", "é de graça mesmo ou depois cobram"
       ]
     },
     "others": [
-        "O joelho faz barulho", "Eu ia à igreja todos os domingos", "Posso cruzar as pernas?", "Posso confiar no médico?", "Preciso de muletas?", "Funciona sem bengala?", "Tenho de ter em conta a idade?",
-        "O que acontece ao meu joelho?", "Posso apagar a luz sem me levantar?", "Há risco de infeção?", "Quanto tempo de licença médica vou ter?", "O que faz o fisioterapeuta?",
-        "Posso perguntar alguma coisa nesta página?", "A ferida fica aberta?", "Que licença posso pedir no trabalho?", "Quando posso recomeçar a correr?", "Pode-se voltar atrás depois da operação?",
-        "O que mostra a radiografia?", "Posso ouvir música durante a operação?", "Quero voltar a pintar quadros", "Posso falar com o meu cirurgião?", "Posso mudar de hospital?", "Devo mudar o penso?",
-        "Quero recomeçar a caminhar", "Quero ler aos meus netos no chão", "Quero ler em voz alta aos meus netos no chão", "Quero aprender inglês e caminhar por Londres", "Quero começar do zero a caminhar",
-        "Que problemas pode haver?", "Para que serve a fisioterapia?", "Para quem é a operação?", "Posso usar o telemóvel no hospital?", "Quando me tiram os pontos?",
-        "Porque me fizeram uma cicatriz tão grande?", "Posso ver o cirurgião antes?", "Mostre-me os exercícios", "Os cirurgiões cometem erros?", "Onde me operam?", "Para que serve este comprimido?",
-        "Como funciona esta prótese?", "É seguro dormir de lado?", "É seguro conduzir?",
-        "Dá para desfazer a operação?", "Tenho de começar a andar do zero?", "Alguém fala inglês no hospital?", "Quem é que vê as imagens da ressonância?", "Falam inglês no hospital?",
-        "Podem desfazer a operação?"
+      "O joelho faz barulho", "Eu ia à igreja todos os domingos", "Posso cruzar as pernas?", "Posso confiar no médico?", "Preciso de muletas?", "Funciona sem bengala?", "Tenho de ter em conta a idade?", "O que acontece ao meu joelho?", "Posso apagar a luz sem me levantar?", "Há risco de infeção?", "Quanto tempo de licença médica vou ter?", "O que faz o fisioterapeuta?", "Posso perguntar alguma coisa nesta página?", "A ferida fica aberta?", "Que licença posso pedir no trabalho?", "Quando posso recomeçar a correr?", "Pode-se voltar atrás depois da operação?", "O que mostra a radiografia?", "Posso ouvir música durante a operação?", "Quero voltar a pintar quadros", "Posso falar com o meu cirurgião?", "Posso mudar de hospital?", "Devo mudar o penso?", "Quero recomeçar a caminhar", "Quero ler aos meus netos no chão", "Quero ler em voz alta aos meus netos no chão", "Quero aprender inglês e caminhar por Londres", "Quero começar do zero a caminhar", "Que problemas pode haver?", "Para que serve a fisioterapia?", "Para quem é a operação?", "Posso usar o telemóvel no hospital?", "Quando me tiram os pontos?", "Porque me fizeram uma cicatriz tão grande?", "Posso ver o cirurgião antes?", "Mostre-me os exercícios", "Os cirurgiões cometem erros?", "Onde me operam?", "Para que serve este comprimido?", "Como funciona esta prótese?", "É seguro dormir de lado?", "É seguro conduzir?", "Dá para desfazer a operação?", "Tenho de começar a andar do zero?", "Alguém fala inglês no hospital?", "Quem é que vê as imagens da ressonância?", "Falam inglês no hospital?", "Podem desfazer a operação?", "Que língua falam as enfermeiras?", "O médico diz que não posso ajoelhar. E se isso estiver errado?"
     ]
   },
   "pl": {
@@ -661,7 +563,7 @@
         "Dlaczego niektóre słowa są skreślone?"
       ],
       "madeUp": [
-        "Czy AI zmyśla?", "A jeśli AI się myli?", "Czy mogę zaufać AI?", "Co tu robi AI?", "Czym to się różni od ChatGPT?", "Popełniasz błędy?"
+        "Czy AI zmyśla?", "A jeśli AI się myli?", "Czy mogę zaufać AI?", "Co tu robi AI?", "Czym to się różni od ChatGPT?", "Popełniasz błędy?", "A skąd mam wiedzieć, że pan się nie myli?"
       ],
       "withoutAi": [
         "Czy potrzebuję AI?", "Czy mogę wyłączyć AI?", "Czy to działa bez AI?", "Jak zamknąć czat?"
@@ -685,8 +587,7 @@
         "Czy używacie plików cookie?", "Czy mogę usunąć swoje dane?", "Czy ta strona jest bezpieczna?", "Czy bezpiecznie jest tu pisać?", "Czy korzystanie z tej strony jest bezpieczne?"
       ],
       "whoSees": [
-        "Co się dzieje z moimi odpowiedziami?",
-        "Czy mogę tu pisać prywatne rzeczy?", "Czy inni widzą, co piszę?"
+        "Co się dzieje z moimi odpowiedziami?", "Czy mogę tu pisać prywatne rzeczy?", "Czy inni widzą, co piszę?"
       ],
       "whereFrom": [
         "Jakich danych używacie?"
@@ -737,23 +638,17 @@
         "Czy ta strona działa na telefonie?", "Czy potrzebuję aplikacji?"
       ],
       "whoseIsIt": [
-        "Kim jesteście?", "Czy jest tu reklama?"
+        "Kim jesteście?", "Czy jest tu reklama?", "kto to w ogóle zrobił", "to jest strona angielskiej służby zdrowia czy prywatna"
       ],
       "whichAi": [
         "Czy muszę coś płacić?"
+      ],
+      "whoAmI": [
+        "człowiek mi odpisuje czy jakiś automat"
       ]
     },
     "others": [
-        "Kolano strzela przy chodzeniu", "Czy mogę zakładać nogę na nogę?", "Czy mogę zaufać lekarzowi?", "Czy potrzebuję kul?", "Czy to działa bez kul?", "Co się dzieje z moim kolanem?",
-        "Czy muszę się zapisać na rehabilitację?", "Czy to tylko ból?", "Jakie inne ćwiczenia pomagają?", "Czy stracę prawo jazdy?", "Co robi fizjoterapeuta?", "Czy mogę o coś zapytać na tej stronie?",
-        "Czy rana jest otwarta?", "Czy moja córka może zapytać lekarza?", "Kiedy mogę znów zacząć biegać?", "Co pokazuje prześwietlenie?", "Czy mogę słuchać muzyki podczas operacji?",
-        "Chcę znowu malować obrazy", "Czy mogę porozmawiać z chirurgiem?", "Czy mogę zmienić szpital?", "Czy muszę zmieniać opatrunek?", "Kiedy mogę wrócić do pracy?", "Chcę znowu zacząć chodzić na spacery",
-        "Chcę czytać wnukom na podłodze", "Chcę wrócić do ogrodu", "Chcę czytać wnukom na głos na podłodze", "Chcę nauczyć się hiszpańskiego i spacerować po Madrycie", "Chcę zacząć od nowa spacerować z psem",
-        "Jakie problemy mogą być?", "Do czego służy rehabilitacja?", "Dla kogo jest operacja?", "Czy mogę używać telefonu w szpitalu?", "Kiedy zdejmą szwy?", "Dlaczego nie zrobiono mi prześwietlenia?",
-        "Czy mogę zobaczyć chirurga przed operacją?", "Proszę pokazać mi ćwiczenia", "Czy chirurdzy popełniają błędy?", "Czy mogę pracować przy komputerze?", "Do czego służy ten lek?",
-        "Do czego służy ta poduszka?", "Czy bezpiecznie jest spać na tej stronie?", "Czy operacja jest bezpieczna?", "Czy mogę bezpiecznie spać na tej stronie?",
-        "Czy muszę zacząć chodzić od zera?", "Czy mogą mnie skreślić z listy oczekujących?", "Czy w szpitalu ktoś mówi po ukraińsku?", "Operowana strona jest większa, czy to normalne?",
-        "Czy mówią po angielsku w szpitalu?"
+      "Kolano strzela przy chodzeniu", "Czy mogę zakładać nogę na nogę?", "Czy mogę zaufać lekarzowi?", "Czy potrzebuję kul?", "Czy to działa bez kul?", "Co się dzieje z moim kolanem?", "Czy muszę się zapisać na rehabilitację?", "Czy to tylko ból?", "Jakie inne ćwiczenia pomagają?", "Czy stracę prawo jazdy?", "Co robi fizjoterapeuta?", "Czy mogę o coś zapytać na tej stronie?", "Czy rana jest otwarta?", "Czy moja córka może zapytać lekarza?", "Kiedy mogę znów zacząć biegać?", "Co pokazuje prześwietlenie?", "Czy mogę słuchać muzyki podczas operacji?", "Chcę znowu malować obrazy", "Czy mogę porozmawiać z chirurgiem?", "Czy mogę zmienić szpital?", "Czy muszę zmieniać opatrunek?", "Kiedy mogę wrócić do pracy?", "Chcę znowu zacząć chodzić na spacery", "Chcę czytać wnukom na podłodze", "Chcę wrócić do ogrodu", "Chcę czytać wnukom na głos na podłodze", "Chcę nauczyć się hiszpańskiego i spacerować po Madrycie", "Chcę zacząć od nowa spacerować z psem", "Jakie problemy mogą być?", "Do czego służy rehabilitacja?", "Dla kogo jest operacja?", "Czy mogę używać telefonu w szpitalu?", "Kiedy zdejmą szwy?", "Dlaczego nie zrobiono mi prześwietlenia?", "Czy mogę zobaczyć chirurga przed operacją?", "Proszę pokazać mi ćwiczenia", "Czy chirurdzy popełniają błędy?", "Czy mogę pracować przy komputerze?", "Do czego służy ten lek?", "Do czego służy ta poduszka?", "Czy bezpiecznie jest spać na tej stronie?", "Czy operacja jest bezpieczna?", "Czy mogę bezpiecznie spać na tej stronie?", "Czy muszę zacząć chodzić od zera?", "Czy mogą mnie skreślić z listy oczekujących?", "Czy w szpitalu ktoś mówi po ukraińsku?", "Operowana strona jest większa, czy to normalne?", "Czy mówią po angielsku w szpitalu?", "W jakim języku mówią pielęgniarki?", "Skąd mam wiedzieć, że lekarz się nie myli?", "Czy prywatna klinika jest lepsza?"
     ]
   },
   "ro": {
@@ -780,17 +675,16 @@
         "Pot vedea codul?", "Este open source?", "Unde este codul sursă?"
       ],
       "otherSites": [
-        "Care sunt celelalte site-uri?", "Câte site-uri sunt?"
+        "Care sunt celelalte site-uri?", "Câte site-uri sunt?", "celelalte site-uri sunt adevărate sau păcăleli"
       ],
       "tracks": [
         "Folosiți cookie-uri?", "Pot șterge datele mele?", "Acest site este sigur?", "Este sigură această pagină?", "Este sigur să scriu aici?"
       ],
       "whoSees": [
-        "Ce se întâmplă cu răspunsurile mele?",
-        "Pot să scriu lucruri private aici?", "Pot vedea alții ce scriu?"
+        "Ce se întâmplă cu răspunsurile mele?", "Pot să scriu lucruri private aici?", "Pot vedea alții ce scriu?"
       ],
       "whereFrom": [
-        "Ce date folosiți?"
+        "Ce date folosiți?", "de unde ați luat cifrele astea"
       ],
       "abroad": [
         "Este doar pentru Anglia?"
@@ -799,8 +693,7 @@
         "Cum schimb răspunsurile?", "Am apăsat butonul greșit", "Cum mă întorc?"
       ],
       "startAgain": [
-        "Cum încep din nou?", "Pot să o iau de la capăt?",
-        "Cum o iau de la capăt?"
+        "Cum încep din nou?", "Pot să o iau de la capăt?", "Cum o iau de la capăt?", "vreau s-o iau de la capăt"
       ],
       "aloud": [
         "Puteți citi cu voce tare?", "Pot asculta pagina?"
@@ -842,19 +735,11 @@
         "Există reclame aici?"
       ],
       "whichAi": [
-        "Cum e finanțat?"
+        "Cum e finanțat?", "banii pentru site cine îi dă"
       ]
     },
     "others": [
-        "Genunchiul face zgomot", "Ai vreun sfat?", "Pot să stau picior peste picior?", "Pot avea încredere în medic?", "Am nevoie de baston?", "Merge și fără cârje?", "Trebuie să țin cont de vârstă?",
-        "Ce se întâmplă cu genunchiul meu?", "Ce ai făcut azi?", "Este doar durere?", "Îmi pierd permisul?", "Ce face kinetoterapeutul?", "Pot întreba ceva pe această pagină?", "Rana rămâne deschisă?",
-        "Poate fiica mea să întrebe medicul?", "Când pot începe din nou să alerg?", "Ce arată radiografia?", "Pot asculta muzică în timpul operației?", "Vreau să pictez din nou", "Pot vorbi cu chirurgul meu?",
-        "Pot schimba spitalul?", "Trebuie să schimb pansamentul?", "Când mă întorc la muncă?", "Vreau să încep din nou să merg pe jos", "Vreau să citesc nepoților pe podea", "Vreau să mă întorc în grădină",
-        "Vreau să citesc cu voce tare nepoților pe podea", "Vreau să învăț spaniola și să merg prin Madrid", "Vreau să o iau de la capăt cu mersul pe jos", "Ce probleme pot apărea?",
-        "La ce folosește fizioterapia?", "Pentru cine este operația?", "Pot folosi telefonul în spital?", "Când mi se scot firele?", "De ce mi-au făcut o cicatrice așa lungă?", "Pot să văd chirurgul înainte?",
-        "Arătați-mi exercițiile", "Chirurgii fac greșeli?", "Pot lucra la calculator?", "Cum funcționează această proteză?", "E sigur să dorm pe partea aceasta?", "Este sigură operația?",
-        "Pot să schimb alegerea spitalului?", "Vorbește cineva maghiară la spital?", "Mă urmărește un medic după operație?", "Cine se uită la imaginile de la RMN?", "Vorbește cineva română la spital?",
-        "Medicul mă urmărește după operație?"
+      "Genunchiul face zgomot", "Ai vreun sfat?", "Pot să stau picior peste picior?", "Pot avea încredere în medic?", "Am nevoie de baston?", "Merge și fără cârje?", "Trebuie să țin cont de vârstă?", "Ce se întâmplă cu genunchiul meu?", "Ce ai făcut azi?", "Este doar durere?", "Îmi pierd permisul?", "Ce face kinetoterapeutul?", "Pot întreba ceva pe această pagină?", "Rana rămâne deschisă?", "Poate fiica mea să întrebe medicul?", "Când pot începe din nou să alerg?", "Ce arată radiografia?", "Pot asculta muzică în timpul operației?", "Vreau să pictez din nou", "Pot vorbi cu chirurgul meu?", "Pot schimba spitalul?", "Trebuie să schimb pansamentul?", "Când mă întorc la muncă?", "Vreau să încep din nou să merg pe jos", "Vreau să citesc nepoților pe podea", "Vreau să mă întorc în grădină", "Vreau să citesc cu voce tare nepoților pe podea", "Vreau să învăț spaniola și să merg prin Madrid", "Vreau să o iau de la capăt cu mersul pe jos", "Ce probleme pot apărea?", "La ce folosește fizioterapia?", "Pentru cine este operația?", "Pot folosi telefonul în spital?", "Când mi se scot firele?", "De ce mi-au făcut o cicatrice așa lungă?", "Pot să văd chirurgul înainte?", "Arătați-mi exercițiile", "Chirurgii fac greșeli?", "Pot lucra la calculator?", "Cum funcționează această proteză?", "E sigur să dorm pe partea aceasta?", "Este sigură operația?", "Pot să schimb alegerea spitalului?", "Vorbește cineva maghiară la spital?", "Mă urmărește un medic după operație?", "Cine se uită la imaginile de la RMN?", "Vorbește cineva română la spital?", "Medicul mă urmărește după operație?", "Ce limbă vorbesc asistentele?", "Cine plătește banii pentru operație?"
     ]
   },
   "tr": {
@@ -887,8 +772,7 @@
         "Çerez kullanıyor musunuz?", "Verilerimi silebilir miyim?", "Bu site güvenli mi?", "Bu sayfa güvenli mi?", "Buraya yazmak güvenli mi?", "Bu siteyi kullanmak güvenli mi?"
       ],
       "whoSees": [
-        "Yanıtlarıma ne oluyor?",
-        "Buraya özel şeyler yazabilir miyim?", "Yazdıklarımı başkaları görebilir mi?"
+        "Yanıtlarıma ne oluyor?", "Buraya özel şeyler yazabilir miyim?", "Yazdıklarımı başkaları görebilir mi?"
       ],
       "whereFrom": [
         "Hangi verileri kullanıyorsunuz?"
@@ -900,8 +784,7 @@
         "Yanıtlarımı nasıl değiştiririm?", "Yanlış düğmeye dokundum", "Nasıl geri dönerim?"
       ],
       "startAgain": [
-        "Nasıl yeniden başlarım?", "Baştan başlayabilir miyim?",
-        "Nasıl baştan başlarım?"
+        "Nasıl yeniden başlarım?", "Baştan başlayabilir miyim?", "Nasıl baştan başlarım?"
       ],
       "aloud": [
         "Bunu sesli okuyabilir misin?", "Sayfayı dinleyebilir miyim?"
@@ -940,23 +823,14 @@
         "Bunu telefonumda kullanabilir miyim?", "Uygulama gerekli mi?"
       ],
       "whoseIsIt": [
-        "Burada reklam var mı?"
+        "Burada reklam var mı?", "bu siteyi kim yapmış"
       ],
       "whichAi": [
         "Bir şey ödemem gerekiyor mu?", "Bu nasıl finanse ediliyor?"
       ]
     },
     "others": [
-        "Dizim ses çıkarıyor", "Bacak bacak üstüne atabilir miyim?", "Doktoruma güvenebilir miyim?", "Bastona ihtiyacım var mı?", "Koltuk değneği olmadan yürür müyüm?", "Dizime ne oluyor?",
-        "Diğer dizim de ağrıyor", "Bu yalnızca ağrı mı?", "Kaç gün hastanede kalırım?", "Ehliyetimi kaybeder miyim?", "Fizyoterapist ne yapar?", "Bu sayfada bir şey sorabilir miyim?", "Yara açık mı kalır?",
-        "Diğer dizimi kullanabilir miyim?", "Ne zaman yeniden koşmaya başlayabilirim?", "Röntgen ne gösteriyor?", "Ameliyatta müzik dinleyebilir miyim?", "Yeniden resim yapmak istiyorum",
-        "Cerrahımla konuşabilir miyim?", "Hastaneyi değiştirebilir miyim?", "Ayağımı yanlış bastım", "Pansumanı değiştirmem gerekir mi?", "Yeniden yürümeye başlamak istiyorum",
-        "Torunlarıma yerde kitap okumak istiyorum", "Bahçeye geri dönmek istiyorum", "Torunlarıma yerde sesli kitap okumak istiyorum", "İspanyolca öğrenip Madrid'de yürümek istiyorum",
-        "Ne gibi sorunlar olabilir?", "Fizik tedavi ne işe yarar?", "Bu ameliyat kimler için uygun?", "Hastanede telefonumu kullanabilir miyim?", "Dikişler ne zaman alınır?", "Ameliyat neden yapıldı?",
-        "Cerrahı önceden görebilir miyim?", "Bana egzersizleri göster", "Cerrahlar hata yapar mı?", "Ayağımla nereye basmalıyım?", "Bilgisayarda çalışabilir miyim?", "Koltuk değneği nasıl kullanılır?",
-        "Bu ilaç ne işe yarar?", "Bu ameliyat güvenli mi?", "Bu tarafa yatmak güvenli mi?",
-        "Yürümeyi en baştan mı öğreneceğim?", "Doktor beni takip ediyor mu ameliyattan sonra?", "Hastanede Kürtçe bilen var mı?", "Bunu yapınca dinlenmem gerekir mi?", "Yeşil reçete ne demek?",
-        "Günde kaç dilim ekmek yiyebilirim?", "Doktor beni takip ediyor mu?", "Bunu müzik dinlerken yapabilir miyim?"
+      "Dizim ses çıkarıyor", "Bacak bacak üstüne atabilir miyim?", "Doktoruma güvenebilir miyim?", "Bastona ihtiyacım var mı?", "Koltuk değneği olmadan yürür müyüm?", "Dizime ne oluyor?", "Diğer dizim de ağrıyor", "Bu yalnızca ağrı mı?", "Kaç gün hastanede kalırım?", "Ehliyetimi kaybeder miyim?", "Fizyoterapist ne yapar?", "Bu sayfada bir şey sorabilir miyim?", "Yara açık mı kalır?", "Diğer dizimi kullanabilir miyim?", "Ne zaman yeniden koşmaya başlayabilirim?", "Röntgen ne gösteriyor?", "Ameliyatta müzik dinleyebilir miyim?", "Yeniden resim yapmak istiyorum", "Cerrahımla konuşabilir miyim?", "Hastaneyi değiştirebilir miyim?", "Ayağımı yanlış bastım", "Pansumanı değiştirmem gerekir mi?", "Yeniden yürümeye başlamak istiyorum", "Torunlarıma yerde kitap okumak istiyorum", "Bahçeye geri dönmek istiyorum", "Torunlarıma yerde sesli kitap okumak istiyorum", "İspanyolca öğrenip Madrid'de yürümek istiyorum", "Ne gibi sorunlar olabilir?", "Fizik tedavi ne işe yarar?", "Bu ameliyat kimler için uygun?", "Hastanede telefonumu kullanabilir miyim?", "Dikişler ne zaman alınır?", "Ameliyat neden yapıldı?", "Cerrahı önceden görebilir miyim?", "Bana egzersizleri göster", "Cerrahlar hata yapar mı?", "Ayağımla nereye basmalıyım?", "Bilgisayarda çalışabilir miyim?", "Koltuk değneği nasıl kullanılır?", "Bu ilaç ne işe yarar?", "Bu ameliyat güvenli mi?", "Bu tarafa yatmak güvenli mi?", "Yürümeyi en baştan mı öğreneceğim?", "Doktor beni takip ediyor mu ameliyattan sonra?", "Hastanede Kürtçe bilen var mı?", "Bunu yapınca dinlenmem gerekir mi?", "Yeşil reçete ne demek?", "Günde kaç dilim ekmek yiyebilirim?", "Doktor beni takip ediyor mu?", "Bunu müzik dinlerken yapabilir miyim?", "Hemşireler hangi dili konuşuyor?"
     ]
   },
   "zh": {
@@ -989,8 +863,7 @@
         "你们用Cookie吗？", "可以删除我的数据吗？", "需要注册吗？", "这个网站安全吗？", "这个网页安全吗？", "在这里写这些安全吗？"
       ],
       "whoSees": [
-        "我的回答会怎么处理？",
-        "可以在这里写私人的事吗？", "可以在这里写病情吗？"
+        "我的回答会怎么处理？", "可以在这里写私人的事吗？", "可以在这里写病情吗？"
       ],
       "whoRuns": [
         "这里有多少家医院？"
@@ -1005,8 +878,7 @@
         "怎么修改我的回答？", "我点错了", "怎么返回上一步？"
       ],
       "startAgain": [
-        "怎么重新开始？", "可以从头再来吗？",
-        "怎么从头开始？"
+        "怎么重新开始？", "可以从头再来吗？", "怎么从头开始？"
       ],
       "aloud": [
         "能读给我听吗？", "可以把这一页念出来吗？"
@@ -1048,14 +920,11 @@
         "谁在背后做这个网站？", "你们是谁？"
       ],
       "whichAi": [
-        "我需要付钱吗？"
+        "我需要付钱吗？", "请问用的是哪家的AI"
       ]
     },
     "others": [
-        "我的膝盖走路会响", "我可以跷二郎腿吗？", "我能相信我的医生吗？", "我需要用拐杖吗？", "不用拐杖能走吗？", "我的膝盖会怎么样？", "需要挂号吗？", "只是疼吗？", "怎么加强锻炼？", "这附近有几家医院？", "我会丢掉驾照吗？", "理疗师做什么？", "我可以在这个网页上问问题吗？", "伤口是开放的吗？", "其他膝盖也要换吗？", "什么时候能重新开始跑步？",
-        "片子上能看出什么？", "手术时可以听音乐吗？", "我还想画画", "我可以跟医生谈谈吗？", "可以换医院吗？", "需要换药吗？", "需要加一个拐杖吗？", "什么时候能回去上班？", "我想重新开始散步", "我想坐在地上给孙子读书", "我想回去种花", "我想再画画", "我想大声给孙子念故事", "我想学西班牙语，然后去马德里走走", "我想从头开始练走路",
-        "手术能解决什么问题？", "康复有什么用？", "这个手术适合谁？", "住院时能用手机吗？", "什么时候拆线？", "为什么给我开这么长的刀口？", "手术前能见到医生吗？", "给我看看怎么锻炼", "医生会出错吗？", "可以用电脑工作吗？", "哪里疼就按哪里吗？", "这个药有什么用？", "拐杖怎么用？", "这个手术安全吗？", "这样睡安全吗？", "在这里做手术安全吗？",
-        "可以换成陶瓷的膝关节吗？", "手术后医生会跟踪吗？", "医院里有人会说广东话吗？", "这里跟另一边不一样，正常吗？", "可以换成金属的髋关节吗？", "护士会讲普通话吗？", "换成膝盖支具可以吗？"
+      "我的膝盖走路会响", "我可以跷二郎腿吗？", "我能相信我的医生吗？", "我需要用拐杖吗？", "不用拐杖能走吗？", "我的膝盖会怎么样？", "需要挂号吗？", "只是疼吗？", "怎么加强锻炼？", "这附近有几家医院？", "我会丢掉驾照吗？", "理疗师做什么？", "我可以在这个网页上问问题吗？", "伤口是开放的吗？", "其他膝盖也要换吗？", "什么时候能重新开始跑步？", "片子上能看出什么？", "手术时可以听音乐吗？", "我还想画画", "我可以跟医生谈谈吗？", "可以换医院吗？", "需要换药吗？", "需要加一个拐杖吗？", "什么时候能回去上班？", "我想重新开始散步", "我想坐在地上给孙子读书", "我想回去种花", "我想再画画", "我想大声给孙子念故事", "我想学西班牙语，然后去马德里走走", "我想从头开始练走路", "手术能解决什么问题？", "康复有什么用？", "这个手术适合谁？", "住院时能用手机吗？", "什么时候拆线？", "为什么给我开这么长的刀口？", "手术前能见到医生吗？", "给我看看怎么锻炼", "医生会出错吗？", "可以用电脑工作吗？", "哪里疼就按哪里吗？", "这个药有什么用？", "拐杖怎么用？", "这个手术安全吗？", "这样睡安全吗？", "在这里做手术安全吗？", "可以换成陶瓷的膝关节吗？", "手术后医生会跟踪吗？", "医院里有人会说广东话吗？", "这里跟另一边不一样，正常吗？", "可以换成金属的髋关节吗？", "护士会讲普通话吗？", "换成膝盖支具可以吗？", "护士说什么语言？"
     ]
   }
 }

@@ -202,7 +202,7 @@ export default {
 
   ownerAlone: "reklam var mı",
   owner: `özel bir/şirket* şirket*/mi/misiniz | bir şirket mi/misiniz | nhs … mi/mı/mu/nin/ye | bunu/sayfayı/siteyi/bu kim/kimler yaptı/hazırladı/yönetiyor/işletiyor/yapıyor | kim/kimler … bunu/sayfayı/siteyi | bu hizmeti/aracı/asistanı/projeyi/uygulamayı/programı/sohbeti kim/kimler | size/sana kim … ödüyor | satıyor*/satmaya/satmak/satacak*
-    dolandırıcılık/resmi/reklam/güvenilir mi/mı/mu/site* | hastaneden/hastanenin misiniz/mi/sitesi | kim/kimler … para/kazanç kazanıyor/kazanır | hangi şirket* … sayfa*/site* | sayfa*/site* … hangi şirket* | site/sayfa kimin | sayfanın/sitenin arkasında | burada/burda/bunda/sitede/sayfada … reklam var/mı`,
+    dolandırıcılık/resmi/reklam/güvenilir mi/mı/mu/site* | hastaneden/hastanenin misiniz/mi/sitesi | kim/kimler … para/kazanç kazanıyor/kazanır | hangi şirket* … sayfa*/site* | sayfa*/site* … hangi şirket* | site/sayfa kimin | sayfanın/sitenin arkasında | burada/burda/bunda/sitede/sayfada … reklam var/mı | bunu/sayfayı/siteyi/bu kim/kimler yapmış/kurmuş/kurdu/hazırlamış/yaptırmış/yazmış`,
 
   behindPage: "sayfanın/sitenin arkasında | sayfa*/site* … hangi şirket*",
 

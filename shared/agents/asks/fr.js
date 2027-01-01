@@ -94,7 +94,7 @@ export default {
     étaient/sont/avaient/avait … malades/malade/cœur/diabétiques/cardiaques/fumeurs … comme moi | vieux/vieilles/âgés/âgées … ou … jeunes | jeunes … ou … vieux/vieilles/âgés/âgées | personnes/gens … mais/et lesquelles/lesquels/quelles | lesquelles/lesquels alors/au-juste/exactement | les avez trouvé*/pris/sortis/choisi*/pêché*/dénichés
     les avez vous trouvé*/pris/choisi* | me compar* | comparez | compar* à/avec qui | par rapport à mon/ma poids/âge/santé | au hasard | tirés/tirées au sort | comme/pareil/pareils/pareilles/semblables que/à moi/elle/lui sur/en/pour quoi/quels | comme moi sur/en/pour quoi
     diabétiques/fumeurs/fumeuses/femmes/hommes/vieux/vieilles/jeunes/retraités/malades/cardiaques/obèses/octogénaires/veufs/veuves … parmi eux/elles | choisi*/sélectionn*/triés/triées/pris/prises … réponses | vous parlez de qui | de qui parlez vous | vous pensez à qui | leur cas
-    eux/elles aussi ils/elles/étaient/avaient/vivaient/habitaient | comme eux avant | comme vous … c-est-qui/cest-qui | cest/c-est/c qui … ces/ceux gens/là/autres/personnes`,
+    eux/elles aussi ils/elles/étaient/avaient/vivaient/habitaient | comme eux avant | comme vous … c-est-qui/cest-qui | cest/c-est/c qui … ces/ceux gens/là/autres/personnes | combien de patients/personnes/gens ça/cela représente/fait | combien de patients/personnes/gens … pourcentage/chiffre/chiffres`,
   whether: `fait/faite/faits/faites/bon/bonne/bien/mieux/adapté*/adaptée/indiqué*/approprié*/conseillé*/recommandé* pour/à moi/elle/lui/nous/mon/ma/quelquun | cest/c-est/est-ce/ce-serait/est-ce-que-cest pour moi/elle/lui/nous | bon/meilleur choix | bonne/mauvaise idée | bon/meilleur moment | raisonnable
     dois/doit/devrais/devrait/devons le faire | me/se fais/fait/fasse/faire/ferais/ferait opérer ou | opérer ou pas/non/attendre | a/aurait du sens | faut il … opérer/opère/opérée`,
   opinion: "vous/tu feriez/ferais quoi | que/quoi feriez/ferais vous/tu | quest-ce que vous/tu feriez/ferais/conseillez/recommandez/pensez/en | que me/nous conseillez/conseilles/recommandez/pensez | à ma/sa/notre place | votre avis | en pensez vous",
@@ -275,7 +275,7 @@ export default {
   madeUp: `@theAi … invente/inventent/inventer/inventé/inventés/inventée/inventées | invente/inventent/inventer … @theAi | @theAi … trompe/trompent/tromper/erreur/erreurs/ment/mentir/hallucine/hallucinent/halluciner/hallucinations/tort | trompe/hallucine l/une/cette/votre @theAi
     confiance/fier/croire … @theAi | @theAi … fiable/confiance | fiable/fiables … @theAi | que/quoi/qu fait … @theAi | à quoi sert … @theAi | rôle … @theAi | pourquoi/comment utilisez/utiliser/utilise/utilisent/utilisez-vous … @theAi | qui contrôle/vérifie/surveille … @theAi
     différence/différent/différente/mieux … chatgpt/gpt/gemini/claude/google | pourquoi ne/pas … chatgpt/gemini/claude/google
-    vous trompez vous | vous vous trompez | tu te trompes | faites vous des erreurs`,
+    vous trompez vous | vous vous trompez | tu te trompes | faites vous des erreurs | vous/tu/t … dire/dites/dis/racontez/racontes/raconter n importe quoi`,
   withoutAi: `sans @theAi | sans l/une/utiliser/aucune … @theAi | désactiver/éteindre/couper/désactive/enlever … @theAi | besoin … @theAi | obligé/obligée/dois d/je/utiliser … utiliser … @theAi | dois je utiliser … @theAi
     @theAi … obligatoire/nécessaire/facultative/désactiver/désactivée | ne veux/voudrais … @theAi
     cacher/fermer/masquer … chat/guide/assistant/discussion`,
@@ -291,7 +291,7 @@ export default {
     comment/puis/peux/où/veux/voudrais … changer/change/modifier/modifie/corriger/annuler/rectifier … réponse/réponses/âge/sexe/dit/mis/infos/informations | revenir à la page/question | page/écran précédent/précédente`,
   fixingAlone: "comment revenir en arrière | revenir en arrière | comment je reviens en arrière | comment puis je revenir en arrière",
   startAgain: "tout effacer | réinitialiser | effacer tout/mes-réponses/la-page | hanche/genou au-lieu/à-la-place | à la place … hanche/genou",
-  startAgainLast: "tout recommencer | repartir de zéro",
+  startAgainLast: "tout recommencer au/depuis/du/à début/le-début/zéro | tout recommencer | repartir de zéro",
   startAgainAlone: "recommencer | comment recommencer | puis je recommencer | je veux/voudrais recommencer | comment je recommence | est ce que je peux recommencer | je peux recommencer | recommencer/repartir de/à zéro | recommencer au/depuis début/le-début | comment/puis-je/je-peux/je-veux/je-voudrais/est-ce-que-je-peux recommencer/repartir de/à zéro | comment/puis-je/je-peux/je-veux/je-voudrais/est-ce-que-je-peux recommencer au/depuis début/le-début",
   aloud: "pouvez/peux/pourriez/lisez/lis/le-lire/la-lire/me-lire … voix haute | pouvez/peux/pourriez/lisez/lis/le-lire/la-lire/me-lire … haute voix | me le lire | me lire … page/texte/réponse/ça/cela/ceci | écouter … page/texte/réponse | en audio",
   bigger: "texte/lettres/caractères/police/écriture/page/écran … grand/grands/grande/grandes/gros/grosses/petit/petits/petite/petites/agrandir | agrandir/grossir … texte/lettres/caractères/police/écriture/page/écran | zoom/zoomer",
@@ -313,7 +313,7 @@ export default {
     l utiliser/ouvrir … téléphone/portable/mobile/tablette/ordinateur`,
   deviceLast: "faut/besoin/existe/a/télécharger/installer … une/l/d/cette appli/application | télécharger/installer quelque-chose/une-appli/l-appli/l-application/une-application",
   otherSites: `quels/quel/quelles/qui/que sont … autres/ces sites/site/agents | quels/quelles/ces autres/sont sites/agents | combien de/d sites/agents | autres sites/agents … interrogez/interroge/demandez/contactez/consultez/parlez
-    interrogez/interroge/contactez/consultez/parlez … autres/d-autres sites/agents | ces/les @n sites | web agentique | qui d autre interrogez/consultez/demandez`,
+    interrogez/interroge/contactez/consultez/parlez … autres/d-autres sites/agents | ces/les @n sites | web agentique | qui d autre interrogez/consultez/demandez | autres sites/pages … existent/existe/vrais/vrai/réels/réel/sérieux/fiables/faux/bidon`,
   tracks: `cookie/cookies | traceur/traceurs/pistez/pistage/traquez | rgpd | protection des données | effacer/supprimer/efface/supprime … mes/les données/réponses/informations/historique/conversation/messages | créer/faut/avoir/besoin … un compte/mot-de-passe
     ce/le/votre site … sûr/sécurisé | sûr/sécurisé ce/votre site | cette/la/votre page … sûre/sécurisée | sûre/sécurisée cette/votre page | sûr/danger/risque … écrire/taper ici`,
   being: "personne/humain/humaine/robot/bot/machine/médecin/docteur/infirmier/infirmière/ia/intelligence/ordinateur/réel/réelle",

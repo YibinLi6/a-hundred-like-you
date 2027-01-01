@@ -4,6 +4,8 @@
 // `says` only ends that list, and the next one of ANSWERS is tried.
 
 import { joined } from "../../agents/caption.js";
+import { isAboutAPage } from "../../agents/on-a-screen.js";
+import { fold } from "../../agents/quotes.js";
 import { topicsIn } from "../../agents/topics.js";
 import { fridgeAnswer } from "../fridge-asks.js";
 import { asksAtAPlace, placeNamed, questionForHospital, sayOfAHospital } from "../hospital-desk.js";
@@ -180,7 +182,7 @@ const BEFORE_THE_DESKS = {
 
 // "What would you do?" And not "Should I lose weight first?", or "Should I give up hope when it still hurts after two months?"
 function isAboutTheChoice(finder, words) {
-  if (!finder.isAboutTheChoice(words)) return false;
+  if (!finder.isAboutTheChoice(words) || isAboutAPage(words)) return false; // "Why do you need to know if I'm disabled?"
   const { things, uncounted } = finder.named(words);
   return whatElse(finder, words).choice || !(topicsIn(words).length || things.length || uncounted);
 }
@@ -222,6 +224,12 @@ function askedOfThePage({ visit, finder, words }) {
   return isOnTheirs ? null : about;
 }
 
+// "Da dove arrivano questi numeri?" is about the data, and "Da dove arrivano?" about the people. The words are folded.
+const OF_THE_DATA =
+  /\b(?:numbers?|figures?|data|stat(?:istic)?s|percentages?|numeros?|cifras?|datos?|estadisticas?|porcentajes?|chiffres?|donnees?|statistiques?|pourcentages?|zahl(?:en)?|daten|statistik(?:en)?|numer[oi]|cifr[ae]|dat[io]|statistic(?:a|he)|percentual[ei]|dados?|percentage[mn]s?|porcentage[mn]s?|liczb\w*|dane|danych|statystyk\w*|cifr\w*|numerele|datele|statisticile|rakam\w*|sayi\w*|veri\w*|istatistik\w*)\b|数[字据]|數[字據]/;
+const isOnTheData = (finder, words) =>
+  finder.asksAboutThePage(words) === "source" && OF_THE_DATA.test(fold(words).text);
+
 const ANSWERS = {
   "the plan for the fridge": {
     when: ({ visit, words }) => {
@@ -253,8 +261,9 @@ const ANSWERS = {
   "their goals come first": { when: ({ isFirst }) => isFirst },
   // "Are they from my hospital, too?" is no question for its desk.
   "who the hundred people are": {
-    when: ({ visit, words, named, asks }) =>
+    when: ({ visit, finder, words, named, asks }) =>
       asks("alike") &&
+      !isOnTheData(finder, words) &&
       !["compare", "desks", "whoRuns", "privacy"].some(asks) &&
       !asksAtAPlace(visit, words) &&
       figureMeant(visit, "", named),
