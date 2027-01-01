@@ -50,6 +50,10 @@ export const hospitalsOf = ({ hospital, desks: regions }, desks) =>
       }))
     : [];
 
+/** Of the names of our web addresses those that are websites. Beside those of the hospitals the regions hold only copies. */
+export const withoutCopies = (names) =>
+  names.some((name) => name.startsWith("desk-")) ? names.filter((name) => !name.startsWith("desks-")) : names;
+
 /** All origins where the desks of a region are, by the id of the region: its own address first, then those of its hospitals. */
 export const originsByRegion = (origins, desks) =>
   Object.fromEntries(

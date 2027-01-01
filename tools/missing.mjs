@@ -26,9 +26,11 @@ export async function missingIn(sites, out, behind = {}) {
       files: new Set(await filesIn(path.join(out, name))),
     })),
   );
-  const filesAt = new Map(built.map(({ name, files }) => [name, files]));
+  const others = new Map(); // name > the files of a web address that others hand on to
+  for (const name of new Set(built.flatMap((site) => behind[site.name] ?? [])))
+    others.set(name, new Set(await filesIn(path.join(out, name))));
   const filesOf = new Map(
-    built.map(({ name, origin, files }) => [origin, behind[name] ? files.union(filesAt.get(behind[name])) : files]),
+    built.map(({ name, origin, files }) => [origin, behind[name] ? files.union(others.get(behind[name])) : files]),
   );
   const missing = new Set();
   for (const { name, origin, files } of built) {

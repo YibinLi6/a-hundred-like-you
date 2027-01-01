@@ -7,7 +7,10 @@ import { inParallel } from "../kit/lib/parallel.js";
 import { filesIn, sha256 } from "./files.mjs";
 import { headersFor, parseHeaders } from "./headers.mjs";
 
-const AT_ONCE = 16;
+const AT_ONCE = 16,
+  SITES_AT_ONCE = 12;
+/** A hospital's website has to hand on its region's files. This one stands for all of them. */
+const HANDED_ON = "ui/ui.css";
 /** Files that others vouch for by their hash. The rest is looked at in samples. */
 const PINNED = /^(cards|desks|epoch|plan|region|studies)\.json$|^bundles\/|^catalogue\//;
 const SAMPLE = 10;
@@ -20,23 +23,29 @@ const TIES = { main: "epoch.json", evidence: "cards.json", recovery: "cards.json
  */
 const HIDDEN = {
   main: /^epoch\.json$/,
+  hospitals: /^(?:tables\/.+|index\.html|(?:desk|own|usual)\.json)$/,
   desks: /^(?:bundles\/.+|region\.json|index\.html|[^/]+\/(?:tables\/.+|index\.html|(?:desk|own|usual)\.json))$/,
 };
-export const isHidden = (site, file) => HIDDEN[site.startsWith("desks-") ? "desks" : site]?.test(file) ?? false;
+const kindOf = (site) => (site.startsWith("desks-") ? "desks" : site.startsWith("desk-") ? "hospitals" : site);
+export const isHidden = (site, file) => HIDDEN[kindOf(site)]?.test(file) ?? false;
 
 /**
  * :param sites: { name: origin }
  * :param out: the folder with one folder for each of them
  * :param patience: how long to wait for a web address to answer, in milliseconds. A new one takes a while.
  * :param sample: 1 looks at every file, 10 at every tenth
+ * :param behind: { name: another name }, for websites that hand on files of another one
  * :param leaves: says of the name of a website and of a file whether nobody looks at it
  * :return: { checked, problems }, the number of files looked at and a list of sentences
  */
-export async function checkLive(sites, out, { patience = 0, sample = SAMPLE, leaves = () => false } = {}) {
-  const results = await Promise.all(
-    Object.entries(sites).map(([name, origin]) =>
-      checkSite(name, origin, path.join(out, name), { patience, sample, leaves }),
-    ),
+export async function checkLive(sites, out, { patience = 0, sample = SAMPLE, behind = {}, leaves = () => false } = {}) {
+  const results = await inParallel(Object.entries(sites), SITES_AT_ONCE, ([name, origin]) =>
+    checkSite(name, origin, path.join(out, name), {
+      patience,
+      sample,
+      leaves,
+      other: behind[name] && path.join(out, behind[name]),
+    }),
   );
   return {
     checked: results.reduce((sum, { checked }) => sum + checked, 0),
@@ -71,7 +80,7 @@ export async function answersAt(relay, origin, { patience = 0 } = {}) {
   return !(await waitFor(refuses, Math.min(patience, 30_000)));
 }
 
-async function checkSite(name, origin, folder, { patience, sample, leaves }) {
+async function checkSite(name, origin, folder, { patience, sample, leaves, other }) {
   const rules = parseHeaders(await readFile(path.join(folder, "_headers"), "utf8"));
   const files = (await filesIn(folder)).filter(
     (file) => file !== "_headers" && file !== "404.html" && !leaves(name, file),
@@ -82,8 +91,12 @@ async function checkSite(name, origin, folder, { patience, sample, leaves }) {
   const found = await inParallel(chosen, AT_ONCE, (file) =>
     waitFor(() => checkFile(origin, folder, file, rules), Math.min(patience, 10_000)),
   );
+  if (other) found.push(await checkFile(origin, other, HANDED_ON, rules));
   found.push(await checkNotFound(origin, folder));
-  return { checked: chosen.length, problems: found.filter(Boolean).map(({ problem }) => `${name}: ${problem}`) };
+  return {
+    checked: chosen.length + (other ? 1 : 0),
+    problems: found.filter(Boolean).map(({ problem }) => `${name}: ${problem}`),
+  };
 }
 
 /** Tries again until check() finds no problem, or the time is over. */

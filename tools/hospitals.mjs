@@ -43,17 +43,18 @@ export async function buildHospitals(hospitals, { out, staging }) {
       from = path.join(out, behind);
     await rm(draft, { recursive: true, force: true });
     await mkdir(draft, { recursive: true });
-    await cp(path.join(from, folder), draft, { recursive: true, preserveTimestamps: true });
     for (const file of ALSO) await cp(path.join(from, file), path.join(draft, file), { preserveTimestamps: true });
     for (const [file, change] of Object.entries(CHANGES)) {
-      const text = await readFile(path.join(draft, file), "utf8"),
-        changed = change(text, { origin, folder, region });
-      if (changed.includes('"../../') || changed === text)
-        throw new Error(`${behind}/${folder}/${file} is not as tools/hospitals.mjs expects it.`);
+      const text = await readFile(path.join(from, folder, file), "utf8").catch(() => null);
+      if (text === null) continue; // the address of the region doesn't have it, either
+      const changed = change(text, { origin, folder, region });
+      if (/"\.\.\/\.\./.test(changed) || (!file.startsWith("bridge/") && changed.includes('"../')))
+        throw new Error(`${behind}/${folder}/${file} still has a way to above its own address.`);
+      await mkdir(path.dirname(path.join(draft, file)), { recursive: true });
       await writeFile(path.join(draft, file), changed);
     }
     await listPages(draft, origin);
-    return bringUpToDate(path.join(out, name), [draft]);
+    return bringUpToDate(path.join(out, name), [path.join(from, folder), draft]);
   });
   const sum = (what) => built.reduce((all, one) => all + one[what], 0);
   return { files: sum("files"), changed: sum("changed") };

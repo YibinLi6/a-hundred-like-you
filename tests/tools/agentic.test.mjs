@@ -32,6 +32,7 @@ test("agentic websites are the places with a page and a manifest, and web addres
   assert.equal(await sayWebsites(home, ["main", "desks"]), "3 agentic websites at 2 web addresses");
   assert.equal(await sayWebsites(home, ["main"]), "1 agentic website at 1 web address");
   assert.equal(await sayWebsites(home, ["main", "not-built-yet"]), "1 agentic website at 1 web address");
+  assert.equal(await sayWebsites(home, ["main", "main"]), "2 agentic websites, each at a web address of its own");
   assert.equal(await sayWebsites(home, ["not-built-yet"]), "0 agentic websites at 0 web addresses");
 });
 

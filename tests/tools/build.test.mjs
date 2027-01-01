@@ -53,8 +53,10 @@ const SITES = {
 const inOut = (...parts) => path.join(home, "out", ...parts);
 const read = (...parts) => readFileSync(inOut(...parts), "utf8");
 const sha256 = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+/** Without the addresses of the hospitals, because 256 folders more take their time. One test is about them. */
+const { hospital, ...ORIGINS } = originsOf("prod");
 const run = (options) =>
-  build({ env: "prod", out: path.join(home, "out"), sites: path.join(home, "sites"), ...options });
+  build({ env: "prod", origins: ORIGINS, out: path.join(home, "out"), sites: path.join(home, "sites"), ...options });
 
 before(async () => {
   if (skip) return;
@@ -107,6 +109,40 @@ test("a site's build is told what the contract promises", { skip }, async () => 
   assert.ok(
     existsSync(inOut("desks-west-midlands", "rrj", "tables", "knee-kneel.bin")),
     "the desk's tables are there as well",
+  );
+});
+
+test("with addresses of their own the hospitals' websites stand at their roots, and once more at the address of the region", async (t) => {
+  if (skip) return t.skip(skip);
+  const out = path.join(home, "own");
+  const { problems, built } = await run({ origins: { ...ORIGINS, hospital }, out });
+  assert.deepEqual(problems, ["recovery: card R07 has no source"]);
+  assert.match(built.at(-1), /^256 hospitals /);
+  const at = (...parts) => readFileSync(path.join(out, ...parts), "utf8");
+  assert.match(
+    at("desk-rrj", "index.html"),
+    /Royal Orthopaedic Hospital.* https:\/\/desk-rrj\.[a-z-]+\.workers\.dev\/$/,
+  );
+  assert.equal(at("desks-west-midlands", "rrj", "index.html"), at("desk-rrj", "index.html"));
+  for (const file of ["_headers", "404.html"]) assert.equal(at("desk-rrj", file), at("desks-west-midlands", file));
+  assert.equal(existsSync(path.join(out, "desk-rrj", "catalogue")), false, "the shared code isn't copied");
+
+  // In the region's order, the hospitals' own tables are its file, and epoch.json has the hash of that.
+  const { regions } = JSON.parse(at("main", "epoch.json"));
+  for (const { websites, bundles } of regions) {
+    assert.equal(websites.at, hospital);
+    for (const [question, pinned] of Object.entries(bundles)) {
+      const all = createHash("sha256");
+      for (const code of websites.codes)
+        all.update(readFileSync(path.join(out, `desk-${code.toLowerCase()}`, "tables", `${question}.bin`)));
+      assert.equal(all.digest("hex"), pinned);
+    }
+  }
+  assert.equal(regions.flatMap(({ websites }) => websites.codes).length, 256);
+  assert.equal(
+    "websites" in JSON.parse(read("main", "epoch.json")).regions[0],
+    false,
+    "on this computer all is as before",
   );
 });
 

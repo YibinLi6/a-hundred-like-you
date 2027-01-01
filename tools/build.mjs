@@ -25,7 +25,7 @@ import { completeHeads } from "./heads.mjs";
 import { listPages } from "./listed.mjs";
 import { buildHospitals } from "./hospitals.mjs";
 import { missingIn } from "./missing.mjs";
-import { hospitalsOf, originsOf, sitesOf } from "./origins.mjs";
+import { hospitalsOf, originsOf, sitesOf, withoutCopies } from "./origins.mjs";
 import { preload } from "./preload.mjs";
 import { REGIONS } from "./regions.mjs";
 import { signsFiles } from "./signs.mjs";
@@ -62,7 +62,7 @@ export async function build({
       for (const region of REGIONS)
         await work.try(`desks-${region.id}`, () => work.region({ region, data: path.join(data, region.id), shared }));
       await work.try("main", () => work.main({ data, shared }));
-      if (work.problems.length === 0) await work.try("the hospitals", () => work.hospitals(shared));
+      await work.try("the hospitals", () => work.hospitals(shared));
     }
     await rm(work.staging, { recursive: true, force: true });
     // Links go from one web address to another, so all of them have to be there first.
@@ -177,7 +177,8 @@ class Work {
       .map((desk) => {
         const folder = desk.code.toLowerCase(),
           own = ownAt.get(folder);
-        return { ...desk, folder, link: own ? `${own}/` : `${folder}/` };
+        // `url` is the whole address of its website, and `link` the way there from the region's page.
+        return { ...desk, folder, url: `${own ?? `${origin}/${folder}`}/`, link: own ? `${own}/` : `${folder}/` };
       });
     return this.site({
       folder: "desk",
@@ -279,7 +280,9 @@ async function main() {
   console.log([...built, ...examples.built].join("\n"));
   if (problems.length > 0)
     console.log(`\nNot everything is there:\n${problems.map((problem) => `  ${problem}`).join("\n")}`);
-  const websites = await sayWebsites(inRoot("dist", values.env), Object.keys(sitesOf(origins)));
+  const hospitals = hospitalsOf(origins, await readJson(inRoot("data", "desks.json")).catch(() => []));
+  const names = withoutCopies([...Object.keys(sitesOf(origins)), ...hospitals.map(({ name }) => name)]),
+    websites = await sayWebsites(inRoot("dist", values.env), names);
   console.log(
     `\nBuilt into dist/${values.env}: ${websites}, and beside them the example ${Object.keys(origins.examples).join(", ")}. ${values.env === "local" ? 'Run "npm run serve" to see them.' : ""}`.trimEnd(),
   );
