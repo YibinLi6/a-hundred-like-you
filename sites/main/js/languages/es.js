@@ -138,7 +138,7 @@ export default {
   howToStartAgain: "Toque \"A Hundred Like You\" arriba y después \"Empezar de nuevo\". Eso borra todo lo que ha dicho y tocado.", // not read yet
   howToListen: "Toque \"Leer en voz alta\" debajo de la cifra. Si no aparece, su navegador no tiene voz para este idioma.", // not read yet
   howToEnlarge: "En el teléfono, separe dos dedos sobre la página; en el ordenador, mantenga pulsada la tecla Ctrl o Cmd y pulse la tecla más.", // not read yet
-  anyLanguage: "Escriba en su idioma y le respondo en él. En español y en chino cambia también la página entera.", // not read yet
+  anyLanguage: "Escriba en su idioma y le respondo en él. En español y en chino cambia también la página entera, y en otros, como el polaco, las frases más importantes aparecen debajo del inglés.", // not read yet
   oneMoreGoal: "Dígame qué más quiere volver a hacer y lo añado a su lista.", // not read yet
   thePicture: "El dibujo muestra cien personas, y las que están a todo color son las que cuenta la cifra. Las que podían hacerlo con más dificultad aparecen en un tono más pálido, y las demás, en la sombra.", // not read yet
   howAgentsTalk: "Pregúnteme qué ayuda después de la operación y mire: escribo al agente de otro sitio web que sabe más, y usted ve cada palabra antes de que salga. Su respuesta vuelve con su fuente.", // not read yet

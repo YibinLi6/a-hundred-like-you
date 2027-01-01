@@ -146,7 +146,7 @@ export default {
   howToStartAgain: "Wystarczy dotknąć \"A Hundred Like You\" na górze, a potem \"Start again\". To usuwa wszystko, co zostało napisane i dotknięte.", // not read yet
   howToListen: "Wystarczy dotknąć \"Read this aloud\" pod liczbą. Strona czyta po angielsku.", // not read yet
   howToEnlarge: "Na telefonie wystarczy rozsunąć dwa palce na stronie, a na komputerze przytrzymać Ctrl lub Cmd i nacisnąć klawisz plus.", // not read yet
-  anyLanguage: "Można pisać w swoim języku, a ja w nim odpowiem. Po hiszpańsku i po chińsku zmienia się też cała strona.", // not read yet
+  anyLanguage: "Można pisać w swoim języku, a ja w nim odpowiem. Po hiszpańsku i po chińsku zmienia się też cała strona, a po polsku najważniejsze zdania stoją pod angielskimi.", // not read yet
   oneMoreGoal: "Wystarczy napisać, co jeszcze ma znów być możliwe, a dodam to do listy.", // not read yet
   thePicture: "Obrazek pokazuje sto osób, a te w kolorze to te, które liczy wynik. Osoby, którym szło to trudniej, stoją w bledszym świetle, a pozostałe w cieniu.", // not read yet
   howAgentsTalk: "Wystarczy zapytać mnie, co pomaga po operacji, i popatrzeć: piszę do agenta innej strony, która wie więcej, a każde słowo widać tu, zanim wyjdzie. Odpowiedź wraca razem ze źródłem.", // not read yet

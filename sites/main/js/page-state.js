@@ -50,6 +50,7 @@ const OF_THE_PAGE = [
   'The other websites are real. We made a small one for each hospital, and no hospital runs one yet. Others belong to other teams. Nothing goes to any of them before you have said yes, and while something is under way, the button "Please stop" ends it.',
   "If the page hangs or something is missing, load it again. What you said is still there.",
   "To make everything bigger, spread two fingers on a phone, or hold Ctrl or Cmd and press the plus key on a computer.",
+  "Whoever writes in Spanish or Chinese gets the whole page in it. In Punjabi, Urdu, Bengali, Gujarati, Tamil, Arabic, Polish, Romanian, Portuguese, Italian, French, German or Turkish the page stays English, and the sentences that matter stand below in that language, too. An AI translated them, and no person has checked that.",
   "The page works in the browser of a phone, a tablet or a computer. It needs the internet, and there is nothing to install. It is built for screen readers, too, but nobody has tried it with a real one yet.",
 ];
 const WHERE_IT_GOES = {

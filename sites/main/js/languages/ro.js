@@ -140,7 +140,7 @@ export default {
   howToStartAgain: "Atingeți \"A Hundred Like You\" sus, apoi \"Start again\". Asta șterge tot ce ați spus și ați atins.", // not read yet
   howToListen: "Atingeți \"Read this aloud\" sub cifră. Citirea este în engleză.", // not read yet
   howToEnlarge: "Pe telefon, depărtați două degete pe pagină; pe calculator, țineți apăsat Ctrl sau Cmd și apăsați tasta plus.", // not read yet
-  anyLanguage: "Scrieți în limba dumneavoastră, iar eu răspund în ea. În spaniolă și în chineză se schimbă și toată pagina.", // not read yet
+  anyLanguage: "Scrieți în limba dumneavoastră, iar eu răspund în ea. În spaniolă și în chineză se schimbă și toată pagina, iar în română propozițiile cele mai importante stau sub cele englezești.", // not read yet
   oneMoreGoal: "Spuneți-mi ce altceva vreți să faceți din nou, și adaug pe lista dumneavoastră.", // not read yet
   thePicture: "Desenul arată o sută de oameni, iar cei în culori sunt cei pe care îi numără cifra. Cei care reușeau cu mai multă greutate sunt într-o lumină mai palidă, iar ceilalți în umbră.", // not read yet
   howAgentsTalk: "Întrebați-mă ce ajută după operație și priviți: îi scriu agentului altui site, care știe mai multe, iar dumneavoastră vedeți fiecare cuvânt înainte să plece. Răspunsul vine înapoi cu sursa lui.", // not read yet

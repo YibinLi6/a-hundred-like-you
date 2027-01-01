@@ -109,7 +109,7 @@ export default {
   howToStartAgain: "Tap \"A Hundred Like You\" at the top, and then \"Start again\". That clears all that you said and tapped.",
   howToListen: "Tap \"Read this aloud\" below the figure. If it isn't there, your browser has no voice for this language.",
   howToEnlarge: "On a phone, spread two fingers on the page, and on a computer, hold Ctrl or Cmd and press the plus key.",
-  anyLanguage: "Just write in your own language, and I answer in it. In Spanish and Chinese the whole page turns, too.",
+  anyLanguage: "Just write in your own language, and I answer in it. In Spanish and Chinese the whole page turns, too, and in some others, such as Punjabi and Polish, the sentences that matter stand below the English.",
   oneMoreGoal: "Just tell me what else you want to do again, and it joins your list.",
   thePicture: "The picture shows a hundred people, and those in full colour are the ones that the figure counts. Whoever could do it with more difficulty stands in a paler light, and the others in the shade.",
   howAgentsTalk: "Ask me what helps after the operation, and watch: I write to the agent of another website that knows more, and you see every word before it goes. Its answer comes back with its source.",

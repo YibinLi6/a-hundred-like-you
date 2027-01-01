@@ -141,7 +141,7 @@ export default {
   howToStartAgain: "Yukarıdaki \"A Hundred Like You\" yazısına, sonra \"Start again\" düğmesine dokunun. Bu, söylediğiniz ve dokunduğunuz her şeyi siler.", // not read yet
   howToListen: "Sayının altındaki \"Read this aloud\" düğmesine dokunun. Sayfa İngilizce okunur.", // not read yet
   howToEnlarge: "Telefonda iki parmağınızı sayfanın üzerinde açın; bilgisayarda Ctrl ya da Cmd tuşunu basılı tutup artı tuşuna basın.", // not read yet
-  anyLanguage: "Kendi dilinizde yazın, ben de o dilde yanıtlarım. İspanyolca ve Çincede sayfanın tamamı da değişir.", // not read yet
+  anyLanguage: "Kendi dilinizde yazın, ben de o dilde yanıtlarım. İspanyolca ve Çincede sayfanın tamamı da değişir, Türkçede ise en önemli cümleler İngilizcelerinin altında durur.", // not read yet
   oneMoreGoal: "Yeniden yapmak istediğiniz başka ne varsa bana yazın, listenize ekleyeyim.", // not read yet
   thePicture: "Resimde yüz kişi var ve renkli olanlar, sayının gösterdiği kişilerdir. Daha zor yapabilenler daha soluk bir ışıkta, ötekiler gölgede durur.", // not read yet
   howAgentsTalk: "Bana ameliyattan sonra neyin iyi geldiğini sorun ve izleyin: daha çok bilen başka bir sitenin ajanına yazarım ve her sözcüğü gitmeden önce görürsünüz. Yanıt, kaynağıyla birlikte geri gelir.", // not read yet

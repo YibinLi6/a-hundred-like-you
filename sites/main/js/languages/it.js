@@ -140,7 +140,7 @@ export default {
   howToStartAgain: "Tocchi \"A Hundred Like You\" in alto e poi \"Start again\". Così si cancella tutto quello che ha detto e toccato.", // not read yet
   howToListen: "Tocchi \"Read this aloud\" sotto la cifra. La lettura è in inglese.", // not read yet
   howToEnlarge: "Sul telefono allarghi due dita sulla pagina; al computer tenga premuto Ctrl o Cmd e prema il tasto più.", // not read yet
-  anyLanguage: "Scriva nella sua lingua, e le rispondo in quella. In spagnolo e in cinese cambia anche tutta la pagina.", // not read yet
+  anyLanguage: "Scriva nella sua lingua, e le rispondo in quella. In spagnolo e in cinese cambia anche tutta la pagina, e in italiano le frasi più importanti stanno sotto quelle inglesi.", // not read yet
   oneMoreGoal: "Mi dica che cos'altro vuole tornare a fare, e lo aggiungo alla sua lista.", // not read yet
   thePicture: "Il disegno mostra cento persone, e quelle a colori sono quelle che la cifra conta. Chi ci riusciva con più difficoltà è in una luce più pallida, gli altri sono in ombra.", // not read yet
   howAgentsTalk: "Mi chieda che cosa aiuta dopo l'operazione e guardi: scrivo all'agente di un altro sito che ne sa di più, e lei vede ogni parola prima che parta. La risposta torna con la sua fonte.", // not read yet

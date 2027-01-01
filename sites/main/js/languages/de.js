@@ -140,7 +140,7 @@ export default {
   howToStartAgain: "Tippen Sie ganz oben auf den Namen \"A Hundred Like You\" und danach auf \"Start again\". Damit wird alles gelöscht, was Sie gesagt und angetippt haben.", // not read yet
   howToListen: "Tippen Sie unter der Zahl auf \"Read this aloud\". Vorgelesen wird auf Englisch.", // not read yet
   howToEnlarge: "Auf dem Handy ziehen Sie die Seite mit zwei Fingern auseinander, am Computer halten Sie Strg oder Cmd und drücken die Plustaste.", // not read yet
-  anyLanguage: "Schreiben Sie einfach in Ihrer Sprache, dann antworte ich darin. Auf Spanisch und Chinesisch wechselt auch die ganze Seite.", // not read yet
+  anyLanguage: "Schreiben Sie einfach in Ihrer Sprache, dann antworte ich darin. Auf Spanisch und Chinesisch wechselt auch die ganze Seite, und auf Deutsch stehen die wichtigsten Sätze unter den englischen.", // not read yet
   oneMoreGoal: "Sagen Sie mir einfach, was Sie noch wieder tun möchten, dann kommt es auf Ihre Liste.", // not read yet
   thePicture: "Das Bild zeigt hundert Menschen, und die in Farbe sind die, die die Zahl zählt. Wer es mit mehr Mühe konnte, steht in blasserem Licht, die anderen im Schatten.", // not read yet
   howAgentsTalk: "Fragen Sie mich, was nach der Operation hilft, und schauen Sie zu: Ich schreibe dem Agenten einer anderen Website, die mehr weiß, und Sie sehen jedes Wort, bevor es hinausgeht. Die Antwort kommt mit ihrer Quelle zurück.", // not read yet

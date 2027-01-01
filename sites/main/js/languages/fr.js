@@ -141,7 +141,7 @@ export default {
   howToStartAgain: "Touchez \"A Hundred Like You\" en haut, puis \"Start again\". Cela efface tout ce que vous avez dit et touché.", // not read yet
   howToListen: "Touchez \"Read this aloud\" sous le chiffre. La page est lue en anglais.", // not read yet
   howToEnlarge: "Sur un téléphone, écartez deux doigts sur la page ; sur un ordinateur, maintenez Ctrl ou Cmd et appuyez sur la touche plus.", // not read yet
-  anyLanguage: "Écrivez dans votre langue, et je vous réponds dans cette langue. En espagnol et en chinois, la page entière change aussi.", // not read yet
+  anyLanguage: "Écrivez dans votre langue, et je vous réponds dans cette langue. En espagnol et en chinois, la page entière change aussi, et en français, les phrases les plus importantes figurent sous l'anglais.", // not read yet
   oneMoreGoal: "Dites-moi ce que vous voulez refaire d'autre, et je l'ajoute à votre liste.", // not read yet
   thePicture: "Le dessin montre cent personnes, et celles qui sont en couleurs sont celles que compte le chiffre. Celles qui y arrivaient avec plus de difficulté sont plus pâles, et les autres restent dans l'ombre.", // not read yet
   howAgentsTalk: "Demandez-moi ce qui aide après l'opération, et regardez : j'écris à l'agent d'un autre site qui en sait plus, et vous voyez chaque mot avant qu'il ne parte. Sa réponse revient avec sa source.", // not read yet

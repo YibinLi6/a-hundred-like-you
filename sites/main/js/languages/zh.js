@@ -136,7 +136,7 @@ export default {
   howToStartAgain: "请点最上面的“A Hundred Like You”，再点“重新开始”。这样会清除您说过和点过的一切。", // not read yet
   howToListen: "请点数字下面的“读给我听”。如果没有这个按钮，说明您的浏览器没有这种语言的声音。", // not read yet
   howToEnlarge: "在手机上，用两根手指在页面上向外张开；在电脑上，按住Ctrl或Cmd，再按加号键。", // not read yet
-  anyLanguage: "请直接用您自己的语言写，我就用它回答。用西班牙文和中文时，整个页面也会跟着变。", // not read yet
+  anyLanguage: "请直接用您自己的语言写，我就用它回答。用西班牙文和中文时，整个页面也会跟着变；用波兰文等另一些语言时，最重要的句子会显示在英文下面。", // not read yet
   oneMoreGoal: "请告诉我您还想重新做什么，我就把它加进您的清单。", // not read yet
   thePicture: "图上有一百个人，全彩色的就是数字统计的那些人。做起来更吃力的人颜色淡一些，其余的人在暗处。", // not read yet
   howAgentsTalk: "问我手术后什么有帮助，就能看到：我会写信给另一个更懂行的网站的智能体，每个字发出去之前您都看得见。它的回答会带着出处回来。", // not read yet
