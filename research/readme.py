@@ -444,6 +444,7 @@ def run_it():
         ("than_before", "better, the same or worse than before the operation, for every goal"),
         ("age", "what age and sex would add"),
         ("alone", "how many people like you one hospital has"),
+        ("like-you", "how often the number for people like you is another than everyone's, made by `like-you.mjs`"),
         ("hospitals", "how much hospitals differ once patients are matched"),
         ("hospital_limits", "for each hospital, what is expected for its patients and when a figure is unusual"),
         ("ai_alone", "what AIs say when they are asked such numbers without us, next to what people reported"),

@@ -144,7 +144,7 @@ npm test                                  # everything, more than 6,000 tests: 7
 | [`review/`](review/) | [whether the figures can be trusted](review/statistician.md), [whether every sentence is true](review/claims.md), [what came through to the page](review/red-team.md), and the attack on our own desks, with every program that was used. All these readers were AI models |
 | [`worker/`](worker/) | the relay for our daily allowance |
 | [`mcp/`](mcp/) | the server that AI assistants can ask |
-| [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [how far one can trust it](docs/TRUST-AND-LIMITS.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [an AI's review of the kit's hiding](docs/KIT-REVIEW.md) |
+| [`docs/`](docs/) | [what it does and why](docs/PRODUCT.md), [how the parts fit](docs/ARCHITECTURE.md), [how far one can trust it](docs/TRUST-AND-LIMITS.md), [why "people like you"](docs/WHY-PEOPLE-LIKE-YOU.md), [whether your mother can use it](docs/ACCESSIBILITY.md), [an AI's review of the kit's hiding](docs/KIT-REVIEW.md) |
 | [`examples/`](examples/) | two small websites of made-up clubs that ask ours. [The smallest](examples/garden-club/) has seven short files, and you can [try it online](https://garden-club.like-you.workers.dev). And [our guard for your own website](examples/guard/): it crosses out a price that your AI has made up |
 | [`data/`](data/) | the 256 hospitals: their names, towns and regions |
 | [`tools/`](tools/) | what downloads, builds, serves, checks and publishes. [Its README](tools/README.md) names every program |

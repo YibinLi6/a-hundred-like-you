@@ -414,6 +414,7 @@ run `python research/languages.py`, which asks the Office for National Statistic
 | `than_before.json` | better, the same or worse than before the operation, for every goal |
 | `age.json` | what age and sex would add |
 | `alone.json` | how many people like you one hospital has |
+| `like-you.json` | how often the number for people like you is another than everyone's, made by `like-you.mjs` |
 | `hospitals.json` | how much hospitals differ once patients are matched |
 | `hospital_limits.json` | for each hospital, what is expected for its patients and when a figure is unusual |
 | `ai_alone.json` | what AIs say when they are asked such numbers without us, next to what people reported |

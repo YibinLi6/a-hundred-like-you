@@ -1,0 +1,2783 @@
+{
+ "years": [
+  "2022-23",
+  "2023-24",
+  "2024-25"
+ ],
+ "enoughPeople": 100,
+ "exampleAtLeast": 1000,
+ "regionsLeftOut": [],
+ "answers": {
+  "all": {
+   "people": 1415978,
+   "away": {
+    "5": {
+     "all": 988936,
+     "higher": 581636,
+     "lower": 407300
+    },
+    "10": {
+     "all": 476963,
+     "higher": 236628,
+     "lower": 240335
+    },
+    "20": {
+     "all": 92238,
+     "higher": 21792,
+     "lower": 70446
+    }
+   },
+   "higher": 810834,
+   "same": 34320,
+   "lower": 570824,
+   "median": 7,
+   "mean": 8.7,
+   "tenAndOutside": 476963,
+   "widerGroup": 1785,
+   "noNumber": 3,
+   "saidNothing": 142
+  },
+  "knee": {
+   "people": 772037,
+   "away": {
+    "5": {
+     "all": 543258,
+     "higher": 311984,
+     "lower": 231274
+    },
+    "10": {
+     "all": 297660,
+     "higher": 145455,
+     "lower": 152205
+    },
+    "20": {
+     "all": 61770,
+     "higher": 20968,
+     "lower": 40802
+    }
+   },
+   "higher": 434670,
+   "same": 13587,
+   "lower": 323780,
+   "median": 7,
+   "mean": 9.1,
+   "tenAndOutside": 297660,
+   "widerGroup": 1085,
+   "noNumber": 3,
+   "saidNothing": 103
+  },
+  "hip": {
+   "people": 643941,
+   "away": {
+    "5": {
+     "all": 445678,
+     "higher": 269652,
+     "lower": 176026
+    },
+    "10": {
+     "all": 179303,
+     "higher": 91173,
+     "lower": 88130
+    },
+    "20": {
+     "all": 30468,
+     "higher": 824,
+     "lower": 29644
+    }
+   },
+   "higher": 376164,
+   "same": 20733,
+   "lower": 247044,
+   "median": 7,
+   "mean": 8.3,
+   "tenAndOutside": 179303,
+   "widerGroup": 700,
+   "noNumber": 0,
+   "saidNothing": 39
+  }
+ },
+ "answersWithoutDisability": {
+  "all": {
+   "people": 1415978,
+   "away": {
+    "5": {
+     "all": 871953,
+     "higher": 500870,
+     "lower": 371083
+    },
+    "10": {
+     "all": 452292,
+     "higher": 195743,
+     "lower": 256549
+    },
+    "20": {
+     "all": 78549,
+     "higher": 19445,
+     "lower": 59104
+    }
+   },
+   "higher": 745794,
+   "same": 82008,
+   "lower": 588176,
+   "median": 6,
+   "mean": 7.9,
+   "tenAndOutside": 452292,
+   "widerGroup": 723,
+   "noNumber": 3,
+   "saidNothing": 596
+  },
+  "knee": {
+   "people": 772037,
+   "away": {
+    "5": {
+     "all": 502675,
+     "higher": 285411,
+     "lower": 217264
+    },
+    "10": {
+     "all": 283786,
+     "higher": 123555,
+     "lower": 160231
+    },
+    "20": {
+     "all": 54273,
+     "higher": 18656,
+     "lower": 35617
+    }
+   },
+   "higher": 403506,
+   "same": 37604,
+   "lower": 330927,
+   "median": 7,
+   "mean": 8.4,
+   "tenAndOutside": 283786,
+   "widerGroup": 439,
+   "noNumber": 3,
+   "saidNothing": 506
+  },
+  "hip": {
+   "people": 643941,
+   "away": {
+    "5": {
+     "all": 369278,
+     "higher": 215459,
+     "lower": 153819
+    },
+    "10": {
+     "all": 168506,
+     "higher": 72188,
+     "lower": 96318
+    },
+    "20": {
+     "all": 24276,
+     "higher": 789,
+     "lower": 23487
+    }
+   },
+   "higher": 342288,
+   "same": 44404,
+   "lower": 257249,
+   "median": 5,
+   "mean": 7.2,
+   "tenAndOutside": 168506,
+   "widerGroup": 284,
+   "noNumber": 0,
+   "saidNothing": 90
+  }
+ },
+ "goalsThatAskBefore": 23,
+ "thoseGoals": {
+  "all": {
+   "people": 1364798,
+   "away": {
+    "5": {
+     "all": 953453,
+     "higher": 562989,
+     "lower": 390464
+    },
+    "10": {
+     "all": 471689,
+     "higher": 236628,
+     "lower": 235061
+    },
+    "20": {
+     "all": 92238,
+     "higher": 21792,
+     "lower": 70446
+    }
+   },
+   "higher": 782833,
+   "same": 32276,
+   "lower": 549689,
+   "median": 7,
+   "mean": 8.8,
+   "tenAndOutside": 471689,
+   "widerGroup": 1785,
+   "noNumber": 3,
+   "saidNothing": 142
+  },
+  "onlyBefore": {
+   "people": 1364798,
+   "away": {
+    "5": {
+     "all": 835502,
+     "higher": 461337,
+     "lower": 374165
+    },
+    "10": {
+     "all": 350887,
+     "higher": 160093,
+     "lower": 190794
+    },
+    "20": {
+     "all": 56576,
+     "higher": 9699,
+     "lower": 46877
+    }
+   },
+   "higher": 712364,
+   "same": 65906,
+   "lower": 586528,
+   "median": 6,
+   "mean": 7.4,
+   "tenAndOutside": 350887,
+   "widerGroup": 89,
+   "noNumber": 89,
+   "saidNothing": 6159
+  },
+  "allButBefore": {
+   "people": 1364798,
+   "away": {
+    "5": {
+     "all": 953870,
+     "higher": 573825,
+     "lower": 380045
+    },
+    "10": {
+     "all": 329224,
+     "higher": 124476,
+     "lower": 204748
+    },
+    "20": {
+     "all": 22320,
+     "higher": 0,
+     "lower": 22320
+    }
+   },
+   "higher": 707448,
+   "same": 24377,
+   "lower": 632973,
+   "median": 6,
+   "mean": 6.9,
+   "tenAndOutside": 329224,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 3649
+  }
+ },
+ "largestHigher": [
+  {
+   "question": "knee-kneel",
+   "match": {
+    "now": "3",
+    "sex": "man"
+   },
+   "who": "men who could kneel down and get up again with a little difficulty before the operation",
+   "did": "could kneel down and get up again with little or no difficulty",
+   "people": 1184,
+   "of100": 67,
+   "everyone": 30,
+   "difference": 37
+  },
+  {
+   "question": "knee-kneel",
+   "match": {
+    "now": "3",
+    "disability": "no"
+   },
+   "who": "people without a disability who could kneel down and get up again with a little difficulty before the operation",
+   "did": "could kneel down and get up again with little or no difficulty",
+   "people": 1568,
+   "of100": 65,
+   "everyone": 30,
+   "difference": 35
+  },
+  {
+   "question": "knee-kneel",
+   "match": {
+    "now": "3"
+   },
+   "who": "people who could kneel down and get up again with a little difficulty before the operation",
+   "did": "could kneel down and get up again with little or no difficulty",
+   "people": 2006,
+   "of100": 64,
+   "everyone": 30,
+   "difference": 34
+  },
+  {
+   "question": "knee-night",
+   "match": {
+    "now": "4",
+    "disability": "no"
+   },
+   "who": "people without a disability who had no knee pain in bed before the operation",
+   "did": "had no knee pain in bed at night, or only on one or two nights in four weeks",
+   "people": 2477,
+   "of100": 87,
+   "everyone": 62,
+   "difference": 25
+  },
+  {
+   "question": "knee-night",
+   "match": {
+    "now": "4"
+   },
+   "who": "people who had no knee pain in bed before the operation",
+   "did": "had no knee pain in bed at night, or only on one or two nights in four weeks",
+   "people": 3934,
+   "of100": 86,
+   "everyone": 62,
+   "difference": 24
+  }
+ ],
+ "largestLower": [
+  {
+   "question": "hip-stairs",
+   "match": {
+    "now": "0",
+    "disability": "yes",
+    "conditions": "2+"
+   },
+   "who": "people with a disability and two or more other health conditions who could not climb a flight of stairs before the operation",
+   "did": "could climb a flight of stairs with little or no difficulty",
+   "people": 1482,
+   "of100": 30,
+   "everyone": 80,
+   "difference": -50
+  },
+  {
+   "question": "hip-stairs",
+   "match": {
+    "now": "0",
+    "conditions": "2+"
+   },
+   "who": "people with two or more other health conditions who could not climb a flight of stairs before the operation",
+   "did": "could climb a flight of stairs with little or no difficulty",
+   "people": 1704,
+   "of100": 33,
+   "everyone": 80,
+   "difference": -47
+  },
+  {
+   "question": "knee-stairs",
+   "match": {
+    "now": "0",
+    "disability": "yes",
+    "conditions": "2+"
+   },
+   "who": "people with a disability and two or more other health conditions who could not walk down a flight of stairs before the operation",
+   "did": "could walk down a flight of stairs with little or no difficulty",
+   "people": 1165,
+   "of100": 28,
+   "everyone": 73,
+   "difference": -45
+  },
+  {
+   "question": "knee-shop",
+   "match": {
+    "now": "0",
+    "disability": "yes",
+    "anxious": "yes"
+   },
+   "who": "people with a disability who could not do the household shopping on their own and felt anxious or low before the operation",
+   "did": "could do the household shopping on their own with little or no difficulty",
+   "people": 4523,
+   "of100": 36,
+   "everyone": 78,
+   "difference": -42
+  },
+  {
+   "question": "knee-stairs",
+   "match": {
+    "now": "0",
+    "conditions": "2+"
+   },
+   "who": "people with two or more other health conditions who could not walk down a flight of stairs before the operation",
+   "did": "could walk down a flight of stairs with little or no difficulty",
+   "people": 1340,
+   "of100": 31,
+   "everyone": 73,
+   "difference": -42
+  }
+ ],
+ "smallest": [
+  {
+   "question": "knee-transport",
+   "match": {
+    "now": "2"
+   },
+   "who": "people who had some trouble getting in and out of a car or using public transport because of the knee before the operation",
+   "did": "could get in and out of a car or use public transport with little or no trouble from the knee",
+   "people": 33444,
+   "of100": 74,
+   "everyone": 74,
+   "difference": 0
+  },
+  {
+   "question": "knee-walk",
+   "match": {
+    "now": "2"
+   },
+   "who": "people who could walk for 5 to 15 minutes before the operation",
+   "did": "could walk for more than a quarter of an hour without severe pain",
+   "people": 26214,
+   "of100": 83,
+   "everyone": 83,
+   "difference": 0
+  },
+  {
+   "question": "hip-socks",
+   "match": {
+    "conditions": "1"
+   },
+   "who": "people with one other health condition",
+   "did": "could put on their own socks, stockings or tights with little or no difficulty",
+   "people": 19464,
+   "of100": 73,
+   "everyone": 73,
+   "difference": 0
+  },
+  {
+   "question": "hip-shop",
+   "match": {
+    "conditions": "1"
+   },
+   "who": "people with one other health condition",
+   "did": "could do the household shopping on their own with little or no difficulty",
+   "people": 19457,
+   "of100": 79,
+   "everyone": 79,
+   "difference": 0
+  },
+  {
+   "question": "hip-walk",
+   "match": {
+    "conditions": "1"
+   },
+   "who": "people with one other health condition",
+   "did": "could walk for more than a quarter of an hour without severe pain",
+   "people": 19431,
+   "of100": 86,
+   "everyone": 86,
+   "difference": 0
+  },
+  {
+   "question": "hip-limp",
+   "match": {
+    "conditions": "1"
+   },
+   "who": "people with one other health condition",
+   "did": "walked without a limp from the hip, or limped only now and then",
+   "people": 17926,
+   "of100": 84,
+   "everyone": 84,
+   "difference": 0
+  },
+  {
+   "question": "knee-limp",
+   "match": {
+    "now": "0",
+    "anxious": "no"
+   },
+   "who": "people who limped all the time because of the knee and did not feel anxious or low before the operation",
+   "did": "walked without a limp from the knee, or limped only now and then",
+   "people": 15613,
+   "of100": 82,
+   "everyone": 82,
+   "difference": 0
+  },
+  {
+   "question": "knee-work",
+   "match": {
+    "now": "1",
+    "anxious": "no"
+   },
+   "who": "people who were held back a great deal in their usual work by the pain and did not feel anxious or low before the operation",
+   "did": "could get on with their usual work and housework with little or no pain in the way",
+   "people": 14501,
+   "of100": 75,
+   "everyone": 75,
+   "difference": 0
+  },
+  {
+   "question": "hip-wash",
+   "match": {
+    "disability": "yes",
+    "anxious": "no"
+   },
+   "who": "people with a disability who did not feel anxious or low before the operation",
+   "did": "could wash and dry themselves with little or no trouble from the hip",
+   "people": 11157,
+   "of100": 89,
+   "everyone": 89,
+   "difference": 0
+  },
+  {
+   "question": "hip-sudden",
+   "match": {
+    "now": "1",
+    "long": "no"
+   },
+   "who": "people who had sudden, sharp hip pain most days and had had the problem for up to five years before the operation",
+   "did": "had no sudden sharp hip pain, or only on one or two days in four weeks",
+   "people": 10779,
+   "of100": 85,
+   "everyone": 85,
+   "difference": 0
+  }
+ ],
+ "questions": [
+  {
+   "id": "knee-kneel",
+   "joint": "knee",
+   "name": "Kneel down and get up again",
+   "traits": [
+    "now",
+    "disability",
+    "sex"
+   ],
+   "everyone": 30,
+   "people": 64676,
+   "away": {
+    "5": {
+     "all": 48566,
+     "higher": 20198,
+     "lower": 28368
+    },
+    "10": {
+     "all": 37595,
+     "higher": 14523,
+     "lower": 23072
+    },
+    "20": {
+     "all": 8259,
+     "higher": 8259,
+     "lower": 0
+    }
+   },
+   "higher": 24317,
+   "same": 3,
+   "lower": 40356,
+   "median": 11,
+   "mean": 11.6,
+   "tenAndOutside": 37595,
+   "widerGroup": 219,
+   "noNumber": 0,
+   "saidNothing": 3,
+   "withoutDisability": {
+    "people": 64676,
+    "away": {
+     "5": {
+      "all": 52414,
+      "higher": 25289,
+      "lower": 27125
+     },
+     "10": {
+      "all": 35212,
+      "higher": 14455,
+      "lower": 20757
+     },
+     "20": {
+      "all": 9019,
+      "higher": 9019,
+      "lower": 0
+     }
+    },
+    "higher": 28028,
+    "same": 36,
+    "lower": 36612,
+    "median": 12,
+    "mean": 11.4,
+    "tenAndOutside": 35212,
+    "widerGroup": 85,
+    "noNumber": 0,
+    "saidNothing": 36
+   },
+   "largest": {
+    "question": "knee-kneel",
+    "match": {
+     "now": "3",
+     "sex": "man"
+    },
+    "who": "men who could kneel down and get up again with a little difficulty before the operation",
+    "did": "could kneel down and get up again with little or no difficulty",
+    "people": 1184,
+    "of100": 67,
+    "everyone": 30,
+    "difference": 37
+   },
+   "smallest": {
+    "question": "knee-kneel",
+    "match": {
+     "now": "1"
+    },
+    "who": "people who could kneel down and get up again only with great difficulty before the operation",
+    "did": "could kneel down and get up again with little or no difficulty",
+    "people": 22925,
+    "of100": 31,
+    "everyone": 30,
+    "difference": 1
+   }
+  },
+  {
+   "id": "knee-pain",
+   "joint": "knee",
+   "name": "Have little or no pain in the knee",
+   "traits": [
+    "anxious",
+    "now",
+    "conditions"
+   ],
+   "everyone": 59,
+   "people": 64703,
+   "away": {
+    "5": {
+     "all": 32540,
+     "higher": 19299,
+     "lower": 13241
+    },
+    "10": {
+     "all": 12835,
+     "higher": 2824,
+     "lower": 10011
+    },
+    "20": {
+     "all": 294,
+     "higher": 294,
+     "lower": 0
+    }
+   },
+   "higher": 39390,
+   "same": 473,
+   "lower": 24840,
+   "median": 5,
+   "mean": 5.7,
+   "tenAndOutside": 12835,
+   "widerGroup": 206,
+   "noNumber": 3,
+   "saidNothing": 0,
+   "withoutDisability": {
+    "people": 64703,
+    "away": {
+     "5": {
+      "all": 32540,
+      "higher": 19299,
+      "lower": 13241
+     },
+     "10": {
+      "all": 12835,
+      "higher": 2824,
+      "lower": 10011
+     },
+     "20": {
+      "all": 294,
+      "higher": 294,
+      "lower": 0
+     }
+    },
+    "higher": 39390,
+    "same": 473,
+    "lower": 24840,
+    "median": 5,
+    "mean": 5.7,
+    "tenAndOutside": 12835,
+    "widerGroup": 206,
+    "noNumber": 3,
+    "saidNothing": 0
+   },
+   "largest": {
+    "question": "knee-pain",
+    "match": {
+     "now": "2",
+     "conditions": "0"
+    },
+    "who": "people with no other health condition who usually had mild pain in the knee before the operation",
+    "did": "had no pain or only very mild pain in the knee",
+    "people": 1158,
+    "of100": 75,
+    "everyone": 59,
+    "difference": 16
+   },
+   "smallest": {
+    "question": "knee-pain",
+    "match": {
+     "now": "0",
+     "conditions": "0"
+    },
+    "who": "people with no other health condition who usually had severe pain in the knee before the operation",
+    "did": "had no pain or only very mild pain in the knee",
+    "people": 10672,
+    "of100": 59,
+    "everyone": 59,
+    "difference": 0
+   }
+  },
+  {
+   "id": "knee-night",
+   "joint": "knee",
+   "name": "Sleep without pain",
+   "traits": [
+    "now",
+    "disability"
+   ],
+   "everyone": 62,
+   "people": 64727,
+   "away": {
+    "5": {
+     "all": 54212,
+     "higher": 24119,
+     "lower": 30093
+    },
+    "10": {
+     "all": 29233,
+     "higher": 17389,
+     "lower": 11844
+    },
+    "20": {
+     "all": 6144,
+     "higher": 6144,
+     "lower": 0
+    }
+   },
+   "higher": 34051,
+   "same": 22,
+   "lower": 30654,
+   "median": 8,
+   "mean": 10.6,
+   "tenAndOutside": 29233,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 22,
+   "withoutDisability": {
+    "people": 64727,
+    "away": {
+     "5": {
+      "all": 45232,
+      "higher": 23973,
+      "lower": 21259
+     },
+     "10": {
+      "all": 45232,
+      "higher": 23973,
+      "lower": 21259
+     },
+     "20": {
+      "all": 7374,
+      "higher": 7374,
+      "lower": 0
+     }
+    },
+    "higher": 23973,
+    "same": 307,
+    "lower": 40447,
+    "median": 10,
+    "mean": 9.6,
+    "tenAndOutside": 45232,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 307
+   },
+   "largest": {
+    "question": "knee-night",
+    "match": {
+     "now": "4",
+     "disability": "no"
+    },
+    "who": "people without a disability who had no knee pain in bed before the operation",
+    "did": "had no knee pain in bed at night, or only on one or two nights in four weeks",
+    "people": 2477,
+    "of100": 87,
+    "everyone": 62,
+    "difference": 25
+   },
+   "smallest": {
+    "question": "knee-night",
+    "match": {
+     "now": "1"
+    },
+    "who": "people who had knee pain in bed most nights before the operation",
+    "did": "had no knee pain in bed at night, or only on one or two nights in four weeks",
+    "people": 19188,
+    "of100": 60,
+    "everyone": 62,
+    "difference": -2
+   }
+  },
+  {
+   "id": "knee-wash",
+   "joint": "knee",
+   "name": "Wash and dry myself",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 89,
+   "people": 64694,
+   "away": {
+    "5": {
+     "all": 46400,
+     "higher": 27889,
+     "lower": 18511
+    },
+    "10": {
+     "all": 11741,
+     "higher": 0,
+     "lower": 11741
+    },
+    "20": {
+     "all": 3428,
+     "higher": 0,
+     "lower": 3428
+    }
+   },
+   "higher": 39828,
+   "same": 3094,
+   "lower": 21772,
+   "median": 7,
+   "mean": 7,
+   "tenAndOutside": 11741,
+   "widerGroup": 104,
+   "noNumber": 0,
+   "saidNothing": 9,
+   "withoutDisability": {
+    "people": 64694,
+    "away": {
+     "5": {
+      "all": 47525,
+      "higher": 31194,
+      "lower": 16331
+     },
+     "10": {
+      "all": 6187,
+      "higher": 0,
+      "lower": 6187
+     },
+     "20": {
+      "all": 4082,
+      "higher": 0,
+      "lower": 4082
+     }
+    },
+    "higher": 37043,
+    "same": 19,
+    "lower": 27632,
+    "median": 6,
+    "mean": 7,
+    "tenAndOutside": 6187,
+    "widerGroup": 81,
+    "noNumber": 0,
+    "saidNothing": 19
+   },
+   "largest": {
+    "question": "knee-wash",
+    "match": {
+     "now": "1",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who could wash and dry themselves only with great difficulty because of the knee and felt anxious or low before the operation",
+    "did": "could wash and dry themselves with little or no trouble from the knee",
+    "people": 2839,
+    "of100": 61,
+    "everyone": 89,
+    "difference": -28
+   },
+   "smallest": {
+    "question": "knee-wash",
+    "match": {
+     "now": "2",
+     "disability": "no"
+    },
+    "who": "people without a disability who had some trouble washing and drying themselves because of the knee before the operation",
+    "did": "could wash and dry themselves with little or no trouble from the knee",
+    "people": 8782,
+    "of100": 89,
+    "everyone": 89,
+    "difference": 0
+   }
+  },
+  {
+   "id": "knee-transport",
+   "joint": "knee",
+   "name": "Get in and out of a car, or take the bus",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 74,
+   "people": 64682,
+   "away": {
+    "5": {
+     "all": 47524,
+     "higher": 28140,
+     "lower": 19384
+    },
+    "10": {
+     "all": 29692,
+     "higher": 12940,
+     "lower": 16752
+    },
+    "20": {
+     "all": 6251,
+     "higher": 0,
+     "lower": 6251
+    }
+   },
+   "higher": 34824,
+   "same": 60,
+   "lower": 29798,
+   "median": 8,
+   "mean": 9.8,
+   "tenAndOutside": 29692,
+   "widerGroup": 86,
+   "noNumber": 0,
+   "saidNothing": 9,
+   "withoutDisability": {
+    "people": 64682,
+    "away": {
+     "5": {
+      "all": 43079,
+      "higher": 16849,
+      "lower": 26230
+     },
+     "10": {
+      "all": 27851,
+      "higher": 13802,
+      "lower": 14049
+     },
+     "20": {
+      "all": 7595,
+      "higher": 0,
+      "lower": 7595
+     }
+    },
+    "higher": 37538,
+    "same": 914,
+    "lower": 26230,
+    "median": 5,
+    "mean": 9.1,
+    "tenAndOutside": 27851,
+    "widerGroup": 67,
+    "noNumber": 0,
+    "saidNothing": 19
+   },
+   "largest": {
+    "question": "knee-transport",
+    "match": {
+     "now": "1",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who could get in and out of a car or use public transport only with great difficulty because of the knee and felt anxious or low before the operation",
+    "did": "could get in and out of a car or use public transport with little or no trouble from the knee",
+    "people": 5450,
+    "of100": 49,
+    "everyone": 74,
+    "difference": -25
+   },
+   "smallest": {
+    "question": "knee-transport",
+    "match": {
+     "now": "2"
+    },
+    "who": "people who had some trouble getting in and out of a car or using public transport because of the knee before the operation",
+    "did": "could get in and out of a car or use public transport with little or no trouble from the knee",
+    "people": 33444,
+    "of100": 74,
+    "everyone": 74,
+    "difference": 0
+   }
+  },
+  {
+   "id": "knee-walk",
+   "joint": "knee",
+   "name": "Walk for more than a quarter of an hour",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 83,
+   "people": 64632,
+   "away": {
+    "5": {
+     "all": 48240,
+     "higher": 30802,
+     "lower": 17438
+    },
+    "10": {
+     "all": 25138,
+     "higher": 14940,
+     "lower": 10198
+    },
+    "20": {
+     "all": 5903,
+     "higher": 0,
+     "lower": 5903
+    }
+   },
+   "higher": 35189,
+   "same": 3985,
+   "lower": 25458,
+   "median": 7,
+   "mean": 8.3,
+   "tenAndOutside": 25138,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 11,
+   "withoutDisability": {
+    "people": 64632,
+    "away": {
+     "5": {
+      "all": 33546,
+      "higher": 21382,
+      "lower": 12164
+     },
+     "10": {
+      "all": 23787,
+      "higher": 15838,
+      "lower": 7949
+     },
+     "20": {
+      "all": 4118,
+      "higher": 0,
+      "lower": 4118
+     }
+    },
+    "higher": 38706,
+    "same": 723,
+    "lower": 25203,
+    "median": 6,
+    "mean": 7.4,
+    "tenAndOutside": 23787,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 22
+   },
+   "largest": {
+    "question": "knee-walk",
+    "match": {
+     "now": "1",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who could walk only around the house and felt anxious or low before the operation",
+    "did": "could walk for more than a quarter of an hour without severe pain",
+    "people": 3025,
+    "of100": 59,
+    "everyone": 83,
+    "difference": -24
+   },
+   "smallest": {
+    "question": "knee-walk",
+    "match": {
+     "now": "2"
+    },
+    "who": "people who could walk for 5 to 15 minutes before the operation",
+    "did": "could walk for more than a quarter of an hour without severe pain",
+    "people": 26214,
+    "of100": 83,
+    "everyone": 83,
+    "difference": 0
+   }
+  },
+  {
+   "id": "knee-stand",
+   "joint": "knee",
+   "name": "Stand up from a chair without it hurting",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 79,
+   "people": 64682,
+   "away": {
+    "5": {
+     "all": 39279,
+     "higher": 22499,
+     "lower": 16780
+    },
+    "10": {
+     "all": 19330,
+     "higher": 9094,
+     "lower": 10236
+    },
+    "20": {
+     "all": 1228,
+     "higher": 0,
+     "lower": 1228
+    }
+   },
+   "higher": 38936,
+   "same": 11,
+   "lower": 25735,
+   "median": 8,
+   "mean": 7.8,
+   "tenAndOutside": 19330,
+   "widerGroup": 77,
+   "noNumber": 0,
+   "saidNothing": 11,
+   "withoutDisability": {
+    "people": 64682,
+    "away": {
+     "5": {
+      "all": 42202,
+      "higher": 27520,
+      "lower": 14682
+     },
+     "10": {
+      "all": 22223,
+      "higher": 9181,
+      "lower": 13042
+     },
+     "20": {
+      "all": 1425,
+      "higher": 0,
+      "lower": 1425
+     }
+    },
+    "higher": 28372,
+    "same": 23,
+    "lower": 36287,
+    "median": 7,
+    "mean": 7.4,
+    "tenAndOutside": 22223,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 23
+   },
+   "largest": {
+    "question": "knee-stand",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who had unbearable pain in the knee when standing up from a chair and felt anxious or low before the operation",
+    "did": "could stand up from a chair after a meal with little or no pain in the knee",
+    "people": 1141,
+    "of100": 55,
+    "everyone": 79,
+    "difference": -24
+   },
+   "smallest": {
+    "question": "knee-stand",
+    "match": {
+     "disability": "yes",
+     "anxious": "no"
+    },
+    "who": "people with a disability who did not feel anxious or low before the operation",
+    "did": "could stand up from a chair after a meal with little or no pain in the knee",
+    "people": 14187,
+    "of100": 78,
+    "everyone": 79,
+    "difference": -1
+   }
+  },
+  {
+   "id": "knee-limp",
+   "joint": "knee",
+   "name": "Walk without a limp",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 82,
+   "people": 64668,
+   "away": {
+    "5": {
+     "all": 33407,
+     "higher": 20126,
+     "lower": 13281
+    },
+    "10": {
+     "all": 13575,
+     "higher": 4410,
+     "lower": 9165
+    },
+    "20": {
+     "all": 0,
+     "higher": 0,
+     "lower": 0
+    }
+   },
+   "higher": 34161,
+   "same": 4981,
+   "lower": 25526,
+   "median": 5,
+   "mean": 6,
+   "tenAndOutside": 13575,
+   "widerGroup": 90,
+   "noNumber": 0,
+   "saidNothing": 9,
+   "withoutDisability": {
+    "people": 64668,
+    "away": {
+     "5": {
+      "all": 26012,
+      "higher": 12904,
+      "lower": 13108
+     },
+     "10": {
+      "all": 17540,
+      "higher": 5304,
+      "lower": 12236
+     },
+     "20": {
+      "all": 0,
+      "higher": 0,
+      "lower": 0
+     }
+    },
+    "higher": 28711,
+    "same": 15632,
+    "lower": 20325,
+    "median": 4,
+    "mean": 4.8,
+    "tenAndOutside": 17540,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 19
+   },
+   "largest": {
+    "question": "knee-limp",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who limped all the time because of the knee and felt anxious or low before the operation",
+    "did": "walked without a limp from the knee, or limped only now and then",
+    "people": 8230,
+    "of100": 68,
+    "everyone": 82,
+    "difference": -14
+   },
+   "smallest": {
+    "question": "knee-limp",
+    "match": {
+     "now": "0",
+     "anxious": "no"
+    },
+    "who": "people who limped all the time because of the knee and did not feel anxious or low before the operation",
+    "did": "walked without a limp from the knee, or limped only now and then",
+    "people": 15613,
+    "of100": 82,
+    "everyone": 82,
+    "difference": 0
+   }
+  },
+  {
+   "id": "knee-work",
+   "joint": "knee",
+   "name": "Get on with my usual work, housework included",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 75,
+   "people": 64683,
+   "away": {
+    "5": {
+     "all": 48068,
+     "higher": 25896,
+     "lower": 22172
+    },
+    "10": {
+     "all": 31890,
+     "higher": 17456,
+     "lower": 14434
+    },
+    "20": {
+     "all": 4338,
+     "higher": 0,
+     "lower": 4338
+    }
+   },
+   "higher": 34101,
+   "same": 410,
+   "lower": 30172,
+   "median": 9,
+   "mean": 9.4,
+   "tenAndOutside": 31890,
+   "widerGroup": 211,
+   "noNumber": 0,
+   "saidNothing": 10,
+   "withoutDisability": {
+    "people": 64683,
+    "away": {
+     "5": {
+      "all": 43472,
+      "higher": 23120,
+      "lower": 20352
+     },
+     "10": {
+      "all": 23369,
+      "higher": 6653,
+      "lower": 16716
+     },
+     "20": {
+      "all": 5188,
+      "higher": 0,
+      "lower": 5188
+     }
+    },
+    "higher": 29022,
+    "same": 14522,
+    "lower": 21139,
+    "median": 9,
+    "mean": 8,
+    "tenAndOutside": 23369,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 21
+   },
+   "largest": {
+    "question": "knee-work",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who could not do their usual work because of the pain and felt anxious or low before the operation",
+    "did": "could get on with their usual work and housework with little or no pain in the way",
+    "people": 4006,
+    "of100": 50,
+    "everyone": 75,
+    "difference": -25
+   },
+   "smallest": {
+    "question": "knee-work",
+    "match": {
+     "now": "1",
+     "anxious": "no"
+    },
+    "who": "people who were held back a great deal in their usual work by the pain and did not feel anxious or low before the operation",
+    "did": "could get on with their usual work and housework with little or no pain in the way",
+    "people": 14501,
+    "of100": 75,
+    "everyone": 75,
+    "difference": 0
+   }
+  },
+  {
+   "id": "knee-giveway",
+   "joint": "knee",
+   "name": "Trust my knee not to give way",
+   "traits": [
+    "now",
+    "anxious",
+    "disability"
+   ],
+   "everyone": 90,
+   "people": 60496,
+   "away": {
+    "5": {
+     "all": 35745,
+     "higher": 23719,
+     "lower": 12026
+    },
+    "10": {
+     "all": 3671,
+     "higher": 0,
+     "lower": 3671
+    },
+    "20": {
+     "all": 0,
+     "higher": 0,
+     "lower": 0
+    }
+   },
+   "higher": 36474,
+   "same": 539,
+   "lower": 23483,
+   "median": 5,
+   "mean": 5.3,
+   "tenAndOutside": 3671,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 10,
+   "withoutDisability": {
+    "people": 60496,
+    "away": {
+     "5": {
+      "all": 27979,
+      "higher": 15930,
+      "lower": 12049
+     },
+     "10": {
+      "all": 4444,
+      "higher": 0,
+      "lower": 4444
+     },
+     "20": {
+      "all": 0,
+      "higher": 0,
+      "lower": 0
+     }
+    },
+    "higher": 29989,
+    "same": 4936,
+    "lower": 25571,
+    "median": 4,
+    "mean": 5,
+    "tenAndOutside": 4444,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 21
+   },
+   "largest": {
+    "question": "knee-giveway",
+    "match": {
+     "now": "0",
+     "anxious": "yes",
+     "disability": "yes"
+    },
+    "who": "people with a disability who felt all the time that the knee might give way and felt anxious or low before the operation",
+    "did": "did not feel that the knee might give way, or only now and then",
+    "people": 3360,
+    "of100": 75,
+    "everyone": 90,
+    "difference": -15
+   },
+   "smallest": {
+    "question": "knee-giveway",
+    "match": {
+     "now": "1",
+     "disability": "no"
+    },
+    "who": "people without a disability who felt most of the time that the knee might give way before the operation",
+    "did": "did not feel that the knee might give way, or only now and then",
+    "people": 6996,
+    "of100": 90,
+    "everyone": 90,
+    "difference": 0
+   }
+  },
+  {
+   "id": "knee-shop",
+   "joint": "knee",
+   "name": "Do my own shopping",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 78,
+   "people": 64704,
+   "away": {
+    "5": {
+     "all": 58033,
+     "higher": 39966,
+     "lower": 18067
+    },
+    "10": {
+     "all": 42072,
+     "higher": 27282,
+     "lower": 14790
+    },
+    "20": {
+     "all": 16597,
+     "higher": 4535,
+     "lower": 12062
+    }
+   },
+   "higher": 40656,
+   "same": 9,
+   "lower": 24039,
+   "median": 12,
+   "mean": 14.9,
+   "tenAndOutside": 42072,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 9,
+   "withoutDisability": {
+    "people": 64704,
+    "away": {
+     "5": {
+      "all": 51010,
+      "higher": 34410,
+      "lower": 16600
+     },
+     "10": {
+      "all": 35349,
+      "higher": 19096,
+      "lower": 16253
+     },
+     "20": {
+      "all": 10032,
+      "higher": 0,
+      "lower": 10032
+     }
+    },
+    "higher": 42167,
+    "same": 19,
+    "lower": 22518,
+    "median": 12,
+    "mean": 14,
+    "tenAndOutside": 35349,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 19
+   },
+   "largest": {
+    "question": "knee-shop",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who could not do the household shopping on their own and felt anxious or low before the operation",
+    "did": "could do the household shopping on their own with little or no difficulty",
+    "people": 4523,
+    "of100": 36,
+    "everyone": 78,
+    "difference": -42
+   },
+   "smallest": {
+    "question": "knee-shop",
+    "match": {
+     "now": "2",
+     "disability": "yes"
+    },
+    "who": "people with a disability who could do the household shopping on their own with some difficulty before the operation",
+    "did": "could do the household shopping on their own with little or no difficulty",
+    "people": 9702,
+    "of100": 79,
+    "everyone": 78,
+    "difference": 1
+   }
+  },
+  {
+   "id": "knee-stairs",
+   "joint": "knee",
+   "name": "Walk down a flight of stairs",
+   "traits": [
+    "now",
+    "disability",
+    "conditions"
+   ],
+   "everyone": 73,
+   "people": 64690,
+   "away": {
+    "5": {
+     "all": 51244,
+     "higher": 29331,
+     "lower": 21913
+    },
+    "10": {
+     "all": 40888,
+     "higher": 24597,
+     "lower": 16291
+    },
+    "20": {
+     "all": 9328,
+     "higher": 1736,
+     "lower": 7592
+    }
+   },
+   "higher": 42743,
+   "same": 0,
+   "lower": 21947,
+   "median": 12,
+   "mean": 12.1,
+   "tenAndOutside": 40888,
+   "widerGroup": 92,
+   "noNumber": 0,
+   "saidNothing": 0,
+   "withoutDisability": {
+    "people": 64690,
+    "away": {
+     "5": {
+      "all": 57664,
+      "higher": 33541,
+      "lower": 24123
+     },
+     "10": {
+      "all": 29757,
+      "higher": 12429,
+      "lower": 17328
+     },
+     "20": {
+      "all": 5146,
+      "higher": 1969,
+      "lower": 3177
+     }
+    },
+    "higher": 40567,
+    "same": 0,
+    "lower": 24123,
+    "median": 9,
+    "mean": 11.5,
+    "tenAndOutside": 29757,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 0
+   },
+   "largest": {
+    "question": "knee-stairs",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "conditions": "2+"
+    },
+    "who": "people with a disability and two or more other health conditions who could not walk down a flight of stairs before the operation",
+    "did": "could walk down a flight of stairs with little or no difficulty",
+    "people": 1165,
+    "of100": 28,
+    "everyone": 73,
+    "difference": -45
+   },
+   "smallest": {
+    "question": "knee-stairs",
+    "match": {
+     "now": "2",
+     "conditions": "2+"
+    },
+    "who": "people with two or more other health conditions who could walk down a flight of stairs with some difficulty before the operation",
+    "did": "could walk down a flight of stairs with little or no difficulty",
+    "people": 6911,
+    "of100": 74,
+    "everyone": 73,
+    "difference": 1
+   }
+  },
+  {
+   "id": "hip-pain",
+   "joint": "hip",
+   "name": "Have little or no pain in the hip",
+   "traits": [
+    "now",
+    "anxious",
+    "disability"
+   ],
+   "everyone": 73,
+   "people": 55578,
+   "away": {
+    "5": {
+     "all": 35112,
+     "higher": 19671,
+     "lower": 15441
+    },
+    "10": {
+     "all": 1713,
+     "higher": 1713,
+     "lower": 0
+    },
+    "20": {
+     "all": 0,
+     "higher": 0,
+     "lower": 0
+    }
+   },
+   "higher": 28863,
+   "same": 4242,
+   "lower": 22473,
+   "median": 5,
+   "mean": 5.3,
+   "tenAndOutside": 1713,
+   "widerGroup": 283,
+   "noNumber": 0,
+   "saidNothing": 5,
+   "withoutDisability": {
+    "people": 55578,
+    "away": {
+     "5": {
+      "all": 32503,
+      "higher": 16663,
+      "lower": 15840
+     },
+     "10": {
+      "all": 421,
+      "higher": 421,
+      "lower": 0
+     },
+     "20": {
+      "all": 0,
+      "higher": 0,
+      "lower": 0
+     }
+    },
+    "higher": 31449,
+    "same": 8,
+    "lower": 24121,
+    "median": 5,
+    "mean": 4.2,
+    "tenAndOutside": 421,
+    "widerGroup": 195,
+    "noNumber": 0,
+    "saidNothing": 8
+   },
+   "largest": {
+    "question": "hip-pain",
+    "match": {
+     "now": "2",
+     "anxious": "no",
+     "disability": "no"
+    },
+    "who": "people without a disability who usually had mild pain in the hip and did not feel anxious or low before the operation",
+    "did": "had no pain or only very mild pain in the hip",
+    "people": 1255,
+    "of100": 84,
+    "everyone": 73,
+    "difference": 11
+   },
+   "smallest": {
+    "question": "hip-pain",
+    "match": {
+     "now": "1",
+     "anxious": "no",
+     "disability": "yes"
+    },
+    "who": "people with a disability who usually had moderate pain in the hip and did not feel anxious or low before the operation",
+    "did": "had no pain or only very mild pain in the hip",
+    "people": 4237,
+    "of100": 73,
+    "everyone": 73,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-sudden",
+   "joint": "hip",
+   "name": "Be free of sudden sharp pains",
+   "traits": [
+    "now",
+    "disability",
+    "long"
+   ],
+   "everyone": 85,
+   "people": 51233,
+   "away": {
+    "5": {
+     "all": 26529,
+     "higher": 15944,
+     "lower": 10585
+    },
+    "10": {
+     "all": 7611,
+     "higher": 3949,
+     "lower": 3662
+    },
+    "20": {
+     "all": 0,
+     "higher": 0,
+     "lower": 0
+    }
+   },
+   "higher": 31870,
+   "same": 2866,
+   "lower": 16497,
+   "median": 5,
+   "mean": 5.2,
+   "tenAndOutside": 7611,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 8,
+   "withoutDisability": {
+    "people": 51233,
+    "away": {
+     "5": {
+      "all": 14387,
+      "higher": 7967,
+      "lower": 6420
+     },
+     "10": {
+      "all": 0,
+      "higher": 0,
+      "lower": 0
+     },
+     "20": {
+      "all": 0,
+      "higher": 0,
+      "lower": 0
+     }
+    },
+    "higher": 22438,
+    "same": 10797,
+    "lower": 17998,
+    "median": 4,
+    "mean": 4.1,
+    "tenAndOutside": 0,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 18
+   },
+   "largest": {
+    "question": "hip-sudden",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "long": "yes"
+    },
+    "who": "people with a disability who had sudden, sharp hip pain every day and had had the problem for six years or more before the operation",
+    "did": "had no sudden sharp hip pain, or only on one or two days in four weeks",
+    "people": 2050,
+    "of100": 70,
+    "everyone": 85,
+    "difference": -15
+   },
+   "smallest": {
+    "question": "hip-sudden",
+    "match": {
+     "now": "1",
+     "long": "no"
+    },
+    "who": "people who had sudden, sharp hip pain most days and had had the problem for up to five years before the operation",
+    "did": "had no sudden sharp hip pain, or only on one or two days in four weeks",
+    "people": 10779,
+    "of100": 85,
+    "everyone": 85,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-night",
+   "joint": "hip",
+   "name": "Sleep without pain",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 77,
+   "people": 51233,
+   "away": {
+    "5": {
+     "all": 33282,
+     "higher": 16294,
+     "lower": 16988
+    },
+    "10": {
+     "all": 16516,
+     "higher": 7671,
+     "lower": 8845
+    },
+    "20": {
+     "all": 0,
+     "higher": 0,
+     "lower": 0
+    }
+   },
+   "higher": 26901,
+   "same": 2848,
+   "lower": 21484,
+   "median": 7,
+   "mean": 7.4,
+   "tenAndOutside": 16516,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 5,
+   "withoutDisability": {
+    "people": 51233,
+    "away": {
+     "5": {
+      "all": 25833,
+      "higher": 12924,
+      "lower": 12909
+     },
+     "10": {
+      "all": 21624,
+      "higher": 9493,
+      "lower": 12131
+     },
+     "20": {
+      "all": 0,
+      "higher": 0,
+      "lower": 0
+     }
+    },
+    "higher": 21382,
+    "same": 12,
+    "lower": 29839,
+    "median": 6,
+    "mean": 6.5,
+    "tenAndOutside": 21624,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 12
+   },
+   "largest": {
+    "question": "hip-night",
+    "match": {
+     "now": "4",
+     "anxious": "no"
+    },
+    "who": "people who had no hip pain in bed and did not feel anxious or low before the operation",
+    "did": "had no hip pain in bed at night, or only on one or two nights in four weeks",
+    "people": 1252,
+    "of100": 94,
+    "everyone": 77,
+    "difference": 17
+   },
+   "smallest": {
+    "question": "hip-night",
+    "match": {
+     "now": "1",
+     "disability": "yes",
+     "anxious": "no"
+    },
+    "who": "people with a disability who had hip pain in bed most nights and did not feel anxious or low before the operation",
+    "did": "had no hip pain in bed at night, or only on one or two nights in four weeks",
+    "people": 2843,
+    "of100": 77,
+    "everyone": 77,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-wash",
+   "joint": "hip",
+   "name": "Wash and dry myself",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 89,
+   "people": 55576,
+   "away": {
+    "5": {
+     "all": 30413,
+     "higher": 20997,
+     "lower": 9416
+    },
+    "10": {
+     "all": 6810,
+     "higher": 0,
+     "lower": 6810
+    },
+    "20": {
+     "all": 731,
+     "higher": 0,
+     "lower": 731
+    }
+   },
+   "higher": 32008,
+   "same": 5120,
+   "lower": 18448,
+   "median": 5,
+   "mean": 5.9,
+   "tenAndOutside": 6810,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 5,
+   "withoutDisability": {
+    "people": 55576,
+    "away": {
+     "5": {
+      "all": 23483,
+      "higher": 14588,
+      "lower": 8895
+     },
+     "10": {
+      "all": 8547,
+      "higher": 0,
+      "lower": 8547
+     },
+     "20": {
+      "all": 852,
+      "higher": 0,
+      "lower": 852
+     }
+    },
+    "higher": 31805,
+    "same": 10,
+    "lower": 23761,
+    "median": 4,
+    "mean": 5.4,
+    "tenAndOutside": 8547,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 10
+   },
+   "largest": {
+    "question": "hip-wash",
+    "match": {
+     "now": "0"
+    },
+    "who": "people who could not wash and dry themselves because of the hip before the operation",
+    "did": "could wash and dry themselves with little or no trouble from the hip",
+    "people": 1275,
+    "of100": 72,
+    "everyone": 89,
+    "difference": -17
+   },
+   "smallest": {
+    "question": "hip-wash",
+    "match": {
+     "disability": "yes",
+     "anxious": "no"
+    },
+    "who": "people with a disability who did not feel anxious or low before the operation",
+    "did": "could wash and dry themselves with little or no trouble from the hip",
+    "people": 11157,
+    "of100": 89,
+    "everyone": 89,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-transport",
+   "joint": "hip",
+   "name": "Get in and out of a car, or take the bus",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 83,
+   "people": 55372,
+   "away": {
+    "5": {
+     "all": 37008,
+     "higher": 23795,
+     "lower": 13213
+    },
+    "10": {
+     "all": 15343,
+     "higher": 6174,
+     "lower": 9169
+    },
+    "20": {
+     "all": 614,
+     "higher": 0,
+     "lower": 614
+    }
+   },
+   "higher": 32737,
+   "same": 321,
+   "lower": 22314,
+   "median": 9,
+   "mean": 8.1,
+   "tenAndOutside": 15343,
+   "widerGroup": 97,
+   "noNumber": 0,
+   "saidNothing": 6,
+   "withoutDisability": {
+    "people": 55372,
+    "away": {
+     "5": {
+      "all": 36689,
+      "higher": 24678,
+      "lower": 12011
+     },
+     "10": {
+      "all": 17679,
+      "higher": 6307,
+      "lower": 11372
+     },
+     "20": {
+      "all": 467,
+      "higher": 0,
+      "lower": 467
+     }
+    },
+    "higher": 25453,
+    "same": 10549,
+    "lower": 19370,
+    "median": 6,
+    "mean": 6.6,
+    "tenAndOutside": 17679,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 15
+   },
+   "largest": {
+    "question": "hip-transport",
+    "match": {
+     "now": "1",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who could get in and out of a car or use public transport only with great difficulty because of the hip and felt anxious or low before the operation",
+    "did": "could get in and out of a car or use public transport with little or no trouble from the hip",
+    "people": 7763,
+    "of100": 67,
+    "everyone": 83,
+    "difference": -16
+   },
+   "smallest": {
+    "question": "hip-transport",
+    "match": {
+     "now": "2",
+     "anxious": "yes"
+    },
+    "who": "people who had some trouble getting in and out of a car or using public transport because of the hip and felt anxious or low before the operation",
+    "did": "could get in and out of a car or use public transport with little or no trouble from the hip",
+    "people": 10534,
+    "of100": 83,
+    "everyone": 83,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-walk",
+   "joint": "hip",
+   "name": "Walk for more than a quarter of an hour",
+   "traits": [
+    "now",
+    "disability",
+    "conditions"
+   ],
+   "everyone": 86,
+   "people": 55304,
+   "away": {
+    "5": {
+     "all": 41814,
+     "higher": 25298,
+     "lower": 16516
+    },
+    "10": {
+     "all": 16382,
+     "higher": 7276,
+     "lower": 9106
+    },
+    "20": {
+     "all": 4459,
+     "higher": 0,
+     "lower": 4459
+    }
+   },
+   "higher": 32826,
+   "same": 864,
+   "lower": 21614,
+   "median": 8,
+   "mean": 8.3,
+   "tenAndOutside": 16382,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 0,
+   "withoutDisability": {
+    "people": 55304,
+    "away": {
+     "5": {
+      "all": 42178,
+      "higher": 22489,
+      "lower": 19689
+     },
+     "10": {
+      "all": 11317,
+      "higher": 2271,
+      "lower": 9046
+     },
+     "20": {
+      "all": 2783,
+      "higher": 0,
+      "lower": 2783
+     }
+    },
+    "higher": 32178,
+    "same": 105,
+    "lower": 23021,
+    "median": 5,
+    "mean": 7.3,
+    "tenAndOutside": 11317,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 0
+   },
+   "largest": {
+    "question": "hip-walk",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "conditions": "2+"
+    },
+    "who": "people with a disability and two or more other health conditions who could not walk without severe pain before the operation",
+    "did": "could walk for more than a quarter of an hour without severe pain",
+    "people": 2300,
+    "of100": 63,
+    "everyone": 86,
+    "difference": -23
+   },
+   "smallest": {
+    "question": "hip-walk",
+    "match": {
+     "conditions": "1"
+    },
+    "who": "people with one other health condition",
+    "did": "could walk for more than a quarter of an hour without severe pain",
+    "people": 19431,
+    "of100": 86,
+    "everyone": 86,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-stand",
+   "joint": "hip",
+   "name": "Stand up from a chair without it hurting",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 88,
+   "people": 51200,
+   "away": {
+    "5": {
+     "all": 28298,
+     "higher": 17318,
+     "lower": 10980
+    },
+    "10": {
+     "all": 1794,
+     "higher": 0,
+     "lower": 1794
+    },
+    "20": {
+     "all": 0,
+     "higher": 0,
+     "lower": 0
+    }
+   },
+   "higher": 30742,
+   "same": 541,
+   "lower": 19917,
+   "median": 5,
+   "mean": 5.4,
+   "tenAndOutside": 1794,
+   "widerGroup": 66,
+   "noNumber": 0,
+   "saidNothing": 5,
+   "withoutDisability": {
+    "people": 51200,
+    "away": {
+     "5": {
+      "all": 22938,
+      "higher": 8480,
+      "lower": 14458
+     },
+     "10": {
+      "all": 2151,
+      "higher": 0,
+      "lower": 2151
+     },
+     "20": {
+      "all": 0,
+      "higher": 0,
+      "lower": 0
+     }
+    },
+    "higher": 25941,
+    "same": 10042,
+    "lower": 15217,
+    "median": 4,
+    "mean": 4.4,
+    "tenAndOutside": 2151,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 14
+   },
+   "largest": {
+    "question": "hip-stand",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who had unbearable pain in the hip when standing up from a chair and felt anxious or low before the operation",
+    "did": "could stand up from a chair after a meal with little or no pain in the hip",
+    "people": 1653,
+    "of100": 71,
+    "everyone": 88,
+    "difference": -17
+   },
+   "smallest": {
+    "question": "hip-stand",
+    "match": {
+     "now": "1",
+     "anxious": "no"
+    },
+    "who": "people who had a lot of pain in the hip when standing up from a chair and did not feel anxious or low before the operation",
+    "did": "could stand up from a chair after a meal with little or no pain in the hip",
+    "people": 10028,
+    "of100": 88,
+    "everyone": 88,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-limp",
+   "joint": "hip",
+   "name": "Walk without a limp",
+   "traits": [
+    "disability",
+    "anxious",
+    "conditions"
+   ],
+   "everyone": 84,
+   "people": 51180,
+   "away": {
+    "5": {
+     "all": 35483,
+     "higher": 18647,
+     "lower": 16836
+    },
+    "10": {
+     "all": 5274,
+     "higher": 0,
+     "lower": 5274
+    },
+    "20": {
+     "all": 0,
+     "higher": 0,
+     "lower": 0
+    }
+   },
+   "higher": 28001,
+   "same": 2044,
+   "lower": 21135,
+   "median": 6,
+   "mean": 6,
+   "tenAndOutside": 5274,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 0,
+   "withoutDisability": {
+    "people": 51180,
+    "away": {
+     "5": {
+      "all": 20101,
+      "higher": 13152,
+      "lower": 6949
+     },
+     "10": {
+      "all": 6591,
+      "higher": 0,
+      "lower": 6591
+     },
+     "20": {
+      "all": 0,
+      "higher": 0,
+      "lower": 0
+     }
+    },
+    "higher": 23315,
+    "same": 8061,
+    "lower": 19804,
+    "median": 4,
+    "mean": 4.2,
+    "tenAndOutside": 6591,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 0
+   },
+   "largest": {
+    "question": "hip-limp",
+    "match": {
+     "disability": "yes",
+     "anxious": "yes",
+     "conditions": "2+"
+    },
+    "who": "people with a disability and two or more other health conditions who felt anxious or low before the operation",
+    "did": "walked without a limp from the hip, or limped only now and then",
+    "people": 4906,
+    "of100": 70,
+    "everyone": 84,
+    "difference": -14
+   },
+   "smallest": {
+    "question": "hip-limp",
+    "match": {
+     "conditions": "1"
+    },
+    "who": "people with one other health condition",
+    "did": "walked without a limp from the hip, or limped only now and then",
+    "people": 17926,
+    "of100": 84,
+    "everyone": 84,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-work",
+   "joint": "hip",
+   "name": "Get on with my usual work, housework included",
+   "traits": [
+    "now",
+    "disability",
+    "anxious"
+   ],
+   "everyone": 85,
+   "people": 51178,
+   "away": {
+    "5": {
+     "all": 34533,
+     "higher": 19436,
+     "lower": 15097
+    },
+    "10": {
+     "all": 10065,
+     "higher": 3923,
+     "lower": 6142
+    },
+    "20": {
+     "all": 0,
+     "higher": 0,
+     "lower": 0
+    }
+   },
+   "higher": 29192,
+   "same": 5,
+   "lower": 21981,
+   "median": 7,
+   "mean": 7.3,
+   "tenAndOutside": 10065,
+   "widerGroup": 163,
+   "noNumber": 0,
+   "saidNothing": 5,
+   "withoutDisability": {
+    "people": 51178,
+    "away": {
+     "5": {
+      "all": 25980,
+      "higher": 14273,
+      "lower": 11707
+     },
+     "10": {
+      "all": 11560,
+      "higher": 3866,
+      "lower": 7694
+     },
+     "20": {
+      "all": 0,
+      "higher": 0,
+      "lower": 0
+     }
+    },
+    "higher": 29097,
+    "same": 13,
+    "lower": 22068,
+    "median": 5,
+    "mean": 6,
+    "tenAndOutside": 11560,
+    "widerGroup": 89,
+    "noNumber": 0,
+    "saidNothing": 13
+   },
+   "largest": {
+    "question": "hip-work",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "anxious": "yes"
+    },
+    "who": "people with a disability who could not do their usual work because of the pain and felt anxious or low before the operation",
+    "did": "could get on with their usual work and housework with little or no pain in the way",
+    "people": 5596,
+    "of100": 67,
+    "everyone": 85,
+    "difference": -18
+   },
+   "smallest": {
+    "question": "hip-work",
+    "match": {
+     "now": "1"
+    },
+    "who": "people who were held back a great deal in their usual work by the pain before the operation",
+    "did": "could get on with their usual work and housework with little or no pain in the way",
+    "people": 21166,
+    "of100": 84,
+    "everyone": 85,
+    "difference": -1
+   }
+  },
+  {
+   "id": "hip-socks",
+   "joint": "hip",
+   "name": "Put on my own socks or tights",
+   "traits": [
+    "now",
+    "disability",
+    "conditions"
+   ],
+   "everyone": 73,
+   "people": 55383,
+   "away": {
+    "5": {
+     "all": 45637,
+     "higher": 28135,
+     "lower": 17502
+    },
+    "10": {
+     "all": 28417,
+     "higher": 16196,
+     "lower": 12221
+    },
+    "20": {
+     "all": 7803,
+     "higher": 824,
+     "lower": 6979
+    }
+   },
+   "higher": 32372,
+   "same": 1789,
+   "lower": 21222,
+   "median": 12,
+   "mean": 12.4,
+   "tenAndOutside": 28417,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 0,
+   "withoutDisability": {
+    "people": 55383,
+    "away": {
+     "5": {
+      "all": 36506,
+      "higher": 21591,
+      "lower": 14915
+     },
+     "10": {
+      "all": 30515,
+      "higher": 15688,
+      "lower": 14827
+     },
+     "20": {
+      "all": 7508,
+      "higher": 789,
+      "lower": 6719
+     }
+    },
+    "higher": 33168,
+    "same": 103,
+    "lower": 22112,
+    "median": 10,
+    "mean": 11.4,
+    "tenAndOutside": 30515,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 0
+   },
+   "largest": {
+    "question": "hip-socks",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "conditions": "2+"
+    },
+    "who": "people with a disability and two or more other health conditions who could not put on their own socks, stockings or tights before the operation",
+    "did": "could put on their own socks, stockings or tights with little or no difficulty",
+    "people": 2491,
+    "of100": 37,
+    "everyone": 73,
+    "difference": -36
+   },
+   "smallest": {
+    "question": "hip-socks",
+    "match": {
+     "conditions": "1"
+    },
+    "who": "people with one other health condition",
+    "did": "could put on their own socks, stockings or tights with little or no difficulty",
+    "people": 19464,
+    "of100": 73,
+    "everyone": 73,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-shop",
+   "joint": "hip",
+   "name": "Do my own shopping",
+   "traits": [
+    "now",
+    "disability",
+    "conditions"
+   ],
+   "everyone": 79,
+   "people": 55358,
+   "away": {
+    "5": {
+     "all": 49216,
+     "higher": 33556,
+     "lower": 15660
+    },
+    "10": {
+     "all": 36189,
+     "higher": 22861,
+     "lower": 13328
+    },
+    "20": {
+     "all": 9360,
+     "higher": 0,
+     "lower": 9360
+    }
+   },
+   "higher": 34512,
+   "same": 5,
+   "lower": 20841,
+   "median": 14,
+   "mean": 15,
+   "tenAndOutside": 36189,
+   "widerGroup": 0,
+   "noNumber": 0,
+   "saidNothing": 0,
+   "withoutDisability": {
+    "people": 55358,
+    "away": {
+     "5": {
+      "all": 44185,
+      "higher": 29060,
+      "lower": 15125
+     },
+     "10": {
+      "all": 37942,
+      "higher": 22817,
+      "lower": 15125
+     },
+     "20": {
+      "all": 8485,
+      "higher": 0,
+      "lower": 8485
+     }
+    },
+    "higher": 36363,
+    "same": 101,
+    "lower": 18894,
+    "median": 12,
+    "mean": 14.3,
+    "tenAndOutside": 37942,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 0
+   },
+   "largest": {
+    "question": "hip-shop",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "conditions": "2+"
+    },
+    "who": "people with a disability and two or more other health conditions who could not do the household shopping on their own before the operation",
+    "did": "could do the household shopping on their own with little or no difficulty",
+    "people": 3408,
+    "of100": 39,
+    "everyone": 79,
+    "difference": -40
+   },
+   "smallest": {
+    "question": "hip-shop",
+    "match": {
+     "conditions": "1"
+    },
+    "who": "people with one other health condition",
+    "did": "could do the household shopping on their own with little or no difficulty",
+    "people": 19457,
+    "of100": 79,
+    "everyone": 79,
+    "difference": 0
+   }
+  },
+  {
+   "id": "hip-stairs",
+   "joint": "hip",
+   "name": "Climb a flight of stairs",
+   "traits": [
+    "now",
+    "disability",
+    "conditions"
+   ],
+   "everyone": 80,
+   "people": 55346,
+   "away": {
+    "5": {
+     "all": 48353,
+     "higher": 30561,
+     "lower": 17792
+    },
+    "10": {
+     "all": 33189,
+     "higher": 21410,
+     "lower": 11779
+    },
+    "20": {
+     "all": 7501,
+     "higher": 0,
+     "lower": 7501
+    }
+   },
+   "higher": 36140,
+   "same": 88,
+   "lower": 19118,
+   "median": 12,
+   "mean": 12.6,
+   "tenAndOutside": 33189,
+   "widerGroup": 91,
+   "noNumber": 0,
+   "saidNothing": 0,
+   "withoutDisability": {
+    "people": 55346,
+    "away": {
+     "5": {
+      "all": 44495,
+      "higher": 29594,
+      "lower": 14901
+     },
+     "10": {
+      "all": 20159,
+      "higher": 11325,
+      "lower": 8834
+     },
+     "20": {
+      "all": 4181,
+      "higher": 0,
+      "lower": 4181
+     }
+    },
+    "higher": 29699,
+    "same": 4603,
+    "lower": 21044,
+    "median": 9,
+    "mean": 11,
+    "tenAndOutside": 20159,
+    "widerGroup": 0,
+    "noNumber": 0,
+    "saidNothing": 0
+   },
+   "largest": {
+    "question": "hip-stairs",
+    "match": {
+     "now": "0",
+     "disability": "yes",
+     "conditions": "2+"
+    },
+    "who": "people with a disability and two or more other health conditions who could not climb a flight of stairs before the operation",
+    "did": "could climb a flight of stairs with little or no difficulty",
+    "people": 1482,
+    "of100": 30,
+    "everyone": 80,
+    "difference": -50
+   },
+   "smallest": {
+    "question": "hip-stairs",
+    "match": {
+     "now": "2",
+     "conditions": "2+"
+    },
+    "who": "people with two or more other health conditions who could climb a flight of stairs with some difficulty before the operation",
+    "did": "could climb a flight of stairs with little or no difficulty",
+    "people": 4603,
+    "of100": 80,
+    "everyone": 80,
+    "difference": 0
+   }
+  }
+ ]
+}
