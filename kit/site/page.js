@@ -31,12 +31,14 @@ const questionButtons = () => figures.questions.map(({ id, name }) => button(nam
 
 /** One person, as a small drawing. As many of a hundred are bright as the number says. */
 const SVG = "http://www.w3.org/2000/svg";
-function person(isBright) {
+const DRAWN = document.querySelectorAll(".drawings symbol").length;
+function person(isBright, i) {
   const drawing = document.createElementNS(SVG, "svg"),
     use = document.createElementNS(SVG, "use");
-  drawing.setAttribute("viewBox", "0 0 20 44");
+  drawing.setAttribute("viewBox", "0 0 42 89");
   if (isBright) drawing.setAttribute("class", "bright");
-  use.setAttribute("href", "#person");
+  // Everybody in turn, and another one first in each row of seven: the same mix every time.
+  use.setAttribute("href", `#person-${(i * 3 + Math.floor(i / DRAWN)) % DRAWN}`);
   drawing.append(use);
   return drawing;
 }
@@ -51,16 +53,19 @@ function put(...parts) {
 }
 
 function show(asked) {
-  const { question, of100, bright, sentence, counted } = countFor(figures, asked);
+  const { question, of100, bright, sentence, everybody, counted } = countFor(figures, asked);
   const number = make("p", of100, { class: `number${of100.length > 2 ? " words" : ""}` });
   const people = make("div", "", {
     class: "people",
     role: "img",
     "aria-label": `${of100} of 100 small figures are bright.`,
   });
-  people.append(...Array.from({ length: 100 }, (_, i) => person(i < bright)));
+  people.append(...Array.from({ length: 100 }, (_, i) => person(i < bright, i)));
   const figure = make("div", "", { class: "figure" });
-  figure.append(number, make("p", sentence, { class: "sentence" }));
+  const beside = make("div", "", { class: "beside" });
+  beside.append(make("p", sentence, { class: "sentence" }));
+  if (everybody) beside.append(make("p", everybody, { class: "everybody" }));
+  figure.append(number, beside);
   put(
     make("h2", question.name, { tabindex: "-1" }),
     figure,

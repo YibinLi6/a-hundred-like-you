@@ -114,6 +114,10 @@ export async function buildOnline({ example, origins, out }) {
 /** Real answers about varicose veins, which the kit has as an example of its own. */
 const VEINS = path.join(HERE, "../kit/examples/veins");
 
+/** Where NHS England keeps the answers that the veins website counts, as kit/README.md says. */
+const VEINS_ANSWERS =
+  "https://www.data.gov.uk/dataset/684bc07b-ff17-4f3d-8560-a52f52216353/finalised_patient_reported_outcome_measures_proms_in_england";
+
 /** The website that the kit's command "site" makes from a table, with our headers and our free AI. */
 async function buildVeins({ examples, relay }, out) {
   await rm(out, { recursive: true, force: true });
@@ -123,9 +127,10 @@ async function buildVeins({ examples, relay }, out) {
     ...["--name", "Varicose veins"],
     ...[
       "--source",
-      "Answers that patients in England gave the NHS, from operations between April 2010 and March 2011.",
+      "Answers without names that patients in England gave the NHS, published by NHS Digital (now part of NHS England) under the Open Government Licence, from operations between April 2010 and March 2011.",
     ],
-    ...["--note", "This website shows what the kit can do. It is no advice."],
+    ...["--note", "From operations in 2010 and 2011. It shows what our kit can do, and is no advice."],
+    ...["--source-link", VEINS_ANSWERS],
     ...["--address", examples.veins],
     ...["--out", out],
     "--records-are-public",

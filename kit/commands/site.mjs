@@ -36,16 +36,18 @@ const OPEN_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 export const HELP = `Turns a table of answers into a website with an agent of its own.
 
   node desk.mjs site --catalogue catalogue.json --answers answers.csv --name "Varicose veins"
-                     --source "Answers from operations between April 2010 and March 2011."
+                     --source "Answers without names, from operations between April 2010 and March 2011."
                      --address https://veins.example.org --out my-site
 
   --catalogue       the questions to count, as for publish
   --answers         the answers, as CSV. Repeat it for several files.
   --name            what the website is called
-  --source          one or two sentences on where the answers come from and how old they are
+  --source          one full sentence on where the answers come from and how old they are. It stands at
+                    the foot of the page and in every reply to another website.
   --address         where the website will be
   --out             the folder to make. Any web host can serve it.
-  --note            one more sentence to stand under the name
+  --note            a short line to stand under the name, in place of the sentence of --source
+  --source-link     the address where anybody can read about the answers, for the foot of the page
   --router          the address of an AI that needs no key from your visitors. Without it they use their own.
   --model           the model there. Without it: ${OPEN_MODEL}
   --runtime         the folder "runtime" of the agentify-website toolkit, if it is not in this repository
@@ -64,6 +66,7 @@ export async function run(args) {
     address: { needed: "where the website will be, such as https://veins.example.org" },
     out: { needed: "the folder to make" },
     note: {},
+    "source-link": {},
     router: {},
     model: {},
     runtime: {},
@@ -74,6 +77,7 @@ export async function run(args) {
   });
   const address = addressOf(values.address, "--address").replace(/\/$/, ""),
     router = values.router && addressOf(values.router, "--router").replace(/\/$/, ""),
+    link = values["source-link"] && addressOf(values["source-link"], "--source-link"),
     runtime = values.runtime ?? path.join(OURS, "vendor/skills/agentify-website/runtime"),
     builder = path.join(runtime, "../scripts/build_network.mjs");
   if (!existsSync(path.join(runtime, "engine.js")) || !existsSync(builder))
@@ -119,6 +123,7 @@ export async function run(args) {
     "index.html": page(await readFile(path.join(HERE, "index.html"), "utf8"), figures, {
       network,
       note: values.note,
+      link,
       isFree: !!router,
     }),
     [`${network}.hocon`]: hocon(
@@ -183,11 +188,11 @@ function figuresOf(catalogue, sheets, withGroups) {
   const counts = new Map(catalogue.questions.map((question) => [question.id, countsOf(catalogue, question, sheets)]));
   const own = withGroups ? null : ownFigures(catalogue, (id) => counts.get(id), "").figures;
   const questions = catalogue.questions.flatMap((question) => {
-    const { id, name = id, can = name, answers = {} } = question;
+    const { id, name = id, can = name, answers = {}, was = {} } = question;
     const figures = withGroups ? groupsOf(catalogue, question, counts.get(id)) : onlyAll(own[id]);
     if (!figures[""]) return [];
     const best = question.counted.includes(question.levels[0]) ? question.levels[0] : question.levels.at(-1);
-    return [{ id, name, can, answers, best, traits: withGroups ? question.traits : [], figures }];
+    return [{ id, name, can, answers, was, best, traits: withGroups ? question.traits : [], figures }];
   });
   const used = new Set(questions.flatMap(({ traits }) => traits));
   const traits = Object.fromEntries(
@@ -253,20 +258,22 @@ const HTML = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const escaped = (text) => text.replace(/[&<>"]/g, (sign) => HTML[sign]);
 
 /** The page as it is before any script runs: the name, the questions to tap and the foot. */
-function page(template, figures, { network, note, isFree }) {
+function page(template, figures, { network, note, link, isFree }) {
   const parts = {
     name: figures.name,
     event: figures.event,
     source: figures.source,
-    note: note ? sentence(note) : "",
+    note: note ? sentence(note) : figures.source,
     ask: `${figures.address}/${network}`,
   };
   const taps = figures.questions
     .slice(0, 3)
     .map(({ id, name }) => `<button type="button" data-question="${escaped(id)}">${escaped(name)}</button>`)
     .join("\n          ");
+  // These two are markup. All else is text.
+  const markup = { taps, link: link ? ` <a href="${escaped(link)}">Where they come from</a>` : "" };
   return template
-    .replace(/\{\{(\w+)\}\}/g, (_, part) => (part === "taps" ? taps : escaped(parts[part])))
+    .replace(/\{\{(\w+)\}\}/g, (_, part) => markup[part] ?? escaped(parts[part]))
     .replace(isFree ? /\n *<!--own-key-->[\s\S]*?<!--\/own-key-->/ : /<!--\/?own-key-->/g, "");
 }
 

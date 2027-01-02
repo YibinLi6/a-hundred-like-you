@@ -17,25 +17,36 @@ export function countFor(figures, { question: id, ...about }) {
   while (used.length > 0 && !question.figures[key()]) used.pop();
   const figure = question.figures[key()];
 
+  // The catalogue may say each earlier answer in words that fit the sentence, which then reads much easier.
+  const now = used.find((name) => figures.traits[name].before),
+    was = now && question.was?.[about[now]];
   const who = used.map((name) => {
     const { before, who: words } = figures.traits[name];
     const bin = about[name];
-    return before ? `had answered “${question.answers[bin] ?? bin}”` : (words[bin] ?? `had “${bin}” for ${name}`);
+    if (before) return was ?? `had answered “${question.answers[bin] ?? bin}”`;
+    return words[bin] ?? `had “${bin}” for ${name}`;
   });
-  const event = figures.event;
-  const people = `people who${who.length > 0 ? `, before ${event}, ${who.join(" and ")},` : ""} ${question.can} ${who.length > 0 ? "afterwards" : `after ${event}`}.`;
+  const event = figures.event,
+    alike = who.join(" and ");
+  let people = `people ${question.can} after ${event}.`;
+  if (was) people = `people who ${alike} before ${event} ${question.can} afterwards.`;
+  else if (alike) people = `people who, before ${event}, ${alike}, ${question.can} afterwards.`;
   // A trait that the group is too small for is left out, and the answer says so.
   const wider = used.length < given.length ? " Too few were like that in every way, so this is for a wider group." : "";
   const { of100, low, high } = figure;
   const count = figure.about ? `about ${figure.people.toLocaleString("en-GB")}` : figure.people.toLocaleString("en-GB");
   return {
     question,
-    of100: of100 === 0 ? "under 1" : of100 === 100 ? "over 99" : String(of100),
+    of100: inWords(of100),
     bright: of100,
+    // A figure for people like you never stands alone: everybody's stands beside it.
+    everybody: used.length > 0 ? `Everyone who answered: ${inWords(question.figures[""].of100)} of 100.` : "",
     sentence: `of 100 ${people}`,
     counted: `Counted from ${count} people. With many more people, it would most likely be between ${low} and ${high} of 100.${wider}`,
   };
 }
+
+const inWords = (of100) => (of100 === 0 ? "under 1" : of100 === 100 ? "over 99" : String(of100));
 
 /** Two things that no figure answers. The assistant gives one of these in place of a question. */
 export const NONE = "none",
@@ -51,11 +62,11 @@ export function replyFor(figures, asked) {
   if (Object.hasOwn(NO_FIGURE, asked.question)) return NO_FIGURE[asked.question](figures);
   const found = countFor(figures, asked);
   if (!found) return null;
-  const { of100, sentence, counted, question } = found;
+  const { of100, sentence, everybody, counted, question } = found;
   const now = question.traits.find((name) => figures.traits[name].before);
   const more =
     now && !figures.traits[now].bins.includes(asked[now])
       ? ` For a closer figure, say how it is now: ${figures.traits[now].bins.map((bin) => question.answers[bin] ?? bin).join(", ")}.`
       : "";
-  return `${of100[0].toUpperCase()}${of100.slice(1)} ${sentence} ${counted} ${figures.source} This is no promise and no advice.${more} Source: ${figures.name}, ${figures.address}`;
+  return `${of100[0].toUpperCase()}${of100.slice(1)} ${sentence}${everybody && ` ${everybody}`} ${counted} ${figures.source} This is no promise and no advice.${more} Source: ${figures.name}, ${figures.address}`;
 }
