@@ -3,10 +3,11 @@
 // on the slip below it. Both can only be about something that a body does, and both about the same.
 //
 // So both have to be phrases that our code knows. A list of single words would not be enough. From harmless ones a stranger
-// can put together "stand in the path of a train". Nothing here is a number, a name, an address, an order or a "not". Which of
-// these phrases something asks of a body is not in our code: the go-between finds that out.
+// can put together "stand in the path of a train". And each kind of movement goes on in its own way, because somebody can
+// step off a bus, and off a mountain nobody should. Nothing here is a number, a name, an address, an order or a "not". Which
+// of these phrases something asks of a body is not in our code: the go-between finds that out.
 
-/** What a body does in one place, how it gets along, and what it does with things and with what carries it. */
+/** What a body does in one place, how it gets along, what it does with things, and with what carries it. */
 const STAY =
     "balance|bend|bowl|crouch|dance|dig|get(?= (?:down|up)\\b)|kneel|lean|lie(?= (?:down|flat|on)\\b)|reach|sit|sleep|squat|stand|stoop|stretch|swing|turn|twist",
   GO = "climb|crawl|cycle|go(?= (?:down|up)\\b)|hike|jog|march|run|skate|ski|step|walk",
@@ -15,7 +16,7 @@ const STAY =
 /** How, how far and how long. */
 const HOW =
   "(?:all (?:day|evening|night)|backwards?|carefully|comfortably|cross-legged|downhill|every day|far|fast|for (?:a while|long)|forwards?|gently|high|in the cold|low|on (?:hands and knees|tiptoe)|overhead|quickly|safely|sideways|slowly|still|straight|uphill|upright|without help|(?:for )?(?:a )?long (?:distances?|periods?(?: of time)?|time|way|while)|(?:for )?(?:many |several )?(?:hours|miles))";
-/** On what, where along, which things, and what carries somebody: one or many. */
+/** What somebody does it on, what they go along, the things, and what carries them: one or many. */
 const LIKE =
     "(?:a |the )?(?:(?:cold|hard|high|long|low|many|narrow|rough|slippery|soft|steep|uneven|wet)(?:,| and| or)? )*",
   PLACE = `${LIKE}(?:bench|board|carpet|chair|cushion|floor|grass|ground|ladder|mat|pew|queue|rock|sand|seat|step|stone|stool)(?:e?s)?`,
