@@ -12,7 +12,7 @@ const { isForNow, knownOf, requestFor, ROWS, rowsOf, sayPlants, sowingAfter } =
   await load("sites/main/js/fridge-plan.js");
 const { KINDS, learnLife } = await load("sites/main/js/life.js");
 const { knownAnswer } = await load("sites/main/js/route/known-answer.js");
-const { readList } = await load("sites/main/js/sow-clock.js");
+const { plantsIn, readList } = await load("sites/main/js/sow-clock.js");
 const { AT_ONE_TIME, fittingLines, MOST } = await load("shared/agents/plan.js");
 const { Words } = await load("shared/agents/words.js");
 
@@ -434,4 +434,17 @@ test("the request says the same in every language of the page", async () => {
     assert.equal(inEnglish(request), english, "what goes out stays as it is");
   }
   speak(undefined);
+});
+
+test("who asked about certain plants finds these on the page, if they can be sown then", () => {
+  const plants = readList(RECORDED),
+    said = (month, ...texts) => inEnglish(sayPlants(plants, month, plantsIn(texts)));
+  assert.equal(said(3, "When can I plant sunflowers?"), "After the last frost, sow sunflowers.");
+  assert.equal(said(3, "When can I plant basil and sunflowers?"), "After the last frost, sow sunflowers and basil.");
+  for (const asked of ["¿Cuándo puedo sembrar girasoles?", "我什么时候可以种向日葵？", "Wann säe ich Sonnenblumen?"])
+    assert.equal(said(3, asked), "After the last frost, sow sunflowers.", asked);
+  const all = "After the last frost, sow beans, sunflowers and basil.";
+  assert.equal(said(3, "What could I sow?"), all);
+  assert.equal(said(3, "When can I plant peas?"), all, "they can't be sown in that month");
+  assert.equal(said(3, "Can I plant sweet peas and runner beans?"), all, "other plants with alike names");
 });

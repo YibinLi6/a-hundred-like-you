@@ -97,15 +97,19 @@ const AFTER_FROST = 6;
 export const sowingAfter = (month) => KNEELING + untilSowing(monthAfter(month, KNEELING));
 
 /**
- * What can be sown then, or null: the best known plants, three at most.
+ * What can be sown then, or null: of the plants that they asked about those that fit, and if none does, or they asked about
+ * none in particular, the best known ones, three at most.
  *
  * :param plants: Sow Clock's list, as readList() has read it
  * :param month: the month of the operation. Without it the line has to say when
+ * :param asked: the ids of the plants that they asked about, as plantsIn() of sow-clock.js finds them
  */
-export function sayPlants(plants, month) {
+export function sayPlants(plants, month, asked = new Set()) {
   const sowing = month ? monthAfter(month, sowingAfter(month)) : AFTER_FROST,
     now = new Set(sownIn(plants, sowing).map(({ id }) => id));
-  const names = namesOf(plants.filter(({ id }) => now.has(id)).slice(0, SOME));
+  const fitting = plants.filter(({ id }) => now.has(id)),
+    theirs = fitting.filter(({ id }) => asked.has(id)),
+    names = namesOf((theirs.length ? theirs : fitting).slice(0, SOME));
   if (now.size === 0) return null;
   return !month
     ? t`In May or June, sow ${names}.`

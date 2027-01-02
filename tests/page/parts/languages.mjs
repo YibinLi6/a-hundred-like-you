@@ -1061,7 +1061,7 @@ export function languages(world) {
       await page.waitForTimeout(500);
       assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
       assert.equal(await page.locator("#turned").isVisible(), false);
-      await page.getByRole("button", { name: "My knee" }).click();
+      await page.getByRole("button", { name: "My knee", exact: true }).click();
       await scene(page, "pictures");
     });
   }

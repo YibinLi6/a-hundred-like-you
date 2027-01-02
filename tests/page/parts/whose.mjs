@@ -263,7 +263,7 @@ export function whosePart(world) {
         true,
         "whoever has tapped is still there",
       );
-      await page.getByRole("button", { name: "My knee" }).click();
+      await page.getByRole("button", { name: "My knee", exact: true }).click();
       await wayOn(page).waitFor();
       assert.deepEqual(await chosen(both), ["true", "false"], "it stands above the list as well");
       await theirs.click();
@@ -285,7 +285,7 @@ export function whosePart(world) {
     await page.keyboard.press("Enter");
     await scene(page, "heard");
     assert.equal(await page.locator("#heard .for-whom").isVisible(), false);
-    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("button", { name: "My knee", exact: true }).click();
     await wayOn(page).waitFor();
     assert.equal(await page.locator("#heard .for-whom").isVisible(), false);
   });

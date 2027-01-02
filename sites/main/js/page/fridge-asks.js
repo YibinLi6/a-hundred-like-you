@@ -7,10 +7,12 @@
 // plants that it knows.
 
 import { askBridge } from "../../agents/bridge.js";
+import { sentencesOf } from "../../agents/caption.js";
 import { inEnglish, spokenNow, together } from "../../ui/translate.js";
 import { Errands } from "../errands.js";
 import { knownOf, requestFor, sayPlants } from "../fridge-plan.js";
 import { learnLife } from "../life.js";
+import { plantsIn } from "../sow-clock.js";
 import { pageOf } from "./asking.js";
 import { NHS_ANSWERS, SOURCE } from "./fridge-words.js";
 import { figure } from "./sheet-words.js";
@@ -49,6 +51,18 @@ export function fridgeAsks(page) {
   const hasAskedToSow = () =>
     agents.log.some(({ site }) => site === clock.name) ||
     visit.words.some((words) => new Errands(visit, () => new Date()).in(words, [clock]) !== null);
+
+  /**
+   * The plants that they asked about: in what the guide sent to Sow Clock, and in their own sentences that ask it
+   * something. What they only said they grow or eat is not one of them.
+   */
+  const askedAbout = () =>
+    plantsIn([
+      ...agents.log.filter(({ site }) => site === clock.name).map(({ what }) => what),
+      ...visit.words
+        .flatMap(sentencesOf)
+        .filter((sentence) => new Errands(visit, () => new Date()).in(sentence, [clock]) !== null),
+    ]);
 
   const isAsked = () => now !== null && page.fridge.id === now.id;
   /** What came back so far: { who: what they said, or null }. Empty before the visitor has said yes. */
@@ -125,7 +139,7 @@ export function fridgeAsks(page) {
 
   function gardenLine(when) {
     const { plants } = page.sowClock,
-      text = said().garden && plants && sayPlants(plants, when?.month);
+      text = said().garden && plants && sayPlants(plants, when?.month, askedAbout());
     return text ? { id: `garden ${inEnglish(text)}`, who: "garden", text, by: clock.name, link: clock.page } : null;
   }
 

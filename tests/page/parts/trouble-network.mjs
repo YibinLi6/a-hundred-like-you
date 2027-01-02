@@ -23,7 +23,7 @@ export function troubleNetwork(world) {
     for (const file of ["epoch.json", "catalogue/catalogue.json"]) {
       const page = await openPage(t, world.sites, { before: lose(file), expected: FAILED });
       assert.equal(await page.locator("#trouble").isVisible(), false, file);
-      await page.getByRole("button", { name: "My knee" }).click();
+      await page.getByRole("button", { name: "My knee", exact: true }).click();
       await scene(page, "pictures");
     }
   });
@@ -97,7 +97,7 @@ export function troubleNetwork(world) {
           return route.continue();
         }),
     });
-    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("button", { name: "My knee", exact: true }).click();
     await scene(page, "pictures");
     assert.equal(asked, 0);
     await Promise.all([page.waitForResponse(PAGE), page.locator("#pictures .tile").first().click()]);
@@ -133,7 +133,7 @@ export function troubleNetwork(world) {
         }),
     });
     assert.equal(asked, 0);
-    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("button", { name: "My knee", exact: true }).click();
     await scene(page, "pictures");
     await page.locator("#pictures .tile").first().click();
     await page.evaluate(() => {

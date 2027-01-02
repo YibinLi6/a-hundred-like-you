@@ -29,6 +29,72 @@ export const PLANTS = {
   kale: t`kale`,
 };
 
+// The names by which somebody may ask about a plant of PLANTS, in the languages of errands.js, whose lists of words
+// say which words these are. Here each is tied to its plant. Latin letters end with a word, a * stands for the rest of one,
+// and Chinese has no spaces. "mais" is left out: in French and Portuguese it means "but" and "more".
+const ASKED_AS = {
+  "bush-bean": [
+    "(?<!(?:runner|broad|climbing|pole|coffee) )beans?|judía\\p{L}*|alubias|frijoles|habichuelas|haricots?|bohne\\p{L}*|buschbohne\\p{L}*|fagiol\\p{L}*|feij(?:ão|ões|ao)|fasol\\p{L}*|fasole\\p{L}*|fasulye\\p{L}*",
+    "菜豆|四季豆|豆角|扁豆|芸豆",
+  ],
+  sunflower: [
+    "sunflowers?|girasol\\p{L}*|tournesols?|sonnenblume\\p{L}*|girass(?:ol|óis)|słonecznik\\p{L}*|floarea[ -]soarelui|ayçiçe\\p{L}*",
+    "向日葵|葵花",
+  ],
+  basil: [
+    "basil|albahaca|basilic|basilikum|basilico|manjericão|bazyli\\p{L}*|busuioc\\p{L}*|fesleğen\\p{L}*",
+    "罗勒|羅勒",
+  ],
+  zucchini: [
+    "zucchini|courgettes?|calabac[ií]n(?:es)?|zucchin\\p{L}*|abobrinha\\p{L}*|curgete\\p{L}*|cukini\\p{L}*|dovlece[il]\\p{L}*|kabak\\p{L}*",
+    "西葫芦|西葫蘆",
+  ],
+  cucumber: [
+    "cucumbers?|pepinos?|concombres?|gurke\\p{L}*|cetriol\\p{L}*|ogór(?:ek|k\\p{L}*)|castrave\\p{L}*|salatalık\\p{L}*|hıyar\\p{L}*",
+    "黄瓜|黃瓜",
+  ],
+  pumpkin: [
+    "pumpkins?|calabazas?|citrouilles?|potirons?|kürbis\\p{L}*|zucca|zucche|abóbora\\p{L}*|dyni\\p{L}*|dynia|dovleac\\p{L}*|balkabağ\\p{L}*",
+    "南瓜",
+  ],
+  "sweet-corn": [
+    "sweet ?corn|maíz|maïs|zuckermais|mais dolce|milho|kukurydz\\p{L}*|porumb\\p{L}*|mısır\\p{L}*",
+    "玉米",
+  ],
+  pea: [
+    "(?<!sweet )peas?|guisantes?|chícharos?|(?<!petits )pois(?! de senteur)|petits pois|erbse\\p{L}*|pisell\\p{L}*|ervilha\\p{L}*|groch\\p{L}*|groszek|mazăre\\p{L}*|bezelye\\p{L}*",
+    "豌豆",
+  ],
+  carrot: [
+    "carrots?|zanahorias?|carottes?|karotte\\p{L}*|möhre\\p{L}*|carot\\p{L}*|cenoura\\p{L}*|marchew\\p{L}*|marchwi|morcov\\p{L}*|havu[çc]\\p{L}*",
+    "胡萝卜|胡蘿蔔|红萝卜|紅蘿蔔",
+  ],
+  lettuce: [
+    "lettuces?|lechugas?|laitues?|salades?|salat|kopfsalat|lattug\\p{L}*|insalat\\p{L}*|alface\\p{L}*|sałat\\p{L}*|salat[ăe]\\p{L}*|marul\\p{L}*",
+    "生菜|莴苣|萵苣",
+  ],
+  radish: [
+    "radish(?:es)?|rábanos?|radis|radieschen|ravanell\\p{L}*|rabanete\\p{L}*|rzodkiew\\p{L}*|ridich\\p{L}*|turp\\p{L}*",
+    "樱桃萝卜|櫻桃蘿蔔|水萝卜|水蘿蔔|小萝卜|小蘿蔔",
+  ],
+  spinach: [
+    "spinach|espinacas?|épinards?|spinat|spinaci|espinafre\\p{L}*|szpinak\\p{L}*|spanac\\p{L}*|ıspanak\\p{L}*",
+    "菠菜",
+  ],
+  kale: [
+    "kale|col(?:es)? rizada\\p{L}*|chou(?:x)? (?:kale|frisés?)|grünkohl|cavol[oi] (?:riccio|ricci|nero)|couve[ -](?:kale|galega|frisada)|jarmuż\\p{L}*",
+    "羽衣甘蓝|羽衣甘藍",
+  ],
+};
+const NAMED = Object.entries(ASKED_AS).map(([id, [latin, chinese]]) => [
+  id,
+  new RegExp(`(?<![\\p{L}\\p{M}])(?:${latin})(?![\\p{L}\\p{M}])|${chinese}`, "iu"),
+]);
+
+/** The ids of the plants of PLANTS that one of these texts names. */
+export const plantsIn = (texts) =>
+  new Set(NAMED.filter(([, name]) => texts.some((text) => name.test(text))).map(([id]) => id));
+
 // How far from the last frost anything is sown, in weeks, and how long anything takes, in days.
 const NEAR = [-12, 12],
   TAKES = [10, 200];

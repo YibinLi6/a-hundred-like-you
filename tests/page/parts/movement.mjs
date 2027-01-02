@@ -489,7 +489,7 @@ export function movement(world) {
         }),
     );
     const page = await openPage(t, world.sites, { still: false });
-    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("button", { name: "My knee", exact: true }).click();
     await page.locator("#guide-box").fill(words);
     await page.keyboard.press("Enter");
     await page.locator("#guide .along").waitFor();

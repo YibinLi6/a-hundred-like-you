@@ -319,7 +319,7 @@ export function pulled(world) {
 
   test("the usual page finds nothing of such a visit", async (t) => {
     const { page } = await open(t, "ai", { path: "" });
-    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("button", { name: "My knee", exact: true }).click();
     await scene(page, "pictures");
     await page.reload();
     await scene(page, "pictures");

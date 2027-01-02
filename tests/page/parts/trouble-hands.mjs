@@ -340,7 +340,7 @@ export function troubleHands(world) {
 
   test("a picture that only one joint has leaves no empty line when it is the other joint", async (t) => {
     const page = await openPage(t, world.sites);
-    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("button", { name: "My knee", exact: true }).click();
     await scene(page, "pictures");
     await page.locator('.tile[data-id="knee-kneel"]').click();
     await page.locator("#pictures").getByRole("button", { name: "My hip" }).click();

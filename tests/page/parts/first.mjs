@@ -718,7 +718,7 @@ export function first(world) {
   test("somebody who taps before the page is whole hears why nothing happens yet", async (t) => {
     const { before, letGo } = holdBack("**/js/page/start.js");
     const page = await opening(t, world.sites, before);
-    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("button", { name: "My knee", exact: true }).click();
     await page.getByText("One moment. The rest of the page is still on its way.").waitFor();
     assert.equal(await page.getByRole("link", { name: "Load it again" }).isVisible(), false);
     letGo();
@@ -730,7 +730,7 @@ export function first(world) {
     const { before, letGo } = holdBack("**/js/main.js");
     const page = await opening(t, world.sites, before);
     const held = page.locator(".held"),
-      knee = page.getByRole("button", { name: "My knee" }),
+      knee = page.getByRole("button", { name: "My knee", exact: true }),
       hip = page.getByRole("button", { name: "My hip" });
     const looks = (button) => button.evaluate((one) => getComputedStyle(one).backgroundColor);
     const plain = await looks(knee);
@@ -776,7 +776,7 @@ export function first(world) {
     letGo();
     await ready(page);
     await sendNothing("afterwards");
-    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("button", { name: "My knee", exact: true }).click();
     await scene(page, "pictures");
     await page.goBack();
     assert.deepEqual([await hint.isVisible(), await usual.isVisible()], [false, true], "they have done it");
@@ -881,7 +881,7 @@ export function first(world) {
   test("somebody who goes on reading after an early tap is left alone", async (t) => {
     const { before, letGo } = holdBack("**/js/main.js");
     const page = await opening(t, world.sites, before);
-    await page.getByRole("button", { name: "My knee" }).click();
+    await page.getByRole("button", { name: "My knee", exact: true }).click();
     await page.getByRole("link", { name: "How it works" }).click();
     letGo();
     await ready(page);
@@ -948,7 +948,7 @@ export function first(world) {
 
   test("the first tap of a finger counts, also in the moment the page becomes whole", async (t) => {
     const page = await openPage(t, world.sites, { width: 390, height: 844, isMobile: true, hasTouch: true });
-    await page.getByRole("button", { name: "My knee" }).tap();
+    await page.getByRole("button", { name: "My knee", exact: true }).tap();
     await scene(page, "pictures");
   });
 
