@@ -300,7 +300,7 @@ test("when it is the other joint after all, a question about the first one goes"
   const { visit, entry } = await visitWith();
   await hasRead(entry);
   assert.equal(entry.next.state, "open");
-  visit.setJoint?.("hip");
+  visit.setJoint("hip");
   assert.equal(entry.next.state, "none");
 });
 
