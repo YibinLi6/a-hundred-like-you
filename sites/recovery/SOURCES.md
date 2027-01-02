@@ -1,6 +1,6 @@
 # Where the recovery cards come from
 
-**One AI wrote these cards, and another read them against their sources. No doctor has read them yet.** Both are Claude, by Anthropic: the second started fresh, had not seen the cards before, and was asked to prove them wrong.
+**One AI wrote these cards, and another read them against their sources. No doctor has read them yet.** Both are Claude, by Anthropic: the second started fresh, had not seen the cards before, and was asked to prove them wrong. On 1 January 2027 an AI of another maker, DeepSeek V4.1 Flash, read all 55 cards of our two websites against the saved text of their sources: about 820 statements, by its own count. It objected to 53. We looked every one of them up again and mended four cards, H22, H23, E09 and E24. The others were about points that these notes explain already, or about pages that it had not been given.
 
 The recovery cards pass on what the NHS, some of its hospitals and a few others advise in England. For every card this page says which pages we read, when, and where on the page each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the heading named in the table, compare.
 
@@ -180,7 +180,7 @@ Read: Royal National Orthopaedic Hospital, [guide](https://www.rnoh.nhs.uk/patie
 
 "Of your own" is there on purpose. Some hospitals give people aspirin or ibuprofen themselves: North Tees (see H12) gives some people aspirin against clots, and Newcastle (see H24) and the Royal National Orthopaedic Hospital give some people ibuprofen for pain. Nobody should leave out what the hospital has prescribed.
 
-Where the pages differ: GOV.UK, in 2021, says to dial 999 at once if somebody has taken too much of an opioid, such as codeine, co-codamol, morphine or tramadol. It does not wait for a sign. The NHS pages on codeine and paracetamol, both from 2026, say 111. The card follows the NHS for somebody who still feels well. The signs for 999 come from GOV.UK. Trouble breathing is one of them, and stands in the last sentence of the card.
+Where the pages differ: GOV.UK, in 2021, says to dial 999 at once if somebody has taken too much of an opioid, such as codeine, co-codamol, morphine or tramadol. It does not wait for a sign. The NHS pages on codeine and paracetamol, both from 2026, say 111, and so do its pages on two stronger ones, [morphine](https://www.nhs.uk/medicines/morphine/) and [oxycodone](https://www.nhs.uk/medicines/oxycodone/), which we read on 1 January 2027. The card follows the NHS for somebody who still feels well. The signs for 999 come from GOV.UK. Trouble breathing is one of them, and stands in the last sentence of the card.
 
 Left out: names and doses of strong painkillers. They depend on the person. Driving with painkillers stands on H19.
 
@@ -385,7 +385,7 @@ Read: NHS, [Recovering from a hip replacement](https://www.nhs.uk/tests-and-trea
 |---|---|
 | Several months for a hip, longer for some knees | The first paragraph of both NHS pages |
 | It depends on age and health, and a partial knee should take less time | The same places |
-| A check-up about 6 to 12 weeks after the operation | Both NHS pages, "Recovering at home": 6 to 12 weeks for hips, about 6 weeks for knees |
+| A check-up about 6 weeks after a new knee, 6 to 12 after a new hip | Both NHS pages, "Recovering at home": 6 to 12 weeks for hips, about 6 weeks for knees |
 | Pain that gets worse, or in the first weeks does not get better: urgent GP appointment or 111 | Both NHS pages on complications, box "Ask for an urgent GP appointment or get help from NHS 111 if", fourth line, for people who have recently had the operation. "In the first weeks" is our reading of "recently" |
 | Later, see your GP if pain, a limp or trouble with daily tasks is new or gets worse | NICE, recommendation 1.11.1: a GP should send people to a joint surgeon if pain, a limp or a loss of function is new or gets worse |
 | Or if it does not go away | Hip pain in adults (see H02) and Knee pain (see H01), both in the box "See a GP if" |

@@ -195,7 +195,7 @@
   {
     "ref": "E09",
     "title": "Balance training after a new joint: two reviews do not agree",
-    "says": "We found no trial of balance training that asked whether a new knee still gave way. In one review people had better balance right after balance training, but in another it was no better than ordinary training. If your knee gives way, the NHS says to get advice from 111.",
+    "says": "We found no trial of balance training that asked whether a new knee still gave way. In one review people had better balance right after balance training, but in another it was no better than ordinary training. If your knee gives way, the NHS says to get advice from 111 now.",
     "joints": ["knee"],
     "goals": ["knee-giveway"],
     "situations": ["after"],
@@ -573,7 +573,7 @@
   {
     "ref": "E24",
     "title": "Still struggling? NICE says you should be offered more help",
-    "says": "NICE, which advises the NHS, says you should be offered sessions with a therapist if daily tasks are hard after a new knee or hip. The same goes if your own exercises do not get you where you want to be. If you get new or worse pain, or a new limp, your GP should send you to a joint specialist.",
+    "says": "NICE, which advises the NHS, says you should be offered sessions with a therapist if daily tasks are hard after a new knee or hip. The same goes if your own exercises do not get you where you want to be. If you get new or worse pain or a new limp, or can do less, your GP should send you to a joint specialist.",
     "joints": ["knee", "hip"],
     "goals": ["knee-kneel", "knee-pain", "knee-night", "knee-wash", "knee-transport", "knee-walk", "knee-stand", "knee-limp", "knee-work", "knee-giveway", "knee-shop", "knee-stairs", "hip-pain", "hip-night", "hip-wash", "hip-transport", "hip-walk", "hip-stand", "hip-limp", "hip-work", "hip-socks", "hip-shop", "hip-stairs"],
     "situations": ["after"],

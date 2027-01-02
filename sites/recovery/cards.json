@@ -610,7 +610,7 @@
   {
     "ref": "H22",
     "title": "How long it takes, and when to ask for more help",
-    "says": "Getting over a new hip can take several months, and a new knee can take longer. You usually have a check-up about 6 to 12 weeks after the operation. If pain gets worse, or in the first weeks does not get better, ask for an urgent GP appointment or call 111. Later, see your GP if pain, a limp or trouble with daily tasks is new, gets worse or does not go away.",
+    "says": "Getting over a new hip can take several months, and a new knee can take longer. You usually have a check-up: about 6 weeks after a new knee, 6 to 12 after a new hip. If pain gets worse, or in the first weeks does not get better, ask for an urgent GP appointment or call 111. Later, see your GP if pain, a limp or trouble with daily tasks is new, gets worse or does not go away.",
     "joints": ["knee", "hip"],
     "goals": ["knee-better", "hip-better", "knee-result", "hip-result", "knee-again", "hip-again", "knee-limp", "hip-limp", "knee-pain", "hip-pain"],
     "situations": ["after"],
@@ -640,7 +640,7 @@
     "when": "first days",
     "topics": ["first steps", "weight on the leg", "crutches"],
     "appliesTo": "People in England after a planned new knee or hip.",
-    "limits": "Your hospital may tell you to put less weight on the leg at first. An injection in the back usually wears off in a few hours, and one in the leg in a day or two. Until then you could fall. If a leg stays numb or weak, or gets so again, tell the ward at once, or at home go to A&E.",
+    "limits": "Your hospital may tell you to put less weight on the leg at first. An injection in the back usually wears off in a few hours. One in the leg can take a day or two. Until then you could fall. If a leg stays numb or weak, or gets so again, tell the ward at once, or at home go to A&E.",
     "source": "Royal National Orthopaedic Hospital, guide to hip and knee replacement",
     "url": "https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/patients-guide-hip-and-knee-joint-replacement-surgery",
     "basis": "official advice",

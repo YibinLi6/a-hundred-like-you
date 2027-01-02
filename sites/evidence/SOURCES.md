@@ -1,6 +1,6 @@
 # Where the evidence cards come from
 
-**One AI wrote these cards, and another read them against their sources. No doctor has read them yet.** Both are Claude, by Anthropic: the second started fresh, had not seen the cards before, and was asked to prove them wrong.
+**One AI wrote these cards, and another read them against their sources. No doctor has read them yet.** Both are Claude, by Anthropic: the second started fresh, had not seen the cards before, and was asked to prove them wrong. On 1 January 2027 an AI of another maker, DeepSeek V4.1 Flash, read all 55 cards of our two websites against the saved text of their sources: about 820 statements, by its own count. It objected to 53. We looked every one of them up again and mended four cards, H22, H23, E09 and E24. The others were about points that these notes explain already, or about pages that it had not been given.
 
 For every card of the evidence desk this page says what we read, when, and where in the source each statement stands. It also says what we left out. Checking one card should take about two minutes: follow the link, go to the place named in the table, compare.
 
@@ -187,7 +187,7 @@ Read: summaries of Domínguez-Navarro and others, Disability and Rehabilitation,
 | On top of the usual care, or against ordinary training | Domínguez-Navarro, Conclusion 1. Qu, Methods 1 |
 | Two older reviews still saw a gain later, one of them after 6 to 12 months | Doma, the sentence of the results that begins with the look after 6 to 12 months: walking and balance together were still better than with ordinary training, by 0.41 standard deviations. Four of its studies looked that long. Pain and daily life were no better by then. Domínguez-Navarro 2018, "Results": the gain in balance after a new knee was still there later on. The summary does not say how many months later. The newer review by the same first author says that it is not known how long the gain lasts (Conclusion 2) |
 | Stay close to a wall or a steady chair | Balance exercises, the introduction: near a wall or a chair that does not move, in case you lose your balance |
-| Get advice from 111 if your knee gives way | Knee pain, the box "Get advice from 111 now if", fourth line |
+| Get advice from 111 now if your knee gives way | Knee pain, the box "Get advice from 111 now if", fourth line |
 
 Left out: people in the first review also said that they managed better, but its own conclusion calls that uncertain. The second review found a gain in 2 of its many measures. The first summary does not say whether all 20 studies drew their groups by lot, so the title does not say that the training helped.
 
@@ -464,7 +464,7 @@ Read: NICE guideline NG157, 2020, [recommendations](https://www.nice.org.uk/guid
 | On the card | Where it stands, and what the source says |
 |---|---|
 | Sessions with a therapist if daily tasks are hard, or if your own exercises do not get you where you want to be | Recommendation 1.10.5, first and last line |
-| New or worse pain, or a new limp: your GP should send you to a joint specialist | Recommendation 1.11.1 |
+| New or worse pain or a new limp, or you can do less than before: your GP should send you to a joint specialist | Recommendation 1.11.1: pain, a limp or a loss of function that is new or gets worse, and comes from the new joint |
 | It rests mostly on experience | Rationale, "Outpatient rehabilitation", last paragraph of the reasons, and "Long-term care" |
 | It does not say how soon you should be seen | Rationale, "Long-term care": the GP judges how urgent it is |
 
