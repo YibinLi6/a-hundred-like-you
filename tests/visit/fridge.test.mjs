@@ -88,11 +88,9 @@ test("whoever has no stairs at home gets no line on them, unless they tell of so
     );
     assert.equal(request, `What should somebody do before and after a new knee, month by month? ${out}`, told);
     const lines = rowsOf({ month: 1, lines: await fitting(request), count: COUNT }).flatMap((row) => row.lines);
-    assert.deepEqual(
-      [lines.length, lines.some(({ ref }) => ref === "H08")],
-      [MOST, /stairs/.test(out)],
-      `${told}: the next line has its place`,
-    );
+    // Without the line on stairs there is one fewer: the time before the operation is full, so nothing moves up.
+    const stairs = /stairs/.test(out);
+    assert.deepEqual([lines.length, lines.some(({ ref }) => ref === "H08")], [stairs ? MOST : MOST - 1, stairs], told);
   }
 });
 
