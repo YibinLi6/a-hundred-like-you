@@ -107,7 +107,8 @@ export class GoBetween {
 
   /** The visitor has sent its question, in the words that stood there. `ask` is VisitAgents.ask, as the page has it: see voice.js. */
   async send(entry, ask) {
-    const { desk, question } = entry.next;
+    const { state, desk, question } = entry.next;
+    if (state !== "open") return; // one yes sends it once
     this.#offers.add(desk, question, GO_BETWEEN); // after a reload nobody else remembers it
     this.#sending = entry;
     this.#now(entry, { state: "sent", isSilent: false });
