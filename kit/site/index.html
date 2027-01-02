@@ -29,15 +29,16 @@
       <form>
         <label for="wish">What do you want to do again?</label>
         <div class="ask">
-          <textarea id="wish" rows="1" autocomplete="off" maxlength="400" aria-describedby="privacy"></textarea>
-          <button type="submit">Ask</button>
+          <textarea id="wish" data-agent-check="input" rows="1" autocomplete="off" maxlength="400" aria-describedby="privacy"></textarea>
+          <button type="submit" data-agent-check="send">Ask</button>
         </div>
         <p id="privacy" class="small">An AI reads your words to find the question. It writes none of the numbers. Please leave out names.</p>
         <!--own-key-->
-        <details class="small">
+        <!-- Open, because without a key the page can read nobody's words. -->
+        <details class="small" open>
           <summary>Use your own AI to read your words</summary>
           <p><label for="own-key">Your key for otari.ai. It stays on this page and goes only there.</label></p>
-          <input id="own-key" type="password" autocomplete="off">
+          <input id="own-key" data-agent-check="key" type="password" autocomplete="off">
         </details>
         <!--/own-key-->
       </form>
