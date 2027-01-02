@@ -43,14 +43,17 @@ for (const [code, joints] of Object.entries(JSON.parse(read("tests/agents/fixtur
   });
 }
 
-test("the card on a full new knee comes before the one on a partial knee, unless somebody has that", () => {
+// The lesson was tested after a partial new knee only, and its card says so itself. The card on a full one comes right after it.
+test("whoever asks what helps them kneel reads about the tested lesson first, and about a full new knee next", () => {
   const first = (about) =>
     findCards(CARDS.E, new Words(catalogue), { joint: "knee", about })
       .map(({ ref }) => ref)
       .filter((ref) => ["E01", "E02"].includes(ref));
   for (const about of ["Can lessons help me kneel again?", "What helps with kneeling after a new knee?", "knee-kneel"])
-    assert.deepEqual(first(about), ["E02", "E01"], about);
+    assert.deepEqual(first(about), ["E01", "E02"], about);
   assert.equal(first("I have a partial knee. What helps with kneeling?")[0], "E01");
+  assert.equal(first("I have a full new knee. What helps with kneeling?")[0], "E02");
+  assert.match(CARDS.E.find(({ ref }) => ref === "E01").says, /After a full new knee, we found no proper test\./);
 });
 
 const firstCard = (text, joint) => {

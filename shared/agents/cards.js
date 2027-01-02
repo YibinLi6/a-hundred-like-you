@@ -30,11 +30,17 @@ function fitOfTopics(card, { asked, told }) {
   }, 0);
 }
 
-// Most people get a full new knee. What is known about a partial one comes after that, unless they name it.
+// Most people get a full new knee. What is known about a partial one comes after that, unless they name it. And whoever asks
+// what helps reads first about something that has been tested.
 const FOR_FEW = "partial knee",
+  UNTESTED = "not tested yet",
   A_LITTLE = 0.05;
 const lessFor = (card, { asked, told }) =>
-  topicsOf(card).includes(FOR_FEW) && ![...asked, ...told].includes(FOR_FEW) ? A_LITTLE : 0;
+  card.kind === UNTESTED
+    ? 2 * A_LITTLE
+    : topicsOf(card).includes(FOR_FEW) && ![...asked, ...told].includes(FOR_FEW)
+      ? A_LITTLE
+      : 0;
 
 // The same for the goals of a card, for a request that has a goal and no topic: "Standing up from a chair".
 const FEW_GOALS = 4; // a card with more is about everything
