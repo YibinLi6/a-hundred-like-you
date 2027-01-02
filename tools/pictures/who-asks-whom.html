@@ -156,13 +156,13 @@ poster((pen, { width, height, number }) => {
 
   /** The other way round: somebody else's website asks ours. An agent is there for them that our visitors never meet. */
   function others() {
-    const ground = height - 12, look = { size: 206 }, grey = { dark: "#8E8AA8" }, ASKS = 480, GETS = 846;
+    const ground = height - 12, look = { size: 206 }, grey = { dark: "#8E8AA8" }, ASKS = 450, GETS = 866;
     box(0, OTHERS, width, height - OTHERS, FLOOR);
     say(["Any agentic", "website can", "ask ours"], SIDE, OTHERS + 76, { size: 50, name: true, colour: WHITE, leading: 57 });
     reach(ASKS, ground, { ...look, who: 57, colours: on(FLOOR, [WHITE, YELLOW, "#3D86D6", "#E8604C"], grey) });
     reach(GETS, ground, { ...look, who: 22, facing: "left", colours: on(FLOOR, OURS, grey) });
     desk(GETS + 28, GETS + 244, height, 100, ["Our agent", "answers them"], { ground: FLOOR, colour: YELLOW, ink: INK });
-    slip(["How many like her can", "kneel after a new knee?"], ASKS, GETS, ground - 116);
+    slip(["How many women with a", "disability who can\u2019t kneel", "now can, after a new knee?"], ASKS, GETS, ground - 116);
     slip([`${number("example")} of 100 could kneel down`, "and get up again with little", "or no difficulty."], GETS + 268, width - SIDE, ground - 116);
   }
 

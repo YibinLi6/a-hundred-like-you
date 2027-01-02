@@ -4,7 +4,7 @@
 
 ![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among sunflowers. At the foot the guide says: “You wrote ‘get down to plant my sunflowers’ and ‘there’s nobody in the house to help me up’. Shall I ask three other websites?” It holds out three letters, to the recovery desk, the evidence desk and Sow Clock, another team’s website, and every word of them can be read.](docs/pictures/answer.png)
 
-**[Open the site](https://a-hundred.like-you.workers.dev)** · [See a finished answer](https://a-hundred.like-you.workers.dev/?example) · [Watch one visit, 96 seconds](https://a-hundred.like-you.workers.dev/visit/) · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
+**[Open the site](https://a-hundred.like-you.workers.dev)** · [See a finished answer](https://a-hundred.like-you.workers.dev/?example) · [Watch one visit, 100 seconds](https://a-hundred.like-you.workers.dev/visit/) · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
 
 For whoever reads the code: [who asks whom](#who-asks-whom) · [run it](#run-it-on-your-computer) · [what is where](#what-is-where) · [nine files worth opening](#nine-files-worth-opening) · [what it can't tell you](#what-it-cant-tell-you)
 
@@ -43,7 +43,7 @@ Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el
 
 ## Who asks whom
 
-![On the left our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, our website on research, the recovery desk, our website on recovery, and Sow Clock, by another team. Below that, one answer becomes the next question: Sow Clock says 0 to 2 weeks after the last spring frost, the go-between makes of it "When can people kneel again after a new knee?", and after a yes this goes to the recovery desk. At the foot another website asks ours how many people like her can kneel, and our agent answers: 12 of 100.](docs/pictures/who-asks-whom.png)
+![On the left our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, our website on research, the recovery desk, our website on recovery, and Sow Clock, by another team. Below that, one answer becomes the next question: Sow Clock says 0 to 2 weeks after the last spring frost, the go-between makes of it "When can people kneel again after a new knee?", and after a yes this goes to the recovery desk. At the foot another website asks ours how many women with a disability who can't kneel now can, after a new knee, and our agent answers: 12 of 100.](docs/pictures/who-asks-whom.png)
 
 There are 259 agentic websites: ours, the evidence desk, the recovery desk and the 256 hospital desks. Each has a web address of its own, and at nine more stand the code that the desks of a region share and a second copy of their tables. All of them run on the official browser runtime of the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web), unmodified.
 
