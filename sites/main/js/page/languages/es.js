@@ -76,7 +76,7 @@ const sentences = {
 
   "Where the numbers come from": "De dónde salen los números",
   "Before a new hip or knee, the NHS asks: does pain bother you in bed at night? And for a knee: can you kneel? About six months later it asks again.": "Antes de una prótesis de cadera o de rodilla, el NHS pregunta: ¿le molesta el dolor por la noche en la cama? Y si es de rodilla: ¿puede arrodillarse? Unos seis meses después vuelve a preguntar.",
-  "NHS England publishes the answers without names. We count them: {1} operations from {2} to {3}. Of all who had the operation, {4} answered both times and are counted here.": "NHS England publica las respuestas sin nombres. Nosotros las contamos: {1} operaciones, de {2} a {3}. De todas las personas operadas, {4} respondieron las dos veces y se cuentan aquí.",
+  "NHS England publishes the answers without names. We count them: {1} operations from {2} to {3}. Of all who had the operation, {4} are counted here: they answered both times and could be matched to their hospital record.": "NHS England publica las respuestas sin nombres. Nosotros las contamos: {1} operaciones, de {2} a {3}. De todas las personas operadas, aquí se cuentan {4}: respondieron las dos veces y se pudieron unir sus respuestas con su historial del hospital.",
   "About six months later": "Unos seis meses después",
   "Most hospitals know too few people like you": "La mayoría de los hospitales tienen datos de muy pocas personas como usted",
   "A typical patient finds {1} people like them at their own hospital. In all of England there are {2}.": "Lo típico es encontrar a {1} personas parecidas en el propio hospital. En toda Inglaterra hay {2}.",
