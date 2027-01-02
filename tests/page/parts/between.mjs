@@ -337,6 +337,24 @@ export function between(world) {
     assert.equal((await nextOf(page)).state, "answered");
   });
 
+  test("whoever stops while the desk's page is still loading, and asks again, has the card in a moment", async (t) => {
+    const file = gate(),
+      page = await open(t, waits("kneel on one knee"), { expected: /ERR_ABORTED/ });
+    t.after(file.open);
+    await page.context().route(`${world.sites.origins.recovery}/bridge/bridge-actions.js`, async (route) => {
+      await file.step();
+      await route.continue().catch(() => {}); // the frame may be gone
+    });
+    const isLoading = page.waitForRequest(/bridge-actions/);
+    await button(page).click();
+    await isLoading;
+    await page.getByRole("button", { name: "Please stop" }).click();
+    await button(page).waitFor();
+    file.open();
+    await button(page).click();
+    await page.locator(`${PLACE} .leaf h3`).waitFor({ timeout: 8_000 }); // the runtime waits ten seconds for a frame that is gone
+  });
+
   test("whoever goes back while the desk is being asked stays where they are, and finds the card when they come back", async (t) => {
     const needs = "kneel without help",
       desk = gate(),
@@ -477,24 +495,6 @@ export function between(world) {
     for (const part of [KNEELING.title, KNEELING.says, MAY.replace("sunflowers", "beans")])
       assert.ok(words.includes(straight(part)), words);
     assert.ok(!words.includes("Make my plan"), words);
-  });
-
-  test("it fits into every window, with large letters, too, before the tap, after it and with the answer", async (t) => {
-    const needs = "stand on hard uneven ground"; // as long as it may be
-    for (const isThree of [false, true]) {
-      const desk = gate();
-      t.after(desk.open);
-      const page = isThree
-        ? (await askAllThree(t, { plant: "sweetcorn", writes: linesFor(needs) })).page
-        : await open(t, waits(needs));
-      await isThere(page, WHO_WROTE);
-      world.sites.model.when(needs, desk.step);
-      const look = async (state) => {
-        for (const [width, height, letters] of [
-          [1920, 1080, 16],
-          [1440, 900, 16],
-          [1366, 768, 16],
-          [1024, 768, 16],
     assert.match(words, /Advice from: .* and \d more /, "on paper, too, this sentence has an end");
     // A sheet may end anywhere. Columns break as sheets do, and there one can measure what lies where.
     await page.setViewportSize({ width: 794, height: 1123 }); // A4
@@ -514,6 +514,24 @@ export function between(world) {
       return found;
     }, PLACE);
     assert.deepEqual(hidden, [], "nothing lies on something else, wherever a sheet ends");
+  });
+
+  test("it fits into every window, with large letters, too, before the tap, after it and with the answer", async (t) => {
+    const needs = "stand on hard uneven ground"; // as long as it may be
+    for (const isThree of [false, true]) {
+      const desk = gate();
+      t.after(desk.open);
+      const page = isThree
+        ? (await askAllThree(t, { plant: "sweetcorn", writes: linesFor(needs) })).page
+        : await open(t, waits(needs));
+      await isThere(page, WHO_WROTE);
+      world.sites.model.when(needs, desk.step);
+      const look = async (state) => {
+        for (const [width, height, letters] of [
+          [1920, 1080, 16],
+          [1440, 900, 16],
+          [1366, 768, 16],
+          [1024, 768, 16],
           [768, 1024, 16],
           [390, 844, 16],
           [320, 568, 16],

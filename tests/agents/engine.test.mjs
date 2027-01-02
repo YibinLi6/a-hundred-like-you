@@ -20,15 +20,18 @@ const pause = (time) =>
 const hidden = () => [...frames].map(({ src }) => src);
 const askFor = (what) => ({ user_message: { text: what }, sly_data: {} });
 
-/** An engine whose page waits so long for each of the two, and whose model asks for one thing and then repeats what it got. */
-async function openEngine(patience) {
+/**
+ * An engine whose page waits so long for each of the two, and whose model asks for one thing and then repeats what it got.
+ * `stopped` gives the signal of whoever stops it.
+ */
+async function openEngine(patience, stopped = () => new AbortController().signal) {
   const engine = new SiteEngine(
     { originUrl: "http://localhost" },
     {
       slots: {},
       timeLimit: 60_000,
       patienceWith: (url) => patience[url],
-      stopped: () => new AbortController().signal,
+      stopped,
       askPartner: async () => "allow",
       partnerReply: ({ text, error }) => ({ text: error ? "No answer." : text, failed: Boolean(error) }),
       confirm: async () => true,
@@ -79,6 +82,27 @@ test("one whose page never opens takes nothing away from its neighbour that is s
     "its own hidden page is gone, and the other one is still there",
   );
   assert.match((await (await slow).invoke(askFor("beans"))).result, /beans/);
+});
+
+test("whoever stops while its page is loading, and asks again, gets the answer from that page", async () => {
+  putOnline(
+    keeper({
+      url: SLOW,
+      "bridge/bridge-actions.js": `await new Promise((resolve) => setTimeout(resolve, 300));\n${keeper().fileAt("https://wbavon.github.io/sow-clock/bridge/bridge-actions.js").body}`,
+    }),
+  );
+  let visitor = new AbortController();
+  const { find } = await openEngine({ [SLOW]: { toLoad: 4_000, toAnswer: 4_000 } }, () => visitor.signal);
+  const first = find(SLOW);
+  first.catch(() => {});
+  while (!hidden().length) await pause(5);
+  visitor.abort(new Error("They have stopped it."));
+  await assert.rejects(first, /No answer/);
+  assert.deepEqual(hidden(), [`${SHARED}/rxr/bridge/action-bridge.html`], "the runtime counts on it");
+  visitor = new AbortController();
+  assert.match((await (await find(SLOW)).invoke(askFor("beans"))).result, /beans/);
+  await pause(50);
+  assert.deepEqual(hidden(), []);
 });
 
 test("one that never answers stops nothing that its neighbour does", async () => {
