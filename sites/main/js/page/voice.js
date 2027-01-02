@@ -41,6 +41,7 @@ const DOING = {
   desk: t`Your hospital's desk is looking up its figure`,
 };
 const DESKS = ["evidence", "recovery"];
+const GARDEN = /\b(garden|allotment|jard[ií]n|huert[ao])|花园|花園|菜园|菜園|院子/i;
 /** How long a message waits for the agents to load, in milliseconds. After that it goes without them. */
 const PATIENCE = 6000;
 
@@ -106,6 +107,10 @@ export function openVoice(page, { base, saved = null }) {
       },
     };
   }
+
+  /** Somebody who wants to do something in a garden again. For them another team's website knows more than ours: ../../neighbours.json. */
+  const isGardening = () =>
+    agents.mode !== "none" && visit.goals.some(({ state, quote }) => state !== "dropped" && GARDEN.test(quote ?? ""));
 
   let shownOnce = false; // the settings are offered once, not after every message
 
@@ -464,6 +469,7 @@ export function openVoice(page, { base, saved = null }) {
       }
       if (before?.view === "listening" && place.scene === "arrive" && !place.view) agents.stop(); // they went back to change their words
       guide.box(place.scene !== "arrive" || Boolean(place.view));
+      guide.example(isGardening() ? t`Ask the guide, for example “When can I plant sunflowers?”` : undefined);
       const next =
         place.scene === "answer" && !place.view && !place.everyone && page.after(place.question).place.question;
       offer.moved(place, {

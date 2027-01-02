@@ -1291,6 +1291,7 @@ const sentences = {
   "You: {1}": "Usted: {1}",
   "This page": "Esta página",
   "Ask the guide, for example “When can I drive again?”": "Pregunte a la guía, por ejemplo: «¿Cuándo podré volver a conducir?»",
+  "Ask the guide, for example “When can I plant sunflowers?”": "Pregunte a la guía, por ejemplo: «¿Cuándo puedo plantar girasoles?»",
   "Ask the guide": "Pregunte a la guía",
   "Send": "Enviar",
   "Please stop": "Pare, por favor",

@@ -90,6 +90,13 @@ async function tell(page, words, box = "#say") {
   await page.keyboard.press("Enter");
 }
 
+/** What the empty message box suggests, for the eye. For the ear it says the same. */
+async function hint(page) {
+  const shown = await page.locator("#guide-box").getAttribute("placeholder");
+  assert.equal(await page.locator('label[for="guide-box"]').textContent(), shown);
+  return shown;
+}
+
 /** Each website that was asked, as the list of them shows it: [text]. */
 async function whoWasAsked(page) {
   await page.locator("#asked").click();
@@ -118,6 +125,11 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
 
     await goBack(page, "heard");
     assert.match(await textOf(page, "#heard"), /kneel in my garden again/);
+    assert.match(
+      await hint(page),
+      /“When can I plant sunflowers\?”/,
+      "whoever wants to be in a garden again reads what one could ask",
+    );
     await tell(page, "And potatoes?", "#guide-box");
     assert.equal((await answerOn(page)).seen, "That is not on Sow Clock's list, so I asked nobody.");
     assert.equal(
@@ -145,6 +157,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     assert.ok((await whoWasAsked(page))[0].includes(says));
     await goBack(page, "heard", "Volver");
     assert.match(await textOf(page, "#heard"), /volver a arrodillarme/);
+    assert.match(await hint(page), /«¿Cuándo puedo plantar girasoles\?»/);
   });
 
   test("one that never answers is named, and nobody waits long for it", async (t) => {
@@ -154,6 +167,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     const started = Date.now();
     assert.match((await answerOn(page)).seen, /^Sow Clock did not answer, so I don't know what it would say\./);
     assert.ok(Date.now() - started < 25_000, "20 seconds, and a little for a busy computer");
+    assert.match(await hint(page), /“When can I drive again\?”/, "nobody has spoken of a garden of theirs");
     assert.equal(
       await page.locator("#guide .caption a").first().getAttribute("href"),
       "https://wbavon.github.io/sow-clock/",

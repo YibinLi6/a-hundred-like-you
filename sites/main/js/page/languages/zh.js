@@ -1243,6 +1243,7 @@ const sentences = {
   "You: {1}": "您：{1}",
   "This page": "本页",
   "Ask the guide, for example “When can I drive again?”": "问问助手，比如“我什么时候能重新开车？”",
+  "Ask the guide, for example “When can I plant sunflowers?”": "问问助手，比如“向日葵什么时候能种？”",
   "Ask the guide": "问助手",
   "Send": "发送",
   "Please stop": "请停止",

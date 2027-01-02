@@ -8,6 +8,7 @@
 //   guide.hush();                                   takes the caption away
 //   guide.step(button);                             the page's own way on, beside the message box. null takes it away
 //   guide.box(false);                               hides the message box, for a page with its own
+//   guide.example(words);                           what the empty box says, with something else one could ask
 //
 // It knows the Agents class of shared/agents and nothing else about the site.
 
@@ -110,7 +111,9 @@ export function mountGuide(
     dataset: { agentCheck: "input" },
   });
   const button = el("button", { class: "btn", type: "submit", dataset: { agentCheck: "send" } }, say.send);
-  const form = el("form", { method: "dialog" }, el("label", { class: "ears", for: box.id }, say.box), box, button);
+  let hint = say.box; // what stands in the empty box, and what it is called for whoever listens
+  const name = el("label", { class: "ears", for: box.id }, hint);
+  const form = el("form", { method: "dialog" }, name, box, button);
   element.classList.add("guide", "floor");
   element.tabIndex = -1; // see keepFocus in guide-caption.js
   asks?.classList.add("guide-asks");
@@ -132,11 +135,13 @@ export function mountGuide(
   }
   document.addEventListener("focusin", () => requestAnimationFrame(keepInSight));
 
+  const sayHint = () => label(box, "placeholder", form.clientWidth < NARROW ? say.boxNarrow : hint);
+
   // When the width changes, the words fall differently.
   let wide = 0;
   onResize([element, form], () => {
     keepRoom();
-    label(box, "placeholder", form.clientWidth < NARROW ? say.boxNarrow : say.box);
+    sayHint();
     if (wide === element.clientWidth) return;
     wide = element.clientWidth;
     caption.fitAgain();
@@ -329,6 +334,11 @@ export function mountGuide(
     box(visible) {
       isShown = visible;
       showForm();
+    },
+    example(words = say.box) {
+      if (words === hint) return;
+      fill(name, (hint = words));
+      sayHint();
     },
     /** On a phone it stands between the words and the message box, and leaves the words two lines, so that the bar stays low. */
     step(button) {
