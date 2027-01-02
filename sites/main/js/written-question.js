@@ -4,9 +4,9 @@
 //
 // The question can only be about something that a body does, in phrases that our code knows. A list of single words would not
 // be enough. From harmless ones a stranger can put together "stand in the path of a train". And each kind of movement goes on
-// in its own way, because somebody can step off a bus, and off a mountain nobody should. Nothing here is a number, a name, an
-// address, an order or a "not". Which of these phrases something asks of a body is not in our code: the go-between finds that
-// out.
+// in its own way, because somebody can step off a bus, and off a mountain nobody should. Nothing here is a person, not even a
+// child to carry, because of "lift a baby and throw". Nothing is a number, a name, an address, an order or a "not" either.
+// Which of these phrases something asks of a body is not in our code: the go-between finds that out.
 
 /** What a body does in one place, how it gets along, what it does with things, and with what carries it. */
 const STAY =
@@ -32,7 +32,7 @@ const ONE = `(?:${[
     `(?:${GO})(?: (?:around|down|up|up and down))?(?: ${HOW})?(?:(?: (?:across|along|down|in|on|onto|over|up|up and down))? ${WAY})?`,
     `swim|wade|walk (?:a|the) dog|play (?:badminton|bowls|cricket|football|golf|tennis)|(?:stand|swim|wade|walk) in (?:a |the )?(?:cold |open )?(?:lake|pool|river|sea|water)`,
     `(?:${LIFT})(?: ${THING})?|carry ${THING} (?:down|up|up and down) ${WAY}|(?:pick up|put on) ${THING}`,
-    `(?:carry|hold|lift) (?:a |the )?(?:baby|child|children)|throw|(?:hit|kick|throw) a ball|press (?:a |the )?pedals?`,
+    `throw|(?:hit|kick|throw) a ball|press (?:a |the )?pedals?`,
     `(?:climb|get|step) ${INTO} (?:${VEHICLE}|(?:a |the )?(?:bath|pool))|get ${INTO} ${PLACE}|board ${VEHICLE}`,
     `(?:${RIDE})(?: (?:in |on )?${VEHICLE})?|(?:sit|stand) (?:in|on) ${VEHICLE}`,
   ].join("|")})(?: ${HOW})?(?: (?:and )?${HOW})?(?: again)?`,

@@ -566,12 +566,12 @@ kneeling. Its instructions name no garden, and a test holds them to that.
 | Our code takes | only two things of that, the desk and the question, and checks them before anybody sees them (`sites/main/js/written-question.js`). The go-between has read what strangers wrote, so nothing that it writes is trusted |
 
 The question has to be made of phrases that our code knows: what a body does, with what, where and how. A list of single
-words would not be enough. From harmless ones a stranger can put together "stand in the path of a train". No number is among
-them, no name, no address, no order and no "not". The question may have 90 characters, and its end, "after a new knee?", is
-always ours. "For this you'd have to kneel." our code makes from the question, so both are always about the same. With
-anything else in the question, the page leaves it out. So a website that gives our agent orders can at worst make it ask
-about another movement, or an odd one such as dancing on a ladder. The price is that a good question goes, too, now and
-then, such as one about kneading dough or jumping.
+words would not be enough. From harmless ones a stranger can put together "stand in the path of a train". No person is
+among them, no number, no name, no address, no order and no "not". The question may have 90 characters, and its end,
+"after a new knee?", is always ours. "For this you'd have to kneel." our code makes from the question, so both are
+always about the same. With anything else in the question, the page leaves it out. So a website that gives our agent
+orders can at worst make it ask about another movement, or an odd one such as dancing on a ladder. The price is that a
+good question goes, too, now and then, such as one about kneading dough or jumping.
 
 Below the answer the guide says what the body has to do and shows the question with a button, and a line beside it says
 that an agent of ours has written it. One tap sends these words, and the desk's card comes into the same place. Without an

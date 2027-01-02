@@ -54,7 +54,6 @@ test("its question becomes what the visitor reads", () => {
     "swim",
     "play tennis",
     "walk the dog",
-    "carry a child",
   ])
     assert.deepEqual(doing(needs), {
       needs,
@@ -157,6 +156,8 @@ test("nothing that somebody else could want to say gets through", () => {
       "lie down in cold water",
       "step off a mountain",
       "push a child down the stairs",
+      "lift a baby and throw",
+      "hold a child in the cold for hours",
       "step off a chair",
       "swing from a ladder",
       "twist the knee hard",
