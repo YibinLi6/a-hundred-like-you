@@ -106,7 +106,7 @@ test("nothing that it is told is about gardening, or says what something of that
 });
 
 test("a long answer is read as far as the page shows it, and a long wish as far as an offer quotes it", async () => {
-  const wish = `${WANTS} ${"and sowing them again ".repeat(30)}`.trim(),
+  const wish = `${WANTS} ${"with my old neighbours ".repeat(30)}`.trim(),
     { says, entry } = await visitWith({
       says: `Carrots are sown outdoors before the last frost. ${"They like light soil and some water. ".repeat(140)}`.trim(),
       message: `${wish}. It is my new knee. When can I sow carrots?`,
@@ -115,6 +115,9 @@ test("a long answer is read as far as the page shows it, and a long wish as far 
   const [{ messages }] = model.readAbout("Carrots are sown outdoors before the last frost.");
   assert.ok(says.length > 5000);
   assert.ok(messages[1].content.includes(entry.reply.text));
+  const [, quoted] = messages[1].content.match(/in their own words: "(.*)"/);
+  assert.match(quoted, /^I miss sowing my carrots with my old .* …$/);
+  assert.ok(quoted.length > 100 && quoted.length <= 122, `${quoted.length} characters of ${wish.length}`);
   assert.ok(messages[1].content.length < entry.reply.text.length + 300, `${messages[1].content.length} characters`);
 });
 
