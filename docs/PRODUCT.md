@@ -241,12 +241,12 @@ when the answer isn't there already. *Yes* sends "There are stairs at home." and
 *Who did what* keeps the whole list: which desks, what was sent, what came back, and how much the AI read
 and wrote.
 
-**It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in March. What
+**It asks other teams, too.** Beside the advice on kneeling stands a question: *My operation is in February. What
 could I sow once I may kneel again?* One tap asks Sow Clock, a website of another team, for its list of what
 can be sown when. Then the plants for that month stand there, drawn, with the days until the first harvest and
 the months in which they would be ready. Those months are our own sum, and the page says so. Nothing about the
 visitor goes there, and nothing of that website is loaded before the tap. It needs no AI, and the guide answers
-the same question when it is typed. The list is about spring. So for an operation from April to December the page
+the same question when it is typed. The list is about spring. So for an operation from March to December the page
 says that there is nothing on it for the month in question, and whoever types the question hears about the next April.
 
 The guide can also ask the agents of other teams' websites: Sow Clock's when a single plant can be sown, and
