@@ -17,8 +17,8 @@ const THINGS =
 const WORD = `(?:${MOVES}|${BESIDE}|(?:${THINGS})(?:e?s)?)`,
   NEEDS = new RegExp(`^(?:${MOVES})(?: ${WORD})*$`),
   ASKS = new RegExp(`^(?:When|How|How soon|How long) can people(?:,? ${WORD})+$`);
-/** So many characters have room in one line each. */
-const MOST = { needs: 30, question: 90 };
+/** So many characters have room in one line each, and so many it takes at most for its three lines. */
+const MOST = { needs: 30, question: 90, all: 300 };
 
 /**
  * What it has written, as { needs, desk, question }. Null when it has found nothing to ask, and when anything is wrong.
@@ -28,6 +28,7 @@ const MOST = { needs: 30, question: 90 };
  * :param name: the name of the website whose answer it has read
  */
 export function questionIn(said, { joint, name }) {
+  if (said.length > MOST.all) return null;
   const after = (title) => new RegExp(`^${title}: *(.*?)[.?]*$`, "m").exec(said)?.[1] ?? "";
   const needs = after("NEEDS").replace(/^[A-Z]/, (letter) => letter.toLowerCase()),
     desk = after("ASK").toLowerCase(),
@@ -35,11 +36,12 @@ export function questionIn(said, { joint, name }) {
   const isAbout = (move) => new RegExp(`\\b${move}\\b`).test(asks);
   // Our code knows best whose joint it is, so the end of the question is always ours.
   const question = `${asks} after a new ${joint}?`;
-  return NEEDS.test(needs) &&
-    needs.length <= MOST.needs &&
-    ["recovery", "evidence"].includes(desk) &&
-    ASKS.test(asks) &&
+  // Their length comes first: with "step step step …" the patterns would keep the page busy for hours.
+  return needs.length <= MOST.needs &&
     question.length <= MOST.question &&
+    NEEDS.test(needs) &&
+    ASKS.test(asks) &&
+    ["recovery", "evidence"].includes(desk) &&
     needs.match(new RegExp(`\\b(?:${MOVES})\\b`, "g")).some(isAbout) &&
     !`${needs} ${question}`.toLowerCase().includes(name.toLowerCase())
     ? { needs, desk, question }
