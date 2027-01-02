@@ -1403,11 +1403,10 @@ const sentences = {
   "{1} knows nothing of hips.": "{1} no sabe nada de caderas.", // not read yet
   "Shall I ask our recovery desk?": "¿Pregunto a nuestra página de recuperación?", // not read yet
   "Shall I ask our evidence desk?": "¿Pregunto a nuestra página de investigación?", // not read yet
-  "In England, {1} go in in May.": "En Inglaterra, mayo es el mes para sembrar {1}.", // not read yet
-  "In England, {1} goes in in May.": "En Inglaterra, mayo es el mes para sembrar {1}.", // not read yet
-  "In England, {1} go in in April.": "En Inglaterra, abril es el mes para sembrar {1}.", // not read yet
-  "In England, {1} goes in in April.": "En Inglaterra, abril es el mes para sembrar {1}.", // not read yet
-  "In England, {1} go in in April or May.": "En Inglaterra, abril y mayo son los meses para sembrar {1}.", // not read yet
+  "In England, May is the month for sowing {1}.": "En Inglaterra, mayo es el mes para sembrar {1}.", // not read yet
+  "In England, April is the month for sowing {1}.": "En Inglaterra, abril es el mes para sembrar {1}.", // not read yet
+  "In England, April and May are the months for sowing {1}.": "En Inglaterra, abril y mayo son los meses para sembrar {1}.", // not read yet
+  "One of our agents wrote this from the answer above. We send nothing else.": "Uno de nuestros agentes ha escrito esto a partir de la respuesta de arriba. No enviamos nada más.", // not read yet
   "When can I sow {1}, counted from the last spring frost?": "¿Cuándo puedo sembrar {1}, contando desde la última helada de primavera?", // not read yet
   "Ask two other websites": "Consultar otras dos webs",
   "Ask another team's website": "Consultar la web de otro equipo",

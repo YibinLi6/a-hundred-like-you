@@ -27,8 +27,6 @@ const KNOWS_NOTHING = {
   hip: (name) => t`${name} knows nothing of hips.`,
 };
 const SHALL_I = { recovery: t`Shall I ask our recovery desk?`, evidence: t`Shall I ask our evidence desk?` };
-/** One of these goes in, and all others go in: "basil goes in", "beans go in". */
-const AS_ONE = new Set(["basil", "sweet-corn", "lettuce", "spinach", "kale"]);
 
 export function between(page) {
   const { visit, voice } = page,
@@ -65,9 +63,8 @@ export function between(page) {
       el(
         "div",
         { class: "row" },
-        state === "sent"
-          ? el("p", {}, whileAsking([{ site: { kind: desk } }]), t`.`)
-          : [place.button, el("p", {}, t`We send only this question.`)],
+        state === "sent" ? el("p", { class: "asking" }, whileAsking([{ site: { kind: desk } }]), t`.`) : place.button,
+        el("p", {}, t`One of our agents wrote this from the answer above. We send nothing else.`),
       ),
     );
   }
@@ -101,26 +98,21 @@ export function between(page) {
               el("p", {}, joined([nothingThere(named(site, visit.finder.language).short), mayKnow])),
             ),
       ),
-      ifPlanned(entry, el("div", { class: "to-plan" }, whenItGoesIn(entry), toPlan())),
+      ifPlanned(entry, el("div", { class: "to-plan" }, whatItShows(entry), toPlan())),
     ];
   }
 
-  /** "In England, sunflowers go in in May.", for plants of which we know that. */
-  function whenItGoesIn({ site, what }) {
-    const plants = site === SOW_CLOCK ? [...plantsIn([what])] : [],
+  /** What their plan is good for now. Of the plants that they asked Sow Clock about we know the month here. */
+  function whatItShows({ site, what }) {
+    if (site !== SOW_CLOCK) return null;
+    const plants = [...plantsIn([what])],
+      names = namesOf(plants.map((id) => ({ id }))),
       [from, to] = monthsFor(plants);
-    if (!from) return null;
-    const names = namesOf(plants.map((id) => ({ id }))),
-      isOne = plants.length === 1 && AS_ONE.has(plants[0]);
     const when = to
-      ? t`In England, ${names} go in in April or May.`
+      ? t`In England, April and May are the months for sowing ${names}.`
       : from === 4
-        ? isOne
-          ? t`In England, ${names} goes in in April.`
-          : t`In England, ${names} go in in April.`
-        : isOne
-          ? t`In England, ${names} goes in in May.`
-          : t`In England, ${names} go in in May.`;
+        ? t`In England, April is the month for sowing ${names}.`
+        : from && t`In England, May is the month for sowing ${names}.`;
     return el("p", {}, together(when, t`Your plan shows whether the two fit.`));
   }
 

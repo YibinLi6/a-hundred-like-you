@@ -375,8 +375,9 @@
 .between .clerk { grid-area: 1 / 2 / span 2; }
 .together { align-items: flex-start; gap: .75rem; padding-bottom: 1.25rem; }
 .together h2 { font-size: 2.25rem; }
-.together .row { flex-wrap: nowrap; align-items: center; min-height: var(--touch); } /* nothing moves when the button goes */
-.together .row p { font-size: 1.125rem; line-height: 1.25; }
+.together .row { align-items: center; }
+.together .row p { flex: 1 1 17rem; font-size: 1.125rem; line-height: 1.25; }
+.together .row .asking { flex: none; align-content: center; min-height: var(--touch); } /* in the place of the button, so that nothing moves */
 .to-plan { display: grid; justify-items: start; gap: .75rem; font-size: 1.25rem; line-height: 1.42; }
 /* Below the papers of one of three the desk stands above its card, as on a phone. */
 @media screen and (min-width: 60.01rem) {

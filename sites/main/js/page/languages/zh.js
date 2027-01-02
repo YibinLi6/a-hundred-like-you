@@ -1355,11 +1355,10 @@ const sentences = {
   "{1} knows nothing of hips.": "{1}对髋关节一无所知。", // not read yet
   "Shall I ask our recovery desk?": "要我去问我们的康复网页吗？", // not read yet
   "Shall I ask our evidence desk?": "要我去问我们的医学研究网页吗？", // not read yet
-  "In England, {1} go in in May.": "在英格兰，{1}在5月播种。", // not read yet
-  "In England, {1} goes in in May.": "在英格兰，{1}在5月播种。", // not read yet
-  "In England, {1} go in in April.": "在英格兰，{1}在4月播种。", // not read yet
-  "In England, {1} goes in in April.": "在英格兰，{1}在4月播种。", // not read yet
-  "In England, {1} go in in April or May.": "在英格兰，{1}在4月或5月播种。", // not read yet
+  "In England, May is the month for sowing {1}.": "在英格兰，{1}在5月播种。", // not read yet
+  "In England, April is the month for sowing {1}.": "在英格兰，{1}在4月播种。", // not read yet
+  "In England, April and May are the months for sowing {1}.": "在英格兰，{1}在4月和5月播种。", // not read yet
+  "One of our agents wrote this from the answer above. We send nothing else.": "这个问题是我们的一个AI助手根据上面的回答写的。除此之外，我们什么都不发。", // not read yet
   "When can I sow {1}, counted from the last spring frost?": "从春季最后一次霜冻算起，我什么时候可以播种{1}？", // not read yet
   "Ask two other websites": "问另外两个网站",
   "Ask another team's website": "问另一个团队的网站",
