@@ -75,7 +75,7 @@ export class GoBetween {
     this.#agents.emit("go-between", { entry });
   }
 
-  /** A website has answered. The go-between reads what another team's says, in English and once, as soon as the joint is known. */
+  /** A website has answered. The go-between reads what another team's says, once, when it is in English and the joint is known. */
   async notice(entry) {
     const { log, heard } = this.#agents,
       { joint, finder } = this.#visit,
