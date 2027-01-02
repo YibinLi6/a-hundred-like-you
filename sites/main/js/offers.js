@@ -234,7 +234,7 @@ export class Offers {
   #told = new Map(); // what they told about their life > their words for it
   #settled = new Set(); // what is being asked about just now, or what the visitor would rather not ask
   #answers = new Map(); // "evidence goal:knee-kneel" > the cards that this desk has sent about it, by their references
-  #made = new Map(); // id > { desk, request, about }, an offer that was made
+  #made = new Map(); // id > { desk, request, about, by }, an offer that was made. `by` is the agent that has worded it, if our code hasn't
   #garden;
 
   /** :param garden: gives Sow Clock, as neighbours.js has it, or null while it can't be asked */
@@ -300,14 +300,23 @@ export class Offers {
       all = new Set([...named, ...(told ? plantsIn([told]) : [])]),
       plants = Object.keys(PLANTS).filter((id) => all.has(id));
     if (plants.length === 0) return null;
-    // Their words for the goal say it best, if the plant stands there.
-    const quote =
-      goals.find((goal) => goal.quote && plantsWanted([goal.quote]).size > 0)?.quote ??
-      told ??
-      this.#wishIn(sentences.join(" "));
     const says = t(garden.letter.replace("{word}", "{1}"), namesOf(plants.slice(0, 3).map((id) => ({ id })))),
       request = inEnglish(says);
-    return { id: request, desk: GARDEN, request, says, gets: null, quote, about: [PLANT] };
+    return { id: request, desk: GARDEN, request, says, gets: null, quote: this.wish, about: [PLANT] };
+  }
+
+  /** What they want to do again, in their own words, as an offer to another team's website quotes it. Null while they have named nothing. */
+  get wish() {
+    const { goals, words } = this.#visit,
+      quoted = goals.filter(({ quote }) => quote);
+    // Their words for the goal say it best, if the plant stands there.
+    return (
+      quoted.find(({ quote }) => plantsWanted([quote]).size > 0)?.quote ??
+      this.#told.get(PLANT) ??
+      this.#wishIn(words.flatMap(sentencesOf).join(" ")) ??
+      quoted.find(({ state }) => state === "kept")?.quote ??
+      null
+    );
   }
 
   /**
@@ -340,11 +349,23 @@ export class Offers {
     return this.#answers.get(`${desk} ${goalKey(questionId)}`);
   }
 
+  /** Whether a desk has answered this question already, or everything that it is about. */
+  isAnswered(desk, request) {
+    const about = this.#aboutIn(desk, request),
+      has = (one) => this.#answers.has(`${desk} ${one}`);
+    return has(request) || (about.length > 0 && about.every(has));
+  }
+
+  /** A question to a desk that `by` has written, an agent of ours: one more offer, so that a yes can send it. Its id is the question, too. */
+  add(desk, request, by) {
+    this.#make([{ id: request, desk, request, by, about: [request, ...this.#aboutIn(desk, request)] }]);
+  }
+
   // The same words can be about two things, such as stairs at home and stairs as a goal.
   #make(offers) {
     return offers.map(({ about, ...offer }) => {
-      const { id, desk, request } = offer;
-      this.#made.set(id, { desk, request, about: new Set([...(this.#made.get(id)?.about ?? []), ...about]) });
+      const { id, desk, request, by } = offer;
+      this.#made.set(id, { desk, request, by, about: new Set([...(this.#made.get(id)?.about ?? []), ...about]) });
       return offer;
     });
   }
@@ -410,12 +431,12 @@ export class Offers {
     return this.#made.has(id);
   }
 
-  /** An offer that was made: { desk, request, about }, or undefined. */
+  /** An offer that was made: { desk, request, about, by }, or undefined. */
   made(id) {
     return this.#made.get(id);
   }
 
-  /** Takes offers off the list, because the visitor said yes. Returns those that have no answer yet: { desk, request, about }. */
+  /** Takes offers off the list, because the visitor said yes. Returns those that have no answer yet: { desk, request, about, by }. */
   take(ids) {
     const taken = ids
       .map((id) => this.#made.get(id))

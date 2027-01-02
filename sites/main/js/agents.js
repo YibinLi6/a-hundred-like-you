@@ -9,6 +9,7 @@ import { goesFirst } from "../agents/language-files.js";
 import { referencesIn } from "../guard/references.js";
 import { visitActions } from "./actions.js";
 import { AskedBack, settled } from "./asked-back.js";
+import { GoBetween, resumed } from "./go-between.js";
 import { HospitalAsked, requestForHospital } from "./hospital-desk.js";
 import { getReady, learnLife } from "./life.js";
 import { Neighbours } from "./neighbours.js";
@@ -58,9 +59,10 @@ const PATIENCE = { free: 5_000, own: 12_000 };
 const NOTHING_NEW = { joint: "not said", goals: [], unasked: [], also: [] }; // then the words count
 
 /**
- * It has three more events than the others: "offers", when the guide offers to ask something else, "asks-back", when
- * there is news about what a desk asks back, and "decided", when the visitor has said yes or no to an offer:
- * { yes, sites: [{ kind, name }], quotes }, where quotes are what they had written that it is about. A turn has one more
+ * It has four more events than the others: "offers", when the guide offers to ask something else, "asks-back", when
+ * there is news about what a desk asks back, "go-between", when there is news about what our go-between makes of another
+ * team's answer, and "decided", when the visitor has said yes or no to an offer: { yes, sites: [{ kind, name }], quotes, by },
+ * where quotes are what they had written that it is about, and `by` the agent that had worded it, if our code hadn't. A turn has one more
  * part when the guide has offered to have studies looked up: `studies`, as StudiesAsked.next() returns it. And it has one
  * when the guide has offered to ask Sow Clock for its list: `sowing`, as Neighbours.offer has it.
  */
@@ -199,6 +201,8 @@ export class VisitAgents extends Agents {
     this.#hospital = new HospitalAsked(visit);
     /** What our recovery desk asks back, and what came of it. */
     this.askedBack = new AskedBack({ visit, offers: this.#offers, agents: this });
+    /** What another team's answer asks of their body, and who can tell when it can do that again. */
+    this.goBetween = new GoBetween({ visit, offers: this.#offers, agents: this });
     this.#studies = new StudiesAsked(visit);
     this.on("heard", ({ word }) => {
       if (word === "TALK") this.#takeBack(); // it is for people, and no AI gets it again
@@ -211,6 +215,7 @@ export class VisitAgents extends Agents {
         ({ kind, to, what }) => kind === "partner" && to === site?.host && what === request,
       );
       if (entry && !entry.asks) this.askedBack.notice(entry, { hasRoom: this.#hasRoom });
+      if (entry) this.goBetween.notice(entry);
     });
     this.on("change", () => this.#tellOffers());
     visit.on("change", ({ what }) => {
@@ -316,7 +321,7 @@ export class VisitAgents extends Agents {
       name,
     }));
     const quotes = offers.flatMap(({ about }) => [...about].flatMap((one) => this.#offers.wordsFor(one) || []));
-    this.emit("decided", { yes, sites, quotes: [...new Set(quotes)] });
+    this.emit("decided", { yes, sites, quotes: [...new Set(quotes)], by: offers[0]?.by });
   }
 
   #tellOffers() {
@@ -333,7 +338,7 @@ export class VisitAgents extends Agents {
   }
 
   restore({ offers, log = [], ...rest }) {
-    super.restore({ ...rest, log: settled(log) });
+    super.restore({ ...rest, log: settled(log).map(resumed) });
     this.#offers.restore(offers);
     this.knowNeighbours().catch(() => {});
   }
