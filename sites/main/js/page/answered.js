@@ -35,6 +35,12 @@ export function sayTook({ ms, byCode } = {}) {
   return byCode ? t`It answered in ${seconds} seconds.` : t`Its agent answered in ${seconds} seconds.`;
 }
 
+/** The words that went there, and that nothing else did. */
+export const onlyThis = (words) => [
+  t`We sent only this:`,
+  words.map((one) => [SPACE, el("q", { lang: langOf(one), dir: "auto" }, one)]),
+];
+
 /** So that whoever listens is there, too. */
 function goTo(part, title) {
   title.tabIndex = -1;
@@ -101,10 +107,6 @@ export function answered(page) {
       ]
     );
   }
-  const onlyThis = (words) => [
-    t`We sent only this:`,
-    words.map((one) => [SPACE, el("q", { lang: langOf(one), dir: "auto" }, one)]),
-  ];
 
   /** `first` is the first card of a desk whose cards begin further down. */
   function ofDesk(sender, first, deskNow) {

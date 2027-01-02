@@ -19,7 +19,13 @@ const WHO = { you: t`You`, page: t`This page` };
 /** What each of the three does here, whatever happens in a visit. */
 const EACH_DOES = t`You write, tap and allow. An AI reads and answers. This page counts, and checks what the AI says.`;
 const NO_AI = { wrote: t`No AI took part. The page went by the words it knows.`, tapped: t`No AI took part.` };
-const OURS = { goal_finder: t`Goal finder`, sheet_writer: t`Sheet writer`, guide: t`Guide`, listener: t`Safety check` };
+const OURS = {
+  goal_finder: t`Goal finder`,
+  sheet_writer: t`Sheet writer`,
+  guide: t`Guide`,
+  listener: t`Safety check`,
+  go_between: t`Go-between`,
+};
 /** What the listener has found. listener.js says what each of its words means. */
 const HEARD = {
   NO: t`There were none.`,
@@ -86,6 +92,8 @@ function saidByYou(act) {
       );
     case "pressed":
       return line(t`Tapped ${t`“${act.button}”`}.`);
+    case "sent it":
+      return line(t`Sent that question.`);
     case "answered back":
       return line(t`Answered “${t(QUESTIONS[act.question].asks)}” Only the answer went out.`);
     default:
@@ -137,6 +145,14 @@ function doneByAi(act, site) {
       return line(t`Kept that question back, because you had written “${act.because}”.`);
     case "wrote questions":
       return line(t`Wrote questions for your appointment.`);
+    case "read on":
+      return line(
+        act.desk
+          ? t`Read the answer of ${act.whose}, and wrote a question for ${DESKS[act.desk]}.`
+          : act.isRefused
+            ? t`Read the answer of ${act.whose}, and wrote a question.`
+            : t`Read the answer of ${act.whose}, and had nothing to ask.`,
+      );
     case "chose": {
       const whom = tools
         .filter((name) => !name.startsWith("website_"))

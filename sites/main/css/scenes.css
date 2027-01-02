@@ -357,17 +357,35 @@
 }
 
 .leaf { display: flex; flex-direction: column; padding: 1.125rem 1.625rem .75rem; border-radius: var(--cut-sheet); font-size: 1.25rem; line-height: 1.42; scroll-margin-top: .75rem; }
-.leaf:not(.quoted) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
+.leaf:not(.quoted):not(.floor) { --ground: #FFF; --ink: #1D1B2E; background: var(--ground); color: var(--ink); }
 .leaf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1.5rem; margin-bottom: .375rem; }
 .leaf h3 { font-size: 2.25rem; }
 .leaf-head p { order: 1; font: 600 1.25rem/1.35 var(--display); text-align: end; }
 .leaf-head span { display: block; }
 .leaf-head .words { margin-block: -.9rem; font: inherit; }
 .leaf > .leaf-ask { margin: .625rem -1.625rem 0; padding: .5rem 1.625rem .625rem; background: #F9C22E; font: 640 1.5rem/1.15 var(--display); letter-spacing: -.01em; }
-/* Our own piece below another website's answer (found.js): our paper, and no higher than what is in it. */
-.together { flex: none; align-items: flex-start; gap: .75rem; padding-bottom: 1.25rem; }
-.together[hidden] { display: none; }
+/* Our own piece below another website's answer (between.js): our paper, or the guide's ground when it asks something, and
+   no higher than what is in it. What comes back to that stands there like everything that a desk sends. */
+.between { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-bottom: 1.25rem; }
+.between:empty { display: none; }
+.between:focus { outline: none; }
+.between .from-site { grid-template-rows: auto minmax(0, 1fr); row-gap: .625rem; }
+.between .went { grid-area: 1 / 1; display: block; }
+.between .leaves { grid-area: 2 / 1; }
+.between .clerk { grid-area: 1 / 2 / span 2; }
+.together { align-items: flex-start; gap: .75rem; padding-bottom: 1.25rem; }
 .together h2 { font-size: 2.25rem; }
+.together .row { flex-wrap: nowrap; align-items: center; min-height: var(--touch); } /* nothing moves when the button goes */
+.together .row p { font-size: 1.125rem; line-height: 1.25; }
+.to-plan { display: grid; justify-items: start; gap: .75rem; font-size: 1.25rem; line-height: 1.42; }
+/* Below the papers of one of three the desk stands above its card, as on a phone. */
+@media screen and (min-width: 60.01rem) {
+  .leaves .between .from-site { display: flex; flex-direction: column; }
+  .leaves .between .clerk { position: static; align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin: 0; }
+  .leaves .between .clerk img { order: 1; height: 6rem; margin-block-end: -1px; margin-inline-start: -.1875rem; }
+  .leaves .between .sign { position: relative; z-index: 1; margin: 0; padding: .5rem .75rem .625rem; border-radius: var(--cut-sheet); }
+  .leaves .between .sign::before { content: none; }
+}
 .leaf-foot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0 2rem; margin-top: .75rem; line-height: 1.35; }
 .leaf-foot.brief { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .leaf-foot.brief > div { display: none; }
@@ -377,7 +395,7 @@
 .leaf-usual { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 2rem; margin: .5rem 0 .75rem; }
 
 /* Not our desk and not our paper, so neither is white or yellow. The largest word is whose they are. */
-[data-kind="partner"] .sign, [data-kind="partner"] .sign::before { background: var(--paper); color: var(--pen); --ring: var(--pen); }
+[data-kind="partner"] > .clerk .sign, [data-kind="partner"] > .clerk .sign::before { background: var(--paper); color: var(--pen); --ring: var(--pen); }
 .quoted { gap: .75rem; padding: 1.125rem 1.625rem 1.25rem; background: var(--paper); color: var(--pen); --ring: var(--pen); }
 .speaks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; }
 .speaks a { margin-block: -.5rem; padding-block: .5rem; font: 640 2.25rem/1.15 var(--display); letter-spacing: -.02em; }
@@ -460,6 +478,7 @@
   .leaf-head { display: block; }
   .leaf-head p { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
   .leaf h3, .together h2 { font-size: 1.75rem; }
+  .between .went { margin-block: .5rem .625rem; }
   .speaks a { display: none; } /* the name stands right above */
   .leaf > .leaf-ask { margin-inline: -1rem; padding-inline: 1rem; }
   .leaf-foot, .leaf-foot.brief, .leaf-usual { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
@@ -509,12 +528,12 @@
 /* On paper there is nobody who holds it, and nothing to tap. */
 @media print {
   .letters, .part:not(:has(article)):has(.letters) { display: none; }
-  .together { display: none; } /* it leads to another page */
+  .together:not(.floor), .together .row, .to-plan .btn { display: none; } /* they lead to another page, or send something */
   .given, .from-site { display: block; min-height: 0; padding: 0; }
   .asker { padding: 0; }
   .asker .btn, .visitor, .clerk img, .bubble, .answered, .sign .took { display: none; } /* the names of the first are buttons, and each desk has its own below */
   .clerk { position: static; margin: 1.5rem 0 .5rem; }
-  .sign, [data-kind="partner"] .sign { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); }
+  .sign, [data-kind="partner"] > .clerk .sign { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); }
   .sign::before { content: none; }
   .leaf > .leaf-ask { background: none; }
   .leaf { border: var(--line) solid var(--ink); box-shadow: none; break-inside: avoid; }
@@ -643,6 +662,7 @@
   .three .leaf-foot, .three .leaf-foot.brief, .three .leaf-usual { grid-template-columns: minmax(0, 1fr); row-gap: .5rem; }
   /* Its name and what it was asked stand above already. */
   .three .leaf.quoted :is(.speaks a, .was-asked) { display: none; }
-  .three .together { margin-top: .75rem; }
+  .three .between { margin-top: .75rem; }
   .three .together h2 { font-size: 1.75rem; }
+  .three .together blockquote { padding-inline: 1.125rem; font-size: var(--t-lead); }
 }

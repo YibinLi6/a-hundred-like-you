@@ -414,6 +414,7 @@ export async function start({ stage, arrive, base, hospital = null, kept = null 
   page.voice.agents.on("sent", keep); // "Who did what" knows of it after a reload, too, whether or not an answer came
   page.voice.agents.on("offers", keep); // a "No" to an offer counts after a reload, too
   page.voice.agents.on("asks-back", keep);
+  page.voice.agents.on("go-between", keep);
   page.sowClock.onChange(keep); // its list is asked for once in a visit
   // Early, so that the desks are there when the guide wants to ask one.
   (hospital === null ? page.partners() : comesFrom(hospital))

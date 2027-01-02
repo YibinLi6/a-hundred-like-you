@@ -170,8 +170,16 @@ export function whoPassedOn(asks) {
   return isPassedOn && asks.by === "guide" ? t`You hadn't said, so your guide passed it on.` : whatBecameOf(asks);
 }
 
+/** Who has written a question that came from the answer of another team's website: see ../go-between.js. */
+const sayWhoWrote = ({ after }) =>
+  after ? t`Our go-between read the answer of ${after}, and wrote this question. You sent it.` : null;
+
 export const ASKED = {
-  sites: { name: ({ site }) => fullName(site), whose: ({ whose }) => WHOSE[whose], more: sayAskedBack },
+  sites: {
+    name: ({ site }) => fullName(site),
+    whose: ({ whose }) => WHOSE[whose],
+    more: (entry) => sayAskedBack(entry) ?? sayWhoWrote(entry),
+  },
   ai: { reads: SAY.promise },
 };
 
