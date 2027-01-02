@@ -8,7 +8,7 @@ import { tell } from "../../ui/ears.js";
 import { t, together } from "../../ui/translate.js";
 import { KNEELING } from "../fridge-plan.js";
 import { monthsFor, NAME as SOW_CLOCK, plantsIn } from "../sow-clock.js";
-import { answered, howLong } from "./answered.js";
+import { answered, howLong, sayTook } from "./answered.js";
 import { nameOf, pageOf, WHOSE, WRITTEN_BY } from "./asking.js";
 import { bubble } from "./asks-back.js";
 import { hereOf, replyRef } from "./brought.js";
@@ -114,6 +114,7 @@ export function found(page) {
         url: entry.url,
         entry,
         refs: [replyRef(entry)],
+        took: sayTook(entry),
         leaves: () => theirWords(entry),
       })),
       ...visit.figures

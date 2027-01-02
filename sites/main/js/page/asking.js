@@ -76,7 +76,7 @@ function reminder(quote) {
  */
 export function offerOf(offers, { isHers = false } = {}) {
   // In the order in which they wrote them.
-  const inOrder = offers.toSorted((one, other) => one.at - other.at);
+  const inOrder = [...offers].sort((one, other) => one.at - other.at);
   const quotes = [...new Set(inOrder.map(({ quote }) => quote).filter(Boolean))].map(
     (quote) => t`“${reminder(quote)}”`,
   );

@@ -278,7 +278,11 @@ describe("one yes, three websites", { skip }, () => {
       "in the order of the letters",
     );
     assert.equal(await page.locator("#found .answered").isVisible(), false, "no row on top that says it twice");
-    assert.deepEqual(await page.locator("#found .went q").allInnerTexts(), [ALONE, KNEEL, LETTER]);
+    assert.match(
+      (await page.locator("#found .took").allInnerTexts()).join("|"),
+      /^(Its agent answered in [\d.]+ seconds\.\|?){3}$/,
+    );
+    assert.deepEqual((await page.locator("#found .went q").allInnerTexts()).filter(Boolean), [ALONE, KNEEL, LETTER]);
     const theirs = await page.locator("#found .from-site").nth(2).locator(".leaf.quoted").innerText();
     assert.ok(!theirs.includes("Sow Clock") && !theirs.includes("Our guide asked"), theirs);
     const piece = page.locator("#found .from-site").nth(2).locator(".together");

@@ -25,7 +25,11 @@ export function broughtBy(log, refs) {
 
 /** How long the website that sent these cards took for it, the way of the words there and back included. Null when nobody knows. */
 export function howLong(log, refs) {
-  const { ms, byCode } = broughtBy(log, refs).find(({ ms }) => ms) ?? {};
+  return sayTook(broughtBy(log, refs).find(({ ms }) => ms));
+}
+
+/** The same of one request, as the log keeps it. */
+export function sayTook({ ms, byCode } = {}) {
   if (!ms) return null;
   const seconds = decimal(Math.max(ms / 1000, 0.1), 1);
   return byCode ? t`It answered in ${seconds} seconds.` : t`Its agent answered in ${seconds} seconds.`;

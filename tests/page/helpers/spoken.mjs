@@ -121,6 +121,13 @@ export async function everySentence() {
     saidIn("sites/main/js/visit/findings.js").filter((text) => /^Without an AI/.test(text)),
   );
   add("worker/src/notices.js", Object.values(NOTICES));
+  // The letter that goes to another team's website in the visitor's language, too, with the plant where {word} stands.
+  add(
+    "sites/main/neighbours.json",
+    json("sites/main/neighbours.json")
+      .neighbours.flatMap(({ errands = [] }) => errands)
+      .flatMap(({ letter }) => (letter ? letter.en.replace("{word}", "{1}") : [])),
+  );
   add("shared/guard/guard.js", Object.values(WHY));
   add(
     "the companies' keys",
