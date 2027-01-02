@@ -30,17 +30,9 @@ function fitOfTopics(card, { asked, told }) {
   }, 0);
 }
 
-// Most people get a full new knee. What is known about a partial one comes after that, unless they name it. And whoever asks
-// what helps reads first about something that has been tested.
-const FOR_FEW = "partial knee",
-  UNTESTED = "not tested yet",
-  A_LITTLE = 0.05;
-const lessFor = (card, { asked, told }) =>
-  card.kind === UNTESTED
-    ? 2 * A_LITTLE
-    : topicsOf(card).includes(FOR_FEW) && ![...asked, ...told].includes(FOR_FEW)
-      ? A_LITTLE
-      : 0;
+// Whoever asks what helps reads first about something that has been tested.
+const UNTESTED = "not tested yet";
+const lessFor = ({ kind }) => (kind === UNTESTED ? 0.1 : 0);
 
 // The same for the goals of a card, for a request that has a goal and no topic: "Standing up from a chair".
 const FEW_GOALS = 4; // a card with more is about everything
@@ -87,7 +79,7 @@ function pick(cards, words, { joint, about }) {
   const rank = (fitOf) => {
     const found = cards
       .filter(isForJoint(joint))
-      .map((card) => ({ card, fit: fitOf(card) - lessFor(card, named) }))
+      .map((card) => ({ card, fit: fitOf(card) - lessFor(card) }))
       .sort((one, other) => other.fit - one.fit);
     // One that only touches on it would lead a small model astray.
     const least = Math.max(0.1, (found[0]?.fit ?? 0) / 3);

@@ -247,7 +247,7 @@ const find = (desk, about, joint) => findCards(REAL[desk], words, { about, joint
 
 test("the search finds the cards that fit, for the right joint, and no others", () => {
   for (const [desk, about, joint, best] of [
-    ["evidence", "kneeling", "knee", "E02"],
+    ["evidence", "kneeling", "knee", "E01"], // has been tested, if only after a partial new knee
     ["recovery", "living alone in the first days", "knee", "H04"],
   ])
     assert.equal(find(desk, about, joint)[0], best, `${about}: ${find(desk, about, joint)}`);
@@ -296,7 +296,7 @@ test("a card that only shares a word with a request is none about it", () => {
     ["driving", "H19"],
   ])
     assert.equal(find("recovery", about, "knee")[0], ref, about);
-  assert.equal(find("evidence", "Was hilft beim Knien nach einem neuen Knie?", "knee")[0], "E02");
+  assert.equal(find("evidence", "Was hilft beim Knien nach einem neuen Knie?", "knee")[0], "E01");
 });
 
 test("the title of a card finds that card first", () => {
@@ -333,9 +333,9 @@ test("the search tells other sites' agents the titles and references, and no num
       },
     }).execute({ joint: "knee", about: "kneeling" });
     assert.equal(own.report, undefined, "on its own page the desk's agent answers");
-    assert.equal(shown[0].ref, "E02");
+    assert.equal(shown[0].ref, "E01");
     const other = await searchAction({ ...search, share: true }).execute({ joint: "knee", about: "kneeling" });
-    assert.match(other.report, /^[^[]+ \[E02\]/);
+    assert.match(other.report, /^[^[]+ \[E01\]/);
     assert.deepEqual(findStatistics(other.report), []);
     assert.ok(other.cards.every(({ reference, title, limits, link }) => reference && title && limits && new URL(link)));
     assert.equal(
