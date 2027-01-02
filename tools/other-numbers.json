@@ -267,7 +267,7 @@
   },
   {
     "number": "10 MB",
-    "source": "The size of the recorded visit, docs/checks/visit-without-a-cut.mp4: 9,704,031 bytes",
+    "source": "The size of the recorded visit, docs/checks/visit-without-a-cut.mp4: 10,168,321 bytes",
     "in": ["sites/main/visit/index.html"]
   }
 ]
