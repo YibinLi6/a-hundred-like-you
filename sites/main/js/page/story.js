@@ -200,7 +200,7 @@ function doneByPage(act, page, before) {
     case "asked": {
       const desk = DESKS[act.entry.whose] ?? act.entry.site;
       return inTurn(
-        act.entry.isAnswer ? t`Passed your answer on to ${desk}. That needs no AI.` : t`Asked ${desk}, without an AI.`,
+        act.entry.isAnswer ? t`Passed your answer on to ${desk}.` : t`Asked ${desk}, without an AI.`,
         act.entry.whose === "partner" && t`It is another team's website.`,
         isOurs(act.entry),
         ...brought(act, {

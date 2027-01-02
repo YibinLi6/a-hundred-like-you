@@ -1454,7 +1454,7 @@ const sentences = {
   "Saw {1} and offered to ask {2}.": "Vio {1} y se ofreció a preguntar a {2}.",
   "Offered to ask {1}.": "Se ofreció a preguntar a {1}.",
   "Asked {1}, without an AI.": "Preguntó a {1}, sin IA.",
-  "Passed your answer on to {1}. That needs no AI.": "Pasó su respuesta a {1}. No hace falta ninguna IA para eso.", // not read yet
+  "Passed your answer on to {1}.": "Pasó su respuesta a {1}.", // not read yet
   "It sent {1} of its {2} cards.": "Envió {1} de sus {2} fichas.",
   "It has no card on this.": "No tiene ninguna ficha sobre esto.",
   "Put in the number itself. The AI only said where it goes.": "Puso el número directamente. La IA solo indicó dónde va.",
@@ -1734,6 +1734,9 @@ const sentences = {
   "This page was filled in by {1}.": "Esta hoja se ha rellenado con datos de {1}.",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.",
   "An AI wrote our advice from pages of the NHS, hospitals and charities, and from studies. No doctor has read it.": "Nuestros consejos los escribió una IA a partir de páginas del NHS, de hospitales y de organizaciones benéficas, y de estudios. Ningún médico los ha leído.", // not read yet
+  "Put the two together": "Junte las dos cosas", // not read yet
+  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.": "Sow Clock sabe cuándo sembrar. Nuestra página sobre la recuperación sabe cuándo se puede probar a arrodillarse. En un mismo plan caben las dos cosas.", // not read yet
+  "Make my plan for the fridge": "Hacer mi plan para la nevera", // not read yet
   "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.",
   "Made on {1} at {2}.": "Hecha el {1} en {2}.",
   "And one for the fridge.": "Y una para la nevera.",
@@ -1801,9 +1804,6 @@ const fromMe = {
   "Esto es lo que espero volver a hacer. ¿Qué parte es realista en mi caso?": "Esto es lo que mi {1} espera volver a hacer. ¿Qué parte es realista en su caso?",
   "en mi caso": "en el caso de mi {1}",
   "personas de mi edad": "personas de la edad de mi {1}",
-  "Put the two together": "Junte las dos cosas", // not read yet
-  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.": "Sow Clock sabe cuándo sembrar. Nuestra página sobre la recuperación sabe cuándo se puede probar a arrodillarse. En un mismo plan caben las dos cosas.", // not read yet
-  "Make my plan for the fridge": "Hacer mi plan para la nevera", // not read yet
 };
 /** And what of that becomes of "su ella" and "mi ella", in the example. */
 const hers = { "su ella": "ella", "mi ella": "ella", "Su ella": "Ella", "Mi ella": "Ella" };

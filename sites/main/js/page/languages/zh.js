@@ -1406,7 +1406,7 @@ const sentences = {
   "Saw {1} and offered to ask {2}.": "看到{1}，提出可以去问{2}。",
   "Offered to ask {1}.": "提出可以去问{1}。",
   "Asked {1}, without an AI.": "问了{1}，没有用AI。",
-  "Passed your answer on to {1}. That needs no AI.": "把您的回答转给了{1}。这一步不需要AI。", // not read yet
+  "Passed your answer on to {1}.": "把您的回答转给了{1}。", // not read yet
   "It sent {1} of its {2} cards.": "它从{2}张卡片中发来了{1}张。",
   "It has no card on this.": "它没有这方面的卡片。",
   "Put in the number itself. The AI only said where it goes.": "数字是本页自己填的。AI只标出了位置。",
@@ -1720,6 +1720,9 @@ const sentences = {
   "This page was filled in by {1}.": "填写这一页的有：{1}。",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。",
   "An AI wrote our advice from pages of the NHS, hospitals and charities, and from studies. No doctor has read it.": "我们的建议是AI根据NHS、医院和慈善机构的网页以及一些研究写的，没有医生看过。", // not read yet
+  "Put the two together": "把两件事放在一起", // not read yet
+  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.": "Sow Clock知道什么时候播种，我们的康复网页知道什么时候可以试着跪下。一份计划可以把两样都写上。", // not read yet
+  "Make my plan for the fridge": "做一份贴在冰箱上的计划", // not read yet
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。",
   "Made on {1} at {2}.": "{1}制作，网址{2}。",
   "And one for the fridge.": "冰箱上也贴一张。",
@@ -1754,9 +1757,6 @@ const fromMe = {
   "我们": "我们",
   "为看医生": "为我{1}看医生",
   "我": "我{1}",
-  "Put the two together": "把两件事放在一起", // not read yet
-  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.": "Sow Clock知道什么时候播种，我们的康复网页知道什么时候可以试着跪下。一份计划可以把两样都写上。", // not read yet
-  "Make my plan for the fridge": "做一份贴在冰箱上的计划", // not read yet
 };
 /** And what of that becomes of the two before "她", in the example. */
 const hers = { "您她": "她", "我她": "她" };
