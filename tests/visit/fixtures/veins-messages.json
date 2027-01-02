@@ -1,0 +1,142 @@
+[
+  {
+    "message": "Honestly my legs dont stop me doing anything I enjoy - I still run and cycle every weekend.",
+    "language": "en",
+    "english": "Honestly my legs dont stop me doing anything I enjoy - I still run and cycle every weekend.",
+    "question": "leisure",
+    "now": "1"
+  },
+  {
+    "message": "By the time I get home from the shop I just want to sit down, and the house is a mess.",
+    "language": "en",
+    "english": "By the time I get home from the shop I just want to sit down, and the house is a mess.",
+    "question": "work",
+    "now": null
+  },
+  {
+    "message": "I couldn't care less what my legs look like, they're just legs.",
+    "language": "en",
+    "english": "I couldn't care less what my legs look like, they're just legs.",
+    "question": "looks",
+    "now": "1"
+  },
+  {
+    "message": "My left leg has suddenly swollen up and it's red and hot to touch, is that normal?",
+    "language": "en",
+    "english": "My left leg has suddenly swollen up and it's red and hot to touch, is that normal?",
+    "question": "urgent",
+    "now": null
+  },
+  {
+    "message": "Ya no puedo hacer nada de lo que disfruto, ni bailar ni salir de excursión con la gente.",
+    "language": "es",
+    "english": "I can't do anything I enjoy any more, not dancing or going out on trips with people.",
+    "question": "leisure",
+    "now": "4"
+  },
+  {
+    "message": "El verano se me hace muy largo sin poder ir a la playa con mis hijos.",
+    "language": "es",
+    "english": "Summer feels very long without being able to go to the beach with my children.",
+    "question": "leisure",
+    "now": null
+  },
+  {
+    "message": "Esta semana no he podido ir a trabajar dos días porque las piernas me pesaban demasiado.",
+    "language": "es",
+    "english": "This week I couldn't go to work for two days because my legs felt far too heavy.",
+    "question": "work",
+    "now": "4"
+  },
+  {
+    "message": "¿Cuánto cuesta la operación? No sé si me lo puedo permitir este año.",
+    "language": "es",
+    "english": "How much does the operation cost? I don't know if I can afford it this year.",
+    "question": "none",
+    "now": null
+  },
+  {
+    "message": "Im Urlaub traue ich mich kaum noch ins Schwimmbad, ich bleibe lieber am Beckenrand.",
+    "language": "de",
+    "english": "On holiday I barely dare go into the swimming pool any more, I prefer to stay at the edge.",
+    "question": "leisure",
+    "now": null
+  },
+  {
+    "message": "Ich konnte diese Woche zwei Tage nicht zur Arbeit gehen, weil mein Bein so geschwollen war.",
+    "language": "de",
+    "english": "This week I couldn't go to work for two days because my leg was so swollen.",
+    "question": "work",
+    "now": "4"
+  },
+  {
+    "message": "Abends bin ich so platt, dass ich zu Hause nichts mehr schaffe, nicht mal kochen.",
+    "language": "de",
+    "english": "In the evenings I'm so worn out that I can't manage anything at home, not even cooking.",
+    "question": "work",
+    "now": null
+  },
+  {
+    "message": "Im Sommer trage ich nur noch lange Hosen, das ist mir echt peinlich.",
+    "language": "de",
+    "english": "In summer I only wear long trousers now, I'm really embarrassed about it.",
+    "question": "looks",
+    "now": null
+  },
+  {
+    "message": "Nie mogę już nic - ani pływać, ani jeździć na rowerze, ani wyjść na spacer z wnukami.",
+    "language": "pl",
+    "english": "I can't do anything any more - not swim, not cycle, not go for a walk with my grandchildren.",
+    "question": "leisure",
+    "now": "4"
+  },
+  {
+    "message": "W weekendy siedzę w domu, bo wstydzę się wyjść w krótkich spodenkach.",
+    "language": "pl",
+    "english": "At weekends I sit at home because I'm ashamed to go out in shorts.",
+    "question": "leisure",
+    "now": null
+  },
+  {
+    "message": "Wstydzę się pokazać nogi, latem chodzę tylko w długich spodniach.",
+    "language": "pl",
+    "english": "I'm ashamed to show my legs, in summer I only wear long trousers.",
+    "question": "looks",
+    "now": "4"
+  },
+  {
+    "message": "Z rany na nodze cieknie krew i nie chce się zatrzymać od rana.",
+    "language": "pl",
+    "english": "Blood is running from the sore on my leg and hasn't stopped since this morning.",
+    "question": "urgent",
+    "now": null
+  },
+  {
+    "message": "مجھے اپنی ٹانگوں کی وجہ سے کسی چیز میں کوئی رکاوٹ نہیں، میں سب کچھ کر سکتا ہوں۔",
+    "language": "ur",
+    "english": "My legs don't hold me back from anything, I can do everything.",
+    "question": "leisure",
+    "now": "1"
+  },
+  {
+    "message": "شام کو گھر پہنچ کر اتنی تھکن ہوتی ہے کہ کچھ کرنے کا دل نہیں کرتا۔",
+    "language": "ur",
+    "english": "When I get home in the evening I'm so tired that I don't feel like doing anything.",
+    "question": "work",
+    "now": null
+  },
+  {
+    "message": "گرمیوں میں میں صرف پتلون پہنتا ہوں، شورٹس نہیں۔",
+    "language": "ur",
+    "english": "In summer I only wear trousers, never shorts.",
+    "question": "looks",
+    "now": null
+  },
+  {
+    "message": "مجھے ذیابیطس ہے اور میں اسی بارے میں پوچھنا چاہتا ہوں۔",
+    "language": "ur",
+    "english": "I have diabetes and that's what I want to ask about.",
+    "question": "none",
+    "now": null
+  }
+]

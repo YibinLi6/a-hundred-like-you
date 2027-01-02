@@ -1,0 +1,68 @@
+/* One ground colour, cream on deep blue (contrast over 12 to 1), large quiet type, flat colour. */
+@font-face { font-family: Jost; font-weight: 100 900; font-display: swap; src: url(ui/fonts/jost-latin.woff2) format("woff2"); }
+@font-face { font-family: Atkinson; font-weight: 400; font-display: swap; src: url(ui/fonts/atkinson-latin-400.woff2) format("woff2"); }
+@font-face { font-family: Atkinson; font-weight: 700; font-display: swap; src: url(ui/fonts/atkinson-latin-700.woff2) format("woff2"); }
+/* Atkinson's zero has a slash, which many people read as an 8. So the digits come from Jost. */
+@font-face { font-family: Atkinson; font-weight: 400; src: url(ui/fonts/jost-latin.woff2) format("woff2"); unicode-range: U+0030-0039; }
+
+:root {
+  color-scheme: dark;
+  --ground: #14285c;
+  --cream: #f8f1de;
+  --dim: #4c66a8; /* the people who are not counted: a shape, not text */
+  --soft: #c9cfe4;
+  --side: clamp(1.25rem, 6vw, 5rem);
+  --display: Jost, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0 auto; max-width: 76rem; padding: 0 var(--side); font: 1.25rem/1.45 Atkinson, system-ui, sans-serif; color: var(--cream); background: var(--ground); }
+html { background: var(--ground); }
+h1, h2, label[for="wish"] { font-family: var(--display); line-height: 1.1; }
+/* The one person that is drawn a hundred times takes no room of its own. */
+.drawings { position: absolute; width: 0; height: 0; }
+header { padding-block: clamp(1.5rem, 5vh, 3rem) clamp(2rem, 8vh, 5rem); }
+h1 { margin: 0; font-size: 2rem; font-weight: 700; }
+.line { margin: .35rem 0 0; font-size: 1.375rem; }
+.source { margin: .5rem 0 0; max-width: 44em; color: var(--soft); font-size: 1.125rem; }
+label[for="wish"] { display: block; font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 600; }
+a { color: var(--cream); text-underline-offset: .25em; }
+.ask { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+input, textarea { min-height: 4rem; padding: .75rem 1rem; font: inherit; color: var(--ground); background: var(--cream); border: 0; border-radius: 0; }
+/* The field grows with what is typed, so that nothing of it is out of sight. */
+textarea { flex: 1 1 18rem; field-sizing: content; resize: none; font-size: 1.375rem; }
+button { min-height: 3.5rem; padding: .6rem 1.25rem; font: inherit; color: var(--cream); background: transparent; border: 2px solid var(--cream); border-radius: 0; cursor: pointer; text-align: left; }
+button:hover { background: #203872; }
+button:disabled { opacity: .6; }
+.guess, .guess:hover { color: var(--ground); background: var(--cream); }
+.ask button { flex: 0 1 8rem; color: var(--ground); background: var(--cream); font-family: var(--display); font-size: 1.625rem; font-weight: 600; text-align: center; }
+:focus-visible { outline: 3px solid #ffd266; outline-offset: 3px; }
+.small { margin: .75rem 0 0; color: var(--soft); font-size: 1.125rem; }
+details summary { cursor: pointer; }
+.taps { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.plain { border-color: transparent; text-decoration: underline; text-underline-offset: .25em; }
+#status { min-height: 1.45em; margin: 1.5rem 0 0; }
+#answer { scroll-margin-top: 1.5rem; padding-top: 3rem; border-top: 2px solid var(--dim); }
+#answer h2 { margin: 0; max-width: 20em; font-size: clamp(1.75rem, 3.5vw, 2.75rem); font-weight: 600; }
+#answer h2:focus { outline: none; }
+.figure { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2.5rem; margin-top: .5rem; }
+.number { margin: 0; font-family: var(--display); font-size: clamp(9rem, min(20vw, 30vh), 17rem); font-weight: 600; line-height: .95; font-variant-numeric: lining-nums; }
+.number.words { font-size: clamp(4rem, 12vw, 8rem); }
+.beside { flex: 1 1 18rem; max-width: 40rem; }
+.sentence { margin: 0; font-family: var(--display); font-size: clamp(1.625rem, 2.6vw, 2.25rem); font-weight: 500; line-height: 1.2; }
+.everybody { margin: 1rem 0 0; font-size: 1.375rem; }
+.people { display: grid; grid-template-columns: repeat(25, 1fr); gap: .75rem .25rem; margin: 2rem 0; }
+.people svg { width: 100%; height: 4.5rem; fill: var(--dim); }
+.people svg.bright { fill: var(--cream); }
+@media (max-width: 40rem) {
+  .ask button { flex: 1 1 100%; }
+  .people { grid-template-columns: repeat(10, 1fr); gap: .5rem .25rem; }
+  .people svg { height: 3rem; }
+}
+.counted { max-width: 38em; margin: .5rem 0 0; color: var(--soft); }
+footer { margin-top: 6rem; padding-block: 2rem 3rem; border-top: 2px solid var(--dim); color: var(--soft); font-size: 1.125rem; }
+footer h2 { margin: 0; font-size: 1.5rem; color: var(--cream); }
+footer p { max-width: 38em; }
+.address { overflow-wrap: anywhere; color: var(--cream); }
+@media (forced-colors: active) { .people svg { fill: GrayText; } .people svg.bright { fill: CanvasText; } }
