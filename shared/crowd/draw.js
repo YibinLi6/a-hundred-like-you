@@ -103,8 +103,9 @@ export const PRINT = {
   line: "#333333",
   pale: HATCH,
   wear: ["#111111", "#4A4A4A", "#777777", "#111111"],
-  bloom: ["#111111", "#4A4A4A", "#777777"],
   leaf: "#777777",
+  petal: "#777777",
+  heart: "#111111",
   seat: "#777777",
   mono: true,
 };

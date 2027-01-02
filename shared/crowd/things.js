@@ -17,11 +17,17 @@ const mark = (colour, ...xy) => detail(colour, () => poly(g, put(xy)));
 const from = (x, y) => { ox = x; oy = y; };
 const palm = (side) => [X(side + PALM), Y(side + PALM)];
 
-const tulip = (colour, x, h) => {
-  line(tint.leaf, 1.4, x, 0, x, h - 3);
-  shape(colour, x - 2.8, h + 3.4, x - 1.2, h + 1.4, x, h + 3.8, x + 1.2, h + 1.4, x + 2.8, h + 3.4, x + 2.6, h - 1.6, x, h - 3.4, x - 2.6, h - 1.6);
-};
 const leaf = (x, y, dx, dy) => soft(tint.leaf, x, y, x + dx * 0.5 - dy * 0.24, y + dy * 0.5 + dx * 0.24, x + dx, y + dy, x + dx * 0.5 + dy * 0.24, y + dy * 0.5 - dx * 0.24);
+// A sunflower is known by its outline: a yellow head with a toothed edge and a dark middle, on a stem with leaves.
+const sunflower = (x, h, r, teeth) => {
+  line(tint.leaf, 1.8, x, 0, x, h);
+  const head = Array.from({ length: 2 * teeth }, (_, i) => {
+    const a = (i * Math.PI) / teeth, d = i % 2 ? r * 0.72 : r;
+    return [x + d * Math.cos(a), h + d * Math.sin(a)];
+  }).flat();
+  apart(shape, tint.petal, ...head); // its own edge, where one head stands before the other
+  detail(tint.heart, () => disc(g, ...put([x, h]), r * 0.46 * z));
+};
 /** A stuffed shape around a few circles: x, y, r, x, y, r, ... */
 const cushion = (colour, ...C) => paint(colour, () => drape(g, C.flatMap((v, i) => (i % 3 ? [] : [...put([v, C[i + 1]]), C[i + 2] * z]))));
 const seat = (...lines) => paint(tint.seat, () => { for (const [w, ...xy] of lines) stroke(w, put(xy)); });
@@ -214,10 +220,9 @@ const THINGS = {
 
   // --- beside or on a person -------------------------------------------------------------------------
   flowers() {
-    const [a, b, d] = tint.bloom, turn = Math.floor(who.temper * 3), pick = (i) => [a, b, d][(i + turn) % 3];
     from(dir * 34, 0);
-    leaf(1, 0, -7, 9); leaf(5, 0, 6, 9);
-    tulip(pick(0), -3, 13); tulip(pick(1), 3.4, 18.4); tulip(pick(2), 9.6, 12);
+    sunflower(-1, 11.4, 4.8, 10); sunflower(6.8, 16.6, 5.6, 11);
+    leaf(-1, 1.4, -5, 5); leaf(6.8, 3.4, 5.6, 4.8); leaf(6.8, 1.4, -5, 3.8);
   },
   scarf() {
     from(X(NECK), Y(NECK));

@@ -86,7 +86,6 @@ export function tintsOf(who, scene, light = "own") {
 const plain = (own, tone) => ({
   ...Object.fromEntries(Object.keys(own).map((key) => [key, tone])),
   ground: own.ground,
-  bloom: own.bloom.map(() => tone),
 });
 
 /** Somebody in few tones: two for the clothes above the waist, and the `rest` for all that has none of its own. */
@@ -164,7 +163,7 @@ const part = (a, b, t) => (t <= 0.02 ? a : t >= 0.98 ? b : blend(a, b, t));
 /** Somebody's colours between two lights. */
 function mixed(from, to, t) {
   if (t <= 0.02 || t >= 0.98) return t < 0.5 ? from : to;
-  const all = { ground: to.ground, bloom: to.bloom.map((colour, i) => blend(from.bloom[i], colour, t)) };
+  const all = { ground: to.ground };
   for (const key in to) all[key] ??= part(from[key], to[key], t);
   return all;
 }
