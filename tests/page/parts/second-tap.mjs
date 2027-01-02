@@ -345,6 +345,14 @@ export function secondTap(world) {
           await page.setViewportSize({ width, height: 640 });
           await button.waitFor();
           await page.waitForTimeout(150);
+          // A slow computer needs longer to see how much room the hundred leave. The comparison says what stands there instead.
+          await page
+            .waitForFunction(
+              (start) => document.querySelector("#guide .offer .what").innerText.replace(/\s+/g, " ").startsWith(start),
+              both[i],
+              { timeout: 10_000 },
+            )
+            .catch(() => {});
           const says = (await button.innerText()).replace(/\s+/g, " ");
           assert.ok(says.startsWith(both[i]), says);
           assert.ok(await button.locator(".about").evaluate((one) => one.scrollWidth <= one.clientWidth), says);
