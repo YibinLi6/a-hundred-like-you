@@ -78,6 +78,15 @@ export function fridgeAsks(page) {
   /** Those who were asked and did not answer. The desks of the hospitals are one of them. */
   const silent = () => [...now.asked.filter(({ who }) => !said()[who]), ...(isCounted() ? [] : [HOSPITALS])];
 
+  /**
+   * Those who answered and have no line on the page, with `sent`: whether they sent something for which there was no room
+   * (fridge-plan.js). Otherwise they had nothing for these months. `from` are those with a line.
+   */
+  const leftOut = ({ from }) =>
+    now.asked
+      .filter(({ who }) => said()[who] && !from.includes(who))
+      .map((one) => ({ ...one, sent: said()[one.who].length > 0 }));
+
   /** Every request stands in "Who did what", like those of the guide. */
   async function send({ site }, action, args, what) {
     const entry = agents.notes(site, what);
@@ -194,6 +203,7 @@ export function fridgeAsks(page) {
     HOSPITALS,
     isAsked,
     silent,
+    leftOut,
     linesFrom,
     gardenLine,
     countLine,

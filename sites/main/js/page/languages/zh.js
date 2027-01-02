@@ -1699,6 +1699,8 @@ const sentences = {
   "Only this goes to them:": "发给它们的只有这些：",
   "{1} only gets asked for its list of plants. It is another team's website.": "只向{1}要它的植物清单。它是另一个团队的网站。",
   "Nobody answered. Ask again, or print the page and write on it yourself.": "没有收到任何回答。可以再问一次，也可以把这一页打印出来自己写。",
+  "There was no room left for what {1} sent.": "{1}也回答了，但这一页放不下了。", // not read yet
+  "{1} had nothing for it.": "{1}没有适合这一页的内容。", // not read yet
   "No answer came from {1}. The page is good without it.": "没有收到{1}的回答。没有它，这一页也能用。",
   "No answer came from {1}. The page is good without them.": "没有收到{1}的回答。没有它们，这一页也能用。",
   "Ask again": "再问一次",

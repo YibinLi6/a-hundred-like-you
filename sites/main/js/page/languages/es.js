@@ -1713,6 +1713,8 @@ const sentences = {
   "Only this goes to them:": "Solo se les envía esto:",
   "{1} only gets asked for its list of plants. It is another team's website.": "A {1} solo se le pide su lista de plantas. Es una página web de otro equipo.",
   "Nobody answered. Ask again, or print the page and write on it yourself.": "No ha llegado ninguna respuesta. Puede volver a preguntar, o imprimir la página y escribir en ella.",
+  "There was no room left for what {1} sent.": "Ya no quedaba sitio para lo que envió {1}.", // not read yet
+  "{1} had nothing for it.": "{1} no tenía nada para esta hoja.", // not read yet
   "No answer came from {1}. The page is good without it.": "No ha respondido: {1}. La página también sirve así.",
   "No answer came from {1}. The page is good without them.": "No han respondido: {1}. La página también sirve así.",
   "Ask again": "Volver a preguntar",

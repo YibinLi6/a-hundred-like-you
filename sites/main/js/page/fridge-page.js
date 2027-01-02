@@ -246,6 +246,13 @@ export function fridgePage(page, { section, kitchen, words }) {
         ? t`Nobody answered. Ask again, or print the page and write on it yourself.`
         : together(
             sayFilled(it, asks.clock?.name),
+            ...asks
+              .leftOut(it)
+              .map((one) =>
+                one.sent
+                  ? t`There was no room left for what ${nameOf(one)} sent.`
+                  : t`${capital(nameOf(one))} had nothing for it.`,
+              ),
             missing.length > 0 &&
               (missing.length > 1 || missing[0] === HOSPITALS
                 ? t`No answer came from ${names}. The page is good without them.`

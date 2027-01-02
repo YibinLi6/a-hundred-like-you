@@ -513,6 +513,23 @@ export function fridge(world) {
     assert.ok((await linesOnPaper(page)).includes(line), "after a reload");
   });
 
+  test("a website that answered and has no line on the page is named, with the reason", async (t) => {
+    const words = "I live alone and have stairs. My knee operation is in March. I want to kneel in my garden.",
+      kept = visitWith([{ quote: "kneel in my garden", question: "knee-kneel" }], {
+        taps: { sex: "woman" },
+        words: [words, HERS.en.sows],
+      });
+    const { page } = await filled(t, { kept });
+    assert.deepEqual(
+      (await sources(page)).filter((source) => /desk$/.test(source)),
+      ["Recovery desk"],
+    );
+    assert.equal(
+      await lead(page),
+      "Two websites filled it in. Sow Clock is another team's. The last row is our count. There was no room left for what the evidence desk sent.",
+    );
+  });
+
   test("without a joint the page asks for it first, and without a goal or a garden it asks two websites", async (t) => {
     const { page } = await open(t, { kept: null, path: "#/fridge" });
     await scene(page, "fridge");
@@ -521,7 +538,7 @@ export function fridge(world) {
     await doing(page, "My hip").click();
     await doing(page, "Ask two websites").click();
     await settled(page);
-    assert.equal(await lead(page), "One website filled it in.");
+    assert.equal(await lead(page), "One website filled it in. The evidence desk had nothing for it.");
     assert.deepEqual(
       (await onPaper(page)).map(([time]) => time),
       ["Before it", "At first 2 weeks", "Weeks 2 to 6", "Weeks 6 to 12"],
