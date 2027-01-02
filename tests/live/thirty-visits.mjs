@@ -392,7 +392,7 @@ for (const plan of plans) {
   };
   await writeFile(path.join(options.out, "thirty-visits.json"), `${JSON.stringify(out, null, 1)}\n`);
   await writeFile(path.join(options.out, "thirty-visits.md"), page(out, LONGEST));
-  // Our relay lets one visitor make 30 calls a minute, and a visit makes fewer. So no two begin within a minute.
+  // Our relay lets one address make so many calls a minute, and no more. So no two visits begin within a minute.
   if (!options.fake && plan !== plans.at(-1)) await sleep(Math.max(0, 62_000 - (now() - started)));
 }
 await browser.close();

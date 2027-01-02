@@ -12,10 +12,11 @@
   "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "DayCounter" }] },
   "exports": { "DayCounter": { "type": "durable-object", "storage": "sqlite" } },
 
-  // About 30 model calls a minute for one visitor. A long request counts as several. Counted per
-  // Cloudflare location and only roughly, so it slows misuse down and does not stop it.
+  // About 90 model calls a minute for one address. A visit makes far fewer, but several people can sit
+  // behind one address, as in an office. A long request counts as several. Counted per Cloudflare
+  // location and only roughly, so it slows misuse down and does not stop it.
   "ratelimits": [
-    { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
+    { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 90, "period": 60 } }
   ],
 
   // Nothing about a request is recorded. New Workers have logs on unless told otherwise.
