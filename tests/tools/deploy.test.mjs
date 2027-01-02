@@ -143,7 +143,7 @@ test("each Worker has the name in its address", () => {
     assets: { directory: "desks-london", not_found_handling: "404-page" },
   });
   const names = Object.values(sites).map(workerName);
-  assert.equal(new Set(names).size, 13, "our twelve, and the garden club");
+  assert.equal(new Set(names).size, 14, "our twelve, the garden club and the veins");
   for (const name of names) assert.match(name, /^[a-z0-9-]{1,63}$/);
 });
 
@@ -214,7 +214,7 @@ test("our free AI answers three of our websites and the garden club, and no hosp
     const { status } = await relay.fetch(new Request(`${origins.relay}/models`, { headers: { Origin: origin } }), env);
     (answers[status] ??= []).push(site);
   }
-  assert.deepEqual(answers[200], ["main", "evidence", "recovery", "garden-club"]);
+  assert.deepEqual(answers[200], ["main", "evidence", "recovery", "garden-club", "veins"]);
   assert.equal(answers[403].length, 9, "the desks of the nine regions");
 });
 
@@ -237,7 +237,7 @@ test("an example is sent by its name, and never together with our websites", () 
   };
   assert.equal(
     says("--example", "rose-club"),
-    '1: There is no example called "rose-club" with a web address of its own. There are: garden-club.',
+    '1: There is no example called "rose-club" with a web address of its own. There are: garden-club, veins.',
   );
   assert.equal(
     says("--example", "garden-club", "--only", "main"),
