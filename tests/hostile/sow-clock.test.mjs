@@ -148,13 +148,13 @@ for (const [what, reply] of Object.entries({
   });
 }
 
-test("one that never answers is left after five seconds", async (t) => {
+test("one that never answers is left after ten seconds", async (t) => {
   t.mock.method(
     AbortSignal,
     "timeout",
     (
       (usual) => (ms) =>
-        usual.call(AbortSignal, ms === 5000 ? 50 : ms)
+        usual.call(AbortSignal, ms === 10_000 ? 50 : ms)
     )(AbortSignal.timeout),
   );
   const { agents, clock } = await open("() => new Promise(() => {})");

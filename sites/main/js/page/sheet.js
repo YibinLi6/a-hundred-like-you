@@ -100,6 +100,11 @@ export function sheet(page) {
             tell(text);
           },
         }),
+        el(
+          "button",
+          { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) },
+          t`One for the fridge, too`,
+        ),
       ),
       taken,
       waiting,
@@ -114,11 +119,6 @@ export function sheet(page) {
         "button",
         { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) },
         t`Change something`,
-      ),
-      el(
-        "button",
-        { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) },
-        t`One for the fridge, too`,
       ),
       again,
     ),

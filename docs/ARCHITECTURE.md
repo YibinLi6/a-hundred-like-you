@@ -595,7 +595,7 @@ another one, and the page is empty again.
 
 **What can be sown once a new knee may kneel again.** The block beside the advice on kneeling, the guide and the page
 for the fridge share one asker (`sites/main/js/page/sow-clock.js`). It asks Sow Clock's bridge for `get_crop_catalog`
-with `{}`, once in a visit, waits five seconds at most, and keeps what it read in `agents.log`. No agent takes part.
+with `{}`, once in a visit, waits ten seconds at most, and keeps what it read in `agents.log`. No agent takes part.
 `sites/main/js/sow-clock.js` reads three fields of the 13 plants that it knows: the id, the weeks from the last spring
 frost in which it is sown outdoors, and the days until the first harvest. Each has to be of its kind and within reason,
 or the plant is left out. The list knows no months. We take April for what goes in before the last frost, and May and
@@ -823,7 +823,7 @@ and the two other websites are asked when somebody says yes, as for everybody.
 | somebody has chest pain, and there is no AI | our own code hears the words that it knows, and shows whom to call | `tests/page/parts/pulled.mjs`, `tests/agents/urgent.test.mjs` |
 | the recovery or evidence desk can't be reached | brings what the other one sent, and says which one did not answer | `tests/page/parts/pulled.mjs`, `offers.mjs`, `down.mjs` |
 | it hangs | waits up to 12 seconds for its agent to load and 12 for its answer, then asks it without an AI, over its bridge. If that brings no answer within another 12, the same as above | `tests/agents/offers-without-ai.test.mjs` |
-| another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 20 to answer, and Sow Clock 5 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
+| another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 20 to answer, and Sow Clock 10 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
 | it answers with something else than it should | shows only what fits its trade, under its name | `tests/hostile/words.test.mjs`, `sow-clock.test.mjs` |
 | the line is gone when somebody leaves the first screen, whose files don't bring the next ones (`sites/main/js/page/next-scenes.js`) | says that this page did not load, and one tap tries again. If the file stays missing although our website can be reached, the page loads again with the visit kept | `tests/page/parts/trouble-network.mjs` |
 | a region can't be reached | counts without it, and names it beside the figure | `tests/page/parts/pulled.mjs`, `down.mjs` |

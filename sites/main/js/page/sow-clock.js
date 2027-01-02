@@ -5,7 +5,7 @@
 import { askBridge } from "../../agents/bridge.js";
 import { ACTION, linesOf, listIn, readList } from "../sow-clock.js";
 
-const PATIENCE = 5000; // ms. It mostly takes a third of a second
+const PATIENCE = 10_000; // ms. It mostly takes a third of a second, and much longer on a computer that is busy
 /** What the log says of a site without an answer, as for all others. */
 const NO_ANSWER = "The site did not answer.";
 
