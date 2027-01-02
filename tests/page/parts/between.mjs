@@ -455,7 +455,8 @@ export function between(world) {
 
   test("on paper the question stands there without a button, and then the answer", async (t) => {
     const needs = "kneel in the cold",
-      page = await open(t, waits(needs), { off: true });
+      { page } = await askAllThree(t, { plant: "beans", writes: linesFor(needs) });
+    await isThere(page, WHO_WROTE);
     await page.emulateMedia({ media: "print" });
     assert.equal(
       (await wordsOf(page)).replace(` ${WHO_WROTE}`, ""),
@@ -473,7 +474,8 @@ export function between(world) {
     await cardIsThere(page);
     await page.emulateMedia({ media: "print" });
     const words = await wordsOf(page);
-    for (const part of [KNEELING.title, KNEELING.says, MAY]) assert.ok(words.includes(straight(part)), words);
+    for (const part of [KNEELING.title, KNEELING.says, MAY.replace("sunflowers", "beans")])
+      assert.ok(words.includes(straight(part)), words);
     assert.ok(!words.includes("Make my plan"), words);
   });
 
@@ -493,6 +495,25 @@ export function between(world) {
           [1440, 900, 16],
           [1366, 768, 16],
           [1024, 768, 16],
+    assert.match(words, /Advice from: .* and \d more /, "on paper, too, this sentence has an end");
+    // A sheet may end anywhere. Columns break as sheets do, and there one can measure what lies where.
+    await page.setViewportSize({ width: 794, height: 1123 }); // A4
+    const hidden = await page.evaluate((place) => {
+      const papers = document.querySelector("#found .given"),
+        boxOf = (part) => document.querySelector(`${place} ${part}`).getBoundingClientRect(),
+        found = [];
+      for (let height = 700; height <= 1300; height += 25) {
+        papers.style.cssText = `height: ${height}px; column-width: 600px; column-gap: 40px; column-fill: auto`;
+        const [went, card, month] = [".went", ".leaf", ".to-plan p"].map(boxOf);
+        for (const [above, below] of [
+          [went, card],
+          [card, month],
+        ])
+          if (below.left < above.right && below.top < above.bottom) found.push([height, above.bottom, below.top]);
+      }
+      return found;
+    }, PLACE);
+    assert.deepEqual(hidden, [], "nothing lies on something else, wherever a sheet ends");
           [768, 1024, 16],
           [390, 844, 16],
           [320, 568, 16],

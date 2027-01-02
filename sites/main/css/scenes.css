@@ -531,7 +531,9 @@
 @media print {
   .letters, .part:not(:has(article)):has(.letters) { display: none; }
   .together:not(.floor), .together .row, .to-plan .btn { display: none; } /* they lead to another page, or send something */
-  .given, .from-site { display: block; min-height: 0; padding: 0; }
+  .given, .from-site, .between { display: block; min-height: 0; padding: 0; } /* of a grid, one row can come to lie on another where a sheet ends */
+  .to-plan { margin-top: .75rem; }
+  .clerk, .went { break-after: avoid; }
   .asker { padding: 0; }
   .asker .btn, .visitor, .clerk img, .bubble, .answered, .sign .took { display: none; } /* the names of the first are buttons, and each desk has its own below */
   .clerk { position: static; margin: 1.5rem 0 .5rem; }
@@ -542,6 +544,7 @@
   .leaf-foot.brief { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
   .leaf-foot.brief > div { display: block; }
   .leaf-head .words, .leaf-foot > .words, .by-ai .words { display: none; }
+  .leaf-foot > :first-child .words { display: inline !important; } /* "NHS, Arthritis UK and 2 more" */
 }
 @media (forced-colors: active) { .leaf, .sign, .sign::before, .bubble:not(.kept) { border: var(--line) solid; } .bubble::after { content: none; } }
 @media (forced-colors: active) and (min-width: 60.01rem) {
