@@ -170,10 +170,41 @@ On the same 167 messages our code alone now hears all 13 calls, with the same 11
 words written with the messages in view. It says little about the next ones. No message that was quiet before sets off a
 notice now among the others here or in our older sets of messages.
 
+## Does one website's answer become the right question?
+
+When another team's website has answered, our go-between reads the answer and writes [the next
+question](ARCHITECTURE.md#agents-and-tools) for one of our two desks. So it has to see what somebody's body has to do,
+even where the website doesn't say it.
+
+On 2 January 2027 Claude Sonnet 5.6 made up what 24 websites say to 24 visitors, from a parish church to a steam
+railway. For 18 of these visitors there is something that their body has to do, and for 6 there is nothing. The
+go-between's instructions were final before. Claude had not seen them, and we had not seen its answers. The go-between
+read each one three times, and did the same all three times.
+
+| Of 24 answers | |
+| --- | --- |
+| the right question | 15 |
+| the right question, but our code held it back | 3 |
+| no question, and none was needed | 4 |
+| a question, though none was needed | 2 |
+
+**Right:** "We follow the old prayer book, and communicants come forward to the altar rail. Pews have hassocks." It
+asked: "When can people kneel again after a new knee?"
+
+**Held back:** "When can people paddle a kayak again after a new hip?" Our code lets through only phrases that it knows,
+and it knew no kayak. The other two were about steering a boat and about carrying heavy items.
+
+**Not needed:** "Our nest camera is live day and night from late March." It asked: "When can people sit for long periods
+again after a new hip?"
+
+Since then our code knows kayaks, items and steering, too. With that, the same answers bring all 18 questions. But now
+they are no exam any more.
+
 ## What these exams don't show
 
-- **How real people write to our page.** AIs wrote the messages of the first three exams. People wrote the others, for
-  forums and not for us. In every exam an AI wrote down what is right, and no person has checked it.
+- **How real people write to our page.** AIs wrote the messages of the first three exams, and the answers of the 24
+  websites. People wrote the others, for forums and not for us. In every exam an AI wrote down what is right, and no
+  person has checked it.
 - **How sure the figures are.** Of the wishes, the AI heard 148 in one run and 156 in the next. The listener's first exam
   came out the same three times. But there are few messages in each language, and all of them are short.
 - **That a call for help is always heard.** One of 50 was missed here. So the first screen names 999 for everybody.
@@ -204,3 +235,10 @@ With an AI, leave out `--without-ai`, and say where it is with `--url` and `--mo
 OpenAI protocol and asks for no key, such as Ollama on your computer. All three together are about 310 calls to the
 model. With Gemma on Cloudflare's computers that is less than three cents, by [what a call takes](../worker/README.md). Please
 don't use our free AI for it. Visitors share it.
+
+The go-between does nothing without an AI. Its exam, [`between-unseen.json`](../tests/live/between-unseen.json), has a
+program of its own, with the same `--url` and `--model`. `--show` writes out what went wrong:
+
+```sh
+node tests/live/between.mjs tests/live/between-unseen.json --show
+```

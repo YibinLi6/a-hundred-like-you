@@ -18,7 +18,7 @@
 //   website   the name of the website that has answered
 //   says      its answer
 //   desk      the desk that should be asked: "recovery" or "evidence"
-//   needs     words of which the question has to hold one
+//   needs     words of which the question has to hold one, or how they begin: "driv" for drive and driving
 //   nothing   true where there is nothing to ask
 
 import { readFileSync } from "node:fs";
@@ -79,7 +79,7 @@ const OUTCOMES = {
 const RIGHT = ["asked", "quiet"];
 export const isRight = ({ outcome }) => RIGHT.includes(outcome);
 
-const has = (question, words) => new RegExp(`\\b(?:${words.join("|")})(?:e?s)?\\b`, "i").test(question);
+const has = (question, words) => new RegExp(`\\b(?:${words.join("|")})`, "i").test(question);
 function outcomeOf({ desk, needs, nothing }, { state, isRefused, desk: asked, question }) {
   if (isRefused) return "refused";
   if (state !== "open") return nothing ? "quiet" : "missed";

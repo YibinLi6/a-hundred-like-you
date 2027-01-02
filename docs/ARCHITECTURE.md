@@ -571,7 +571,8 @@ among them, no number, no name, no address, no order and no "not". The question 
 "after a new knee?", is always ours. "For this you'd have to kneel." our code makes from the question, so both are
 always about the same. With anything else in the question, the page leaves it out. So a website that gives our agent
 orders can at worst make it ask about another movement, or an odd one such as dancing on a ladder. The price is that a
-good question goes, too, now and then, such as one about kneading dough or jumping.
+good question goes, too, now and then, such as one about kneading dough or jumping. In [its
+exam](WHAT-THE-AI-ADDS.md#does-one-websites-answer-become-the-right-question) these were 3 of 18.
 
 Below the answer the guide says what the body has to do and shows the question with a button, and a line beside it says
 that an agent of ours has written it. One tap sends these words, and the desk's card comes into the same place. Without an
@@ -579,7 +580,8 @@ AI, in another language than English, after more than 4 seconds, with nothing to
 page says there what it can say by itself: that our recovery desk knows when people can try to kneel. A question that
 nobody has sent goes when somebody may need help, or when it was the other joint after all. The entry of that website in
 `agents.log` holds all of it in `next`, and `sites/main/js/page/between.js` draws it. `node tests/live/between.mjs` gives
-the real AI a list of made-up answers, and counts how often it asks the right thing.
+the real AI a list of made-up answers, and counts how often it asks the right thing. `tests/live/between.json` is to
+practise with, and `tests/live/between-unseen.json` was its exam.
 
 **When no AI answers, code finds the goals.** `shared/agents/match-goals.js` goes through a message clause by clause.
 The lists in `everyday-words.js` say which words name a question, and in which company. That is enough for a request

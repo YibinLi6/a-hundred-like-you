@@ -30,6 +30,7 @@ test("it is right when it asks the right desk about what the body has to do, and
   const cases = [
     ["asked", lines("swim")],
     ["asked", lines("climb stairs", { joint: "hip" }), { joint: "hip", needs: ["walk far", "stair"] }],
+    ["asked", lines("drive"), { needs: ["cycl", "driv"] }],
     ["quiet", "NOTHING", nothing],
     ["missed", "NOTHING"],
     ["invented", lines("swim"), nothing],
@@ -49,7 +50,7 @@ test("it is right when it asks the right desk about what the body has to do, and
   );
   assert.deepEqual(
     rows.filter(isRight).map((row) => row.n),
-    [1, 2, 3],
+    [1, 2, 3, 4],
   );
 });
 
@@ -119,4 +120,6 @@ test("the program says the totals, and the rest only with --show, also when some
   await assert.rejects(run([{ ...some[0], desk: "garden" }]), ({ stderr: said }) => !/pool|Lido/.test(said));
   assert.throws(() => answersIn('[{ "says": "The pool opens'), { message: "The file is not JSON." });
   assert.ok(answersIn(await readFile(inRoot("tests/live/between.json"), "utf8")).length > 25);
+  const unseen = answersIn(await readFile(inRoot("tests/live/between-unseen.json"), "utf8"));
+  assert.deepEqual([unseen.length, unseen.filter(({ nothing }) => nothing).length], [24, 6]);
 });
