@@ -41,7 +41,7 @@ async function button(page, where, name) {
  */
 const VISIT = visitWith([{ quote: "kneel in my garden", question: "knee-kneel" }], {
   off: true,
-  words: ["kneel in my garden", "What can I sow in June?"],
+  words: ["kneel in my garden", "What can I sow in May?"],
   taps: { sex: "woman" },
   asked: ["knee-kneel"],
 });
@@ -82,11 +82,11 @@ const STRANGERS = {
     visit: VISIT,
     place: { scene: "sheet", view: "fridge" },
     async way(page) {
-      // After an operation in March there is something to sow once kneeling is allowed again.
+      // After an operation in February there is something to sow once kneeling is allowed again.
       const months = page.locator("#fridge select");
-      const march = months.locator('option[value$="-03"]');
-      await march.waitFor({ state: "attached" });
-      await months.selectOption(await march.getAttribute("value"));
+      const february = months.locator('option[value$="-02"]');
+      await february.waitFor({ state: "attached" });
+      await months.selectOption(await february.getAttribute("value"));
       return button(page, "#fridge", /^Ask three websites$/);
     },
     came() {

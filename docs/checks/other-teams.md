@@ -200,7 +200,7 @@ the last frost of spring. Who wants to kneel in a garden again can ask it in two
 About one plant, its agent answers. It has its own instructions and its own tool, and a visitor's yes loads both from
 its website into their browser, as with Endpoint Primer.
 
-1. On our [main page](https://a-hundred.like-you.workers.dev/) tap "I live alone…" and go on to the answer.
+1. On our [main page](https://a-hundred.like-you.workers.dev/) write "I want to kneel in my garden again" and go on to the answer.
 2. Write to the guide: "When can I plant sunflowers?"
 3. A card shows what would be sent: "When does your catalog say sunflowers can be sown or planted out, counted from
    the last spring frost, and how many days until the first harvest? In plain sentences, please." Press "Send it".
@@ -212,6 +212,11 @@ One of its answers, whole:
 > Sunflowers can be direct-sown between 0 and 2 weeks after the last spring frost. You can expect the first harvest in
 > 60 to 90 days.
 
+Our guide also offers such a letter by itself, beside those to our own two desks, to whoever writes that they want to
+sow or plant something: "When can I sow sunflowers, counted from the last spring frost?" On 2 January 2027 we tried
+these words ten times on Sow Clock's agent, with our free AI. All ten answers named the same time as its list does, 0 to
+2 weeks after that frost. We asked once each about beans, basil and pumpkins, and these answers fitted the list, too.
+
 About a month, our code asks, without an AI. Ask our guide "What could I sow once I may kneel again?", and tell it the
 month of the operation. Then our code asks Sow Clock's website for its list and picks what fits. Only the request for
 the list goes there.
@@ -221,7 +226,7 @@ The third is CiteGuard.
 ## How often they answer
 
 We don't run these three websites, so on some days one of them may not answer. Twice a day a computer of GitHub's opens
-our main page as it is online, as somebody who has their answer on kneeling and has asked what they can sow in June.
+our main page as it is online, as somebody who has their answer on kneeling and has asked what they can sow in May.
 There it does what every such visitor can:
 
 - It presses "Ask Endpoint Primer" under "How sure is this?",
