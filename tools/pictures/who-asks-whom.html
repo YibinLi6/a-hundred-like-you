@@ -58,7 +58,7 @@ poster((pen, { width, height, number }) => {
   /** Whoever is on our page: the visitor above, and the four agents below, with what each does under its feet. */
   function onPage() {
     const ground = OTHERS - 142, size = 290, red = on(YELLOW, OURS), at = [SIDE, 257, 453, 662], you = 334;
-    slip(["\u201CI want to kneel in my garden again.\u201D"], 238, 806, 74);
+    slip(["\u201CMy knee won\u2019t let me get down", "to my roses any more.\u201D"], 238, 806, 74);
     pen.beginPath();
     for (const [x, y] of [[240, 56], [204, 74], [240, 92]]) pen.lineTo(x, y);
     pen.fillStyle = WHITE;
@@ -125,7 +125,7 @@ poster((pen, { width, height, number }) => {
     };
     const DESKS = [
       { ground: ORANGE, who: 26, request: ["What helps with kneeling", "after a new knee?"], sign: ["The evidence desk", "knows the research"], things: books },
-      { ground: LILAC, who: 41, request: ["When can someone drive", "again after a new knee?"], sign: ["The recovery desk", "knows the first weeks"], things: cards },
+      { ground: LILAC, who: 41, request: ["What should somebody", "living alone get ready?"], sign: ["The recovery desk", "knows the first weeks"], things: cards },
       { ground: PAPER, who: 14, request: ["How did it go for people", "operated on here?"], sign: ["Your hospital\u2019s desk", "a stand-in, run by us"], things: figure },
       { ground: GREEN, who: 88, request: ["When can sunflowers", "be planted?"], sign: ["Sow Clock", "by another team"], things: sunflowers },
     ];
@@ -146,7 +146,7 @@ poster((pen, { width, height, number }) => {
   function others() {
     const ground = height - 12, look = { size: 206 }, grey = { dark: "#8E8AA8" }, ASKS = 480, GETS = 846;
     box(0, OTHERS, width, height - OTHERS, FLOOR);
-    say(["Any website", "can ask ours"], SIDE, OTHERS + 98, { size: 50, name: true, colour: WHITE, leading: 57 });
+    say(["Any agentic", "website can", "ask ours"], SIDE, OTHERS + 76, { size: 50, name: true, colour: WHITE, leading: 57 });
     reach(ASKS, ground, { ...look, who: 57, colours: on(FLOOR, [WHITE, YELLOW, "#3D86D6", "#E8604C"], grey) });
     reach(GETS, ground, { ...look, who: 22, facing: "left", colours: on(FLOOR, OURS, grey) });
     desk(GETS + 28, GETS + 244, height, 100, ["Our agent", "answers them"], { ground: FLOOR, colour: YELLOW, ink: INK });
