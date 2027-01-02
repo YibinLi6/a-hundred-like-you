@@ -10,19 +10,19 @@ const DESKS = {
     card: "E13",
     box: { es: "¿Qué ayuda?", zh: "问问什么可能有帮助" },
     english: "Ask what might help",
-    // A question, the card that answers it, and how the answer begins: a new knee is a full one, unless somebody says otherwise.
+    // A question, the card that answers it, and how the answer begins: with what has been tested.
     asked: {
       en: [
         "Does anything help me to kneel after a new knee?",
-        "E02",
-        "After a full new knee, kneeling lessons still need a proper test.",
+        "E01",
+        "One kneeling lesson helped after a partial new knee.",
       ],
       es: [
         "¿Qué me ayuda a arrodillarme con una rodilla nueva?",
-        "E02",
-        "Clases para arrodillarse con una prótesis total de rodilla: todavía falta un buen estudio.",
+        "E01",
+        "Una sola clase para arrodillarse ayudó después de una prótesis parcial de rodilla.",
       ],
-      zh: ["换了膝关节以后，怎样才能跪下？", "E02", "换了整个膝关节后，跪地练习课还缺一项像样的试验。"],
+      zh: ["换了膝关节以后，怎样才能跪下？", "E01", "换了部分膝关节后，上一节跪地练习课有帮助。"],
     },
   },
   "the recovery desk": {

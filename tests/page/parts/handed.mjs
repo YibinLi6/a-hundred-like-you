@@ -338,7 +338,7 @@ export function handed(world) {
         all.map((one) => [".sign", ".leaf"].map((part) => getComputedStyle(one.querySelector(part)).backgroundColor)),
       );
     assert.deepEqual(theirs, ["rgb(166, 205, 169)", "rgb(166, 205, 169)"]); // a paler green than the ground
-    assert.deepEqual(ours, ["rgb(249, 194, 46)", "rgb(255, 255, 255)"]);
+    assert.deepEqual(ours, ["rgb(195, 168, 234)", "rgb(255, 255, 255)"]); // the lilac of the recovery desk
     assert.match(
       await textOf(page, "#found .quoted"),
       /^Sow Clock The \w+ of another team Our guide asked: .+ We sent these words and nothing else\. /,

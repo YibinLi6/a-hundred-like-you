@@ -84,7 +84,7 @@ export function troubleKeeping(world) {
       // What a lesson did, what it does not show, the advice on kneeling, and a sign to call 999 for.
       for (const words of [
         "made kneeling easier a year later",
-        "People judged their own kneeling",
+        "They judged this themselves",
         "not to kneel on a new knee until your doctor says you can",
         "your chest or upper back hurts",
       ]) {

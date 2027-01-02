@@ -19,7 +19,12 @@ import {
 
 test("without an AI the guide finds what the words are about", when, async () => {
   for (const [name, words, title, says] of [
-    ["the evidence desk", "Does anything help me to kneel after a new knee?", /^After a full new knee/, "No AI is on"],
+    [
+      "the evidence desk",
+      "Does anything help me to kneel after a new knee?",
+      /^One kneeling lesson helped after a partial new knee/,
+      "No AI is on",
+    ],
     ["the recovery desk", "When may I drive again?", /^Driving again/, "No AI is on"],
     [
       "a large hospital's desk",
