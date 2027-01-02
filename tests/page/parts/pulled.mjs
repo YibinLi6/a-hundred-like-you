@@ -87,6 +87,23 @@ export function pulled(world) {
     for (const words of STRANGE) assert.doesNotMatch(text, words, where);
   };
 
+  // Only an AI understands the first example, so without one a plain example stands in its place.
+  test("without an AI the first example is one that our code understands, and with one it is not there", async (t) => {
+    const plain = "I want to kneel in my garden again. I live alone.";
+    const whole = await openPage(t, world.sites);
+    assert.equal(await whole.getByRole("button", { name: plain }).count(), 0);
+    const { page } = await open(t, "ai");
+    const example = page.locator("#arrive [data-example]:visible").first();
+    assert.equal(await example.textContent(), plain);
+    await example.click();
+    await scene(page, "heard");
+    // It names no joint, so the page asks which one before it goes on.
+    await page.locator("#heard").getByRole("button", { name: "My knee", exact: true }).click();
+    await page.locator("#heard", { hasText: "kneel in my garden again" }).waitFor();
+    const { agents } = await page.evaluate(() => JSON.parse(sessionStorage.getItem("hundred-visit ai")));
+    assert.deepEqual(agents.offers.told, [["alone", "I live alone"]]);
+  });
+
   /** From the first screen to the sheet. `look` is called in each scene. */
   async function goThrough(page, look) {
     await look("on the first screen");
