@@ -28,9 +28,11 @@ export function countFor(figures, { question: id, ...about }) {
   });
   const event = figures.event,
     alike = who.join(" and ");
-  let people = `people ${question.can} after ${event}.`;
-  if (was) people = `people who ${alike} before ${event} ${question.can} afterwards.`;
-  else if (alike) people = `people who, before ${event}, ${alike}, ${question.can} afterwards.`;
+  // Many a "can" says itself when it was, such as "about a year after surgery". Then it is not said twice.
+  const later = (words) => (/\bafter\b/.test(question.can) ? "" : ` ${words}`);
+  let people = `people ${question.can}${later(`after ${event}`)}.`;
+  if (was) people = `people who ${alike} before ${event} ${question.can}${later("afterwards")}.`;
+  else if (alike) people = `people who, before ${event}, ${alike}, ${question.can}${later("afterwards")}.`;
   // A trait that the group is too small for is left out, and the answer says so.
   const wider = used.length < given.length ? " Too few were like that in every way, so this is for a wider group." : "";
   const { of100, low, high } = figure;
