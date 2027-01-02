@@ -81,7 +81,7 @@ export function smallType({ from, clock }) {
   return together(
     names.length > 0 && t`This page was filled in by ${list(names)}.`,
     from.includes("garden") && t`${clock} is another team's website. We don't run it and haven't checked it.`,
-    from.some((kind) => kind in SOURCE) && t`An AI wrote our advice. No doctor has read it.`,
+    from.some((kind) => kind in SOURCE) && t`An AI wrote our advice from pages of the NHS, hospitals and charities, and from studies. No doctor has read it.`,
     t`Your hospital's own advice comes first.`,
     t`Made on ${moment(new Date(), { day: "numeric", month: "long", year: "numeric" })} at ${{ text: location.host }}.`,
   );

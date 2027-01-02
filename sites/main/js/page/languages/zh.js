@@ -1719,7 +1719,7 @@ const sentences = {
   "NHS answers": "NHS问卷", // not read yet
   "This page was filled in by {1}.": "填写这一页的有：{1}。",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。",
-  "An AI wrote our advice. No doctor has read it.": "我们的建议是AI写的，没有医生看过。", // not read yet
+  "An AI wrote our advice from pages of the NHS, hospitals and charities, and from studies. No doctor has read it.": "我们的建议是AI根据NHS、医院和慈善机构的网页以及一些研究写的，没有医生看过。", // not read yet
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。",
   "Made on {1} at {2}.": "{1}制作，网址{2}。",
   "And one for the fridge.": "冰箱上也贴一张。",

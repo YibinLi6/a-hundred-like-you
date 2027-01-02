@@ -1733,7 +1733,7 @@ const sentences = {
   "NHS answers": "Respuestas al NHS", // not read yet
   "This page was filled in by {1}.": "Esta hoja se ha rellenado con datos de {1}.",
   "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.",
-  "An AI wrote our advice. No doctor has read it.": "Nuestros consejos los escribió una IA. Ningún médico los ha leído.", // not read yet
+  "An AI wrote our advice from pages of the NHS, hospitals and charities, and from studies. No doctor has read it.": "Nuestros consejos los escribió una IA a partir de páginas del NHS, de hospitales y de organizaciones benéficas, y de estudios. Ningún médico los ha leído.", // not read yet
   "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.",
   "Made on {1} at {2}.": "Hecha el {1} en {2}.",
   "And one for the fridge.": "Y una para la nevera.",

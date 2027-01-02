@@ -335,7 +335,7 @@ export function fridge(world) {
         if (code === "en")
           assert.match(
             await textOf(page, ".fridge-door .origin"),
-            /An AI wrote our advice\. No doctor has read it\. Your hospital's own advice comes first\./,
+            /An AI wrote our advice from pages of the NHS, hospitals and charities, and from studies\. No doctor has read it\. Your hospital's own advice comes first\./,
           );
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
         const { evidence, recovery } = world.sites.origins,
