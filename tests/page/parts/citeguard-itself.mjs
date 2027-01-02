@@ -6,7 +6,7 @@ import test from "node:test";
 import { CITEGUARD, NOT_THERE } from "../../agents/helpers/citeguard.mjs";
 import { listen } from "../helpers/ears.mjs";
 import { checkStudies, openSlips, sayYes } from "../helpers/offers.mjs";
-import { numbersOf, studiesOf } from "../helpers/studies.mjs";
+import { CARDS, numbersOf, studiesOf } from "../helpers/studies.mjs";
 import { visitWith } from "../helpers/visits.mjs";
 import { boxes, scene, textOf, titleOf } from "../helpers/window.mjs";
 import { print } from "./paper.mjs";
@@ -96,11 +96,10 @@ export function citeGuardAfterATap(world) {
     const [says, title] = [await column(page, "partner"), await titleOf(page)];
     assert.match(says, /\d of the \d studies were looked up, and none of them has been withdrawn\./);
     assert.equal(title, "Three other websites have answered.");
-    await page
-      .locator("#found")
-      .getByRole("button", { name: /^Ask about the other/ })
-      .first()
-      .evaluate((button) => button.click());
+    // The study that it doesn't know stands on the second card, below "Read more".
+    const card = page.locator("#found .leaf", { has: page.getByRole("heading", { name: CARDS.get("E02").title }) });
+    await card.getByRole("button", { name: /^Read more/ }).click();
+    await card.getByRole("button", { name: /^Ask about the other/ }).evaluate((button) => button.click());
     await page.locator("#found .leaf .studies", { hasText: "CiteGuard" }).first().waitFor();
     assert.deepEqual([await column(page, "partner"), await titleOf(page)], [says, title]);
     await page.waitForTimeout(1000);
