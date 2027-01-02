@@ -570,7 +570,8 @@ words would not be enough. From harmless ones a stranger can put together "stand
 them, no name, no address, no order and no "not". What the body has to do may have 30 characters, and the question 90. Both
 have to name the same movement. The end, "after a new knee?", is always ours. Anything else in them, and the page leaves out
 all that it wrote. So a website that gives our agent orders can at worst make it ask about another movement, or an odd one
-such as standing in the snow. The price is that a good question goes, too, now and then, such as one about kneading dough.
+such as dancing on a ladder. The price is that a good question goes, too, now and then, such as one about kneading dough or
+jumping.
 
 Below the answer the guide says what the body has to do and shows the question with a button, and a line beside it says
 that an agent of ours has written it. One tap sends these words, and the desk's card comes into the same place. Without an

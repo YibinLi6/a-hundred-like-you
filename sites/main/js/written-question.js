@@ -2,25 +2,37 @@
 // on their website, so nothing of it is trusted. "For this you'd have to …" is a sentence of ours, and so is the question
 // on the slip below it. Both can only be about something that a body does, and both about the same.
 //
-// So both have to be phrases that our code knows: what a body does, with what, where and how. A list of single words would
-// not be enough. From harmless ones a stranger can put together "stand in the path of a train". Nothing here is a number, a
-// name, an address, an order or a "not".
+// So both have to be phrases that our code knows. A list of single words would not be enough. From harmless ones a stranger
+// can put together "stand in the path of a train". Nothing here is a number, a name, an address, an order or a "not". Which of
+// these phrases something asks of a body is not in our code: the go-between finds that out.
 
-/** What a body does, in everyday words. Which of these something asks of it is not in our code: the go-between finds that out. */
-const MOVES =
-    "balance|bend|bowl|crawl|crouch|cycle|dance|dig|drive|fly|get (?:down|up)|go (?:down|up)|hike|jog|kneel|lean|lie (?:down|flat)|lie(?= on )|paddle|pedal|reach|ride|row|run|sail|sit|skate|ski|sleep|squat|stand|step|stoop|stretch|swim|swing|turn|twist|wade",
-  WITH_THINGS = "carry|climb|hold|lift|move|press|pull|push|throw|walk";
-/** How, how far and how long, */
+/** What a body does in one place, how it gets along, and what it does with things and with what carries it. */
+const STAY =
+    "balance|bend|bowl|crouch|dance|dig|get(?= (?:down|up)\\b)|kneel|lean|lie(?= (?:down|flat|on)\\b)|reach|sit|sleep|squat|stand|stoop|stretch|swing|turn|twist",
+  GO = "climb|crawl|cycle|go(?= (?:down|up)\\b)|hike|jog|march|run|skate|ski|step|walk",
+  LIFT = "carry|hold|lift|move|pull|push",
+  RIDE = "drive|fly|paddle|pedal|ride|row|sail";
+/** How, how far and how long. */
 const HOW =
-  "(?:all day|backwards|carefully|comfortably|down|downhill|every day|far|fast|flat|for long|forwards|gently|high|in the cold|low|on hands and knees|overhead|quickly|safely|sideways|slowly|still|straight|up|uphill|upright|without help|(?:for )?(?:a )?long (?:distances?|periods?(?: of time)?|time|way|while)|(?:for )?(?:many )?(?:hours|miles))";
-/** with what, one or many, and where. */
-const THING =
-    "(?:a |the )?(?:(?:cold|hard|heavy|high|long|low|many|narrow|rough|slippery|soft|steep|uneven|wet)(?:,| and| or)? )*(?:bag|bank|bench|boot|box|carpet|chair|cushion|floor|grass|ground|hill|ice|ladder|load|mat|mountain|mud|pew|pool|queue|rock|sand|seat|shoe|slope|snow|sock|stair|step|stile|stone|stool|thing|tool|water|weight)(?:e?s)?",
-  WHERE = `(?:down|from|in|on|over|up|up and down) ${THING}`;
-/** What can run somebody over stands only where they get in or out, or drive it. */
-const RIDE = "(?:a |the )?(?:bicycle|bike|boat|bus|car|horse|plane|train)(?:e?s)?",
-  ABOARD = `(?:climb|get|step) (?:in|in and out of|into|off|on|on and off|onto|out of) (?:${RIDE}|${THING})|(?:fly|sit) (?:in|on) ${RIDE}|(?:drive|paddle|pedal|ride|row|sail) ${RIDE}`;
-const ONE = `(?:${ABOARD}|(?:pick up|put on|${WITH_THINGS}) ${THING}|${WITH_THINGS}|${MOVES})(?: ${HOW})?(?: ${WHERE})?(?: (?:and )?${HOW})?(?: again)?`,
+  "(?:all (?:day|evening|night)|backwards?|carefully|comfortably|cross-legged|downhill|every day|far|fast|for (?:a while|long)|forwards?|gently|high|in the cold|low|on (?:hands and knees|tiptoe)|overhead|quickly|safely|sideways|slowly|still|straight|uphill|upright|without help|(?:for )?(?:a )?long (?:distances?|periods?(?: of time)?|time|way|while)|(?:for )?(?:many |several )?(?:hours|miles))";
+/** On what, where along, which things, and what carries somebody: one or many. */
+const LIKE =
+    "(?:a |the )?(?:(?:cold|hard|high|long|low|many|narrow|rough|slippery|soft|steep|uneven|wet)(?:,| and| or)? )*",
+  PLACE = `${LIKE}(?:bench|board|carpet|chair|cushion|floor|grass|ground|ladder|mat|pew|queue|rock|sand|seat|step|stone|stool)(?:e?s)?`,
+  WAY = `${LIKE}(?:bank|beach|chair|fence|field|gate|grass|ground|hill|ice|ladder|mountain|mud|path|rock|sand|slope|snow|stair|step|stile|stone|stool)(?:e?s)?`,
+  THING =
+    "(?:a |the )?(?:(?:big|heavy|large|many|small) )*(?:bag|boot|box|chair|ladder|load|shoe|sock|stone|thing|trolley|weight)(?:e?s)?",
+  VEHICLE = "(?:a |the )?(?:low |small )?(?:bicycle|bike|boat|bus|car|horse|plane|train)(?:e?s)?",
+  INTO = "(?:in|in and out of|into|off|on|on and off|onto|out of)";
+const ONE = `(?:${[
+    `(?:${STAY})(?: (?:down|flat|over|up|up and down))?(?: ${HOW})?(?: (?:in|on) ${PLACE})?`,
+    `(?:get (?:down|up|up and down)|stand up) (?:from|off) ${PLACE}`,
+    `(?:${GO})(?: (?:around|down|up|up and down))?(?: ${HOW})?(?:(?: (?:across|along|down|in|on|onto|over|up|up and down))? ${WAY})?`,
+    `swim|wade|(?:stand|swim|wade|walk) in (?:a |the )?(?:cold |open )?(?:lake|pool|river|sea|water)`,
+    `(?:${LIFT})(?: ${THING})?(?: (?:down|up|up and down) ${WAY})?|(?:pick up|put on) ${THING}|throw|(?:hit|kick|throw) a ball|press (?:a |the )?pedals?`,
+    `(?:climb|get|step) ${INTO} (?:${VEHICLE}|(?:a |the )?(?:bath|pool))|get ${INTO} ${PLACE}`,
+    `(?:${RIDE})(?: (?:in |on )?${VEHICLE})?|(?:sit|stand) (?:in|on) ${VEHICLE}`,
+  ].join("|")})(?: ${HOW})?(?: (?:and )?${HOW})?(?: again)?`,
   ALL = `${ONE}(?:(?:,|,? and|,? or) ${ONE})*`;
 const NEEDS = new RegExp(`^${ALL}$`),
   ASKS = new RegExp(`^(?:When|How|How soon|How long) can people ${ALL}$`);
@@ -49,7 +61,9 @@ export function questionIn(said, { joint, name }) {
     NEEDS.test(needs) &&
     ASKS.test(asks) &&
     ["recovery", "evidence"].includes(desk) &&
-    needs.match(new RegExp(`\\b(?:${MOVES}|${WITH_THINGS}|get|pick|put)\\b`, "g")).some(isAbout) &&
+    needs
+      .match(new RegExp(`\\b(?:${STAY}|${GO}|${LIFT}|${RIDE}|get|hit|kick|pick|press|put|swim|throw|wade)\\b`, "g"))
+      .some(isAbout) &&
     !`${needs} ${question}`.toLowerCase().includes(name.toLowerCase())
     ? { needs, desk, question }
     : null;
