@@ -12,6 +12,10 @@ tables of all hospitals in a region, and the random numbers cancel out. The exac
 - **How long does it take?** We guess ten minutes to see it work, and an afternoon with a file of your own.
   No hospital has timed it yet. Agreeing with the others takes much longer than that.
 
+**A website from a table.** One command turns a table of answers and a small file with the questions into a
+website with an agent of its own, such as [veins.like-you.workers.dev](https://veins.like-you.workers.dev).
+[A website from a table](#a-website-from-a-table) says how.
+
 **To begin**, open a command line in this folder. On Windows, open the folder, type `cmd` into its address
 bar and press Enter. On a Mac, right-click the folder and choose Services, then "New Terminal at Folder".
 Now type `node --version`. If it answers with v22 or more, you can start. The kit itself needs no installing.
@@ -19,12 +23,14 @@ Now type `node --version`. If it answers with v22 or more, you can start. The ki
 **Why together?** The answers show how it went for people like you. But one hospital alone often has too few
 people like you to say anything fair, and hospitals can't simply hand their patient records to each other.
 Nobody has to run a server or a central database for this. A hospital's *desk* is a folder of files on any web
-host. Anyone can add the tables up, in a web page too, and anyone can check them. The kit makes these files. It makes
-no page for patients and no agent: those of our own desks are in `sites/desk` in our repository.
+host. Anyone can add the tables up, in a web page too, and anyone can check them. The kit makes these files. For one table of
+your own it also makes [a website with an agent](#a-website-from-a-table). The pages of our own desks are in
+`sites/desk` in our repository.
 
 - [Why not simply publish the records?](#why-not-simply-publish-the-records)
 - [See it work](#see-it-work)
 - [In the United States](#in-the-united-states)
+- [A website from a table](#a-website-from-a-table)
 - [From a CSV to a published region](#from-a-csv-to-a-published-region)
 - [A desk in Python](#a-desk-in-python)
 - [Your own questions](#your-own-questions)
@@ -36,6 +42,35 @@ no page for patients and no agent: those of our own desks are in `sites/desk` in
 - [The files](#the-files)
 - [Use it in a page or a program](#use-it-in-a-page-or-a-program)
 - [Limits](#limits)
+
+## A website from a table
+
+One hospital, or anybody with a table of answers, can make a website of their own without the others:
+
+```bash
+node desk.mjs site --catalogue examples/veins/catalogue.json --answers examples/veins/fina-prom-eng-apr-10-mar-11-pre-post-ta12.csv --name "Varicose veins" --source "Answers without names that patients in England gave the NHS, from operations between April 2010 and March 2011." --address https://veins.example.org --out my-site
+```
+
+`my-site` is the whole website: a page, an agent with one action, the network file and the runtime of the
+[agentify-website](https://github.com/cognizant-ai-labs/agentic-web) toolkit. Any web host can serve it.
+The kit needs the folder `vendor/skills/agentify-website` of our repository, or give its `runtime` folder with
+`--runtime`. [veins.like-you.workers.dev](https://veins.like-you.workers.dev) was made this way.
+
+A visitor writes what they want to do again, in any language. The agent only finds the question. The numbers
+were counted when the website was made, and the page looks them up, so the AI writes none of them. Every
+answer says from how many people it was counted, the likely range and how old the answers are. The assistant
+of another website can ask the same and gets the same sentence.
+
+- **No records go into the folder**, and no figure for fewer than 30 people.
+- **Without `--records-are-public`** it holds one figure per question, for everybody. With it, figures for
+  people who were alike before, and alike in the catalogue's other traits, each beside everybody's. Use it only
+  for answers that anybody can already read one by one.
+- **The AI.** `--router` is the address of an AI that needs no key from your visitors. Without it, each visitor
+  uses a key of their own, and without either the page still works: they tap a question.
+
+Add to a question in the catalogue `"name"`, `"can"` and `"answers"`, words for each earlier answer, and the
+page reads well. `"was"` words them for the sentence, such as "could do none of it". `"event"` at the top names
+the treatment, and `"who"` on a trait words its bins. `node desk.mjs site --help` lists the options.
 
 ## Why not simply publish the records?
 

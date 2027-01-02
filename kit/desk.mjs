@@ -11,6 +11,7 @@ const COMMANDS = {
   bundle: "pack the published desks of a region into one site",
   verify: "check a published region, as any stranger can",
   combine: "add up regions and print the answer to one question",
+  site: "make a website with an agent from a table of answers",
 };
 
 const HELP = `The outcome desk kit

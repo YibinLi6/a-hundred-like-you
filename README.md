@@ -83,7 +83,7 @@ In short: ECDH on P-256 between every two desks of a region, HKDF-SHA-256 and AE
 
 **This is a working rehearsal, and we play all the hospitals.** We built the 256 desks from the public file, blanks and all. No hospital runs one or approves of them, and every desk says so. So the hiding is only practice here, and anyone can check it: the hidden sums equal a direct count in all 56,925 cells. It is meant for answers that no public list has: another operation, this year's patients, a country without such a list. No cryptographer has reviewed the code yet.
 
-[Trust and limits](docs/TRUST-AND-LIMITS.md) goes on from here. Couldn't NHS England do this itself? What if a hospital drops out, or lies? What did our own attack find? A hospital that wants to go further can try [the kit](kit/) with its own answers, and [what its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down.
+[Trust and limits](docs/TRUST-AND-LIMITS.md) goes on from here. Couldn't NHS England do this itself? What if a hospital drops out, or lies? What did our own attack find? A hospital that wants to go further can try [the kit](kit/) with its own answers, and [what its data protection officer would ask](docs/FOR-HOSPITALS.md) is written down. The same kit turns one table of answers into a website with an agent of its own, such as [the one about varicose veins](https://veins.like-you.workers.dev).
 
 ## Why not just ask a chatbot?
 

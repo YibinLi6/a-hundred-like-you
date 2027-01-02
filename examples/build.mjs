@@ -5,6 +5,8 @@
 //   node examples/build.mjs walking-group
 //   node examples/build.mjs guarded-shop
 //
+// The fourth, examples/veins, has no files to copy: the outcome desk kit makes all of it from a table, see below.
+//
 //   --ask address      which A Hundred Like You it asks. Without this, the one that
 //                      "npm run serve" serves on this computer.
 //   --router address   a model that needs no key, such as one on this computer. Without this,
@@ -23,6 +25,7 @@ import { isStarted } from "../tools/files.mjs";
 import { headersFile } from "../tools/headers.mjs";
 import { originsOf } from "../tools/origins.mjs";
 import { preload } from "../tools/preload.mjs";
+import { run as makeSite } from "../kit/commands/site.mjs";
 import { copyGuard } from "./guard/copy.mjs";
 
 const HERE = import.meta.dirname;
@@ -88,7 +91,9 @@ export async function build({
  * :param origins: our web addresses, as in tools/origins.json. With a `relay` our free AI answers. Without
  *   one, visitors use their own AI
  */
-export async function buildOnline({ example, origins: { main, relay }, out }) {
+export async function buildOnline({ example, origins, out }) {
+  if (example === "veins") return buildVeins(origins, out);
+  const { main, relay } = origins;
   const { log } = await build({ example, ask: main, out, ...(relay && { router: relay, model: FREE_MODEL }) });
   await cp(path.join(HERE, example, "online"), out, { recursive: true });
   await cp(path.join(HERE, "../shared/guard/keys.js"), path.join(out, "keys.js"));
@@ -104,6 +109,36 @@ export async function buildOnline({ example, origins: { main, relay }, out }) {
   }
   await preload(out);
   return { out, log };
+}
+
+/** Real answers about varicose veins, which the kit has as an example of its own. */
+const VEINS = path.join(HERE, "../kit/examples/veins");
+
+/** Where NHS England keeps the answers that the veins website counts, as kit/README.md says. */
+const VEINS_ANSWERS =
+  "https://www.data.gov.uk/dataset/684bc07b-ff17-4f3d-8560-a52f52216353/finalised_patient_reported_outcome_measures_proms_in_england";
+
+/** The website that the kit's command "site" makes from a table, with our headers and our free AI. */
+async function buildVeins({ examples, relay }, out) {
+  await rm(out, { recursive: true, force: true });
+  await makeSite([
+    ...["--catalogue", path.join(VEINS, "catalogue.json")],
+    ...["--answers", path.join(VEINS, "fina-prom-eng-apr-10-mar-11-pre-post-ta12.csv")],
+    ...["--name", "Varicose veins"],
+    ...[
+      "--source",
+      "Answers without names that patients in England gave the NHS, published by NHS Digital (now part of NHS England) under the Open Government Licence, from operations between April 2010 and March 2011.",
+    ],
+    ...["--note", "From operations in 2010 and 2011. It shows what our kit can do, and is no advice."],
+    ...["--source-link", VEINS_ANSWERS],
+    ...["--address", examples.veins],
+    ...["--out", out],
+    "--records-are-public",
+    ...(relay ? ["--router", relay] : []),
+  ]);
+  await writeFile(path.join(out, "_headers"), headersFile());
+  await preload(out);
+  return { out, log: "" };
 }
 
 /** Lets the site itself name a model that needs no key, instead of asking visitors for one. */
