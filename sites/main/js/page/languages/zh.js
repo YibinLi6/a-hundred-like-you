@@ -1330,6 +1330,12 @@ const sentences = {
   "Ask our two other websites": "问我们的另外两个网站",
   "Ask our recovery website": "问我们的康复网页",
   "Ask our research website": "问我们的医学研究网页",
+  "three other websites": "另外三个网站", // not read yet
+  "Ask three other websites": "询问另外三个网站", // not read yet
+  "Ask all three": "问这三个", // not read yet
+  "another team's website, which we haven't checked": "另一个团队的网站，我们没有核查过", // not read yet
+  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. Your plan shows whether the two fit.": "Sow Clock 知道什么时候播种。我们的康复网站知道什么时候可以试着跪下。您的计划会显示两者是否合得上。", // not read yet
+  "When can I sow {1}, counted from the last spring frost?": "从春季最后一次霜冻算起，我什么时候可以播种{1}？", // not read yet
   "Ask two other websites": "问另外两个网站",
   "Ask another team's website": "问另一个团队的网站",
   "Tips for {1}": "关于{1}的建议",
@@ -1728,7 +1734,6 @@ const sentences = {
   "{1} is another team's website. We don't run it and haven't checked it.": "{1}是另一个团队的网站，不由我们管理，我们也没有检查过。",
   "An AI wrote our advice from pages of the NHS, hospitals and charities, and from studies. No doctor has read it.": "我们的建议是AI根据NHS、医院和慈善机构的网页以及一些研究写的，没有医生看过。", // not read yet
   "Put the two together": "把两件事放在一起", // not read yet
-  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.": "Sow Clock知道什么时候播种，我们的康复网页知道什么时候可以试着跪下。一份计划可以把两样都写上。", // not read yet
   "Make my plan for the fridge": "做一份贴在冰箱上的计划", // not read yet
   "Your hospital's own advice comes first.": "请以您自己医院的建议为准。",
   "Made on {1} at {2}.": "{1}制作，网址{2}。",

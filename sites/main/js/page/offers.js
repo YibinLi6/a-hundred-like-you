@@ -167,7 +167,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
         .map(after),
     );
     fill(short, about && [el("span", { class: "about" }, about), SPACE], brief);
-    fill(yes, all.length > 1 ? t`Ask both` : t`Ask`);
+    fill(yes, all.length > 2 ? t`Ask all three` : all.length > 1 ? t`Ask both` : t`Ask`);
     fill(
       slips,
       all.map(({ site, ...offer }) => {

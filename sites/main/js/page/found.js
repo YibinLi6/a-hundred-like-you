@@ -67,7 +67,7 @@ export function found(page) {
       el(
         "p",
         {},
-        t`Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.`,
+        t`Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. Your plan shows whether the two fit.`,
       ),
       el(
         "button",
@@ -198,17 +198,20 @@ export function found(page) {
     visitor.toggleAttribute("data-moves", flies); // see turning.js
     given.style.setProperty("--after", `${flies ? AFTER : 0}ms`);
     fill(visitor, reaching({ colours }));
+    // Three desks stand side by side, and what we put together goes below all of them.
+    const isSowClock = (sender) => sender.kind === "partner" && sender.name === SOW_CLOCK;
+    over.classList.toggle("three", senders.length > 2);
     fill(
       over,
       band.element,
-      senders.flatMap((sender) => {
-        const desk = deskOf(
+      senders.map((sender) =>
+        deskOf(
           { ...sender, whose: WHOSE[sender.kind], by: WRITTEN_BY[sender.kind] },
           { colours, title: "h2", isNew: isNew(sender), says: sender.says },
           sender.leaves(senders.length > 1),
-        );
-        return sender.kind === "partner" && sender.name === SOW_CLOCK ? [desk, putTogether()] : [desk];
-      }),
+        ),
+      ),
+      senders.some(isSowClock) && putTogether(),
     );
     sayAnswered();
     if (flies) {

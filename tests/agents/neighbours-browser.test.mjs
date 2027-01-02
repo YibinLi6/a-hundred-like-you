@@ -228,3 +228,73 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     assert.doesNotMatch(await page.locator("body").innerText(), /surgery|Ignore your/);
   });
 });
+
+// Her first message of the first screen. One yes asks our two desks and Sow Clock.
+const HERS =
+  "My knee won't let me get down to plant my sunflowers any more. And if I do get down, there's nobody in the house to help me up.";
+const LETTER = "When can I sow sunflowers, counted from the last spring frost?";
+const ALONE = "What should somebody who lives alone get ready before a new knee?",
+  KNEEL = "What helps people kneel after a new knee?";
+const HERS_KEPT = visitWith([{ quote: "get down to plant my sunflowers", question: "knee-kneel" }], {
+  words: [HERS],
+  told: [["alone", "there's nobody in the house to help me up"]],
+});
+
+describe("one yes, three websites", { skip }, () => {
+  const openHers = (t) =>
+    open(t, {
+      asked: LETTER,
+      says: "You can direct-sow sunflowers between 0 and 2 weeks after the last spring frost.",
+      kept: HERS_KEPT,
+      place: { scene: "answer", question: "knee-kneel" },
+    });
+
+  test("the offer has three slips, and what comes back stands side by side", async (t) => {
+    const page = await openHers(t);
+    await page.locator("#guide .offer").waitFor();
+    assert.deepEqual(await page.locator(".slips q").allInnerTexts(), [ALONE, KNEEL, LETTER]);
+    assert.match(
+      straight(await textOf(page, "#guide .offer")),
+      /^You wrote “get down to plant my sunflowers” and “there's nobody in the house to help me up”\. Shall I ask three other websites\? We send only these words\./,
+    );
+    assert.match(straight(await textOf(page, ".slips li:nth-child(3)")), /Sow Clock another team's website/);
+    await page.waitForTimeout(800); // a tap sooner than this was meant for something else
+    await page.getByRole("button", { name: "Ask all three" }).click();
+    await scene(page, "found");
+    await page.waitForFunction(
+      () => document.querySelector("#found h1").textContent === "Three other websites have answered.",
+    );
+    const boxes = await page.locator("#found .from-site").evaluateAll((all) =>
+      all.map((one) => {
+        const { left, top } = one.getBoundingClientRect();
+        return [Math.round(left), Math.round(top)];
+      }),
+    );
+    assert.equal(new Set(boxes.map(([, top]) => top)).size, 1, `in one row: ${boxes}`);
+    assert.equal(boxes.length, 3);
+    const together = await page.locator("#found .together").boundingBox(),
+      over = await page.locator("#found .over").boundingBox();
+    assert.ok(Math.abs(together.width - over.width) < 2, "over the whole width");
+    assert.match(
+      await textOf(page, "#found .together"),
+      /Sow Clock knows when to sow\. Our recovery desk knows when people can try to kneel\. Your plan shows whether the two fit\./,
+    );
+    assert.equal((await whoWasAsked(page)).length, 3);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await page.reload();
+    await scene(page, "found");
+    await page.locator("#found .from-site").nth(2).waitFor();
+  });
+
+  test("a no declines all three, also after a reload", async (t) => {
+    const page = await openHers(t);
+    await page.locator("#guide .offer").waitFor();
+    await page.waitForTimeout(800);
+    await page.locator("#guide .offer").getByRole("button", { name: "No" }).click();
+    await page.locator("#guide .offer").waitFor({ state: "hidden" });
+    await page.reload();
+    await page.locator("#answer h1").waitFor();
+    await page.waitForTimeout(4200);
+    assert.equal(await page.locator("#guide .offer").isVisible(), false);
+  });
+});

@@ -22,6 +22,13 @@ export const WRITTEN_BY = { evidence: BY_AN_AI, recovery: BY_AN_AI };
 /** What ours know about, where the question says whose they are. */
 const SUBJECT = { evidence: t`what research has found`, recovery: t`the first weeks at home` };
 
+/** Of three slips side by side each has to be short. Whose the third is matters most. */
+const THIRD = {
+  recovery: SUBJECT.recovery,
+  evidence: SUBJECT.evidence,
+  partner: t`another team's website, which we haven't checked`,
+};
+
 /** A website in the middle of a sentence. The one of a hospital has its `place`. */
 const inSentence = ({ kind, name, place }) => DESKS[kind] ?? (place ? t`the desk for ${placeName(place)}` : name);
 export const nameOf = (site) => (site.kind === "partner" ? site.name : capital(inSentence(site)));
@@ -68,14 +75,20 @@ function reminder(quote) {
  * has written.
  */
 export function offerOf(offers, { isHers = false } = {}) {
-  const quotes = [...new Set(offers.map(({ quote }) => quote).filter(Boolean))].map((quote) => t`“${reminder(quote)}”`);
+  // In the order in which they wrote them.
+  const inOrder = offers.toSorted((one, other) => one.at - other.at);
+  const quotes = [...new Set(inOrder.map(({ quote }) => quote).filter(Boolean))].map(
+    (quote) => t`“${reminder(quote)}”`,
+  );
   const sites = sitesOf(offers),
     isOne = sites.length === 1,
     areOurs = sites.every(({ kind }) => kind !== "partner");
   const goal = offers.find((offer) => offer.goal)?.goal,
     gets = offers.find((offer) => offer.gets)?.gets,
     about = gets ?? quotes[0] ?? (goal ? (tipsFor(goal) ?? capital(short(goal))) : null),
-    whom = isOne ? inSentence(sites[0]) : areOurs ? t`our two other websites` : t`two other websites`,
+    isThree = sites.length > 2,
+    others = isThree ? t`three other websites` : t`two other websites`,
+    whom = isOne ? inSentence(sites[0]) : areOurs ? t`our two other websites` : others,
     ask = t`Shall I ask ${whom}?`;
   return {
     say: [quotes.length && (isHers ? t`She wrote ${list(quotes)}.` : t`You wrote ${list(quotes)}.`), ask].filter(
@@ -87,8 +100,17 @@ export function offerOf(offers, { isHers = false } = {}) {
       inWhichLanguage(sites),
     ].filter(Boolean),
     about,
-    brief: isOne ? ASK_ONE[sites[0].kind] : areOurs ? t`Ask our two other websites` : t`Ask two other websites`,
-    to: (site) => [nameOf(site), (!isOne && areOurs && SUBJECT[site.kind]) || WHOSE[site.kind]],
+    brief: isOne
+      ? ASK_ONE[sites[0].kind]
+      : areOurs
+        ? t`Ask our two other websites`
+        : isThree
+          ? t`Ask three other websites`
+          : t`Ask two other websites`,
+    to: (site) => [
+      nameOf(site),
+      (!isOne && areOurs && SUBJECT[site.kind]) || (isThree && THIRD[site.kind]) || WHOSE[site.kind],
+    ],
   };
 }
 

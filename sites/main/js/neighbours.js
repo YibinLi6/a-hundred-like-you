@@ -47,6 +47,21 @@ export class Neighbours {
     );
   }
 
+  /** Fetches the list, if it isn't here yet. It never fails. */
+  async load() {
+    this.#list = await this.#load();
+  }
+
+  /**
+   * Sow Clock for the guide's third letter (offers.js): { goals, tool, site, letter }. `letter` is the request with
+   * {word} for the plants. Null until the list is here.
+   */
+  get garden() {
+    const it = this.#list.find(({ name }) => name === SOW_CLOCK),
+      letter = it?.errands.find((errand) => errand.letter)?.letter;
+    return letter ? { goals: it.goals, tool: slotOf(it), site: it.site, letter: letter.en } : null;
+  }
+
   /** The address of a neighbour's network, or null for any other name. */
   networkOf(slot) {
     return this.#list.find((one) => slotOf(one) === slot)?.url ?? null;

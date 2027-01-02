@@ -1378,6 +1378,12 @@ const sentences = {
   "Ask our two other websites": "Consultar dos webs nuestras",
   "Ask our recovery website": "Consultar: recuperación",
   "Ask our research website": "Consultar: investigación",
+  "three other websites": "otras tres páginas web", // not read yet
+  "Ask three other websites": "Preguntar a otras tres páginas web", // not read yet
+  "Ask all three": "Preguntar a las tres", // not read yet
+  "another team's website, which we haven't checked": "la página web de otro equipo, que no hemos revisado", // not read yet
+  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. Your plan shows whether the two fit.": "Sow Clock sabe cuándo se siembra. Nuestra página de recuperación sabe cuándo se puede intentar arrodillarse. Su plan muestra si las dos cosas encajan.", // not read yet
+  "When can I sow {1}, counted from the last spring frost?": "¿Cuándo puedo sembrar {1}, contando desde la última helada de primavera?", // not read yet
   "Ask two other websites": "Consultar otras dos webs",
   "Ask another team's website": "Consultar la web de otro equipo",
   "Tips for {1}": "Consejos: {1}",
@@ -1742,7 +1748,6 @@ const sentences = {
   "{1} is another team's website. We don't run it and haven't checked it.": "{1} es una página web de otro equipo. No la gestionamos ni la hemos revisado.",
   "An AI wrote our advice from pages of the NHS, hospitals and charities, and from studies. No doctor has read it.": "Nuestros consejos los escribió una IA a partir de páginas del NHS, de hospitales y de organizaciones benéficas, y de estudios. Ningún médico los ha leído.", // not read yet
   "Put the two together": "Junte las dos cosas", // not read yet
-  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.": "Sow Clock sabe cuándo sembrar. Nuestra página sobre la recuperación sabe cuándo se puede probar a arrodillarse. En un mismo plan caben las dos cosas.", // not read yet
   "Make my plan for the fridge": "Hacer mi plan para la nevera", // not read yet
   "Your hospital's own advice comes first.": "Los consejos de su hospital van primero.",
   "Made on {1} at {2}.": "Hecha el {1} en {2}.",

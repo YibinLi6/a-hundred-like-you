@@ -5,10 +5,13 @@
 // The words that would go out are ours: a small model that had to write them asked "Who is at home?" and
 // told the desk on which floor somebody lives. The visitor reads them, and one tap sends exactly these.
 
+import { sentencesOf } from "../agents/caption.js";
+import { clauses } from "../agents/quotes.js";
 import { topicsIn } from "../agents/topics.js";
 import { NEW_JOINT } from "../count/sentences.js";
 import { inEnglish, t, together } from "../ui/translate.js";
 import { hasBeenDone, KINDS, lifeIn } from "./life.js";
+import { namesOf, PLANTS, plantsIn, plantsWanted } from "./sow-clock.js";
 import { troublesIn } from "./told-and-asked.js";
 import { whatElse } from "./what-else.js";
 
@@ -214,6 +217,9 @@ const ABOUT_GOALS = {
 };
 
 const DESKS = ["recovery", "evidence"];
+/** The third to be asked, about a wish to sow or plant something: Sow Clock, a website of another team. */
+const GARDEN = "garden",
+  PLANT = "plant";
 /** So many characters the search of a desk takes (../agents/card-desk.js). What doesn't fit waits for the next letter. */
 const LONGEST = 200;
 
@@ -229,9 +235,12 @@ export class Offers {
   #settled = new Set(); // what is being asked about just now, or what the visitor would rather not ask
   #answers = new Map(); // "evidence goal:knee-kneel" > the cards that this desk has sent about it, by their references
   #made = new Map(); // id > { desk, request, about }, an offer that was made
+  #garden;
 
-  constructor(visit) {
+  /** :param garden: gives Sow Clock, as neighbours.js has it, or null while it can't be asked */
+  constructor(visit, { garden = () => null } = {}) {
     this.#visit = visit;
+    this.#garden = garden;
   }
 
   /** Looks for something to ask in what the visitor typed. `also` is what the goal finder noticed there. */
@@ -243,6 +252,17 @@ export class Offers {
       if (kind && !this.#told.has(kind)) this.#told.set(kind, quote);
     }
     if (whatElse(finder, text).years) this.#told.set(LASTS, "");
+    const wish = this.#wishIn(text);
+    if (wish && !this.#told.has(PLANT)) this.#told.set(PLANT, wish);
+  }
+
+  // Their words for wanting to sow or plant something: a clause of theirs that says it. The goal finder isn't asked
+  // about it: with that kind in its prompt it no longer found the goal in the same sentence.
+  #wishIn(text) {
+    const sentence = sentencesOf(text).find((one) => plantsWanted([one]).size > 0);
+    if (!sentence) return null;
+    const clause = clauses(sentence).find((one) => plantsWanted([one.text]).size > 0);
+    return (clause?.text ?? sentence).trim().replace(/[.!。！]+$/u, "");
   }
 
   /** The visitor's words for one of KINDS, or undefined. */
@@ -251,14 +271,43 @@ export class Offers {
   }
 
   /**
-   * What the guide offers: [{ id, desk, request, says, gets, quote, goal }], at most one for each desk. What the visitor
-   * told comes first, then the goal on stage. An offer's id is its request, so that no tap can send other words.
+   * What the guide offers: [{ id, desk, request, says, gets, quote, goal }], at most one for each desk, and one to
+   * Sow Clock after them, as `desk` "garden". What the visitor told comes first, then the goal on stage. An offer's id is its request, so that no tap can send other words.
    * `says` is the request as a sentence of the page, `gets` what one gets for something they told, and `goal` the id and the name of the goal that it is about.
    */
   get open() {
     const offers = this.#aboutLife();
     const goal = offers.length < 2 && this.#aboutTheGoal(offers.map(({ desk }) => desk));
-    return this.#make(goal ? [...offers, goal] : offers);
+    const garden = this.#forTheGarden();
+    return this.#make([...(goal ? [...offers, goal] : offers), ...(garden ? [garden] : [])]);
+  }
+
+  /** Whether Sow Clock has been offered to them or they have said yes or no to it, so that nothing asks once more. */
+  get hasOfferedGarden() {
+    return this.#settled.has(PLANT) || [...this.#made.values()].some(({ desk }) => desk === GARDEN);
+  }
+
+  // For whoever wants to sow or plant something and has kept a goal that Sow Clock goes with. The letter names the plants
+  // and nothing else, and goes out in English.
+  #forTheGarden() {
+    const garden = this.#garden(),
+      { goals, words } = this.#visit;
+    if (!garden || this.#settled.has(PLANT)) return null;
+    if (!goals.some(({ question, state }) => state === "kept" && garden.goals.includes(question))) return null;
+    const told = this.#told.get(PLANT),
+      sentences = words.flatMap(sentencesOf),
+      named = plantsWanted(sentences),
+      all = new Set([...named, ...(told ? plantsIn([told]) : [])]),
+      plants = Object.keys(PLANTS).filter((id) => all.has(id));
+    if (plants.length === 0) return null;
+    // Their words for the goal say it best, if the plant stands there.
+    const quote =
+      goals.find((goal) => goal.quote && plantsWanted([goal.quote]).size > 0)?.quote ??
+      told ??
+      this.#wishIn(sentences.join(" "));
+    const says = t(garden.letter.replace("{word}", "{1}"), namesOf(plants.slice(0, 3).map((id) => ({ id })))),
+      request = inEnglish(says);
+    return { id: request, desk: GARDEN, request, says, gets: null, quote, about: [PLANT] };
   }
 
   /**
@@ -423,7 +472,7 @@ export class Offers {
   }
 
   restore({ told = [], settled = [], answers = [] } = {}) {
-    this.#told = new Map(told.filter(([kind]) => ABOUT.includes(kind)));
+    this.#told = new Map(told.filter(([kind]) => kind === PLANT || ABOUT.includes(kind)));
     this.#settled = new Set(settled);
     this.#answers = new Map(answers);
   }

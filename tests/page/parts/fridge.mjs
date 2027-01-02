@@ -114,6 +114,7 @@ const SAYS = {
       ["Abril semanas 2 a 6"],
       [
         "Mayo semanas 6 a 12",
+        "Vaya a la revisión. Diga si el dolor no se va.",
         "Como máximo 2 semanas después de la última helada, siembre girasoles. Es demasiado pronto para que usted se arrodille, así que deje que lo haga otra persona.",
       ],
       ["Junio a los 3 meses", "¿El médico lo permite? Arrodíllese en algo blando."],
@@ -133,7 +134,11 @@ const SAYS = {
       ["二月 手术前"],
       ["三月 前2周"],
       ["四月 第2到6周"],
-      ["五月 第6到12周", "在最后一次霜冻后的2周内播种向日葵。 那时您跪下还太早，请让别人来做。"],
+      [
+        "五月 第6到12周",
+        "去复查。如果一直疼，就告诉他们。",
+        "在最后一次霜冻后的2周内播种向日葵。 那时您跪下还太早，请让别人来做。",
+      ],
       ["六月 3个月后", "医生同意了吗？在软的东西上试着跪一跪。"],
       ["九月 6个月后", /^每100个像我这样的人中，有\d+人.+\d+人做不到。$/],
     ],
@@ -483,7 +488,7 @@ export function fridge(world) {
     });
 
   test("who has tapped “Ask Sow Clock” below the answer gets its line on the fridge, too", async (t) => {
-    const words = [HERS.en.words],
+    const words = [HERS.en.words.replace("in March", "in February")],
       kept = hers("en", { words, asked: ["knee-kneel"], off: true });
     const { page } = await open(t, { kept, place: { scene: "answer", question: "knee-kneel" } });
     await page.locator("#weeks .sowing").getByRole("button", { name: "Ask Sow Clock" }).click();
@@ -498,7 +503,8 @@ export function fridge(world) {
 
   test("who asked about sunflowers finds only these on the fridge, after a reload, too", async (t) => {
     const kept = hers("en", { words: [HERS.en.words, "When can I plant sunflowers?"] }),
-      line = "After the last frost, sow sunflowers.";
+      line =
+        "Within 2 weeks after the last frost, sow sunflowers. It's too early for you to kneel, so let somebody else do it.";
     const { page } = await filled(t, { kept });
     assert.ok((await linesOnPaper(page)).includes(line), (await linesOnPaper(page)).join(" / "));
     await page.reload();

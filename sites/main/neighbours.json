@@ -20,7 +20,7 @@
       "goals": ["knee-kneel"],
       "action": "get_crop_catalog",
       "question": "What does your catalog say can be sown outdoors in May in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.",
-      "tried": "2026-12-23",
+      "tried": "2027-01-02",
       "reads": "Only get_crop_catalog: 19 plants, each with the weeks before or after the last spring frost to sow it or plant it out, and the days until the first harvest. It knows no months, and without a place no frost dates, so \"What can be sown in June?\" gets no answer. It has nothing for more than two weeks after that frost. Weeks before it have a minus sign, which small models misread. So we ask what its catalog says for after the frost, and for plain sentences, or a table comes back.",
       "speaksOf": {
         "en": "basil/broccoli/bean/beans/cabbage*/carrot*/cucumber*/aubergine*/eggplant*/kale/lettuce*/marigold*/pea/peas/pepper/peppers/pumpkin*/radish*/spinach/sunflower*/sweetcorn/tomato/tomatoes/courgette*/zucchini*/potato/potatoes/onion*/garlic/leek*/parsnip*/beetroot*/beets/celery/chard/turnip*/swede*/cauliflower*/sprouts/asparagus/rhubarb/rocket/arugula/fennel/artichoke*/melon*/squash*/chilli*/chili/parsley/coriander/cilantro/mint/rosemary/thyme/chives/dill/oregano/lavender/strawberr*/raspberr*/tulip*/daffodil*/bulb/bulbs/roses/dahlia*/pansies/geranium*/hydrangea* | sweet corn | sow/sows/sowed/sown/sowing/sowings/seed/seeds/seeded/seedling*/plant/plants/planted/planting/plantings/transplant*/harvest*/picked/picking/crop/crops/vegetable*/veg/herb/herbs/flower/flowers/flowering/fruits/frost*/soil/compost/garden/gardens/gardening/gardener*/greenhouse*/allotment*/indoors/outdoors/germinat*/ripe/ripen*/grow/grows/growing/grown/catalog*/weeds/weeding/shade | water/waters/watered/watering/matures/maturity/spacing | full/morning/afternoon sun | can/could/may pick | pick them/it/the | dates depend | planning/planting/sowing/growing guide/calendar",
@@ -44,6 +44,9 @@
         {
           "name": "when a plant can be sown, planted and picked",
           "isAboutTime": true,
+          "letter": {
+            "en": "When can I sow {word}, counted from the last spring frost?"
+          },
           "in": {
             "en": {
               "word": [
@@ -203,7 +206,7 @@
       "for": "what a word from medical research means, such as “confidence interval”",
       "goals": [],
       "question": "What does \"confidence interval\" mean in medical research?",
-      "tried": "2026-12-23",
+      "tried": "2027-01-02",
       "reads": "Its whole glossary: list_terms has the names of the terms, and explain_term gives the meaning of one, an example, the common misreading and a source. All in English. It has one agent, which gets both.",
       "speaksOf": {
         "en": "confidence interval* | p value* | statistic*/significan*/study/studies/trial/trials/research*/data/placebo*/random*/blind/blinded/blinding/ratio*/hazard/odds/probab*/average/averages/median/medians/interval*/sample*/estimate*/endpoint*/outcome*/subgroup*/analysis/analyses/percent*/evidence/uncertain*/glossary/hypothes*/inferiority/superiority/variab*/bias/scientist* | range/ranges/value/values/effect/effects/results/group/groups | number needed | the/a/each/both/two/this term/terms | absolute/relative/baseline risk | intention to treat | by chance | chance alone/that",

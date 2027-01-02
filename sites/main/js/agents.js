@@ -187,13 +187,15 @@ export class VisitAgents extends Agents {
         const answer = await showReply(visit, reply),
           { site, request, failed, declined } = reply;
         if (site?.kind === "hospital") this.#hospital.settle(reply);
-        else if (site && !failed) this.#offers.settle(site.kind, request, declined ? null : (answer.shown ?? []));
+        else if (site && site.kind !== "partner" && !failed)
+          this.#offers.settle(site.kind, request, declined ? null : (answer.shown ?? []));
         return neighbours.tell(reply, answer);
       },
     });
     this.#visit = visit;
     this.#neighbours = neighbours;
-    this.#offers = new Offers(visit);
+    // Sow Clock's agent needs an AI.
+    this.#offers = new Offers(visit, { garden: () => (this.mode === "none" || this.isOut ? null : neighbours.garden) });
     this.#hospital = new HospitalAsked(visit);
     /** What our recovery desk asks back, and what came of it. */
     this.askedBack = new AskedBack({ visit, offers: this.#offers, agents: this });
@@ -231,6 +233,17 @@ export class VisitAgents extends Agents {
     return this.#withSites(this.#offers.open);
   }
 
+  /** Fetches the list of other teams' websites. A visit that was kept can have a letter for one of them. */
+  async knowNeighbours() {
+    await this.#neighbours.load();
+    this.#tellOffers();
+  }
+
+  /** Whether the guide has offered to ask Sow Clock, or they have said yes or no to that. */
+  get hasOfferedGarden() {
+    return this.#offers.hasOfferedGarden;
+  }
+
   /** What a part of the page with a button of its own would ask one of the two desks about these goals. Like one of `offers`, or null. */
   letterTo(desk, questionIds) {
     const letter = this.#offers.letter(desk, questionIds);
@@ -242,12 +255,19 @@ export class VisitAgents extends Agents {
     return this.#offers.answer(desk, questionId);
   }
 
+  // Who the offer is for, as far as anybody has said.
+  #siteFor(desk) {
+    return desk === "garden" ? this.#neighbours.garden?.site : this.#visit.partners.desk(desk);
+  }
+
+  // `at` is where in their message the quoted words stand, so that the page can name them in that order.
   #withSites(offers) {
-    const { partners, finder } = this.#visit;
+    const { partners, finder, text } = this.#visit;
     if (!partners) return [];
     return offers.flatMap(({ desk, ...offer }) => {
-      const site = partners.desk(desk);
-      return site ? { ...offer, site: named(site, finder.language) } : [];
+      const site = this.#siteFor(desk),
+        at = offer.quote ? text.indexOf(offer.quote.split(" … ")[0]) : -1;
+      return site ? { ...offer, at, site: desk === "garden" ? site : named(site, finder.language) } : [];
     });
   }
 
@@ -262,8 +282,8 @@ export class VisitAgents extends Agents {
     if (this.busy) return this.askSites([], options); // it says so, and whoever is asked just now hears nothing of this
     const taken = this.#offers.take(ids);
     const ours = taken.map(({ desk, request }) => ({
-      tool: desk,
-      host: this.#visit.partners.desk(desk).host,
+      tool: desk === "garden" ? this.#neighbours.garden.tool : desk,
+      host: this.#siteFor(desk).host,
       request,
     }));
     if (ours.length + theirs.length)
@@ -291,7 +311,7 @@ export class VisitAgents extends Agents {
   }
 
   #tellDecision(yes, offers, theirs = []) {
-    const sites = [...offers.map(({ desk }) => this.#visit.partners.desk(desk)), ...theirs].map(({ kind, name }) => ({
+    const sites = [...offers.flatMap(({ desk }) => this.#siteFor(desk) ?? []), ...theirs].map(({ kind, name }) => ({
       kind,
       name,
     }));
@@ -315,6 +335,7 @@ export class VisitAgents extends Agents {
   restore({ offers, log = [], ...rest }) {
     super.restore({ ...rest, log: settled(log) });
     this.#offers.restore(offers);
+    this.knowNeighbours().catch(() => {});
   }
 
   // --- What it says --------------------------------------------------------------------------------

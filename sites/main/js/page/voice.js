@@ -470,7 +470,8 @@ export function openVoice(page, { base, saved = null }) {
       }
       if (before?.view === "listening" && place.scene === "arrive" && !place.view) agents.stop(); // they went back to change their words
       guide.box(place.scene !== "arrive" || Boolean(place.view));
-      guide.example(isGardening() ? t`Ask the guide, for example “When can I plant sunflowers?”` : undefined);
+      const isToBeAsked = isGardening() && !agents.hasOfferedGarden; // the third letter asks that already
+      guide.example(isToBeAsked ? t`Ask the guide, for example “When can I plant sunflowers?”` : undefined);
       const next =
         place.scene === "answer" && !place.view && !place.everyone && page.after(place.question).place.question;
       offer.moved(place, {
