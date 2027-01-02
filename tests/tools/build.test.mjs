@@ -376,13 +376,11 @@ test("an example with a web address of its own is built beside our websites, not
     } = await buildExamples({ env: "prod", out, strict: true });
     assert.deepEqual(problems, []);
     assert.match(first, /^garden-club +(\d+) files, \1 of them new or changed$/);
-    assert.deepEqual(files(await buildExamples({ env: "prod", out, strict: true })), [
-      ["garden-club: 0 of them new or changed"],
-      [],
-    ]);
+    const again = ["garden-club: 0 of them new or changed", "veins: 0 of them new or changed"];
+    assert.deepEqual(files(await buildExamples({ env: "prod", out, strict: true })), [again, []]);
     assert.deepEqual(
       [readdirSync(folder), readdirSync(out), readdirSync(path.join(out, "main"))],
-      [["out"], ["garden-club", "main"], ["index.html"]],
+      [["out"], ["garden-club", "main", "veins"], ["index.html"]],
     );
 
     const origins = {
@@ -393,18 +391,18 @@ test("an example with a web address of its own is built beside our websites, not
     assert.deepEqual(wrong, [
       'rose-club: There is no example called "rose-club". There are: garden-club, walking-group, guarded-shop.',
     ]);
-    assert.deepEqual(built, ["garden-club: 0 of them new or changed"], "one that fails doesn't stop the next");
+    assert.deepEqual(built, again, "one that fails doesn't stop the next");
   } finally {
     rmSync(folder, { recursive: true });
   }
 });
 
-test("every region has a web address of its own, and so has the garden club", () => {
+test("every region has a web address of its own, and so have the garden club and the veins", () => {
   for (const env of ["local", "prod"]) {
     const { examples } = originsOf(env),
       sites = sitesOf(originsOf(env));
-    assert.deepEqual(Object.keys(examples), ["garden-club"]);
-    assert.ok(!Object.values(sites).includes(examples["garden-club"]));
+    assert.deepEqual(Object.keys(examples), ["garden-club", "veins"]);
+    for (const origin of Object.values(examples)) assert.ok(!Object.values(sites).includes(origin));
     assert.deepEqual(Object.keys(sites), ["main", "evidence", "recovery", ...REGIONS.map(({ id }) => `desks-${id}`)]);
     assert.equal(new Set(Object.values(sites)).size, 12);
     for (const origin of Object.values(sites)) assert.equal(new URL(origin).origin, origin);
