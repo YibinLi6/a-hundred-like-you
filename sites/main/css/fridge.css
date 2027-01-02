@@ -72,7 +72,7 @@
   .which-month { max-width: 22rem; margin-bottom: 1.1rem; }
   .which-month select { width: 100%; height: var(--touch); padding: 0 2.25rem 0 var(--in, .8rem); border: var(--line) solid var(--ink); background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) right calc(var(--in, .8rem) + .49rem) center / .5rem .5rem no-repeat, linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right var(--in, .8rem) center / .5rem .5rem no-repeat; color: var(--ink); border-radius: var(--cut-out); font: 640 1.375rem/1.2 var(--display); -webkit-appearance: none; appearance: none; cursor: pointer; }
   .which-month option { background: #FFF; color: #1D1B2E; font: 400 1.25rem/1.4 var(--text); }
-  .spot { display: none; }
+  .by-fridge { display: none; }
   .fridge-below { padding: 1.5rem var(--side) 2rem; }
   .fridge-below .do { display: flex; flex-wrap: wrap; gap: .5rem; }
   .fridge-below p { margin: 1.1rem 0 0; }
@@ -116,7 +116,7 @@
   .which-month { max-width: none; }
   .fridge-below { display: none; }
   /* The person takes what room there is above the bar, and the hand lies on the fridge. In a low window nobody stands there. */
-  .spot { flex: 1 1 0; display: block; position: relative; z-index: 1; min-height: 0; container-type: size; }
+  .by-fridge { flex: 1 1 0; display: block; position: relative; z-index: 1; min-height: 0; container-type: size; }
   .owner { position: absolute; left: calc(-.55rem - 3.25rem); bottom: 0; width: auto; height: min(calc(16.75 * var(--u)), 100%); }
   @container (max-height: 9rem) { .owner { display: none; } }
 }

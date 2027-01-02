@@ -77,6 +77,8 @@ export async function pull(plug) {
   sayAlways("plug", (language) => wordsFor(plug, language)); // before anything can go wrong
   const isCut = PLUGS[plug](await import("../bridge/sites.js")); // written by build.mjs
   cut(isCut, plug === "nonsense" ? playTheAi : fail);
+  // The page learns that the AI is gone only with the first message, and the first example has to be right before it.
+  if (plug === "ai") document.documentElement.classList.add("ai-pulled");
   if (plug === "nonsense") nameTheAi();
   if (plug === "ai") await sayOff();
 }

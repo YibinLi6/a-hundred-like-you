@@ -113,7 +113,7 @@ export function first(world) {
     // 25 KB of it are what tells a call for help: the page has to know it before the first message. A good part of the rest
     // are the words that people ask with, which grow whenever we find that somebody was not understood.
     assert.ok(
-      weight([...sizes.keys()]) < 727,
+      weight([...sizes.keys()]) < 728,
       `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`,
     );
     const { main } = world.sites.origins,
@@ -222,7 +222,7 @@ export function first(world) {
       ]) {
         const page = await openPage(t, world.sites, { width, height, before }),
           at = `at ${width} by ${height}${before ? ", an older browser" : ""}`;
-        const example = await page.locator("[data-example]").first().textContent(),
+        const example = await page.locator("[data-example]:visible").first().textContent(),
           empty = await look(page);
         await page.locator("#say").fill(example);
         await page.waitForTimeout(100);
@@ -332,7 +332,7 @@ export function first(world) {
   test("every example goes out letter by letter as it stands there, and is understood", async (t) => {
     for (const [i, question] of ["knee-kneel", "hip-socks", "knee-stairs"].entries()) {
       const page = await openPage(t, world.sites);
-      const example = page.locator("#arrive [data-example]").nth(i),
+      const example = page.locator("#arrive [data-example]:visible").nth(i),
         words = await example.textContent();
       await example.click();
       await scene(page, "heard");
@@ -382,7 +382,7 @@ export function first(world) {
       assert.equal(lines, 1, `the words of the button stand on several lines ${where}`);
       const [question] = await boxes(page, "#ask"),
         [next] = await boxes(page, "#how > :first-child"),
-        examples = await boxes(page, "[data-example]");
+        examples = await boxes(page, "[data-example]:visible");
       const covered = (left, width) => page.evaluate((part) => window.peopleBehind(part), { ...question, left, width });
       assert.equal(await covered(question.left, question.width), 0, `somebody stands behind the question ${where}`);
       if (height > 624)
@@ -707,7 +707,7 @@ export function first(world) {
       look();
     });
     // While people are still walking in, so that somebody is on the way everywhere.
-    await page.locator("#arrive [data-example]").first().click();
+    await page.locator("#arrive [data-example]:visible").first().click();
     await scene(page, "heard");
     await page.waitForTimeout(1500);
     const seen = await page.evaluate(() => window.seen);
@@ -896,7 +896,7 @@ export function first(world) {
       const { before, letGo } = holdBack("**/js/page/start.js");
       const page = await opening(t, world.sites, before),
         box = page.locator("#say");
-      await page.getByRole("button", { name }).click();
+      await page.getByRole("button", { name, exact: name === "My knee" }).click();
       assert.equal(await page.locator(".held").count(), 1);
       await box.click();
       await box.pressSequentially("I want to kn");

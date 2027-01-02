@@ -62,7 +62,7 @@ export function fridgePage(page, { section, kitchen, words }) {
     },
   });
   const choice = el("div", { class: "which-month" }, months),
-    owner = el("div", { class: "spot" });
+    owner = el("div", { class: "by-fridge" });
   words.append(el("div", { class: "fridge-side" }, lead, choice, doing, goesOut, taken), owner);
   kitchen.append(paper.door, below);
   section.append(paper.trial);

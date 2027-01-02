@@ -1034,7 +1034,7 @@ export function looks(world) {
   test("the wall of pictures has no gap, nobody twice, and no feet behind the bar", async (t) => {
     for (const joint of ["knee", "hip"]) {
       const page = await openPage(t, world.sites);
-      await page.getByRole("button", { name: `My ${joint}` }).click();
+      await page.getByRole("button", { name: `My ${joint}`, exact: true }).click();
       await scene(page, "pictures");
       const people = await page.locator(".tile img").evaluateAll((all) => all.map((one) => one.src));
       assert.equal(people.length, 12);
