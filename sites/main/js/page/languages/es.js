@@ -1382,7 +1382,12 @@ const sentences = {
   "Ask three other websites": "Preguntar a otras tres páginas web", // not read yet
   "Ask all three": "Preguntar a las tres", // not read yet
   "another team's website, which we haven't checked": "la página web de otro equipo, que no hemos revisado", // not read yet
-  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. Your plan shows whether the two fit.": "Sow Clock sabe cuándo se siembra. Nuestra página de recuperación sabe cuándo se puede intentar arrodillarse. Su plan muestra si las dos cosas encajan.", // not read yet
+  "Sow Clock knows when to sow.": "Sow Clock sabe cuándo se siembra.", // not read yet
+  "In England, that's May.": "En Inglaterra, en mayo.", // not read yet
+  "In England, that's April.": "En Inglaterra, en abril.", // not read yet
+  "In England, that's April or May.": "En Inglaterra, en abril o mayo.", // not read yet
+  "Our recovery desk knows when people can try to kneel: after {1} months, if the doctor agrees.": "Nuestra página de recuperación sabe cuándo se puede intentar arrodillarse: a los {1} meses, si el médico está de acuerdo.", // not read yet
+  "Your plan shows whether the two fit.": "Su plan muestra si las dos cosas encajan.", // not read yet
   "When can I sow {1}, counted from the last spring frost?": "¿Cuándo puedo sembrar {1}, contando desde la última helada de primavera?", // not read yet
   "Ask two other websites": "Consultar otras dos webs",
   "Ask another team's website": "Consultar la web de otro equipo",

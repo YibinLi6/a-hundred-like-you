@@ -77,28 +77,38 @@ export function answered(page) {
     );
   }
 
-  /** `first` is the first card of a desk whose cards begin further down. */
-  function ofDesk({ kind, name, refs }, first, deskNow) {
+  /** What went to one who has answered, as one line: how many cards came for it, and the words. `first` is the first card. */
+  function sentTo({ kind, refs }, first) {
     const requests = broughtBy(voice.agents.log, refs),
       words = [...new Set(requests.map(({ what }) => what))],
       later = maybeLater(refs);
     // All that came, also when the page shows only one of them. A hospital's desk sends figures instead.
     const sent = kind === "hospital" ? 0 : new Set(requests.flatMap(({ reply }) => reply.shown)).size;
-    return column(
-      kind,
-      name,
-      () => goTo(deskNow(), deskNow().querySelector("h2")),
+    return (
       words.length > 0 && [
         sent > 0 && [el("b", {}, sent === 1 ? t`It sent 1 card.` : t`It sent ${sent} cards.`), SPACE],
         first && named(first, sent === 1),
-        t`We sent only this:`,
-        words.map((one) => [SPACE, el("q", { lang: langOf(one), dir: "auto" }, one)]),
+        onlyThis(words),
         later &&
           !words.includes(later) && [
             SPACE,
             el("q", { class: "later", lang: langOf(later), "aria-hidden": "true" }, later),
           ],
-      ],
+      ]
+    );
+  }
+  const onlyThis = (words) => [
+    t`We sent only this:`,
+    words.map((one) => [SPACE, el("q", { lang: langOf(one), dir: "auto" }, one)]),
+  ];
+
+  /** `first` is the first card of a desk whose cards begin further down. */
+  function ofDesk(sender, first, deskNow) {
+    return column(
+      sender.kind,
+      sender.name,
+      () => goTo(deskNow(), deskNow().querySelector("h2")),
+      sentTo(sender, first),
     );
   }
 
@@ -160,6 +170,8 @@ export function answered(page) {
 
   return {
     element,
+    /** The same of one of them alone, for where it stands in that one's own column. `entry` is the log's, of another team's website. */
+    went: (sender, entry) => (entry ? onlyThis([entry.what]) : sentTo(sender)),
     /** Whether CiteGuard is looking up a study behind these cards, and whether it has said something about one. Then it is one of those who have answered. */
     checked,
     /** What it has found, for whoever listens. Null when there is nothing to say of it. */

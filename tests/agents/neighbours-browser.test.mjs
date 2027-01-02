@@ -277,12 +277,30 @@ describe("one yes, three websites", { skip }, () => {
       ["The recovery desk", "The evidence desk", "Sow Clock"],
       "in the order of the letters",
     );
-    const together = await page.locator("#found .together").boundingBox(),
-      over = await page.locator("#found .over").boundingBox();
-    assert.ok(Math.abs(together.width - over.width) < 2, "over the whole width");
+    assert.equal(await page.locator("#found .answered").isVisible(), false, "no row on top that says it twice");
+    assert.deepEqual(await page.locator("#found .went q").allInnerTexts(), [ALONE, KNEEL, LETTER]);
+    const theirs = await page.locator("#found .from-site").nth(2).locator(".leaf.quoted").innerText();
+    assert.ok(!theirs.includes("Sow Clock") && !theirs.includes("Our guide asked"), theirs);
+    const piece = page.locator("#found .from-site").nth(2).locator(".together");
     assert.match(
-      await textOf(page, "#found .together"),
-      /Sow Clock knows when to sow\. Our recovery desk knows when people can try to kneel\. Your plan shows whether the two fit\./,
+      straight(await piece.innerText()),
+      /Sow Clock knows when to sow\. In England, that's May\. Our recovery desk knows when people can try to kneel: after 3 months, if the doctor agrees\. Your plan shows whether the two fit\./,
+    );
+    assert.ok((await piece.boundingBox()).y < (await page.locator("#guide").boundingBox()).y, "in the first window");
+    const first = await page.locator("#found .from-site").first().locator(".bubble, .leaf").first().boundingBox();
+    assert.ok(first.y <= 420, `the first paper begins at ${first.y}`);
+    const signs = await page
+      .locator("#found .sign")
+      .evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height));
+    assert.ok(Math.max(...signs) <= 190 && new Set(signs.map(Math.round)).size === 1, `the desks: ${signs}`);
+    const room = await page.evaluate(() =>
+      [...document.querySelectorAll("#found .bubble")].map(
+        (one) => one.offsetHeight - one.querySelector(".question").offsetHeight,
+      ),
+    );
+    assert.ok(
+      room.every((spare) => spare < 60),
+      `the question card is as high as its words: ${room}`,
     );
     assert.equal((await whoWasAsked(page)).length, 3);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);

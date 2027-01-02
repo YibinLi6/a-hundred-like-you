@@ -1334,7 +1334,12 @@ const sentences = {
   "Ask three other websites": "询问另外三个网站", // not read yet
   "Ask all three": "问这三个", // not read yet
   "another team's website, which we haven't checked": "另一个团队的网站，我们没有核查过", // not read yet
-  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. Your plan shows whether the two fit.": "Sow Clock 知道什么时候播种。我们的康复网站知道什么时候可以试着跪下。您的计划会显示两者是否合得上。", // not read yet
+  "Sow Clock knows when to sow.": "Sow Clock 知道什么时候播种。", // not read yet
+  "In England, that's May.": "在英格兰，是五月。", // not read yet
+  "In England, that's April.": "在英格兰，是四月。", // not read yet
+  "In England, that's April or May.": "在英格兰，是四月或五月。", // not read yet
+  "Our recovery desk knows when people can try to kneel: after {1} months, if the doctor agrees.": "我们的康复网站知道什么时候可以试着跪下：手术 {1} 个月后，并且要医生同意。", // not read yet
+  "Your plan shows whether the two fit.": "您的计划会显示两者是否合得上。", // not read yet
   "When can I sow {1}, counted from the last spring frost?": "从春季最后一次霜冻算起，我什么时候可以播种{1}？", // not read yet
   "Ask two other websites": "问另外两个网站",
   "Ask another team's website": "问另一个团队的网站",

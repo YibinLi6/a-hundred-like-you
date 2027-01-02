@@ -12,7 +12,7 @@ const { monthName } = await load("sites/main/js/months.js");
 const { neighboursAt } = await load("sites/main/js/neighbour-list.js");
 const { Neighbours } = await load("sites/main/js/neighbours.js");
 const { learn, sentencesIn } = await load("sites/main/js/sentences.js");
-const { isBeforeFrost, linesOf, listIn, MONTHS, PLANTS, readList, sownIn, untilSowing } =
+const { isBeforeFrost, linesOf, listIn, MONTHS, monthsFor, PLANTS, readList, sownIn, untilSowing } =
   await load("sites/main/js/sow-clock.js");
 
 PUBLISHED.set("http://localhost/neighbours.json", read("sites/main/neighbours.json"));
@@ -214,4 +214,12 @@ test("without an AI a question for its agent stays where it was", async () => {
 
 test("each plant has the same name in the guide's English and on the page", () => {
   for (const [id, name] of Object.entries(PLANTS)) assert.equal(sentencesIn("en").plants[id], inEnglish(name));
+});
+
+test("the months in which the plants that somebody names go in are those of the real list", () => {
+  const { catalog: crops } = JSON.parse(read("tests/agents/fixtures/sow-clock-catalogue.json"));
+  for (const { id, directWeeksAfter: weeks } of crops.filter(({ id }) => PLANTS[id]))
+    assert.deepEqual(monthsFor([id]), weeks[1] < 0 ? [4] : [5], id);
+  assert.deepEqual(monthsFor(["sunflower", "carrot"]), [4, 5]);
+  assert.deepEqual(monthsFor([]), []);
 });

@@ -10,7 +10,7 @@ import { CLERKS, giver, taker } from "../../ui/handover.js";
 import { nodesOf } from "../../ui/parts.js";
 import { COMMA, decimal, langOf, list, ours, Sentence, SPACE, t } from "../../ui/translate.js";
 import { NEVER_WRITTEN } from "../proposal.js";
-import { storyOf } from "../steps.js";
+import { storyOf, withoutParts } from "../steps.js";
 import { ASKED, whoPassedOn } from "./asking.js";
 import { addStyles } from "./styles.js";
 import { DESKS, forWhom } from "./wording.js";
@@ -120,7 +120,7 @@ function doneByAi(act, site) {
     case "heard":
       return line(
         quotes.length
-          ? t`Heard ${quoted(quotes)}.`
+          ? t`Heard ${quoted(withoutParts(quotes))}.`
           : act.isAlarm
             ? t`Heard a sign that may need help now.`
             : t`Heard no wish in it.`,

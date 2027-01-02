@@ -150,6 +150,12 @@ const BEFORE = [4],
 export const MONTHS = [...BEFORE, ...AFTER];
 export const isBeforeFrost = (month) => BEFORE.includes(month);
 
+/** Of PLANTS, those that its list sows some weeks before the last frost, and not after it. */
+const EARLY = new Set(["pea", "carrot", "lettuce", "radish", "spinach", "kale"]);
+/** The months in which the plants with these ids go into the ground here: [4], [5], [4, 5], or none for none. */
+export const monthsFor = (ids) =>
+  [BEFORE[0], AFTER[0]].filter((month) => [...ids].some((id) => EARLY.has(id) === isBeforeFrost(month)));
+
 /** How many months later it is one of MONTHS, 0 when it is one. */
 export function untilSowing(month) {
   let count = 0;

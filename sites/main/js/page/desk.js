@@ -37,11 +37,12 @@ const whoseAndWhere = ({ kind, url, whose }) =>
  * title     the element for the name, by its level: "h2", or "p" where it is no headline
  * isNew     whether they come in now
  * says      what the one behind it says, as an element
+ * went      what went there, where the three of one yes each say it for themselves
  * over      what goes over the desk
  */
 export const deskOf = (
   { kind, name, url, whose = null, by = null, took = null },
-  { colours, title, isNew = false, says = null },
+  { colours, title, isNew = false, says = null, went = null },
   ...over
 ) =>
   el(
@@ -60,6 +61,7 @@ export const deskOf = (
         took && el("p", { class: "took" }, took),
       ),
     ),
+    went && el("p", { class: "went" }, went),
     says,
     el("div", { class: "leaves" }, over),
   );

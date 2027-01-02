@@ -89,7 +89,7 @@ export function knownOf({ finder, text }, goals, asks = null) {
 /** So many plants there is room for in a line. */
 const SOME = 3;
 /** So many months after the operation people can try to kneel at the earliest: see card H21. */
-const KNEELING = 3;
+export const KNEELING = 3;
 /** What has to wait for the last frost goes in in May, what does not in April: sow-clock.js. */
 const BEFORE_FROST = 4,
   AFTER_FROST = 5;

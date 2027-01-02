@@ -215,3 +215,9 @@ function inSight([first = [], ...others]) {
   }
   return { steps, more };
 }
+
+/** A quote that stands inside another one of the same line is left out there. */
+export const withoutParts = (quotes) =>
+  quotes.filter(
+    (one, i) => !quotes.some((other, j) => j !== i && other.includes(one) && (other.length > one.length || j < i)),
+  );
