@@ -53,17 +53,17 @@ export class GoBetween {
     this.#visit = visit;
     this.#offers = offers;
     this.#agents = agents;
-    // Somebody who may need help, or who has written that they want to die, is asked nothing else.
-    agents.on("heard", () => this.#takeBack());
+    agents.on("heard", () => this.takeBack());
     visit.on("change", ({ what }) => {
-      if (what === "joint") this.#takeBack(); // it is the other one after all
+      if (what === "joint") this.takeBack(); // it is the other one after all
     });
     agents.on("sent", (entry) => {
       if (entry.kind === "partner" && entry.what === this.#sending?.next.question) entry.after = this.#sending.site;
     });
   }
 
-  #takeBack() {
+  /** Somebody who may need help, or who has written that they want to die, is asked nothing else. */
+  takeBack() {
     this.#over?.abort();
     for (const entry of this.#agents.log) if (entry.next?.state === "open") this.#now(entry, { state: "none" });
   }

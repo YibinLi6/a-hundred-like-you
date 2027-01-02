@@ -285,6 +285,15 @@ test("nobody who may need help is asked anything else, whatever is there already
     await hasRead(entry);
     assert.equal(entry.next.state, "none");
   }
+  // And our own code hears it, before any AI.
+  for (const message of ["I have a crushing pain in my chest.", "I want to die."]) {
+    const { said, entry } = await visitWith();
+    await hasRead(entry);
+    assert.equal(entry.next.state, "open");
+    const { urgent } = await said(message);
+    assert.ok(urgent, message);
+    assert.equal(entry.next.state, "none", message);
+  }
 });
 
 test("when it is the other joint after all, a question about the first one goes", async () => {

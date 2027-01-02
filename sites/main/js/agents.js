@@ -467,7 +467,10 @@ export class VisitAgents extends Agents {
       return turn;
     }
     turn.studies = this.#studies.next(turn.text);
-    if (turn.urgent && !isWarned) visit.reword(turn.urgent.rest);
+    if (turn.urgent && !isWarned) {
+      visit.reword(turn.urgent.rest);
+      this.goBetween.takeBack();
+    }
     if (turn.ok || turn.byWords) turn.sowing = this.#neighbours.offer;
     if (this.#neighbours.finish()) return turn;
     if (
