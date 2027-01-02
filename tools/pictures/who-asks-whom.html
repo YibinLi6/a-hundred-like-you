@@ -103,7 +103,21 @@ poster((pen, { width, height, number }) => {
     const EDGE = 960, FROM = 826, TO = 1216, THINGS = 1420;
     const books = (y) => [[0, 112, WHITE], [8, 98, INK], [3, 108, WHITE], [12, 92, BLUE], [6, 102, WHITE]].forEach(([x, wide, colour], i) => box(THINGS + x, y - 15 * (i + 1), wide, 12, colour));
     const cards = (y) => [INK, BLUE, RED].forEach((colour, i) => { box(THINGS + i * 46, y - 56, 40, 56, WHITE); box(THINGS + i * 46, y - 56, 40, 12, colour); });
-    const words = (y) => { box(THINGS + 4, y - 72, 112, 72, WHITE); [84, 60, 76].forEach((wide, i) => box(THINGS + 18, y - 58 + i * 19, wide, 7, INK)); };
+    // Three of them in a row, from small to tall.
+    const sunflowers = (y) => [[18, 40, 13], [60, 55, 16], [106, 71, 19]].forEach(([x, tall, size]) => {
+      const middle = [THINGS + x, y - tall];
+      box(middle[0] - 3, middle[1], 6, tall, INK);
+      for (let i = 0; i < 12; i++) {
+        pen.beginPath();
+        pen.ellipse(middle[0] + Math.cos(i * Math.PI / 6) * size * .78, middle[1] + Math.sin(i * Math.PI / 6) * size * .78, size * .5, size * .21, i * Math.PI / 6, 0, 2 * Math.PI);
+        pen.fillStyle = YELLOW;
+        pen.fill();
+      }
+      pen.beginPath();
+      pen.arc(...middle, size * .56, 0, 2 * Math.PI);
+      pen.fillStyle = INK;
+      pen.fill();
+    });
     // A desk speaks from its own open figure, and not from the hidden table: a hundred dots, and some of them stand out.
     const figure = (y) => {
       box(THINGS + 18, y - 84, 84, 84, WHITE);
@@ -113,7 +127,7 @@ poster((pen, { width, height, number }) => {
       { ground: ORANGE, who: 26, request: ["What helps with kneeling", "after a new knee?"], sign: ["The evidence desk", "knows the research"], things: books },
       { ground: LILAC, who: 41, request: ["When can someone drive", "again after a new knee?"], sign: ["The recovery desk", "knows the first weeks"], things: cards },
       { ground: PAPER, who: 14, request: ["How did it go for people", "operated on here?"], sign: ["Your hospital\u2019s desk", "a stand-in, run by us"], things: figure },
-      { ground: GREEN, who: 88, request: ["What does \u201Cconfidence", "interval\u201D mean?"], sign: ["Endpoint Primer", "by another team"], things: words },
+      { ground: GREEN, who: 88, request: ["When can sunflowers", "be planted?"], sign: ["Sow Clock", "by another team"], things: sunflowers },
     ];
     const tall = OTHERS / DESKS.length;
     DESKS.forEach(({ ground }, i) => box(EDGE, i * tall, width - EDGE, tall, ground));

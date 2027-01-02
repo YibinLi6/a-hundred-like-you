@@ -192,11 +192,29 @@ medicine, a hospital or an appointment. [Our test with a website that lies](../.
 Then we asked what a randomised trial is. The agent answered that its glossary doesn't have the word. So our guide
 now says that itself, and asks nobody.
 
-### Sow Clock, without an AI
+### Sow Clock, with an agent of its own
 
-[Sow Clock](https://wbavon.github.io/sow-clock/) knows what can be sown in which week. Ask our guide "What could I
-sow once I may kneel again?", and tell it the month of the operation. Then our code asks Sow Clock's website for its
-list and picks what fits. Only the request for the list goes there.
+[Sow Clock](https://wbavon.github.io/sow-clock/) knows when vegetables, herbs and flowers can be sown, counted from
+the last frost of spring. Who wants to kneel in a garden again can ask it in two ways.
+
+About one plant, its agent answers. It has its own instructions and its own tool, and a visitor's yes loads both from
+its website into their browser, as with Endpoint Primer.
+
+1. On our [main page](https://a-hundred.like-you.workers.dev/) tap "I live alone…" and go on to the answer.
+2. Write to the guide: "When can I plant sunflowers?"
+3. A card shows what would be sent: "When does your catalog say sunflowers can be sown or planted out, counted from
+   the last spring frost, and how many days until the first harvest? In plain sentences, please." Press "Send it".
+
+We tried it on 1 January 2027 on the page that is online, in eight visits from the first words on: four times with
+sunflowers, twice each with tomatoes and with beans. It answered all eight times, 1.6 to 4.7 seconds after the yes.
+One of its answers, whole:
+
+> Sunflowers can be direct-sown between 0 and 2 weeks after the last spring frost. You can expect the first harvest in
+> 60 to 90 days.
+
+About a month, our code asks, without an AI. Ask our guide "What could I sow once I may kneel again?", and tell it the
+month of the operation. Then our code asks Sow Clock's website for its list and picks what fits. Only the request for
+the list goes there.
 
 The third is CiteGuard.
 
