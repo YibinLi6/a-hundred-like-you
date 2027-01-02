@@ -264,5 +264,10 @@
     "number": "45 people",
     "source": "Those of the 98 in whose messages neither of the two readers found a topic (research/results/ai_real_people.json, people_with_no_topic_from_either)",
     "in": ["docs/WHAT-THE-AI-ADDS.md"]
+  },
+  {
+    "number": "10 MB",
+    "source": "The size of the recorded visit, docs/checks/visit-without-a-cut.mp4: 9,704,031 bytes",
+    "in": ["sites/main/visit/index.html"]
   }
 ]
