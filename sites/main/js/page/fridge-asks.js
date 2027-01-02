@@ -8,7 +8,7 @@
 
 import { askBridge } from "../../agents/bridge.js";
 import { sentencesOf } from "../../agents/caption.js";
-import { inEnglish, spokenNow, together } from "../../ui/translate.js";
+import { inEnglish, spokenNow, t, together } from "../../ui/translate.js";
 import { Errands } from "../errands.js";
 import { knownOf, requestFor, sayPlants } from "../fridge-plan.js";
 import { learnLife } from "../life.js";
@@ -156,8 +156,14 @@ export function fridgeAsks(page) {
     const { plants } = page.sowClock,
       it = said().garden && plants && sayPlants(plants, when?.month, askedAbout());
     if (!it) return null;
-    const { text, after } = it;
-    return { id: `garden ${inEnglish(text)}`, who: "garden", text, after, by: clock.name, link: clock.page };
+    const line = (text) => ({ id: `garden ${inEnglish(text)}`, who: "garden", text });
+    return {
+      ...line(it.text),
+      after: it.after,
+      by: clock.name,
+      link: clock.page,
+      ours: it.ours && { ...line(it.ours), isOurs: true, tells: true, by: t`This page` },
+    };
   }
 
   function countLine() {

@@ -51,7 +51,11 @@ test("a question goes to their website, which is named with what it said", async
     ["knee-kneel"],
     "what they wish for is on the page, too",
   );
-  assert.deepEqual(callsOf(agents), ["gardener"], "our guide needs no model for it");
+  assert.deepEqual(
+    callsOf(agents),
+    ["gardener", "go_between"],
+    "our guide needs no model for it, and the last one reads the answer",
+  );
   assert.deepEqual(partnersIn(agents), [{ to: "wbavon.github.io", what: CARROTS, reply: ANSWER, failed: undefined }]);
   assert.deepEqual(
     heard.map(([name, { site }]) => [name, site.name]),

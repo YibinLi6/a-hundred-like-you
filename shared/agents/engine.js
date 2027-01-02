@@ -172,7 +172,10 @@ export class SiteEngine extends Engine {
       );
     } catch (error) {
       if (error?.code?.startsWith?.("COMPOSITION_")) throw error;
-      giveUp(error);
+      // Whoever has stopped it may ask again in a moment. The runtime then waits for the page that it has begun to load,
+      // so that stays. It goes away when it is ready, or after 25 seconds.
+      if (stopped.aborted) wait.abort(error);
+      else giveUp(error);
       throw readableFailure((await answer({ request: "", text: "", error })).text, error);
     }
     for (const [key, action] of this.actions.entries) {

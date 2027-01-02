@@ -50,7 +50,7 @@ const OF_THE_PAGE = [
   'The other websites are real. Each has a page and an agent of its own, but we made those for the hospitals from one template, and no hospital runs one yet. Others belong to other teams. While something is under way, the button "Please stop" ends it.',
   "Another website's agent sees nothing before you say yes. Then it gets only the words that you were shown, or from our code the numbers of studies, and never your answers about yourself.",
   "This page tells nobody what to decide. Whether to have the operation is for you and your surgeon.",
-  "The agents run in your browser, on a toolkit called neuro-san-web, and only the AI model behind them runs elsewhere. Each has one job, such as finding your goals or listening for emergencies.",
+  "The agents run in your browser, on a toolkit called neuro-san-web, and only the AI model behind them runs elsewhere. Each has one job: finding your goals, listening for emergencies, or writing the next question from another team's answer.",
   "Plain code counts, hides the tables and adds them up, and crosses out a percentage that an AI makes up. The AI reads what you write, finds the question that fits, and answers in words.",
   "There are figures for a new hip or knee in England only, and for no other operation or country. With our kit others can count answers of their own.",
   "We tested whether the page finds the goals and the emergencies in what people write, whether it counts right, and whether it notices a hospital that lies. AI programs wrote the test messages. We have not tested how real patients get on with the page.",

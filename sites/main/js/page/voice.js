@@ -202,7 +202,7 @@ export function openVoice(page, { base, saved = null }) {
         ),
     },
   });
-  agents.on("asks-back", () => asked.update());
+  for (const event of ["asks-back", "go-between"]) agents.on(event, () => asked.update());
   // With the last region its sum comes a moment later than the region itself.
   visit.on("change", ({ what }) => what === "answer" && asked.update({ isNew: false }));
   // What somebody writes about wanting to die is for people. The page is where it was when they wrote it, unless they have gone on since.

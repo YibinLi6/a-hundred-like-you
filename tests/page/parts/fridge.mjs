@@ -90,7 +90,8 @@ const SAYS = {
       [
         "May weeks 6 to 12",
         "Go to your check-up. Tell them if pain stays.",
-        "Within 2 weeks after the last frost, sow sunflowers. It's too early for you to kneel, so let somebody else do it.",
+        "Within 2 weeks after the last frost, sow sunflowers.",
+        "It's too early for you to kneel, so let somebody else do it.",
       ],
       ["June after 3 months", "Doctor says yes? Try to kneel on something soft."],
       [
@@ -115,7 +116,8 @@ const SAYS = {
       [
         "Mayo semanas 6 a 12",
         "Vaya a la revisión. Diga si el dolor no se va.",
-        "Como máximo 2 semanas después de la última helada, siembre girasoles. Es demasiado pronto para que usted se arrodille, así que deje que lo haga otra persona.",
+        "Como máximo 2 semanas después de la última helada, siembre girasoles.",
+        "Es demasiado pronto para que usted se arrodille, así que deje que lo haga otra persona.",
       ],
       ["Junio a los 3 meses", "¿El médico lo permite? Arrodíllese en algo blando."],
       ["Septiembre a los 6 meses", /^\d+ de cada 100 personas como yo .+ \d+ no podían\.$/],
@@ -137,7 +139,8 @@ const SAYS = {
       [
         "五月 第6到12周",
         "去复查。如果一直疼，就告诉他们。",
-        "在最后一次霜冻后的2周内播种向日葵。那时您跪下还太早，请让别人来做。",
+        "在最后一次霜冻后的2周内播种向日葵。",
+        "那时您跪下还太早，请让别人来做。",
       ],
       ["六月 3个月后", "医生同意了吗？在软的东西上试着跪一跪。"],
       ["九月 6个月后", /^每100个像我这样的人中，有\d+人.+\d+人做不到。$/],
@@ -168,8 +171,10 @@ const onPaper = (page) =>
       ]),
     );
 const linesOnPaper = async (page) => (await onPaper(page)).flatMap(([, ...lines]) => lines);
-/** Who said the lines, each once. */
-const sources = async (page) => [...new Set(await page.locator(".fridge-door li small").allInnerTexts())];
+/** Which websites said the lines, each once. What this page says itself to one of them is not theirs. */
+const sources = async (page) => [
+  ...new Set(await page.locator(".fridge-door li small").filter({ hasNotText: "This page" }).allInnerTexts()),
+];
 
 function matches(rows, wanted) {
   assert.deepEqual(
@@ -333,7 +338,7 @@ export function fridge(world) {
         await settled(page, code);
         assert.equal(await lead(page), says.filled);
         matches(await onPaper(page), says.rows);
-        assert.equal((await linesOnPaper(page)).length, 10);
+        assert.equal((await linesOnPaper(page)).length, 11, "ten, and ours below Sow Clock's");
         assert.ok(asked.some((address) => address.startsWith(CLOCK.origin)));
         if (size === LAPTOP) await inOneLook(page);
         if (code === "en")
@@ -503,14 +508,24 @@ export function fridge(world) {
 
   test("who asked about sunflowers finds only these on the fridge, after a reload, too", async (t) => {
     const kept = hers("en", { words: [HERS.en.words, "When can I plant sunflowers?"] }),
-      line =
-        "Within 2 weeks after the last frost, sow sunflowers. It's too early for you to kneel, so let somebody else do it.";
+      both = [
+        ["Within 2 weeks after the last frost, sow sunflowers.", "Sow Clock, another team's website"],
+        ["It's too early for you to kneel, so let somebody else do it.", "This page"],
+      ];
     const { page } = await filled(t, { kept });
-    assert.ok((await linesOnPaper(page)).includes(line), (await linesOnPaper(page)).join(" / "));
+    /** The line about the sunflowers and the one right below it, each with who says it. */
+    const aboutThem = async () => {
+      const all = await page
+        .locator(".fridge-door li:not(.blank)")
+        .evaluateAll((all) => all.map((one) => ["p", "small"].map((part) => one.querySelector(part).textContent)));
+      const at = all.findIndex(([line]) => line === both[0][0]);
+      return all.slice(at, at + 2);
+    };
+    assert.deepEqual(await aboutThem(), both, "nobody puts our words into the mouth of another team");
     await page.reload();
     await ready(page);
     await settled(page);
-    assert.ok((await linesOnPaper(page)).includes(line), "after a reload");
+    assert.deepEqual(await aboutThem(), both, "after a reload");
   });
 
   test("a website that answered and has no line on the page is named, with the reason", async (t) => {
@@ -560,10 +575,10 @@ export function fridge(world) {
       (await onPaper(page)).map(([time]) => time),
       ["Before it", "At first 2 weeks", "Weeks 2 to 6", "Weeks 6 to 12", "3 months", "6 months"],
     );
-    assert.ok(
-      (await linesOnPaper(page)).includes(
-        "In May, within 2 weeks after the last frost, sow sunflowers. In the first 3 months after the operation, let somebody else do it.",
-      ),
+    const lines = await linesOnPaper(page);
+    assert.equal(
+      lines[lines.indexOf("In May, within 2 weeks after the last frost, sow sunflowers.") + 1],
+      "In the first 3 months after the operation, let somebody else do it.",
     );
     await month.selectOption(await month.locator("option", { hasText: "September" }).getAttribute("value"));
     const rows = await onPaper(page);
@@ -601,7 +616,7 @@ export function fridge(world) {
     assert.deepEqual([await linesOnPaper(page), await doing(page, "Print").count()], [[], 0]);
     free();
     await settled(page);
-    assert.equal((await linesOnPaper(page)).length, 10);
+    assert.equal((await linesOnPaper(page)).length, 11);
   });
 
   test("with one goal less the page is empty again, because the words that go out are others", async (t) => {
@@ -664,7 +679,7 @@ export function fridge(world) {
       "no line goes away again",
     );
     assert.ok(Date.now() - begun < 12_000);
-    assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 10);
+    assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 11);
 
     const where = async () =>
       (await boxes(page, ".fridge-door li > *")).map(({ top, left, width }) => [top, left, width].map(Math.round));
@@ -711,8 +726,11 @@ export function fridge(world) {
         await page.waitForFunction(
           () =>
             document.querySelector(".fridge-lead").textContent === "One website is on it." &&
-            new Set([...document.querySelectorAll(".fridge-door li:not(.blank) small")].map((one) => one.textContent))
-              .size === 3,
+            new Set(
+              [...document.querySelectorAll(".fridge-door li:not(.blank) small")]
+                .map((one) => one.textContent)
+                .filter((one) => one !== "This page"),
+            ).size === 3,
         );
         late.resolve();
         await settled(page);
@@ -721,7 +739,7 @@ export function fridge(world) {
           (await linesOnPaper(page)).toSorted(),
           `${origin} is late`,
         );
-        assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 10);
+        assert.equal(await page.locator(".fridge-door li:not(.blank)").count(), 11, "ten, and ours below Sow Clock's");
         assert.equal((await sources(page)).length, 4, "each of them has a line");
       }),
     );
@@ -786,17 +804,21 @@ export function fridge(world) {
       });
     }
 
-  for (const code of Object.keys(SAYS)) {
-    test(`${code}: the longest page is one page of paper, and no month is cut in two`, async (t) => {
+  // After an operation in September the sowing has a row of its own. After one in March our line stands below it, in a month that is full.
+  for (const [code, operation, rows, lines] of Object.keys(SAYS).flatMap((code) => [
+    [code, "09", 7, 10],
+    [code, "03", 6, 11],
+  ])) {
+    test(`${code}, ${operation}: the longest page is one page of paper, and no month is cut in two`, async (t) => {
       const { page } = await filled(t, { code, kept: FULL(code) });
       const months = page.locator(".which-month select");
       await months.selectOption(
         (await months.locator("option").evaluateAll((all) => all.map(({ value }) => value))).find((value) =>
-          value.endsWith("-09"),
+          value.endsWith(`-${operation}`),
         ),
       );
-      assert.equal((await linesOnPaper(page)).length, 10);
-      assert.equal((await onPaper(page)).length, 7);
+      assert.equal((await linesOnPaper(page)).length, lines);
+      assert.equal((await onPaper(page)).length, rows);
       await inOneLook(page);
       for (const format of ["A4", "Letter"]) assert.equal(pagesOf(await page.pdf({ format })), 1, format);
       const sizes = await page
@@ -1000,7 +1022,7 @@ export function fridge(world) {
     );
     assert.match(
       text,
-      /\n- Within 2 weeks after the last frost, sow sunflowers\. It's too early for you to kneel, so let somebody else do it\. \(Sow Clock\)\n\nJune, after 3 months\n- [^\n]+\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(NHS answers\)\n\n999: Chest pain, trouble breathing/,
+      /\n- Within 2 weeks after the last frost, sow sunflowers\. \(Sow Clock\)\n- It's too early for you to kneel, so let somebody else do it\. \(This page\)\n\nJune, after 3 months\n- [^\n]+\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(NHS answers\)\n\n999: Chest pain, trouble breathing/,
     );
   });
 }

@@ -5,12 +5,11 @@
 import { NEAR, reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
-import { t, together } from "../../ui/translate.js";
-import { KNEELING } from "../fridge-plan.js";
-import { monthsFor, NAME as SOW_CLOCK, plantsIn } from "../sow-clock.js";
+import { t } from "../../ui/translate.js";
 import { answered, howLong, sayTook } from "./answered.js";
 import { nameOf, pageOf, WHOSE, WRITTEN_BY } from "./asking.js";
 import { bubble } from "./asks-back.js";
+import { between } from "./between.js";
 import { hereOf, replyRef } from "./brought.js";
 import { clothes, deskOf } from "./desk.js";
 import { AFTER, canFly, fly } from "./flight.js";
@@ -54,50 +53,8 @@ export function found(page) {
   );
   const lone = loneFigure(page, back());
   const asksBack = bubble(page),
-    band = answered(page);
-
-  /**
-   * Sow Clock's answer stands beside the knee, and nobody sees what the one has to do with the other. This piece says it,
-   * and it is ours: no paper of theirs and no quote marks. It is there only when they want what Sow Clock is for.
-   */
-  function putTogether({ what }) {
-    // When the plants that they named go in, here. Without one that we know there is no saying it.
-    const [from, to] = monthsFor(plantsIn([what]));
-    const when = to
-      ? t`In England, that's April or May.`
-      : from === 4
-        ? t`In England, that's April.`
-        : from && t`In England, that's May.`;
-    const piece = el(
-      "article",
-      { class: "leaf together", hidden: true },
-      el("h2", {}, t`Put the two together`),
-      el(
-        "p",
-        {},
-        together(
-          t`Sow Clock knows when to sow.`,
-          when,
-          t`Our recovery desk knows when people can try to kneel: after ${KNEELING} months, if the doctor agrees.`,
-          t`Your plan shows whether the two fit.`,
-        ),
-      ),
-      el(
-        "button",
-        { class: "btn", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) },
-        t`Make my plan for the fridge`,
-      ),
-    );
-    page
-      .partners()
-      .then((partners) => partners.neighbours())
-      .then((all) => {
-        const goals = all.find(({ name }) => name === SOW_CLOCK)?.goals ?? [];
-        piece.hidden = !page.goals.some(({ question }) => goals.includes(question));
-      })
-      .catch(() => {}); // without the list of neighbours there is no saying what Sow Clock is for
-    return piece;
-  }
+    band = answered(page),
+    ours = between(page);
 
   const handed = new Set(); // what came over a desk before. It does not move a second time
   const unfolded = new Set(); // the cards of which all is shown
@@ -217,15 +174,14 @@ export function found(page) {
     visitor.toggleAttribute("data-moves", flies); // see turning.js
     given.style.setProperty("--after", `${flies ? AFTER : 0}ms`);
     fill(visitor, reaching({ colours }));
-    // Three stand side by side, each in a column of its own, and what we put together goes under Sow Clock's answer.
-    const isSowClock = (sender) => sender.kind === "partner" && sender.name === SOW_CLOCK,
-      isThree = senders.length > 2;
+    // Three stand side by side, each in a column of its own, and what is ours goes right under another team's answer.
+    const isThree = senders.length > 2;
     over.classList.toggle("three", isThree);
     fill(
       over,
       band.element,
       senders.flatMap((sender) => {
-        const piece = isSowClock(sender) && putTogether(sender.entry);
+        const piece = sender.kind === "partner" && ours.below(sender.entry, colours);
         const desk = deskOf(
           { ...sender, whose: WHOSE[sender.kind], by: WRITTEN_BY[sender.kind] },
           {

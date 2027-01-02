@@ -1050,6 +1050,7 @@ const sentences = {
   "This page kept it back: one question is enough.": "本页没有转给您，因为问一个问题就够了。",
   "This page kept it back: there was no good place for it.": "本页没有转给您，因为当时没有合适的地方。",
   "This page kept it back: you had stopped.": "本页没有转给您，因为您已经按了停止。",
+  "Our go-between read the answer of {1}, and wrote this question. You sent it.": "我们传话的助手读了{1}的回答，写了这个问题。是您发出去的。", // not read yet
   "From the desk for your hospital": "来自我们为您的医院做的网站",
   "Our guide asked: {1}": "我们的助手问的是：{1}",
   "We sent these words and nothing else.": "我们只发了这些文字，别的都没发。",
@@ -1344,6 +1345,20 @@ const sentences = {
   "In England, that's April or May.": "在英格兰，是四月或五月。", // not read yet
   "Our recovery desk knows when people can try to kneel: after {1} months, if the doctor agrees.": "我们的康复网站知道什么时候可以试着跪下：手术 {1} 个月后，并且要医生同意。", // not read yet
   "Your plan shows whether the two fit.": "您的计划会显示两者是否合得上。", // not read yet
+  "Will your knee be ready by then?": "到那时，您的膝关节恢复好了吗？", // not read yet
+  "Will your hip be ready by then?": "到那时，您的髋关节恢复好了吗？", // not read yet
+  "Will the new knee be ready by then?": "到那时，新的膝关节恢复好了吗？", // not read yet
+  "Will the new hip be ready by then?": "到那时，新的髋关节恢复好了吗？", // not read yet
+  "For this you'd have to {1}.": "这需要您能做这个动作：{1}。", // not read yet
+  "For this your {1} would have to {2}.": "这需要您的{1}能做这个动作：{2}。", // not read yet
+  "{1} knows nothing of knees.": "{1}对膝关节一无所知。", // not read yet
+  "{1} knows nothing of hips.": "{1}对髋关节一无所知。", // not read yet
+  "Shall I ask our recovery desk?": "要我去问我们的康复网页吗？", // not read yet
+  "Shall I ask our evidence desk?": "要我去问我们的医学研究网页吗？", // not read yet
+  "In England, May is the month for sowing {1}.": "在英格兰，{1}在5月播种。", // not read yet
+  "In England, April is the month for sowing {1}.": "在英格兰，{1}在4月播种。", // not read yet
+  "In England, April and May are the months for sowing {1}.": "在英格兰，{1}在4月和5月播种。", // not read yet
+  "One of our agents wrote this from the answer above. We send nothing else.": "这个问题是我们的一个AI助手根据上面的回答写的。除此之外，我们什么都不发。", // not read yet
   "When can I sow {1}, counted from the last spring frost?": "从春季最后一次霜冻算起，我什么时候可以播种{1}？", // not read yet
   "Ask two other websites": "问另外两个网站",
   "Ask another team's website": "问另一个团队的网站",
@@ -1386,6 +1401,7 @@ const sentences = {
   "Let this page ask one website.": "允许本页询问一个网站。",
   "Let this page ask both websites.": "允许本页询问两个网站。",
   "Let this page ask {1} websites.": "允许本页询问{1}个网站。",
+  "Sent that question.": "发出了这个问题。", // not read yet
   "Answered “{1}” Only the answer went out.": "回答了“{1}”，发出的只有这个回答。",
   "Said no. Nothing was sent.": "没有同意。什么都没有发出。",
   "It answered in its own words.": "它用自己的话回答了。",
@@ -1396,6 +1412,7 @@ const sentences = {
   "Heard a sign that may need help now.": "听出了可能需要马上求助的迹象。",
   "Heard no wish in it.": "没有从中听出愿望。",
   "Safety check": "留意求助的助手",
+  "Go-between": "传话的助手", // not read yet
   "Looked for signs that somebody needs a doctor right now.": "检查了有没有需要马上就医的迹象。",
   "There were none.": "没有发现。",
   "There was one.": "发现了这样的迹象。",
@@ -1405,6 +1422,9 @@ const sentences = {
   "Put that into your language.": "把它译成了您的语言。",
   "Kept that question back, because you had written “{1}”.": "没有转达那个问题，因为您写过“{1}”。",
   "Wrote questions for your appointment.": "写了看医生时可以问的问题。",
+  "Read the answer of {1}, and wrote a question for {2}.": "读了{1}的回答，写了一个要问{2}的问题。", // not read yet
+  "Read the answer of {1}, and wrote a question.": "读了{1}的回答，写了一个问题。", // not read yet
+  "Read the answer of {1}, and had nothing to ask.": "读了{1}的回答，没有什么要问的。", // not read yet
   "Chose to ask {1}.": "决定去问{1}。",
   "Chose what this page does next.": "选了本页下一步做什么。",
   "Brought {1} of its {2} cards.": "从它的{2}张卡片中拿来了{1}张。",

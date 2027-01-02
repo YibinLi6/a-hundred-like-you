@@ -16,7 +16,7 @@ const INK = "#1D1B2E", WHITE = "#FFFFFF", RED = "#D7301F", BLUE = "#1F5FA8", YEL
 const on = (ground, wear, more) => ({ ...SCENES.arrive, ground, accent: wear[1], wear, ...more });
 // Whoever works on our page wears red.
 const OURS = [RED, INK, RED, RED], GUIDE = { who: 33, seed: 9 };
-const SIDE = 56, OTHERS = 812; // where the websites that ask us begin
+const SIDE = 56, NEXT = 812, OTHERS = 1082; // where the next question begins, and where the websites that ask us do
 
 poster((pen, { width, height, number }) => {
   const { box, say } = tools(pen);
@@ -55,9 +55,9 @@ poster((pen, { width, height, number }) => {
     if (about) say([about], x + 20, y - tall + 82, { colour: ink });
   }
 
-  /** Whoever is on our page: the visitor above, and the four agents below, with what each does under its feet. */
+  /** Whoever is on our page: the visitor above, and four of its agents below, with what each does under its feet. */
   function onPage() {
-    const ground = OTHERS - 142, size = 290, red = on(YELLOW, OURS), at = [SIDE, 257, 453, 662], you = 334;
+    const ground = NEXT - 142, size = 290, red = on(YELLOW, OURS), at = [SIDE, 257, 453, 662], you = 334;
     slip(["\u201CMy knee won\u2019t let me get down", "to plant my sunflowers any more.\u201D"], 238, 806, 74);
     pen.beginPath();
     for (const [x, y] of [[240, 56], [204, 74], [240, 92]]) pen.lineTo(x, y);
@@ -119,11 +119,11 @@ poster((pen, { width, height, number }) => {
       pen.fill();
     });
     const DESKS = [
-      { ground: ORANGE, who: 26, request: ["What helps with kneeling", "after a new knee?"], sign: ["The evidence desk", "our website on research"], things: books },
-      { ground: LILAC, who: 41, request: ["What should somebody", "living alone get ready?"], sign: ["The recovery desk", "our website on recovery"], things: cards },
-      { ground: GREEN, who: 88, request: ["When can I sow", "sunflowers?"], sign: ["Sow Clock", "by another team"], things: sunflowers },
+      { ground: ORANGE, who: 26, request: ["What helps people kneel", "after a new knee?"], sign: ["The evidence desk", "our website on research"], things: books },
+      { ground: LILAC, who: 41, request: ["What should somebody", "who lives alone get ready", "before a new knee?"], sign: ["The recovery desk", "our website on recovery"], things: cards },
+      { ground: GREEN, who: 88, request: ["When can I sow", "sunflowers, counted from", "the last spring frost?"], sign: ["Sow Clock", "by another team"], things: sunflowers },
     ];
-    const tall = OTHERS / DESKS.length;
+    const tall = NEXT / DESKS.length;
     DESKS.forEach(({ ground }, i) => box(EDGE, i * tall, width - EDGE, tall, ground));
     reach(FROM, floor, { ...GUIDE, size, colours: red });
     DESKS.forEach(({ ground, who, request, sign, things }, i) => {
@@ -134,6 +134,24 @@ poster((pen, { width, height, number }) => {
       slip(request, FROM, TO, y - 148);
       stamp(TO - 46, y - 86);
     });
+  }
+
+  /** What one website has answered becomes the question for the next one. Our page's fifth agent stands between the two. */
+  function goBetween() {
+    const ground = OTHERS - 12, size = 220, THEIRS = 390, OUR = 690, RECOVERY = 1060, ANSWERS = 506, ASKS = 850, TO = 1216;
+    const middle = ground - 116, blue = [WHITE, INK, BLUE, WHITE];
+    box(THEIRS, NEXT, OUR - THEIRS, OTHERS - NEXT, GREEN);
+    box(RECOVERY, NEXT, width - RECOVERY, OTHERS - NEXT, LILAC);
+    say(["One answer", "becomes the", "next question"], SIDE, NEXT + 88, { size: 50, name: true, leading: 57 });
+    reach(ANSWERS, ground, { who: 88, size, colours: on(GREEN, blue) });
+    reach(ASKS, ground, { who: 74, size, colours: on(YELLOW, OURS) });
+    reach(TO, OTHERS - 22, { who: 41, facing: "left", size, colours: on(LILAC, blue) });
+    desk(TO + 28, width, OTHERS, 100, ["The recovery desk", "our website on recovery"], { ground: LILAC });
+    say(["Sow Clock"], ANSWERS, NEXT + 58, { size: 33, name: true });
+    say(["Go-between"], ASKS, NEXT + 58, { size: 33, name: true });
+    slip(["0 to 2 weeks", "after the last", "spring frost"], ANSWERS, 738, middle);
+    slip(["When can people kneel", "again after a new knee?"], ASKS, TO, middle);
+    stamp(TO - 46, middle + 62);
   }
 
   /** The other way round: somebody else's website asks ours. An agent is there for them that our visitors never meet. */
@@ -149,6 +167,7 @@ poster((pen, { width, height, number }) => {
   }
 
   partners(onPage());
+  goBetween();
   others();
 });
 </script>

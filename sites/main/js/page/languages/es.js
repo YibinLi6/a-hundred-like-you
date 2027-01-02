@@ -1098,6 +1098,7 @@ const sentences = {
   "This page kept it back: one question is enough.": "Esta página no envió la pregunta: con una basta.",
   "This page kept it back: there was no good place for it.": "Esta página no envió la pregunta: no había un buen sitio para ponerla.",
   "This page kept it back: you had stopped.": "Esta página no envió la pregunta: usted ya había parado.",
+  "Our go-between read the answer of {1}, and wrote this question. You sent it.": "Nuestro intermediario leyó la respuesta de {1} y escribió esta pregunta. Usted la envió.", // not read yet
   "From the desk for your hospital": "De nuestra página sobre su hospital",
   "Our guide asked: {1}": "Nuestra guía preguntó: {1}",
   "We sent these words and nothing else.": "Hemos enviado estas palabras y nada más.",
@@ -1392,6 +1393,20 @@ const sentences = {
   "In England, that's April or May.": "En Inglaterra, en abril o mayo.", // not read yet
   "Our recovery desk knows when people can try to kneel: after {1} months, if the doctor agrees.": "Nuestra página de recuperación sabe cuándo se puede intentar arrodillarse: a los {1} meses, si el médico está de acuerdo.", // not read yet
   "Your plan shows whether the two fit.": "Su plan muestra si las dos cosas encajan.", // not read yet
+  "Will your knee be ready by then?": "¿Estará lista su rodilla para entonces?", // not read yet
+  "Will your hip be ready by then?": "¿Estará lista su cadera para entonces?", // not read yet
+  "Will the new knee be ready by then?": "¿Estará lista la rodilla nueva para entonces?", // not read yet
+  "Will the new hip be ready by then?": "¿Estará lista la cadera nueva para entonces?", // not read yet
+  "For this you'd have to {1}.": "Para eso usted tendría que poder hacer esto: {1}.", // not read yet
+  "For this your {1} would have to {2}.": "Para eso su {1} tendría que poder hacer esto: {2}.", // not read yet
+  "{1} knows nothing of knees.": "{1} no sabe nada de rodillas.", // not read yet
+  "{1} knows nothing of hips.": "{1} no sabe nada de caderas.", // not read yet
+  "Shall I ask our recovery desk?": "¿Pregunto a nuestra página de recuperación?", // not read yet
+  "Shall I ask our evidence desk?": "¿Pregunto a nuestra página de investigación?", // not read yet
+  "In England, May is the month for sowing {1}.": "En Inglaterra, mayo es el mes para sembrar {1}.", // not read yet
+  "In England, April is the month for sowing {1}.": "En Inglaterra, abril es el mes para sembrar {1}.", // not read yet
+  "In England, April and May are the months for sowing {1}.": "En Inglaterra, abril y mayo son los meses para sembrar {1}.", // not read yet
+  "One of our agents wrote this from the answer above. We send nothing else.": "Uno de nuestros agentes ha escrito esto a partir de la respuesta de arriba. No enviamos nada más.", // not read yet
   "When can I sow {1}, counted from the last spring frost?": "¿Cuándo puedo sembrar {1}, contando desde la última helada de primavera?", // not read yet
   "Ask two other websites": "Consultar otras dos webs",
   "Ask another team's website": "Consultar la web de otro equipo",
@@ -1434,6 +1449,7 @@ const sentences = {
   "Let this page ask one website.": "Permitió que esta página preguntara a un sitio web.",
   "Let this page ask both websites.": "Permitió que esta página preguntara a los dos sitios web.",
   "Let this page ask {1} websites.": "Permitió que esta página preguntara a {1} sitios web.",
+  "Sent that question.": "Envió esa pregunta.", // not read yet
   "Answered “{1}” Only the answer went out.": "Respondió a «{1}». Solo salió la respuesta.",
   "Said no. Nothing was sent.": "Dijo que no. No se envió nada.",
   "It answered in its own words.": "Respondió con sus propias palabras.",
@@ -1444,6 +1460,7 @@ const sentences = {
   "Heard a sign that may need help now.": "Detectó una señal de que quizá haga falta ayuda ahora.",
   "Heard no wish in it.": "No encontró ningún deseo.",
   "Safety check": "Detector de urgencias",
+  "Go-between": "Intermediario", // not read yet
   "Looked for signs that somebody needs a doctor right now.": "Buscó señales de que alguien necesita un médico ahora mismo.",
   "There were none.": "No había ninguna.",
   "There was one.": "Había una.",
@@ -1453,6 +1470,9 @@ const sentences = {
   "Put that into your language.": "Lo puso en su idioma.",
   "Kept that question back, because you had written “{1}”.": "No envió esa pregunta, porque usted había escrito «{1}».",
   "Wrote questions for your appointment.": "Escribió preguntas para su cita.",
+  "Read the answer of {1}, and wrote a question for {2}.": "Leyó la respuesta de {1} y escribió una pregunta para {2}.", // not read yet
+  "Read the answer of {1}, and wrote a question.": "Leyó la respuesta de {1} y escribió una pregunta.", // not read yet
+  "Read the answer of {1}, and had nothing to ask.": "Leyó la respuesta de {1} y no tenía nada que preguntar.", // not read yet
   "Chose to ask {1}.": "Decidió preguntar a {1}.",
   "Chose what this page does next.": "Decidió qué haría esta página después.",
   "Brought {1} of its {2} cards.": "Trajo {1} de sus {2} fichas.",

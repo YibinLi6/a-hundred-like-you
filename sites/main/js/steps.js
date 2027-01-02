@@ -4,6 +4,7 @@
 import { wordIn } from "../agents/listener.js";
 import { findExact } from "../agents/quotes.js";
 import { ABOUT_THEIR_LIFE } from "./action-list.js";
+import { GO_BETWEEN } from "./go-between.js";
 import { NEVER_WRITTEN } from "./proposal.js";
 
 /** So many steps are in sight. The others are one tap away. */
@@ -80,6 +81,14 @@ export function storyOf({ notes, transcript, log }) {
     }
     if (agent === "listener")
       return step("ai", (turn.listened = { did: "listened", ...act, heard: wordIn(reply.text) }), by);
+    if (agent === GO_BETWEEN) {
+      const { site: whose, next = {} } = partners.findLast(({ id, next }) => id < entry.id && next) ?? {},
+        { desk, question: what, isRefused } = next;
+      const sent = what ? [{ what, whose: desk }] : [];
+      step("ai", { did: "read on", ...act, made: { sent }, whose, desk, isRefused }, by);
+      if (isRefused) step("page", { did: "said instead" });
+      return;
+    }
     if (!SPEAKS.includes(agent)) return step("ai", { did: "took part", ...act }, by);
     const proposed = reply.calls.find(({ name }) => name === "website_propose_goals"),
       wrote = reply.calls.find(({ name }) => name === "website_write_sheet");
@@ -148,9 +157,13 @@ export function storyOf({ notes, transcript, log }) {
       step("you", { did: "tapped", answered: Math.max(0, answered), skipped: Math.max(0, skipped) });
     },
     counted: (figure) => step("page", { did: "counted", ...figure }),
-    decided: ({ yes, sites, quotes }) => {
-      step("page", { did: "offered", sites, quotes });
-      step("you", { did: yes ? "agreed" : "declined", letters: sites.length });
+    decided: ({ yes, sites, quotes, by }) => {
+      if (by)
+        step("you", { did: "sent it" }); // an agent had written it, and that is told
+      else {
+        step("page", { did: "offered", sites, quotes });
+        step("you", { did: yes ? "agreed" : "declined", letters: sites.length });
+      }
       turn = {};
     },
     back: ({ question, isSent }) => step("you", { did: isSent ? "answered back" : "declined", question }),

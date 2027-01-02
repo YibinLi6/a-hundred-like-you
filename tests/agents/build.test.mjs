@@ -64,15 +64,21 @@ const unlisted = (config) => ({
     .map((agent) => ({ ...agent, tools: agent.tools.filter((tool) => !String(tool).startsWith("website_")) })),
 });
 
-/** The official script stops at an agent that no other one has as a tool. Its check of the finished website doesn't. */
-const withoutListener = (config) => ({
+/** Our page asks these itself. The official script stops at an agent that no other one has as a tool. Its check of the finished website doesn't. */
+const ASKED_BY_THE_PAGE = [LISTENER.name, "go_between"];
+const withoutThose = (config) => ({
   ...config,
-  tools: config.tools.filter(({ name }) => name !== LISTENER.name).map(({ args, ...agent }) => agent),
+  tools: config.tools.filter(({ name }) => !ASKED_BY_THE_PAGE.includes(name)).map(({ args, ...agent }) => agent),
 });
 const cutOut = (text) =>
-  text
-    .replace(/,\s*(?:#.*\s+)*"args": \{ "tools": \["listener"\] \}/, "")
-    .replace(/,\s*(?:#.*\s+)*\{\s*"name": "listener"[^]*?"""[^]*?""",\s*"tools": \[\]\s*\}/, "");
+  ASKED_BY_THE_PAGE.reduce(
+    (rest, name) =>
+      rest.replace(
+        new RegExp(`,\\s*(?:#.*\\s+)*\\{\\s*"name": "${name}"[^]*?"""[^]*?""",\\s*"tools": \\[\\]\\s*\\}`),
+        "",
+      ),
+    text.replace(/,\s*(?:#.*\s+)*"args": \{ "tools": \["listener"(?:, "go_between")?\] \}/, ""),
+  );
 
 const temp = await mkdtemp(path.join(os.tmpdir(), "hundred-build-"));
 after(() => rm(temp, { recursive: true, force: true }));
@@ -101,7 +107,7 @@ for (const name of Object.keys(SITES)) {
     await mkdir(folder, { recursive: true });
     // The same file with everything already in it that our build fills in.
     let text = cutOut(read(file));
-    assert.ok(!text.includes(LISTENER.name));
+    for (const one of ASKED_BY_THE_PAGE) assert.ok(!text.includes(one), one);
     for (const [key, value] of Object.entries(fill))
       text = text.replace(`"${key}": ""`, () => `"${key}": ${JSON.stringify(value)}`);
     if (Object.keys(labels).length)
@@ -133,7 +139,7 @@ for (const name of Object.keys(SITES)) {
       made,
     ]);
     // It leaves the placeholders for the runtime to fill in, so what the runtime reads has to be the same.
-    const [official, ours] = [JSON.parse(await readFile(made, "utf8")), withoutListener(compile(name).config)].map(
+    const [official, ours] = [JSON.parse(await readFile(made, "utf8")), withoutThose(compile(name).config)].map(
       (config) => new AgentNetwork(config, name).config,
     );
     if (ours.tools.length > 1) assert.deepEqual(official, ours, stdout);

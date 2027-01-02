@@ -122,18 +122,14 @@ export function fridgePaper({ kitchen, section, sexOf }) {
     parts.drawn = wanted;
   }
 
-  function fillLine(element, { who, text, by, link, lang }) {
-    const name = link ? el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, by) : by;
+  function fillLine(element, { who, text, by, link, lang, isOurs }) {
+    const name = link ? el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, by) : by,
+      isTheirs = who === "garden" && !isOurs;
     fill(
       element,
       el("i", { "aria-hidden": "true" }),
       el("p", { lang }, text),
-      el(
-        "small",
-        { class: who === "garden" ? "other" : null },
-        name,
-        who === "garden" && el("span", {}, ", ", OTHER_TEAM),
-      ),
+      el("small", { class: isTheirs ? "other" : null }, name, isTheirs && el("span", {}, ", ", OTHER_TEAM)),
     );
   }
 

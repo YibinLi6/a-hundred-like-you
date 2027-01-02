@@ -162,11 +162,12 @@ answer, the desks of 256 hospitals say how it went for people like the visitor, 
 asked before what they can sow also gets a line from Sow Clock, a website of another team. Nobody else gets it, and
 the page doesn't ask Sow Clock for them. The line
 names what they asked about or said they want to sow, in the next month in which it goes in: April before the
-last frost, May after it. Three months or more after the operation it says *Within 2 weeks after the last frost,
-sow sunflowers.* Sooner than that it adds *It's too early for you to kneel, so let somebody else do it.* So with
-an operation in February, May has both the kneeling and the sowing; with one in March the sowing comes first. Who
-named no plant reads the best known ones, in the first April or May in which they may kneel again. Its name has a frame, because we don't run that
-website and haven't checked it. No AI is needed: code words the request, and code answers it.
+last frost, May after it. It says *Within 2 weeks after the last frost, sow sunflowers.* When that is sooner than
+three months after the operation, a line of our own stands below it: *It's too early for you to kneel, so let somebody
+else do it.* So with an operation in February, May has both the kneeling and the sowing; with one in March the sowing
+comes first. Who named no plant reads the best known ones, in the first April or May in which they may kneel again. The
+name of that website has a frame, because we don't run it and haven't checked it. No AI is needed: code words the
+request, and code answers it.
 
 When to call 999 and 111 stands at the foot of the page before anybody has been asked. A website that does not
 answer is left out, the page says so, and it is good without it. Somebody who tells the month of the operation
@@ -212,6 +213,7 @@ none. So the first screen names 999 for everybody.
 | Guide | our page | talks with the visitor, moves the page, asks the other websites |
 | Goal finder | our page | finds the questions that people were asked in what somebody wrote |
 | Sheet writer | our page | writes the questions for the appointment |
+| Go-between | our page | reads what another team's website has answered, and writes the next question of it, for one of our two desks |
 | Listener (on the page: "Safety check") | our page, the evidence desk and the recovery desk | hears whether somebody needs help now, in whatever language they write |
 | Evidence desk | its own website | picks research cards, and says whom each was tried on |
 | Recovery desk | its own website | picks advice from the NHS and some of its hospitals for the first weeks at home |
@@ -226,10 +228,22 @@ goal to kneel, and only while there is an AI. Nothing goes without a yes. On a p
 would be asked (*Ask three other websites*), and the tap on it shows the words first.
 Whoever reads on down the page finds the offer folded to one quiet line. When all have answered, the visitor
 sees them hand over their papers, on a wide window side by side. On a wide window each of the three has a column of its own: its
-desk, then how many cards it has sent and the words that it got, then its papers. Under Sow Clock's answer stands what
-to put together. On a smaller window the names stand side by side above the papers, with the same, and with what
-CiteGuard has found. Whoever has read on meanwhile isn't taken
-there, and finds a button.
+desk, then how many cards it has sent and the words that it got, then its papers. On a smaller window the names stand
+side by side above the papers, with the same, and with what CiteGuard has found. Whoever has read on meanwhile isn't
+taken there, and finds a button.
+
+**One website's answer becomes the next one's question.** Sow Clock says when sunflowers are sown, and knows nothing of
+knees. An agent of ours reads that answer and works out what it asks of the visitor's body. Right below it the guide says:
+*Will your knee be ready by then? For this you'd have to kneel. Sow Clock knows nothing of knees. Shall I ask our
+recovery desk?* On a slip stands the question that this agent has written, *When can people kneel again after a new
+knee?*, and below it who has written it. One tap sends these words and nothing else. The desk's card comes into the same
+place, and below it stands a way to the page for the fridge, which shows whether the two fit.
+
+Nothing in this is made for gardens: the agent reads whatever a website of another team has answered, as long as the
+visitor writes in English. When it finds nothing to ask, when it takes more than 4 seconds or there is no AI, the page
+says there what it can say by itself: when to sow, that our recovery desk knows when people can try to kneel, and that
+the plan shows whether the two fit. Somebody who may need help is asked nothing there. Because that agent has read the
+words of strangers, [our code checks every word](ARCHITECTURE.md#agents-and-tools) of its question.
 
 **Another team's tool can check the studies.** Where the evidence desk's answer names its studies, one link
 stands below them, *Have another team's tool check these studies*, and beside it, small, what would be sent and

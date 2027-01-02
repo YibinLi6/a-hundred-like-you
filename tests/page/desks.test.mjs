@@ -1,12 +1,15 @@
-// The colours of the desks on the page with what other websites sent back.
+// The colours of the desks on the page with what other websites sent back, and our drawing of who asks whom.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { SCENES } from "../../shared/crowd/scenes.js";
 import { DESKS, NEAR } from "../../shared/ui/handover.js";
+import { load } from "../agents/helpers/source.mjs";
 
+const { questionIn } = await load("sites/main/js/written-question.js");
 const COLOURS = { lilac: DESKS.recovery, orange: DESKS.evidence };
+const textOf = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 
 /** How far two colours lie apart for an eye (CIE 1976). From about 30 on they are two colours, also side by side. */
 function apart(one, other) {
@@ -35,11 +38,30 @@ test("each of our two other websites has its colour wherever that stands out fro
 });
 
 test("the page, the small desks and our drawing have the same two colours", () => {
-  const textOf = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
   const css = textOf("sites/main/css/scenes.css"),
     drawing = textOf("tools/pictures/who-asks-whom.html");
   for (const kind of ["recovery", "evidence"]) {
     assert.ok(css.includes(`[data-kind="${kind}"] { --desk: ${DESKS[kind]};`), kind);
     assert.ok(drawing.includes(`"${DESKS[kind]}"`), kind);
   }
+});
+
+test("our drawing of who asks whom has the questions word for word as the page sends them", () => {
+  const drawing = textOf("tools/pictures/who-asks-whom.html"),
+    wordsIn = (pattern) => [...drawing.matchAll(pattern)].map(([, lines]) => JSON.parse(lines).join(" "));
+  const page = [
+    textOf("sites/main/js/offers.js").replaceAll("${joint}", "a new knee").replaceAll("`", '"'),
+    textOf("sites/main/neighbours.json").replaceAll("{word}", "sunflowers"),
+  ].join("\n");
+  const asked = wordsIn(/ request: (\[.*?\])/g);
+  assert.equal(asked.length, 3);
+  for (const words of asked) assert.ok(page.includes(`"${words}"`), words);
+
+  const [next, ...rest] = wordsIn(/slip\((\["When .*?\])/g);
+  assert.deepEqual(rest, []);
+  assert.equal(
+    questionIn(`NEEDS: kneel\nASK: recovery\nQUESTION: ${next}`, { joint: "knee", name: "Sow Clock" })?.question,
+    next,
+    "and our go-between may ask this",
+  );
 });

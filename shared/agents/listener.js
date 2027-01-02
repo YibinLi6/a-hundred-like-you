@@ -158,11 +158,15 @@ function holdCaptions(turn) {
 
 // --- One word is enough --------------------------------------------------------------------------
 
-/** The runtime's client can't send these. */
-const LITTLE = { temperature: 0, max_tokens: 12 };
+/** A client that asks our relay for one word and no more. */
+export const forOneWord = (llm) => briefly(llm, 12);
 
-/** A client that asks our relay for one word and no more. An AI of the visitor's own may have to think first, so it has the room it always has. */
-export function forOneWord(llm) {
+/**
+ * A client that asks our relay for so many tokens at most, and for what it finds likeliest, so that the same words get the
+ * same answer. The runtime's client can't send that. An AI of the visitor's own may have to think first, so it has the room
+ * it always has.
+ */
+export function briefly(llm, most) {
   if (!llm.publisherFunded) return llm;
   const client = Object.create(llm);
   client.chat = async function chat({ model, messages, parentSpan, onContentDelta, signal }) {
@@ -171,7 +175,7 @@ export function forOneWord(llm) {
       const reply = await fetch(`${this.baseUrl}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model, messages, stream: true, ...LITTLE }),
+        body: JSON.stringify({ model, messages, stream: true, temperature: 0, max_tokens: most }),
         signal,
       });
       if (!reply.ok) throw new Error(`The relay said ${reply.status}`);
