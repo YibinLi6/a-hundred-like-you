@@ -1,7 +1,7 @@
 # One visit, word for word
 
 What do the agents really send each other? This is one visit to our page on 2 January 2027 by the clock in London,
-which is also the date on the visitor's pages, with the pages of commit 3119d308c served from our built folder at their
+which is also the date on the visitor's pages, with the pages of commit d0c8d90fb served from our built folder at their
 own addresses. A script typed and tapped as a visitor would. The AIs were the ones that answer every visitor, and the
 other websites were the real ones. The words below are copied from the page and from the list that each visitor can
 open on it, **Who did what**. We left out the names of the 256 hospitals.
@@ -20,7 +20,7 @@ She never wrote "kneel", and never that she lives alone.
 goal_finder({"request":"get down to plant sunflowers and help getting up"})
 ```
 
-**The goal finder** took 0.9 seconds. It writes no answer. It calls a tool:
+**The goal finder** took 1.1 seconds. It writes no answer. It calls a tool:
 
 ```
 website_propose_goals({"also":[{"about":"lives alone","quote":"there's nobody in the house to help me up"}],"goals":[{"question":"knee-kneel","quote":"get down to plant my sunflowers"}],"joint":"knee","unasked":[{"closest":["knee-work"],"quote":"plant my sunflowers"}]})
@@ -29,7 +29,7 @@ website_propose_goals({"also":[{"about":"lives alone","quote":"there's nobody in
 `knee-kneel` is one of the questions that patients were asked. Code looks whether the visitor really wrote what
 stands under `quote`. That "lives alone" is the agent's reading of her words, not her words.
 
-**The listener**, which the page calls its safety check, took 0.3 seconds. It looks only for a call for help, and
+**The listener**, which the page calls its safety check, took 0.4 seconds. It looks only for a call for help, and
 answers with one word: `NO`.
 
 ## 3. The page counted, without an AI
@@ -51,8 +51,8 @@ it was for. She tapped **Ask all three**.
 | Whose | ours | ours | another team's |
 | Its address | recovery.like-you.workers.dev | evidence.like-you.workers.dev | wbavon.github.io/sow-clock |
 | What went out | What should somebody who lives alone get ready before a new knee? | What helps people kneel after a new knee? | When can I sow sunflowers, counted from the last spring frost? |
-| What came back | If you live alone, plan the first days early [H04]. Get the house ready before you go in [H03]. Do you have stairs at home? | After a full new knee, kneeling lessons still need a proper test [E02]. One kneeling lesson helped after a partial new knee [E01]. More people could kneel than thought they could [E03]. | You can direct-sow sunflowers between 0 and 2 weeks after the median last spring frost. |
-| It took | 0.9 seconds | 1.1 seconds | 0.6 seconds |
+| What came back | If you live alone, plan the first days early [H04]. Get the house ready before you go in [H03]. Do you have stairs at home? | One kneeling lesson helped after a partial new knee [E01]. After a full new knee, kneeling lessons still need a proper test [E02]. More people could kneel than thought they could [E03]. | Sunflowers can be direct-sown 0 to 2 weeks after the median last spring frost. |
+| It took | 0.9 seconds | 0.4 seconds | 0.4 seconds |
 | It chose | 2 of its 29 cards | 3 of its 26 cards | it answered in its own words |
 
 Each website has its own address and its own agent. The page fetched the file that describes the agent from there
@@ -73,8 +73,9 @@ This time no AI was needed. What came back:
 ## 6. The two put together
 
 Below Sow Clock's answer the page offers **Make my plan for the fridge**. With the operation in February 2027, the row
-for May has both lines: "Doctor says yes? Try to kneel on something soft." and "Within 2 weeks after the last frost,
-sow sunflowers." With the operation in March, May says "Within 2 weeks after the last frost, sow sunflowers. It's too
+for January, before it, says "Ask your surgeon about a kneeling lesson. It was tested after a partial new knee, not a
+full one." The row for May has both lines: "Doctor says yes? Try to kneel on something soft." and "Within 2 weeks after the
+last frost, sow sunflowers." With the operation in March, May says "Within 2 weeks after the last frost, sow sunflowers. It's too
 early for you to kneel, so let somebody else do it.", and kneeling stands in June.
 
 ## Try it
