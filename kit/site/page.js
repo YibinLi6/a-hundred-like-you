@@ -75,23 +75,35 @@ function show(asked) {
   );
 }
 
-/** The words left open how it is now. The catalogue's own answers are the buttons. */
+/**
+ * How is it now? That decides who is "like you", so the person says it: the catalogue's own answers are the buttons.
+ * What the AI made of their words is only marked, because it guesses where the words leave it open.
+ */
 function askNow(asked, now) {
-  const { question } = countFor(figures, asked);
+  const { [now]: guess, ...known } = asked,
+    { bins } = figures.traits[now],
+    { question } = countFor(figures, known);
   const buttons = make("div", "", { class: "taps" });
   buttons.append(
-    ...figures.traits[now].bins.map((bin) =>
-      button(question.answers[bin] ?? bin, () => show({ ...asked, [now]: bin })),
+    ...bins.map((bin) =>
+      button(
+        question.answers[bin] ?? bin,
+        () => show({ ...known, [now]: bin }),
+        bin === guess ? { class: "guess", "aria-describedby": "guess" } : {},
+      ),
     ),
-    button("Show it for everybody", () => show(asked), { class: "plain" }),
+    button("Show it for everybody", () => show(known), { class: "plain" }),
   );
-  put(make("h2", `${question.name}: how is it for you now?`, { tabindex: "-1" }), buttons);
+  const parts = [make("h2", `${question.name}: how is it for you now?`, { tabindex: "-1" })];
+  if (bins.includes(guess))
+    parts.push(make("p", "Your words sound like the filled one. Tap the one that is right.", { id: "guess" }));
+  put(...parts, buttons);
 }
 
 /** A question that was found or tapped. */
 function choose(question, asked = { question }) {
   const now = figures.questions.find(({ id }) => id === question).traits.find((name) => figures.traits[name].before);
-  if (now && !figures.traits[now].bins.includes(asked[now])) askNow(asked, now);
+  if (now) askNow(asked, now);
   else show(asked);
 }
 

@@ -56,8 +56,11 @@ node desk.mjs site --catalogue examples/veins/catalogue.json --answers examples/
 The kit needs the folder `vendor/skills/agentify-website` of our repository, or give its `runtime` folder with
 `--runtime`. [veins.like-you.workers.dev](https://veins.like-you.workers.dev) was made this way.
 
-A visitor writes what they want to do again, in any language. The agent only finds the question. The numbers
-were counted when the website was made, and the page looks them up, so the AI writes none of them. Every
+A visitor writes what they want to do again, in any language. The agent finds the question, and the visitor taps
+how it is for them now. The numbers were counted when the website was made, and the page looks them up, so the AI
+writes none of them. We gave the agent of our example 20 messages that it had never seen, in English, Spanish,
+German, Polish and Urdu. Another AI had written them. It found the right question for 19. But where the words left open
+how somebody was, it often guessed. So the page only marks what the agent has understood, and asks. Every
 answer says from how many people it was counted, the likely range and how old the answers are. The assistant
 of another website can ask the same and gets the same sentence.
 

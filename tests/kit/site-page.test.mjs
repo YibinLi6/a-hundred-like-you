@@ -122,8 +122,14 @@ const boaster = (found) => (asked, results) =>
 test("an AI that writes numbers of its own never gets its words onto the page", when, () =>
   visit(
     async (page, calls) => {
-      const shown = await say(page, "I want to go dancing, and now I can't go out at all.");
-      assert.match(shown, /Everyone who answered: 79 of 100\./);
+      assert.match(
+        await say(page, "I want to go dancing, and now I can't go out at all."),
+        /sound like the filled one/,
+      );
+      assert.equal(await page.locator("#answer .number").count(), 0, "the person says how it is now, not the AI");
+      assert.equal(await page.locator("#answer .guess").innerText(), "could do none of it");
+      await page.locator("#answer .guess").click();
+      assert.match(await answerOf(page), /Everyone who answered: 79 of 100\./);
       assert.equal(await bright(page), 51);
       await page.waitForTimeout(1500); // the AI's own words would be here by now
       assert.doesNotMatch(await page.locator("body").innerText(), /97|promise you/);
@@ -152,7 +158,9 @@ test(
   async () => {
     await visit(
       async (page) => {
-        assert.match(await say(page, "I'd like to swim again"), /how is it for you now\?/);
+        const asked = await say(page, "I'd like to swim again");
+        assert.match(asked, /how is it for you now\?/);
+        assert.doesNotMatch(asked, /sound like/);
         await page.getByRole("button", { name: "moderately" }).click();
         assert.match(await answerOf(page), /were held back moderately before the operation/);
       },
