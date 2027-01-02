@@ -11,7 +11,7 @@ export const VISITS = {
   async answer(page) {
     await page.locator("#arrive textarea").fill(await page.locator("[data-example]").first().textContent());
     // With a key: the page takes a second click in the same place, a moment after the first, for a slip of the hand.
-    for (const name of ["Find people like me", /^Yes, go on/, "No, not at all", "Most nights", "Yes", "A woman"])
+    for (const name of ["Find people like me", /^Yes, go on/, "No, not at all", "Yes", "A woman"])
       await button(page, name).press("Enter");
     await button(page, /^Next: /).waitFor();
     await page.locator(".offer .slips").waitFor();

@@ -58,7 +58,7 @@ poster((pen, { width, height, number }) => {
   /** Whoever is on our page: the visitor above, and the four agents below, with what each does under its feet. */
   function onPage() {
     const ground = OTHERS - 142, size = 290, red = on(YELLOW, OURS), at = [SIDE, 257, 453, 662], you = 334;
-    slip(["\u201CMy knee won\u2019t let me get down", "to my roses any more.\u201D"], 238, 806, 74);
+    slip(["\u201CMy knee won\u2019t let me get down", "to plant my sunflowers any more.\u201D"], 238, 806, 74);
     pen.beginPath();
     for (const [x, y] of [[240, 56], [204, 74], [240, 92]]) pen.lineTo(x, y);
     pen.fillStyle = WHITE;
@@ -127,7 +127,7 @@ poster((pen, { width, height, number }) => {
       { ground: ORANGE, who: 26, request: ["What helps with kneeling", "after a new knee?"], sign: ["The evidence desk", "knows the research"], things: books },
       { ground: LILAC, who: 41, request: ["What should somebody", "living alone get ready?"], sign: ["The recovery desk", "knows the first weeks"], things: cards },
       { ground: PAPER, who: 14, request: ["How did it go for people", "operated on here?"], sign: ["Your hospital\u2019s desk", "a stand-in, run by us"], things: figure },
-      { ground: GREEN, who: 88, request: ["When can sunflowers", "be planted?"], sign: ["Sow Clock", "by another team"], things: sunflowers },
+      { ground: GREEN, who: 88, request: ["When can I sow", "sunflowers?"], sign: ["Sow Clock", "by another team"], things: sunflowers },
     ];
     const tall = OTHERS / DESKS.length;
     DESKS.forEach(({ ground }, i) => box(EDGE, i * tall, width - EDGE, tall, ground));

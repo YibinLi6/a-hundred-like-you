@@ -2,9 +2,9 @@
 
 **Thinking about a new hip or knee? Say what you want to do again, and see how it went for a hundred people like you.**
 
-![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips. At the foot the guide says: “You wrote ‘there’s nobody in the house to help me up’. Shall I ask our two other websites?” It holds out two letters, and every word of them can be read.](docs/pictures/answer.png)
+![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips. At the foot the guide says: “You wrote ‘get down to plant my sunflowers’ and ‘there’s nobody in the house to help me up’. Shall I ask three other websites?” It holds out three letters, to the recovery desk, the evidence desk and Sow Clock, another team’s website, and every word of them can be read.](docs/pictures/answer.png)
 
-**[Open the site](https://a-hundred.like-you.workers.dev)** · [See a finished answer](https://a-hundred.like-you.workers.dev/?example) · [Watch one visit, 86 seconds](https://a-hundred.like-you.workers.dev/visit/) · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
+**[Open the site](https://a-hundred.like-you.workers.dev)** · [See a finished answer](https://a-hundred.like-you.workers.dev/?example) · [Watch one visit, 85 seconds](https://a-hundred.like-you.workers.dev/visit/) · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
 
 For whoever reads the code: [who asks whom](#who-asks-whom) · [run it](#run-it-on-your-computer) · [what is where](#what-is-where) · [nine files worth opening](#nine-files-worth-opening) · [what it can't tell you](#what-it-cant-tell-you)
 
