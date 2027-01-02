@@ -191,21 +191,21 @@ export function between(page) {
     if (isAt) element.focus({ preventScroll: true });
   }
 
-  /** Whoever listens hears once that there is a question, and once that there is an answer. Where they have tapped, they stay. */
+  /** Whoever listens hears once that there is a question. What comes back to it the guide tells them, as always. */
   function tellOf({ entry, element }, isAsked) {
-    const { next } = entry;
+    const { next } = entry,
+      asks = isAsked && together(titleOf(visit.joint), whatItTakes(next.needs), SHALL_I[next.desk]);
     const says = isAsked
       ? next.state === "sent"
         ? whileAsking([{ site: { kind: next.desk } }])
         : next.isSilent
           ? OUT_OF_REACH[next.desk]
-          : together(titleOf(visit.joint), whatItTakes(next.needs), SHALL_I[next.desk])
+          : asks
       : next?.state === "answered" && t`${nameOf({ kind: next.desk })} has answered.`;
-    label(element, "aria-label", says || "");
-    const { state, told } = next ?? {};
-    if (!says || told === state) return;
-    next.told = state;
-    if (state !== "sent") tell(says, () => element.offsetHeight > 0 && entry.next.state === state);
+    label(element, "aria-label", says || ""); // where they have tapped, they stay
+    if (!asks || next.isTold) return;
+    next.isTold = true;
+    tell(asks, () => element.offsetHeight > 0 && entry.next.state === "open");
   }
 
   agents.on("go-between", ({ entry }) => {

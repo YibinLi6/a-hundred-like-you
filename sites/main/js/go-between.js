@@ -26,7 +26,7 @@ const shortened = (quote) => (quote.length > QUOTE ? quote.slice(0, QUOTE).repla
 
 /**
  * All of it stands in the log of who was asked. The entry of the other team's website there gets `next`:
- * { state, needs, desk, question, refs, isSilent, isRefused, told }.
+ * { state, needs, desk, question, refs, isSilent, isRefused, isTold }.
  *
  * state      "reading"   the go-between is at it
  *            "open"      the visitor can read its question
@@ -38,7 +38,7 @@ const shortened = (quote) => (quote.length > QUOTE ? quote.slice(0, QUOTE).repla
  * question   the words for it
  * isSilent   the desk could not be reached with them
  * isRefused  it has written something that our code did not let stand
- * told       the state of which whoever listens has heard
+ * isTold     whoever listens has heard of the question
  *
  * The desk's own entry gets `after`, the name of the website whose answer its question came from.
  */
@@ -118,13 +118,10 @@ export class GoBetween {
   }
 }
 
-/**
- * An entry of the log as it goes on after the page was loaded again. Nobody is reading or waiting any more, and whoever
- * listens has heard of it (page/between.js).
- */
+/** An entry of the log as it goes on after the page was loaded again. Nobody is reading or waiting any more, and the question was told. */
 export function resumed(entry) {
   const { next } = entry;
   if (!next) return entry;
   const state = { reading: "none", sent: "open" }[next.state] ?? next.state;
-  return { ...entry, next: { ...next, state, told: state } };
+  return { ...entry, next: { ...next, state, isTold: true } };
 }
