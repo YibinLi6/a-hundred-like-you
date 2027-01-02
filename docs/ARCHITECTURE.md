@@ -505,7 +505,8 @@ languages that our code has no words for. `node tests/live/run.mjs` takes all th
 do about it. The goal finder reports such things in `also`, and code checks the quote and finds what a small
 model overlooks (`sites/main/js/life.js`). Code also writes the request (`sites/main/js/offers.js`), so the
 visitor reads the exact words before they go, and no model can put more about somebody into them. A tap sends
-at most two such requests at once. `agents.offers` lists them, `agents.ask(ids)` sends them, and
+at most two such requests to our desks at once, and with them the one letter to Sow Clock
+(its words are in `neighbours.json`). `agents.offers` lists them, `agents.ask(ids)` sends them, and
 `agents.decline(ids)` drops them for good.
 
 **A yes is for one letter.** What an agent wants to send to another website passes one gate, `allows()` in

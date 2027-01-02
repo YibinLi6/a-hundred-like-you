@@ -218,12 +218,14 @@ none. So the first screen names 999 for everybody.
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
 **The guide asks by itself.** Somebody writes "My knee won't let me get down to plant my sunflowers any more. And if
-I do get down, there's nobody in the house to help me up." Next to the answer the guide says: *You wrote "there's nobody in
-the house to help me up". Shall I ask our two other websites? We send only these words.* Two letters show the words, one for the recovery
-desk and one for the evidence desk. Nothing goes without a yes. On a phone a button says what one gets and who
-would be asked (*Tips for living alone. Ask our two other websites*), and the tap on it shows the words first.
-Whoever reads on down the page finds the offer folded to one quiet line. When both have answered, the visitor
-sees them hand over their cards. Above these stand the names of all three websites side by side, with how many cards
+I do get down, there's nobody in the house to help me up." Next to the answer the guide says: *You wrote "get down to
+plant my sunflowers" and "there's nobody in the house to help me up". Shall I ask three other websites? We send only
+these words.* Three letters show the words, for the recovery desk, the evidence desk and Sow Clock, a website of another
+team. The third goes only to whoever says that they want to sow or plant something that Sow Clock knows and has kept a
+goal to kneel, and only while there is an AI. Nothing goes without a yes. On a phone a button says what one gets and who
+would be asked (*Ask three other websites*), and the tap on it shows the words first.
+Whoever reads on down the page finds the offer folded to one quiet line. When all have answered, the visitor
+sees them hand over their papers, on a wide window side by side. Above these stand the names of all three websites side by side, with how many cards
 each desk has sent, the words that it got for them, and what CiteGuard has found. In a large window the second desk's
 cards begin further down, so the title of its first card stands there, too. Whoever has read on meanwhile isn't taken
 there, and finds a button.

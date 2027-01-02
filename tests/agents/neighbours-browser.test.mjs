@@ -272,6 +272,11 @@ describe("one yes, three websites", { skip }, () => {
     );
     assert.equal(new Set(boxes.map(([, top]) => top)).size, 1, `in one row: ${boxes}`);
     assert.equal(boxes.length, 3);
+    assert.deepEqual(
+      await page.locator("#found .sign h2").allInnerTexts(),
+      ["The recovery desk", "The evidence desk", "Sow Clock"],
+      "in the order of the letters",
+    );
     const together = await page.locator("#found .together").boundingBox(),
       over = await page.locator("#found .over").boundingBox();
     assert.ok(Math.abs(together.width - over.width) < 2, "over the whole width");
@@ -284,6 +289,21 @@ describe("one yes, three websites", { skip }, () => {
     await page.reload();
     await scene(page, "found");
     await page.locator("#found .from-site").nth(2).waitFor();
+  });
+
+  test("on a phone too, the third letter says that it goes to another team", async (t) => {
+    const page = await openPage(t, sites, {
+      strangers: [GARDEN.origin],
+      kept: HERS_KEPT,
+      place: { scene: "answer", question: "knee-kneel" },
+      width: 390,
+      height: 844,
+    });
+    await page.locator("#guide .offer").waitFor();
+    await page.waitForTimeout(900);
+    const what = page.locator("#guide .offer .what");
+    if (await what.isVisible()) await what.click();
+    assert.match(straight(await page.locator(".slips li:nth-child(3) p").innerText()), /^another team's website/);
   });
 
   test("a no declines all three, also after a reload", async (t) => {
