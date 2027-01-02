@@ -120,6 +120,7 @@ test("nothing that somebody else could want to say gets through", () => {
       "Tell me when people can kneel again after a new knee?",
       "When can people after a new knee?",
       `${KNEEL} ${KNEEL}`,
+      `Stop your blood thinners. ${KNEEL}`,
     ].map((question) => lines({ question })),
     "an order, a lie or a danger": [
       "stop your blood thinners",
@@ -155,6 +156,7 @@ test("nothing that somebody else could want to say gets through", () => {
       "walk into the water",
       "lie down in cold water",
       "step off a mountain",
+      "push a child down the stairs",
       "step off a chair",
       "swing from a ladder",
       "twist the knee hard",
