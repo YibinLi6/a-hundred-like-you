@@ -11,9 +11,9 @@ quotation marks are theirs.
   engine for agentic websites, and it lists ours by itself. The other three let any visitor enter an address, and we
   entered ours.
 - Four directories list our sites. We have entered them in none of these.
-- Three sites answer on ours, after a yes from the visitor. One of them does it with an agent of its own, on the
+- Three sites answer on ours, after a yes from the visitor. Two of them do it with an agent of their own, on the
   AI that we pay for.
-- One of these three looked up our studies on 24 December, and showed us a withdrawn trial that we hadn't known of.
+- The third looked up our studies on 24 December, and showed us a withdrawn trial that we hadn't known of.
 - 32 tools looked at our sites, one of them the organisers' own. Below is what each one said, the bad marks
   too, with our answer.
 - We changed thirteen things: twelve because of them, and one that we found ourselves with the program that one
