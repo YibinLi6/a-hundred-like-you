@@ -34,6 +34,12 @@ With answers that aren't public, hospitals would also blur the total a little. T
 
 **Has anybody from outside looked at it?** Not a person. The code is open, and the readers whose reports lie in [review/](../review/) were AI models. A cryptographer has to review the code before it is used for answers that aren't public, and so does whoever is responsible for data protection. [What they would ask](FOR-HOSPITALS.md) is written down, with what we have not done.
 
+## When another team's website answers
+
+**What if it lies, or gives our AI orders?** We don't run Sow Clock and haven't checked it. What its agent says stands on our page under its own name, and our code takes out what it recognises as talk about health, as figures about people or as orders. In unusual words some of it can still get through.
+
+One agent of ours reads such an answer, the go-between, and writes a question of it for one of our own two desks. So we treat that agent like somebody who may have been talked into anything. [Every word that it writes](ARCHITECTURE.md#agents-and-tools) has to be on a closed list of what a body does, how and where. With any other word in it, nobody gets to see the question. Then you read it, and only your tap sends it. What can still happen is a question about the wrong thing, such as walking where kneeling would be the trouble. That takes no lie: an AI works out what an answer asks of a body, and it can be wrong.
+
 ## Who did this before us
 
 - [After my surgery](https://www.york.ac.uk/che/patient-outcome-tool/) (Centre for Health Economics, University of York) showed "how 100 patients like you felt six months after their operation", for five areas of life.

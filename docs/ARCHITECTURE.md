@@ -11,6 +11,7 @@ the same commit.
   +------------------------------------------------------------------+
   | main site:  page (stage, captions, sheet)                        |
   |   agents:   guide > goal finder, sheet writer   (official runtime)|
+  |             listener, go-between: the page asks these two itself |
   |   code:     catalogue, count, guard, crowd                       |
   +---|--------------|-----------------|----------------|------------+
       | tables       | [E07]           | [H03]          | [RRF:knee-kneel]
@@ -421,6 +422,7 @@ Runtime: the official one (`neuro-san-web`), unmodified, used through `Engine` w
 | `goal_finder` | `website_propose_goals` |
 | `sheet_writer` | `website_write_sheet` |
 | `listener` | none. Our page asks it, and no model gets it as a tool. `guide` names it under `args`, where the official check looks for it |
+| `go_between` | none. Our page asks it, too, and it is named in the same place |
 
 | Page action | Effect | Input | Result (only the last one holds a count) |
 | --- | --- | --- | --- |
@@ -548,6 +550,34 @@ Without an AI, or after 4 seconds, the page passes the question on. There is one
 says it in words. Other websites get the question at the end of the reply, and can come back with the answer. On the
 desk's own page its agent has read what the visitor wrote, so it decides alone. The question stands below its answer
 there, and a tap leads to the card, which is on that page already.
+
+**One website's answer becomes the next one's question.** A website of another team knows its own subject and nothing of
+hips and knees. Our two desks are the other way round. So as soon as such a website has answered, an agent of our page
+reads the answer, works out what the visitor's body has to do for it, and writes the question for the one of our desks
+that can tell when people do that again. This is the go-between (`sites/main/js/go-between.js`). Sow Clock says when to
+sow sunflowers, and it asks: "When can people kneel again after a new knee?" We have not told it that sowing takes
+kneeling. Its instructions name no garden, and a test holds them to that.
+
+| | |
+| --- | --- |
+| It reads | the joint, what the visitor wants to do again in their own words, 120 characters of them at most, and the answer as the page shows it. Not what they have tapped, and nothing else that they wrote. It reads each answer once, beside the conversation (`agents.aside()`) |
+| It writes | three lines: what the body has to do, which of our desks to ask, and one question. Or NOTHING |
+| It may not | ask anybody. It has no tools, and no model gets it as one. Its question goes to one of our two desks, and only after a tap. What an AI has written still never goes to another team's website |
+| Our code checks | every word, before anybody sees it (`sites/main/js/written-question.js`). The go-between has read what strangers wrote, so nothing that it writes is trusted |
+
+Each word has to be on a closed list: what a body does, how, where and with what. No number is on it, no name, no address,
+no order and no "not". What the body has to do may have 30 characters, and the question 90. Both have to name the same
+movement. The end, "after a new knee?", is always ours. One word that isn't on the list, and the page leaves out all that
+it wrote. So a website that gives our agent orders can at worst make it ask about another movement. The price is that a good
+question goes, too, now and then, such as one about kneading dough.
+
+Below the answer the guide says what the body has to do and shows the question with a button, and a line beside it says
+that an agent of ours has written it. One tap sends these words, and the desk's card comes into the same place. Without an
+AI, in another language than English, after more than 4 seconds, with nothing to ask or with anything wrong in it, the
+page says there what it can say by itself: that our recovery desk knows when people can try to kneel. A question that
+nobody has sent goes when somebody may need help, or when it was the other joint after all. The entry of that website in
+`agents.log` holds all of it in `next`, and `sites/main/js/page/between.js` draws it. `node tests/live/between.mjs` gives
+the real AI a list of made-up answers, and counts how often it asks the right thing.
 
 **When no AI answers, code finds the goals.** `shared/agents/match-goals.js` goes through a message clause by clause.
 The lists in `everyday-words.js` say which words name a question, and in which company. That is enough for a request
@@ -826,6 +856,7 @@ and the two other websites are asked when somebody says yes, as for everybody.
 | it hangs | waits up to 12 seconds for its agent to load and 12 for its answer, then asks it without an AI, over its bridge. If that brings no answer within another 12, the same as above | `tests/agents/offers-without-ai.test.mjs` |
 | another team's website hangs, is broken, or never comes to an end | gives its agents 8 seconds to load and 20 to answer, and Sow Clock 10 for its list. Then it says who did not answer, and the rest stands | `tests/agents/neighbours.test.mjs`, `tests/hostile/sow-clock.test.mjs` |
 | it answers with something else than it should | shows only what fits its trade, under its name | `tests/hostile/words.test.mjs`, `sow-clock.test.mjs` |
+| its answer gives our go-between orders, or this finds nothing to ask, or takes more than 4 seconds | shows none of that, and says below the answer what it can say by itself | `tests/agents/written-question.test.mjs`, `go-between.test.mjs`, `tests/page/parts/between.mjs` |
 | the line is gone when somebody leaves the first screen, whose files don't bring the next ones (`sites/main/js/page/next-scenes.js`) | says that this page did not load, and one tap tries again. If the file stays missing although our website can be reached, the page loads again with the visit kept | `tests/page/parts/trouble-network.mjs` |
 | a region can't be reached | counts without it, and names it beside the figure | `tests/page/parts/pulled.mjs`, `down.mjs` |
 | it hangs | gives it 8 seconds, then counts without it | `tests/count/browser.test.mjs`, `count.test.mjs` |
@@ -851,7 +882,8 @@ and the two other websites are asked when somebody says yes, as for everybody.
    partner that was asked. In a reply from another team's website (`sites/main/neighbours.json`) they
    have none. Visitors read it under that website's name, and only those sentences that
    `sites/main/js/their-words.js` lets through: sentences about that website's own trade, and none that names
-   a medicine, a surgeon or the NHS.
+   a medicine, a surgeon or the NHS. One agent of ours reads it, the go-between, and our code lets through only words
+   that it knows of what that one makes of it.
 5. On the main page, everything that comes from another address of ours and is shown as fact is checked against a
    pinned hash. That holds for `usual.json`, too. If it does not fit, the page says that it can't tell what
    would be usual there. What CiteGuard says of a study and Sow Clock of a plant has no hash. The page checks its

@@ -96,7 +96,7 @@ export default {
   crossesOut: "The page looks for figures that an AI makes up, and crosses them out.",
   withoutAi: "You can turn the AI off and go on by tapping: the page counts just the same.",
   hidesTables: "Each hospital's website hides its table under random numbers, and only the sum of a whole region can be read.",
-  whatAgentsAre: "An agent is an AI with one job: the goal finder looks for your goals, the listener hears when somebody needs help at once, the sheet writer writes questions for your surgeon, and I, the guide, ask the agents of other websites.",
+  whatAgentsAre: "An agent is an AI with one job: the goal finder looks for your goals, the listener hears when somebody needs help at once, the sheet writer writes questions for your surgeon, the go-between turns another team's answer into a question for one of our own websites, and I, the guide, ask the agents of other websites.",
   othersCanAsk: "Another website's agent can ask us, too: give it our address, and our agent answers there, in the visitor's own browser. \"How to ask us\" on our first page says how.",
   codeIsOpen: "All of this is open: \"Source code\" at the foot of our first page leads to the code, and everybody may use it under the Apache License.",
   assistants: "An AI assistant that can use MCP servers can ask us, too, and our source code says how. That worked with two AIs, but nobody has tried it with ChatGPT or Claude yet.",
