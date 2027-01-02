@@ -225,9 +225,10 @@ team. The third goes only to whoever says that they want to sow or plant somethi
 goal to kneel, and only while there is an AI. Nothing goes without a yes. On a phone a button says what one gets and who
 would be asked (*Ask three other websites*), and the tap on it shows the words first.
 Whoever reads on down the page finds the offer folded to one quiet line. When all have answered, the visitor
-sees them hand over their papers, on a wide window side by side. Above these stand the names of all three websites side by side, with how many cards
-each desk has sent, the words that it got for them, and what CiteGuard has found. In a large window the second desk's
-cards begin further down, so the title of its first card stands there, too. Whoever has read on meanwhile isn't taken
+sees them hand over their papers, on a wide window side by side. On a wide window each of the three has a column of its own: its
+desk, then how many cards it has sent and the words that it got, then its papers. Under Sow Clock's answer stands what
+to put together. On a smaller window the names stand side by side above the papers, with the same, and with what
+CiteGuard has found. Whoever has read on meanwhile isn't taken
 there, and finds a button.
 
 **Another team's tool can check the studies.** Where the evidence desk's answer names its studies, one link
