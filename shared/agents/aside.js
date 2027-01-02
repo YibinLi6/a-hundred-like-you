@@ -8,7 +8,8 @@ import { isStopped } from "./turn.js";
  * When the visitor stops their message, it is over, too, and throws.
  *
  * :param agent: who asks, as in the log
- * :param task: what the AI is to do. Our relay takes it only with the name of our page
+ * :param task: what the AI is to do. Our relay takes it only with the name of our page. Left out for an agent that has
+ *   instructions of its own in the network
  * :param signal: what ends it, when that is not the end of the message
  * :param through: (llm) => the client to ask with, for one that needs another than the runtime's
  * :param job: null when the story of the visit tells what came of it
@@ -26,7 +27,7 @@ export async function askAside(
       { network, base, llm } = top;
     const span = trace.start("aside", { agent });
     const messages = [
-      { role: "system", content: task },
+      { role: "system", content: task ?? network.getAgentSpec(agent).instructions.trim() },
       { role: "user", content: words },
     ];
     const reply = await llm.chat({
