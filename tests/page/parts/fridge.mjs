@@ -78,7 +78,7 @@ const SAYS = {
       [
         "February before it",
         "Ask someone to stay the first night or longer.",
-        "Ask your surgeon about a kneeling lesson.",
+        "Ask your surgeon about a kneeling lesson. It was tested after a partial new knee, not a full one.",
       ],
       [
         "March first 2 weeks",

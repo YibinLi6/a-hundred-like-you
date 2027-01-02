@@ -22,7 +22,7 @@ test("a goal that a study helped with has a line", async () => {
   ]);
   assert.deepEqual(await said(wants("knee", "to kneel")), [
     // Asked before the operation, and of the surgeon: whoever gets a full new knee is to ask, too.
-    "E01 before: Ask your surgeon about a kneeling lesson.",
+    "E01 before: Ask your surgeon about a kneeling lesson. It was tested after a partial new knee, not a full one.",
     always,
   ]);
   assert.deepEqual(await said(wants("hip", "to walk further")), [

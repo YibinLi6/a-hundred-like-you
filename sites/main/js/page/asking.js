@@ -22,10 +22,10 @@ export const WRITTEN_BY = { evidence: BY_AN_AI, recovery: BY_AN_AI };
 /** What ours know about, where the question says whose they are. */
 const SUBJECT = { evidence: t`what research has found`, recovery: t`the first weeks at home` };
 
-/** Of three slips side by side each has to be short. Whose the third is matters most. */
+/** Of three slips side by side each has to be short, and has to say whose website it is: two are ours, and one is not. */
 const THIRD = {
-  recovery: SUBJECT.recovery,
-  evidence: SUBJECT.evidence,
+  recovery: t`ours, about the first weeks at home`,
+  evidence: t`ours, about what research has found`,
   partner: t`another team's website, which we haven't checked`,
 };
 

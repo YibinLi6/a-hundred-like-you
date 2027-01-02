@@ -46,7 +46,10 @@ for (const desk of DESKS) {
     for (const line of lines[desk]) {
       const { ref, when, for: whom, joint = null, do: words } = line,
         at = nameOf(line);
-      assert.ok(words.en.length <= 48, `${words.en.length} letters: ${at}`);
+      // A second sentence says for whom nobody has tested it. There is room for one such line on the page.
+      const [first, second] = words.en.split(/(?<=\.) (?=It was tested )/);
+      assert.ok(first.length <= 48, `${first.length} letters: ${at}`);
+      assert.ok((second ?? "").length <= 56, `${second?.length} letters: ${at}`);
       assert.deepEqual(Object.keys(words), ["en", "es", "zh"], at);
       for (const text of Object.values(words)) assert.match(text, /^[^!—–]+[.。]$/u, at);
       assert.match(words.zh, /\p{Script=Han}/u, at);

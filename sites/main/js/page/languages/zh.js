@@ -1305,6 +1305,8 @@ const sentences = {
   "Shall I ask {1}?": "要我去问{1}吗？",
   "It's one of our own websites.": "这也是我们自己的网站。",
   "the first weeks at home": "回家后的头几周",
+  "ours, about the first weeks at home": "回家后的头几周", // its name there says already that it is ours
+  "ours, about what research has found": "医学研究发现了什么",
   "what research has found": "医学研究发现了什么",
   "To say yes or no, use the link “{1}” at the top of the page.": "要说“是”或“否”，请用页面顶部的链接“{1}”。",
   "Hear the words and say yes or no.": "听一听原话，再说“是”或“否”。",

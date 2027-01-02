@@ -1353,6 +1353,8 @@ const sentences = {
   "Shall I ask {1}?": "¿Pregunto a {1}?",
   "It's one of our own websites.": "Es una de nuestras páginas web.",
   "the first weeks at home": "las primeras semanas en casa",
+  "ours, about the first weeks at home": "las primeras semanas en casa", // its name there says already that it is ours
+  "ours, about what research has found": "lo que dicen los estudios",
   "what research has found": "lo que dicen los estudios",
   "To say yes or no, use the link “{1}” at the top of the page.": "Para decir sí o no, use el enlace «{1}», al principio de la página.",
   "Hear the words and say yes or no.": "Oír las palabras y decir sí o no.",
