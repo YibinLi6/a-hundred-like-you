@@ -9,10 +9,10 @@ import { addressOf } from "../../../tools/serve.mjs";
  * hears it, as on the live page, and this one stands in for that.
  */
 const FIRST_EXAMPLE = {
-  words: "My knee won't let me get down to my roses any more",
+  words: "My knee won't let me get down to plant my sunflowers any more",
   heard: {
     joint: "knee",
-    goals: [{ quote: "My knee won't let me get down to my roses any more", question: "knee-kneel" }],
+    goals: [{ quote: "My knee won't let me get down to plant my sunflowers any more", question: "knee-kneel" }],
     unasked: [],
     also: [{ quote: "there's nobody in the house to help me up", about: "lives alone" }],
   },

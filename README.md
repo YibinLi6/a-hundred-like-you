@@ -27,7 +27,7 @@ Below that it answers what everybody asks next: **why 12 and not 30?** It counts
 
 ## Try it in five minutes
 
-1. Open [the site](https://a-hundred.like-you.workers.dev). Under **You could say**, tap "My knee won't let me get down to my roses any more. And if I do get down, there's nobody in the house to help me up." It never says "kneel" or "alone", and the agent hears both: it finds the question that patients were really asked, and quotes the words it heard.
+1. Open [the site](https://a-hundred.like-you.workers.dev). Under **You could say**, tap "My knee won't let me get down to plant my sunflowers any more. And if I do get down, there's nobody in the house to help me up." It never says "kneel" or "alone", and the agent hears both: it finds the question that patients were really asked, and quotes the words it heard.
 2. Tap **Yes, go on** and answer three short questions. A hundred people show how it went.
 3. The guide has noticed *there's nobody in the house to help me up*, and offers to ask two more of our websites. Read the exact words, then press **Ask both** (on a phone, tap *Tips for living alone* first). One of them asks something back.
 4. Ask the guide *When can I plant sunflowers?* We don't know that. After your yes, the agent of another team's garden website answers on our page. Below its answer, press **Make my plan for the fridge** and choose February: May then says when to try to kneel, from our recovery desk, and when to sow, from that website. Choose March, and the plan says that May is too early for you to kneel, so somebody else sows.

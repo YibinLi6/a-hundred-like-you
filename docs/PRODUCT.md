@@ -217,8 +217,8 @@ none. So the first screen names 999 for everybody.
 | Recovery desk | its own website | picks advice from the NHS and some of its hospitals for the first weeks at home |
 | Your hospital's desk | one of 256 websites | speaks for the patients who answered there |
 
-**The guide asks by itself.** Somebody writes "My knee won't let me get down to my roses any more. And if I do get
-down, there's nobody in the house to help me up." Next to the answer the guide says: *You wrote "there's nobody in
+**The guide asks by itself.** Somebody writes "My knee won't let me get down to plant my sunflowers any more. And if
+I do get down, there's nobody in the house to help me up." Next to the answer the guide says: *You wrote "there's nobody in
 the house to help me up". Shall I ask our two other websites? We send only these words.* Two letters show the words, one for the recovery
 desk and one for the evidence desk. Nothing goes without a yes. On a phone a button says what one gets and who
 would be asked (*Tips for living alone. Ask our two other websites*), and the tap on it shows the words first.

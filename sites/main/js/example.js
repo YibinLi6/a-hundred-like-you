@@ -11,13 +11,13 @@ import { HER } from "./page/whose.js";
 
 /** Her words are those of the first example in index.html. */
 const WORDS =
-  "My knee won't let me get down to my roses any more. And if I do get down, there's nobody in the house to help me up.";
+  "My knee won't let me get down to plant my sunflowers any more. And if I do get down, there's nobody in the house to help me up.";
 const goal = (id, question, quote) => ({ id, quote, question, closest: [], state: "kept", by: "words" });
 
 const VISIT = {
   words: [WORDS],
   joint: "knee",
-  goals: [goal("g1", "knee-kneel", "My knee won't let me get down to my roses any more")],
+  goals: [goal("g1", "knee-kneel", "My knee won't let me get down to plant my sunflowers any more")],
   /** She can't kneel at all and has a disability. */
   taps: [
     ["now:knee-kneel", "0"],

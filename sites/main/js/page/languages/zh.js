@@ -55,7 +55,7 @@ const sentences = {
   "My knee": "我的膝关节",
   "My hip": "我的髋关节",
   "You could say:": "您可以这样写：",
-  "My knee won't let me get down to my roses any more. And if I do get down, there's nobody in the house to help me up.": "我的膝盖不让我再跪到玫瑰花前了。就算跪下去了，家里也只有我一个人。",
+  "My knee won't let me get down to plant my sunflowers any more. And if I do get down, there's nobody in the house to help me up.": "我的膝盖不让我再跪在地上种向日葵了。就算跪下去了，家里也只有我一个人，没人扶我起来。", // not read yet
   "With a new knee, I want to kneel in my garden again. I live alone.": "换了新膝盖以后，我想再跪在花园里种花。我一个人住。", // not read yet
   "My mum can't get her socks on any more. Will a new hip help?": "我妈妈已经穿不上袜子了。换髋关节会有帮助吗？",
   "You were here before, in this tab.": "您之前在这个标签页里打开过本页。",
