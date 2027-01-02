@@ -1,0 +1,7 @@
+# Other websites and their assistants read these files.
+/*.json
+  Access-Control-Allow-Origin: *
+/bridge/*
+  Access-Control-Allow-Origin: *
+/runtime/index.js
+  Access-Control-Allow-Origin: *
