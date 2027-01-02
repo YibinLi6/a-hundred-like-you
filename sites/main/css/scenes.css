@@ -361,6 +361,10 @@
 .leaf-head span { display: block; }
 .leaf-head .words { margin-block: -.9rem; font: inherit; }
 .leaf > .leaf-ask { margin: .625rem -1.625rem 0; padding: .5rem 1.625rem .625rem; background: #F9C22E; font: 640 1.5rem/1.15 var(--display); letter-spacing: -.01em; }
+/* Our own piece below another website's answer (found.js): our paper, and no higher than what is in it. */
+.together { flex: none; align-items: flex-start; gap: .75rem; padding-bottom: 1.25rem; }
+.together[hidden] { display: none; }
+.together h2 { font-size: 2.25rem; }
 .leaf-foot { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 0 2rem; margin-top: .75rem; line-height: 1.35; }
 .leaf-foot.brief { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .leaf-foot.brief > div { display: none; }
@@ -452,7 +456,7 @@
   .leaf, .quoted { padding: 1rem 1rem .75rem; }
   .leaf-head { display: block; }
   .leaf-head p { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
-  .leaf h3 { font-size: 1.75rem; }
+  .leaf h3, .together h2 { font-size: 1.75rem; }
   .speaks a { display: none; } /* the name stands right above */
   .leaf > .leaf-ask { margin-inline: -1rem; padding-inline: 1rem; }
   .leaf-foot, .leaf-foot.brief, .leaf-usual { grid-template-columns: minmax(0, 1fr); row-gap: .75rem; }
@@ -502,6 +506,7 @@
 /* On paper there is nobody who holds it, and nothing to tap. */
 @media print {
   .letters, .part:not(:has(article)):has(.letters) { display: none; }
+  .together { display: none; } /* it leads to another page */
   .given, .from-site { display: block; min-height: 0; padding: 0; }
   .asker { padding: 0; }
   .asker .btn, .visitor, .clerk img, .bubble, .answered, .sign .took { display: none; } /* the names of the first are buttons, and each desk has its own below */

@@ -8,7 +8,7 @@ import { sowClockWith } from "../../agents/helpers/sow-clock.mjs";
 import { atFocus, hears, listen } from "../helpers/ears.mjs";
 import { goTo } from "../helpers/looks.mjs";
 import { visitWith } from "../helpers/visits.mjs";
-import { boxes, caption, openPage, scene, textOf, titleOf, waitForGood, write } from "../helpers/window.mjs";
+import { boxes, caption, openPage, ready, scene, textOf, titleOf, waitForGood, write } from "../helpers/window.mjs";
 import { LARGE, lookAround, lookCloser, WINDOWS } from "./looks.mjs";
 import { print } from "./paper.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -495,6 +495,17 @@ export function fridge(world) {
     await settled(page);
     assert.equal(await lead(page), SAYS.en.filled);
     assert.ok((await linesOnPaper(page)).includes("After the last frost, sow beans, sunflowers and basil."));
+  });
+
+  test("who asked about sunflowers finds only these on the fridge, after a reload, too", async (t) => {
+    const kept = hers("en", { words: [HERS.en.words, "When can I plant sunflowers?"] }),
+      line = "After the last frost, sow sunflowers.";
+    const { page } = await filled(t, { kept });
+    assert.ok((await linesOnPaper(page)).includes(line), (await linesOnPaper(page)).join(" / "));
+    await page.reload();
+    await ready(page);
+    await settled(page);
+    assert.ok((await linesOnPaper(page)).includes(line), "after a reload");
   });
 
   test("without a joint the page asks for it first, and without a goal or a garden it asks two websites", async (t) => {

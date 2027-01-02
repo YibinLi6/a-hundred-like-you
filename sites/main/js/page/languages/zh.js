@@ -1754,6 +1754,9 @@ const fromMe = {
   "我们": "我们",
   "为看医生": "为我{1}看医生",
   "我": "我{1}",
+  "Put the two together": "把两件事放在一起", // not read yet
+  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.": "Sow Clock知道什么时候播种，我们的康复网页知道什么时候可以试着跪下。一份计划可以把两样都写上。", // not read yet
+  "Make my plan for the fridge": "做一份贴在冰箱上的计划", // not read yet
 };
 /** And what of that becomes of the two before "她", in the example. */
 const hers = { "您她": "她", "我她": "她" };

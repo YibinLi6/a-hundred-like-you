@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { NEEDS_DATA } from "../needs.mjs";
 import { openSites } from "../page/helpers/sites.mjs";
-import { browser, caption, openPage, scene, textOf, titleOf } from "../page/helpers/window.mjs";
+import { visitWith } from "../page/helpers/visits.mjs";
+import { browser, caption, openPage, scene, textOf, titleOf, write } from "../page/helpers/window.mjs";
 import { neighbour, openIn } from "./helpers/neighbour.mjs";
 import { read } from "./helpers/source.mjs";
 
@@ -144,6 +145,31 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     await scene(page, "about");
   });
 
+  test("below its answer, whoever wants to kneel gets the way to a plan that holds both", async (t) => {
+    const piece = "#found .together";
+    for (const [goals, isThere] of [
+      [["knee-kneel"], true],
+      [["knee-night"], false],
+    ]) {
+      const page = await open(t, { kept: visitWith(goals), place: { scene: "answer", question: goals[0] } });
+      await write(page, ASK);
+      await page.keyboard.press("Enter");
+      await sendsIt(page);
+      await answerOn(page);
+      await page.locator("#found .quoted").waitFor();
+      await page.waitForTimeout(500);
+      assert.equal(await page.locator(piece).isVisible(), isThere, goals[0]);
+      if (!isThere) continue;
+      assert.equal(
+        await textOf(page, piece),
+        "Put the two together Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. " +
+          "One plan can hold both. Make my plan for the fridge",
+      );
+      await page.locator(piece).getByRole("button", { name: "Make my plan for the fridge" }).click();
+      await scene(page, "fridge");
+    }
+  });
+
   test("in Spanish", async (t) => {
     const request =
       "¿Cuándo dice su catálogo que se puede sembrar o trasplantar al aire libre, contando desde la última helada de primavera, y cuántos días pasan hasta la primera cosecha? Planta: zanahorias. En frases sencillas, por favor.";
@@ -167,6 +193,7 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     const started = Date.now();
     assert.match((await answerOn(page)).seen, /^Sow Clock did not answer, so I don't know what it would say\./);
     assert.ok(Date.now() - started < 25_000, "20 seconds, and a little for a busy computer");
+    assert.equal(await page.locator("#found .together").count(), 0, "it has not answered");
     assert.match(await hint(page), /“When can I drive again\?”/, "nobody has spoken of a garden of theirs");
     assert.equal(
       await page.locator("#guide .caption a").first().getAttribute("href"),

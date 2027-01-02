@@ -6,6 +6,7 @@ import { reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t } from "../../ui/translate.js";
+import { NAME as SOW_CLOCK } from "../sow-clock.js";
 import { answered, howLong } from "./answered.js";
 import { nameOf, pageOf, WHOSE, WRITTEN_BY } from "./asking.js";
 import { bubble } from "./asks-back.js";
@@ -53,6 +54,37 @@ export function found(page) {
   const lone = loneFigure(page, back());
   const asksBack = bubble(page),
     band = answered(page);
+
+  /**
+   * Sow Clock's answer stands beside the knee, and nobody sees what the one has to do with the other. This piece says it,
+   * and it is ours: no paper of theirs and no quote marks. It is there only when they want what Sow Clock is for.
+   */
+  function putTogether() {
+    const piece = el(
+      "article",
+      { class: "leaf together", hidden: true },
+      el("h2", {}, t`Put the two together`),
+      el(
+        "p",
+        {},
+        t`Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.`,
+      ),
+      el(
+        "button",
+        { class: "btn", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) },
+        t`Make my plan for the fridge`,
+      ),
+    );
+    page
+      .partners()
+      .then((partners) => partners.neighbours())
+      .then((all) => {
+        const goals = all.find(({ name }) => name === SOW_CLOCK)?.goals ?? [];
+        piece.hidden = !page.goals.some(({ question }) => goals.includes(question));
+      })
+      .catch(() => {}); // without the list of neighbours there is no saying what Sow Clock is for
+    return piece;
+  }
 
   const handed = new Set(); // what came over a desk before. It does not move a second time
   const unfolded = new Set(); // the cards of which all is shown
@@ -169,13 +201,14 @@ export function found(page) {
     fill(
       over,
       band.element,
-      senders.map((sender) =>
-        deskOf(
+      senders.flatMap((sender) => {
+        const desk = deskOf(
           { ...sender, whose: WHOSE[sender.kind], by: WRITTEN_BY[sender.kind] },
           { colours, title: "h2", isNew: isNew(sender), says: sender.says },
           sender.leaves(senders.length > 1),
-        ),
-      ),
+        );
+        return sender.kind === "partner" && sender.name === SOW_CLOCK ? [desk, putTogether()] : [desk];
+      }),
     );
     sayAnswered();
     if (flies) {

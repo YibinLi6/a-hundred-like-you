@@ -1801,6 +1801,9 @@ const fromMe = {
   "Esto es lo que espero volver a hacer. ¿Qué parte es realista en mi caso?": "Esto es lo que mi {1} espera volver a hacer. ¿Qué parte es realista en su caso?",
   "en mi caso": "en el caso de mi {1}",
   "personas de mi edad": "personas de la edad de mi {1}",
+  "Put the two together": "Junte las dos cosas", // not read yet
+  "Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. One plan can hold both.": "Sow Clock sabe cuándo sembrar. Nuestra página sobre la recuperación sabe cuándo se puede probar a arrodillarse. En un mismo plan caben las dos cosas.", // not read yet
+  "Make my plan for the fridge": "Hacer mi plan para la nevera", // not read yet
 };
 /** And what of that becomes of "su ella" and "mi ella", in the example. */
 const hers = { "su ella": "ella", "mi ella": "ella", "Su ella": "Ella", "Mi ella": "Ella" };
