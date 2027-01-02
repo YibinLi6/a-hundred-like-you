@@ -82,7 +82,7 @@ early for you to kneel, so let somebody else do it.", and kneeling stands in Jun
 Open [our page](https://a-hundred.like-you.workers.dev), and tap the first sentence under **You could say**. When the guide
 offers it, press **Ask all three** (on a phone, the button reads *Tips for living alone, Ask three other websites*).
 Then open **Who did what**. It won't be the same to the letter, because an AI answers a little differently each time.
-On 2 January 2027 a script sent this sentence ten times to a copy of the page with the real AI, and the goal finder
-read it rightly each time.
+Before it became the first example, a script sent this sentence ten times to the real AI, and the goal
+finder found the kneeling question each time.
 
 [Other teams' websites](other-teams.md) have asked ours, too, and one of their agents answers on our page.
