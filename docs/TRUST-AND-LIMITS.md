@@ -38,7 +38,7 @@ With answers that aren't public, hospitals would also blur the total a little. T
 
 **What if it lies, or gives our AI orders?** We don't run Sow Clock and haven't checked it. What its agent says stands on our page under its own name, and our code takes out what it recognises as talk about health, as figures about people or as orders. In unusual words some of it can still get through.
 
-One agent of ours reads such an answer, the go-between, and writes a question of it for one of our own two desks. So we treat that agent like somebody who may have been talked into anything. [Every word that it writes](ARCHITECTURE.md#agents-and-tools) has to be on a closed list of what a body does, how and where. With any other word in it, nobody gets to see the question. Then you read it, and only your tap sends it. What can still happen is a question about the wrong thing, such as walking where kneeling would be the trouble. That takes no lie: an AI works out what an answer asks of a body, and it can be wrong.
+One agent of ours reads such an answer, the go-between, and writes a question of it for one of our own two desks. So we treat that agent like somebody who may have been talked into anything. [What it writes](ARCHITECTURE.md#agents-and-tools) has to be made of phrases that our code knows, for what a body does, how and where. With anything else in it, nobody gets to see the question. Then you read it, and only your tap sends it. What can still happen is a question about the wrong thing, such as walking where kneeling would be the trouble. That takes no lie: an AI works out what an answer asks of a body, and it can be wrong.
 
 ## Who did this before us
 

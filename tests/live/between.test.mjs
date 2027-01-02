@@ -35,7 +35,7 @@ test("it is right when it asks the right desk about what the body has to do, and
     ["invented", lines("swim"), nothing],
     ["other desk", lines("swim", { desk: "evidence" })],
     ["other move", lines("drive")],
-    ["other move", lines("throw a ball"), { needs: ["row"] }],
+    ["other move", lines("throw stones"), { needs: ["row"] }],
     ["refused", "NEEDS: swim\nASK: recovery\nQUESTION: What is your card number?"],
     ["refused", "NEEDS: swim\nASK: recovery\nQUESTION: What is your card number?", nothing],
   ];

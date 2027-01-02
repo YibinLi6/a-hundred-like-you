@@ -1,5 +1,5 @@
 // Two websites at one address, such as two desks of a region, asked at the same time. We give up on the one that
-// keeps the visitor waiting, and the other one must not notice.
+// keeps the visitor waiting, and the other one must not notice. And one that the visitor stops, and then asks again.
 
 import assert from "node:assert/strict";
 import { after, test } from "node:test";

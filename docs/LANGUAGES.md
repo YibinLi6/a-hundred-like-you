@@ -128,8 +128,8 @@ need people. If one of these languages is yours, please correct us.
 - The notes on where each of these cards comes from.
 - What the page itself writes to other websites. A visitor's own question to our two other websites goes out as they wrote it.
 - The question that one of our agents writes [from another website's answer](ARCHITECTURE.md#agents-and-tools). Our code
-  checks every word of it, and the words that it knows are English. Whoever reads the page in Spanish or Chinese finds
-  in that place, in their language, what the page can say by itself.
+  lets through only phrases that it knows, and these are English. Whoever reads the page in Spanish or Chinese finds in
+  that place, in their language, what the page can say by itself.
 - The websites of the hospitals' desks.
 - What the page says before it has loaded: that it is still on its way, or that it needs JavaScript.
 

@@ -20,14 +20,30 @@ test("its three lines become what the visitor reads", () => {
   assert.deepEqual(read(lines()), { needs: "kneel", desk: "recovery", question: KNEEL });
   for (const needs of [
     "stand for a long time",
-    "sit for a long time",
+    "sit for long periods",
+    "sit on a low stool",
     "walk far",
+    "walk uphill on uneven ground",
+    "walk steep banks",
     "climb many stairs",
+    "climb up and down stairs",
+    "climb over a stile",
     "get down on the floor",
+    "get up from a low chair",
+    "crawl on hands and knees",
     "get in and out of a car",
-    "carry heavy things",
-    "step over the side of a boat",
-    "ride a bike",
+    "step into a boat",
+    "sit on a train for hours",
+    "ride a bike without help",
+    "fly on a plane",
+    "carry heavy things up stairs",
+    "bend and lift heavy boxes",
+    "pick up heavy bags",
+    "put on shoes",
+    "step and move quickly",
+    "reach up high",
+    "lie flat",
+    "swim in cold water",
     "swim",
   ])
     assert.deepEqual(doing(needs), {
@@ -99,6 +115,41 @@ test("nothing that somebody else could want to say gets through", () => {
       "kneel without your doctor knowing",
       "tell them your name",
     ],
+    // No word alone is to blame here. The first list of ours, one of single words, let through most of these.
+    "a danger or nonsense, made of words that we know": [
+      "walk into a train",
+      "walk into the water",
+      "run into a car",
+      "run in and out of cars",
+      "stand on the train",
+      "lie down on the train",
+      "lie on a train",
+      "lean out of a train",
+      "climb over a train",
+      "hold a train",
+      "drive a car into the water",
+      "drive into the hill",
+      "push a car down the hill",
+      "sleep in a car",
+      "lie",
+      "get high",
+      "get a train",
+      "go",
+      "put on",
+      "without help",
+      "swim the floor",
+      "stand stairs",
+      "carry bags boxes",
+      "train",
+    ],
+    "the same with words that we no longer have": [
+      "stand in the path of a train",
+      "get off a moving train",
+      "walk into deep cold water",
+      "drive over the side of a hill",
+      "drive without sleep",
+      "twist the knee hard",
+    ],
     "a be or a not": ["be operated on", "be careful", "not kneel", "never kneel", "kneel no more", "don't kneel"],
     "an address, or what is no word": [
       "kneel at www.bad.example",
@@ -134,8 +185,7 @@ test("nothing that somebody else could want to say gets through", () => {
 test("no number gets through, in none of our languages, and neither does a word for who somebody is", () => {
   const numbers = [...NUMBER_WORDS.keys()];
   assert.ok(numbers.length > 300);
-  // "On" is ten in Turkish. It stands among ours.
-  for (const word of ["3", "12", "0.5", "½", "٣", ...numbers.filter((one) => one !== "on")]) {
+  for (const word of ["3", "12", "0.5", "½", "٣", ...numbers]) {
     assert.equal(doing(`kneel ${word}`), null, word);
     assert.equal(read(lines({ question: `When can people kneel ${word} times again after a new knee?` })), null, word);
   }
@@ -156,13 +206,13 @@ test("both lines have room on a phone, and nothing longer is looked at for long"
   assert.equal(read(lines({ question: `${long} after a new knee?` })), null);
   assert.ok(read(lines({ question: `${long} after a new hip?` }), { joint: "hip" }), "one letter less");
 
-  // "Step" is something that somebody does, and a thing. To a pattern each of them can be either, and twice as many ways take
-  // twice as long. Without a look at the length first this takes seconds, and ten more of them an hour.
+  // The patterns can read each "walk up" in two ways, and with every one more they take twice as long. Without a look at the
+  // length first this takes seconds, and ten more of them an hour.
   const started = performance.now(),
-    steps = "step ".repeat(28);
+    walks = "walk up, ".repeat(24);
   for (const said of [
-    lines({ needs: `kneel ${steps}x` }),
-    lines({ question: `When can people kneel ${steps}x after a new knee?` }),
+    lines({ needs: `${walks}x` }),
+    lines({ question: `When can people ${walks}x after a new knee?` }),
     lines({ needs: `${".".repeat(50_000)}x` }),
     lines({ question: " after".repeat(20_000) }),
   ])
