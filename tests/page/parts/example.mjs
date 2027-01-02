@@ -3,9 +3,10 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { neighbour, openIn } from "../../agents/helpers/neighbour.mjs";
 import { load } from "../../agents/helpers/source.mjs";
 import { inRoot } from "../../../tools/files.mjs";
-import { openSlips, readByDesks, threeAnswered } from "../helpers/offers.mjs";
+import { checkStudies, openSlips, readByDesks } from "../helpers/offers.mjs";
 import { facts, visitWith } from "../helpers/visits.mjs";
 import { boxes, openPage, ready, scene, textOf, titleOf, wayOn } from "../helpers/window.mjs";
 import { pagesOf } from "./sheet.mjs";
@@ -14,6 +15,9 @@ import { answered } from "./walk.mjs";
 const { kept } = await load("sites/main/js/example.js");
 const { drawHer } = await import(new URL(`file://${inRoot("sites", "main", "build.mjs")}`));
 
+/** Another team's website, as a stand-in at the address of the real one. */
+const GARDEN = neighbour({ url: "https://wbavon.github.io/sow-clock/sow_clock" });
+const LETTER = "When can I sow sunflowers, counted from the last spring frost?";
 const LINE = "An example: a woman who can't kneel now.";
 const KNEELS = `${facts.example.value} of 100 people like her could kneel down and get up again with little or no difficulty`;
 const WINDOWS = [
@@ -79,8 +83,16 @@ export function example(world) {
     );
   });
 
-  test("one tap opens her answer, with the white line, and two more bring two other websites", async (t) => {
-    const page = await openPage(t, world.sites);
+  test("one tap opens her answer, with the white line, and two more bring three other websites", async (t) => {
+    world.sites.model.when(LETTER, ({ tools, last }) =>
+      last.role === "tool" || !tools.length
+        ? { text: "You can direct-sow sunflowers between 0 and 2 weeks after the last spring frost." }
+        : null,
+    );
+    const page = await openPage(t, world.sites, {
+      strangers: [GARDEN.origin],
+      before: (page) => openIn(page.context(), GARDEN),
+    });
     await page.getByRole("link", { name: "See her answer" }).click();
     await page.waitForURL(`${world.sites.origins.main}/?example#/answer`);
     await ready(page);
@@ -91,11 +103,13 @@ export function example(world) {
     await openSlips(page);
     assert.match(
       await textOf(page, "#guide .offer"),
-      /^She wrote “there's nobody in the house to help me up”\. Shall I ask our two other websites\?/,
+      /^She wrote “get down to plant my sunflowers” and “there's nobody in the house to help me up”\. Shall I ask three other websites\?/,
     );
-    await page.getByRole("button", { name: "Ask both" }).click();
+    await page.getByRole("button", { name: "Ask all three" }).click();
     await scene(page, "found");
-    await threeAnswered(page);
+    await page.locator("#found .from-site").nth(2).waitFor();
+    await checkStudies(page);
+    await page.locator(".leaf .studies", { hasText: "looked on" }).first().waitFor();
     const words = "What should somebody who lives alone get ready before a new knee?";
     assert.ok(readByDesks(world.sites.model, words).includes(words), "the recovery desk was really asked");
     assert.ok(await page.locator("body > .apart").isVisible());

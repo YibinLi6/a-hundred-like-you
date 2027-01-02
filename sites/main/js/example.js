@@ -12,12 +12,12 @@ import { HER } from "./page/whose.js";
 /** Her words are those of the first example in index.html. */
 const WORDS =
   "My knee won't let me get down to plant my sunflowers any more. And if I do get down, there's nobody in the house to help me up.";
-const goal = (id, question, quote) => ({ id, quote, question, closest: [], state: "kept", by: "words" });
+const goal = (id, question, quote) => ({ id, quote, question, closest: [], state: "kept", by: "agent" });
 
 const VISIT = {
   words: [WORDS],
   joint: "knee",
-  goals: [goal("g1", "knee-kneel", "My knee won't let me get down to plant my sunflowers any more")],
+  goals: [goal("g1", "knee-kneel", "get down to plant my sunflowers")],
   /** She can't kneel at all and has a disability. */
   taps: [
     ["now:knee-kneel", "0"],
@@ -55,7 +55,17 @@ const SAYS = {
 export const kept = ({ off = false } = {}) => ({
   place: PLACE,
   visit: VISIT,
-  agents: { transcript: [], offers: { told: [["alone", "there's nobody in the house to help me up"]] }, off },
+  // What the guide noticed, as a real visit keeps it: that she lives alone, and that she wants to plant something.
+  agents: {
+    transcript: [],
+    offers: {
+      told: [
+        ["alone", "there's nobody in the house to help me up"],
+        ["plant", "My knee won't let me get down to plant my sunflowers any more"],
+      ],
+    },
+    off,
+  },
   forThem: HER,
 });
 

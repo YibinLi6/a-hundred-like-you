@@ -12,7 +12,7 @@ const FIRST_EXAMPLE = {
   words: "My knee won't let me get down to plant my sunflowers any more",
   heard: {
     joint: "knee",
-    goals: [{ quote: "My knee won't let me get down to plant my sunflowers any more", question: "knee-kneel" }],
+    goals: [{ quote: "get down to plant my sunflowers", question: "knee-kneel" }],
     unasked: [],
     also: [{ quote: "there's nobody in the house to help me up", about: "lives alone" }],
   },

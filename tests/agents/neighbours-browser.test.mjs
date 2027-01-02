@@ -162,8 +162,8 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
       if (!isThere) continue;
       assert.equal(
         await textOf(page, piece),
-        "Put the two together Sow Clock knows when to sow. Our recovery desk knows when people can try to kneel. " +
-          "One plan can hold both. Make my plan for the fridge",
+        "Put the two together Sow Clock knows when to sow. In England, that's April. Our recovery desk knows when people " +
+          "can try to kneel: after 3 months, if the doctor agrees. Your plan shows whether the two fit. Make my plan for the fridge",
       );
       await page.locator(piece).getByRole("button", { name: "Make my plan for the fridge" }).click();
       await scene(page, "fridge");
