@@ -68,15 +68,15 @@ const stepFor = (answer) => (typeof answer === "string" ? () => ({ text: answer 
 /** What each of its answers says that it took, as the AIs online do. */
 export const USAGE = { prompt_tokens: 1000, completion_tokens: 50, total_tokens: 1050 };
 
-/** A step for when() that waits until the test lets it go on, and then gives this answer. */
+/** A step for when() that waits until the test lets it go on, and then gives this answer. `reached` is done when it waits. */
 export function gate(answer = null) {
-  let open;
-  const opened = new Promise((resolve) => {
-    open = resolve;
-  });
+  const { promise: opened, resolve: open } = Promise.withResolvers(),
+    { promise: reached, resolve: arrive } = Promise.withResolvers();
   return {
     open,
+    reached,
     step: async () => {
+      arrive();
       await opened;
       return answer;
     },

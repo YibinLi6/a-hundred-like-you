@@ -325,6 +325,7 @@ export function between(world) {
     t.after(desk.open);
     await button(page).dblclick();
     await isThere(page, "Asking the recovery desk.");
+    await desk.reached;
     await page.waitForTimeout(1100); // for a second request, if there were one
     assert.deepEqual((await wentOut(page)).slice(1), [["recovery", questionFor(needs)]]);
     await page.getByRole("button", { name: "Please stop" }).click();
@@ -339,7 +340,7 @@ export function between(world) {
 
   test("whoever stops while the desk's page is still loading, and asks again, has the card in a moment", async (t) => {
     const file = gate(),
-      page = await open(t, waits("kneel on one knee"), { expected: /ERR_ABORTED/ });
+      page = await open(t, waits("kneel on grass"), { expected: /ERR_ABORTED/ });
     t.after(file.open);
     await page.context().route(`${world.sites.origins.recovery}/bridge/bridge-actions.js`, async (route) => {
       await file.step();
