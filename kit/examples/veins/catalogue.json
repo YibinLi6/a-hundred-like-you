@@ -1,6 +1,7 @@
 {
   "id": "varicose-veins",
   "version": 1,
+  "event": "the operation",
   "rows": {
     "column": "PROMS_PROC_GROUP",
     "keep": ["Varicose Vein"],
@@ -14,7 +15,8 @@
     "anxious": {
       "bins": ["yes", "no", "?"],
       "column": "Q1_ANXIETY",
-      "map": { "yes": ["2", "3"], "no": ["1"] }
+      "map": { "yes": ["2", "3"], "no": ["1"] },
+      "who": { "yes": "had felt anxious or low", "no": "had not felt anxious or low" }
     }
   },
   "questions": [
