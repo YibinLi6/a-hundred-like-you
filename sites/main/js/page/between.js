@@ -196,8 +196,11 @@ export function between(page) {
       : next?.state === "answered" && t`${nameOf({ kind: next.desk })} has answered.`;
     label(element, "aria-label", says || ""); // where they have tapped, they stay
     if (!asks || next.isTold) return;
-    next.isTold = true;
-    tell(asks, () => element.offsetHeight > 0 && entry.next.state === "open");
+    tell(asks, () => {
+      const isDue = element.offsetHeight > 0 && entry.next.state === "open" && !entry.next.isTold;
+      if (isDue) entry.next.isTold = true; // whoever has gone on before it came hears it when they are back
+      return isDue;
+    });
   }
 
   agents.on("go-between", ({ entry }) => {
