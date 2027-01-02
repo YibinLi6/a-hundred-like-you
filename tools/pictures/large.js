@@ -130,31 +130,32 @@ export function drawLarge(pen, person, { above, below }) {
   }
 }
 
-/** A tulip that is `high` body units tall, with a leaf on each of the `sides`, -1 or 1. */
-export function tulip(pen, { x, y, k, high, bloom, green, sides }) {
+/**
+ * A sunflower whose stem is `high` body units tall, with a leaf on each of the `sides`, -1 or 1. Its head has a
+ * toothed edge and a dark middle, as on the drawn people of the pages.
+ */
+export function sunflower(pen, { x, y, k, high, size, petal, heart, green, sides }) {
   const to = (u, v) => [x + u * k, y - v * k];
   line(pen, green, 1.5 * k, [to(0, 0), to(0, high)]);
   pen.fillStyle = green;
   for (const side of sides) {
     pen.beginPath();
-    pen.moveTo(...to(0, 0));
-    pen.quadraticCurveTo(...to(side * 5.6, high * 0.1), ...to(side * 5.6, high * 0.58));
-    pen.quadraticCurveTo(...to(side * 0.6, high * 0.44), ...to(0, 0));
+    pen.moveTo(...to(0, high * 0.12));
+    pen.quadraticCurveTo(...to(side * 5.6, high * 0.16), ...to(side * 6.6, high * 0.52));
+    pen.quadraticCurveTo(...to(side * 1.6, high * 0.48), ...to(0, high * 0.12));
     pen.fill();
   }
-  pen.fillStyle = bloom;
+  pen.fillStyle = petal;
   pen.beginPath();
-  for (const [u, v] of [
-    [-3, 1.8],
-    [-3, 7.2],
-    [-1.5, 5],
-    [0, 7.8],
-    [1.5, 5],
-    [3, 7.2],
-    [3, 1.8],
-  ])
-    pen.lineTo(...to(u, high + v));
-  pen.quadraticCurveTo(...to(2.6, high - 1.2), ...to(0, high - 1.2));
-  pen.quadraticCurveTo(...to(-2.6, high - 1.2), ...to(-3, high + 1.8));
+  const teeth = 13;
+  for (let i = 0; i < 2 * teeth; i++) {
+    const a = (i * Math.PI) / teeth,
+      r = i % 2 ? size * 0.72 : size;
+    pen.lineTo(...to(r * Math.cos(a), high + r * Math.sin(a)));
+  }
+  pen.fill();
+  pen.fillStyle = heart;
+  pen.beginPath();
+  pen.arc(...to(0, high), size * 0.46 * k, 0, 2 * Math.PI);
   pen.fill();
 }
