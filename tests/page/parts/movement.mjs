@@ -265,7 +265,7 @@ export function movement(world) {
       `they moved for ${Math.round(comingIn[0].to - comingIn[0].from)} ms`,
     );
 
-    await page.mouse.click(700, 60); // beside them
+    await page.mouse.click(720, 4); // as far from all of them as one can: whoever stands nearer looks up
     await page.waitForTimeout(2000);
     assert.deepEqual(await movements(page), []);
     await page.mouse.click(250, 700); // they look up, and one of them waves
