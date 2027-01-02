@@ -106,7 +106,7 @@ test("over its bridge the visitor gets numbers for plants that we know, and the 
   });
   const before = overBridges.length;
   const { text, sowing } = await said(
-    "My knee operation is in March. What could I sow once I may kneel again? I am Anna, 78, and I take warfarin.",
+    "My knee operation is in February. What could I sow once I may kneel again? I am Anna, 78, and I take warfarin.",
   );
   assert.match(text, /Shall I ask it\?$/);
   assert.equal(overBridges.length, before, "nothing goes out before the yes");
@@ -118,7 +118,7 @@ test("over its bridge the visitor gets numbers for plants that we know, and the 
   );
   assert.equal(
     agents.toldOfSowing(sowing),
-    "For June, after the last frost, Sow Clock's list has these, with the days until the first harvest: basil (50 to 70).",
+    "For May, after the last frost, Sow Clock's list has these, with the days until the first harvest: basil (50 to 70).",
   );
   const { what, reply } = entryOf(agents);
   assert.deepEqual(
@@ -136,7 +136,7 @@ for (const [what, reply] of Object.entries({
 })) {
   test(`${what} counts as no answer, and it can be asked again`, async () => {
     const { agents, clock, said } = await open(reply),
-      { sowing } = await said("What can I sow in June?");
+      { sowing } = await said("What can I sow in May?");
     assert.equal(await clock.ask(), null);
     assert.ok(clock.isSilent && !clock.isAsked);
     assert.match(agents.toldOfSowing(sowing), /^Sow Clock did not answer, so I don't know what it would say\./);
