@@ -43,7 +43,7 @@ Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el
 
 ## Who asks whom
 
-![On the left our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, our website on research, the recovery desk, our website on recovery, and Sow Clock, by another team. Below that, one answer becomes the next question: Sow Clock says 0 to 2 weeks after the last spring frost, the go-between makes of it "When can people kneel again after a new knee?", and after a yes this goes to the recovery desk. At the foot another website asks ours how many people like her can kneel, and our agent answers: 12 of 100.](docs/pictures/who-asks-whom.png)
+![On the left our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, our website on research, the recovery desk, our website on recovery, and Sow Clock, by another team. Below that, one answer becomes the next question: Sow Clock says 0 to 2 weeks after the last spring frost, the go-between makes of it "When can people kneel again after a new knee?", and after a yes this goes to the recovery desk. At the foot another website asks ours how many women with a disability who can't kneel now can, after a new knee, and our agent answers: 12 of 100.](docs/pictures/who-asks-whom.png)
 
 There are 259 agentic websites: ours, the evidence desk, the recovery desk and the 256 hospital desks. Each has a web address of its own, and at nine more stand the code that the desks of a region share and a second copy of their tables. All of them run on the official browser runtime of the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web), unmodified.
 
