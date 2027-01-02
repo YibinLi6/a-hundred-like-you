@@ -534,8 +534,6 @@ export function languages(world) {
         await page.locator("#examples-strip button:visible").first().click();
         await scene(page, "heard");
         await isFine("what was heard");
-        // The plain example, which stands there without an AI, names no joint, so the page asks which one.
-        if (off) await page.locator("#heard").getByRole("button", { name: /^(Mi rodilla|我的膝关节)$/ }).click();
         await wayOn(page).click();
         await scene(page, "about");
         while (await page.locator("#about").isVisible()) {
