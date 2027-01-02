@@ -4,8 +4,8 @@
 // desks that can tell when people can do that again. What it is told stands in ../agents/hundred.hocon. The visitor reads
 // the question below the answer (page/between.js), and only their tap sends it.
 //
-// Without an AI, and when it comes too late or anything that it wrote is wrong (written-question.js), nobody hears of it, and
-// the page says there what it can say by itself.
+// Without an AI, and when it comes too late or anything in its question is wrong (written-question.js), nobody hears of it,
+// and the page says there what it can say by itself.
 
 import { briefly } from "../agents/listener.js";
 import { ENGLISH, spokenNow } from "../ui/translate.js";

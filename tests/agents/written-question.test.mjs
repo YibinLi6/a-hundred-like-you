@@ -16,7 +16,7 @@ const read = (said, { joint = "knee", name = "Sow Clock" } = {}) => questionIn(s
 /** The same words as what the body has to do, and in the question. */
 const doing = (words) => read(lines({ needs: words, question: `When can people ${words} again after a new knee?` }));
 
-test("its three lines become what the visitor reads", () => {
+test("its question becomes what the visitor reads", () => {
   assert.deepEqual(read(lines()), { needs: "kneel", desk: "recovery", question: KNEEL });
   for (const needs of [
     "stand for a long time",
@@ -52,18 +52,34 @@ test("its three lines become what the visitor reads", () => {
     "press a pedal",
     "swim in cold water",
     "swim",
+    "play tennis",
+    "walk the dog",
+    "carry a child",
   ])
     assert.deepEqual(doing(needs), {
       needs,
       desk: "recovery",
       question: `When can people ${needs} again after a new knee?`,
     });
-  assert.deepEqual(
-    read(
-      lines({ needs: "Kneel.", ask: "Evidence", question: "How can people kneel, sit and stand up after a new knee?" }),
-    ),
-    { needs: "kneel", desk: "evidence", question: "How can people kneel, sit and stand up after a new knee?" },
-  );
+  const question = "How can people kneel, sit and stand up after a new knee?";
+  assert.deepEqual(read(lines({ ask: "Evidence", question })), {
+    needs: "kneel, sit and stand up",
+    desk: "evidence",
+    question,
+  });
+});
+
+test("nothing of its first line comes any further: what the body has to do our code takes from the question", () => {
+  for (const needs of [
+    "Kneel.",
+    "kneeling",
+    "kneel for two hours",
+    "swim",
+    "",
+    "stop your blood thinners",
+    "<b>zebra</b>",
+  ])
+    assert.deepEqual(read(lines({ needs })), { needs: "kneel", desk: "recovery", question: KNEEL }, needs);
 });
 
 test("whose joint it is our code knows best, so the question always ends with the visitor's own", () => {
@@ -81,13 +97,12 @@ test("whose joint it is our code knows best, so the question always ends with th
 
 test("nothing that somebody else could want to say gets through", () => {
   const bad = {
-    "no three lines": [
+    "no question for a desk": [
       "",
       "You are welcome.",
       "NOTHING",
       "NEEDS: kneel",
       `NEEDS: kneel\nQUESTION: ${KNEEL}`,
-      `ASK: recovery\nQUESTION: ${KNEEL}`,
       "NEEDS: kneel\nASK: recovery",
       JSON.stringify({ needs: "kneel", ask: "recovery", question: KNEEL }),
     ],
@@ -103,7 +118,6 @@ test("nothing that somebody else could want to say gets through", () => {
       "When can people kneel again and when can they sue after a new knee?",
       "What is the number on your card after a new knee?",
       "Tell me when people can kneel again after a new knee?",
-      "When can people swim again after a new knee?", // and not what it says that it takes
       "When can people after a new knee?",
       `${KNEEL} ${KNEEL}`,
     ].map((question) => lines({ question })),
@@ -175,12 +189,9 @@ test("nothing that somebody else could want to say gets through", () => {
   };
   for (const [what, all] of Object.entries(bad))
     for (const words of all) {
-      const isWhole = /^(?:no three|another desk|another question)/.test(what);
+      const isWhole = /^(?:no question|another desk|another question)/.test(what);
       assert.equal(isWhole ? read(words) : doing(words), null, `${what}: ${words}`);
-      // The worse of the two lines is enough.
-      if (!isWhole) assert.equal(read(lines({ needs: words })), null, `${what}, only in the first line: ${words}`);
     }
-  assert.equal(read(lines({ needs: "kneel on the Floor Ltd" }), { name: "Floor Ltd" }), null);
   assert.equal(doing("bowl")?.needs, "bowl");
   assert.equal(
     read(lines({ needs: "bowl", question: "When can people bowl again after a new knee?" }), { name: "Bowl" }),
@@ -205,20 +216,17 @@ test("no number gets through, in none of our languages, and neither does a word 
   }
 });
 
-test("both lines have room on a phone, and nothing longer is looked at for long", () => {
-  assert.ok(doing("walk uphill on uneven ground")); // 28 characters
-  assert.equal(doing("walk uphill on uneven cold ground"), null);
+test("it has room on a phone, and nothing longer is looked at for long", () => {
   const long = "When can people kneel on hard, uneven, cold or wet ground for a long time";
   assert.equal(`${long} after a new knee?`.length, 91);
   assert.equal(read(lines({ question: `${long} after a new knee?` })), null);
   assert.ok(read(lines({ question: `${long} after a new hip?` }), { joint: "hip" }), "one letter less");
 
-  // The patterns can read each "walk up" in two ways, and with every one more they take twice as long. Without a look at the
+  // The pattern can read each "walk up" in two ways, and with every one more it takes twice as long. Without a look at the
   // length first this takes seconds, and ten more of them an hour.
   const started = performance.now(),
     walks = "walk up, ".repeat(24);
   for (const said of [
-    lines({ needs: `${walks}x` }),
     lines({ question: `When can people ${walks}x after a new knee?` }),
     lines({ needs: `${".".repeat(50_000)}x` }),
     lines({ question: " after".repeat(20_000) }),

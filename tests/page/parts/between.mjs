@@ -518,7 +518,7 @@ export function between(world) {
   });
 
   test("it fits into every window, with large letters, too, before the tap, after it and with the answer", async (t) => {
-    const needs = "stand on hard uneven ground"; // as long as it may be
+    const needs = "stand on hard, uneven ground and carry heavy bags"; // as long as it may be
     for (const isThree of [false, true]) {
       const desk = gate();
       t.after(desk.open);

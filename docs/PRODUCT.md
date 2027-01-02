@@ -243,7 +243,7 @@ Nothing in this is made for gardens: the agent reads whatever a website of anoth
 visitor writes in English. When it finds nothing to ask, when it takes more than 4 seconds or there is no AI, the page
 says there what it can say by itself: when to sow, that our recovery desk knows when people can try to kneel, and that
 the plan shows whether the two fit. Somebody who may need help is asked nothing there. Because that agent has read the
-words of strangers, [our code checks every word](ARCHITECTURE.md#agents-and-tools) that it writes.
+words of strangers, [our code checks every word](ARCHITECTURE.md#agents-and-tools) of its question.
 
 **Another team's tool can check the studies.** Where the evidence desk's answer names its studies, one link
 stands below them, *Have another team's tool check these studies*, and beside it, small, what would be sent and

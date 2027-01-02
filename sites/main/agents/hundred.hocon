@@ -176,8 +176,8 @@ Answer with one word: TALK, NOW, TODAY or NO.
         # somebody's body can't be written down beforehand, because nobody knows what a website will say. So the instructions
         # name no subject that one of them has, and what it makes of an answer is its own. Our page gives it each answer
         # of such a website as soon as it is there (js/go-between.js), and never anything before the guide's own first
-        # question. Our code checks every word of what it writes, and the visitor says whether it goes out. It asks nobody
-        # itself and has no tools.
+        # question. Of what it writes our code takes only the desk and the question, and checks both. The visitor says
+        # whether the question goes out. It asks nobody itself and has no tools.
         {
             "name": "go_between",
             "function": {

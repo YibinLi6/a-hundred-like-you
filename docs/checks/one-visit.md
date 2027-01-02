@@ -91,9 +91,9 @@ ASK: recovery
 QUESTION: When can people kneel again after a new knee?
 ```
 
-[Its instructions](../../sites/main/agents/hundred.hocon) name no garden and don't say what sowing takes. Our code went
-through [every word that it wrote](../ARCHITECTURE.md#agents-and-tools) before anybody saw it. Then the page said below
-Sow Clock's answer:
+[Its instructions](../../sites/main/agents/hundred.hocon) name no garden and don't say what sowing takes. Our code
+[looked through its words](../ARCHITECTURE.md#agents-and-tools) before anybody saw them. Then the page said below Sow
+Clock's answer:
 
 > Will your knee be ready by then? For this you'd have to kneel. Sow Clock knows nothing of knees. Shall I ask our recovery desk?
 

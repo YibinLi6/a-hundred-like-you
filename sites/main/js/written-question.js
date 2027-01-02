@@ -1,21 +1,22 @@
 // Looks through what our go-between has written (go-between.js), before anybody sees it. It has read what strangers wrote
-// on their website, so nothing of it is trusted. "For this you'd have to …" is a sentence of ours, and so is the question
-// on the slip below it. Both can only be about something that a body does, and both about the same.
+// on their website, so nothing of it is trusted. Only two things of it come any further: which desk to ask, and the question.
+// "For this you'd have to kneel." our code makes from the question, so both are always about the same.
 //
-// So both have to be phrases that our code knows. A list of single words would not be enough. From harmless ones a stranger
-// can put together "stand in the path of a train". And each kind of movement goes on in its own way, because somebody can
-// step off a bus, and off a mountain nobody should. Nothing here is a number, a name, an address, an order or a "not". Which
-// of these phrases something asks of a body is not in our code: the go-between finds that out.
+// The question can only be about something that a body does, in phrases that our code knows. A list of single words would not
+// be enough. From harmless ones a stranger can put together "stand in the path of a train". And each kind of movement goes on
+// in its own way, because somebody can step off a bus, and off a mountain nobody should. Nothing here is a number, a name, an
+// address, an order or a "not". Which of these phrases something asks of a body is not in our code: the go-between finds that
+// out.
 
 /** What a body does in one place, how it gets along, what it does with things, and with what carries it. */
 const STAY =
-    "balance|bend|bowl|crouch|dance|dig|get(?= (?:down|up)\\b)|kneel|lean|lie(?= (?:down|flat|on)\\b)|reach|sit|sleep|squat|stand|stoop|stretch|swing|turn|twist",
+    "balance|bend|bowl|crouch|dance|dig|duck|get(?= (?:down|up)\\b)|kneel|lean|lie(?= (?:down|flat|on)\\b)|lunge|reach|sit|sleep|squat|stand|stoop|stretch|swing|turn|twist",
   GO = "climb|crawl|cycle|go(?= (?:down|up)\\b)|hike|jog|march|run|skate|ski|step|walk",
   LIFT = "carry|hold|lift|move|pull|push",
-  RIDE = "drive|fly|paddle|pedal|ride|row|sail";
+  RIDE = "drive|fly|mount|paddle|pedal|ride|row|sail";
 /** How, how far and how long. */
 const HOW =
-  "(?:all (?:day|evening|night)|backwards?|carefully|comfortably|cross-legged|downhill|every day|far|fast|for (?:a while|long)|forwards?|gently|high|in the cold|low|on (?:hands and knees|tiptoe)|overhead|quickly|safely|sideways|slowly|still|straight|uphill|upright|without help|(?:for )?(?:a )?long (?:distances?|periods?(?: of time)?|time|way|while)|(?:for )?(?:many |several )?(?:hours|miles))";
+  "(?:all (?:day|evening|night)|backwards?|carefully|comfortably|cross-legged|downhill|every day|far|fast|for a while|(?:for )?long|forwards?|gently|high|in the cold|low|on (?:hands and knees|tiptoe)|overhead|quickly|safely|sideways|slowly|still|straight|uphill|upright|without help|(?:for )?(?:a )?long (?:distances?|periods?(?: of time)?|time|way|while)|(?:for )?(?:many |several )?(?:hours|miles))";
 /** What somebody does it on, what they go along, the things, and what carries them: one or many. */
 const LIKE =
     "(?:a |the )?(?:(?:cold|hard|high|long|low|many|narrow|rough|slippery|soft|steep|uneven|wet)(?:,| and| or)? )*",
@@ -29,19 +30,20 @@ const ONE = `(?:${[
     `(?:${STAY})(?: (?:down|flat|over|up|up and down))?(?: ${HOW})?(?: (?:in|on) ${PLACE})?`,
     `(?:get (?:down|up|up and down)|stand up) (?:from|off) ${PLACE}`,
     `(?:${GO})(?: (?:around|down|up|up and down))?(?: ${HOW})?(?:(?: (?:across|along|down|in|on|onto|over|up|up and down))? ${WAY})?`,
-    `swim|wade|(?:stand|swim|wade|walk) in (?:a |the )?(?:cold |open )?(?:lake|pool|river|sea|water)`,
-    `(?:${LIFT})(?: ${THING})?(?: (?:down|up|up and down) ${WAY})?|(?:pick up|put on) ${THING}|throw|(?:hit|kick|throw) a ball|press (?:a |the )?pedals?`,
-    `(?:climb|get|step) ${INTO} (?:${VEHICLE}|(?:a |the )?(?:bath|pool))|get ${INTO} ${PLACE}`,
+    `swim|wade|walk (?:a|the) dog|play (?:badminton|bowls|cricket|football|golf|tennis)|(?:stand|swim|wade|walk) in (?:a |the )?(?:cold |open )?(?:lake|pool|river|sea|water)`,
+    `(?:${LIFT})(?: ${THING})?|carry ${THING} (?:down|up|up and down) ${WAY}|(?:pick up|put on) ${THING}`,
+    `(?:carry|hold|lift) (?:a |the )?(?:baby|child|children)|throw|(?:hit|kick|throw) a ball|press (?:a |the )?pedals?`,
+    `(?:climb|get|step) ${INTO} (?:${VEHICLE}|(?:a |the )?(?:bath|pool))|get ${INTO} ${PLACE}|board ${VEHICLE}`,
     `(?:${RIDE})(?: (?:in |on )?${VEHICLE})?|(?:sit|stand) (?:in|on) ${VEHICLE}`,
   ].join("|")})(?: ${HOW})?(?: (?:and )?${HOW})?(?: again)?`,
   ALL = `${ONE}(?:(?:,|,? and|,? or) ${ONE})*`;
-const NEEDS = new RegExp(`^${ALL}$`),
-  ASKS = new RegExp(`^(?:When|How|How soon|How long) can people ${ALL}$`);
-/** So many characters have room in one line each, and so many it takes at most for its three lines. */
-const MOST = { needs: 30, question: 90, all: 300 };
+const ASKS = new RegExp(`^(?:When|How|How soon|How long) can people (${ALL})$`);
+/** So many characters have room on the slip, and so many it takes at most for its three lines. */
+const MOST = { question: 90, all: 300 };
 
 /**
- * What it has written, as { needs, desk, question }. Null when it has found nothing to ask, and when anything is wrong.
+ * What it has written, as { needs, desk, question }, where needs is what the body has to do: "kneel". Null when it has found
+ * nothing to ask, and when anything is wrong.
  *
  * :param said: its words: see ../agents/hundred.hocon
  * :param joint: the visitor's own, "knee" or "hip"
@@ -50,22 +52,12 @@ const MOST = { needs: 30, question: 90, all: 300 };
 export function questionIn(said, { joint, name }) {
   if (said.length > MOST.all) return null;
   const after = (title) => new RegExp(`^${title}: *(.*?)[.?]*$`, "m").exec(said)?.[1] ?? "";
-  const needs = after("NEEDS").replace(/^[A-Z]/, (letter) => letter.toLowerCase()),
-    desk = after("ASK").toLowerCase(),
+  const desk = after("ASK").toLowerCase(),
     asks = after("QUESTION").replace(/ after (?!.* after ).*$/, "");
-  const isAbout = (move) => new RegExp(`\\b${move}\\b`).test(asks);
   // Our code knows best whose joint it is, so the end of the question is always ours.
   const question = `${asks} after a new ${joint}?`;
-  // Their length comes first: with "walk up, walk up, …" the patterns would keep the page busy for minutes.
-  return needs.length <= MOST.needs &&
-    question.length <= MOST.question &&
-    NEEDS.test(needs) &&
-    ASKS.test(asks) &&
-    ["recovery", "evidence"].includes(desk) &&
-    needs
-      .match(new RegExp(`\\b(?:${STAY}|${GO}|${LIFT}|${RIDE}|get|hit|kick|pick|press|put|swim|throw|wade)\\b`, "g"))
-      .some(isAbout) &&
-    !`${needs} ${question}`.toLowerCase().includes(name.toLowerCase())
-    ? { needs, desk, question }
-    : null;
+  // Its length comes first: with "walk up, walk up, …" the pattern would keep the page busy for minutes.
+  if (question.length > MOST.question || !["recovery", "evidence"].includes(desk)) return null;
+  const needs = ASKS.exec(asks)?.[1].replaceAll(" again", "");
+  return needs && !question.toLowerCase().includes(name.toLowerCase()) ? { needs, desk, question } : null;
 }
