@@ -266,7 +266,7 @@ export function secondTap(world) {
     };
     assert.deepEqual(slips, ["recovery"]);
     assert.doesNotMatch(words, /CiteGuard/);
-    assert.match(words, /We send only these words\./);
+    assert.match(words, /We send only this question\./);
     await sayYes(page);
     await scene(page, "found");
     await page.waitForTimeout(1500);

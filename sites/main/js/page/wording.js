@@ -330,3 +330,12 @@ export const SAY = {
   forecast: t`These are other people's results, not a forecast for me.`,
   risks: t`What is my own risk of these?`,
 };
+
+/**
+ * What goes out, in the sentence that stands under their own words, where "these words" would be taken for theirs. A
+ * letter that is no question is still called words.
+ */
+export function whatGoes(offers) {
+  if (!offers.every(({ request }) => request.endsWith("?"))) return t`We send only these words.`;
+  return offers.length > 1 ? t`We send only these questions.` : t`We send only this question.`;
+}

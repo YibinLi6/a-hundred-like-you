@@ -1375,6 +1375,8 @@ const sentences = {
   "Don't send": "No enviar",
   "our two other websites": "dos webs nuestras",
   "We send only these words.": "Solo enviamos estas palabras.",
+  "We send only these questions.": "Solo enviamos estas preguntas.", // not read yet
+  "We send only this question.": "Solo enviamos esta pregunta.", // not read yet
   "Ask our two other websites": "Consultar dos webs nuestras",
   "Ask our recovery website": "Consultar: recuperación",
   "Ask our research website": "Consultar: investigación",

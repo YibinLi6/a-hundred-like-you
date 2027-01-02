@@ -48,7 +48,7 @@ export function withoutAi(world) {
       await openSlips(page);
       assert.match(
         await textOf(page, "#guide .offer"),
-        /^You wrote “I can't take ibuprofen”\. Shall I ask our two other websites\? We send only these words\./,
+        /^You wrote “I can't take ibuprofen”\. Shall I ask our two other websites\? We send only these questions\./,
       );
       const words = await askBoth(page);
       assert.match(

@@ -9,6 +9,7 @@ import { load, openVisit, tapAll } from "./helpers/world.mjs";
 const { VisitAgents } = await load("sites/main/js/agents.js");
 const { KINDS, learnLife } = await load("sites/main/js/life.js");
 const { Offers } = await load("sites/main/js/offers.js");
+const { whatGoes } = await load("sites/main/js/page/wording.js");
 const { learn } = await load("sites/main/js/sentences.js");
 const { findCards } = await load("shared/agents/cards.js");
 const { isPersonal } = await load("shared/agents/personal.js");
@@ -504,4 +505,13 @@ test("words in another language bring the same offers", async () => {
     "Vivo sola",
     "What should somebody who lives alone get ready before a new knee?",
   ]);
+});
+
+// "We send only these words" stood right under what they wrote, and was read as: my own words go out.
+test("the guide calls what goes out questions, where it is questions", () => {
+  const said = (...requests) => inEnglish(whatGoes(requests.map((request) => ({ request }))));
+  assert.equal(said("When can I sow sunflowers?"), "We send only this question.");
+  assert.equal(said("How?", "When?"), "We send only these questions.");
+  assert.equal(said("How?", "When?", "Why?"), "We send only these questions.");
+  assert.equal(said("How?", "There are stairs at home."), "We send only these words.");
 });

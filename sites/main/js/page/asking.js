@@ -5,7 +5,7 @@ import { inWords, placeName } from "../../count/sentences.js";
 import { el } from "../../ui/dom.js";
 import { askingFor } from "../../ui/guide.js";
 import { beside, capital, ENGLISH, list, ours, spokenNow, t, together } from "../../ui/translate.js";
-import { DESKS, SAY, short, tipsFor } from "./wording.js";
+import { DESKS, SAY, short, tipsFor, whatGoes } from "./wording.js";
 
 /** Whose website it is, by its kind (see Partners.siteOf). An address alone tells nobody that. */
 export const WHOSE = {
@@ -96,7 +96,7 @@ export function offerOf(offers, { isHers = false } = {}) {
     ),
     more: [
       isOne && areOurs && el("span", { class: "spare" }, t`It's one of our own websites.`),
-      t`We send only these words.`,
+      whatGoes(offers),
       inWhichLanguage(sites),
     ].filter(Boolean),
     about,

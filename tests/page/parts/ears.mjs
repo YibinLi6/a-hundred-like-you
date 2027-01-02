@@ -290,7 +290,7 @@ export function ears(world) {
     await hears(
       page,
       "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, …",
-      `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these words. … ${YES}`,
+      `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these questions. … ${YES}`,
     );
 
     await tabTo(page, "Skip to the guide", { back: true });
@@ -431,7 +431,7 @@ export function ears(world) {
       await press("A woman", [
         ADDING,
         `says: About six months after a new knee, ${facts.example.value} of 100 people like you could kneel down and get up again with little or no difficulty. # if you count those who found it harder. # could not.`,
-        `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these words. The recovery desk: … The evidence desk: … ${YES}`,
+        `says: You wrote “I live alone”. Shall I ask our two other websites? We send only these questions. The recovery desk: … The evidence desk: … ${YES}`,
       ]);
       // The offer still stands there when they come back, and is not said again. Neither is the number: the title has it.
       await press(/^And the pain\? Of everyone, \d+ of 100 /, [
@@ -461,7 +461,7 @@ export function ears(world) {
         [
           ADDING,
           "says: About six months after a new knee, # of 100 people like you had no knee pain in bed at night, or only on one or two nights in four weeks. # had it on some nights. # had it on most nights or every night.",
-          `says: Shall I ask the evidence desk? It's one of our own websites. We send only these words. The evidence desk: … ${YES}`,
+          `says: Shall I ask the evidence desk? It's one of our own websites. We send only this question. The evidence desk: … ${YES}`,
         ],
         { isLoaded: true },
       );
