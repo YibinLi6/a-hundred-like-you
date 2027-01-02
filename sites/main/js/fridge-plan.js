@@ -90,32 +90,64 @@ export function knownOf({ finder, text }, goals, asks = null) {
 const SOME = 3;
 /** So many months after the operation people can try to kneel at the earliest: see card H21. */
 const KNEELING = 3;
-/** What can be sown in May can be sown in June, too. */
-const AFTER_FROST = 6;
+/** What has to wait for the last frost goes in in May, what does not in April: sow-clock.js. */
+const BEFORE_FROST = 4,
+  AFTER_FROST = 5;
 
 /** How many months after an operation in this month somebody can sow: in the first month for which there is something and in which they may kneel again. */
 export const sowingAfter = (month) => KNEELING + untilSowing(monthAfter(month, KNEELING));
 
 /**
- * What can be sown then, or null: of the plants that they asked about those that fit, and if none does, or they asked about
- * none in particular, the best known ones, three at most.
+ * What can be sown then: { text, after }, or null. `after` is how many months after the operation the line stands.
+ * If they asked about certain plants, it names these, in the next month in which they go in, whether they may kneel
+ * again by then or not. Otherwise it names the best known ones, three at most, in the first month in which they may.
  *
  * :param plants: Sow Clock's list, as readList() has read it
  * :param month: the month of the operation. Without it the line has to say when
  * :param asked: the ids of the plants that they asked about, as plantsIn() of sow-clock.js finds them
  */
 export function sayPlants(plants, month, asked = new Set()) {
-  const sowing = month ? monthAfter(month, sowingAfter(month)) : AFTER_FROST,
-    now = new Set(sownIn(plants, sowing).map(({ id }) => id));
-  const fitting = plants.filter(({ id }) => now.has(id)),
-    theirs = fitting.filter(({ id }) => asked.has(id)),
-    names = namesOf((theirs.length ? theirs : fitting).slice(0, SOME));
-  if (now.size === 0) return null;
-  return !month
-    ? t`In May or June, sow ${names}.`
-    : isBeforeFrost(sowing)
+  const theirsIn = (when) => sownIn(plants, when).filter(({ id }) => asked.has(id));
+  const until = (when) => (when - month + 12) % 12;
+  // Without the month of the operation May comes first: most of what they can ask about waits for the frost.
+  const [sowing] = [AFTER_FROST, BEFORE_FROST]
+    .filter((when) => theirsIn(when).length > 0)
+    .sort((one, other) => (month ? until(one) - until(other) : 0));
+  if (sowing) {
+    const theirs = plants.filter((plant) => theirsIn(sowing).some(({ id }) => id === plant.id)).slice(0, SOME);
+    const names = namesOf(theirs),
+      weeks = Math.min(...theirs.map(({ weeks }) => weeks[1]));
+    const after = month ? until(sowing) : KNEELING;
+    const text = !month
+      ? together(
+          isBeforeFrost(sowing)
+            ? t`In April, before the last frost, sow ${names}.`
+            : weeks > 1
+              ? t`In May, within ${weeks} weeks after the last frost, sow ${names}.`
+              : t`In May, after the last frost, sow ${names}.`,
+          t`In the first 3 months after the operation, let somebody else do it.`,
+        )
+      : together(
+          isBeforeFrost(sowing)
+            ? t`Before the last frost, sow ${names}.`
+            : weeks > 1
+              ? t`Within ${weeks} weeks after the last frost, sow ${names}.`
+              : t`After the last frost, sow ${names}.`,
+          after < KNEELING && t`It's too early for you to kneel, so let somebody else do it.`,
+        );
+    return { text, after };
+  }
+  const after = month ? sowingAfter(month) : KNEELING,
+    when = month ? monthAfter(month, after) : AFTER_FROST,
+    fitting = sownIn(plants, when).map(({ id }) => id),
+    names = namesOf(plants.filter(({ id }) => fitting.includes(id)).slice(0, SOME));
+  if (fitting.length === 0) return null;
+  const text = !month
+    ? t`In May, sow ${names}.`
+    : isBeforeFrost(when)
       ? t`Before the last frost, sow ${names}.`
       : t`After the last frost, sow ${names}.`;
+  return { text, after };
 }
 
 /** Whether the month before an operation is over. Then what there is to do before it is for now. */
@@ -138,7 +170,8 @@ const LAST = "6 months";
  *
  * :param month: the month of the operation, 1 to 12, or null
  * :param lines: what the two desks say, as in their plan.json, each with an `id`, `who` says it and anything else
- * :param garden: the line about sowing, or null. It stands where they may kneel again, in a row of its own if need be
+ * :param garden: the line about sowing, or null. It stands `after` months after the operation, as sayPlants() says,
+ *   in a row of its own if need be
  * :param count: the line about people like them, or null. It is the last thing to go
  * :param late: who has been asked and has not answered yet: "recovery", "evidence", "garden", "hospitals". A place is kept
  *   for each of them, and what is only there for free room waits until both desks have answered
@@ -146,7 +179,7 @@ const LAST = "6 months";
  */
 export function rowsOf({ month, lines, garden = null, count = null, late = new Set(), there = new Set() }) {
   const isSown = garden !== null || late.has("garden"),
-    sowing = isSown && (month ? sowingAfter(month) : KNEELING);
+    sowing = isSown && (garden?.after ?? (month ? sowingAfter(month) : KNEELING));
   const known = ROWS.find(([, after]) => after === sowing)?.[0] ?? "sowing";
   // The first line of each website comes before the others: whoever has something for them has a place on the page.
   const isFirst = (line) => lines.find(({ who }) => who === line.who) === line;

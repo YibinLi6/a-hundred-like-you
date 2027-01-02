@@ -27,11 +27,11 @@ const LONGEST = 240; // characters of a request. Whoever says yes to it should h
 
 /** What goes out, word for word as it was tried with the real website. */
 const FOR_JUNE =
-  "What does your catalog say can be sown outdoors in June in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.";
+  "What does your catalog say can be sown outdoors in May in England, after the last spring frost? In plain sentences, please: the crops, and how many days until the first harvest.";
 const forPlant = (name) =>
   `When does your catalog say ${name} can be sown or planted out, counted from the last spring frost, and how many days until the first harvest? In plain sentences, please.`;
 const ONLY_SPRING =
-  "I can ask Sow Clock only about April, May and June: its list is about what is sown around the last spring frost.";
+  "I can ask Sow Clock only about April and May: its list is about what is sown around the last spring frost.";
 const NOT_LISTED = "That is not on Sow Clock's list, so I asked nobody.";
 
 /** Somebody types these messages, one after the other. Returns what each asks: { steps: [[tool, request]], month, says }. */
@@ -227,8 +227,8 @@ test("the month is the one they mean, and never the one of the operation", async
   for (const [typed, month] of [
     ["What may I sow in May?", 5],
     ["What can I plant in May while I take morphine?", 5],
-    ["What can I sow in June? I had a stroke last year.", 6],
-    ["What can I sow in June, after my operation in March?", 6],
+    ["What can I sow in May? I had a stroke last year.", 5],
+    ["What can I sow in May, after my operation in March?", 5],
     ["My knee op is in June. What can I plant in May?", 5],
   ])
     assert.equal(await monthOf(typed), month, typed);
@@ -285,27 +285,27 @@ test("what only the visitor knows is asked back before anything goes out", async
     [
       [[], null],
       [[], null],
-      [[], 6],
+      [[], 4],
     ],
   );
   assert.match((await typing("What could I sow in my garden?")).says, /month/);
-  assert.equal(await monthOf("What could I sow in my garden?", "June"), 6);
+  assert.equal(await monthOf("What could I sow in my garden?", "May"), 5);
   assert.equal((await typing("What could I sow in my garden?", "In August")).says, ONLY_SPRING);
 });
 
 test("a few words can add to the question before, and other words don't", async () => {
-  assert.equal(await monthOf("What can I sow in June?", "And in May?"), 5);
-  assert.equal((await typing("What can I sow in June?", "And in July?")).says, ONLY_SPRING);
+  assert.equal(await monthOf("What can I sow in May?", "And in May?"), 5);
+  assert.equal((await typing("What can I sow in May?", "And in July?")).says, ONLY_SPRING);
   assert.equal(await monthOf("What can I sow in September?", "Then in May?"), 5, "after a no, too");
   assert.equal(await requestTo("When can I sow carrots?", "And beans?"), forPlant("beans"));
   assert.equal((await typing("When can I sow carrots?", "And potatoes?")).says, NOT_LISTED);
   assert.equal(await requestTo("When can I sow carrots?", "And potatoes?", "And peas?"), forPlant("peas"));
   assert.match(await requestTo("What does p-value mean?", "and likely range?"), /"likely range"/);
   assert.equal(
-    (await typing("What can I sow in June?", "My husband was operated on in July and he is well")).says,
+    (await typing("What can I sow in May?", "My husband was operated on in July and he is well")).says,
     null,
   );
-  assert.equal(await monthOf("What can I sow in June?", "Thank you", "And in May?"), null, "that was a while ago");
+  assert.equal(await monthOf("What can I sow in May?", "Thank you", "And in May?"), null, "that was a while ago");
 });
 
 // --- When they may kneel again, and what can be sown then --------------------------------------------------
@@ -329,7 +329,7 @@ test("whenever the operation is, it is about the next month that the website kno
   const names = Array.from({ length: 12 }, (_, i) => monthName(i + 1, "en"));
   for (const [i, planned] of names.entries()) {
     const kneeling = ((i + 3) % 12) + 1, // three months later
-      asked = [4, 5, 6].includes(kneeling) ? kneeling : 4;
+      asked = [4, 5].includes(kneeling) ? kneeling : 4;
     const { month, says } = await typing(
       `My new knee is planned for ${planned}. What could I still sow this year, once I may kneel again?`,
     );
@@ -524,7 +524,7 @@ test("ordinary replies in ten languages stand as they are", async () => {
 });
 
 test("an answer of one of our own desks is not touched, nor one that never came", async () => {
-  const { neighbours } = await typing("What can I sow in June?"),
+  const { neighbours } = await typing("What can I sow in May?"),
     answer = { tell: "ours" };
   assert.equal(await neighbours.tell({ site: { kind: "evidence" }, text: "x" }, answer), answer);
   assert.equal(await neighbours.tell({ site: GARDEN.site, text: "", failed: true }, answer), answer);
@@ -534,5 +534,5 @@ test("an answer of one of our own desks is not touched, nor one that never came"
 test("the name of Sow Clock alone asks nobody what to sow", async () => {
   const about = await typing("What is Sow Clock doing on a knee page?");
   assert.deepEqual([about.steps, about.says ?? null], [[], null]);
-  assert.equal(await monthOf("Ask Sow Clock what I can sow in June."), 6);
+  assert.equal(await monthOf("Ask Sow Clock what I can sow in May."), 5);
 });

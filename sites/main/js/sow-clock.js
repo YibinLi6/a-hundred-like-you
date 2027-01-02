@@ -95,6 +95,26 @@ const NAMED = Object.entries(ASKED_AS).map(([id, [latin, chinese]]) => [
 export const plantsIn = (texts) =>
   new Set(NAMED.filter(([, name]) => texts.some((text) => name.test(text))).map(([id]) => id));
 
+// The words for sowing, planting and growing, as somebody says that they want to. With the name of a plant in the same
+// sentence that is a wish for it. A noun such as "plants" is not: "my plants need watering". In Chinese 种 is "a kind
+// of", too, and then stands behind words such as 这 and 一.
+const SOWN = new RegExp(
+  "(?<![\\p{L}\\p{M}])(?:sow|sows|sowing|plant|planting|grow|growing|" +
+    "sembr\\p{L}*|siembr[oae]|plantar(?:l[oa]s?|me)?|planto|plantando|cultiv(?:ar|o|ando)|" +
+    "semer|sème|sèmes|planter|plante|cultiver|repiquer|" +
+    "säen|säe|sät|aussäen|pflanzen|pflanze|einpflanzen|anbauen|anpflanzen|" +
+    "seminare|semino|piantare|pianto|coltivare|coltivo|" +
+    "semear|semeio|cultivar|" +
+    "siać|sieję|posiać|zasiać|wysiać|sadzić|sadzę|posadzić|zasadzić|uprawiać|" +
+    "semăn\\p{L}*|plantez|răsădi|planta|cultiva|" +
+    "ek(?:mek|iyorum|eyim|erim|ebil\\p{L}*)|dik(?:mek|iyorum|eyim|erim|ebil\\p{L}*)|yetiştir\\p{L}*" +
+    ")(?![\\p{L}\\p{M}])|播种|播種|(?<![这這那一哪各品两兩几幾])[种種栽](?![类類子])",
+  "iu",
+);
+
+/** The ids of the plants of PLANTS that a sentence of these names as one to sow, plant or grow. */
+export const plantsWanted = (sentences) => plantsIn(sentences.filter((sentence) => SOWN.test(sentence)));
+
 // How far from the last frost anything is sown, in weeks, and how long anything takes, in days.
 const NEAR = [-12, 12],
   TAKES = [10, 200];
@@ -123,9 +143,9 @@ export function readList(reply) {
 
 // In the south of England the last air frost is on average before the end of April, and further north well into May:
 // https://www.metoffice.gov.uk/blog/2026/why-frost-can-still-occur-in-late-spring. So what goes in some weeks before it
-// goes in in April, and what has to wait for it in May or June. The list has nothing for later than two weeks after it.
+// goes in in April, and what has to wait for it in May: the list has nothing for later than two weeks after it.
 const BEFORE = [4],
-  AFTER = [5, 6];
+  AFTER = [5];
 /** The months for which the list has something, 1 to 12. */
 export const MONTHS = [...BEFORE, ...AFTER];
 export const isBeforeFrost = (month) => BEFORE.includes(month);

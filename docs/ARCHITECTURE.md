@@ -598,8 +598,8 @@ for the fridge share one asker (`sites/main/js/page/sow-clock.js`). It asks Sow 
 with `{}`, once in a visit, waits ten seconds at most, and keeps what it read in `agents.log`. No agent takes part.
 `sites/main/js/sow-clock.js` reads three fields of the 13 plants that it knows: the id, the weeks from the last spring
 frost in which it is sown outdoors, and the days until the first harvest. Each has to be of its kind and within reason,
-or the plant is left out. The list knows no months. We take April for what goes in before the last frost, and May and
-June for what has to wait for it: on average the last air frost in the south of England comes
+or the plant is left out. The list knows no months. We take April for what goes in before the last frost, and May
+for what has to wait for it: on average the last air frost in the south of England comes
 [before the end of April](https://www.metoffice.gov.uk/blog/2026/why-frost-can-still-occur-in-late-spring), and further
 north well into May. When the question is typed, `errands.js` finds the month, the guide offers to ask, and a typed yes
 is as good as the tap.

@@ -33,17 +33,17 @@ const FAILED = /ERR_FAILED|Failed to (load|fetch)/;
 
 /** What the page itself says about that website, before and after. */
 const ABOUT = "It belongs to another team in this challenge. We don't run it and haven't checked it.";
-const JUNE = [
-  "Courgettes 45 to 65 days ready in July or August",
-  "Beans 50 to 65 days ready in August",
-  "Basil 50 to 70 days ready in August",
-  "Cucumbers 50 to 70 days ready in August",
-  "Sunflowers 60 to 90 days ready in August or September",
-  "Sweetcorn 70 to 100 days ready in August or September",
-  "Pumpkins 90 to 110 days ready in September or October",
+const MAY = [
+  "Courgettes 45 to 65 days ready in June or July",
+  "Beans 50 to 65 days ready in July",
+  "Basil 50 to 70 days ready in July",
+  "Cucumbers 50 to 70 days ready in July",
+  "Sunflowers 60 to 90 days ready in July or August",
+  "Sweetcorn 70 to 100 days ready in July or August",
+  "Pumpkins 90 to 110 days ready in August or September",
 ];
 const SAID =
-  "For June, after the last frost, Sow Clock's list has these, with the days until the first harvest: courgettes (45 to 65), beans (50 to 65), basil (50 to 70), cucumbers (50 to 70), sunflowers (60 to 90), sweetcorn (70 to 100), pumpkins (90 to 110).";
+  "For May, after the last frost, Sow Clock's list has these, with the days until the first harvest: courgettes (45 to 65), beans (50 to 65), basil (50 to 70), cucumbers (50 to 70), sunflowers (60 to 90), sweetcorn (70 to 100), pumpkins (90 to 110).";
 
 /** The answer on this question, after both desks were asked about it. Nobody has an AI unless `off` is false. */
 const at = (question, goal = question, more = {}) => ({
@@ -91,7 +91,7 @@ export function sowing(world) {
     test(`${who} one tap brings the plants, and nothing of that website is loaded before it`, async (t) => {
       const { page, asked } = await open(t, options);
       assert.deepEqual(await month(page).locator("option").allTextContents(), MONTHS);
-      assert.equal(await month(page).inputValue(), "3", "in June there is a lot to sow");
+      assert.equal(await month(page).inputValue(), "2", "in May there is a lot to sow");
       assert.equal(await page.locator(HERS).getByRole("link", { name: "Sow Clock" }).getAttribute("href"), PAGE);
       assert.match(
         straight(await textOf(page, HERS)),
@@ -103,15 +103,15 @@ export function sowing(world) {
 
       await ask(page).click();
       await page.locator(`${BED} li`).first().waitFor();
-      assert.deepEqual(await plants(page), JUNE);
+      assert.deepEqual(await plants(page), MAY);
       const words = straight(await textOf(page, BED));
       assert.match(
         words,
-        /^To sow in June, after the last frost This is from the list of Sow Clock, another team's website, with the days until the first harvest\. The quickest comes first\./,
+        /^To sow in May, after the last frost This is from the list of Sow Clock, another team's website, with the days until the first harvest\. The quickest comes first\./,
       );
       assert.match(
         words,
-        /The months of the harvest are our own sum, for seeds sown in the middle of June\. We don't run Sow Clock and haven't checked its list\. Courgettes are called \u201CZucchini\u201D there\.$/,
+        /The months of the harvest are our own sum, for seeds sown in the middle of May\. We don't run Sow Clock and haven't checked its list\. Courgettes are called \u201CZucchini\u201D there\.$/,
       );
       assert.equal(await page.locator(BED).getByRole("link", { name: "Sow Clock" }).getAttribute("href"), PAGE);
       assert.equal(await ask(page).count(), 0);
@@ -164,7 +164,7 @@ export function sowing(world) {
     const before = asked.length;
     await page.reload();
     await page.locator(`${BED} li`).first().waitFor();
-    assert.deepEqual(await plants(page), JUNE);
+    assert.deepEqual(await plants(page), MAY);
     assert.equal(asked.length, before);
   });
 
@@ -182,7 +182,7 @@ export function sowing(world) {
     );
     assert.equal(await ask(page).count(), 0);
     await hears(page, "says: After an operation in August, people can try kneeling in November at the earliest.");
-    await month(page).selectOption("March");
+    await month(page).selectOption("February");
     await ask(page).waitFor();
     assert.deepEqual(asked, []);
   });
@@ -226,15 +226,15 @@ export function sowing(world) {
       (page) => send(page, "Yes please"),
     ]) {
       const { page, asked } = await open(t);
-      await send(page, "My operation is in March. What could I sow once I may kneel again?");
+      await send(page, "My operation is in February. What could I sow once I may kneel again?");
       assert.equal(
         await says(page, "Shall I ask it?"),
-        "After an operation in March, people can try kneeling in June at the earliest. Sow Clock, another team's website, has a list of what can be sown when, and only the request for it goes there. Shall I ask it?",
+        "After an operation in February, people can try kneeling in May at the earliest. Sow Clock, another team's website, has a list of what can be sown when, and only the request for it goes there. Shall I ask it?",
       );
       assert.deepEqual(asked, []);
       await yes(page);
-      assert.equal(await says(page, "For June"), SAID);
-      assert.deepEqual(await plants(page), JUNE, "the block has it, too");
+      assert.equal(await says(page, "For May"), SAID);
+      assert.deepEqual(await plants(page), MAY, "the block has it, too");
       const before = asked.length;
       await send(page, "And in April?");
       assert.match(

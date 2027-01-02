@@ -79,7 +79,7 @@ test("what it can't know goes to nobody, and its page is one tap away", async ()
   for (const [typed, answer] of [
     [
       "What can I sow in September?",
-      "I can ask Sow Clock only about April, May and June: its list is about what is sown around the last spring frost.",
+      "I can ask Sow Clock only about April and May: its list is about what is sown around the last spring frost.",
     ],
     ["When can I plant potatoes?", "That is not on Sow Clock's list, so I asked nobody."],
   ]) {

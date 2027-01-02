@@ -12,7 +12,7 @@ import { inEnglish, spokenNow, together } from "../../ui/translate.js";
 import { Errands } from "../errands.js";
 import { knownOf, requestFor, sayPlants } from "../fridge-plan.js";
 import { learnLife } from "../life.js";
-import { plantsIn } from "../sow-clock.js";
+import { plantsIn, plantsWanted } from "../sow-clock.js";
 import { pageOf } from "./asking.js";
 import { NHS_ANSWERS, SOURCE } from "./fridge-words.js";
 import { figure } from "./sheet-words.js";
@@ -47,22 +47,28 @@ export function fridgeAsks(page) {
     return { request, asked, id: `${sentence} ${asked.map(({ who }) => who).join(" ")}` };
   }
 
-  /** Whether they have asked what they can sow: Sow Clock has been asked for them, or one of their messages asks it. */
+  /** The plants that a sentence of theirs says they want to sow or grow. */
+  const wanted = () => plantsWanted(visit.words.flatMap(sentencesOf));
+
+  /** Whether they have asked what they can sow: Sow Clock has been asked for them, or their words ask or wish it. */
   const hasAskedToSow = () =>
     agents.log.some(({ site }) => site === clock.name) ||
+    wanted().size > 0 ||
     visit.words.some((words) => new Errands(visit, () => new Date()).in(words, [clock]) !== null);
 
   /**
-   * The plants that they asked about: in what the guide sent to Sow Clock, and in their own sentences that ask it
-   * something. What they only said they grow or eat is not one of them.
+   * The plants that they asked about: in what the guide sent to Sow Clock, in their own sentences that ask it
+   * something, and those that they say they want to sow or grow. What they only said they eat is not one of them.
    */
-  const askedAbout = () =>
-    plantsIn([
+  const askedAbout = () => {
+    const asked = plantsIn([
       ...agents.log.filter(({ site }) => site === clock.name).map(({ what }) => what),
       ...visit.words
         .flatMap(sentencesOf)
         .filter((sentence) => new Errands(visit, () => new Date()).in(sentence, [clock]) !== null),
     ]);
+    return new Set([...asked, ...wanted()]);
+  };
 
   const isAsked = () => now !== null && page.fridge.id === now.id;
   /** What came back so far: { who: what they said, or null }. Empty before the visitor has said yes. */
@@ -139,8 +145,10 @@ export function fridgeAsks(page) {
 
   function gardenLine(when) {
     const { plants } = page.sowClock,
-      text = said().garden && plants && sayPlants(plants, when?.month, askedAbout());
-    return text ? { id: `garden ${inEnglish(text)}`, who: "garden", text, by: clock.name, link: clock.page } : null;
+      it = said().garden && plants && sayPlants(plants, when?.month, askedAbout());
+    if (!it) return null;
+    const { text, after } = it;
+    return { id: `garden ${inEnglish(text)}`, who: "garden", text, after, by: clock.name, link: clock.page };
   }
 
   function countLine() {

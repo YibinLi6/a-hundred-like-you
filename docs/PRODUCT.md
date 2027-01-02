@@ -161,8 +161,11 @@ our recovery desk that there are stairs at home finds that in them. Then our rec
 answer, the desks of 256 hospitals say how it went for people like the visitor, and whoever wants to kneel and has
 asked before what they can sow also gets a line from Sow Clock, a website of another team. Nobody else gets it, and
 the page doesn't ask Sow Clock for them. The line
-stands at the first April, May or June in which they may kneel again. For a new knee in May, the next April
-says: *Before the last frost, sow peas, carrots and lettuce.* Its name has a frame, because we don't run that
+names what they asked about or said they want to sow, in the next month in which it goes in: April before the
+last frost, May after it. Three months or more after the operation it says *Within 2 weeks after the last frost,
+sow sunflowers.* Sooner than that it adds *It's too early for you to kneel, so let somebody else do it.* So with
+an operation in February, May has both the kneeling and the sowing; with one in March the sowing comes first. Who
+named no plant reads the best known ones, in the first April or May in which they may kneel again. Its name has a frame, because we don't run that
 website and haven't checked it. No AI is needed: code words the request, and code answers it.
 
 When to call 999 and 111 stands at the foot of the page before anybody has been asked. A website that does not

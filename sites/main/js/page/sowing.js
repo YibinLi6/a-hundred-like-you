@@ -17,8 +17,8 @@ import { isInTime, NAMES, nameOf, sayDays, sayReady, sowingQuestion, sumOf } fro
 import { addStyles } from "./styles.js";
 import { forWhom } from "./wording.js";
 
-/** March, until we know better: three months after it there is a lot to sow. */
-const EXAMPLE = 3;
+/** February, until we know better: three months after it there is a lot to sow. */
+const EXAMPLE = 2;
 
 /** Of these the picture shows what grows in the soil. */
 const ROOTS = new Set(["carrot", "radish"]);

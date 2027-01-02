@@ -41,20 +41,17 @@ test("of its 19 plants the 13 that are sown outdoors are read, each with a drawi
   }
 });
 
-test("in June the seven that wait for the last frost can be sown, the quickest first, with the months of the harvest", () => {
-  assert.deepEqual(monthsOf(6), [
-    ["zucchini", [45, 65], [7, 8]],
-    ["bush-bean", [50, 65], [8, 8]],
-    ["basil", [50, 70], [8, 8]],
-    ["cucumber", [50, 70], [8, 8]],
-    ["sunflower", [60, 90], [8, 9]],
-    ["sweet-corn", [70, 100], [8, 9]],
-    ["pumpkin", [90, 110], [9, 10]],
+test("in May the seven that wait for the last frost can be sown, the quickest first, with the months of the harvest", () => {
+  assert.deepEqual(monthsOf(5), [
+    ["zucchini", [45, 65], [6, 7]],
+    ["bush-bean", [50, 65], [7, 7]],
+    ["basil", [50, 70], [7, 7]],
+    ["cucumber", [50, 70], [7, 7]],
+    ["sunflower", [60, 90], [7, 8]],
+    ["sweet-corn", [70, 100], [7, 8]],
+    ["pumpkin", [90, 110], [8, 9]],
   ]);
-  assert.deepEqual(
-    monthsOf(5).map(([id]) => id),
-    monthsOf(6).map(([id]) => id),
-  );
+  assert.deepEqual(monthsOf(6), [], "more than two weeks after the last frost, the list has nothing");
 });
 
 test("in April the six that go in before it", () => {
@@ -70,8 +67,8 @@ test("in April the six that go in before it", () => {
 test("for every other month there is nothing, and code knows how long it is until there is", () => {
   for (let month = 1; month <= 12; month += 1)
     assert.equal(monthsOf(month).length > 0, MONTHS.includes(month), `month ${month}`);
-  assert.deepEqual([1, 4, 6, 7, 12].map(untilSowing), [3, 0, 0, 9, 4]);
-  assert.deepEqual([4, 5, 6].map(isBeforeFrost), [true, false, false]);
+  assert.deepEqual([1, 4, 6, 7, 12].map(untilSowing), [3, 0, 10, 9, 4]);
+  assert.deepEqual([4, 5].map(isBeforeFrost), [true, false]);
 });
 
 test("the log has a line of ours for each plant, and gives the list back", () => {
@@ -131,8 +128,11 @@ test("it says first when they can kneel again, and then what is offered", async 
     "I want to kneel again. It is my knee.",
     "My operation is in March. What could I sow once I may kneel again?",
   ]);
-  assert.equal(text, `After an operation in March, people can try kneeling in June at the earliest. ${OFFER}`);
-  assert.deepEqual(offer, { month: 6, isAgreed: false });
+  assert.equal(
+    text,
+    `After an operation in March, people can try kneeling in June at the earliest. Sow Clock's list is about spring, so I ask about April. ${OFFER}`,
+  );
+  assert.deepEqual(offer, { month: 4, isAgreed: false });
   const january = await typing(["My knee operation is in January. What could I sow once I may kneel again?"]);
   assert.deepEqual(
     [january.text, january.offer.month],
@@ -151,27 +151,27 @@ test("it says first when they can kneel again, and then what is offered", async 
 test("without the card that says when, the guide asks for the month", async () => {
   for (const cards of [async () => [], () => Promise.reject(new Error("offline"))]) {
     const { said } = await typing(
-      ["My knee operation is in March. What could I sow once I may kneel again?", "In June"],
+      ["My knee operation is in March. What could I sow once I may kneel again?", "In May"],
       { cards },
     );
     assert.deepEqual(
       [said[0].text, said[0].offer, said[1].offer],
-      ["Which month do you mean?", null, { month: 6, isAgreed: false }],
+      ["Which month do you mean?", null, { month: 5, isAgreed: false }],
     );
   }
 });
 
 test("a typed yes asks, and any other message doesn't", async () => {
-  const wish = "What can I sow in June?";
+  const wish = "What can I sow in May?";
   for (const yes of ["Yes", "yes please", "OK, ask it"])
-    assert.deepEqual((await typing([wish, yes])).offer, { month: 6, isAgreed: true }, yes);
+    assert.deepEqual((await typing([wish, yes])).offer, { month: 5, isAgreed: true }, yes);
   const { offer, text } = await typing([
     "My knee operation is in March. What could I sow once I may kneel again?",
     "Yes please",
   ]);
   assert.deepEqual(
     [offer, text],
-    [{ month: 6, isAgreed: true }, "I'm asking Sow Clock."],
+    [{ month: 4, isAgreed: true }, "I'm asking Sow Clock."],
     "the month they may kneel in is not worked out twice",
   );
   for (const other of ["No thanks", "Yes, but what is that?", "I want to sleep at night"])
@@ -182,7 +182,7 @@ test("a typed yes asks, and any other message doesn't", async () => {
 });
 
 test("once the list is here nobody is asked again, and the guide says what it has", async () => {
-  const { said, neighbours } = await typing(["What can I sow in June?", "And in April?", "And in September?"], {
+  const { said, neighbours } = await typing(["What can I sow in May?", "And in April?", "And in September?"], {
     plants: PLANTED,
   });
   assert.equal(said[1].offer, null);
@@ -192,17 +192,17 @@ test("once the list is here nobody is asked again, and the guide says what it ha
   );
   assert.equal(
     said[2].text,
-    "I can ask Sow Clock only about April, May and June: its list is about what is sown around the last spring frost.",
+    "I can ask Sow Clock only about April and May: its list is about what is sown around the last spring frost.",
   );
   assert.equal(
-    neighbours.told({ month: 6 }),
-    "For June, after the last frost, Sow Clock's list has these, with the days until the first harvest: courgettes (45 to 65), beans (50 to 65), basil (50 to 70), cucumbers (50 to 70), sunflowers (60 to 90), sweetcorn (70 to 100), pumpkins (90 to 110).",
+    neighbours.told({ month: 5 }),
+    "For May, after the last frost, Sow Clock's list has these, with the days until the first harvest: courgettes (45 to 65), beans (50 to 65), basil (50 to 70), cucumbers (50 to 70), sunflowers (60 to 90), sweetcorn (70 to 100), pumpkins (90 to 110).",
   );
 });
 
 test("without an answer the guide says so", async () => {
-  const { neighbours } = await typing(["What can I sow in June?"]);
-  assert.match(neighbours.told({ month: 6 }), /^Sow Clock did not answer/);
+  const { neighbours } = await typing(["What can I sow in May?"]);
+  assert.match(neighbours.told({ month: 5 }), /^Sow Clock did not answer/);
 });
 
 test("without an AI a question for its agent stays where it was", async () => {

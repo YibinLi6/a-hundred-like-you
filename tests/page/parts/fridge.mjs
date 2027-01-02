@@ -30,18 +30,18 @@ const HERS = {
     words:
       "I'm 71 and live on my own. I have stairs at home. My knee operation is in March. I want to kneel in my garden and sleep through the night.",
     quote: "kneel in my garden",
-    sows: "What can I sow in June?",
+    sows: "When can I plant sunflowers?",
   },
   es: {
     words:
       "Tengo 71 años y vivo sola. Tengo escaleras en casa. Me operan de la rodilla en marzo. Quiero arrodillarme en mi jardín y dormir toda la noche.",
     quote: "arrodillarme en mi jardín",
-    sows: "¿Qué puedo sembrar en junio?",
+    sows: "¿Cuándo puedo sembrar girasoles?",
   },
   zh: {
     words: "我71岁，一个人住，家里有楼梯。我3月做膝盖手术。我想在花园里跪下来种花，晚上睡个整觉。",
     quote: "在花园里跪下来种花",
-    sows: "六月能播种什么？",
+    sows: "我什么时候可以种向日葵？",
   },
 };
 const hers = (code = "en", more = {}) =>
@@ -87,12 +87,12 @@ const SAYS = {
         "Bad nights are common. Later there are fewer.",
         "Walk every day, as far as is comfortable.",
       ],
-      ["May weeks 6 to 12", "Go to your check-up. Tell them if pain stays."],
       [
-        "June after 3 months",
-        "Doctor says yes? Try to kneel on something soft.",
-        "After the last frost, sow beans, sunflowers and basil.",
+        "May weeks 6 to 12",
+        "Go to your check-up. Tell them if pain stays.",
+        "Within 2 weeks after the last frost, sow sunflowers. It's too early for you to kneel, so let somebody else do it.",
       ],
+      ["June after 3 months", "Doctor says yes? Try to kneel on something soft."],
       [
         "September after 6 months",
         /^\d+ of 100 people like me could kneel down and get up again with little or no difficulty\. \d+ if you count those who found it harder\. \d+ could not\.$/,
@@ -112,12 +112,11 @@ const SAYS = {
       ["Febrero antes"],
       ["Marzo primeras 2 semanas"],
       ["Abril semanas 2 a 6"],
-      ["Mayo semanas 6 a 12"],
       [
-        "Junio a los 3 meses",
-        "¿El médico lo permite? Arrodíllese en algo blando.",
-        "Ya sin heladas, siembre judías, girasoles y albahaca.",
+        "Mayo semanas 6 a 12",
+        "Como máximo 2 semanas después de la última helada, siembre girasoles. Es demasiado pronto para que usted se arrodille, así que deje que lo haga otra persona.",
       ],
+      ["Junio a los 3 meses", "¿El médico lo permite? Arrodíllese en algo blando."],
       ["Septiembre a los 6 meses", /^\d+ de cada 100 personas como yo .+ \d+ no podían\.$/],
     ],
   },
@@ -134,8 +133,8 @@ const SAYS = {
       ["二月 手术前"],
       ["三月 前2周"],
       ["四月 第2到6周"],
-      ["五月 第6到12周"],
-      ["六月 3个月后", "医生同意了吗？在软的东西上试着跪一跪。", "最后一次霜冻之后，播种豆角、向日葵和罗勒。"],
+      ["五月 第6到12周", "在最后一次霜冻后的2周内播种向日葵。 那时您跪下还太早，请让别人来做。"],
+      ["六月 3个月后", "医生同意了吗？在软的东西上试着跪一跪。"],
       ["九月 6个月后", /^每100个像我这样的人中，有\d+人.+\d+人做不到。$/],
     ],
   },
@@ -525,7 +524,7 @@ export function fridge(world) {
     assert.match(await textOf(page, ".fridge-calls"), /sudden very bad hip pain/);
   });
 
-  test("the month turns the times into months. After an operation in September they sow in April", async (t) => {
+  test("the month turns the times into months. After an operation in September they sow in May", async (t) => {
     const { page } = await filled(t),
       month = page.getByRole("combobox", { name: "Month of the operation" });
     assert.equal(
@@ -538,7 +537,11 @@ export function fridge(world) {
       (await onPaper(page)).map(([time]) => time),
       ["Before it", "At first 2 weeks", "Weeks 2 to 6", "Weeks 6 to 12", "3 months", "6 months"],
     );
-    assert.ok((await linesOnPaper(page)).includes("In May or June, sow beans, sunflowers and basil."));
+    assert.ok(
+      (await linesOnPaper(page)).includes(
+        "In May, within 2 weeks after the last frost, sow sunflowers. In the first 3 months after the operation, let somebody else do it.",
+      ),
+    );
     await month.selectOption(await month.locator("option", { hasText: "September" }).getAttribute("value"));
     const rows = await onPaper(page);
     assert.deepEqual(
@@ -550,10 +553,10 @@ export function fridge(world) {
         "November weeks 6 to 12",
         "December after 3 months",
         "March after 6 months",
-        "April after 7 months",
+        "May after 8 months",
       ],
     );
-    assert.deepEqual(rows.at(-1).slice(1), ["Before the last frost, sow peas, carrots and lettuce."]);
+    assert.deepEqual(rows.at(-1).slice(1), ["Within 2 weeks after the last frost, sow sunflowers."]);
     await page.reload();
     await settled(page);
     assert.deepEqual(await onPaper(page), rows, "the month is still there after a reload");
@@ -974,7 +977,7 @@ export function fridge(world) {
     );
     assert.match(
       text,
-      /\n- After the last frost, sow beans, sunflowers and basil\. \(Sow Clock\)\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(NHS answers\)\n\n999: Chest pain, trouble breathing/,
+      /\n- Within 2 weeks after the last frost, sow sunflowers\. It's too early for you to kneel, so let somebody else do it\. \(Sow Clock\)\n\nJune, after 3 months\n- [^\n]+\n\nSeptember, after 6 months\n- \d+ of 100 .+ \(NHS answers\)\n\n999: Chest pain, trouble breathing/,
     );
   });
 }

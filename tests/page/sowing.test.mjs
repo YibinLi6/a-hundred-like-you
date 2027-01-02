@@ -47,7 +47,8 @@ async function offered(words) {
 test("it is offered for the months that lead to the time around the last spring frost", () => {
   assert.deepEqual(
     MONTHS.filter((_, i) => isInTime(KNEELING, i + 1)),
-    ["January", "February", "March"],
+    ["January", "February"],
+    "in June the list has nothing any more",
   );
 });
 
@@ -55,7 +56,6 @@ test("the guide understands it, and offers the list for the month in which they 
   for (const [planned, then, month] of [
     ["January", "April", 4],
     ["February", "May", 5],
-    ["March", "June", 6],
   ]) {
     for (const whose of [null, "mum", "husband", "mother-in-law"]) {
       const words = sowingQuestion(planned, whose).join(" "),

@@ -1675,7 +1675,13 @@ const sentences = {
   "kale": "col rizada",
   "After the last frost, sow {1}.": "Ya sin heladas, siembre {1}.",
   "Before the last frost, sow {1}.": "Antes de la última helada, siembre {1}.",
-  "In May or June, sow {1}.": "En mayo o junio, siembre {1}.",
+  "In May, sow {1}.": "En mayo, siembre {1}.", // not read yet
+  "In April, before the last frost, sow {1}.": "En abril, antes de la última helada, siembre {1}.", // not read yet
+  "In May, within {1} weeks after the last frost, sow {2}.": "En mayo, como máximo {1} semanas después de la última helada, siembre {2}.", // not read yet
+  "In May, after the last frost, sow {1}.": "En mayo, después de la última helada, siembre {1}.", // not read yet
+  "In the first 3 months after the operation, let somebody else do it.": "En los 3 primeros meses después de la operación, deje que lo haga otra persona.", // not read yet
+  "Within {1} weeks after the last frost, sow {2}.": "Como máximo {1} semanas después de la última helada, siembre {2}.", // not read yet
+  "It's too early for you to kneel, so let somebody else do it.": "Es demasiado pronto para que usted se arrodille, así que deje que lo haga otra persona.", // not read yet
   "Ask one website": "Preguntar a una página web",
   "Ask two websites": "Preguntar a dos páginas web",
   "Ask three websites": "Preguntar a tres páginas web",
