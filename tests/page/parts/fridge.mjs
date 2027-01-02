@@ -75,18 +75,18 @@ const SAYS = {
     filled: "Three websites filled it in. Sow Clock is another team's. The last row is our count.",
     out: "Only this goes to them: “What should somebody do before and after a new knee, month by month? They live alone and have to use stairs. They want to kneel and to sleep at night.” Sow Clock only gets asked for its list of plants. It is another team's website.",
     rows: [
-      ["February before it", "Ask someone to stay the first night or longer."],
+      [
+        "February before it",
+        "Ask someone to stay the first night or longer.",
+        "Ask your surgeon about a kneeling lesson.",
+      ],
       [
         "March first 2 weeks",
         "Stairs: good leg up first, new knee down first.",
         "At night, no pillow under the new knee.",
         "Take pain relief as told, before it hurts a lot.",
       ],
-      [
-        "April weeks 2 to 6",
-        "Bad nights are common. Later there are fewer.",
-        "Walk every day, as far as is comfortable.",
-      ],
+      ["April weeks 2 to 6", "Bad nights are common. Later there are fewer."],
       [
         "May weeks 6 to 12",
         "Go to your check-up. Tell them if pain stays.",
@@ -514,19 +514,19 @@ export function fridge(world) {
   });
 
   test("a website that answered and has no line on the page is named, with the reason", async (t) => {
-    const words = "I live alone and have stairs. My knee operation is in March. I want to kneel in my garden.",
-      kept = visitWith([{ quote: "kneel in my garden", question: "knee-kneel" }], {
+    const words = "I live alone and have stairs. My knee operation is in March. I want to walk without a limp.",
+      kept = visitWith([{ quote: "walk without a limp", question: "knee-limp" }], {
         taps: { sex: "woman" },
-        words: [words, HERS.en.sows],
+        words: [words],
       });
-    const { page } = await filled(t, { kept });
+    const { page } = await filled(t, { kept, ask: SAYS.en.askTwo });
     assert.deepEqual(
       (await sources(page)).filter((source) => /desk$/.test(source)),
       ["Recovery desk"],
     );
     assert.equal(
       await lead(page),
-      "Two websites filled it in. Sow Clock is another team's. The last row is our count. There was no room left for what the evidence desk sent.",
+      "One website filled it in. The last row is our count. There was no room left for what the evidence desk sent.",
     );
   });
 

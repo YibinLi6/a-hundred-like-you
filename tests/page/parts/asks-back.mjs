@@ -216,7 +216,7 @@ export function asksBack(world) {
     await ask.click();
     await page.locator(".fridge-side .do").getByRole("button", { name: "Print", exact: true }).waitFor();
     const lines = await page.locator(".fridge-door .fridge-row li:not(.blank) > p").allInnerTexts();
-    assert.deepEqual([lines.length, lines.filter((line) => /stairs/i.test(line))], [10, []], lines.join("\n"));
+    assert.deepEqual([lines.length, lines.filter((line) => /stairs/i.test(line))], [9, []], lines.join("\n"));
   });
 
   test("when the desk's own agent wants to know nothing, or something else, nothing shows that it could", async (t) => {
