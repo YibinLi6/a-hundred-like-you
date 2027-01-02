@@ -94,7 +94,7 @@ export function found(page) {
     const cards = refs.flatMap((ref) => visit.cards.find((card) => card.ref === ref) ?? []);
     const theirs = agents.log.filter((entry) => refs.includes(replyRef(entry))),
       hasEvidence = cards.some(({ desk }) => desk === "evidence");
-    return [
+    const all = [
       ...theirs.map((entry) => ({
         kind: "partner",
         name: entry.site,
@@ -143,6 +143,9 @@ export function found(page) {
         };
       }),
     ];
+    // Three came with one yes, and stand in the order of its letters: our two desks, then the other team's website.
+    const rank = ({ kind }) => ["hospital", "recovery", "evidence", "partner"].indexOf(kind);
+    return all.length > 2 ? all.sort((one, other) => rank(one) - rank(other)) : all;
   }
 
   /** Whether the desk that asks something back has sent one of these. */

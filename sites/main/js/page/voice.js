@@ -416,9 +416,12 @@ export function openVoice(page, { base, saved = null }) {
   agents.on("partner-reply", ({ site, request, shown = [], failed, declined, stopped }) => {
     if (stopped) return; // "Who did what" has it
     const isTheirs = site?.kind === "partner";
-    if (isTheirs && !failed && !declined)
-      return bring([replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]);
-    const refs = shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
+    const theirs = isTheirs && !failed && !declined;
+    const refs = theirs
+      ? [replyRef(agents.log.findLast(({ kind, to }) => kind === "partner" && to === site.host))]
+      : shown.map(({ ref }) => ref).filter((ref) => readReference(ref));
+    // What one yes asked comes on together, our desks and the other team's website alike (askOffered).
+    if (theirs && !(out && !out.isInPlace)) return bring(refs);
     if (out) out.replies.push({ site, request, refs, failed });
     else if (refs.length > 0) bring(refs);
   });

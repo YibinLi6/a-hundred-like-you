@@ -118,6 +118,15 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
 .slips blockquote { grid-area: words; margin-inline: -.375rem; padding: .75rem 1.5rem .875rem; background: #FFF; color: #1D1B2E; font-size: var(--t-lead); line-height: 1.3; text-wrap: balance; clip-path: polygon(0 .3125rem, 100% 0, calc(100% - .1875rem) calc(100% - .25rem), .125rem 100%); } /* held a little askew, by its edges only, so that the words stay sharp */
 .slips li:nth-child(even) blockquote { clip-path: polygon(.125rem 0, calc(100% - .125rem) .25rem, 100% 100%, 0 calc(100% - .1875rem)); }
 @media (forced-colors: active) { .slips blockquote { border: 1px solid; clip-path: none; } }
+/* Three letters go side by side where there is room, so that the offer grows no higher than with two. */
+@media (min-width: 78.01rem) {
+  #guide .slips:has(li + li + li) { --tall: 8rem; --each: 2.75rem; }
+  #guide .slips:has(li + li + li) ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; align-items: stretch; }
+  #guide .slips:has(li + li + li) li { grid-template: "words words" 1fr "desk name" auto / var(--each) minmax(0, 1fr); gap: .375rem .5rem; }
+  #guide .slips:has(li + li + li) blockquote { align-self: stretch; margin-inline: 0; padding: .5rem .875rem .625rem; font-size: var(--t-small); }
+  #guide .slips:has(li + li + li) p { align-self: start; padding: 0; }
+  #guide .slips:has(li + li + li) p b { font-size: var(--t-small); line-height: 1.25; }
+}
 .slips .taker { grid-area: desk; }
 .slips p { grid-area: name; padding-inline-start: 1.125rem; font-size: var(--t-small); line-height: 1.25; }
 .slips p b { display: block; font: 600 var(--t-lead)/1.3 var(--display); }
@@ -168,6 +177,10 @@ main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: c
   .slips:has(li + li) li { grid-template: "words desk" auto / minmax(0, 1fr) 5rem; }
   .slips:has(li + li) p { display: none; }
   .slips blockquote:is(li + li *, li:has(+ li) *) b { display: inline; }
+  /* Of three, whose the third is has to be said here, too: it is another team's. */
+  #guide .slips:has(li + li + li) li[data-kind="partner"] { grid-template: "words" auto "name" auto / minmax(0, 1fr); }
+  #guide .slips:has(li + li + li) li[data-kind="partner"] :is(.taker, p b, p i) { display: none; }
+  #guide .slips:has(li + li + li) li[data-kind="partner"] p { display: block; padding: .125rem 0 0; line-height: 1.2; }
 }
 /* One column: the words, then the slip, and the buttons in reach of a thumb. They stay in sight: where the window is too
    low for all of it, the words go on behind them. */

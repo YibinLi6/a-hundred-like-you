@@ -3,7 +3,7 @@
 // (js/early.js).
 //
 // Nothing here is a result. What stands below is what the page would have kept of her visit (page/memory.js). It counts her
-// figure from the desks, and asks two other websites once somebody says yes, as it does for everybody.
+// figure from the desks, and asks three other websites once somebody says yes, as it does for everybody.
 
 import { keepApart, sayAlways } from "./apart.js";
 import { memory } from "./page/memory.js";
