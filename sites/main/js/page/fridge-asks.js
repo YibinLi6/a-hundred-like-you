@@ -156,13 +156,19 @@ export function fridgeAsks(page) {
     const { plants } = page.sowClock,
       it = said().garden && plants && sayPlants(plants, when?.month, askedAbout());
     if (!it) return null;
-    const line = (text) => ({ id: `garden ${inEnglish(text)}`, who: "garden", text });
+    /** What only tells something has no box to tick. */
+    const line = (text, tells) => ({
+      id: `garden ${tells ? "told " : ""}${inEnglish(text)}`,
+      who: "garden",
+      text,
+      tells,
+    });
     return {
-      ...line(it.text),
+      ...line(it.text, it.isForOthers),
       after: it.after,
       by: clock.name,
       link: clock.page,
-      ours: it.ours && { ...line(it.ours), isOurs: true, tells: true, by: t`This page` },
+      ours: { ...line(it.ours, !when), isOurs: true, by: t`This page` },
     };
   }
 

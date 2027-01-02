@@ -1716,6 +1716,7 @@ const sentences = {
   "In May, after the last frost, sow {1}.": "En mayo, después de la última helada, siembre {1}.", // not read yet
   "In the first 3 months after the operation, let somebody else do it.": "En los 3 primeros meses después de la operación, deje que lo haga otra persona.", // not read yet
   "Within {1} weeks after the last frost, sow {2}.": "Como máximo {1} semanas después de la última helada, siembre {2}.", // not read yet
+  "Have somebody there who can do it if you can't kneel yet.": "Que haya alguien con usted que pueda hacerlo si aún no puede arrodillarse.", // not read yet
   "It's too early for you to kneel, so let somebody else do it.": "Es demasiado pronto para que usted se arrodille, así que deje que lo haga otra persona.", // not read yet
   "Ask one website": "Preguntar a una página web",
   "Ask two websites": "Preguntar a dos páginas web",

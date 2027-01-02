@@ -164,7 +164,9 @@ the page doesn't ask Sow Clock for them. The line
 names what they asked about or said they want to sow, in the next month in which it goes in: April before the
 last frost, May after it. It says *Within 2 weeks after the last frost, sow sunflowers.* When that is sooner than
 three months after the operation, a line of our own stands below it: *It's too early for you to kneel, so let somebody
-else do it.* So with an operation in February, May has both the kneeling and the sowing; with one in March the sowing
+else do it.* That line has the box to tick then, and the sowing has none. Later than that our own line says *Have somebody
+there who can do it if you can't kneel yet*, because six months after a new knee most people like the visitor still couldn't
+kneel easily. So with an operation in February, May has both the kneeling and the sowing; with one in March the sowing
 comes first. Who named no plant reads the best known ones, in the first April or May in which they may kneel again. The
 name of that website has a frame, because we don't run it and haven't checked it. No AI is needed: code words the
 request, and code answers it.

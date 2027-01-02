@@ -1702,6 +1702,7 @@ const sentences = {
   "In May, after the last frost, sow {1}.": "5月，在最后一次霜冻之后播种{1}。", // not read yet
   "In the first 3 months after the operation, let somebody else do it.": "术后头3个月里，请让别人来做。", // not read yet
   "Within {1} weeks after the last frost, sow {2}.": "在最后一次霜冻后的{1}周内播种{2}。", // not read yet
+  "Have somebody there who can do it if you can't kneel yet.": "请找人在旁边陪着：您还跪不下的话，就请对方来做。", // not read yet
   "It's too early for you to kneel, so let somebody else do it.": "那时您跪下还太早，请让别人来做。", // not read yet
   "Ask one website": "问一个网站",
   "Ask two websites": "问两个网站",

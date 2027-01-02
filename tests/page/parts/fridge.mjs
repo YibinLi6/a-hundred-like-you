@@ -509,15 +509,20 @@ export function fridge(world) {
   test("who asked about sunflowers finds only these on the fridge, after a reload, too", async (t) => {
     const kept = hers("en", { words: [HERS.en.words, "When can I plant sunflowers?"] }),
       both = [
-        ["Within 2 weeks after the last frost, sow sunflowers.", "Sow Clock, another team's website"],
-        ["It's too early for you to kneel, so let somebody else do it.", "This page"],
+        ["Within 2 weeks after the last frost, sow sunflowers.", "Sow Clock, another team's website", "no box"],
+        ["It's too early for you to kneel, so let somebody else do it.", "This page", "a box to tick"],
       ];
     const { page } = await filled(t, { kept });
-    /** The line about the sunflowers and the one right below it, each with who says it. */
+    /** The line about the sunflowers and the one right below it, each with who says it and whether it is for them to do. */
     const aboutThem = async () => {
       const all = await page
         .locator(".fridge-door li:not(.blank)")
-        .evaluateAll((all) => all.map((one) => ["p", "small"].map((part) => one.querySelector(part).textContent)));
+        .evaluateAll((all) =>
+          all.map((one) => [
+            ...["p", "small"].map((part) => one.querySelector(part).textContent),
+            one.querySelector("i").offsetWidth > 8 ? "a box to tick" : "no box",
+          ]),
+        );
       const at = all.findIndex(([line]) => line === both[0][0]);
       return all.slice(at, at + 2);
     };
@@ -526,6 +531,16 @@ export function fridge(world) {
     await ready(page);
     await settled(page);
     assert.deepEqual(await aboutThem(), both, "after a reload");
+    const month = page.getByRole("combobox", { name: "Month of the operation" });
+    await month.selectOption(await month.locator("option", { hasText: "February" }).getAttribute("value"));
+    assert.deepEqual(
+      await aboutThem(),
+      [
+        [...both[0].slice(0, 2), "a box to tick"],
+        ["Have somebody there who can do it if you can't kneel yet.", "This page", "a box to tick"],
+      ],
+      "three months after the operation they can try it themselves, and not alone",
+    );
   });
 
   test("a website that answered and has no line on the page is named, with the reason", async (t) => {
@@ -594,7 +609,10 @@ export function fridge(world) {
         "May after 8 months",
       ],
     );
-    assert.deepEqual(rows.at(-1).slice(1), ["Within 2 weeks after the last frost, sow sunflowers."]);
+    assert.deepEqual(rows.at(-1).slice(1), [
+      "Within 2 weeks after the last frost, sow sunflowers.",
+      "Have somebody there who can do it if you can't kneel yet.",
+    ]);
     await page.reload();
     await settled(page);
     assert.deepEqual(await onPaper(page), rows, "the month is still there after a reload");
@@ -804,9 +822,9 @@ export function fridge(world) {
       });
     }
 
-  // After an operation in September the sowing has a row of its own. After one in March our line stands below it, in a month that is full.
+  // After an operation in September the sowing has a row of its own. After one in March it stands in a month that is full. Our own line is right below it.
   for (const [code, operation, rows, lines] of Object.keys(SAYS).flatMap((code) => [
-    [code, "09", 7, 10],
+    [code, "09", 7, 11],
     [code, "03", 6, 11],
   ])) {
     test(`${code}, ${operation}: the longest page is one page of paper, and no month is cut in two`, async (t) => {

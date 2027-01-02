@@ -90,6 +90,8 @@ export function knownOf({ finder, text }, goals, asks = null) {
 const SOME = 3;
 /** So many months after the operation people can try to kneel at the earliest: see card H21. */
 export const KNEELING = 3;
+/** Not everybody can kneel by then: six months after a new knee it was 12 of 100 who were like her, easily or nearly. */
+const IN_CASE = t`Have somebody there who can do it if you can't kneel yet.`;
 /** What has to wait for the last frost goes in in May, what does not in April: sow-clock.js. */
 const BEFORE_FROST = 4,
   AFTER_FROST = 5;
@@ -98,9 +100,9 @@ const BEFORE_FROST = 4,
 export const sowingAfter = (month) => KNEELING + untilSowing(monthAfter(month, KNEELING));
 
 /**
- * What can be sown then: { text, ours, after }, or null. `text` is what Sow Clock's list says. `ours` is what this page has
- * to say to that, if anything: another team's website never spoke of knees, so that is a line of its own. `after` is how
- * many months after the operation both stand.
+ * What can be sown then: { text, ours, after, isForOthers }, or null. `text` is what Sow Clock's list says. `ours` is what
+ * this page has to say to that: another team's website never spoke of knees, so that is a line of its own. `after` is how
+ * many months after the operation both stand. `isForOthers` says that it is too early for them, so that somebody else sows.
  * If they asked about certain plants, it names these, in the next month in which they go in, whether they may kneel
  * again by then or not. Otherwise it names the best known ones, three at most, in the first month in which they may.
  *
@@ -135,8 +137,8 @@ export function sayPlants(plants, month, asked = new Set()) {
       ? t`In the first 3 months after the operation, let somebody else do it.`
       : after < KNEELING
         ? t`It's too early for you to kneel, so let somebody else do it.`
-        : null;
-    return { text, ours, after };
+        : IN_CASE;
+    return { text, ours, after, isForOthers: Boolean(month) && after < KNEELING };
   }
   const after = month ? sowingAfter(month) : KNEELING,
     when = month ? monthAfter(month, after) : AFTER_FROST,
@@ -148,7 +150,7 @@ export function sayPlants(plants, month, asked = new Set()) {
     : isBeforeFrost(when)
       ? t`Before the last frost, sow ${names}.`
       : t`After the last frost, sow ${names}.`;
-  return { text, ours: null, after };
+  return { text, ours: IN_CASE, after, isForOthers: false };
 }
 
 /** Whether the month before an operation is over. Then what there is to do before it is for now. */

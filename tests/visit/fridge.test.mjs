@@ -220,11 +220,11 @@ test("with sunflowers asked, an operation in February has them in May beside the
     ]);
   };
   const filled = (month) => rows(month).filter(([, ids]) => ids.length > 0);
-  assert.deepEqual(filled(2), [[5, ["H21", "garden"]]]);
+  assert.deepEqual(filled(2), [[5, ["H21", "garden", "ours"]]]);
   assert.equal(
     saidOf(sayPlants(plants, 2, asked)),
-    "Within 2 weeks after the last frost, sow sunflowers.",
-    "three months after it",
+    "Within 2 weeks after the last frost, sow sunflowers. | Have somebody there who can do it if you can't kneel yet.",
+    "three months after it they can try, and not everybody can",
   );
   assert.deepEqual(
     filled(3),
@@ -246,7 +246,7 @@ test("with sunflowers asked, an operation in February has them in May beside the
     filled(6),
     [
       [9, ["H21"]],
-      [5, ["garden"]],
+      [5, ["garden", "ours"]],
     ],
     "eleven months later, in a row of its own",
   );
