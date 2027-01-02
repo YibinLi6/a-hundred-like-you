@@ -41,7 +41,8 @@ const DOING = {
   desk: t`Your hospital's desk is looking up its figure`,
 };
 const DESKS = ["evidence", "recovery"];
-const GARDEN = /\b(garden|allotment|jard[ií]n|huert[ao])|花园|花園|菜园|菜園|院子/i;
+const GARDEN =
+  /\b(garden|allotment|roses|flower ?bed|jard[ií]n|huert[ao]|rosas|rosales)|花园|花園|菜园|菜園|院子|玫瑰/i;
 /** How long a message waits for the agents to load, in milliseconds. After that it goes without them. */
 const PATIENCE = 6000;
 

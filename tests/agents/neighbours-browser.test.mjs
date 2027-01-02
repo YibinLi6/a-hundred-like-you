@@ -186,6 +186,13 @@ describe("another team's website, on the page", { concurrency: 2, skip }, () => 
     assert.match(await hint(page), /«¿Cuándo puedo plantar girasoles\?»/);
   });
 
+  test("whoever speaks of roses is asked about a garden, too", async (t) => {
+    const page = await open(t, { says: null });
+    await tell(page, "I can't kneel by my roses any more. It is my knee.");
+    await scene(page, "heard");
+    assert.match(await hint(page), /“When can I plant sunflowers\?”/);
+  });
+
   test("one that never answers is named, and nobody waits long for it", async (t) => {
     const page = await open(t, { says: null });
     await tell(page, ASK);
