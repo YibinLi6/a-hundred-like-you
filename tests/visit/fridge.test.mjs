@@ -202,35 +202,44 @@ test("after an operation in September the sowing stands in April, in a row of it
   );
 });
 
+/** What the line of their list says, and behind a stroke what ours right below it does. */
+const saidOf = ({ text, ours }) => [text, ours].filter(Boolean).map(inEnglish).join(" | ");
+
 test("with sunflowers asked, an operation in February has them in May beside the kneeling", async () => {
   const lines = await fitting("What should somebody do after a new knee? They want to kneel."),
     plants = readList(RECORDED),
     asked = plantsIn(["sunflowers"]);
   const rows = (month) => {
     const said = sayPlants(plants, month, asked),
-      garden = { ...GARDEN, text: inEnglish(said.text), after: said.after };
+      garden = { ...GARDEN, text: inEnglish(said.text), after: said.after, ours: said.ours && { id: "ours" } };
     return rowsOf({ month, lines, garden, count: COUNT }).map((row) => [
       row.month,
-      row.lines.filter(({ id, ref }) => id === "garden" || ref === "H21").map(({ id, ref }) => ref ?? id),
+      row.lines
+        .filter(({ id, ref }) => ["garden", "ours"].includes(id) || ref === "H21")
+        .map(({ id, ref }) => ref ?? id),
     ]);
   };
   const filled = (month) => rows(month).filter(([, ids]) => ids.length > 0);
   assert.deepEqual(filled(2), [[5, ["H21", "garden"]]]);
   assert.equal(
-    inEnglish(sayPlants(plants, 2, asked).text),
+    saidOf(sayPlants(plants, 2, asked)),
     "Within 2 weeks after the last frost, sow sunflowers.",
     "three months after it",
   );
-  assert.deepEqual(filled(3), [
-    [5, ["garden"]],
-    [6, ["H21"]],
-  ]);
+  assert.deepEqual(
+    filled(3),
+    [
+      [5, ["garden", "ours"]],
+      [6, ["H21"]],
+    ],
+    "what this page says to it is a line of its own",
+  );
   assert.equal(
-    inEnglish(sayPlants(plants, 3, asked).text),
-    "Within 2 weeks after the last frost, sow sunflowers. It's too early for you to kneel, so let somebody else do it.",
+    saidOf(sayPlants(plants, 3, asked)),
+    "Within 2 weeks after the last frost, sow sunflowers. | It's too early for you to kneel, so let somebody else do it.",
   );
   assert.deepEqual(filled(5), [
-    [5, ["garden"]],
+    [5, ["garden", "ours"]],
     [8, ["H21"]],
   ]);
   assert.deepEqual(
@@ -242,12 +251,12 @@ test("with sunflowers asked, an operation in February has them in May beside the
     "eleven months later, in a row of its own",
   );
   assert.equal(
-    inEnglish(sayPlants(plants, null, asked).text),
-    "In May, within 2 weeks after the last frost, sow sunflowers. In the first 3 months after the operation, let somebody else do it.",
+    saidOf(sayPlants(plants, null, asked)),
+    "In May, within 2 weeks after the last frost, sow sunflowers. | In the first 3 months after the operation, let somebody else do it.",
   );
   assert.equal(
-    inEnglish(sayPlants(plants, 2, plantsIn(["peas"])).text),
-    "Before the last frost, sow peas. It's too early for you to kneel, so let somebody else do it.",
+    saidOf(sayPlants(plants, 2, plantsIn(["peas"]))),
+    "Before the last frost, sow peas. | It's too early for you to kneel, so let somebody else do it.",
   );
 });
 
@@ -487,6 +496,6 @@ test("who asked about certain plants finds these on the page, if they can be sow
     assert.equal(said(2, asked), "Within 2 weeks after the last frost, sow sunflowers.", asked);
   const all = "After the last frost, sow beans, sunflowers and basil.";
   assert.equal(said(2, "What could I sow?"), all);
-  assert.match(said(2, "When can I plant peas?"), /^Before the last frost, sow peas\. /, "in their own month");
+  assert.match(said(2, "When can I plant peas?"), /^Before the last frost, sow peas\.$/, "in their own month");
   assert.equal(said(2, "Can I plant sweet peas and runner beans?"), all, "other plants with alike names");
 });

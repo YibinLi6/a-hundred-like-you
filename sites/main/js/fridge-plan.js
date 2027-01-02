@@ -98,7 +98,9 @@ const BEFORE_FROST = 4,
 export const sowingAfter = (month) => KNEELING + untilSowing(monthAfter(month, KNEELING));
 
 /**
- * What can be sown then: { text, after }, or null. `after` is how many months after the operation the line stands.
+ * What can be sown then: { text, ours, after }, or null. `text` is what Sow Clock's list says. `ours` is what this page has
+ * to say to that, if anything: another team's website never spoke of knees, so that is a line of its own. `after` is how
+ * many months after the operation both stand.
  * If they asked about certain plants, it names these, in the next month in which they go in, whether they may kneel
  * again by then or not. Otherwise it names the best known ones, three at most, in the first month in which they may.
  *
@@ -119,23 +121,22 @@ export function sayPlants(plants, month, asked = new Set()) {
       weeks = Math.min(...theirs.map(({ weeks }) => weeks[1]));
     const after = month ? until(sowing) : KNEELING;
     const text = !month
-      ? together(
-          isBeforeFrost(sowing)
-            ? t`In April, before the last frost, sow ${names}.`
-            : weeks > 1
-              ? t`In May, within ${weeks} weeks after the last frost, sow ${names}.`
-              : t`In May, after the last frost, sow ${names}.`,
-          t`In the first 3 months after the operation, let somebody else do it.`,
-        )
-      : together(
-          isBeforeFrost(sowing)
-            ? t`Before the last frost, sow ${names}.`
-            : weeks > 1
-              ? t`Within ${weeks} weeks after the last frost, sow ${names}.`
-              : t`After the last frost, sow ${names}.`,
-          after < KNEELING && t`It's too early for you to kneel, so let somebody else do it.`,
-        );
-    return { text, after };
+      ? isBeforeFrost(sowing)
+        ? t`In April, before the last frost, sow ${names}.`
+        : weeks > 1
+          ? t`In May, within ${weeks} weeks after the last frost, sow ${names}.`
+          : t`In May, after the last frost, sow ${names}.`
+      : isBeforeFrost(sowing)
+        ? t`Before the last frost, sow ${names}.`
+        : weeks > 1
+          ? t`Within ${weeks} weeks after the last frost, sow ${names}.`
+          : t`After the last frost, sow ${names}.`;
+    const ours = !month
+      ? t`In the first 3 months after the operation, let somebody else do it.`
+      : after < KNEELING
+        ? t`It's too early for you to kneel, so let somebody else do it.`
+        : null;
+    return { text, ours, after };
   }
   const after = month ? sowingAfter(month) : KNEELING,
     when = month ? monthAfter(month, after) : AFTER_FROST,
@@ -147,7 +148,7 @@ export function sayPlants(plants, month, asked = new Set()) {
     : isBeforeFrost(when)
       ? t`Before the last frost, sow ${names}.`
       : t`After the last frost, sow ${names}.`;
-  return { text, after };
+  return { text, ours: null, after };
 }
 
 /** Whether the month before an operation is over. Then what there is to do before it is for now. */
@@ -171,7 +172,8 @@ const LAST = "6 months";
  * :param month: the month of the operation, 1 to 12, or null
  * :param lines: what the two desks say, as in their plan.json, each with an `id`, `who` says it and anything else
  * :param garden: the line about sowing, or null. It stands `after` months after the operation, as sayPlants() says,
- *   in a row of its own if need be
+ *   in a row of its own if need be. If it has `ours`, that is our own line about it, which always stands right below and
+ *   takes the place of none
  * :param count: the line about people like them, or null. It is the last thing to go
  * :param late: who has been asked and has not answered yet: "recovery", "evidence", "garden", "hospitals". A place is kept
  *   for each of them, and what is only there for free room waits until both desks have answered
@@ -200,7 +202,10 @@ export function rowsOf({ month, lines, garden = null, count = null, late = new S
       ...row,
       month: month ? monthAfter(month, row.after + 12) : null,
       lines: [
-        ...kept.filter(({ when }) => when === row.when).sort((one, other) => isSowing(one) - isSowing(other)),
+        ...kept
+          .filter(({ when }) => when === row.when)
+          .sort((one, other) => isSowing(one) - isSowing(other))
+          .flatMap((line) => (line.ours ? [line, line.ours] : line)),
         ...(count && row.when === LAST ? [count] : []),
       ],
     }));
