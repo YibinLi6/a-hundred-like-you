@@ -6,7 +6,7 @@ import { QUESTIONS } from "../../agents/asks-back.js";
 import { sayAmong, sayPeople } from "../../count/sentences.js";
 import { ASKED_WORDS, exactly, writtenIn } from "../../ui/asked.js";
 import { el } from "../../ui/dom.js";
-import { CLERKS, giver, taker } from "../../ui/handover.js";
+import { clerkOf, giver } from "../../ui/handover.js";
 import { nodesOf } from "../../ui/parts.js";
 import { COMMA, decimal, langOf, list, ours, Sentence, SPACE, t } from "../../ui/translate.js";
 import { NEVER_WRITTEN } from "../proposal.js";
@@ -364,8 +364,7 @@ function stepOf(page, step, card) {
   return el(
     "li",
     { class: `step by-${who}` },
-    who === "ai" &&
-      (site ? taker({ who: CLERKS[site.whose], ...(site.whose === "partner" && { desk: null }) }) : giver()),
+    who === "ai" && (site ? clerkOf(site.whose) : giver()),
     nameOf(step),
     el(
       "div",

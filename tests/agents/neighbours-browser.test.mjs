@@ -249,6 +249,42 @@ describe("one yes, three websites", { skip }, () => {
       place: { scene: "answer", question: "knee-kneel" },
     });
 
+  // The windows that laptops have most often, below the browser's own bars.
+  test("on a laptop the three questions stand there at once, with who would get them, and the number stays in sight", async (t) => {
+    const page = await openHers(t);
+    await page.locator("#guide .offer").waitFor();
+    for (const [width, height] of [
+      [1440, 775],
+      [1440, 810],
+      [1470, 802],
+      [1512, 825],
+      [1536, 730],
+      [1728, 992],
+      [1920, 950],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(500);
+      const at = `${width}x${height}`,
+        { bar, people, above, slips } = await page.evaluate(() => {
+          const boxes = (selector) =>
+            [...document.querySelectorAll(selector)].map((one) => one.getBoundingClientRect());
+          const [{ top: bar }] = boxes("#guide");
+          return {
+            bar,
+            people: Math.min(bar, boxes("#answer .stand")[0].bottom) - boxes("#answer .stand")[0].top,
+            above: boxes("#answer h1, #answer .sides, #answer .next .btn").map(({ bottom }) => bottom),
+            slips: boxes(".slips :is(q, img, p b)").map(({ top, bottom, height }) => ({ top, bottom, height })),
+          };
+        });
+      assert.equal(await page.getByRole("button", { name: "Ask all three" }).isVisible(), true, at);
+      assert.equal(slips.length, 10, at); // three questions, who holds them out, and three takers at their desks
+      for (const one of slips)
+        assert.ok(one.height > 0 && one.top >= bar && one.bottom <= height, `${at}: ${JSON.stringify(one)}`);
+      assert.ok(people >= 88, `${at}: the people have ${people} pixels`);
+      for (const bottom of above) assert.ok(bottom <= bar, `${at}: the number, the switch or the next step is covered`);
+    }
+  });
+
   test("the offer has three slips, and what comes back stands side by side", async (t) => {
     const page = await openHers(t);
     await page.locator("#guide .offer").waitFor();

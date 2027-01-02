@@ -8,7 +8,7 @@
 // On a phone the way to the next number stands below the people. Until that button has been in sight nothing is offered.
 
 import { calm, el, fill, isShown, onResize } from "../../ui/dom.js";
-import { CLERKS, giver, taker } from "../../ui/handover.js";
+import { clerkOf, giver } from "../../ui/handover.js";
 import { readOn, UNDER } from "../../ui/read-on.js";
 import { COMMA, SPACE, spokenNow, t } from "../../ui/translate.js";
 import { offerOf } from "./asking.js";
@@ -25,6 +25,8 @@ const isPlaceFor = ({ scene, view }) => scene === "answer" && (!view || view ===
 const PAGE = 0.68;
 /** and the people this share of the place they had above the message box, */
 const SHARE = 0.56;
+/** or this one beside the slips in smaller type: whoever sees at once what would go out, and to whom, needs one tap less, */
+const BESIDE = 0.4;
 /** and in its highest look no more than this share of it, unless somebody has opened it, */
 const TALL = 0.25;
 /** on a phone nearly all of it, so that most offers take the place of the message box and nothing on the page moves, */
@@ -42,7 +44,8 @@ const SINKING = 240;
  * The looks of an offer, from the highest to the lowest: with the slips, the same in a low window with smaller type,
  * without the slips, and in one row as high as the message box.
  */
-const WHOLE = [[], ["flat"]],
+const FLAT = ["flat"],
+  WHOLE = [[], FLAT],
   LOWEST = ["brief", "briefest"],
   LOOKS = [...WHOLE, ["brief"], LOWEST];
 /** Folded: the question with quiet buttons beside it where that is no higher than the lowest look, and otherwise that one. */
@@ -176,7 +179,7 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
           "li",
           { dataset: { kind: site.kind } },
           el("blockquote", { dir: "auto" }, el("b", {}, t`${name}:`, SPACE), wordsOf(offer)),
-          taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }),
+          clerkOf(site.kind),
           el("p", {}, el("b", {}, name), el("i", {}, COMMA), el("span", { class: "whole-words" }, knows)),
         );
       }),
@@ -318,14 +321,15 @@ export function offers({ agents, stage, ask, write, read, keepRoom, isHers }) {
         if (element.offsetHeight > low) wear(ROW);
         return;
       }
-      const least = had && Math.max((PHONE.matches ? ON_PHONE : SHARE) * had.people, Math.min(CROWD, had.people));
-      const isFine = (free) =>
+      const least = (share) =>
+        had && Math.max((PHONE.matches ? ON_PHONE : share) * had.people, Math.min(CROWD, had.people));
+      const isFine = (free, share) =>
         !free ||
         (free.page >= PAGE * innerHeight &&
-          free.people >= least &&
+          free.people >= least(share) &&
           free.controls >= had.controls &&
           (isWhole || !wearsWhole() || PHONE.matches || element.offsetHeight <= TALL * innerHeight));
-      (isWhole ? WHOLE : LOOKS).find((look) => isFine(wear(look))); // if none is, it wears the lowest of them
+      (isWhole ? WHOLE : LOOKS).find((look) => isFine(wear(look), look === FLAT ? BESIDE : SHARE)); // if none is, it wears the lowest of them
     });
     if (element.scrollTop !== read) element.scrollTop = read; // the lowest look has nothing to scroll
     reading.look();

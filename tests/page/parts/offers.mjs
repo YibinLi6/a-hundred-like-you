@@ -694,7 +694,7 @@ export function offers(world) {
     }
   });
 
-  // The slips stand there at once only where the people keep more than half of their place, and nothing covers the switch.
+  // The slips stand there at once only where the people keep two fifths of their place, and nothing covers the switch.
   test("the hundred stay large beside an offer, however long the words are", async (t) => {
     const LONG = [
       ["alone", "I have lived on my own for eleven years, since my sister moved out, and I manage"],
@@ -722,9 +722,12 @@ export function offers(world) {
       for (const [i, page] of [short, long].entries()) {
         const at = `${i ? "long" : "short"} words at ${width}x${height}`,
           { room, bar } = await people(page),
-          look = looks.split(" ")[i];
-        assert.ok(room >= Math.max(88, 0.55 * had.room), `${at}: people have ${room} of ${had.room} pixels`);
-        const slips = await page.locator(".slips").isVisible();
+          look = looks.split(" ")[i],
+          slips = await page.locator(".slips").isVisible();
+        assert.ok(
+          room >= Math.max(88, (slips ? 0.4 : 0.55) * had.room),
+          `${at}: people have ${room} of ${had.room} pixels`,
+        );
         if (look)
           assert.equal(slips ? "slips" : (await offer(page).locator(".sub").isVisible()) ? "line" : "row", look, at);
         if (look === "row") assert.ok(Math.abs(bar - had.bar) <= 2, `${at}: the bar went from ${had.bar} to ${bar}`);

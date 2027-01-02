@@ -23,6 +23,12 @@ export const FLOOR = {
 };
 /** Who sits at which desk, by the kind of website. They are always the same. "people" is A Hundred Like You, with the one on our sign. */
 export const CLERKS = { people: 12, recovery: 26, evidence: 41, hospital: 40, partner: 71 };
+/** Our two other websites have a colour each, the same as in our drawings. Another team's desk is only an outline. */
+export const DESKS = { recovery: "#C3A8EA", evidence: "#FA7F46", partner: null };
+/** The scenes whose ground is nearly one of these colours. There the desk stays yellow. */
+export const NEAR = { lilac: ["stride"], orange: ["ease", "walk", "cheer"] };
+/** Who takes what goes to a website of this kind, at the desk it has. */
+export const clerkOf = (kind) => taker({ who: CLERKS[kind], ...(kind in DESKS && { desk: DESKS[kind] }) });
 const SIZE = 200,
   FEET = 206,
   DESK = 86, // how high a desk is

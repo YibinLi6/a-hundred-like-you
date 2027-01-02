@@ -291,6 +291,9 @@
 
 .given { --high: calc(100svh - var(--bar, 0px) - var(--head)); --desk: #F9C22E; --words: #1D1B2E; flex: 1; display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); min-height: var(--high); padding: 0 var(--side); }
 .on-yellow { --desk: #1D1B2E; --words: #FFF; }
+/* Our two other websites have a colour each (handover.js), except on a ground that is nearly the same. */
+.given:not(.on-lilac) [data-kind="recovery"] { --desk: #C3A8EA; --words: #1D1B2E; }
+.given:not(.on-orange) [data-kind="evidence"] { --desk: #FA7F46; --words: #1D1B2E; }
 .asker { display: flex; flex-direction: column; justify-content: space-between; }
 .asker h1 { margin-inline-end: .75rem; font-size: 1.875rem; line-height: 1.06; text-wrap: wrap; }
 .found-ways { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; margin: 1rem .75rem 0 0; }

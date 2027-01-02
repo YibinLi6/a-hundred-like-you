@@ -2,7 +2,7 @@
 // (offers.js). This is the second half of that picture: the same people in the same places, and now the answers
 // come over the desks. On each desk stand the name of its website and its address.
 
-import { reaching } from "../../ui/handover.js";
+import { NEAR, reaching } from "../../ui/handover.js";
 import { el, fill } from "../../ui/dom.js";
 import { tell } from "../../ui/ears.js";
 import { t, together } from "../../ui/translate.js";
@@ -209,6 +209,7 @@ export function found(page) {
     const colours = clothes(world);
     if (isAsking(refs)) asksBack.draw();
     given.classList.toggle("on-yellow", world === "arrive");
+    for (const [colour, worlds] of Object.entries(NEAR)) given.classList.toggle(`on-${colour}`, worlds.includes(world));
     given.dataset.papers = refs.length;
     const isNewTo = senders.filter(isNew).map(({ kind }) => kind),
       flies = canFly(isNewTo);

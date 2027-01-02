@@ -10,7 +10,7 @@
 // own way: { hospital: ({ request, signal }) => "allow" | "decline" }.
 
 import { el, fill } from "./dom.js";
-import { CLERKS, giver, taker } from "./handover.js";
+import { clerkOf, giver } from "./handover.js";
 import { panel } from "./panel.js";
 import { readOn } from "./read-on.js";
 import { langOf, t } from "./translate.js";
@@ -85,7 +85,7 @@ export function mountRequest({ agents, words = {}, other = {} }) {
             el(
               "div",
               { class: "to" },
-              taker({ who: CLERKS[site.kind], ...(site.kind === "partner" && { desk: null }) }),
+              clerkOf(site.kind),
               party(say.to(site), { id: "request-to", more: site.guessed && button(say.another, "another", "words") }),
             ),
           )
