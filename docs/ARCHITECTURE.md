@@ -827,9 +827,9 @@ agents.askVisitor = async ({ kind: "partner" | "hospital" | "action", site, requ
 agents.log                         // every message to an AI or another website: when, to whom, what, how large, and byCode when no AI took part
 ```
 
-On the main site `agents.offers`, `agents.ask(ids)`, `agents.decline(ids)` and `agents.askedBack` come on top, as
-above. And nobody waits long for a machine there: when our free AI has not found the goals after 5 seconds and the
-page's own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
+On the main site `agents.offers`, `agents.ask(ids)`, `agents.decline(ids)`, `agents.askedBack` and `agents.goBetween`
+come on top, as above. And nobody waits long for a machine there: when our free AI has not found the goals after 5
+seconds and the page's own words are sure of one, the page goes on with those and says so. The visitor's own AI gets 12.
 
 ## What can fail
 
