@@ -21,7 +21,7 @@ const CARROTS =
 const KNEEL = "When can people kneel again after a new knee?",
   THREE = `NEEDS: kneel\nASK: recovery\nQUESTION: ${KNEEL}`;
 const KNEELING = JSON.parse(read("sites/recovery/cards.json")).find(({ goals }) => goals.includes("knee-kneel"));
-const OPEN = { state: "open", needs: "kneel", desk: "recovery", question: KNEEL };
+const OPEN = { state: "open", joint: "knee", needs: "kneel", desk: "recovery", question: KNEEL };
 
 let n = 0;
 /** An answer of theirs that no other test has, because all of them share one AI. */
@@ -29,16 +29,19 @@ const newAnswer = () =>
   `Carrots are sown outdoors 1 to 2 weeks before the last spring frost, and are ready after ${60 + (n += 1)} to 180 days.`;
 
 /** Somebody asks Sow Clock, and it answers. The go-between writes `writes` then: three lines, or a step for the model. */
-async function visitWith({ writes = THREE, says = newAnswer(), message = WISH, ...options } = {}) {
+async function visitWith({ writes = THREE, says = newAnswer(), message = WISH, before = () => {}, ...options } = {}) {
   putOnline(neighbour({ url: GARDEN }));
   model.when(CARROTS, ({ tools, last }) => (last.role === "tool" || !tools.length ? { text: says } : null));
   if (writes) model.reads(says, writes);
   const page = await openPage(options);
+  before(page.agents);
   await page.said(message);
   const entry = theirs(page.agents);
   return { ...page, says, entry, send: () => page.agents.goBetween.send(entry, askHere(page.agents)) };
 }
 const theirs = ({ log }) => log.findLast(({ whose }) => whose === "partner");
+/** Another website of another team, that has answered with these words. */
+const anotherOf = (entry, text) => ({ ...entry, id: "another", next: undefined, reply: { ...entry.reply, text } });
 const partnersIn = ({ log }) => log.filter(({ kind }) => kind === "partner");
 /** What the page has of it, without what only says how it came. */
 const nextOf = ({ next: { refs, isTold, ...next } }) => next;
@@ -198,7 +201,7 @@ test("what that desk has answered already is not asked once more", async () => {
   await said("When can I sow carrots?");
   const again = theirs(agents);
   await hasRead(again);
-  assert.deepEqual([model.readAbout(says).length, nextOf(again)], [1, { state: "none" }]);
+  assert.deepEqual([model.readAbout(says).length, nextOf(again)], [1, { state: "none", joint: "knee" }]);
 });
 
 test("when the desk can't be reached the question stays, and a later yes works", async (t) => {
@@ -248,7 +251,7 @@ test("without a question, or with anything wrong in it, there is none, and whate
   ]) {
     const { entry, agents } = await visitWith({ writes });
     await hasRead(entry);
-    assert.deepEqual(nextOf(entry), { state: "none", ...(isRefused && { isRefused }) }, String(writes));
+    assert.deepEqual(nextOf(entry), { state: "none", joint: "knee", ...(isRefused && { isRefused }) }, String(writes));
     assert.doesNotMatch(JSON.stringify(partnersIn(agents)), /0800/);
   }
 });
@@ -262,7 +265,11 @@ test("one that takes too long is not waited for, and what it says later changes 
   const started = performance.now();
   await hasRead(entry);
   const took = performance.now() - started;
-  assert.deepEqual([nextOf(entry), took > 2500 && took < 6000], [{ state: "none" }, true], `after ${Math.round(took)}`);
+  assert.deepEqual(
+    [nextOf(entry), took > 2500 && took < 6000],
+    [{ state: "none", joint: "knee" }, true],
+    `after ${Math.round(took)}`,
+  );
   late.open();
   await new Promise((go) => {
     setTimeout(go, 300);
@@ -284,10 +291,49 @@ test("nobody who may need help is asked anything else, whatever is there already
     t.after(late.open);
     const { agents, entry } = await visitWith({ writes: isReading ? late.step : THREE });
     if (!isReading) await hasRead(entry);
+    const heard = performance.now();
     agents.emit("heard", { word: "NOW" });
     await hasRead(entry);
     assert.equal(entry.next.state, "none");
+    assert.ok(performance.now() - heard < 2000, "no AI goes on with it");
   }
+  // At the worst moment: the go-between has just written, and our code has not looked at it yet.
+  const { entry: unlucky } = await visitWith({
+    before: (agents) => {
+      const { aside } = agents;
+      agents.aside = async (question) => {
+        const said = await aside.call(agents, question);
+        if (question.agent === "go_between") agents.emit("heard", { word: "NOW" });
+        return said;
+      };
+    },
+  });
+  await hasRead(unlucky);
+  assert.equal(unlucky.next.state, "none");
+  // While it reads the answers of two websites at once.
+  const gates = [gate({ text: THREE }), gate({ text: THREE })],
+    { agents, entry } = await visitWith({ writes: gates[0].step });
+  const second = anotherOf(entry, newAnswer());
+  model.reads(second.reply.text, gates[1].step);
+  const reading = agents.goBetween.notice(second);
+  agents.emit("heard", { word: "TODAY" });
+  for (const { open } of gates) open();
+  await Promise.all([reading, hasRead(entry)]);
+  assert.deepEqual([entry.next.state, second.next.state], ["none", "none"]);
+  // And while the desk has its question: that ends everything that is under way, and then the question is not back.
+  const late = gate(),
+    { send, ...visitor } = await visitWith();
+  await hasRead(visitor.entry);
+  model.when(KNEEL, late.step);
+  t.after(() => model.when(KNEEL, () => null));
+  const sent = send();
+  await late.reached;
+  visitor.agents.emit("heard", { word: "TALK" });
+  visitor.agents.stop();
+  await sent;
+  late.open();
+  assert.equal(visitor.entry.next.state, "none");
+  model.when(KNEEL, () => null);
   // And our own code hears it, before any AI.
   for (const message of ["I have a crushing pain in my chest.", "I want to die."]) {
     const { said, entry } = await visitWith();
@@ -300,11 +346,15 @@ test("nobody who may need help is asked anything else, whatever is there already
 });
 
 test("when it is the other joint after all, a question about the first one goes", async () => {
-  const { visit, entry } = await visitWith();
+  const { visit, agents, entry } = await visitWith();
   await hasRead(entry);
   assert.equal(entry.next.state, "open");
   visit.setJoint("hip");
   assert.equal(entry.next.state, "none");
+  // The same answer, once more, is read for the joint that it is now.
+  const again = anotherOf(entry, entry.reply.text);
+  await agents.goBetween.notice(again);
+  assert.equal(again.next.question, "When can people kneel again after a new hip?");
 });
 
 // --- Over a reload ----------------------------------------------------------------------------------

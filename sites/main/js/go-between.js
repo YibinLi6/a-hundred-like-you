@@ -26,13 +26,14 @@ const shortened = (quote) => (quote.length > QUOTE ? quote.slice(0, QUOTE).repla
 
 /**
  * All of it stands in the log of who was asked. The entry of the other team's website there gets `next`:
- * { state, needs, desk, question, refs, isSilent, isRefused, isTold }.
+ * { state, joint, needs, desk, question, refs, isSilent, isRefused, isTold }.
  *
  * state      "reading"   the go-between is at it
  *            "open"      the visitor can read its question
  *            "sent"      it is on its way to the desk
  *            "answered"  the desk has answered, with the cards `refs`. Without one it has nothing on this
  *            "none"      there is no question
+ * joint      the visitor's, when it read the answer: "knee" or "hip"
  * needs      what the visitor's body has to do for it: "kneel"
  * desk       which of our desks can tell: "recovery" or "evidence"
  * question   the words for it
@@ -46,7 +47,7 @@ export class GoBetween {
   #visit;
   #offers;
   #agents;
-  #over = null; // ends its reading
+  #over = new AbortController(); // ends all that is under way, when it is taken back
   #sending = null; // the entry whose question is going out
 
   constructor({ visit, offers, agents }) {
@@ -64,7 +65,8 @@ export class GoBetween {
 
   /** Somebody who may need help, or who has written that they want to die, is asked nothing else. */
   takeBack() {
-    this.#over?.abort();
+    this.#over.abort();
+    this.#over = new AbortController();
     for (const entry of this.#agents.log) if (entry.next?.state === "open") this.#now(entry, { state: "none" });
   }
 
@@ -76,25 +78,28 @@ export class GoBetween {
   /** A website has answered. The go-between reads what another team's says, in English and once, as soon as the joint is known. */
   async notice(entry) {
     const { log, heard } = this.#agents,
-      { joint, finder } = this.#visit;
+      { joint, finder } = this.#visit,
+      { signal: over } = this.#over;
     const isTheirs = entry.whose === "partner" && entry.reply && !entry.failed,
       isCalm = [null, "NO"].includes(heard);
     if (!isTheirs || !isCalm || !joint || !finder.english || spokenNow() !== ENGLISH) return;
-    const same = log.find(({ next, to, reply }) => next && to === entry.to && reply?.text === entry.reply.text);
+    const same = log.find(
+      ({ next, to, reply }) => next?.joint === joint && to === entry.to && reply?.text === entry.reply.text,
+    );
     if (same) return this.#now(entry, resumed(same).next);
-    this.#now(entry, { state: "reading" });
-    this.#now(entry, await this.#read(entry).catch(() => ({ state: "none" })));
+    this.#now(entry, { state: "reading", joint });
+    const read = await this.#read(entry, over).catch(() => ({ state: "none" }));
+    this.#now(entry, over.aborted ? { state: "none" } : read);
   }
 
-  async #read({ site: name, reply }) {
+  async #read({ site: name, reply }, over) {
     const { joint } = this.#visit,
       { stopping } = this.#agents;
-    this.#over = new AbortController();
     const said = await this.#agents.aside({
       agent: GO_BETWEEN,
       words: toRead({ joint, wish: this.#offers.wish, name, answer: reply.text }),
       within: PATIENCE,
-      signal: AbortSignal.any([this.#over.signal, stopping].filter(Boolean)),
+      signal: AbortSignal.any([over, stopping].filter(Boolean)),
       through: (llm) => briefly(llm, ENOUGH),
       job: null,
     });
@@ -107,7 +112,8 @@ export class GoBetween {
 
   /** The visitor has sent its question, in the words that stood there. `ask` is VisitAgents.ask, as the page has it: see voice.js. */
   async send(entry, ask) {
-    const { state, desk, question } = entry.next;
+    const { state, desk, question } = entry.next,
+      { signal: over } = this.#over;
     if (state !== "open") return; // one yes sends it once
     this.#offers.add(desk, question, GO_BETWEEN); // after a reload nobody else remembers it
     this.#sending = entry;
@@ -115,7 +121,8 @@ export class GoBetween {
     const { replies, stopped } = await ask([question]).catch(() => ({ replies: [] }));
     const answer = replies.find(({ request, failed }) => request === question && !failed);
     this.#sending = null;
-    this.#now(entry, answer ? { state: "answered", refs: answer.refs } : { state: "open", isSilent: !stopped });
+    if (answer) this.#now(entry, { state: "answered", refs: answer.refs });
+    else this.#now(entry, over.aborted ? { state: "none" } : { state: "open", isSilent: !stopped });
   }
 }
 
