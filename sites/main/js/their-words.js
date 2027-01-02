@@ -208,9 +208,6 @@ const isPlain = (sentence) =>
   !REFUSED.some((one) => one.test(sentence)) &&
   !speaksOfData(sentence);
 
-/** What no stranger may say here, no AI of ours may say either that has read one (go-between.js): no order, no address, nothing about money, doctors or tablets. */
-export const mayBeSaid = (sentence) => isPlain(sentence) && !isNotTheirs(sentence, {});
-
 /**
  * Reads a reply for the page: { caption, readable }, or null when it says nothing that may stand, such as that
  * it needs a key. `caption` holds one or two of its sentences, and `readable` is all of it, with "[…]" where
