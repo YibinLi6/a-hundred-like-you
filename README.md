@@ -2,7 +2,7 @@
 
 **Thinking about a new hip or knee? Say what you want to do again, and see how it went for a hundred people like you.**
 
-![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among tulips. At the foot the guide says: “You wrote ‘get down to plant my sunflowers’ and ‘there’s nobody in the house to help me up’. Shall I ask three other websites?” It holds out three letters, to the recovery desk, the evidence desk and Sow Clock, another team’s website, and every word of them can be read.](docs/pictures/answer.png)
+![A green page. "12 of 100 people like you could kneel down and get up again with little or no difficulty, about six months after a new knee." Below stand a hundred drawn people, and twelve of them kneel among sunflowers. At the foot the guide says: “You wrote ‘get down to plant my sunflowers’ and ‘there’s nobody in the house to help me up’. Shall I ask three other websites?” It holds out three letters, to the recovery desk, the evidence desk and Sow Clock, another team’s website, and every word of them can be read.](docs/pictures/answer.png)
 
 **[Open the site](https://a-hundred.like-you.workers.dev)** · [See a finished answer](https://a-hundred.like-you.workers.dev/?example) · [Watch one visit, 85 seconds](https://a-hundred.like-you.workers.dev/visit/) · [Check our work](https://a-hundred.like-you.workers.dev/check/) · [Run a desk of your own](https://a-hundred.like-you.workers.dev/kit/) · [Watch another website ask ours](https://garden-club.like-you.workers.dev)
 
@@ -42,7 +42,7 @@ Write in Spanish or Chinese instead, such as *Quiero volver a arrodillarme en el
 
 ## Who asks whom
 
-![On the left our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, the recovery desk, a stand-in for the visitor's hospital that we run, and Sow Clock, by another team. At the foot another website asks ours how many people like her can kneel, and our agent answers: 12 of 100.](docs/pictures/who-asks-whom.png)
+![On the left our page, with the visitor, the goal finder, the listener, the sheet writer and the guide. After a yes the guide asks the evidence desk, our website on research, the recovery desk, our website on recovery, and Sow Clock, by another team. At the foot another website asks ours how many people like her can kneel, and our agent answers: 12 of 100.](docs/pictures/who-asks-whom.png)
 
 There are 259 agentic websites: ours, the evidence desk, the recovery desk and the 256 hospital desks. Each has a web address of its own, and at nine more stand the code that the desks of a region share and a second copy of their tables. All of them run on the official browser runtime of the [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web), unmodified.
 

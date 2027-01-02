@@ -118,15 +118,9 @@ poster((pen, { width, height, number }) => {
       pen.fillStyle = INK;
       pen.fill();
     });
-    // A desk speaks from its own open figure, and not from the hidden table: a hundred dots, and some of them stand out.
-    const figure = (y) => {
-      box(THINGS + 18, y - 84, 84, 84, WHITE);
-      for (let i = 0; i < 100; i++) box(THINGS + 24 + (i % 10) * 7.4, y - 78 + Math.floor(i / 10) * 7.4, 5.4, 5.4, i < 28 ? RED : "#C9C3B4");
-    };
     const DESKS = [
-      { ground: ORANGE, who: 26, request: ["What helps with kneeling", "after a new knee?"], sign: ["The evidence desk", "knows the research"], things: books },
-      { ground: LILAC, who: 41, request: ["What should somebody", "living alone get ready?"], sign: ["The recovery desk", "knows the first weeks"], things: cards },
-      { ground: PAPER, who: 14, request: ["How did it go for people", "operated on here?"], sign: ["Your hospital\u2019s desk", "a stand-in, run by us"], things: figure },
+      { ground: ORANGE, who: 26, request: ["What helps with kneeling", "after a new knee?"], sign: ["The evidence desk", "our website on research"], things: books },
+      { ground: LILAC, who: 41, request: ["What should somebody", "living alone get ready?"], sign: ["The recovery desk", "our website on recovery"], things: cards },
       { ground: GREEN, who: 88, request: ["When can I sow", "sunflowers?"], sign: ["Sow Clock", "by another team"], things: sunflowers },
     ];
     const tall = OTHERS / DESKS.length;
@@ -134,11 +128,11 @@ poster((pen, { width, height, number }) => {
     reach(FROM, floor, { ...GUIDE, size, colours: red });
     DESKS.forEach(({ ground, who, request, sign, things }, i) => {
       const y = (i + 1) * tall;
-      reach(TO, y - 22, { who, facing: "left", size: 178, colours: on(ground, [WHITE, INK, BLUE, WHITE]) });
+      reach(TO, y - 22, { who, facing: "left", size: 220, colours: on(ground, [WHITE, INK, BLUE, WHITE]) });
       desk(TO + 28, width, y, 100, sign, { ground });
       things(y - 104);
-      slip(request, FROM, TO, y - 118);
-      stamp(TO - 46, y - 56);
+      slip(request, FROM, TO, y - 148);
+      stamp(TO - 46, y - 86);
     });
   }
 
