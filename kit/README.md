@@ -47,7 +47,7 @@ your own it also makes [a website with an agent](#a-website-from-a-table). The p
 
 One hospital, or anybody with a table of answers, can make a website of their own without the others:
 
-```sh
+```bash
 node desk.mjs site --catalogue examples/veins/catalogue.json --answers examples/veins/fina-prom-eng-apr-10-mar-11-pre-post-ta12.csv --name "Varicose veins" --source "Answers without names that patients in England gave the NHS, from operations between April 2010 and March 2011." --address https://veins.example.org --out my-site
 ```
 
