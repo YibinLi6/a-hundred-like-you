@@ -112,8 +112,9 @@ export function first(world) {
     // The agents, their guard and the catalogue come once there is something to look at. A library that slips in would show here.
     // 25 KB of it are what tells a call for help: the page has to know it before the first message. A good part of the rest
     // are the words that people ask with, which grow whenever we find that somebody was not understood.
+    // The letter to another team's website, and the offer and the desks with three, took a little more.
     assert.ok(
-      weight([...sizes.keys()]) < 728,
+      weight([...sizes.keys()]) < 735,
       `with the agents and the catalogue it weighs ${weight([...sizes.keys()])} KB`,
     );
     const { main } = world.sites.origins,
