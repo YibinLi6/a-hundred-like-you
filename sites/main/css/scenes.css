@@ -393,6 +393,7 @@
 .leaf-foot .by-ai, .leaf-foot > .studies { grid-column: 1 / -1; }
 .leaf-foot .words { margin-block: -.9rem; font-size: 1.25rem; }
 .leaf-foot p .words { font: inherit; } /* "and 3 more" */
+.leaf-foot p a { position: relative; } /* so that the room of that button doesn't cover a name on the line above it */
 .leaf-usual { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 0 2rem; margin: .5rem 0 .75rem; }
 
 /* Not our desk and not our paper, so neither is white or yellow. The largest word is whose they are. */
