@@ -2,7 +2,7 @@
 # when we push a tag such as live-6.3. The newest of these tags names the version that is online, so all of this uses the
 # files of that version. What goes wrong here goes wrong for visitors, too, so GitHub writes to us then.
 #
-# The check, the visits and one of the other teams' websites ask our free AI a few real questions. These come out of the
+# The check, the visits and two of the other teams' agents ask our free AI a few real questions. These come out of the
 # same share for the day as those of the visitors, and are a small part of it.
 
 name: Live
@@ -148,7 +148,7 @@ jobs:
       - run: node tests/live/strangers.mjs --url $SITE 2>&1 | tee said.txt
       - if: always()
         run: |
-          grep -E "^(Endpoint Primer|CiteGuard|Sow Clock) " said.txt > lines.txt
+          grep -E "^(Endpoint Primer|CiteGuard|(The agent of )?Sow Clock) " said.txt > lines.txt
           sed "s/^/    /" lines.txt >> "$GITHUB_STEP_SUMMARY"
           sed "s/%/%25/g; s/^/::notice title=Other teams' websites::/" lines.txt
       - if: failure()

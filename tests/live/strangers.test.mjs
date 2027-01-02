@@ -27,6 +27,11 @@ describe("the three websites of other teams", { skip: NEEDS_DATA || (browser ? f
         ? { text: "A confidence interval is a range." }
         : { tool: "website_explain_term", input: { term: "confidence interval" } },
     );
+    sites.model.when("does your catalog say sunflowers", ({ last }) =>
+      last.role === "tool"
+        ? { text: "Sunflowers can be sown outdoors from the last spring frost on." }
+        : { tool: "website_get_crop_catalog", input: {} },
+    );
   });
   after(async () => {
     await browser?.close();
@@ -61,6 +66,7 @@ describe("the three websites of other teams", { skip: NEEDS_DATA || (browser ? f
         "Endpoint Primer answered after … s: A confidence interval is a range.",
         "CiteGuard answered after … s: None of the … studies behind your questions has been withdrawn.",
         "Sow Clock answered after … s: After the last frost, sow beans, sunflowers and basil.",
+        "The agent of Sow Clock answered after … s: Sunflowers can be sown outdoors from the last spring frost on.",
       ],
     );
   });
@@ -74,7 +80,7 @@ describe("the three websites of other teams", { skip: NEEDS_DATA || (browser ? f
     );
     assert.equal(couldAsk, true, lines.join("\n"));
     lines.forEach((line, i) => assert.match(line, new RegExp(`^${NAMES[i]} gave no answer in \\d+\\.\\d s\\.$`)));
-    assert.equal(lines.length, 3);
+    assert.equal(lines.length, NAMES.length);
   });
 
   test("a page of ours without the button is our fault", async () => {

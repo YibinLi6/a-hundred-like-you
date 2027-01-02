@@ -222,16 +222,18 @@ The third is CiteGuard.
 
 We don't run these three websites, so on some days one of them may not answer. Twice a day a computer of GitHub's opens
 our main page as it is online, as somebody who has their answer on kneeling and has asked what they can sow in June.
-There it presses the buttons that every such visitor has:
+There it does what every such visitor can:
 
-- "Ask Endpoint Primer" under "How sure is this?",
-- "Ask CiteGuard" beside the page for the appointment,
-- "Ask three websites" beside the page for the fridge. Two of these are ours, and the third is Sow Clock. For somebody who
-  hasn't asked what to sow, the button says "Ask two websites", and these are ours.
+- It presses "Ask Endpoint Primer" under "How sure is this?",
+- and "Ask CiteGuard" beside the page for the appointment,
+- and "Ask three websites" beside the page for the fridge. Two of these are ours, and the third is Sow Clock. For somebody
+  who hasn't asked what to sow, the button says "Ask two websites", and these are ours.
+- Since 2 January 2027 it also writes "When can I plant sunflowers?" to our guide and presses "Send it". Then Sow Clock's
+  agent is asked.
 
-It presses each of them once. For each website it writes down whether an answer came, how many seconds that took, and
-the first words that then stand on our page. They are Endpoint Primer's own. What the other two answer, our page says
-in its words. An answer that doesn't come is written down, too.
+It does each of these once. For each website it writes down whether an answer came, how many seconds that took, and
+the first words that then stand on our page. They are the two agents' own. What CiteGuard and Sow Clock send our code, our
+page says in its words. An answer that doesn't come is written down, too.
 
 The time runs from the tap until the answer stands on our page. So Endpoint Primer's has the time of our free AI in it,
 and Sow Clock's that of our own two websites, which are asked with the same tap.
