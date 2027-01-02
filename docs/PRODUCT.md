@@ -74,7 +74,7 @@ with a disability, could kneel again. *See her answer* (`/?example`) opens it fi
 without an AI, counted from the desks as every other. It is a visit in her words, so everything works in it, and the page says "her" where it would say "you".
 A white line at the top says the whole time whose it is, and leads back to one's own words.
 
-While somebody writes, a few people near the box act out what they read there: they kneel and plant tulips, or
+While somebody writes, a few people near the box act out what they read there: they kneel and plant sunflowers, or
 lift a foot for the stairs. The page finds these wishes itself, as it does without an AI, and nothing is sent for it.
 
 While the AI reads, the two halves of the crowd walk towards each other and meet.
@@ -101,7 +101,7 @@ One at a time, with large buttons, and each can be skipped. Then it says how man
 > **12 of 100 people like you** could kneel down and get up again with little or no difficulty, about six
 > months after a new knee. 42 if you count those who found it harder. 58 could not. Some never try it.
 
-Twelve people in colour kneel and plant tulips, thirty pale ones kneel, and the others stand.
+Twelve people in colour kneel and plant sunflowers, thirty pale ones kneel, and the others stand.
 
 - **Who that is.** "Counted from 10,068 women with a disability who could not kneel down and get up again
   before the operation." Every word on a slip can be tapped and changed.

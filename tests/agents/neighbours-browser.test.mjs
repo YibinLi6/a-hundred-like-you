@@ -255,7 +255,7 @@ describe("one yes, three websites", { skip }, () => {
     assert.deepEqual(await page.locator(".slips q").allInnerTexts(), [ALONE, KNEEL, LETTER]);
     assert.match(
       straight(await textOf(page, "#guide .offer")),
-      /^You wrote “get down to plant my sunflowers” and “there's nobody in the house to help me up”\. Shall I ask three other websites\? We send only these words\./,
+      /^You wrote “get down to plant my sunflowers” and “there's nobody in the house to help me up”\. Shall I ask three other websites\? We send only these questions\./,
     );
     assert.match(straight(await textOf(page, ".slips li:nth-child(3)")), /Sow Clock another team's website/);
     await page.waitForTimeout(800); // a tap sooner than this was meant for something else

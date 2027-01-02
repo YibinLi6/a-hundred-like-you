@@ -71,7 +71,7 @@ export default {
 
   "What might help after a new hip or knee, and how sure is anyone?": "¿Qué podría ayudar después de una prótesis de cadera o de rodilla, y con qué seguridad se sabe?",
   "Research on new hips and knees in plain words: who took part, what was found, and what it doesn't show. The people who took part are drawn.": "Estudios sobre prótesis de cadera y de rodilla en palabras sencillas: quiénes participaron, qué se encontró y qué no muestran. Las personas que participaron están dibujadas.",
-  "What might help, and how sure is anyone? Two groups of people: some kneel and plant tulips, the others stand.": "¿Qué podría ayudar, y con qué seguridad se sabe? Dos grupos de personas: unas plantan tulipanes de rodillas, las otras están de pie.",
+  "What might help, and how sure is anyone? Two groups of people: some kneel and plant sunflowers, the others stand.": "¿Qué podría ayudar, y con qué seguridad se sabe? Dos grupos de personas: unas plantan girasoles de rodillas, las otras están de pie.",
   "What might help, and how sure is anyone?": "¿Qué podría ayudar, y con qué seguridad se sabe?",
   "Research on new hips and knees: who took part, what was found, and what it doesn't show.": "Estudios sobre prótesis de cadera y de rodilla: quiénes participaron, qué se encontró y qué no muestran.",
   "Skip to the cards": "Ir a las fichas",

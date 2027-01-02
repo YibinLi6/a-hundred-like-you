@@ -41,14 +41,14 @@ export const sceneOf = (name, question) => SCENES[name].own?.[question] ?? SCENE
 
 export const SCENES = {
   arrive: {
-    ground: YELLOW, ink: INK, accent: RED, quiet: "#E3A81C", pale: "#FCE29B", paper: "#FCE29B", pen: INK, wear: [WHITE, RED, BLUE, INK], seat: "#C4821A", can: ["about"], partly: ["about"], cannot: ["about"],
+    ground: YELLOW, ink: INK, accent: RED, quiet: "#E3A81C", pale: "#FCE29B", paper: "#FCE29B", pen: INK, wear: [WHITE, RED, BLUE, INK], seat: "#C4821A", petal: "#E8641E", /* sunflowers would be lost on yellow */ can: ["about"], partly: ["about"], cannot: ["about"],
     shade: ["#FFF2E5", "#B08600", "#A98100", "#FFE0BE", "#A47C00", "#9D7700", "#623905", "#BA8D00", "#B28800",
       "#E3A81C", "#DEB24B", "#CEA33C", "#B58822", "#DDA730"],
     icon: ["wave", "stand"],
     describe: () => "A hundred older people have come in and are standing about, talking and waiting.",
   },
   kneel: {
-    ground: GREEN, ink: CREAM, accent: YELLOW, quiet: "#317D57", pale: "#93BE9F", paper: "#A6CDA9", pen: "#0B301C", wear: [CREAM, YELLOW, ORANGE, INK], bloom: [YELLOW, ORANGE, CREAM], leaf: "#4FB06A",
+    ground: GREEN, ink: CREAM, accent: YELLOW, quiet: "#317D57", pale: "#93BE9F", paper: "#A6CDA9", pen: "#0B301C", wear: [CREAM, YELLOW, ORANGE, INK], leaf: "#4FB06A",
     shade: ["#F1EDD2", "#418E68", "#38845E", "#E0D1A6", "#358059", "#2F7A54", "#452B17", "#4B916D", "#448A66",
       "#A9C9B6", "#8FB5A0", "#6F9A85", "#12382A", "#A9A878"],
     can: ["kneelOne", "kneelReach", "kneelRest", "kneel", "kneelBrow"], partly: ["kneelPush", "kneelLow", "kneelTurned", "kneelRise"], cannot: ["about"], turns: true, room: 66, reach: [42, 49], above: 0.17,

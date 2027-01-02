@@ -1327,6 +1327,8 @@ const sentences = {
   "Don't send": "不发送",
   "our two other websites": "我们的另外两个网站",
   "We send only these words.": "我们只发这些文字。",
+  "We send only these questions.": "我们只发这几个问题。", // not read yet
+  "We send only this question.": "我们只发这个问题。", // not read yet
   "Ask our two other websites": "问我们的另外两个网站",
   "Ask our recovery website": "问我们的康复网页",
   "Ask our research website": "问我们的医学研究网页",

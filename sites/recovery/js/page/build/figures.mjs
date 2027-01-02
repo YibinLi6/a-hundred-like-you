@@ -15,7 +15,6 @@ const COLOURS = {
   dark: "#14233F",
   wear: ["#F9C22E", "#D7301F", "#FFF6E0", "#1D1B2E"],
   leaf: "#4FB06A",
-  bloom: ["#F9C22E", "#FFF6E0", "#D7301F"],
 };
 /** The room of a figure on the line. Whatever she holds may reach out of it on the right. */
 const ROOM = { width: 230, height: 262, x: 66, y: 258 };

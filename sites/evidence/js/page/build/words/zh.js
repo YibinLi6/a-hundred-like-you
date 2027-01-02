@@ -71,7 +71,7 @@ export default {
 
   "What might help after a new hip or knee, and how sure is anyone?": "换髋关节或膝关节后，什么可能有帮助，有多大把握？",
   "Research on new hips and knees in plain words: who took part, what was found, and what it doesn't show. The people who took part are drawn.": "用简单的话讲换髋关节和膝关节的研究：哪些人参加了，发现了什么，哪些还不清楚。参加的人都画了出来。",
-  "What might help, and how sure is anyone? Two groups of people: some kneel and plant tulips, the others stand.": "什么可能有帮助，有多大把握？两群人：一些人跪着种郁金香，另一些人站着。",
+  "What might help, and how sure is anyone? Two groups of people: some kneel and plant sunflowers, the others stand.": "什么可能有帮助，有多大把握？两群人：一些人跪着种向日葵，另一些人站着。",
   "What might help, and how sure is anyone?": "什么可能有帮助，有多大把握？",
   "Research on new hips and knees: who took part, what was found, and what it doesn't show.": "关于换髋关节和膝关节的研究：哪些人参加了，发现了什么，哪些还不清楚。",
   "Skip to the cards": "跳到卡片",

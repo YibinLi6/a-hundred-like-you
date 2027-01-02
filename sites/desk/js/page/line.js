@@ -16,16 +16,10 @@ const PAPER = {
   wear: ["#D7301F", "#F9C22E", "#1F5FA8", "#1D1B2E"],
   seat: "#B9A27C",
   leaf: "#1F7A4D",
-  bloom: ["#D7301F", "#F9C22E", "#1F5FA8"],
+  petal: "#E8900C", // deeper than the yellow of the clothes, which is faint on cream
 };
 /** People from all of England wear blue, so that nobody takes them for the people of this hospital. */
-const ENGLAND = {
-  ...PAPER,
-  pale: "#9CC3E6",
-  accent: "#1F5FA8",
-  wear: ["#1F5FA8", "#8FB9E3", "#16224E", "#4E8FD0"],
-  bloom: ["#1F5FA8", "#4E8FD0", "#16224E"],
-};
+const ENGLAND = { ...PAPER, pale: "#9CC3E6", accent: "#1F5FA8", wear: ["#1F5FA8", "#8FB9E3", "#16224E", "#4E8FD0"] };
 
 /** The range that is usual is a yellow field. Whatever of the pale people lies in it is a darker yellow. */
 const FIELD = { ground: "#F9C22E", quiet: "#E3A81C" };
