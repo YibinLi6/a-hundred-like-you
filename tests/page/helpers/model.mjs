@@ -4,9 +4,24 @@
 import { createServer } from "node:http";
 import { addressOf } from "../../../tools/serve.mjs";
 
+/**
+ * The first example of the first screen says neither "kneel" nor "alone", so our key words find no wish in it. Only an AI
+ * hears it, as on the live page, and this one stands in for that.
+ */
+const FIRST_EXAMPLE = {
+  words: "My knee won't let me get down to my roses any more",
+  heard: {
+    joint: "knee",
+    goals: [{ quote: "My knee won't let me get down to my roses any more", question: "knee-kneel" }],
+    unasked: [],
+    also: [{ quote: "there's nobody in the house to help me up", about: "lives alone" }],
+  },
+};
+
 /** What a well-behaved model gives each tool. `words` is what the visitor wrote last. */
 const ARGUMENTS = {
-  website_propose_goals: () => ({ joint: "not said", goals: [], unasked: [] }),
+  website_propose_goals: (words) =>
+    words.includes(FIRST_EXAMPLE.words) ? FIRST_EXAMPLE.heard : { joint: "not said", goals: [], unasked: [] },
   website_find_evidence: (words) => ({ joint: "not said", about: words }),
   website_first_weeks: (words) => ({ joint: "not said", about: words }),
   website_how_did_it_go: (words) => ({ joint: "not said", about: words }),

@@ -91,7 +91,7 @@ export function example(world) {
     await openSlips(page);
     assert.match(
       await textOf(page, "#guide .offer"),
-      /^She wrote “I live alone”\. Shall I ask our two other websites\?/,
+      /^She wrote “there's nobody in the house to help me up”\. Shall I ask our two other websites\?/,
     );
     await page.getByRole("button", { name: "Ask both" }).click();
     await scene(page, "found");
@@ -123,8 +123,6 @@ export function example(world) {
       return page.textContent.replace(/\s+/g, " ");
     });
     assert.doesNotMatch(whole, /\b(?:like|as|for|quite) (?:you|me)\b|\byour her\b|\bmy her\b/i);
-    await page.getByRole("button", { name: "Next: sleep" }).first().press("Enter");
-    await answered(page);
     await page.getByRole("button", { name: "Make a page for her appointment" }).first().press("Enter");
     await scene(page, "sheet");
     await page.waitForFunction(() => document.querySelectorAll("#sheet .table .asks li").length > 1);
@@ -144,7 +142,7 @@ export function example(world) {
     await scene(page, "heard");
     await wayOn(page).click();
     await scene(page, "about");
-    for (const name of ["No, not at all", "Most nights", "Yes", "A woman"]) {
+    for (const name of ["No, not at all", "Yes", "A woman"]) {
       const answer = page.locator("#about .ballot").getByRole("button", { name, exact: true });
       await answer.press("Enter");
       await answer.waitFor({ state: "hidden" });
@@ -160,6 +158,7 @@ export function example(world) {
       question,
     });
     assert.deepEqual(essence(visit), essence(hers.visit));
+    assert.deepEqual((await ownVisit(page)).agents.offers.told, hers.agents.offers.told);
     assert.deepEqual(place, hers.place);
   });
 

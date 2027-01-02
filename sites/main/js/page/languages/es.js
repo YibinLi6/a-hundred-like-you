@@ -53,7 +53,7 @@ const sentences = {
   "My knee": "Mi rodilla",
   "My hip": "Mi cadera",
   "You could say:": "Por ejemplo:",
-  "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?": "Vivo sola. Quiero volver a arrodillarme en mi jardín y dormir toda la noche. ¿Me conviene una prótesis de rodilla?",
+  "My knee won't let me get down to my roses any more. And if I do get down, there's nobody in the house to help me up.": "La rodilla ya no me deja agacharme hasta mis rosas. Y si consigo bajar, en casa no hay nadie que me ayude a levantarme.",
   "My mum can't get her socks on any more. Will a new hip help?": "Mi madre ya no puede ponerse los calcetines. ¿Le ayudará una prótesis de cadera?",
   "You were here before, in this tab.": "Ya estuvo aquí antes, en esta pestaña.",
   "Go on where you were": "Seguir donde estaba",

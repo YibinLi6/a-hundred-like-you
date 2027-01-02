@@ -27,9 +27,9 @@ Below that it answers what everybody asks next: **why 12 and not 30?** It counts
 
 ## Try it in five minutes
 
-1. Open [the site](https://a-hundred.like-you.workers.dev). Under **You could say**, tap "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?" An agent finds the questions that patients were really asked, and quotes the words it heard.
-2. Tap **Yes, go on** and answer four short questions. A hundred people show how it went.
-3. The guide has noticed *I live alone*, and offers to ask two more of our websites. Read the exact words, then press **Ask both** (on a phone, tap *Tips for living alone* first). One of them asks something back.
+1. Open [the site](https://a-hundred.like-you.workers.dev). Under **You could say**, tap "My knee won't let me get down to my roses any more. And if I do get down, there's nobody in the house to help me up." It never says "kneel" or "alone", and the agent hears both: it finds the question that patients were really asked, and quotes the words it heard.
+2. Tap **Yes, go on** and answer three short questions. A hundred people show how it went.
+3. The guide has noticed *there's nobody in the house to help me up*, and offers to ask two more of our websites. Read the exact words, then press **Ask both** (on a phone, tap *Tips for living alone* first). One of them asks something back.
 4. Ask the guide *When can I plant sunflowers?* We don't know that. After your yes, the agent of another team's garden website answers on our page.
 5. Ask the guide *Why is my number lower?*, and it counts again: for everyone, for those who started where you do, for people with a disability, for women.
 6. Open **Who did what** at the top. It tells the story of your visit: what you wrote, what each AI made of it and how long that took, and what the page checked, counted and crossed out.

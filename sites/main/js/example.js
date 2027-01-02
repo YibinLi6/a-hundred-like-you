@@ -11,17 +11,16 @@ import { HER } from "./page/whose.js";
 
 /** Her words are those of the first example in index.html. */
 const WORDS =
-  "I live alone. I want to kneel in my garden again and sleep through the night. Is a new knee right for me?";
+  "My knee won't let me get down to my roses any more. And if I do get down, there's nobody in the house to help me up.";
 const goal = (id, question, quote) => ({ id, quote, question, closest: [], state: "kept", by: "words" });
 
 const VISIT = {
   words: [WORDS],
   joint: "knee",
-  goals: [goal("g1", "knee-kneel", "kneel in my garden again"), goal("g2", "knee-night", "sleep through the night")],
-  /** She can't kneel at all, wakes on most nights, and has a disability. */
+  goals: [goal("g1", "knee-kneel", "My knee won't let me get down to my roses any more")],
+  /** She can't kneel at all and has a disability. */
   taps: [
     ["now:knee-kneel", "0"],
-    ["now:knee-night", "1"],
     ["disability", "yes"],
     ["sex", "woman"],
   ],
@@ -56,7 +55,7 @@ const SAYS = {
 export const kept = ({ off = false } = {}) => ({
   place: PLACE,
   visit: VISIT,
-  agents: { transcript: [], offers: { told: [["alone", "I live alone"]] }, off },
+  agents: { transcript: [], offers: { told: [["alone", "there's nobody in the house to help me up"]] }, off },
   forThem: HER,
 });
 
