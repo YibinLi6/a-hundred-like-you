@@ -52,12 +52,13 @@ export async function print(page) {
       lost: told
         .filter((one) => contrast(behind(one), light(getComputedStyle(one).color)) < 7)
         .map((one) => one.textContent.trim()),
-      // Some buttons hold a figure, and pictures and answers are what the page shows.
+      // Some buttons hold a figure, one is the end of "Advice from: NHS, Arthritis UK and 2 more", and pictures and answers
+      // are what the page shows.
       press: seen
         .filter(
           (one) =>
             one.matches("button, .btn, input, textarea, select") &&
-            !one.closest(".switch, .pain, .groups, .sets, .ballot, .tile"),
+            !one.closest(".switch, .pain, .groups, .sets, .ballot, .tile, .leaf-foot > :first-child"),
         )
         .map((one) => one.textContent.trim() || one.id),
     };
