@@ -21,6 +21,8 @@ const STAYS = t`It is only on this screen, and this page sends it nowhere. If ot
 const TOO_LONG = t`This may need a second page. Leave something out to get it back on one.`;
 const WAIT = t`One moment. The hospitals are still being added up.`;
 const MISSING = t`Some numbers are missing, because some of our websites can't be reached right now.`;
+/** On the smallest phones a third button above the paper would push it out of sight. */
+const SMALL = matchMedia("(max-width: 22rem)");
 
 /**
  * Draws the small people of the papers for every answer that comes, one picture whenever the browser has nothing else
@@ -82,6 +84,15 @@ export function sheet(page) {
     const says = saySheet(visit, { lines: some, known, pain: pain(), whose: page.whose });
     return isAbroad() ? [says, forSurgeon(says)] : [says];
   };
+  const fridge = el(
+    "button",
+    { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) },
+    t`One for the fridge, too`,
+  );
+  const [above, below] = [el("span", { class: "spot" }), el("span", { class: "spot" })];
+  const settle = () => (SMALL.matches ? below : above).append(fridge);
+  settle();
+  SMALL.addEventListener("change", settle);
   // Where there is no room beside the paper, what takes it along stands above it, and the rest below.
   const side = el(
     "div",
@@ -100,11 +111,7 @@ export function sheet(page) {
             tell(text);
           },
         }),
-        el(
-          "button",
-          { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "sheet", view: "fridge" }) },
-          t`One for the fridge, too`,
-        ),
+        above,
       ),
       taken,
       waiting,
@@ -115,6 +122,7 @@ export function sheet(page) {
       "div",
       { class: "beneath" },
       both,
+      below,
       el(
         "button",
         { class: "btn line", type: "button", onClick: () => page.places.go({ scene: "heard" }) },

@@ -28,6 +28,7 @@
 .beneath { display: grid; justify-items: start; gap: 1.5rem; }
 .takes > p:empty { display: none; }
 .do { display: flex; flex-wrap: wrap; gap: .75rem; }
+.spot { display: contents; }
 .again .do { margin-top: 1rem; }
 .sheet .stand { flex: 1; min-height: 20rem; --cut: .3; }
 

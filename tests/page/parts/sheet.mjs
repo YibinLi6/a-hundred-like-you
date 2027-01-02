@@ -442,7 +442,7 @@ export function sheet(world) {
     assert.equal(await page.getByRole("button", { name: "Copy the words" }).count(), 0);
     assert.match(
       await textOf(page, "#sheet .takes"),
-      /^Take this with you\. Save or share it Print We don't get a copy\./,
+      /^Take this with you\. Save or share it Print One for the fridge, too We don't get a copy\./,
     );
     await page.getByRole("button", { name: "Save or share it" }).tap();
     const given = await page.evaluate(() => window.given);

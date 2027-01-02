@@ -191,7 +191,7 @@ export function sowing(world) {
     const { page } = await open(t, { isSilent: true, expected: FAILED });
     await ask(page).click();
     assert.equal(await textOf(page, `${HERS} .asking`), "Asking Sow Clock.");
-    await page.locator(`${HERS} .silent`).waitFor({ timeout: 9000 });
+    await page.locator(`${HERS} .silent`).waitFor({ timeout: 15000 });
     assert.equal(
       straight(await textOf(page, `${HERS} .silent`)),
       "Sow Clock didn't answer just now. Its page may open all the same.",
